@@ -1,0 +1,159 @@
+{
+  "$defs": {
+    "EvidenceType": {
+      "enum": [
+        "MANUFACTURER_CONFIRMED",
+        "PAPER_EXPERIMENT",
+        "PAPER_SIMULATION",
+        "THEORY",
+        "ENGINEERING_ASSUMPTION",
+        "ESTIMATED_DIGITIZATION",
+        "PENDING_VALIDATION",
+        "SIMULATION"
+      ],
+      "title": "EvidenceType",
+      "type": "string"
+    },
+    "KnowledgeStatus": {
+      "enum": [
+        "CATALOGED",
+        "ABSTRACT_ONLY",
+        "FULLTEXT_READ",
+        "DISTILLED",
+        "REPRODUCED",
+        "VALIDATED_INTERNAL",
+        "VALIDATED_EXTERNAL",
+        "REJECTED",
+        "SUPERSEDED"
+      ],
+      "title": "KnowledgeStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One traceable engineering knowledge record for M02.",
+  "properties": {
+    "entry_id": {
+      "title": "Entry Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "category": {
+      "title": "Category",
+      "type": "string"
+    },
+    "statement": {
+      "title": "Statement",
+      "type": "string"
+    },
+    "formula": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Formula"
+    },
+    "variables": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Variables",
+      "type": "object"
+    },
+    "assumptions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "units": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Units"
+    },
+    "applicable_range": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Applicable Range"
+    },
+    "source_ref": {
+      "title": "Source Ref",
+      "type": "string"
+    },
+    "source_doi": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Doi"
+    },
+    "evidence_type": {
+      "$ref": "#/$defs/EvidenceType"
+    },
+    "validation_status": {
+      "$ref": "#/$defs/KnowledgeStatus"
+    },
+    "related_modules": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Related Modules",
+      "type": "array"
+    },
+    "version": {
+      "default": "0.1.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "entry_id",
+    "title",
+    "category",
+    "statement",
+    "source_ref",
+    "evidence_type",
+    "validation_status"
+  ],
+  "title": "EngineeringKnowledgeEntry",
+  "type": "object"
+}

@@ -1,0 +1,168 @@
+{
+  "$defs": {
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "source_kind": {
+          "$ref": "#/$defs/SourceKind"
+        },
+        "source_ref": {
+          "title": "Source Ref",
+          "type": "string"
+        },
+        "version": {
+          "default": "0.1.0",
+          "title": "Version",
+          "type": "string"
+        },
+        "validation_status": {
+          "$ref": "#/$defs/ValidationStatus",
+          "default": "UNVALIDATED"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "source_kind",
+        "source_ref"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "SourceKind": {
+      "enum": [
+        "MANUFACTURER_CONFIRMED",
+        "PAPER_EXPERIMENT",
+        "PAPER_SIMULATION",
+        "THEORY",
+        "ENGINEERING_ASSUMPTION",
+        "PENDING_VALIDATION",
+        "CALCULATED",
+        "SIMULATION",
+        "MEASUREMENT"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    },
+    "ValidationStatus": {
+      "enum": [
+        "UNVALIDATED",
+        "PROVISIONAL",
+        "VALIDATED_INTERNAL",
+        "VALIDATED_EXTERNAL",
+        "REJECTED",
+        "SUPERSEDED"
+      ],
+      "title": "ValidationStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "via_id": {
+      "title": "Via Id",
+      "type": "string"
+    },
+    "net": {
+      "title": "Net",
+      "type": "string"
+    },
+    "x_m": {
+      "title": "X M",
+      "type": "number"
+    },
+    "y_m": {
+      "title": "Y M",
+      "type": "number"
+    },
+    "finished_diameter_m": {
+      "title": "Finished Diameter M",
+      "type": "number"
+    },
+    "plating_thickness_m": {
+      "title": "Plating Thickness M",
+      "type": "number"
+    },
+    "barrel_length_m": {
+      "title": "Barrel Length M",
+      "type": "number"
+    },
+    "pad_diameter_m": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pad Diameter M"
+    },
+    "antipad_diameter_m": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Antipad Diameter M"
+    },
+    "connected_layers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Connected Layers",
+      "type": "array"
+    },
+    "row": {
+      "default": 0,
+      "title": "Row",
+      "type": "integer"
+    },
+    "col": {
+      "default": 0,
+      "title": "Col",
+      "type": "integer"
+    },
+    "plating_material": {
+      "default": "copper",
+      "title": "Plating Material",
+      "type": "string"
+    },
+    "provenance": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Provenance"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "net",
+    "x_m",
+    "y_m",
+    "finished_diameter_m",
+    "plating_thickness_m",
+    "barrel_length_m"
+  ],
+  "title": "ViaSpec",
+  "type": "object"
+}

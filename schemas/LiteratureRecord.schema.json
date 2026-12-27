@@ -1,0 +1,264 @@
+{
+  "$defs": {
+    "KnowledgeStatus": {
+      "enum": [
+        "CATALOGED",
+        "ABSTRACT_ONLY",
+        "FULLTEXT_READ",
+        "DISTILLED",
+        "REPRODUCED",
+        "VALIDATED_INTERNAL",
+        "VALIDATED_EXTERNAL",
+        "REJECTED",
+        "SUPERSEDED"
+      ],
+      "title": "KnowledgeStatus",
+      "type": "string"
+    },
+    "LiteratureAttachment": {
+      "additionalProperties": false,
+      "properties": {
+        "attachment_key": {
+          "title": "Attachment Key",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "content_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content Type"
+        },
+        "exists": {
+          "default": false,
+          "title": "Exists",
+          "type": "boolean"
+        },
+        "size_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size Bytes"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "attachment_key"
+      ],
+      "title": "LiteratureAttachment",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "record_id": {
+      "title": "Record Id",
+      "type": "string"
+    },
+    "zotero_item_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Zotero Item Id"
+    },
+    "zotero_key": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Zotero Key"
+    },
+    "item_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Item Type"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "authors": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Authors",
+      "type": "array"
+    },
+    "date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Date"
+    },
+    "year": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Year"
+    },
+    "venue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Venue"
+    },
+    "doi": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Doi"
+    },
+    "url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Url"
+    },
+    "abstract": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Abstract"
+    },
+    "collections": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Collections",
+      "type": "array"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "attachments": {
+      "items": {
+        "$ref": "#/$defs/LiteratureAttachment"
+      },
+      "title": "Attachments",
+      "type": "array"
+    },
+    "fulltext_available": {
+      "default": false,
+      "title": "Fulltext Available",
+      "type": "boolean"
+    },
+    "evidence_status": {
+      "$ref": "#/$defs/KnowledgeStatus",
+      "default": "CATALOGED"
+    },
+    "research_topics": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Research Topics",
+      "type": "array"
+    },
+    "source_database": {
+      "default": "Zotero (read-only)",
+      "title": "Source Database",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "record_id",
+    "title"
+  ],
+  "title": "LiteratureRecord",
+  "type": "object"
+}

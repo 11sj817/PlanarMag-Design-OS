@@ -1,0 +1,75 @@
+# 统一数据协议（V0.1）
+
+代码源：`src/planarmag/core/models.py`；JSON Schema：`schemas/`（由 `scripts/export_schemas.py` 生成）。`schema_version = "0.1.0"`。
+
+## 1. 通用约定
+
+- **内部单位**：SI（m, m², Hz, A, V, W, Ω, K/°C 明确标注）。字段名尽量用 `_m`, `_m2`, `_hz`, `_a`, `_v`, `_w`, `_ohm`；工程单位只在展示/表头/设计向量中出现，如 `pitch_x_mm`, `plating_um`。
+- **Provenance**：`source_kind ∈ {MANUFACTURER_CONFIRMED, PAPER_EXPERIMENT, PAPER_SIMULATION, THEORY, ENGINEERING_ASSUMPTION, PENDING_VALIDATION, CALCULATED, SIMULATION, MEASUREMENT}`，`source_ref`, `version`, `validation_status`, `note`。
+- **Param**：`{value, unit, provenance, description?}`；核心输入参数必须通过 Param 或等价结构携带单位与来源。
+- **对象 ID**：`project_id`, `design_id`, `operating_point_id`, `simulation_id`, `result_id`, 以及 run/sample/model/version；`SimulationResult` 必须引用 `geometry_id`, `material_id`, `operating_point_id` 与 `simulation_id`。
+- **标准化序列化**：`canonical_json` 排序键、紧凑分隔符；哈希 `sha256(canonical_json(obj))` 用于去重/血缘。
+
+## 2. 15 个核心协议对象
+
+| 对象 | 关键字段（节选） | 说明 |
+|---|---|---|
+| `ProjectSpec` | project_id, design_id, topology, requirements{Param}, constraints{Param}, tags | 需求、约束、项目标识 |
+| `OperatingPoint` | operating_point_id, frequency_hz, voltages/power, phase_currents_rms_a{str:float}, provenance | 运行工况；电流按绕组/孔组 |
+| `MaterialSpec` | material_id, kind, properties{Param}, provenance | 铜/铁氧体/介质等 |
+| `CoreSpec` | core_id, shape, material_id, Ae_m2, le_m, Ve_m3, gap_m, parameters | 磁芯几何 |
+| `StackupSpec` | stackup_id, layer_count, layers[LayerSpec], board_thickness_m | 层数一致性校验 |
+| `WindingSpec` | winding_id, side, topology, expected_turns, expected_polarity, terminal_a/b, layers[LayerSpec] | 期望电气关系 |
+| `ConnectionGraph` | graph_id, windings[], nodes[], edges[], excitations[] | 实际连接关系；M04 输入 |
+| `GeometrySpec` | geometry_id, version, copper_polygons[], vias[], cutouts[], board_outline_m[], parameters | 与求解器无关的几何 |
+| `TerminationSpec` | termination_id, winding_id, net, style, geometry_ref, copper_polygon_ids, via_ids, constraints | 出线与端接定义 |
+| `ViaSpec` | via_id, net, x_m, y_m, finished_diameter_m, plating_thickness_m, barrel_length_m, pad/antipad, row/col, connected_layers | 单孔完整几何/网络 |
+| `SimulationSpec` | simulation_id, tier, solver, version, geometry/material/op IDs, settings, mesh, convergence | 求解前的完整设置 |
+| `SimulationResult` | result_id, simulation_id, tier, solver, status, converged, metrics/units, raw, artifacts[] | 求解后的可追溯结果 |
+| `OptimizationResult` | optimization_id, objective_names, candidates[], selected[], method, evidence_tier | 候选、目标、约束满足、证据层级 |
+| `MeasurementResult` | measurement_id, sample_id, conditions, values, uncertainties, raw_artifacts | 实验与不确定度 |
+| `ValidationReport` | validation_id, target_id, overall_status, checks[] | 软件/流程验收（非硬件放行） |
+
+## 3. 知识/文献协议对象（`knowledge/models.py`）
+
+- `LiteratureRecord`：Zotero key、title、authors、year、venue、DOI、abstract、collections、tags、attachments(path/exists/size/sha256)、fulltext_available、evidence_status、research_topics。
+- `ExtractedKnowledge`：对象、结构、几何/材料参数、频率/激励、公式、仿真/实验/边界条件、原始结果、图表说明、适用范围、局限、复现程度、页码/章节、证据类型与状态。
+- `EngineeringKnowledgeEntry`：陈述、公式、变量、假设、局限、单位、适用范围、来源/DOI、证据类型、验证状态、关联模块、版本。
+- `ReproductionResult`：输入、本地/论文输出、比较、差异、误差来源、状态、产物。
+
+## 4. 数据层级与证据
+
+| Tier | 含义 | V0.1 数据 |
+|---|---|---|
+| `L0_THEORY` | 理论/解析 | 过孔/铜箔 L0、Dowell 理论对照、优化筛选 |
+| `L1_DOWELL` | Dowell 层解析 1-D | 24 条 L1 样本（F_R） |
+| `L2_FEMM_2D` | FEMM 2-D 电流场 | 31 条 DC coupon 样本（20 初始 + 6 主动 + 5 验证） |
+| `L3_MAXWELL_3D` | Maxwell 3-D | 0（未执行） |
+| `L4_EXPERIMENT` | 实测 | 0（未提供） |
+
+FEMM 结果必须附带 `physics = "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically"`，禁止混入 AC 训练集。
+
+## 5. SQLite 仿真数据库（`databases/simulation_factory.sqlite`，user_version=1）
+
+```sql
+runs(run_id PK, project_id, tier, solver, solver_version, physics, status, converged,
+     geometry_version, material_version, operating_point_version, geometry_hash,
+     settings_json, mesh_json, source, artifact_dir, created_at)
+samples(sample_id PK, run_id FK, tier, solver, target_name, target_value, target_unit,
+        features_json, params_json, group_id, split, source, created_at)
+models(model_id, version, target_name, model_type, status, metrics_json,
+       validation_json, data_hash, artifact_dir, notes, created_at, updated_at,
+       PRIMARY KEY(model_id, version))
+active_rounds(round_id PK, target_name, model_id, model_version, acquisition,
+              budget, selected_json, status, created_at)
+```
+
+- `split ∈ {FIT, VAL, TEST, VERIFY, UNASSIGNED}`；`group_id` 为几何族（如 `r3_staggered`）。
+- 结构化检索：`SimulationStore.search_samples(target_name, tier, solver, project_id, param_filters, feature_filters)`；过滤器支持等值或 `[min,max]`，走 SQLite `json_extract`。
+- 模型状态：`CANDIDATE`, `RELEASED_RESEARCH`, `SUPERSEDED`（以及未来 `REJECTED` 等）；`RELEASED_RESEARCH` 不等于制造放行。
+
+## 6. 版本与兼容
+
+- 新增可选字段：保持 `schema_version` 或按次版本演进；旧 JSON 应仍可加载（Pydantic 默认值）。
+- 删除/改义字段：必须递增 schema 版本，更新 `schemas/`，并提供转换说明/脚本与测试。
+- 数据库结构变更：递增 `PRAGMA user_version`，保留历史数据；模型目录追加新版本而不覆盖旧版本。

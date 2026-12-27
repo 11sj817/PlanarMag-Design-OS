@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "planarmag-design-os"
+version = "0.1.0"
+description = "PlanarMag Design OS (PM-DOS): traceable, modular automation for high-frequency planar transformers"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy",
+  "scipy",
+  "pandas",
+  "matplotlib",
+  "pydantic>=2",
+  "jsonschema",
+  "PyMuPDF",
+]
+
+[project.optional-dependencies]
+femm = ["pyfemm"]
+ml = ["scikit-learn"]
+report = ["python-docx", "openpyxl", "reportlab"]
+
+[project.scripts]
+planarmag = "planarmag.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

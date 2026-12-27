@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "diameter_mm": 0.3,
+    "plating_um": 25,
+    "length_mm": 1.6,
+    "current_rms_a": 66.64,
+    "loss_budget_w": 0.25,
+    "rho_ohm_m": 1.724e-08,
+    "frequency_hz_context": 400000.0
+  },
+  "barrel_area_m2": 2.5525440310417068e-08,
+  "barrel_area_mm2": 0.025525440310417067,
+  "single_via_resistance_ohm": 0.0010806473723684532,
+  "single_via_resistance_mohm": 1.0806473723684533,
+  "min_vias_loss": 20,
+  "loss_at_min_vias_w": 0.2399517838609196,
+  "at_20_vias": {
+    "finished_diameter_m": 0.0003,
+    "plating_thickness_m": 2.5e-05,
+    "barrel_area_m2": 2.5525440310417068e-08,
+    "single_via_resistance_ohm": 0.0010806473723684532,
+    "min_vias_loss": 20,
+    "loss_at_min_vias_w": 0.2399517838609196,
+    "n_vias_used": 20,
+    "average_current_per_via_a": 3.332,
+    "average_current_density_a_per_m2": 130536435.78638653,
+    "total_loss_w": 0.2399517838609196,
+    "loss_per_via_w": 0.01199758919304598,
+    "copper_volume_m3": 8.168140899333462e-10
+  },
+  "required_diameter_for_n20_mm": 0.2869373190191955,
+  "required_diameter_for_n20_check": {
+    "d_0.25_mm_gives_loss_w": 0.2835793809265413,
+    "d_0.30_mm_gives_loss_w": 0.23995178386091956
+  },
+  "expectation_checks": {
+    "barrel_area_mm2": {
+      "expected": 0.02553,
+      "observed": 0.025525440310417067,
+      "rel_error": -0.0001786012370910154,
+      "pass": true
+    },
+    "single_via_resistance_mohm": {
+      "expected": 1.081,
+      "observed": 1.0806473723684533,
+      "rel_error": -0.0003262050245574862,
+      "pass": true
+    },
+    "min_vias_ideal_loss": {
+      "expected": 20,
+      "observed": 20,
+      "pass": true
+    }
+  },
+  "skin_depth_mm_at_400khz": 0.1044861595497791,
+  "notes": [
+    "DC via barrel formula only; 400 kHz is context, not used in the DC resistance formula.",
+    "Current 66.64 A is the via-group RMS benchmark value, not DC output current.",
+    "Ideal equal sharing; real current sharing is evaluated separately with FEMM DC current-flow coupons."
+  ]
+}

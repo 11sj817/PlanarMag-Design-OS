@@ -1,0 +1,201 @@
+{
+  "schema_version": "0.1.0",
+  "objects": {
+    "ProjectSpec": {
+      "file": "ProjectSpec.schema.json",
+      "title": "ProjectSpec",
+      "required": [
+        "project_id",
+        "design_id",
+        "name",
+        "topology"
+      ]
+    },
+    "OperatingPoint": {
+      "file": "OperatingPoint.schema.json",
+      "title": "OperatingPoint",
+      "required": [
+        "label",
+        "frequency_hz",
+        "provenance"
+      ]
+    },
+    "MaterialSpec": {
+      "file": "MaterialSpec.schema.json",
+      "title": "MaterialSpec",
+      "required": [
+        "material_id",
+        "name",
+        "kind",
+        "provenance"
+      ]
+    },
+    "CoreSpec": {
+      "file": "CoreSpec.schema.json",
+      "title": "CoreSpec",
+      "required": [
+        "core_id",
+        "name",
+        "shape",
+        "material_id",
+        "provenance"
+      ]
+    },
+    "StackupSpec": {
+      "file": "StackupSpec.schema.json",
+      "title": "StackupSpec",
+      "required": [
+        "stackup_id",
+        "layer_count",
+        "provenance"
+      ]
+    },
+    "WindingSpec": {
+      "file": "WindingSpec.schema.json",
+      "title": "WindingSpec",
+      "required": [
+        "winding_id",
+        "name",
+        "side",
+        "provenance"
+      ]
+    },
+    "ConnectionGraph": {
+      "file": "ConnectionGraph.schema.json",
+      "title": "ConnectionGraph",
+      "required": [
+        "provenance"
+      ]
+    },
+    "GeometrySpec": {
+      "file": "GeometrySpec.schema.json",
+      "title": "GeometrySpec",
+      "required": [
+        "geometry_id",
+        "provenance"
+      ]
+    },
+    "TerminationSpec": {
+      "file": "TerminationSpec.schema.json",
+      "title": "TerminationSpec",
+      "required": [
+        "termination_id",
+        "winding_id",
+        "net",
+        "style",
+        "geometry_ref",
+        "provenance"
+      ]
+    },
+    "ViaSpec": {
+      "file": "ViaSpec.schema.json",
+      "title": "ViaSpec",
+      "required": [
+        "net",
+        "x_m",
+        "y_m",
+        "finished_diameter_m",
+        "plating_thickness_m",
+        "barrel_length_m"
+      ]
+    },
+    "SimulationSpec": {
+      "file": "SimulationSpec.schema.json",
+      "title": "SimulationSpec",
+      "required": [
+        "project_id",
+        "tier",
+        "solver",
+        "geometry_id",
+        "physics",
+        "provenance"
+      ]
+    },
+    "SimulationResult": {
+      "file": "SimulationResult.schema.json",
+      "title": "SimulationResult",
+      "required": [
+        "simulation_id",
+        "geometry_id",
+        "tier",
+        "solver",
+        "status",
+        "provenance"
+      ]
+    },
+    "OptimizationResult": {
+      "file": "OptimizationResult.schema.json",
+      "title": "OptimizationResult",
+      "required": [
+        "project_id",
+        "objective_names",
+        "candidate_count",
+        "feasible_count",
+        "method",
+        "evidence_tier",
+        "provenance"
+      ]
+    },
+    "MeasurementResult": {
+      "file": "MeasurementResult.schema.json",
+      "title": "MeasurementResult",
+      "required": [
+        "sample_id",
+        "provenance"
+      ]
+    },
+    "ValidationReport": {
+      "file": "ValidationReport.schema.json",
+      "title": "ValidationReport",
+      "required": [
+        "target_id",
+        "overall_status"
+      ]
+    },
+    "LiteratureRecord": {
+      "file": "LiteratureRecord.schema.json",
+      "title": "LiteratureRecord",
+      "required": [
+        "record_id",
+        "title"
+      ]
+    },
+    "ExtractedKnowledge": {
+      "file": "ExtractedKnowledge.schema.json",
+      "title": "ExtractedKnowledge",
+      "required": [
+        "record_id",
+        "title",
+        "source_locator"
+      ]
+    },
+    "EngineeringKnowledgeEntry": {
+      "file": "EngineeringKnowledgeEntry.schema.json",
+      "title": "EngineeringKnowledgeEntry",
+      "required": [
+        "entry_id",
+        "title",
+        "category",
+        "statement",
+        "source_ref",
+        "evidence_type",
+        "validation_status"
+      ]
+    },
+    "ReproductionResult": {
+      "file": "ReproductionResult.schema.json",
+      "title": "ReproductionResult",
+      "required": [
+        "reproduction_id",
+        "literature_record_id",
+        "title",
+        "case_name",
+        "inputs",
+        "outputs_local",
+        "outputs_published",
+        "comparisons",
+        "status"
+      ]
+    }
+  }
+}

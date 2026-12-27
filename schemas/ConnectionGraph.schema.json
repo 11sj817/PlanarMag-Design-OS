@@ -1,0 +1,518 @@
+{
+  "$defs": {
+    "ConnectionEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "edge_id": {
+          "title": "Edge Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "layer",
+            "via",
+            "interconnect",
+            "terminal"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "start_node": {
+          "title": "Start Node",
+          "type": "string"
+        },
+        "end_node": {
+          "title": "End Node",
+          "type": "string"
+        },
+        "winding_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Winding Id"
+        },
+        "layer_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layer Id"
+        },
+        "turns": {
+          "default": 0,
+          "title": "Turns",
+          "type": "integer"
+        },
+        "polarity": {
+          "default": 1,
+          "title": "Polarity",
+          "type": "integer"
+        },
+        "geometry_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geometry Ref"
+        }
+      },
+      "required": [
+        "edge_id",
+        "kind",
+        "start_node",
+        "end_node"
+      ],
+      "title": "ConnectionEdge",
+      "type": "object"
+    },
+    "ConnectionNode": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "title": "Node Id",
+          "type": "string"
+        },
+        "kind": {
+          "default": "joint",
+          "enum": [
+            "terminal",
+            "joint",
+            "via",
+            "internal"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "node_id"
+      ],
+      "title": "ConnectionNode",
+      "type": "object"
+    },
+    "Excitation": {
+      "additionalProperties": false,
+      "properties": {
+        "excitation_id": {
+          "title": "Excitation Id",
+          "type": "string"
+        },
+        "winding_id": {
+          "title": "Winding Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "voltage",
+            "current"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "positive_node": {
+          "title": "Positive Node",
+          "type": "string"
+        },
+        "negative_node": {
+          "title": "Negative Node",
+          "type": "string"
+        }
+      },
+      "required": [
+        "excitation_id",
+        "winding_id",
+        "kind",
+        "value",
+        "unit",
+        "positive_node",
+        "negative_node"
+      ],
+      "title": "Excitation",
+      "type": "object"
+    },
+    "LayerSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "layer_id": {
+          "title": "Layer Id",
+          "type": "string"
+        },
+        "order_index": {
+          "title": "Order Index",
+          "type": "integer"
+        },
+        "layer_role": {
+          "default": "copper",
+          "title": "Layer Role",
+          "type": "string"
+        },
+        "winding_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Winding Id"
+        },
+        "side": {
+          "default": "none",
+          "enum": [
+            "primary",
+            "secondary",
+            "auxiliary",
+            "none"
+          ],
+          "title": "Side",
+          "type": "string"
+        },
+        "copper_thickness_m": {
+          "default": 0.0,
+          "title": "Copper Thickness M",
+          "type": "number"
+        },
+        "copper_width_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Copper Width M"
+        },
+        "insulation_to_next_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Insulation To Next M"
+        },
+        "turn_start": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Turn Start"
+        },
+        "turn_end": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Turn End"
+        },
+        "polarity": {
+          "default": 1,
+          "title": "Polarity",
+          "type": "integer"
+        },
+        "net_start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Net Start"
+        },
+        "net_end": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Net End"
+        },
+        "geometry_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geometry Ref"
+        }
+      },
+      "required": [
+        "layer_id",
+        "order_index"
+      ],
+      "title": "LayerSpec",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "source_kind": {
+          "$ref": "#/$defs/SourceKind"
+        },
+        "source_ref": {
+          "title": "Source Ref",
+          "type": "string"
+        },
+        "version": {
+          "default": "0.1.0",
+          "title": "Version",
+          "type": "string"
+        },
+        "validation_status": {
+          "$ref": "#/$defs/ValidationStatus",
+          "default": "UNVALIDATED"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "source_kind",
+        "source_ref"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "SourceKind": {
+      "enum": [
+        "MANUFACTURER_CONFIRMED",
+        "PAPER_EXPERIMENT",
+        "PAPER_SIMULATION",
+        "THEORY",
+        "ENGINEERING_ASSUMPTION",
+        "PENDING_VALIDATION",
+        "CALCULATED",
+        "SIMULATION",
+        "MEASUREMENT"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    },
+    "ValidationStatus": {
+      "enum": [
+        "UNVALIDATED",
+        "PROVISIONAL",
+        "VALIDATED_INTERNAL",
+        "VALIDATED_EXTERNAL",
+        "REJECTED",
+        "SUPERSEDED"
+      ],
+      "title": "ValidationStatus",
+      "type": "string"
+    },
+    "WindingSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "default": "0.1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "winding_id": {
+          "title": "Winding Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "side": {
+          "enum": [
+            "primary",
+            "secondary",
+            "auxiliary"
+          ],
+          "title": "Side",
+          "type": "string"
+        },
+        "topology": {
+          "default": "series",
+          "title": "Topology",
+          "type": "string"
+        },
+        "expected_turns": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Turns"
+        },
+        "expected_polarity": {
+          "default": 1,
+          "title": "Expected Polarity",
+          "type": "integer"
+        },
+        "terminal_a": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Terminal A"
+        },
+        "terminal_b": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Terminal B"
+        },
+        "layers": {
+          "items": {
+            "$ref": "#/$defs/LayerSpec"
+          },
+          "title": "Layers",
+          "type": "array"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "winding_id",
+        "name",
+        "side",
+        "provenance"
+      ],
+      "title": "WindingSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "graph_id": {
+      "title": "Graph Id",
+      "type": "string"
+    },
+    "windings": {
+      "items": {
+        "$ref": "#/$defs/WindingSpec"
+      },
+      "title": "Windings",
+      "type": "array"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/ConnectionNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/ConnectionEdge"
+      },
+      "title": "Edges",
+      "type": "array"
+    },
+    "excitations": {
+      "items": {
+        "$ref": "#/$defs/Excitation"
+      },
+      "title": "Excitations",
+      "type": "array"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance"
+  ],
+  "title": "ConnectionGraph",
+  "type": "object"
+}

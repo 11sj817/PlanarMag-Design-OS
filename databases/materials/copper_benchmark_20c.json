@@ -1,0 +1,47 @@
+{
+  "material_id": "MAT-CU-BENCH-20C",
+  "name": "Copper (benchmark engineering value at 20 degC)",
+  "kind": "copper",
+  "properties": {
+    "rho20_ohm_m": {
+      "value": 1.724e-08,
+      "unit": "ohm*m",
+      "provenance": {
+        "source_kind": "THEORY",
+        "source_ref": "Conventional annealed-copper engineering value used by the BENCHMARK-001 specification; not a vendor/lot certificate",
+        "version": "0.1.0",
+        "validation_status": "PROVISIONAL",
+        "note": "Replace with actual copper foil/plating datasheet and measured lot data before hardware design."
+      }
+    },
+    "alpha20_per_k": {
+      "value": 0.00393,
+      "unit": "1/K",
+      "provenance": {
+        "source_kind": "THEORY",
+        "source_ref": "Linear temperature coefficient approximation used for L0 screening",
+        "version": "0.1.0",
+        "validation_status": "PROVISIONAL",
+        "note": "Valid only as an engineering approximation near room temperature; verify against actual material/process."
+      }
+    },
+    "mu_r": {
+      "value": 1.0,
+      "unit": "1",
+      "provenance": {
+        "source_kind": "THEORY",
+        "source_ref": "Non-magnetic copper approximation for skin-depth context",
+        "version": "0.1.0",
+        "validation_status": "VALIDATED_INTERNAL",
+        "note": null
+      }
+    }
+  },
+  "provenance": {
+    "source_kind": "ENGINEERING_ASSUMPTION",
+    "source_ref": "PM-DOS V0.1 benchmark material seed",
+    "version": "0.1.0",
+    "validation_status": "PROVISIONAL",
+    "note": "Not a manufacturer-confirmed PCB process specification."
+  }
+}

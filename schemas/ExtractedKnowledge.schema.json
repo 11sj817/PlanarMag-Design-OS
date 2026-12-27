@@ -1,0 +1,236 @@
+{
+  "$defs": {
+    "EvidenceType": {
+      "enum": [
+        "MANUFACTURER_CONFIRMED",
+        "PAPER_EXPERIMENT",
+        "PAPER_SIMULATION",
+        "THEORY",
+        "ENGINEERING_ASSUMPTION",
+        "ESTIMATED_DIGITIZATION",
+        "PENDING_VALIDATION",
+        "SIMULATION"
+      ],
+      "title": "EvidenceType",
+      "type": "string"
+    },
+    "KnowledgeStatus": {
+      "enum": [
+        "CATALOGED",
+        "ABSTRACT_ONLY",
+        "FULLTEXT_READ",
+        "DISTILLED",
+        "REPRODUCED",
+        "VALIDATED_INTERNAL",
+        "VALIDATED_EXTERNAL",
+        "REJECTED",
+        "SUPERSEDED"
+      ],
+      "title": "KnowledgeStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Structured distillation of one paper / source.\n\nValues not present in the source must be recorded as null, not guessed.",
+  "properties": {
+    "record_id": {
+      "title": "Record Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "doi": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Doi"
+    },
+    "source_locator": {
+      "title": "Source Locator",
+      "type": "string"
+    },
+    "research_object": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Research Object"
+    },
+    "physical_structure": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Physical Structure"
+    },
+    "geometric_parameters": {
+      "additionalProperties": true,
+      "title": "Geometric Parameters",
+      "type": "object"
+    },
+    "material_parameters": {
+      "additionalProperties": true,
+      "title": "Material Parameters",
+      "type": "object"
+    },
+    "frequency_hz": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Frequency Hz"
+    },
+    "excitation_conditions": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Excitation Conditions"
+    },
+    "governing_equations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Governing Equations",
+      "type": "array"
+    },
+    "simulation_method": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Simulation Method"
+    },
+    "boundary_conditions": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Boundary Conditions"
+    },
+    "experimental_method": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Experimental Method"
+    },
+    "original_results": {
+      "additionalProperties": true,
+      "title": "Original Results",
+      "type": "object"
+    },
+    "chart_data_note": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Chart Data Note"
+    },
+    "applicable_range": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Applicable Range"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "reproducibility": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reproducibility"
+    },
+    "evidence_type": {
+      "$ref": "#/$defs/EvidenceType",
+      "default": "PAPER_SIMULATION"
+    },
+    "status": {
+      "$ref": "#/$defs/KnowledgeStatus",
+      "default": "FULLTEXT_READ"
+    },
+    "page_or_section_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Page Or Section Refs",
+      "type": "array"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "record_id",
+    "title",
+    "source_locator"
+  ],
+  "title": "ExtractedKnowledge",
+  "type": "object"
+}

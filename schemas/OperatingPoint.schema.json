@@ -1,0 +1,169 @@
+{
+  "$defs": {
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "source_kind": {
+          "$ref": "#/$defs/SourceKind"
+        },
+        "source_ref": {
+          "title": "Source Ref",
+          "type": "string"
+        },
+        "version": {
+          "default": "0.1.0",
+          "title": "Version",
+          "type": "string"
+        },
+        "validation_status": {
+          "$ref": "#/$defs/ValidationStatus",
+          "default": "UNVALIDATED"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "source_kind",
+        "source_ref"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "SourceKind": {
+      "enum": [
+        "MANUFACTURER_CONFIRMED",
+        "PAPER_EXPERIMENT",
+        "PAPER_SIMULATION",
+        "THEORY",
+        "ENGINEERING_ASSUMPTION",
+        "PENDING_VALIDATION",
+        "CALCULATED",
+        "SIMULATION",
+        "MEASUREMENT"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    },
+    "ValidationStatus": {
+      "enum": [
+        "UNVALIDATED",
+        "PROVISIONAL",
+        "VALIDATED_INTERNAL",
+        "VALIDATED_EXTERNAL",
+        "REJECTED",
+        "SUPERSEDED"
+      ],
+      "title": "ValidationStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "operating_point_id": {
+      "title": "Operating Point Id",
+      "type": "string"
+    },
+    "label": {
+      "title": "Label",
+      "type": "string"
+    },
+    "frequency_hz": {
+      "title": "Frequency Hz",
+      "type": "number"
+    },
+    "input_voltage_v": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Input Voltage V"
+    },
+    "output_voltage_v": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Output Voltage V"
+    },
+    "output_power_w": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Output Power W"
+    },
+    "ambient_temp_c": {
+      "default": 25.0,
+      "title": "Ambient Temp C",
+      "type": "number"
+    },
+    "load_fraction": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Load Fraction"
+    },
+    "phase_currents_rms_a": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Phase Currents Rms A",
+      "type": "object"
+    },
+    "notes": {
+      "default": "",
+      "title": "Notes",
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "label",
+    "frequency_hz",
+    "provenance"
+  ],
+  "title": "OperatingPoint",
+  "type": "object"
+}

@@ -1,0 +1,118 @@
+{
+  "$defs": {
+    "EvidenceType": {
+      "enum": [
+        "MANUFACTURER_CONFIRMED",
+        "PAPER_EXPERIMENT",
+        "PAPER_SIMULATION",
+        "THEORY",
+        "ENGINEERING_ASSUMPTION",
+        "ESTIMATED_DIGITIZATION",
+        "PENDING_VALIDATION",
+        "SIMULATION"
+      ],
+      "title": "EvidenceType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "reproduction_id": {
+      "title": "Reproduction Id",
+      "type": "string"
+    },
+    "literature_record_id": {
+      "title": "Literature Record Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "doi": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Doi"
+    },
+    "case_name": {
+      "title": "Case Name",
+      "type": "string"
+    },
+    "inputs": {
+      "additionalProperties": true,
+      "title": "Inputs",
+      "type": "object"
+    },
+    "outputs_local": {
+      "additionalProperties": true,
+      "title": "Outputs Local",
+      "type": "object"
+    },
+    "outputs_published": {
+      "additionalProperties": true,
+      "title": "Outputs Published",
+      "type": "object"
+    },
+    "comparisons": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Comparisons",
+      "type": "array"
+    },
+    "discrepancies": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Discrepancies",
+      "type": "array"
+    },
+    "error_sources": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Error Sources",
+      "type": "array"
+    },
+    "status": {
+      "title": "Status",
+      "type": "string"
+    },
+    "evidence_type": {
+      "$ref": "#/$defs/EvidenceType",
+      "default": "PAPER_SIMULATION"
+    },
+    "artifacts": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Artifacts",
+      "type": "array"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "reproduction_id",
+    "literature_record_id",
+    "title",
+    "case_name",
+    "inputs",
+    "outputs_local",
+    "outputs_published",
+    "comparisons",
+    "status"
+  ],
+  "title": "ReproductionResult",
+  "type": "object"
+}

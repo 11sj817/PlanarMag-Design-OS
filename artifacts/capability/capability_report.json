@@ -1,0 +1,387 @@
+{
+  "generated_at": "2026-12-27T17:00:49+00:00",
+  "host": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.13 (tags/v3.13.13:01104ce, Apr  7 2026, 19:25:48) [MSC v.1944 64 bit (AMD64)]",
+    "executable": "D:\\DevTools\\Python313\\python.exe"
+  },
+  "python_packages": {
+    "numpy": "2.4.4",
+    "scipy": "1.18.1",
+    "pandas": "3.0.2",
+    "matplotlib": "3.10.9",
+    "pydantic": "2.13.5",
+    "jsonschema": "4.26.0",
+    "pyfemm": "0.1.4",
+    "pyaedt": "1.9.0",
+    "ansys-aedt-core": null,
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "PyMuPDF": "1.27.2.3",
+    "openpyxl": "3.1.5",
+    "python-docx": "1.2.0",
+    "reportlab": "5.0.1"
+  },
+  "matlab": {
+    "executable": "D:\\MATLAB\\bin\\matlab.EXE",
+    "exists": true,
+    "status": "VERIFIED_CLI",
+    "returncode": 0,
+    "version_line": "MATLAB_VERSION=24.1.0.2537033 (R2024a)",
+    "toolbox_count": 114,
+    "key_toolboxes_present": {
+      "Simulink": true,
+      "Simscape": true,
+      "Simscape Electrical": true,
+      "Optimization Toolbox": true,
+      "Statistics and Machine Learning Toolbox": true,
+      "Deep Learning Toolbox": true
+    },
+    "stdout_tail": "TOOLBOX=UAV Toolbox|24.1\nTOOLBOX=Vehicle Dynamics Blockset|24.1\nTOOLBOX=Vehicle Network Toolbox|24.1\nTOOLBOX=Vision HDL Toolbox|24.1\nTOOLBOX=WLAN Toolbox|24.1\nTOOLBOX=Wavelet Toolbox|24.1\nTOOLBOX=Wireless HDL Toolbox|24.1\nTOOLBOX=Wireless Testbench|24.1",
+    "stderr_tail": ""
+  },
+  "femm": {
+    "available": true,
+    "python_module": "D:\\DevTools\\Python313\\Lib\\site-packages\\femm\\__init__.py",
+    "pyfemm_version": "0.1.4",
+    "live_probe": {
+      "status": "PASSED",
+      "converged": true,
+      "solver": "FEMM current-flow (csolv) 2-D planar",
+      "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+      "kcl_via_residual_rel": 1.1546319456101628e-14,
+      "sharing_factor": 2.5751552640908963,
+      "geometry_factor_total": 1.3967994863745852,
+      "elapsed_s": 1.230360799934715,
+      "via_currents_a": [
+        0.3159729250985572,
+        0.02613104459041956,
+        0.002654572499773657,
+        0.2909976430150364,
+        0.01796670876363457,
+        0.001454453181346116,
+        0.3160812313196636,
+        0.02608969724816564,
+        0.002651724283414907
+      ],
+      "artifacts": {
+        "femm_input": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\capability\\femm_probe\\capability_femm_3x3.fec",
+        "femm_solution": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\capability\\femm_probe\\capability_femm_3x3.anc",
+        "femm_input_sha256": "52b2ae8433dfe09fb9d7ea828a3f8e84d0f4a3bc7bbf0c917ea7f78271cdac80",
+        "femm_solution_sha256": "7a2448ffd02400ebde36ccf495a31862e3bbc313c1f0e89703c0905eab5a9bdc"
+      },
+      "limitations": [
+        "DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss.",
+        "2-D planar sheet: no 3-D via barrel geometry, pad/antipad capacitance or temperature rise.",
+        "Ideal fixed 0 V via electrodes; external interconnect impedance is not included.",
+        "Geometry not manufacturing-released; FEMM/DRC passing does not imply insulation or thermal qualification."
+      ]
+    },
+    "capability_status": "VERIFIED_LIVE_CURRENT_FLOW_DC_2D"
+  },
+  "maxwell": {
+    "capability": "M08_Maxwell3D",
+    "status": "INTERFACE_AVAILABLE_NOT_EXECUTED",
+    "live_solve_executed": false,
+    "automation_mode": "PyAEDT (ansys.aedt.core) interface probe only",
+    "ansysedt_paths": [
+      "D:\\Ansys\\ANSYS Inc\\v261\\AnsysEM\\ansysedt.exe"
+    ],
+    "ansys_aedt_core_importable": true,
+    "ansys_aedt_core_version": "1.9.0",
+    "has_Desktop": true,
+    "has_Maxwell3d": true,
+    "has_Maxwell2d": true,
+    "pyaedt_distribution_version": "1.9.0",
+    "summary": "PyAEDT 1.9.0 is importable and ansysedt.exe exists. A live Maxwell 3-D session/solve was NOT executed in this run; no Maxwell result is claimed.",
+    "existing_local_evidence": "Sibling project 100W LLC review contains a Maxwell 2026 R1 archive and a reopened-model report (磁件设计与验收.md, 参数交叉校验.json). That is prior project evidence, not a new PM-DOS live run and not reused as a PM-DOS simulation result.",
+    "scaffold_script": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\adapters\\maxwell\\maxwell_via_scaffold_UNVERIFIED.py",
+    "scaffold_note": "UNVERIFIED scaffold only; not executed, not a solver result."
+  },
+  "plecs": {
+    "capability": "M09_PLECS",
+    "status": "INSTALLED_UNVERIFIED_AUTOMATION",
+    "live_simulation_executed": false,
+    "executables": [
+      "D:\\PLECS\\PLECS.exe",
+      "D:\\PLECS\\PLECS_server.exe"
+    ],
+    "examples_dir_exists": true,
+    "documented_in_pm_dos": "No verified non-interactive PLECS batch invocation is established in V0.1. The native sibling LLC16K.plecs project exists, but launching it is outside V0.1 automation.",
+    "contract": {
+      "inputs": [
+        "OperatingPoint",
+        "Lm",
+        "Lr",
+        "Cr",
+        "turns_ratio",
+        "parasitic_R_ac"
+      ],
+      "outputs": [
+        "phase_current_waveforms",
+        "i_rms_by_winding",
+        "harmonics",
+        "P_loss",
+        "ZVS_margin"
+      ],
+      "gate": "A PLECS waveform may be used by the data factory only after a run manifest (model hash, solver settings, stop time, version, log hash) is stored."
+    },
+    "sibling_model_header": {
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\100W半桥同步整流LLC\\V1.6_样机验证\\R1.6K_四层同板评审\\04_PLECS\\LLC16K.plecs",
+      "exists": true,
+      "size_bytes": 100882,
+      "Name": "LLC16K",
+      "Version": "4.7",
+      "CircuitModel": "ContStateSpace",
+      "StartTime": "0.0",
+      "TimeSpan": "0.475",
+      "Timeout": "",
+      "Solver": "radau",
+      "MaxStep": "2.0e-7",
+      "InitStep": "1",
+      "FixedStep": "1e-3",
+      "model_hash_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+      "executed": false
+    }
+  },
+  "kicad": {
+    "capability": "M11_EDA_KiCad",
+    "tools": {
+      "kicad_cli": "D:\\kicad\\KiCad\\bin\\kicad-cli.exe",
+      "kicad_python": "D:\\kicad\\KiCad\\bin\\python.exe"
+    },
+    "status": "VERIFIED_INTERFACE",
+    "kicad_cli_version_output": "10.0.3",
+    "kicad_cli_returncode": 0,
+    "pcbnew_import_returncode": 0,
+    "pcbnew_version_output": "10.0.3",
+    "pcbnew_import_error": "",
+    "pcbnew_headless_create_verify": "verified separately by tests/test_eda_kicad.py",
+    "summary": "kicad-cli and bundled pcbnew Python are callable; research board generation is supported.",
+    "live_board_build": {
+      "pcbnew_version": "10.0.3",
+      "output": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\capability\\kicad_via_coupon.kicad_pcb",
+      "saved": true,
+      "reloaded_via_count": 20,
+      "reloaded_track_count": 1,
+      "net_count": 2,
+      "annotation": "PM-DOS BENCHMARK-001 RESEARCH COUPON - NOT FOR FABRICATION",
+      "returncode": 0,
+      "stderr_tail": "",
+      "research_only": true
+    },
+    "drc": {
+      "command": [
+        "D:\\kicad\\KiCad\\bin\\kicad-cli.exe",
+        "pcb",
+        "drc",
+        "--format",
+        "json",
+        "-o",
+        "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\capability\\kicad_via_coupon_drc.json",
+        "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\capability\\kicad_via_coupon.kicad_pcb"
+      ],
+      "returncode": 0,
+      "stdout_tail": "发现 25 条违规项\n发现 18 个未连接的项目\n保存 DRC 报告到 C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\capability\\kicad_via_coupon_drc.json",
+      "stderr_tail": "",
+      "report_exists": true,
+      "violation_count": 25,
+      "unconnected_count": 18,
+      "schema_violations": 0,
+      "report_summary": {
+        "date": "2026-12-28T01:01:17",
+        "kicad_version": "10.0.3",
+        "coordinate_units": "mm"
+      },
+      "note": "DRC result is an EDA-rule check only; not electrical, insulation, thermal or fabrication release."
+    },
+    "pcb_sha256": "a6630f454c5e3e9adb220aabafe16e629407893e676a610756044c73778ccf6a",
+    "capability_status": "VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC",
+    "drc_note": "DRC report is from a research-only via-array coupon without full schematic/pads; violations are expected and are recorded, not hidden."
+  },
+  "zotero": {
+    "exists": true,
+    "path": "D:\\文献\\ZoteroData\\zotero.sqlite",
+    "readonly_uri": "mode=ro&immutable=1",
+    "items": 333,
+    "collections": [
+      {
+        "collectionID": 133,
+        "collectionName": "01_高频磁",
+        "key": "I4ZLS2BN",
+        "parentCollectionID": null
+      },
+      {
+        "collectionID": 134,
+        "collectionName": "02_平面变压器设计",
+        "key": "H46ETA57",
+        "parentCollectionID": null
+      },
+      {
+        "collectionID": 135,
+        "collectionName": "03_磁集成",
+        "key": "P4UIFB6A",
+        "parentCollectionID": null
+      },
+      {
+        "collectionID": 136,
+        "collectionName": "04_AIDC供电",
+        "key": "2ZUNBNGZ",
+        "parentCollectionID": null
+      },
+      {
+        "collectionID": 138,
+        "collectionName": "绕组铜损与2D–3D建模",
+        "key": "TNR7C6KR",
+        "parentCollectionID": 134
+      },
+      {
+        "collectionID": 139,
+        "collectionName": "PCB",
+        "key": "WG4PZA65",
+        "parentCollectionID": null
+      },
+      {
+        "collectionID": 140,
+        "collectionName": "PCB_补充参考（经典/基础）",
+        "key": "A96VKI78",
+        "parentCollectionID": 139
+      },
+      {
+        "collectionID": 145,
+        "collectionName": "PCB平面变压器Layout专项",
+        "key": "3DK24G7W",
+        "parentCollectionID": 139
+      },
+      {
+        "collectionID": 146,
+        "collectionName": "01 英诺赛科12kW样机",
+        "key": "AAJZBLXY",
+        "parentCollectionID": 145
+      },
+      {
+        "collectionID": 147,
+        "collectionName": "02 同类型工程参考设计",
+        "key": "HXKAZ745",
+        "parentCollectionID": 145
+      },
+      {
+        "collectionID": 148,
+        "collectionName": "03 PCB绕组绘制与叠层",
+        "key": "R6M67MSV",
+        "parentCollectionID": 145
+      },
+      {
+        "collectionID": 149,
+        "collectionName": "04 铜箔出线与端接设计",
+        "key": "A5WWZLVY",
+        "parentCollectionID": 145
+      },
+      {
+        "collectionID": 150,
+        "collectionName": "05 过孔位置与阵列排列",
+        "key": "ATUEU7TH",
+        "parentCollectionID": 145
+      },
+      {
+        "collectionID": 151,
+        "collectionName": "06 孔径、孔铜及电流密度",
+        "key": "W7FSGNFQ",
+        "parentCollectionID": 145
+      },
+      {
+        "collectionID": 152,
+        "collectionName": "07 多层绕组连接与均流",
+        "key": "JKTSP4S4",
+        "parentCollectionID": 145
+      },
+      {
+        "collectionID": 153,
+        "collectionName": "08 同步整流及大电流汇流",
+        "key": "39IFM2BK",
+        "parentCollectionID": 145
+      },
+      {
+        "collectionID": 154,
+        "collectionName": "09 PCB制造与绝缘工艺",
+        "key": "D68ULKHE",
+        "parentCollectionID": 145
+      },
+      {
+        "collectionID": 155,
+        "collectionName": "10 电磁及热仿真验证",
+        "key": "IZMU77YS",
+        "parentCollectionID": 145
+      }
+    ],
+    "attachments": 115
+  },
+  "project_resources": {
+    "100W_LLC_review": {
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\100W半桥同步整流LLC\\V1.6_样机验证\\R1.6K_四层同板评审\\00_评审结论.md",
+      "exists": true,
+      "size_bytes": 4794,
+      "sha256": "977f7a0de972bf2d32e02a4ec6facb983992a33efeb8570c5ceca6de54d9ecf2",
+      "access": "read-only reference; not modified by PM-DOS"
+    },
+    "100W_Maxwell_report": {
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\100W半桥同步整流LLC\\V1.6_样机验证\\R1.6K_四层同板评审\\02_Maxwell\\磁件设计与验收.md",
+      "exists": true,
+      "size_bytes": 5029,
+      "sha256": "37993a64d51fd4c33b0e74dddd5b52e3be7a62faf758139f3cc46d9707fb0706",
+      "access": "read-only reference; not modified by PM-DOS"
+    },
+    "100W_PLECS_model": {
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\100W半桥同步整流LLC\\V1.6_样机验证\\R1.6K_四层同板评审\\04_PLECS\\LLC16K.plecs",
+      "exists": true,
+      "size_bytes": 100882,
+      "sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+      "access": "read-only reference; not modified by PM-DOS"
+    },
+    "100W_Dowell_results": {
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\100W半桥同步整流LLC\\V1.6_样机验证\\R1.6K_四层同板评审\\05_波形损耗与热\\分项计算\\dowell.csv",
+      "exists": true,
+      "size_bytes": 13426,
+      "sha256": "d77490c024e5b1a9046e4c52fbddfe8c77a9048728d921628d0e2daa10f45dbc",
+      "access": "read-only reference; not modified by PM-DOS"
+    },
+    "16500W_AGENTS": {
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\面向800 V高压直流供电架构的16.5 kW高功率密度ISOP LLC变换器及平面磁集成技术研究\\AGENTS.md",
+      "exists": true,
+      "size_bytes": 2424,
+      "sha256": "1b1656755e9f9b09f105f6f95cc7f44ec6bd149cf133673b0ac90d30b912b916",
+      "access": "read-only reference; not modified by PM-DOS"
+    },
+    "learning_brief_Dowell_PEF_Maxwell": {
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\学习简报\\100W半桥同步整流LLC_磁件学习简报_Dowell-PEF-Maxwell.docx",
+      "exists": true,
+      "size_bytes": 1349539,
+      "sha256": "5a56c98e2d438b676d12c31b54de1be622f0b43e60bb9eab0497d20fac6eb831",
+      "access": "read-only reference; not modified by PM-DOS"
+    },
+    "learning_brief_AIDC_planar": {
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\学习简报\\AIDC机架电源与平面变压器学习简报.docx",
+      "exists": true,
+      "size_bytes": 4199426,
+      "sha256": "9c9579eb04d878d35901ac9dbdc847d80df983939d1f320c4d202499c00e5007",
+      "access": "read-only reference; not modified by PM-DOS"
+    }
+  },
+  "dowell_reuse_observation": {
+    "standalone_dowell_source_found_in_sibling_ahb": false,
+    "dowell_result_data_found": "C:\\Users\\19863\\Desktop\\AHB\\100W半桥同步整流LLC\\V1.6_样机验证\\R1.6K_四层同板评审\\05_波形损耗与热\\分项计算\\dowell.csv",
+    "brief_found": "100W半桥同步整流LLC_磁件学习简报_Dowell-PEF-Maxwell.docx (read-only inventory; not re-derived as code)",
+    "action": "Implemented classical Dowell foil factor and layer-resolved 1-D solver; cross-checked against each other by unit test and hand calculation."
+  },
+  "capability_matrix": {
+    "python_core_packages": "VERIFIED_IMPORTED",
+    "matlab_cli": "VERIFIED_CLI",
+    "femm_current_flow_live": "VERIFIED_LIVE_CURRENT_FLOW_DC_2D",
+    "femm_ac_eddy_current": "NOT_SUPPORTED_BY_FEMM_CURRENT_FLOW; use Maxwell/FEMM magnetics limitations as documented",
+    "maxwell_pyaedt_live": "NOT_EXECUTED_IN_THIS_RUN; interface detected=INTERFACE_AVAILABLE_NOT_EXECUTED",
+    "plecs_live": "NOT_EXECUTED; INSTALLED_UNVERIFIED_AUTOMATION",
+    "kicad_build_and_drc": "VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC",
+    "zotero_readonly": "VERIFIED_READONLY_CATALOG",
+    "openalex": "VERIFIED_IN_LITERATURE_RUN"
+  }
+}
