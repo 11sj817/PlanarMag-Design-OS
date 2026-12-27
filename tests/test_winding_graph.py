@@ -133,5 +133,75 @@ class TestWindingGraph(unittest.TestCase):
         self.assertIn("CROSS_WINDING_SHORT", _codes(res))
 
 
+    def test_empty_winding_rejected(self):
+        w = WindingSpec(winding_id="W1", name="P", side="primary", expected_turns=4, terminal_a="A", terminal_b="B", layers=[], provenance=PROV)
+        res = check_winding_graph(_graph([w], [_node("A"), _node("B")], []))
+        self.assertFalse(res.ok)
+        self.assertIn("EMPTY_WINDING", _codes(res))
+        self.assertFalse(res.winding_summary["W1"]["connected"])
+
+    def test_missing_terminals_rejected(self):
+        w = WindingSpec(winding_id="W1", name="P", side="primary", expected_turns=2, layers=[_layer("P1", "W1"), _layer("P2", "W1")], provenance=PROV)
+        nodes = [_node(x) for x in ["A", "B", "C"]]
+        edges = [_edge("E1", "A", "B", "W1", "P1", 1, 1), _edge("E2", "B", "C", "W1", "P2", 1, 1)]
+        res = check_winding_graph(_graph([w], nodes, edges))
+        self.assertFalse(res.ok)
+        self.assertIn("MISSING_TERMINAL", _codes(res))
+
+    def test_default_expected_polarity_reversal_detected(self):
+        w = WindingSpec(winding_id="W1", name="P", side="primary", expected_turns=None, expected_polarity=1, terminal_a="A", terminal_b="C", layers=[_layer("P1", "W1"), _layer("P2", "W1")], provenance=PROV)
+        nodes = [_node(x) for x in ["A", "B", "C"]]
+        edges = [_edge("E1", "A", "B", "W1", "P1", 1, -1), _edge("E2", "B", "C", "W1", "P2", 1, -1)]
+        res = check_winding_graph(_graph([w], nodes, edges))
+        self.assertFalse(res.ok)
+        self.assertIn("POLARITY_REVERSED", _codes(res))
+
+    def test_antiparallel_branch_reports_polarity_mismatch(self):
+        w = WindingSpec(winding_id="W1", name="P", side="primary", expected_turns=1, terminal_a="A", terminal_b="B", layers=[_layer("P1", "W1"), _layer("P2", "W1")], provenance=PROV)
+        nodes = [_node("A"), _node("B")]
+        edges = [_edge("E1", "A", "B", "W1", "P1", 1, 1), _edge("E2", "A", "B", "W1", "P2", 1, -1)]
+        res = check_winding_graph(_graph([w], nodes, edges))
+        self.assertFalse(res.ok)
+        self.assertIn("PARALLEL_POLARITY_MISMATCH", _codes(res))
+
+    def test_three_layer_closed_ring_is_shorted_turn(self):
+        layers = [_layer("P1", "W1"), _layer("P2", "W1"), _layer("P3", "W1")]
+        w = WindingSpec(winding_id="W1", name="P", side="primary", expected_turns=1, terminal_a="A", terminal_b="B", layers=layers, provenance=PROV)
+        nodes = [_node(x) for x in ["A", "B", "C"]]
+        edges = [_edge("E1", "A", "B", "W1", "P1", 1, 1), _edge("E2", "B", "C", "W1", "P2", 1, 1), _edge("E3", "C", "A", "W1", "P3", 1, 1)]
+        res = check_winding_graph(_graph([w], nodes, edges))
+        self.assertFalse(res.ok)
+        self.assertIn("SHORTED_TURN", _codes(res))
+        self.assertNotIn("PARALLEL_TURNS_MISMATCH", _codes(res))
+
+    def test_mislabelled_via_is_not_a_primary_secondary_short(self):
+        w1 = WindingSpec(winding_id="W1", name="P", side="primary", expected_turns=2, terminal_a="A", terminal_b="B", layers=[_layer("P1", "W1"), _layer("P2", "W1")], provenance=PROV)
+        w2 = WindingSpec(winding_id="W2", name="S", side="secondary", expected_turns=1, terminal_a="SA", terminal_b="SB", layers=[_layer("S1", "W2", "secondary")], provenance=PROV)
+        nodes = [_node(x) for x in ["A", "X", "Y", "B", "SA", "SB"]]
+        edges = [
+            _edge("E1", "A", "X", "W1", "P1", 1, 1),
+            _edge("VIA", "X", "Y", "W2", None, 0, 1, kind="via"),  # mislabelled via on primary path
+            _edge("E2", "Y", "B", "W1", "P2", 1, 1),
+            _edge("ES", "SA", "SB", "W2", "S1", 1, 1),
+        ]
+        res = check_winding_graph(_graph([w1, w2], nodes, edges))
+        self.assertTrue(res.ok, res.findings)
+        self.assertNotIn("PRIMARY_SECONDARY_SHORT", _codes(res))
+        self.assertIn("WINDING_LABEL_MISMATCH", _codes(res))
+        self.assertEqual(res.winding_summary["W1"]["terminal_path_signed_turns"], 2)
+
+    def test_invalid_turns_and_polarity_fields(self):
+        w = WindingSpec(winding_id="W1", name="P", side="primary", expected_turns=2, terminal_a="A", terminal_b="B", layers=[_layer("P1", "W1")], provenance=PROV)
+        nodes = [_node(x) for x in ["A", "X", "B"]]
+        edges = [
+            _edge("E1", "A", "X", "W1", "P1", 1, 0),  # invalid polarity
+            _edge("V1", "X", "B", "W1", None, 7, 1, kind="via"),  # non-layer edge with turns != 0
+        ]
+        res = check_winding_graph(_graph([w], nodes, edges))
+        self.assertFalse(res.ok)
+        self.assertIn("INVALID_POLARITY", _codes(res))
+        self.assertIn("INVALID_TURNS", _codes(res))
+
+
 if __name__ == "__main__":
     unittest.main()

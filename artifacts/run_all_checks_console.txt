@@ -7,10 +7,10 @@
     "required_diameter_for_n20_mm": 0.2869373190191955
   },
   "optimization": {
-    "candidate_count": 73,
+    "candidate_count": 81,
     "feasible_count": 73,
-    "pareto_front_count": 70,
-    "recommended_candidate_id": "d500um-t25um-N18-r3c6"
+    "pareto_front_count": 10,
+    "recommended_candidate_id": "d500um-t25um-N21-r3c7"
   }
 }
 [1/5] Zotero read-only catalog ...
@@ -51,86 +51,95 @@ Done.
   "python_core_packages": "VERIFIED_IMPORTED",
   "matlab_cli": "VERIFIED_CLI",
   "femm_current_flow_live": "VERIFIED_LIVE_CURRENT_FLOW_DC_2D",
-  "femm_ac_eddy_current": "NOT_SUPPORTED_BY_FEMM_CURRENT_FLOW; use Maxwell/FEMM magnetics limitations as documented",
+  "femm_ac_eddy_current": "NOT_RUN / NOT_SUPPORTED_BY_FEMM_CURRENT_FLOW; only DC 2-D current-flow was executed; AC/3-D copper-loss solver not run",
   "maxwell_pyaedt_live": "NOT_EXECUTED_IN_THIS_RUN; interface detected=INTERFACE_AVAILABLE_NOT_EXECUTED",
   "plecs_live": "NOT_EXECUTED; INSTALLED_UNVERIFIED_AUTOMATION",
-  "kicad_build_and_drc": "VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC",
+  "kicad_build_and_drc": "VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC; drc_clean=False (violations=25, unconnected=18)",
   "zotero_readonly": "VERIFIED_READONLY_CATALOG",
-  "openalex": "VERIFIED_IN_LITERATURE_RUN"
+  "openalex_and_literature_workflow": "RECORDED_IN artifacts/literature/literature_learning_summary.json (not produced by this capability script)"
 }
-[1/7] Dowell L1 dataset ...
+[1/8] Dowell L1 dataset ...
       24 Dowell runs
-[2/7] FEMM current-flow initial sweep ...
-      20/20 FEMM coupons PASSED in 26.9s
-[3/7] Train model v001 ...
-      v001 selected: bootstrap_ridge_poly2 val rmse 0.02755 test R2 -0.3458
-[4/7] Active-learning batch (real FEMM) ...
-      round AL-20261227T170149Z status=COMPLETED selected=6
-[5/7] Retrain v002 ...
-      v002 selected: gpr val rmse 0.00218 test R2 0.9979
-[6/7] Untouched verification batch (real FEMM) + frozen evaluation ...
-      5/5 verification coupons PASSED
-      frozen v002 VERIFY R2 0.9975 MAPE 0.335 max rel % 0.582
-      final release gate: True {'test': True, 'verify': True}
-[7/7] Wrote C:\Users\19863\Desktop\AHB\平面变压器自动化设计仿真平台\PlanarMag-Design-OS\artifacts\data_factory\data_factory_summary.json
+[2/8] FEMM current-flow initial sweep ...
+      20/20 FEMM coupons PASSED in 27.5s
+[3/8] Train model v001 ...
+      v001: bootstrap_ridge_poly2 test R2 -0.3458 MAPE 6.272
+[4/8] Active-learning round 1 (real FEMM) ...
+      round AL-20261227T173715Z status=COMPLETED selected=6
+      v002: gpr test R2 0.9983 MAPE 0.259
+[5/8] VERIFY batch A + strict gate on v002 ...
+      VERIFY in-domain 0/5; R2=0.9952; gate=False reason_domain_ok=False
+[6/8] Deliberate domain-expansion batch (real FEMM) + train v003 ...
+      expansion status=COMPLETED solved=10
+      v003: gpr test R2 0.9986 MAPE 0.228
+[7/8] Untouched VERIFY2 batch (real FEMM) + frozen evaluations ...
+      v003 VERIFY2 in-domain 5/5; R2=0.9941; MAPE=0.449%
+      v003 final gate: True {'test': True, 'verify2': True} domain_ok True
+[8/9] FEMM mesh-convergence study + N=20 layout optimization (real FEMM DC 2-D) ...
+      mesh_converged=True change(K_geom)=0.002%
+      layout scan 12/12 PASSED; best=layout20-r5c4-rect-p1.0 K_geom=1.4628
+[9/9] Writing summary ...
+      Wrote C:\Users\19863\Desktop\AHB\平面变压器自动化设计仿真平台\PlanarMag-Design-OS\artifacts\data_factory\data_factory_summary.json
 {
   "db_path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\databases\\simulation_factory.sqlite",
-  "runs": 55,
-  "samples": 55,
-  "models": 2,
-  "active_rounds": 1,
+  "runs": 82,
+  "samples": 82,
+  "models": 3,
+  "active_rounds": 2,
   "by_tier": {
     "L1_DOWELL": 24,
-    "L2_FEMM_2D": 31
+    "L2_FEMM_2D": 58
   },
   "by_target": {
     "f_r_total": 24,
-    "geometry_factor_total": 31
+    "geometry_factor_total": 58
   },
   "by_split": {
-    "FIT": 18,
+    "FIT": 28,
+    "LAYOUT_SCAN": 12,
     "TEST": 4,
     "UNASSIGNED": 24,
     "VAL": 4,
-    "VERIFY": 5
+    "VERIFY": 5,
+    "VERIFY2": 5
   },
   "model_status": {
-    "CANDIDATE": 1,
+    "CANDIDATE": 2,
     "RELEASED_RESEARCH": 1
   }
 }
 Wrote 19 schemas to C:\Users\19863\Desktop\AHB\平面变压器自动化设计仿真平台\PlanarMag-Design-OS\schemas
-Wrote artifacts/V0_1_RUN_REPORT.md and validation + manifest
-tests: 63 OK: True
+Wrote artifacts/V0_1_RUN_REPORT.md validation, manifest + verification
+tests: 82 OK: True manifest: VERIFIED 48 files
 
 ===== BENCHMARK-001 L0 =====
 $ D:\DevTools\Python313\python.exe scripts/run_v01_benchmark.py
-[BENCHMARK-001 L0] rc=0 elapsed=4.4s
+[BENCHMARK-001 L0] rc=0 elapsed=4.7s
 
 ===== literature learning =====
 $ D:\DevTools\Python313\python.exe scripts/run_literature_learning.py
-[literature learning] rc=0 elapsed=38.3s
+[literature learning] rc=0 elapsed=38.8s
 
 ===== capability checks =====
 $ D:\DevTools\Python313\python.exe scripts/run_capability_checks.py
-[capability checks] rc=0 elapsed=30.3s
+[capability checks] rc=0 elapsed=57.6s
 
 ===== simulation data factory + active learning =====
 $ D:\DevTools\Python313\python.exe scripts/run_simulation_factory.py --fresh --budget 6
-[simulation data factory + active learning] rc=0 elapsed=47.9s
+[simulation data factory + active learning] rc=0 elapsed=110.2s
 
 ===== export JSON schemas =====
 $ D:\DevTools\Python313\python.exe scripts/export_schemas.py
-[export JSON schemas] rc=0 elapsed=0.5s
+[export JSON schemas] rc=0 elapsed=0.7s
 
 ===== unittest suite =====
 $ D:\DevTools\Python313\python.exe -m unittest discover -s tests -v
 
-[unittest suite] rc=0 elapsed=11.6s
+[unittest suite] rc=0 elapsed=15.5s
 
 ===== build V0.1 report/validation/manifest =====
 $ D:\DevTools\Python313\python.exe scripts/build_report.py
-[build V0.1 report/validation/manifest] rc=0 elapsed=2.1s
+[build V0.1 report/validation/manifest] rc=0 elapsed=2.4s
 
 ===== SUMMARY =====
 PASS  BENCHMARK-001 L0

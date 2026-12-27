@@ -1,4 +1,8 @@
-"""BENCHMARK-001 artifact and optimization tests (re-runs L0 benchmark into project artifacts)."""
+"""Read-only checks of the persisted BENCHMARK-001 artifacts.
+
+These tests intentionally do NOT regenerate artifacts, so the delivered manifest
+hashes stay valid.  Regenerate artifacts explicitly with scripts/run_v01_benchmark.py.
+"""
 
 from __future__ import annotations
 
@@ -8,16 +12,15 @@ from pathlib import Path
 
 import pandas as pd
 
-from planarmag.reporting.benchmark import run_benchmark_001
-
 ROOT = Path(__file__).resolve().parents[1]
+ART = ROOT / "artifacts" / "benchmark-001"
 
 
-class TestBenchmark001(unittest.TestCase):
+class TestBenchmark001Artifacts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.summary = run_benchmark_001(ROOT)
-        cls.art = ROOT / "artifacts" / "benchmark-001"
+        cls.summary = json.loads((ART / "benchmark_001_summary.json").read_text(encoding="utf-8"))
+        cls.opt = json.loads((ART / "optimization_result.json").read_text(encoding="utf-8"))
 
     def test_reference_expectations(self):
         ref = self.summary["reference"]
@@ -30,7 +33,7 @@ class TestBenchmark001(unittest.TestCase):
         self.assertLess(ref["required_diameter_for_n20_check"]["d_0.30_mm_gives_loss_w"], 0.25)
 
     def test_via_table_complete(self):
-        df = pd.read_csv(self.art / "via_diameter_plating_table.csv")
+        df = pd.read_csv(ART / "via_diameter_plating_table.csv")
         self.assertEqual(len(df), 10)
         self.assertEqual(set(df["finished_diameter_mm"].round(2)), {0.20, 0.25, 0.30, 0.40, 0.50})
         self.assertEqual(set(df["plating_um"]), {18, 25})
@@ -39,33 +42,38 @@ class TestBenchmark001(unittest.TestCase):
         self.assertEqual(int(row["min_vias"]), 20)
 
     def test_optimization_constraints_and_pareto(self):
-        cand = pd.read_csv(self.art / "via_optimization_candidates.csv")
-        self.assertGreater(len(cand), 30)
-        self.assertTrue(cand["feasible"].all())
-        self.assertTrue((cand["total_loss_w"] <= 0.25 + 1e-12).all())
+        cand = pd.read_csv(ART / "via_optimization_candidates.csv")
+        self.assertGreater(len(cand), 50)
+        self.assertGreater(self.opt["candidate_count"], self.opt["feasible_count"])  # constraint filter really removes candidates
+        self.assertTrue((~cand["feasible"]).any())
+        self.assertTrue((cand["total_loss_w"][cand["feasible"]] <= 0.25 + 1e-12).all())
         self.assertTrue(cand["drc_geometry_ok"].all())
-        front = pd.read_csv(self.art / "via_pareto_front.csv")
+        objs = list(self.opt["objective_names"])
+        self.assertEqual(objs, ["total_loss_w", "footprint_area_m2", "n_vias"])
+        self.assertAlmostEqual(sum(self.opt["weights_teaching"].values()), 1.0, places=12)
+        front = pd.read_csv(ART / "via_pareto_front.csv")
         self.assertGreaterEqual(len(front), 1)
-        # No feasible candidate should dominate a front member on all four minimized objectives
-        objs = ["total_loss_w", "footprint_area_m2", "n_vias", "copper_volume_m3"]
+        self.assertEqual(len(front), self.opt["pareto_front_count"])
+        # No feasible candidate should dominate a front member on all three objectives.
+        feas = cand[cand["feasible"]]
         for _, f in front.iterrows():
             dominated = False
-            for _, c in cand.iterrows():
+            for _, c in feas.iterrows():
                 if c["candidate_id"] == f["candidate_id"]:
                     continue
                 if all(c[k] <= f[k] + 1e-15 for k in objs) and any(c[k] < f[k] - 1e-15 for k in objs):
                     dominated = True
                     break
             self.assertFalse(dominated, f"front point dominated: {f['candidate_id']}")
-        opt = json.loads((self.art / "optimization_result.json").read_text(encoding="utf-8"))
-        self.assertEqual(opt["evidence_tier"], "L0_THEORY")
-        self.assertEqual(opt["recommended_candidate_id"], self.summary["optimization"]["recommended_candidate_id"])
+        self.assertEqual(self.opt["evidence_tier"], "L0_THEORY")
+        self.assertEqual(self.opt["recommended_candidate_id"], self.summary["optimization"]["recommended_candidate_id"])
+        self.assertIn(self.opt["recommended_candidate_id"], set(cand[cand["feasible"]]["candidate_id"]))
 
     def test_geometry_and_dowell_artifacts(self):
-        exits = json.loads((self.art / "copper_exit_variants.json").read_text(encoding="utf-8"))
+        exits = json.loads((ART / "copper_exit_variants.json").read_text(encoding="utf-8"))
         self.assertEqual(set(exits["variants"]), {"straight", "taper", "straight_neck", "branch"})
         for name in ["copper_exit_variants.png", "via_scan_loss_vs_diameter.png", "pareto_via.png", "recommended_via_layout.png", "dowell_fr_scan.png"]:
-            p = self.art / name
+            p = ART / name
             self.assertTrue(p.exists() and p.stat().st_size > 1000, name)
         d400 = [r for r in self.summary["dowell_at_400khz"] if r["copper_thickness_um"] == 70]
         block = next(r for r in d400 if r["sequence"] == "block_PPPPSSSS")
@@ -74,7 +82,7 @@ class TestBenchmark001(unittest.TestCase):
 
     def test_teaching_scope_marked(self):
         self.assertEqual(self.summary["status_scope"], "L0 analytical / teaching benchmark; NOT_RELEASED")
-        layout = json.loads((self.art / "recommended_via_layout.json").read_text(encoding="utf-8"))
+        layout = json.loads((ART / "recommended_via_layout.json").read_text(encoding="utf-8"))
         self.assertIn("NOT a manufacturing release", layout["geometry_rule_note"])
         self.assertEqual(len(layout["vias"]), int(layout["rows"]) * int(layout["cols"]))
 

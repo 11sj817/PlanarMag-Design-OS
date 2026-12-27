@@ -1,29 +1,31 @@
 {
-  "generated_at": "2026-12-27T17:02:05+00:00",
+  "generated_at": "2026-12-27T17:38:33+00:00",
   "db_path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\databases\\simulation_factory.sqlite",
   "db_summary": {
     "db_path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\databases\\simulation_factory.sqlite",
-    "runs": 55,
-    "samples": 55,
-    "models": 2,
-    "active_rounds": 1,
+    "runs": 82,
+    "samples": 82,
+    "models": 3,
+    "active_rounds": 2,
     "by_tier": {
       "L1_DOWELL": 24,
-      "L2_FEMM_2D": 31
+      "L2_FEMM_2D": 58
     },
     "by_target": {
       "f_r_total": 24,
-      "geometry_factor_total": 31
+      "geometry_factor_total": 58
     },
     "by_split": {
-      "FIT": 18,
+      "FIT": 28,
+      "LAYOUT_SCAN": 12,
       "TEST": 4,
       "UNASSIGNED": 24,
       "VAL": 4,
-      "VERIFY": 5
+      "VERIFY": 5,
+      "VERIFY2": 5
     },
     "model_status": {
-      "CANDIDATE": 1,
+      "CANDIDATE": 2,
       "RELEASED_RESEARCH": 1
     }
   },
@@ -212,22 +214,22 @@
     },
     "data_hash": "ba7db904cdbb76f6f3099aab7de0bf34efb4382b42c84b9992f109457fa3ad9f"
   },
-  "model_v1_verify": {
-    "n": 5,
-    "mae": 0.04664085452540312,
-    "rmse": 0.06495663471710973,
-    "r2": 0.6638166056560595,
-    "mape_pct": 3.388874337405333,
-    "max_abs_error": 0.11735261891462989,
-    "max_abs_rel_error_pct": 8.715651932530218,
-    "mean_error_bias": 0.044154591360666504
+  "model_v1_test_metrics": {
+    "n": 4,
+    "mae": 0.08765874554513992,
+    "rmse": 0.10797741329808389,
+    "r2": -0.3458411271789552,
+    "mape_pct": 6.272171222267891,
+    "max_abs_error": 0.18784678463192583,
+    "max_abs_rel_error_pct": 14.12506557015701,
+    "mean_error_bias": 0.08765874554513992
   },
   "active_round": {
-    "round_id": "AL-20261227T170149Z",
+    "round_id": "AL-20261227T173715Z",
     "status": "COMPLETED",
     "pool_size": 74,
-    "eligible_in_domain": 26,
-    "excluded_out_of_domain": 48,
+    "eligible_in_domain": 8,
+    "excluded_out_of_domain": 66,
     "selected": [
       {
         "design": {
@@ -245,15 +247,14 @@
           "edge_margin_mm": 1.2,
           "copper_thickness_um": 35.0,
           "family": "r1_rect",
-          "coupon_id": "AL-20261227T170149Z-01"
+          "coupon_id": "AL-20261227T173715Z-01"
         },
         "selection_reason": "HIGH_UNCERTAINTY",
         "predicted_k": 1.36297713121127,
         "uncertainty_std": 0.14281117925448494,
-        "run_id": "femm-AL-20261227T170149Z-01",
+        "run_id": "femm-AL-20261227T173715Z-01",
         "run_status": "PASSED",
-        "actual_k_geom": 1.1775921681008175,
-        "uncertainty_std_actual": null
+        "actual_k_geom": 1.1775921681008175
       },
       {
         "design": {
@@ -271,15 +272,14 @@
           "edge_margin_mm": 1.2,
           "copper_thickness_um": 35.0,
           "family": "r2_staggered",
-          "coupon_id": "AL-20261227T170149Z-02"
+          "coupon_id": "AL-20261227T173715Z-02"
         },
         "selection_reason": "HIGH_UNCERTAINTY",
         "predicted_k": 1.4208156676626686,
         "uncertainty_std": 0.10626495431236044,
-        "run_id": "femm-AL-20261227T170149Z-02",
+        "run_id": "femm-AL-20261227T173715Z-02",
         "run_status": "PASSED",
-        "actual_k_geom": 1.2776096496474725,
-        "uncertainty_std_actual": null
+        "actual_k_geom": 1.2776096496474725
       },
       {
         "design": {
@@ -297,15 +297,14 @@
           "edge_margin_mm": 1.2,
           "copper_thickness_um": 35.0,
           "family": "r3_rect",
-          "coupon_id": "AL-20261227T170149Z-03"
+          "coupon_id": "AL-20261227T173715Z-03"
         },
         "selection_reason": "LOW_PREDICTED_LOSS",
         "predicted_k": 1.3623950341454354,
         "uncertainty_std": 0.057280237709576874,
-        "run_id": "femm-AL-20261227T170149Z-03",
+        "run_id": "femm-AL-20261227T173715Z-03",
         "run_status": "PASSED",
-        "actual_k_geom": 1.4700366236616234,
-        "uncertainty_std_actual": null
+        "actual_k_geom": 1.4700366236616234
       },
       {
         "design": {
@@ -323,15 +322,14 @@
           "edge_margin_mm": 1.2,
           "copper_thickness_um": 35.0,
           "family": "r2_rect",
-          "coupon_id": "AL-20261227T170149Z-04"
+          "coupon_id": "AL-20261227T173715Z-04"
         },
         "selection_reason": "LOW_PREDICTED_LOSS",
         "predicted_k": 1.3701830372963526,
         "uncertainty_std": 0.03176198402096397,
-        "run_id": "femm-AL-20261227T170149Z-04",
+        "run_id": "femm-AL-20261227T173715Z-04",
         "run_status": "PASSED",
-        "actual_k_geom": 1.5057543679433654,
-        "uncertainty_std_actual": null
+        "actual_k_geom": 1.5057543679433654
       },
       {
         "design": {
@@ -349,15 +347,14 @@
           "edge_margin_mm": 1.2,
           "copper_thickness_um": 35.0,
           "family": "r1_rect",
-          "coupon_id": "AL-20261227T170149Z-05"
+          "coupon_id": "AL-20261227T173715Z-05"
         },
         "selection_reason": "BALANCED_LCB_BETA_1.0",
         "predicted_k": 1.3872393423147498,
         "uncertainty_std": 0.07494837798206093,
-        "run_id": "femm-AL-20261227T170149Z-05",
+        "run_id": "femm-AL-20261227T173715Z-05",
         "run_status": "PASSED",
-        "actual_k_geom": 1.492897578076241,
-        "uncertainty_std_actual": null
+        "actual_k_geom": 1.492897578076241
       },
       {
         "design": {
@@ -375,15 +372,14 @@
           "edge_margin_mm": 1.2,
           "copper_thickness_um": 35.0,
           "family": "r2_staggered",
-          "coupon_id": "AL-20261227T170149Z-06"
+          "coupon_id": "AL-20261227T173715Z-06"
         },
         "selection_reason": "BALANCED_LCB_BETA_1.0",
         "predicted_k": 1.4160276754259702,
         "uncertainty_std": 0.06748233389847717,
-        "run_id": "femm-AL-20261227T170149Z-06",
+        "run_id": "femm-AL-20261227T173715Z-06",
         "run_status": "PASSED",
-        "actual_k_geom": 1.5891770549724131,
-        "uncertainty_std_actual": null
+        "actual_k_geom": 1.5891770549724131
       }
     ]
   },
@@ -395,81 +391,57 @@
     "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\models\\via-coupon-kgeom-dc\\v002",
     "train_metrics": {
       "n": 22,
-      "mae": 7.701712170036436e-08,
-      "rmse": 9.527540319219136e-08,
-      "r2": 0.9999999999994378,
-      "mape_pct": 5.328581902538497e-06,
-      "max_abs_error": 1.653263015377604e-07,
-      "max_abs_rel_error_pct": 1.2011115636651007e-05,
-      "mean_error_bias": -1.876635210865371e-11
+      "mae": 2.7589633043723083e-05,
+      "rmse": 3.473076741683162e-05,
+      "r2": 0.9999999252950174,
+      "mape_pct": 0.0019115221355013,
+      "max_abs_error": 6.977982310463204e-05,
+      "max_abs_rel_error_pct": 0.004617297533125805,
+      "mean_error_bias": -3.151223363059588e-08
     },
     "validation_metrics_selection": {
       "n": 4.0,
-      "mae": 0.00179795727525206,
-      "rmse": 0.0021788162442506077,
-      "r2": 0.9975551661408135,
-      "mape_pct": 0.13180374385774193,
-      "max_abs_error": 0.0029720465355798087,
-      "max_abs_rel_error_pct": 0.21833225718435428,
-      "mean_error_bias": 0.00032165335179551446
+      "mae": 0.0017669160458337885,
+      "rmse": 0.002075807782942401,
+      "r2": 0.9977808716869436,
+      "mape_pct": 0.12885292032867976,
+      "max_abs_error": 0.0032539910083524415,
+      "max_abs_rel_error_pct": 0.23585435484729847,
+      "mean_error_bias": 0.0006373788548166281
     },
     "test_metrics": {
       "n": 4,
-      "mae": 0.004199708873418195,
-      "rmse": 0.004216982555960137,
-      "r2": 0.9979472712450353,
-      "mape_pct": 0.28778028227298885,
-      "max_abs_error": 0.004733746117159265,
-      "max_abs_rel_error_pct": 0.3261172189557272,
-      "mean_error_bias": 0.004199708873418195
+      "mae": 0.003759062611758346,
+      "rmse": 0.0037888039711256286,
+      "r2": 0.9983429629125679,
+      "mape_pct": 0.25885692836514773,
+      "max_abs_error": 0.004213853833554104,
+      "max_abs_rel_error_pct": 0.31685909247069016,
+      "mean_error_bias": 0.003759062611758346
     },
-    "data_hash": "c3d62f45f484227ee7f1524b250b75b322ab6f7e53941abd149f2b9f5cce30da"
+    "data_hash": "951807c52c6ec9991ce51cc1fdb75d33e792660cdbb1fd5f1129b42ddd42c1e6"
   },
-  "verification_batch": {
-    "n": 5,
-    "passed": 5,
-    "results": [
-      {
-        "run_id": "femm-verify-r3_staggered-1",
-        "status": "PASSED",
-        "converged": true,
-        "split": "VERIFY",
-        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-1"
-      },
-      {
-        "run_id": "femm-verify-r3_staggered-2",
-        "status": "PASSED",
-        "converged": true,
-        "split": "VERIFY",
-        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-2"
-      },
-      {
-        "run_id": "femm-verify-r3_staggered-3",
-        "status": "PASSED",
-        "converged": true,
-        "split": "VERIFY",
-        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-3"
-      },
-      {
-        "run_id": "femm-verify-r3_staggered-4",
-        "status": "PASSED",
-        "converged": true,
-        "split": "VERIFY",
-        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-4"
-      },
-      {
-        "run_id": "femm-verify-r3_staggered-5",
-        "status": "PASSED",
-        "converged": true,
-        "split": "VERIFY",
-        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-5"
-      }
-    ]
+  "verify_a_v2": {
+    "split": "VERIFY",
+    "metrics": {
+      "n": 5,
+      "mae": 0.00723518468145663,
+      "rmse": 0.0077629742691876355,
+      "r2": 0.9951984050920696,
+      "mape_pct": 0.49032083451159125,
+      "max_abs_error": 0.011057361458840509,
+      "max_abs_rel_error_pct": 0.7330346132848873,
+      "mean_error_bias": 0.0014427592361603736
+    },
+    "domain_coverage": 0.0,
+    "n_in_domain": 0,
+    "n_out_of_domain": 5,
+    "all_in_domain": false
   },
-  "release_final": {
-    "released": true,
+  "release_v2": {
+    "released": false,
     "gate": {
-      "pass": true,
+      "pass": false,
       "checks": {
         "n_test_ge_3": true,
         "r2_ge_threshold": true,
@@ -482,10 +454,16 @@
         "max_mape_pct": 5.0,
         "max_rel_error_pct": 10.0
       },
+      "test_domain_coverage": 1.0,
+      "test_domain_ok": true,
       "splits": {
         "test": true,
-        "verify": true
+        "verify": false
       },
+      "min_domain_coverage": 1.0,
+      "verify_split": "verify",
+      "verify_domain_coverage": 0.0,
+      "verify_domain_ok": false,
       "verify_gate": {
         "pass": true,
         "checks": {
@@ -505,6 +483,791 @@
     "model_id": "via-coupon-kgeom-dc",
     "version": "v002"
   },
+  "domain_expansion": {
+    "round_id": "DOMAIN-EXP-20261227T173733Z",
+    "status": "COMPLETED",
+    "n": 10,
+    "passed": 10,
+    "points": [
+      {
+        "run_id": "femm-expand-01",
+        "status": "PASSED",
+        "design": {
+          "coupon_id": "expand-01",
+          "family": "r1_rect",
+          "split": "FIT",
+          "n_rows": 1,
+          "n_cols": 3,
+          "pattern": "rect",
+          "pitch_x_mm": 1.4,
+          "pitch_y_mm": 1.2
+        },
+        "actual_k_geom": 1.4121134459921385
+      },
+      {
+        "run_id": "femm-expand-02",
+        "status": "PASSED",
+        "design": {
+          "coupon_id": "expand-02",
+          "family": "r2_rect",
+          "split": "FIT",
+          "n_rows": 2,
+          "n_cols": 2,
+          "pattern": "rect",
+          "pitch_x_mm": 1.4,
+          "pitch_y_mm": 1.2
+        },
+        "actual_k_geom": 1.248994402066346
+      },
+      {
+        "run_id": "femm-expand-03",
+        "status": "PASSED",
+        "design": {
+          "coupon_id": "expand-03",
+          "family": "r2_rect",
+          "split": "FIT",
+          "n_rows": 2,
+          "n_cols": 3,
+          "pattern": "rect",
+          "pitch_x_mm": 1.4,
+          "pitch_y_mm": 1.2
+        },
+        "actual_k_geom": 1.4387741992205898
+      },
+      {
+        "run_id": "femm-expand-04",
+        "status": "PASSED",
+        "design": {
+          "coupon_id": "expand-04",
+          "family": "r2_staggered",
+          "split": "FIT",
+          "n_rows": 2,
+          "n_cols": 2,
+          "pattern": "staggered",
+          "pitch_x_mm": 1.4,
+          "pitch_y_mm": 1.2
+        },
+        "actual_k_geom": 1.3502014410568648
+      },
+      {
+        "run_id": "femm-expand-05",
+        "status": "PASSED",
+        "design": {
+          "coupon_id": "expand-05",
+          "family": "r2_staggered",
+          "split": "FIT",
+          "n_rows": 2,
+          "n_cols": 3,
+          "pattern": "staggered",
+          "pitch_x_mm": 1.4,
+          "pitch_y_mm": 1.2
+        },
+        "actual_k_geom": 1.5579347320901276
+      },
+      {
+        "run_id": "femm-expand-06",
+        "status": "PASSED",
+        "design": {
+          "coupon_id": "expand-06",
+          "family": "r3_rect",
+          "split": "FIT",
+          "n_rows": 3,
+          "n_cols": 2,
+          "pattern": "rect",
+          "pitch_x_mm": 1.4,
+          "pitch_y_mm": 1.2
+        },
+        "actual_k_geom": 1.256424068213044
+      },
+      {
+        "run_id": "femm-expand-07",
+        "status": "PASSED",
+        "design": {
+          "coupon_id": "expand-07",
+          "family": "r3_rect",
+          "split": "FIT",
+          "n_rows": 3,
+          "n_cols": 3,
+          "pattern": "rect",
+          "pitch_x_mm": 1.4,
+          "pitch_y_mm": 1.2
+        },
+        "actual_k_geom": 1.4099434711604806
+      },
+      {
+        "run_id": "femm-expand-08",
+        "status": "PASSED",
+        "design": {
+          "coupon_id": "expand-08",
+          "family": "r2_rect",
+          "split": "FIT",
+          "n_rows": 2,
+          "n_cols": 3,
+          "pattern": "rect",
+          "pitch_x_mm": 1.2,
+          "pitch_y_mm": 1.0
+        },
+        "actual_k_geom": 1.4034730701892357
+      },
+      {
+        "run_id": "femm-expand-09",
+        "status": "PASSED",
+        "design": {
+          "coupon_id": "expand-09",
+          "family": "r2_staggered",
+          "split": "FIT",
+          "n_rows": 2,
+          "n_cols": 3,
+          "pattern": "staggered",
+          "pitch_x_mm": 1.2,
+          "pitch_y_mm": 1.0
+        },
+        "actual_k_geom": 1.5127956090409955
+      },
+      {
+        "run_id": "femm-expand-10",
+        "status": "PASSED",
+        "design": {
+          "coupon_id": "expand-10",
+          "family": "r3_rect",
+          "split": "FIT",
+          "n_rows": 3,
+          "n_cols": 3,
+          "pattern": "rect",
+          "pitch_x_mm": 1.2,
+          "pitch_y_mm": 1.0
+        },
+        "actual_k_geom": 1.3906605001532701
+      }
+    ]
+  },
+  "model_v3": {
+    "model_id": "via-coupon-kgeom-dc",
+    "version": "v003",
+    "selected_model_type": "gpr",
+    "selected_alpha": null,
+    "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\models\\via-coupon-kgeom-dc\\v003",
+    "train_metrics": {
+      "n": 32,
+      "mae": 9.689630076472472e-05,
+      "rmse": 0.00013578754783721982,
+      "r2": 0.9999986629638459,
+      "mape_pct": 0.0068429414545206025,
+      "max_abs_error": 0.00046732231221313647,
+      "max_abs_rel_error_pct": 0.030921187820460057,
+      "mean_error_bias": -5.424479344179334e-08
+    },
+    "validation_metrics_selection": {
+      "n": 4.0,
+      "mae": 0.0012415507658752878,
+      "rmse": 0.0014086952612646952,
+      "r2": 0.9989780203456327,
+      "mape_pct": 0.09077594388252996,
+      "max_abs_error": 0.002023096806548219,
+      "max_abs_rel_error_pct": 0.1510664851859574,
+      "mean_error_bias": 0.00012366153556142567
+    },
+    "test_metrics": {
+      "n": 4,
+      "mae": 0.003241418849729949,
+      "rmse": 0.0035265866504861224,
+      "r2": 0.99856438801468,
+      "mape_pct": 0.22763257186782243,
+      "max_abs_error": 0.004867911890694465,
+      "max_abs_rel_error_pct": 0.3660407325072742,
+      "mean_error_bias": 0.003241418849729949
+    },
+    "data_hash": "1b8b9036e62c9ddbba56a20a35e778f56907a92925c9946fed59c62d7a131ff2"
+  },
+  "verification_batch_2": {
+    "n": 5,
+    "passed": 5,
+    "results": [
+      {
+        "run_id": "femm-verify2-r3_staggered-1",
+        "status": "PASSED",
+        "converged": true,
+        "split": "VERIFY2",
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-1"
+      },
+      {
+        "run_id": "femm-verify2-r3_staggered-2",
+        "status": "PASSED",
+        "converged": true,
+        "split": "VERIFY2",
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-2"
+      },
+      {
+        "run_id": "femm-verify2-r3_staggered-3",
+        "status": "PASSED",
+        "converged": true,
+        "split": "VERIFY2",
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-3"
+      },
+      {
+        "run_id": "femm-verify2-r3_staggered-4",
+        "status": "PASSED",
+        "converged": true,
+        "split": "VERIFY2",
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-4"
+      },
+      {
+        "run_id": "femm-verify2-r3_staggered-5",
+        "status": "PASSED",
+        "converged": true,
+        "split": "VERIFY2",
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-5"
+      }
+    ]
+  },
+  "verify2_v3": {
+    "split": "VERIFY2",
+    "metrics": {
+      "n": 5,
+      "mae": 0.006469072875292037,
+      "rmse": 0.007123016404741151,
+      "r2": 0.9940659654169373,
+      "mape_pct": 0.44924317095326355,
+      "max_abs_error": 0.010501085136354948,
+      "max_abs_rel_error_pct": 0.6958849438621665,
+      "mean_error_bias": -0.005482305765182938
+    },
+    "domain_coverage": 1.0,
+    "n_in_domain": 5,
+    "n_out_of_domain": 0,
+    "all_in_domain": true
+  },
+  "verify_a_v3": {
+    "split": "VERIFY",
+    "metrics": {
+      "n": 5,
+      "mae": 0.0059458161916445375,
+      "rmse": 0.007186342860514029,
+      "r2": 0.9958852344865133,
+      "mape_pct": 0.4017506341960717,
+      "max_abs_error": 0.013552630496823648,
+      "max_abs_rel_error_pct": 0.8655493468960478,
+      "mean_error_bias": -0.0023149943451902023
+    },
+    "domain_coverage": 1.0,
+    "n_in_domain": 5,
+    "n_out_of_domain": 0,
+    "all_in_domain": true
+  },
+  "verify2_v2": {
+    "split": "VERIFY2",
+    "metrics": {
+      "n": 5,
+      "mae": 0.005871441678705435,
+      "rmse": 0.006432183314384194,
+      "r2": 0.9951611850903661,
+      "mape_pct": 0.41909682098123824,
+      "max_abs_error": 0.00987000539834626,
+      "max_abs_rel_error_pct": 0.7330346132859591,
+      "mean_error_bias": 0.005871441678705435
+    },
+    "domain_coverage": 0.2,
+    "n_in_domain": 1,
+    "n_out_of_domain": 4,
+    "all_in_domain": false
+  },
+  "release_final": {
+    "released": true,
+    "gate": {
+      "pass": true,
+      "checks": {
+        "n_test_ge_3": true,
+        "r2_ge_threshold": true,
+        "mape_le_threshold": true,
+        "max_rel_error_le_threshold": true
+      },
+      "thresholds": {
+        "n_test_min": 3,
+        "min_r2": 0.75,
+        "max_mape_pct": 5.0,
+        "max_rel_error_pct": 10.0
+      },
+      "test_domain_coverage": 1.0,
+      "test_domain_ok": true,
+      "splits": {
+        "test": true,
+        "verify2": true
+      },
+      "min_domain_coverage": 1.0,
+      "verify_split": "verify2",
+      "verify_domain_coverage": 1.0,
+      "verify_domain_ok": true,
+      "verify_gate": {
+        "pass": true,
+        "checks": {
+          "n_test_ge_3": true,
+          "r2_ge_threshold": true,
+          "mape_le_threshold": true,
+          "max_rel_error_le_threshold": true
+        },
+        "thresholds": {
+          "n_test_min": 3,
+          "min_r2": 0.75,
+          "max_mape_pct": 5.0,
+          "max_rel_error_pct": 10.0
+        }
+      }
+    },
+    "model_id": "via-coupon-kgeom-dc",
+    "version": "v003"
+  },
+  "mesh_convergence": {
+    "coupon_id": "meshconv-r3c3",
+    "status": "PASSED",
+    "mesh_converged": true,
+    "relative_change_two_finest": {
+      "p_sheet_w": 4.1249167172081155e-05,
+      "r_sheet_eff_ohm": 4.1249167172081155e-05,
+      "geometry_factor_sheet": 4.124916717207547e-05,
+      "sharing_factor": 9.890008049377853e-05,
+      "geometry_factor_total": 2.2125418574658308e-05
+    },
+    "tolerance": 0.02,
+    "criterion": "all levels PASSED and |K_geom(finest)-K_geom(second_finest)|/K_geom(finest) <= rel_tol",
+    "levels": [
+      {
+        "mesh_size_m": 0.0004,
+        "mesh_size_mm": 0.4,
+        "tag": "mesh400um",
+        "status": "PASSED",
+        "converged": true,
+        "mesh_nodes": 4449,
+        "mesh_elements": 8678,
+        "kcl_via_residual_rel": 6.661338147750939e-16,
+        "p_sheet_w": 0.0003745506712633653,
+        "r_sheet_eff_ohm": 0.0003745506712633653,
+        "geometry_factor_sheet": 1.0138649260802617,
+        "sharing_factor": 2.574479512944463,
+        "geometry_factor_total": 1.3966755773339732,
+        "elapsed_s": 1.3352814000099897,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_mesh_convergence\\mesh400um"
+      },
+      {
+        "mesh_size_m": 0.00025,
+        "mesh_size_mm": 0.25,
+        "tag": "mesh250um",
+        "status": "PASSED",
+        "converged": true,
+        "mesh_nodes": 4436,
+        "mesh_elements": 8658,
+        "kcl_via_residual_rel": 1.5987211554602254e-14,
+        "p_sheet_w": 0.0003745381879568246,
+        "r_sheet_eff_ohm": 0.0003745381879568246,
+        "geometry_factor_sheet": 1.01383113522729,
+        "sharing_factor": 2.5750829986812254,
+        "geometry_factor_total": 1.3967981071180111,
+        "elapsed_s": 1.2215758000966161,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_mesh_convergence\\mesh250um"
+      },
+      {
+        "mesh_size_m": 0.00015,
+        "mesh_size_mm": 0.15,
+        "tag": "mesh150um",
+        "status": "PASSED",
+        "converged": true,
+        "mesh_nodes": 4426,
+        "mesh_elements": 8636,
+        "kcl_via_residual_rel": 1.1546319456101628e-14,
+        "p_sheet_w": 0.0003745301860563791,
+        "r_sheet_eff_ohm": 0.0003745301860563791,
+        "geometry_factor_sheet": 1.0138094750172673,
+        "sharing_factor": 2.5751552640908963,
+        "geometry_factor_total": 1.3967994863745852,
+        "elapsed_s": 1.1723789998795837,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_mesh_convergence\\mesh150um"
+      },
+      {
+        "mesh_size_m": 0.0001,
+        "mesh_size_mm": 0.1,
+        "tag": "mesh100um",
+        "status": "PASSED",
+        "converged": true,
+        "mesh_nodes": 4468,
+        "mesh_elements": 8713,
+        "kcl_via_residual_rel": 3.108624468950438e-14,
+        "p_sheet_w": 0.0003745456357519218,
+        "r_sheet_eff_ohm": 0.0003745456357519218,
+        "geometry_factor_sheet": 1.0138512955388446,
+        "sharing_factor": 2.5749006062136783,
+        "geometry_factor_total": 1.3967685822850502,
+        "elapsed_s": 1.1996293999254704,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_mesh_convergence\\mesh100um"
+      }
+    ],
+    "physics_scope": "FEMM 2-D DC current-flow only; mesh convergence does not validate AC/3-D physics"
+  },
+  "layout_scan_n20": {
+    "n_candidates": 12,
+    "n_passed": 12,
+    "best": {
+      "status": "PASSED",
+      "run_id": "femm-layout20-r5c4-rect-p1.0",
+      "coupon_id": "layout20-r5c4-rect-p1.0",
+      "rows": 5,
+      "cols": 4,
+      "pattern": "rect",
+      "pitch_mm": 1.0,
+      "pad_width_mm": 6.5,
+      "n_vias": 20,
+      "geometry_factor_total": 1.4628091297458368,
+      "geometry_factor_sheet": 1.0249145541960423,
+      "sharing_factor": 3.305246247952161,
+      "via_current_max_over_mean": 4.201407237170679,
+      "via_current_min_over_mean": 0.0022960743535787396,
+      "r_total_eff_ohm": 0.00041159503416277575,
+      "r_total_ideal_ohm": 0.000281373027959082,
+      "p_sheet_w": 0.0002330047505187662,
+      "kcl_via_residual_rel": 4.1744385725905886e-14,
+      "mesh_nodes": 6209,
+      "mesh_elements": 12185,
+      "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-rect-p1.0",
+      "hole_web_x_mm": 0.7,
+      "hole_web_y_mm": 0.7,
+      "geometry_rule_ok": true,
+      "rank_by_k_geom": 1
+    },
+    "ranking": [
+      {
+        "status": "PASSED",
+        "run_id": "femm-layout20-r5c4-rect-p1.0",
+        "coupon_id": "layout20-r5c4-rect-p1.0",
+        "rows": 5,
+        "cols": 4,
+        "pattern": "rect",
+        "pitch_mm": 1.0,
+        "pad_width_mm": 6.5,
+        "n_vias": 20,
+        "geometry_factor_total": 1.4628091297458368,
+        "geometry_factor_sheet": 1.0249145541960423,
+        "sharing_factor": 3.305246247952161,
+        "via_current_max_over_mean": 4.201407237170679,
+        "via_current_min_over_mean": 0.0022960743535787396,
+        "r_total_eff_ohm": 0.00041159503416277575,
+        "r_total_ideal_ohm": 0.000281373027959082,
+        "p_sheet_w": 0.0002330047505187662,
+        "kcl_via_residual_rel": 4.1744385725905886e-14,
+        "mesh_nodes": 6209,
+        "mesh_elements": 12185,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-rect-p1.0",
+        "hole_web_x_mm": 0.7,
+        "hole_web_y_mm": 0.7,
+        "geometry_rule_ok": true,
+        "rank_by_k_geom": 1
+      },
+      {
+        "status": "PASSED",
+        "run_id": "femm-layout20-r5c4-rect-p1.2",
+        "coupon_id": "layout20-r5c4-rect-p1.2",
+        "rows": 5,
+        "cols": 4,
+        "pattern": "rect",
+        "pitch_mm": 1.2,
+        "pad_width_mm": 6.5,
+        "n_vias": 20,
+        "geometry_factor_total": 1.4837000488196053,
+        "geometry_factor_sheet": 1.0114259856363461,
+        "sharing_factor": 3.4707885229859374,
+        "via_current_max_over_mean": 3.959933401305104,
+        "via_current_min_over_mean": 0.000888668153599821,
+        "r_total_eff_ohm": 0.0004174731753194101,
+        "r_total_ideal_ohm": 0.000281373027959082,
+        "p_sheet_w": 0.0002299382504488432,
+        "kcl_via_residual_rel": 1.4765966227514582e-14,
+        "mesh_nodes": 6175,
+        "mesh_elements": 12108,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-rect-p1.2",
+        "hole_web_x_mm": 0.8999999999999999,
+        "hole_web_y_mm": 0.8999999999999999,
+        "geometry_rule_ok": true,
+        "rank_by_k_geom": 2
+      },
+      {
+        "status": "PASSED",
+        "run_id": "femm-layout20-r5c4-rect-p1.4",
+        "coupon_id": "layout20-r5c4-rect-p1.4",
+        "rows": 5,
+        "cols": 4,
+        "pattern": "rect",
+        "pitch_mm": 1.4,
+        "pad_width_mm": 6.5,
+        "n_vias": 20,
+        "geometry_factor_total": 1.497250256964729,
+        "geometry_factor_sheet": 1.0117275754215538,
+        "sharing_factor": 3.540082162528017,
+        "via_current_max_over_mean": 3.970963723525353,
+        "via_current_min_over_mean": 0.0008183075537316215,
+        "r_total_eff_ohm": 0.0004212858384146794,
+        "r_total_ideal_ohm": 0.000281373027959082,
+        "p_sheet_w": 0.0002300068140694627,
+        "kcl_via_residual_rel": 2.5979218776228663e-14,
+        "mesh_nodes": 6176,
+        "mesh_elements": 12117,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-rect-p1.4",
+        "hole_web_x_mm": 1.0999999999999999,
+        "hole_web_y_mm": 1.0999999999999999,
+        "geometry_rule_ok": true,
+        "rank_by_k_geom": 3
+      },
+      {
+        "status": "PASSED",
+        "run_id": "femm-layout20-r4c5-rect-p1.0",
+        "coupon_id": "layout20-r4c5-rect-p1.0",
+        "rows": 4,
+        "cols": 5,
+        "pattern": "rect",
+        "pitch_mm": 1.0,
+        "pad_width_mm": 6.5,
+        "n_vias": 20,
+        "geometry_factor_total": 1.5653572819484656,
+        "geometry_factor_sheet": 1.0714790455381167,
+        "sharing_factor": 3.643345102405567,
+        "via_current_max_over_mean": 4.862664294679531,
+        "via_current_min_over_mean": 0.007285715417652645,
+        "r_total_eff_ohm": 0.00044044931825963825,
+        "r_total_ideal_ohm": 0.000281373027959082,
+        "p_sheet_w": 0.0002435907526823358,
+        "kcl_via_residual_rel": 3.397282455352979e-14,
+        "mesh_nodes": 6192,
+        "mesh_elements": 12148,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-rect-p1.0",
+        "hole_web_x_mm": 0.7,
+        "hole_web_y_mm": 0.7,
+        "geometry_rule_ok": true,
+        "rank_by_k_geom": 4
+      },
+      {
+        "status": "PASSED",
+        "run_id": "femm-layout20-r5c4-staggered-p1.0",
+        "coupon_id": "layout20-r5c4-staggered-p1.0",
+        "rows": 5,
+        "cols": 4,
+        "pattern": "staggered",
+        "pitch_mm": 1.0,
+        "pad_width_mm": 6.5,
+        "n_vias": 20,
+        "geometry_factor_total": 1.5841739875488832,
+        "geometry_factor_sheet": 1.0594281273420516,
+        "sharing_factor": 3.7920370314249165,
+        "via_current_max_over_mean": 5.001704088892507,
+        "via_current_min_over_mean": 0.0019650490283909493,
+        "r_total_eff_ohm": 0.0004457438316906423,
+        "r_total_ideal_ohm": 0.000281373027959082,
+        "p_sheet_w": 0.000240851088993982,
+        "kcl_via_residual_rel": 3.3306690738754696e-15,
+        "mesh_nodes": 6159,
+        "mesh_elements": 12080,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-staggered-p1.0",
+        "hole_web_x_mm": 0.7,
+        "hole_web_y_mm": 0.7,
+        "geometry_rule_ok": true,
+        "rank_by_k_geom": 5
+      },
+      {
+        "status": "PASSED",
+        "run_id": "femm-layout20-r4c5-rect-p1.2",
+        "coupon_id": "layout20-r4c5-rect-p1.2",
+        "rows": 4,
+        "cols": 5,
+        "pattern": "rect",
+        "pitch_mm": 1.2,
+        "pad_width_mm": 6.5,
+        "n_vias": 20,
+        "geometry_factor_total": 1.5975244468672873,
+        "geometry_factor_sheet": 1.0505281420120114,
+        "sharing_factor": 3.899006017680811,
+        "via_current_max_over_mean": 4.880376699245454,
+        "via_current_min_over_mean": 0.0024261685253977165,
+        "r_total_eff_ohm": 0.0004495002908537063,
+        "r_total_ideal_ohm": 0.000281373027959082,
+        "p_sheet_w": 0.0002388277604609285,
+        "kcl_via_residual_rel": 1.2212453270876722e-14,
+        "mesh_nodes": 6189,
+        "mesh_elements": 12144,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-rect-p1.2",
+        "hole_web_x_mm": 0.8999999999999999,
+        "hole_web_y_mm": 0.8999999999999999,
+        "geometry_rule_ok": true,
+        "rank_by_k_geom": 6
+      },
+      {
+        "status": "PASSED",
+        "run_id": "femm-layout20-r5c4-staggered-p1.2",
+        "coupon_id": "layout20-r5c4-staggered-p1.2",
+        "rows": 5,
+        "cols": 4,
+        "pattern": "staggered",
+        "pitch_mm": 1.2,
+        "pad_width_mm": 6.5,
+        "n_vias": 20,
+        "geometry_factor_total": 1.6079551701387365,
+        "geometry_factor_sheet": 1.0573867958456726,
+        "sharing_factor": 3.924466187966368,
+        "via_current_max_over_mean": 4.911600901412198,
+        "via_current_min_over_mean": 0.0007703813951249847,
+        "r_total_eff_ohm": 0.00045243521504439717,
+        "r_total_ideal_ohm": 0.000281373027959082,
+        "p_sheet_w": 0.0002403870113456624,
+        "kcl_via_residual_rel": 3.042011087472929e-14,
+        "mesh_nodes": 6142,
+        "mesh_elements": 12049,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-staggered-p1.2",
+        "hole_web_x_mm": 0.8999999999999999,
+        "hole_web_y_mm": 0.8999999999999999,
+        "geometry_rule_ok": true,
+        "rank_by_k_geom": 7
+      },
+      {
+        "status": "PASSED",
+        "run_id": "femm-layout20-r5c4-staggered-p1.4",
+        "coupon_id": "layout20-r5c4-staggered-p1.4",
+        "rows": 5,
+        "cols": 4,
+        "pattern": "staggered",
+        "pitch_mm": 1.4,
+        "pad_width_mm": 6.5,
+        "n_vias": 20,
+        "geometry_factor_total": 1.614672833067834,
+        "geometry_factor_sheet": 1.0719396397860121,
+        "sharing_factor": 3.898217403880557,
+        "via_current_max_over_mean": 5.491160116832221,
+        "via_current_min_over_mean": 0.0007721095131621783,
+        "r_total_eff_ohm": 0.00045432538420356577,
+        "r_total_ideal_ohm": 0.000281373027959082,
+        "p_sheet_w": 0.0002436954644823409,
+        "kcl_via_residual_rel": 3.1086244689504383e-15,
+        "mesh_nodes": 6115,
+        "mesh_elements": 11992,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-staggered-p1.4",
+        "hole_web_x_mm": 1.0999999999999999,
+        "hole_web_y_mm": 1.0999999999999999,
+        "geometry_rule_ok": true,
+        "rank_by_k_geom": 8
+      },
+      {
+        "status": "PASSED",
+        "run_id": "femm-layout20-r4c5-rect-p1.4",
+        "coupon_id": "layout20-r4c5-rect-p1.4",
+        "rows": 4,
+        "cols": 5,
+        "pattern": "rect",
+        "pitch_mm": 1.4,
+        "pad_width_mm": 6.5,
+        "n_vias": 20,
+        "geometry_factor_total": 1.624047345685051,
+        "geometry_factor_sheet": 1.0375762946161835,
+        "sharing_factor": 4.091618522802512,
+        "via_current_max_over_mean": 4.806080743910808,
+        "via_current_min_over_mean": 0.0005219341582971835,
+        "r_total_eff_ohm": 0.00045696311920431277,
+        "r_total_ideal_ohm": 0.000281373027959082,
+        "p_sheet_w": 0.0002358832789342814,
+        "kcl_via_residual_rel": 4.440892098500626e-16,
+        "mesh_nodes": 6087,
+        "mesh_elements": 11939,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-rect-p1.4",
+        "hole_web_x_mm": 1.0999999999999999,
+        "hole_web_y_mm": 1.0999999999999999,
+        "geometry_rule_ok": true,
+        "rank_by_k_geom": 9
+      },
+      {
+        "status": "PASSED",
+        "run_id": "femm-layout20-r4c5-staggered-p1.0",
+        "coupon_id": "layout20-r4c5-staggered-p1.0",
+        "rows": 4,
+        "cols": 5,
+        "pattern": "staggered",
+        "pitch_mm": 1.0,
+        "pad_width_mm": 6.5,
+        "n_vias": 20,
+        "geometry_factor_total": 1.6812306324820994,
+        "geometry_factor_sheet": 1.1299017523376576,
+        "sharing_factor": 4.000941471196829,
+        "via_current_max_over_mean": 5.857213581852456,
+        "via_current_min_over_mean": 0.005923303663192249,
+        "r_total_eff_ohm": 0.00047305295375905086,
+        "r_total_ideal_ohm": 0.000281373027959082,
+        "p_sheet_w": 0.0002568726093666095,
+        "kcl_via_residual_rel": 3.108624468950438e-14,
+        "mesh_nodes": 6120,
+        "mesh_elements": 12005,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-staggered-p1.0",
+        "hole_web_x_mm": 0.7,
+        "hole_web_y_mm": 0.7,
+        "geometry_rule_ok": true,
+        "rank_by_k_geom": 10
+      },
+      {
+        "status": "PASSED",
+        "run_id": "femm-layout20-r4c5-staggered-p1.2",
+        "coupon_id": "layout20-r4c5-staggered-p1.2",
+        "rows": 4,
+        "cols": 5,
+        "pattern": "staggered",
+        "pitch_mm": 1.2,
+        "pad_width_mm": 6.5,
+        "n_vias": 20,
+        "geometry_factor_total": 1.7298178008765586,
+        "geometry_factor_sheet": 1.1200589392627145,
+        "sharing_factor": 4.295372211734587,
+        "via_current_max_over_mean": 5.954283356267502,
+        "via_current_min_over_mean": 0.0025298494125809796,
+        "r_total_eff_ohm": 0.00048672407245015765,
+        "r_total_ideal_ohm": 0.000281373027959082,
+        "p_sheet_w": 0.000254634937752385,
+        "kcl_via_residual_rel": 6.439293542825908e-15,
+        "mesh_nodes": 6113,
+        "mesh_elements": 11995,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-staggered-p1.2",
+        "hole_web_x_mm": 0.8999999999999999,
+        "hole_web_y_mm": 0.8999999999999999,
+        "geometry_rule_ok": true,
+        "rank_by_k_geom": 11
+      },
+      {
+        "status": "PASSED",
+        "run_id": "femm-layout20-r4c5-staggered-p1.4",
+        "coupon_id": "layout20-r4c5-staggered-p1.4",
+        "rows": 4,
+        "cols": 5,
+        "pattern": "staggered",
+        "pitch_mm": 1.4,
+        "pad_width_mm": 6.5,
+        "n_vias": 20,
+        "geometry_factor_total": 1.772686209123212,
+        "geometry_factor_sheet": 1.1181123473316303,
+        "sharing_factor": 4.526799292296872,
+        "via_current_max_over_mean": 6.0646673226412515,
+        "via_current_min_over_mean": 0.0004366784483180674,
+        "r_total_eff_ohm": 0.0004987860862823046,
+        "r_total_ideal_ohm": 0.000281373027959082,
+        "p_sheet_w": 0.0002541923982593052,
+        "kcl_via_residual_rel": 1.3322676295501878e-15,
+        "mesh_nodes": 6009,
+        "mesh_elements": 11794,
+        "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-staggered-p1.4",
+        "hole_web_x_mm": 1.0999999999999999,
+        "hole_web_y_mm": 1.0999999999999999,
+        "geometry_rule_ok": true,
+        "rank_by_k_geom": 12
+      }
+    ],
+    "scope": "L2_FEMM_2D DC current-flow coupon only; fixed pad_width=6.5 mm isolates array arrangement/pitch effects; footprint and thermal/AC not included; NOT_RELEASED",
+    "fixed": {
+      "N": 20,
+      "diameter_mm": 0.3,
+      "plating_um": 25.0,
+      "barrel_length_mm": 1.6,
+      "inlet_length_mm": 3.0,
+      "pad_width_mm": 6.5,
+      "copper_thickness_um": 35.0
+    }
+  },
   "models": [
     {
       "model_id": "via-coupon-kgeom-dc",
@@ -515,8 +1278,8 @@
       "data_hash": "ba7db904cdbb76f6f3099aab7de0bf34efb4382b42c84b9992f109457fa3ad9f",
       "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\models\\via-coupon-kgeom-dc\\v001",
       "notes": "Initial FEMM DC via-array sweep; grouped split with held-out r3_staggered TEST family.",
-      "created_at": "2026-12-27T17:01:49+00:00",
-      "updated_at": "2026-12-27T17:02:05+00:00",
+      "created_at": "2026-12-27T17:37:15+00:00",
+      "updated_at": "2026-12-27T17:37:15+00:00",
       "metrics": {
         "test": {
           "mae": 0.08765874554513992,
@@ -557,16 +1320,6 @@
           "n": 4.0,
           "r2": 0.6091613834534302,
           "rmse": 0.02754829103013474
-        },
-        "verify": {
-          "mae": 0.04664085452540312,
-          "mape_pct": 3.388874337405333,
-          "max_abs_error": 0.11735261891462989,
-          "max_abs_rel_error_pct": 8.715651932530218,
-          "mean_error_bias": 0.044154591360666504,
-          "n": 5,
-          "r2": 0.6638166056560595,
-          "rmse": 0.06495663471710973
         }
       },
       "validation": {
@@ -771,19 +1524,19 @@
           {
             "alpha": null,
             "hyperparams": {
-              "alpha": 1e-10,
-              "kernel": "4.83**2 * RBF(length_scale=[3.84, 100, 18.6, 3.05, 1, 1, 1, 1]) + WhiteKernel(noise_level=1e-08)"
+              "alpha": 1e-08,
+              "kernel": "3.27**2 * RBF(length_scale=[3.35, 10, 10, 2.7, 0.571, 0.872, 1.89, 1.36]) + WhiteKernel(noise_level=1e-05)"
             },
             "model_type": "gpr",
             "val_metrics": {
-              "mae": 0.03320166765491789,
-              "mape_pct": 2.3760063646743337,
-              "max_abs_error": 0.048654257359239006,
-              "max_abs_rel_error_pct": 3.3298966321039827,
-              "mean_error_bias": 0.03320166765491789,
+              "mae": 0.033325934644491795,
+              "mape_pct": 2.3840848687538623,
+              "max_abs_error": 0.049452790134010494,
+              "max_abs_rel_error_pct": 3.384548203038531,
+              "mean_error_bias": 0.033325934644491795,
               "n": 4,
-              "r2": 0.36427892147351826,
-              "rmse": 0.035134132473214105
+              "r2": 0.3565162853319622,
+              "rmse": 0.03534798880878194
             }
           },
           {
@@ -921,10 +1674,20 @@
             "px_over_py": 0.8333333333333334,
             "staggered": 0.0
           },
+          "feature_scale_effective": {
+            "d_over_px": 0.021650635094610963,
+            "d_over_py": 0.0125,
+            "inlet_over_width": 0.037500000000000006,
+            "inv_sqrt_n": 0.10766767491627213,
+            "log_n": 0.46579486953487315,
+            "n_rows": 0.7071067811865476,
+            "px_over_py": 0.0721687836487032,
+            "staggered": 0.4330127018922193
+          },
           "feature_std": {
             "d_over_px": 0.021650635094610963,
-            "d_over_py": 1.0,
-            "inlet_over_width": 1.0,
+            "d_over_py": 0.0,
+            "inlet_over_width": 0.0,
             "inv_sqrt_n": 0.10766767491627213,
             "log_n": 0.46579486953487315,
             "n_rows": 0.7071067811865476,
@@ -1057,187 +1820,6 @@
           "r2": 0.6091613834534302,
           "rmse": 0.02754829103013474
         },
-        "verify_evaluation": {
-          "applicability": {
-            "feature_max": {
-              "d_over_px": 0.3,
-              "d_over_py": 0.25,
-              "inlet_over_width": 0.75,
-              "inv_sqrt_n": 0.7071067811865475,
-              "log_n": 2.4849066497880004,
-              "n_rows": 3.0,
-              "px_over_py": 1.0,
-              "staggered": 1.0
-            },
-            "feature_mean": {
-              "d_over_px": 0.2625,
-              "d_over_py": 0.25,
-              "inlet_over_width": 0.75,
-              "inv_sqrt_n": 0.4415935846458213,
-              "log_n": 1.6903931922010138,
-              "n_rows": 2.0,
-              "px_over_py": 0.9583333333333335,
-              "staggered": 0.25
-            },
-            "feature_min": {
-              "d_over_px": 0.25,
-              "d_over_py": 0.25,
-              "inlet_over_width": 0.75,
-              "inv_sqrt_n": 0.2886751345948129,
-              "log_n": 0.6931471805599453,
-              "n_rows": 1.0,
-              "px_over_py": 0.8333333333333334,
-              "staggered": 0.0
-            },
-            "feature_std": {
-              "d_over_px": 0.02165063509461096,
-              "d_over_py": 1.0,
-              "inlet_over_width": 1.0,
-              "inv_sqrt_n": 0.10766767491627213,
-              "log_n": 0.4657948695348732,
-              "n_rows": 0.7071067811865476,
-              "px_over_py": 0.0721687836487032,
-              "staggered": 0.4330127018922193
-            },
-            "in_domain": [
-              false,
-              false,
-              false,
-              true,
-              false
-            ],
-            "outside_features": [
-              [
-                "d_over_px",
-                "px_over_py"
-              ],
-              [
-                "d_over_px",
-                "px_over_py"
-              ],
-              [
-                "d_over_px",
-                "px_over_py"
-              ],
-              [
-                "d_over_py"
-              ],
-              [
-                "d_over_py",
-                "px_over_py"
-              ]
-            ],
-            "outside_z": [
-              2.3094010767585047,
-              2.3094010767585047,
-              2.3094010767585047,
-              0.04999999999999999,
-              2.7712812921102037
-            ],
-            "outside_z_limit": 1.0
-          },
-          "metrics": {
-            "mae": 0.04664085452540312,
-            "mape_pct": 3.388874337405333,
-            "max_abs_error": 0.11735261891462989,
-            "max_abs_rel_error_pct": 8.715651932530218,
-            "mean_error_bias": 0.044154591360666504,
-            "n": 5,
-            "r2": 0.6638166056560595,
-            "rmse": 0.06495663471710973
-          },
-          "model_id": "via-coupon-kgeom-dc",
-          "note": "Frozen model evaluated without refitting on untouched split; research-only correction.",
-          "predictions": [
-            {
-              "abs_error": 0.08026019809364038,
-              "actual": 1.3580983679498766,
-              "design": {
-                "n_cols": 2,
-                "n_rows": 3,
-                "pattern": "staggered",
-                "pitch_x_mm": 1.4,
-                "pitch_y_mm": 1.2
-              },
-              "group_id": "r3_staggered",
-              "predicted": 1.438358566043517,
-              "rel_error_pct": 5.909748512163924,
-              "run_id": "femm-verify-r3_staggered-1",
-              "sample_id": "sample-verify-r3_staggered-1-kg",
-              "std": 0.14418005645230117
-            },
-            {
-              "abs_error": 0.029375797706903795,
-              "actual": 1.5241555458147635,
-              "design": {
-                "n_cols": 3,
-                "n_rows": 3,
-                "pattern": "staggered",
-                "pitch_x_mm": 1.4,
-                "pitch_y_mm": 1.2
-              },
-              "group_id": "r3_staggered",
-              "predicted": 1.5535313435216673,
-              "rel_error_pct": 1.9273490679850827,
-              "run_id": "femm-verify-r3_staggered-2",
-              "sample_id": "sample-verify-r3_staggered-2-kg",
-              "std": 0.1668120159347604
-            },
-            {
-              "abs_error": 0.0023233826059618767,
-              "actual": 1.6243004582325113,
-              "design": {
-                "n_cols": 4,
-                "n_rows": 3,
-                "pattern": "staggered",
-                "pitch_x_mm": 1.4,
-                "pitch_y_mm": 1.2
-              },
-              "group_id": "r3_staggered",
-              "predicted": 1.6219770756265495,
-              "rel_error_pct": 0.1430389675867034,
-              "run_id": "femm-verify-r3_staggered-3",
-              "sample_id": "sample-verify-r3_staggered-3-kg",
-              "std": 0.1965068164062408
-            },
-            {
-              "abs_error": 0.0038922753058796555,
-              "actual": 1.5657836893326562,
-              "design": {
-                "n_cols": 4,
-                "n_rows": 3,
-                "pattern": "staggered",
-                "pitch_x_mm": 1.0,
-                "pitch_y_mm": 1.0
-              },
-              "group_id": "r3_staggered",
-              "predicted": 1.5618914140267766,
-              "rel_error_pct": 0.24858320676073462,
-              "run_id": "femm-verify-r3_staggered-4",
-              "sample_id": "sample-verify-r3_staggered-4-kg",
-              "std": 0.08022887495878257
-            },
-            {
-              "abs_error": 0.11735261891462989,
-              "actual": 1.346458300802767,
-              "design": {
-                "n_cols": 2,
-                "n_rows": 3,
-                "pattern": "staggered",
-                "pitch_x_mm": 1.2,
-                "pitch_y_mm": 1.0
-              },
-              "group_id": "r3_staggered",
-              "predicted": 1.463810919717397,
-              "rel_error_pct": 8.715651932530218,
-              "run_id": "femm-verify-r3_staggered-5",
-              "sample_id": "sample-verify-r3_staggered-5-kg",
-              "std": 0.11746212597019048
-            }
-          ],
-          "split": "VERIFY",
-          "version": "v001"
-        },
         "version": "v001"
       }
     },
@@ -1246,62 +1828,72 @@
       "version": "v002",
       "target_name": "geometry_factor_total",
       "model_type": "gpr",
-      "status": "RELEASED_RESEARCH",
-      "data_hash": "c3d62f45f484227ee7f1524b250b75b322ab6f7e53941abd149f2b9f5cce30da",
+      "status": "CANDIDATE",
+      "data_hash": "951807c52c6ec9991ce51cc1fdb75d33e792660cdbb1fd5f1129b42ddd42c1e6",
       "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\models\\via-coupon-kgeom-dc\\v002",
-      "notes": "After active-learning batch (real FEMM data added to FIT).\ngate passed; reason: after active-learning retrain; TEST + untouched VERIFY gates; scope: research surrogate only, not for manufacturing release",
-      "created_at": "2026-12-27T17:01:57+00:00",
-      "updated_at": "2026-12-27T17:02:05+00:00",
+      "notes": "After active-learning round 1 (real FEMM data added to FIT).\nrelease gate FAILED: {'n_test_ge_3': True, 'r2_ge_threshold': True, 'mape_le_threshold': True, 'max_rel_error_le_threshold': True}; splits={'test': True, 'verify': False}; domain(min=1.0) test=1.00 verify=0.0",
+      "created_at": "2026-12-27T17:37:25+00:00",
+      "updated_at": "2026-12-27T17:38:33+00:00",
       "metrics": {
         "test": {
-          "mae": 0.004199708873418195,
-          "mape_pct": 0.28778028227298885,
-          "max_abs_error": 0.004733746117159265,
-          "max_abs_rel_error_pct": 0.3261172189557272,
-          "mean_error_bias": 0.004199708873418195,
+          "mae": 0.003759062611758346,
+          "mape_pct": 0.25885692836514773,
+          "max_abs_error": 0.004213853833554104,
+          "max_abs_rel_error_pct": 0.31685909247069016,
+          "mean_error_bias": 0.003759062611758346,
           "n": 4,
-          "r2": 0.9979472712450353,
-          "rmse": 0.004216982555960137
+          "r2": 0.9983429629125679,
+          "rmse": 0.0037888039711256286
         },
         "train": {
-          "mae": 7.701712170036436e-08,
-          "mape_pct": 5.328581902538497e-06,
-          "max_abs_error": 1.653263015377604e-07,
-          "max_abs_rel_error_pct": 1.2011115636651007e-05,
-          "mean_error_bias": -1.876635210865371e-11,
+          "mae": 2.7589633043723083e-05,
+          "mape_pct": 0.0019115221355013,
+          "max_abs_error": 6.977982310463204e-05,
+          "max_abs_rel_error_pct": 0.004617297533125805,
+          "mean_error_bias": -3.151223363059588e-08,
           "n": 22,
-          "r2": 0.9999999999994378,
-          "rmse": 9.527540319219136e-08
+          "r2": 0.9999999252950174,
+          "rmse": 3.473076741683162e-05
         },
         "validation": {
-          "mae": 8.297132625401105e-08,
-          "mape_pct": 6.036078247069283e-06,
-          "max_abs_error": 1.5025331356888216e-07,
-          "max_abs_rel_error_pct": 1.1219552072311349e-05,
-          "mean_error_bias": -2.49197791291067e-08,
+          "mae": 1.4183471784556811e-05,
+          "mape_pct": 0.001040146343233436,
+          "max_abs_error": 3.1387125982051955e-05,
+          "max_abs_rel_error_pct": 0.002343705346600486,
+          "mean_error_bias": -3.3233324994719204e-06,
           "n": 4,
-          "r2": 0.99999999999499,
-          "rmse": 9.863127456104888e-08
+          "r2": 0.9999998163467684,
+          "rmse": 1.888405323865348e-05
         },
         "validation_selection": {
-          "mae": 0.00179795727525206,
-          "mape_pct": 0.13180374385774193,
-          "max_abs_error": 0.0029720465355798087,
-          "max_abs_rel_error_pct": 0.21833225718435428,
-          "mean_error_bias": 0.00032165335179551446,
+          "mae": 0.0017669160458337885,
+          "mape_pct": 0.12885292032867976,
+          "max_abs_error": 0.0032539910083524415,
+          "max_abs_rel_error_pct": 0.23585435484729847,
+          "mean_error_bias": 0.0006373788548166281,
           "n": 4.0,
-          "r2": 0.9975551661408135,
-          "rmse": 0.0021788162442506077
+          "r2": 0.9977808716869436,
+          "rmse": 0.002075807782942401
         },
         "verify": {
-          "mae": 0.0048464416157802505,
-          "mape_pct": 0.33529936986161313,
-          "max_abs_error": 0.007913833579245244,
-          "max_abs_rel_error_pct": 0.5822823848274085,
-          "mean_error_bias": 0.0048464416157802505,
+          "mae": 0.00723518468145663,
+          "mape_pct": 0.49032083451159125,
+          "max_abs_error": 0.011057361458840509,
+          "max_abs_rel_error_pct": 0.7330346132848873,
+          "mean_error_bias": 0.0014427592361603736,
           "n": 5,
-          "r2": 0.9975312908216858,
-          "rmse": 0.005566347993006584
+          "r2": 0.9951984050920696,
+          "rmse": 0.0077629742691876355
+        },
+        "verify2": {
+          "mae": 0.005871441678705435,
+          "mape_pct": 0.41909682098123824,
+          "max_abs_error": 0.00987000539834626,
+          "max_abs_rel_error_pct": 0.7330346132859591,
+          "mean_error_bias": 0.005871441678705435,
+          "n": 5,
+          "r2": 0.9951611850903661,
+          "rmse": 0.006432183314384194
         }
       },
       "validation": {
@@ -1506,19 +2098,19 @@
           {
             "alpha": null,
             "hyperparams": {
-              "alpha": 1e-10,
-              "kernel": "3.5**2 * RBF(length_scale=[3.13, 100, 9.96, 2.86, 23.1, 1, 23.1, 1]) + WhiteKernel(noise_level=1e-08)"
+              "alpha": 1e-08,
+              "kernel": "2.4**2 * RBF(length_scale=[2.69, 10, 10, 2.62, 10, 2, 10, 2]) + WhiteKernel(noise_level=1e-05)"
             },
             "model_type": "gpr",
             "val_metrics": {
-              "mae": 0.00179795727525206,
-              "mape_pct": 0.13180374385774193,
-              "max_abs_error": 0.0029720465355798087,
-              "max_abs_rel_error_pct": 0.21833225718435428,
-              "mean_error_bias": 0.00032165335179551446,
+              "mae": 0.0017669160458337885,
+              "mape_pct": 0.12885292032867976,
+              "max_abs_error": 0.0032539910083524415,
+              "max_abs_rel_error_pct": 0.23585435484729847,
+              "mean_error_bias": 0.0006373788548166281,
               "n": 4,
-              "r2": 0.9975551661408135,
-              "rmse": 0.0021788162442506077
+              "r2": 0.9977808716869436,
+              "rmse": 0.002075807782942401
             }
           },
           {
@@ -1656,10 +2248,20 @@
             "px_over_py": 0.8333333333333334,
             "staggered": 0.0
           },
+          "feature_scale_effective": {
+            "d_over_px": 0.02489647988659845,
+            "d_over_py": 0.0125,
+            "inlet_over_width": 0.037500000000000006,
+            "inv_sqrt_n": 0.11707691111541932,
+            "log_n": 0.5038402273161414,
+            "n_rows": 0.7056443043754557,
+            "px_over_py": 0.08298826628866152,
+            "staggered": 0.44536177141512334
+          },
           "feature_std": {
             "d_over_px": 0.02489647988659845,
-            "d_over_py": 1.0,
-            "inlet_over_width": 1.0,
+            "d_over_py": 0.0,
+            "inlet_over_width": 0.0,
             "inv_sqrt_n": 0.11707691111541932,
             "log_n": 0.5038402273161414,
             "n_rows": 0.7056443043754557,
@@ -1687,18 +2289,18 @@
           "outside_z_limit": 1.0
         },
         "test_metrics_independent": {
-          "mae": 0.004199708873418195,
-          "mape_pct": 0.28778028227298885,
-          "max_abs_error": 0.004733746117159265,
-          "max_abs_rel_error_pct": 0.3261172189557272,
-          "mean_error_bias": 0.004199708873418195,
+          "mae": 0.003759062611758346,
+          "mape_pct": 0.25885692836514773,
+          "max_abs_error": 0.004213853833554104,
+          "max_abs_rel_error_pct": 0.31685909247069016,
+          "mean_error_bias": 0.003759062611758346,
           "n": 4,
-          "r2": 0.9979472712450353,
-          "rmse": 0.004216982555960137
+          "r2": 0.9983429629125679,
+          "rmse": 0.0037888039711256286
         },
         "test_predictions": [
           {
-            "abs_error": 0.004336976043733731,
+            "abs_error": 0.004213853833554104,
             "actual": 1.329882567262573,
             "design": {
               "n_cols": 2,
@@ -1708,13 +2310,13 @@
               "pitch_y_mm": 1.2
             },
             "group_id": "r3_staggered",
-            "predicted": 1.3342195433063067,
-            "rel_error_pct": 0.3261172189557272,
+            "predicted": 1.334096421096127,
+            "rel_error_pct": 0.31685909247069016,
             "sample_id": "sample-test-r3_staggered-1-kg",
-            "std": 0.050071917883561065
+            "std": 0.036576503395025065
           },
           {
-            "abs_error": 0.004733746117159265,
+            "abs_error": 0.004208879662004117,
             "actual": 1.4917909080221772,
             "design": {
               "n_cols": 3,
@@ -1724,13 +2326,13 @@
               "pitch_y_mm": 1.2
             },
             "group_id": "r3_staggered",
-            "predicted": 1.4965246541393364,
-            "rel_error_pct": 0.31731967876351297,
+            "predicted": 1.4959997876841813,
+            "rel_error_pct": 0.2821360312206399,
             "sample_id": "sample-test-r3_staggered-2-kg",
-            "std": 0.05007221406583352
+            "std": 0.03658232063378922
           },
           {
-            "abs_error": 0.004025590194338902,
+            "abs_error": 0.0031072506401093047,
             "actual": 1.5898487223103683,
             "design": {
               "n_cols": 4,
@@ -1740,13 +2342,13 @@
               "pitch_y_mm": 1.2
             },
             "group_id": "r3_staggered",
-            "predicted": 1.5938743125047072,
-            "rel_error_pct": 0.2532058640452856,
+            "predicted": 1.5929559729504776,
+            "rel_error_pct": 0.19544316364854186,
             "sample_id": "sample-test-r3_staggered-3-kg",
-            "std": 0.050083651460755586
+            "std": 0.036639325863884915
           },
           {
-            "abs_error": 0.003702523138440883,
+            "abs_error": 0.0035062663113658576,
             "actual": 1.4549461226607756,
             "design": {
               "n_cols": 3,
@@ -1756,43 +2358,44 @@
               "pitch_y_mm": 1.2
             },
             "group_id": "r3_staggered",
-            "predicted": 1.4586486457992165,
-            "rel_error_pct": 0.25447836732742957,
+            "predicted": 1.4584523889721415,
+            "rel_error_pct": 0.24098942612071914,
             "sample_id": "sample-test-r3_staggered-4-kg",
-            "std": 0.05007227679008219
+            "std": 0.036581125986901726
           }
         ],
         "train_metrics": {
-          "mae": 7.701712170036436e-08,
-          "mape_pct": 5.328581902538497e-06,
-          "max_abs_error": 1.653263015377604e-07,
-          "max_abs_rel_error_pct": 1.2011115636651007e-05,
-          "mean_error_bias": -1.876635210865371e-11,
+          "mae": 2.7589633043723083e-05,
+          "mape_pct": 0.0019115221355013,
+          "max_abs_error": 6.977982310463204e-05,
+          "max_abs_rel_error_pct": 0.004617297533125805,
+          "mean_error_bias": -3.151223363059588e-08,
           "n": 22,
-          "r2": 0.9999999999994378,
-          "rmse": 9.527540319219136e-08
+          "r2": 0.9999999252950174,
+          "rmse": 3.473076741683162e-05
         },
         "validation_metrics_after_refit": {
-          "mae": 8.297132625401105e-08,
-          "mape_pct": 6.036078247069283e-06,
-          "max_abs_error": 1.5025331356888216e-07,
-          "max_abs_rel_error_pct": 1.1219552072311349e-05,
-          "mean_error_bias": -2.49197791291067e-08,
+          "mae": 1.4183471784556811e-05,
+          "mape_pct": 0.001040146343233436,
+          "max_abs_error": 3.1387125982051955e-05,
+          "max_abs_rel_error_pct": 0.002343705346600486,
+          "mean_error_bias": -3.3233324994719204e-06,
           "n": 4,
-          "r2": 0.99999999999499,
-          "rmse": 9.863127456104888e-08
+          "r2": 0.9999998163467684,
+          "rmse": 1.888405323865348e-05
         },
         "validation_metrics_selection": {
-          "mae": 0.00179795727525206,
-          "mape_pct": 0.13180374385774193,
-          "max_abs_error": 0.0029720465355798087,
-          "max_abs_rel_error_pct": 0.21833225718435428,
-          "mean_error_bias": 0.00032165335179551446,
+          "mae": 0.0017669160458337885,
+          "mape_pct": 0.12885292032867976,
+          "max_abs_error": 0.0032539910083524415,
+          "max_abs_rel_error_pct": 0.23585435484729847,
+          "mean_error_bias": 0.0006373788548166281,
           "n": 4.0,
-          "r2": 0.9975551661408135,
-          "rmse": 0.0021788162442506077
+          "r2": 0.9977808716869436,
+          "rmse": 0.002075807782942401
         },
-        "verify_evaluation": {
+        "verify2_evaluation": {
+          "all_in_domain": false,
           "applicability": {
             "feature_max": {
               "d_over_px": 0.3,
@@ -1824,10 +2427,20 @@
               "px_over_py": 0.8333333333333334,
               "staggered": 0.0
             },
+            "feature_scale_effective": {
+              "d_over_px": 0.024896479886598447,
+              "d_over_py": 0.0125,
+              "inlet_over_width": 0.037500000000000006,
+              "inv_sqrt_n": 0.1170769111154193,
+              "log_n": 0.5038402273161414,
+              "n_rows": 0.7056443043754556,
+              "px_over_py": 0.08298826628866152,
+              "staggered": 0.4453617714151233
+            },
             "feature_std": {
               "d_over_px": 0.024896479886598447,
-              "d_over_py": 1.0,
-              "inlet_over_width": 1.0,
+              "d_over_py": 0.0,
+              "inlet_over_width": 0.0,
               "inv_sqrt_n": 0.1170769111154193,
               "log_n": 0.5038402273161414,
               "n_rows": 0.7056443043754556,
@@ -1838,7 +2451,198 @@
               false,
               false,
               false,
-              true,
+              false,
+              true
+            ],
+            "outside_features": [
+              [
+                "d_over_py"
+              ],
+              [
+                "d_over_py",
+                "px_over_py"
+              ],
+              [
+                "d_over_py"
+              ],
+              [
+                "d_over_py",
+                "px_over_py"
+              ],
+              []
+            ],
+            "outside_z": [
+              3.999999999999999,
+              3.999999999999999,
+              3.999999999999999,
+              3.999999999999999,
+              0.0
+            ],
+            "outside_z_limit": 1.0
+          },
+          "domain_coverage": 0.2,
+          "metrics": {
+            "mae": 0.005871441678705435,
+            "mape_pct": 0.41909682098123824,
+            "max_abs_error": 0.00987000539834626,
+            "max_abs_rel_error_pct": 0.7330346132859591,
+            "mean_error_bias": 0.005871441678705435,
+            "n": 5,
+            "r2": 0.9951611850903661,
+            "rmse": 0.006432183314384194
+          },
+          "model_id": "via-coupon-kgeom-dc",
+          "n_in_domain": 1,
+          "n_out_of_domain": 4,
+          "note": "Frozen model evaluated without refitting on untouched split; research-only correction.",
+          "predictions": [
+            {
+              "abs_error": 0.006449257346477388,
+              "actual": 1.3126998421595741,
+              "design": {
+                "n_cols": 2,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.0,
+                "pitch_y_mm": 1.0
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.3191490995060515,
+              "rel_error_pct": 0.49129718305347414,
+              "run_id": "femm-verify2-r3_staggered-1",
+              "sample_id": "sample-verify2-r3_staggered-1-kg",
+              "std": 0.07467817253058819
+            },
+            {
+              "abs_error": 0.00987000539834626,
+              "actual": 1.346458300802767,
+              "design": {
+                "n_cols": 2,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.2,
+                "pitch_y_mm": 1.0
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.3563283062011133,
+              "rel_error_pct": 0.7330346132859591,
+              "run_id": "femm-verify2-r3_staggered-2",
+              "sample_id": "sample-verify2-r3_staggered-2-kg",
+              "std": 0.08245346749234578
+            },
+            {
+              "abs_error": 0.007074974503102016,
+              "actual": 1.4695019325841576,
+              "design": {
+                "n_cols": 3,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.0,
+                "pitch_y_mm": 1.0
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.4765769070872596,
+              "rel_error_pct": 0.48145390939775684,
+              "run_id": "femm-verify2-r3_staggered-3",
+              "sample_id": "sample-verify2-r3_staggered-3-kg",
+              "std": 0.07466291395425173
+            },
+            {
+              "abs_error": 0.0028785112955429515,
+              "actual": 1.5090260579678374,
+              "design": {
+                "n_cols": 3,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.2,
+                "pitch_y_mm": 1.0
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.5119045692633803,
+              "rel_error_pct": 0.19075292175003,
+              "run_id": "femm-verify2-r3_staggered-4",
+              "sample_id": "sample-verify2-r3_staggered-4-kg",
+              "std": 0.0824437984813293
+            },
+            {
+              "abs_error": 0.003084459850058563,
+              "actual": 1.5504046083755978,
+              "design": {
+                "n_cols": 4,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.0,
+                "pitch_y_mm": 1.2
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.5534890682256564,
+              "rel_error_pct": 0.19894547741897115,
+              "run_id": "femm-verify2-r3_staggered-5",
+              "sample_id": "sample-verify2-r3_staggered-5-kg",
+              "std": 0.036630026267117706
+            }
+          ],
+          "split": "VERIFY2",
+          "version": "v002"
+        },
+        "verify_evaluation": {
+          "all_in_domain": false,
+          "applicability": {
+            "feature_max": {
+              "d_over_px": 0.3,
+              "d_over_py": 0.25,
+              "inlet_over_width": 0.75,
+              "inv_sqrt_n": 0.7071067811865475,
+              "log_n": 2.4849066497880004,
+              "n_rows": 3.0,
+              "px_over_py": 1.0,
+              "staggered": 1.0
+            },
+            "feature_mean": {
+              "d_over_px": 0.2727272727272727,
+              "d_over_py": 0.25,
+              "inlet_over_width": 0.75,
+              "inv_sqrt_n": 0.4440175477864113,
+              "log_n": 1.6889007595983463,
+              "n_rows": 1.9545454545454546,
+              "px_over_py": 0.924242424242424,
+              "staggered": 0.2727272727272727
+            },
+            "feature_min": {
+              "d_over_px": 0.25,
+              "d_over_py": 0.25,
+              "inlet_over_width": 0.75,
+              "inv_sqrt_n": 0.2886751345948129,
+              "log_n": 0.6931471805599453,
+              "n_rows": 1.0,
+              "px_over_py": 0.8333333333333334,
+              "staggered": 0.0
+            },
+            "feature_scale_effective": {
+              "d_over_px": 0.024896479886598447,
+              "d_over_py": 0.0125,
+              "inlet_over_width": 0.037500000000000006,
+              "inv_sqrt_n": 0.1170769111154193,
+              "log_n": 0.5038402273161414,
+              "n_rows": 0.7056443043754556,
+              "px_over_py": 0.08298826628866152,
+              "staggered": 0.4453617714151233
+            },
+            "feature_std": {
+              "d_over_px": 0.024896479886598447,
+              "d_over_py": 0.0,
+              "inlet_over_width": 0.0,
+              "inv_sqrt_n": 0.1170769111154193,
+              "log_n": 0.5038402273161414,
+              "n_rows": 0.7056443043754556,
+              "px_over_py": 0.08298826628866152,
+              "staggered": 0.4453617714151233
+            },
+            "in_domain": [
+              false,
+              false,
+              false,
+              false,
               false
             ],
             "outside_features": [
@@ -1866,26 +2670,29 @@
               2.0083160441856105,
               2.0083160441856105,
               2.0083160441856105,
-              0.04999999999999999,
-              2.4099792530227306
+              3.999999999999999,
+              3.999999999999999
             ],
             "outside_z_limit": 1.0
           },
+          "domain_coverage": 0.0,
           "metrics": {
-            "mae": 0.0048464416157802505,
-            "mape_pct": 0.33529936986161313,
-            "max_abs_error": 0.007913833579245244,
-            "max_abs_rel_error_pct": 0.5822823848274085,
-            "mean_error_bias": 0.0048464416157802505,
+            "mae": 0.00723518468145663,
+            "mape_pct": 0.49032083451159125,
+            "max_abs_error": 0.011057361458840509,
+            "max_abs_rel_error_pct": 0.7330346132848873,
+            "mean_error_bias": 0.0014427592361603736,
             "n": 5,
-            "r2": 0.9975312908216858,
-            "rmse": 0.005566347993006584
+            "r2": 0.9951984050920696,
+            "rmse": 0.0077629742691876355
           },
           "model_id": "via-coupon-kgeom-dc",
+          "n_in_domain": 0,
+          "n_out_of_domain": 5,
           "note": "Frozen model evaluated without refitting on untouched split; research-only correction.",
           "predictions": [
             {
-              "abs_error": 0.004468130581024354,
+              "abs_error": 0.005937639733154532,
               "actual": 1.3580983679498766,
               "design": {
                 "n_cols": 2,
@@ -1895,14 +2702,14 @@
                 "pitch_y_mm": 1.2
               },
               "group_id": "r3_staggered",
-              "predicted": 1.362566498530901,
-              "rel_error_pct": 0.3289990391321389,
+              "predicted": 1.3640360076830311,
+              "rel_error_pct": 0.4372024790897674,
               "run_id": "femm-verify-r3_staggered-1",
               "sample_id": "sample-verify-r3_staggered-1-kg",
-              "std": 0.05151791497339939
+              "std": 0.048542353188630115
             },
             {
-              "abs_error": 0.003192326119902944,
+              "abs_error": 0.0034237021544001323,
               "actual": 1.5241555458147635,
               "design": {
                 "n_cols": 3,
@@ -1912,14 +2719,14 @@
                 "pitch_y_mm": 1.2
               },
               "group_id": "r3_staggered",
-              "predicted": 1.5273478719346665,
-              "rel_error_pct": 0.20944884061662034,
+              "predicted": 1.5207318436603634,
+              "rel_error_pct": 0.22462944571513097,
               "run_id": "femm-verify-r3_staggered-2",
               "sample_id": "sample-verify-r3_staggered-2-kg",
-              "std": 0.051507311152072056
+              "std": 0.04850063843536684
             },
             {
-              "abs_error": 0.0008177282941077557,
+              "abs_error": 0.011057361458840509,
               "actual": 1.6243004582325113,
               "design": {
                 "n_cols": 4,
@@ -1929,14 +2736,14 @@
                 "pitch_y_mm": 1.2
               },
               "group_id": "r3_staggered",
-              "predicted": 1.625118186526619,
-              "rel_error_pct": 0.05034341337301412,
+              "predicted": 1.6132430967736708,
+              "rel_error_pct": 0.6807460653475785,
               "run_id": "femm-verify-r3_staggered-3",
               "sample_id": "sample-verify-r3_staggered-3-kg",
-              "std": 0.051519514492475334
+              "std": 0.04857813007926064
             },
             {
-              "abs_error": 0.007913833579245244,
+              "abs_error": 0.0058872146625561506,
               "actual": 1.5657836893326562,
               "design": {
                 "n_cols": 4,
@@ -1946,14 +2753,14 @@
                 "pitch_y_mm": 1.0
               },
               "group_id": "r3_staggered",
-              "predicted": 1.5736975229119015,
-              "rel_error_pct": 0.5054231713588838,
+              "predicted": 1.5716709039952124,
+              "rel_error_pct": 0.37599156912059206,
               "run_id": "femm-verify-r3_staggered-4",
               "sample_id": "sample-verify-r3_staggered-4-kg",
-              "std": 0.06243978319543717
+              "std": 0.07468439372891547
             },
             {
-              "abs_error": 0.007840189504620954,
+              "abs_error": 0.009870005398331827,
               "actual": 1.346458300802767,
               "design": {
                 "n_cols": 2,
@@ -1963,17 +2770,953 @@
                 "pitch_y_mm": 1.0
               },
               "group_id": "r3_staggered",
-              "predicted": 1.354298490307388,
-              "rel_error_pct": 0.5822823848274085,
+              "predicted": 1.356328306201099,
+              "rel_error_pct": 0.7330346132848873,
               "run_id": "femm-verify-r3_staggered-5",
               "sample_id": "sample-verify-r3_staggered-5-kg",
-              "std": 0.06562289657878491
+              "std": 0.08245346749234578
             }
           ],
           "split": "VERIFY",
           "version": "v002"
         },
         "version": "v002"
+      }
+    },
+    {
+      "model_id": "via-coupon-kgeom-dc",
+      "version": "v003",
+      "target_name": "geometry_factor_total",
+      "model_type": "gpr",
+      "status": "RELEASED_RESEARCH",
+      "data_hash": "1b8b9036e62c9ddbba56a20a35e778f56907a92925c9946fed59c62d7a131ff2",
+      "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\models\\via-coupon-kgeom-dc\\v003",
+      "notes": "After active round 6 points + deliberate domain-expansion 10 points; GPR kernel regularized; strict domain-coverage gate.\ngate passed; reason: v003 after domain expansion; strict TEST + untouched VERIFY2 accuracy & domain-coverage gates; scope: research surrogate only, not for manufacturing release",
+      "created_at": "2026-12-27T17:37:46+00:00",
+      "updated_at": "2026-12-27T17:37:54+00:00",
+      "metrics": {
+        "test": {
+          "mae": 0.003241418849729949,
+          "mape_pct": 0.22763257186782243,
+          "max_abs_error": 0.004867911890694465,
+          "max_abs_rel_error_pct": 0.3660407325072742,
+          "mean_error_bias": 0.003241418849729949,
+          "n": 4,
+          "r2": 0.99856438801468,
+          "rmse": 0.0035265866504861224
+        },
+        "train": {
+          "mae": 9.689630076472472e-05,
+          "mape_pct": 0.0068429414545206025,
+          "max_abs_error": 0.00046732231221313647,
+          "max_abs_rel_error_pct": 0.030921187820460057,
+          "mean_error_bias": -5.424479344179334e-08,
+          "n": 32,
+          "r2": 0.9999986629638459,
+          "rmse": 0.00013578754783721982
+        },
+        "validation": {
+          "mae": 0.00011401500821561772,
+          "mape_pct": 0.00816635324291817,
+          "max_abs_error": 0.00015624266792624297,
+          "max_abs_rel_error_pct": 0.011282097973238635,
+          "mean_error_bias": -3.589367425249623e-05,
+          "n": 4,
+          "r2": 0.9999919366629272,
+          "rmse": 0.00012512766383033605
+        },
+        "validation_selection": {
+          "mae": 0.0012415507658752878,
+          "mape_pct": 0.09077594388252996,
+          "max_abs_error": 0.002023096806548219,
+          "max_abs_rel_error_pct": 0.1510664851859574,
+          "mean_error_bias": 0.00012366153556142567,
+          "n": 4.0,
+          "r2": 0.9989780203456327,
+          "rmse": 0.0014086952612646952
+        },
+        "verify": {
+          "mae": 0.0059458161916445375,
+          "mape_pct": 0.4017506341960717,
+          "max_abs_error": 0.013552630496823648,
+          "max_abs_rel_error_pct": 0.8655493468960478,
+          "mean_error_bias": -0.0023149943451902023,
+          "n": 5,
+          "r2": 0.9958852344865133,
+          "rmse": 0.007186342860514029
+        },
+        "verify2": {
+          "mae": 0.006469072875292037,
+          "mape_pct": 0.44924317095326355,
+          "max_abs_error": 0.010501085136354948,
+          "max_abs_rel_error_pct": 0.6958849438621665,
+          "mean_error_bias": -0.005482305765182938,
+          "n": 5,
+          "r2": 0.9940659654169373,
+          "rmse": 0.007123016404741151
+        }
+      },
+      "validation": {
+        "candidate_comparison": [
+          {
+            "alpha": null,
+            "hyperparams": {
+              "baseline": "K=1 (analytical R_ideal)"
+            },
+            "model_type": "physics_baseline",
+            "val_metrics": {
+              "mae": 0.39121934440915535,
+              "mape_pct": 28.049680959671715,
+              "max_abs_error": 0.46113416525176043,
+              "max_abs_rel_error_pct": 31.560015241468587,
+              "mean_error_bias": -0.39121934440915535,
+              "n": 4,
+              "r2": -78.8222421535094,
+              "rmse": 0.39369317866619763
+            }
+          },
+          {
+            "alpha": 0.01,
+            "hyperparams": {
+              "alpha": 0.01,
+              "poly_degree": 1
+            },
+            "model_type": "ridge_linear",
+            "val_metrics": {
+              "mae": 0.0162186903653887,
+              "mape_pct": 1.1640433591773531,
+              "max_abs_error": 0.036391645571568265,
+              "max_abs_rel_error_pct": 2.637723357588374,
+              "mean_error_bias": -0.0022725739511830767,
+              "n": 4,
+              "r2": 0.7763808024868284,
+              "rmse": 0.020837733097548626
+            }
+          },
+          {
+            "alpha": 0.1,
+            "hyperparams": {
+              "alpha": 0.1,
+              "poly_degree": 1
+            },
+            "model_type": "ridge_linear",
+            "val_metrics": {
+              "mae": 0.01838779695904197,
+              "mape_pct": 1.3183280116589955,
+              "max_abs_error": 0.03222520290655906,
+              "max_abs_rel_error_pct": 2.335733080343707,
+              "mean_error_bias": 0.0022751955057624396,
+              "n": 4,
+              "r2": 0.7640024815671016,
+              "rmse": 0.021406696258120937
+            }
+          },
+          {
+            "alpha": 1.0,
+            "hyperparams": {
+              "alpha": 1.0,
+              "poly_degree": 1
+            },
+            "model_type": "ridge_linear",
+            "val_metrics": {
+              "mae": 0.019879935276589378,
+              "mape_pct": 1.4219263782063118,
+              "max_abs_error": 0.0356315825327953,
+              "max_abs_rel_error_pct": 2.572914367196453,
+              "mean_error_bias": 0.012717850787215657,
+              "n": 4,
+              "r2": 0.7438122066839443,
+              "rmse": 0.022303609113103758
+            }
+          },
+          {
+            "alpha": 10.0,
+            "hyperparams": {
+              "alpha": 10.0,
+              "poly_degree": 1
+            },
+            "model_type": "ridge_linear",
+            "val_metrics": {
+              "mae": 0.025344508149624745,
+              "mape_pct": 1.8258078227822006,
+              "max_abs_error": 0.038231531094919724,
+              "max_abs_rel_error_pct": 2.7710811363864956,
+              "mean_error_bias": 0.025344508149624745,
+              "n": 4,
+              "r2": 0.5941480761672108,
+              "rmse": 0.02807241226440731
+            }
+          },
+          {
+            "alpha": 100.0,
+            "hyperparams": {
+              "alpha": 100.0,
+              "poly_degree": 1
+            },
+            "model_type": "ridge_linear",
+            "val_metrics": {
+              "mae": 0.036554890643953564,
+              "mape_pct": 2.6397983848780204,
+              "max_abs_error": 0.04972021914059033,
+              "max_abs_rel_error_pct": 3.6037992047825913,
+              "mean_error_bias": 0.022204549494440284,
+              "n": 4,
+              "r2": 0.2736381540210885,
+              "rmse": 0.03755540420001556
+            }
+          },
+          {
+            "alpha": 0.01,
+            "hyperparams": {
+              "alpha": 0.01,
+              "poly_degree": 2
+            },
+            "model_type": "ridge_poly2",
+            "val_metrics": {
+              "mae": 0.0039327737651675965,
+              "mape_pct": 0.2886038699045909,
+              "max_abs_error": 0.009655432066599134,
+              "max_abs_rel_error_pct": 0.720979925692029,
+              "mean_error_bias": 0.0039327737651675965,
+              "n": 4,
+              "r2": 0.9858589530763756,
+              "rmse": 0.005240065436863908
+            }
+          },
+          {
+            "alpha": 0.1,
+            "hyperparams": {
+              "alpha": 0.1,
+              "poly_degree": 2
+            },
+            "model_type": "ridge_poly2",
+            "val_metrics": {
+              "mae": 0.007402993267712876,
+              "mape_pct": 0.5443863247525274,
+              "max_abs_error": 0.01834511971342212,
+              "max_abs_rel_error_pct": 1.3698468340478025,
+              "mean_error_bias": 0.007402993267712876,
+              "n": 4,
+              "r2": 0.9504727645317526,
+              "rmse": 0.009806588956778202
+            }
+          },
+          {
+            "alpha": 1.0,
+            "hyperparams": {
+              "alpha": 1.0,
+              "poly_degree": 2
+            },
+            "model_type": "ridge_poly2",
+            "val_metrics": {
+              "mae": 0.020032700118194857,
+              "mape_pct": 1.4631779799967484,
+              "max_abs_error": 0.036326328747224634,
+              "max_abs_rel_error_pct": 2.712520125478253,
+              "mean_error_bias": 0.020032700118194857,
+              "n": 4,
+              "r2": 0.7330351178413089,
+              "rmse": 0.022767901123156842
+            }
+          },
+          {
+            "alpha": 10.0,
+            "hyperparams": {
+              "alpha": 10.0,
+              "poly_degree": 2
+            },
+            "model_type": "ridge_poly2",
+            "val_metrics": {
+              "mae": 0.040715413002363365,
+              "mape_pct": 2.9548457552402065,
+              "max_abs_error": 0.0653941790681769,
+              "max_abs_rel_error_pct": 4.739872321498144,
+              "mean_error_bias": 0.040715413002363365,
+              "n": 4,
+              "r2": -0.12826455884268406,
+              "rmse": 0.046805986372323395
+            }
+          },
+          {
+            "alpha": 100.0,
+            "hyperparams": {
+              "alpha": 100.0,
+              "poly_degree": 2
+            },
+            "model_type": "ridge_poly2",
+            "val_metrics": {
+              "mae": 0.03972770584806218,
+              "mape_pct": 2.8714564709484742,
+              "max_abs_error": 0.07634027134892585,
+              "max_abs_rel_error_pct": 5.53326220067983,
+              "mean_error_bias": 0.03421891277604361,
+              "n": 4,
+              "r2": -0.23029190624355178,
+              "rmse": 0.04887649023545924
+            }
+          },
+          {
+            "alpha": null,
+            "hyperparams": {
+              "alpha": 1e-08,
+              "kernel": "2.12**2 * RBF(length_scale=[2.78, 10, 8.26, 2.52, 10, 10, 10, 2]) + WhiteKernel(noise_level=8.42e-05)"
+            },
+            "model_type": "gpr",
+            "val_metrics": {
+              "mae": 0.0012415507658752878,
+              "mape_pct": 0.09077594388252996,
+              "max_abs_error": 0.002023096806548219,
+              "max_abs_rel_error_pct": 0.1510664851859574,
+              "mean_error_bias": 0.00012366153556142567,
+              "n": 4,
+              "r2": 0.9989780203456327,
+              "rmse": 0.0014086952612646952
+            }
+          },
+          {
+            "alpha": 0.01,
+            "hyperparams": {
+              "alpha": 0.01,
+              "n_bootstrap": 24,
+              "poly_degree": 2,
+              "seed": 42
+            },
+            "model_type": "bootstrap_ridge_poly2",
+            "val_metrics": {
+              "mae": 0.00883363032440626,
+              "mape_pct": 0.6481309200912826,
+              "max_abs_error": 0.021102324833497388,
+              "max_abs_rel_error_pct": 1.5757298570837388,
+              "mean_error_bias": 0.007163798919442799,
+              "n": 4,
+              "r2": 0.9334471433010686,
+              "rmse": 0.011367874741008477
+            }
+          },
+          {
+            "alpha": 0.1,
+            "hyperparams": {
+              "alpha": 0.1,
+              "n_bootstrap": 24,
+              "poly_degree": 2,
+              "seed": 42
+            },
+            "model_type": "bootstrap_ridge_poly2",
+            "val_metrics": {
+              "mae": 0.0103554349763893,
+              "mape_pct": 0.7608252331555426,
+              "max_abs_error": 0.02594925869844933,
+              "max_abs_rel_error_pct": 1.937654832960876,
+              "mean_error_bias": 0.008630050631180552,
+              "n": 4,
+              "r2": 0.9022721831617121,
+              "rmse": 0.01377542565505334
+            }
+          },
+          {
+            "alpha": 1.0,
+            "hyperparams": {
+              "alpha": 1.0,
+              "n_bootstrap": 24,
+              "poly_degree": 2,
+              "seed": 42
+            },
+            "model_type": "bootstrap_ridge_poly2",
+            "val_metrics": {
+              "mae": 0.01690642117488589,
+              "mape_pct": 1.2373883478303163,
+              "max_abs_error": 0.027454530523748355,
+              "max_abs_rel_error_pct": 2.0500548541370027,
+              "mean_error_bias": 0.016037374428399198,
+              "n": 4,
+              "r2": 0.8074446869263051,
+              "rmse": 0.01933631364327202
+            }
+          },
+          {
+            "alpha": 10.0,
+            "hyperparams": {
+              "alpha": 10.0,
+              "n_bootstrap": 24,
+              "poly_degree": 2,
+              "seed": 42
+            },
+            "model_type": "bootstrap_ridge_poly2",
+            "val_metrics": {
+              "mae": 0.030067087319765873,
+              "mape_pct": 2.1736746823906063,
+              "max_abs_error": 0.06772443936639894,
+              "max_abs_rel_error_pct": 4.908773230521154,
+              "mean_error_bias": 0.027893871942544057,
+              "n": 4,
+              "r2": 0.10898028601595289,
+              "rmse": 0.04159485217708594
+            }
+          },
+          {
+            "alpha": 100.0,
+            "hyperparams": {
+              "alpha": 100.0,
+              "n_bootstrap": 24,
+              "poly_degree": 2,
+              "seed": 42
+            },
+            "model_type": "bootstrap_ridge_poly2",
+            "val_metrics": {
+              "mae": 0.03645432822213951,
+              "mape_pct": 2.620515827902681,
+              "max_abs_error": 0.06983244667747313,
+              "max_abs_rel_error_pct": 5.061564895615068,
+              "mean_error_bias": 0.021380925328914502,
+              "n": 4,
+              "r2": 0.028721893783277053,
+              "rmse": 0.04342778992923882
+            }
+          }
+        ],
+        "model_id": "via-coupon-kgeom-dc",
+        "selected_alpha": null,
+        "selected_model_type": "gpr",
+        "test_applicability": {
+          "feature_max": {
+            "d_over_px": 0.3,
+            "d_over_py": 0.3,
+            "inlet_over_width": 0.75,
+            "inv_sqrt_n": 0.7071067811865475,
+            "log_n": 2.4849066497880004,
+            "n_rows": 3.0,
+            "px_over_py": 1.2,
+            "staggered": 1.0
+          },
+          "feature_mean": {
+            "d_over_px": 0.2578125,
+            "d_over_py": 0.25468749999999996,
+            "inlet_over_width": 0.75,
+            "inv_sqrt_n": 0.4391763887336457,
+            "log_n": 1.699383256965132,
+            "n_rows": 2.03125,
+            "px_over_py": 1.003125,
+            "staggered": 0.28125
+          },
+          "feature_min": {
+            "d_over_px": 0.2142857142857143,
+            "d_over_py": 0.25,
+            "inlet_over_width": 0.75,
+            "inv_sqrt_n": 0.2886751345948129,
+            "log_n": 0.6931471805599453,
+            "n_rows": 1.0,
+            "px_over_py": 0.8333333333333334,
+            "staggered": 0.0
+          },
+          "feature_scale_effective": {
+            "d_over_px": 0.031610642209434096,
+            "d_over_py": 0.014574029770451273,
+            "inlet_over_width": 0.037500000000000006,
+            "inv_sqrt_n": 0.10543792076112572,
+            "log_n": 0.45697923627393106,
+            "n_rows": 0.6839396446324778,
+            "px_over_py": 0.13600433382596472,
+            "staggered": 0.4496092053105675
+          },
+          "feature_std": {
+            "d_over_px": 0.031610642209434096,
+            "d_over_py": 0.014574029770451273,
+            "inlet_over_width": 0.0,
+            "inv_sqrt_n": 0.10543792076112572,
+            "log_n": 0.45697923627393106,
+            "n_rows": 0.6839396446324778,
+            "px_over_py": 0.13600433382596472,
+            "staggered": 0.4496092053105675
+          },
+          "in_domain": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "outside_features": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "outside_z": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "outside_z_limit": 1.0
+        },
+        "test_metrics_independent": {
+          "mae": 0.003241418849729949,
+          "mape_pct": 0.22763257186782243,
+          "max_abs_error": 0.004867911890694465,
+          "max_abs_rel_error_pct": 0.3660407325072742,
+          "mean_error_bias": 0.003241418849729949,
+          "n": 4,
+          "r2": 0.99856438801468,
+          "rmse": 0.0035265866504861224
+        },
+        "test_predictions": [
+          {
+            "abs_error": 0.004867911890694465,
+            "actual": 1.329882567262573,
+            "design": {
+              "n_cols": 2,
+              "n_rows": 3,
+              "pattern": "staggered",
+              "pitch_x_mm": 1.2,
+              "pitch_y_mm": 1.2
+            },
+            "group_id": "r3_staggered",
+            "predicted": 1.3347504791532674,
+            "rel_error_pct": 0.3660407325072742,
+            "sample_id": "sample-test-r3_staggered-1-kg",
+            "std": 0.03870678052853634
+          },
+          {
+            "abs_error": 0.00358247529951794,
+            "actual": 1.4917909080221772,
+            "design": {
+              "n_cols": 3,
+              "n_rows": 3,
+              "pattern": "staggered",
+              "pitch_x_mm": 1.2,
+              "pitch_y_mm": 1.2
+            },
+            "group_id": "r3_staggered",
+            "predicted": 1.4953733833216951,
+            "rel_error_pct": 0.24014594004112821,
+            "sample_id": "sample-test-r3_staggered-2-kg",
+            "std": 0.03871497772295397
+          },
+          {
+            "abs_error": 0.0010282856614085567,
+            "actual": 1.5898487223103683,
+            "design": {
+              "n_cols": 4,
+              "n_rows": 3,
+              "pattern": "staggered",
+              "pitch_x_mm": 1.2,
+              "pitch_y_mm": 1.2
+            },
+            "group_id": "r3_staggered",
+            "predicted": 1.590877007971777,
+            "rel_error_pct": 0.06467820786837201,
+            "sample_id": "sample-test-r3_staggered-3-kg",
+            "std": 0.03879052668832111
+          },
+          {
+            "abs_error": 0.003487002547298834,
+            "actual": 1.4549461226607756,
+            "design": {
+              "n_cols": 3,
+              "n_rows": 3,
+              "pattern": "staggered",
+              "pitch_x_mm": 1.0,
+              "pitch_y_mm": 1.2
+            },
+            "group_id": "r3_staggered",
+            "predicted": 1.4584331252080744,
+            "rel_error_pct": 0.23966540705451525,
+            "sample_id": "sample-test-r3_staggered-4-kg",
+            "std": 0.03871335831347905
+          }
+        ],
+        "train_metrics": {
+          "mae": 9.689630076472472e-05,
+          "mape_pct": 0.0068429414545206025,
+          "max_abs_error": 0.00046732231221313647,
+          "max_abs_rel_error_pct": 0.030921187820460057,
+          "mean_error_bias": -5.424479344179334e-08,
+          "n": 32,
+          "r2": 0.9999986629638459,
+          "rmse": 0.00013578754783721982
+        },
+        "validation_metrics_after_refit": {
+          "mae": 0.00011401500821561772,
+          "mape_pct": 0.00816635324291817,
+          "max_abs_error": 0.00015624266792624297,
+          "max_abs_rel_error_pct": 0.011282097973238635,
+          "mean_error_bias": -3.589367425249623e-05,
+          "n": 4,
+          "r2": 0.9999919366629272,
+          "rmse": 0.00012512766383033605
+        },
+        "validation_metrics_selection": {
+          "mae": 0.0012415507658752878,
+          "mape_pct": 0.09077594388252996,
+          "max_abs_error": 0.002023096806548219,
+          "max_abs_rel_error_pct": 0.1510664851859574,
+          "mean_error_bias": 0.00012366153556142567,
+          "n": 4.0,
+          "r2": 0.9989780203456327,
+          "rmse": 0.0014086952612646952
+        },
+        "verify2_evaluation": {
+          "all_in_domain": true,
+          "applicability": {
+            "feature_max": {
+              "d_over_px": 0.3,
+              "d_over_py": 0.3,
+              "inlet_over_width": 0.75,
+              "inv_sqrt_n": 0.7071067811865475,
+              "log_n": 2.4849066497880004,
+              "n_rows": 3.0,
+              "px_over_py": 1.2,
+              "staggered": 1.0
+            },
+            "feature_mean": {
+              "d_over_px": 0.2578125,
+              "d_over_py": 0.2546875,
+              "inlet_over_width": 0.75,
+              "inv_sqrt_n": 0.43917638873364556,
+              "log_n": 1.6993832569651317,
+              "n_rows": 2.03125,
+              "px_over_py": 1.003125,
+              "staggered": 0.28125
+            },
+            "feature_min": {
+              "d_over_px": 0.2142857142857143,
+              "d_over_py": 0.25,
+              "inlet_over_width": 0.75,
+              "inv_sqrt_n": 0.2886751345948129,
+              "log_n": 0.6931471805599453,
+              "n_rows": 1.0,
+              "px_over_py": 0.8333333333333334,
+              "staggered": 0.0
+            },
+            "feature_scale_effective": {
+              "d_over_px": 0.031610642209434096,
+              "d_over_py": 0.01457402977045127,
+              "inlet_over_width": 0.037500000000000006,
+              "inv_sqrt_n": 0.10543792076112575,
+              "log_n": 0.45697923627393106,
+              "n_rows": 0.6839396446324778,
+              "px_over_py": 0.1360043338259647,
+              "staggered": 0.4496092053105675
+            },
+            "feature_std": {
+              "d_over_px": 0.031610642209434096,
+              "d_over_py": 0.01457402977045127,
+              "inlet_over_width": 0.0,
+              "inv_sqrt_n": 0.10543792076112575,
+              "log_n": 0.45697923627393106,
+              "n_rows": 0.6839396446324778,
+              "px_over_py": 0.1360043338259647,
+              "staggered": 0.4496092053105675
+            },
+            "in_domain": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "outside_features": [
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            "outside_z": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "outside_z_limit": 1.0
+          },
+          "domain_coverage": 1.0,
+          "metrics": {
+            "mae": 0.006469072875292037,
+            "mape_pct": 0.44924317095326355,
+            "max_abs_error": 0.010501085136354948,
+            "max_abs_rel_error_pct": 0.6958849438621665,
+            "mean_error_bias": -0.005482305765182938,
+            "n": 5,
+            "r2": 0.9940659654169373,
+            "rmse": 0.007123016404741151
+          },
+          "model_id": "via-coupon-kgeom-dc",
+          "n_in_domain": 5,
+          "n_out_of_domain": 0,
+          "note": "Frozen model evaluated without refitting on untouched split; research-only correction.",
+          "predictions": [
+            {
+              "abs_error": 0.005195448231617217,
+              "actual": 1.3126998421595741,
+              "design": {
+                "n_cols": 2,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.0,
+                "pitch_y_mm": 1.0
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.307504393927957,
+              "rel_error_pct": 0.3957834125332095,
+              "run_id": "femm-verify2-r3_staggered-1",
+              "sample_id": "sample-verify2-r3_staggered-1-kg",
+              "std": 0.04922336993882522
+            },
+            {
+              "abs_error": 0.004880489770499263,
+              "actual": 1.346458300802767,
+              "design": {
+                "n_cols": 2,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.2,
+                "pitch_y_mm": 1.0
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.3415778110322678,
+              "rel_error_pct": 0.3624686904592206,
+              "run_id": "femm-verify2-r3_staggered-2",
+              "sample_id": "sample-verify2-r3_staggered-2-kg",
+              "std": 0.04437727884855659
+            },
+            {
+              "abs_error": 0.009301423462716008,
+              "actual": 1.4695019325841576,
+              "design": {
+                "n_cols": 3,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.0,
+                "pitch_y_mm": 1.0
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.4602005091214416,
+              "rel_error_pct": 0.6329643572743869,
+              "run_id": "femm-verify2-r3_staggered-3",
+              "sample_id": "sample-verify2-r3_staggered-3-kg",
+              "std": 0.044685230093921446
+            },
+            {
+              "abs_error": 0.010501085136354948,
+              "actual": 1.5090260579678374,
+              "design": {
+                "n_cols": 3,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.2,
+                "pitch_y_mm": 1.0
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.4985249728314824,
+              "rel_error_pct": 0.6958849438621665,
+              "run_id": "femm-verify2-r3_staggered-4",
+              "sample_id": "sample-verify2-r3_staggered-4-kg",
+              "std": 0.039096376803944156
+            },
+            {
+              "abs_error": 0.002466917775272748,
+              "actual": 1.5504046083755978,
+              "design": {
+                "n_cols": 4,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.0,
+                "pitch_y_mm": 1.2
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.5528715261508705,
+              "rel_error_pct": 0.15911445063733437,
+              "run_id": "femm-verify2-r3_staggered-5",
+              "sample_id": "sample-verify2-r3_staggered-5-kg",
+              "std": 0.03877820930894069
+            }
+          ],
+          "split": "VERIFY2",
+          "version": "v003"
+        },
+        "verify_evaluation": {
+          "all_in_domain": true,
+          "applicability": {
+            "feature_max": {
+              "d_over_px": 0.3,
+              "d_over_py": 0.3,
+              "inlet_over_width": 0.75,
+              "inv_sqrt_n": 0.7071067811865475,
+              "log_n": 2.4849066497880004,
+              "n_rows": 3.0,
+              "px_over_py": 1.2,
+              "staggered": 1.0
+            },
+            "feature_mean": {
+              "d_over_px": 0.2578125,
+              "d_over_py": 0.2546875,
+              "inlet_over_width": 0.75,
+              "inv_sqrt_n": 0.43917638873364556,
+              "log_n": 1.6993832569651317,
+              "n_rows": 2.03125,
+              "px_over_py": 1.003125,
+              "staggered": 0.28125
+            },
+            "feature_min": {
+              "d_over_px": 0.2142857142857143,
+              "d_over_py": 0.25,
+              "inlet_over_width": 0.75,
+              "inv_sqrt_n": 0.2886751345948129,
+              "log_n": 0.6931471805599453,
+              "n_rows": 1.0,
+              "px_over_py": 0.8333333333333334,
+              "staggered": 0.0
+            },
+            "feature_scale_effective": {
+              "d_over_px": 0.031610642209434096,
+              "d_over_py": 0.01457402977045127,
+              "inlet_over_width": 0.037500000000000006,
+              "inv_sqrt_n": 0.10543792076112575,
+              "log_n": 0.45697923627393106,
+              "n_rows": 0.6839396446324778,
+              "px_over_py": 0.1360043338259647,
+              "staggered": 0.4496092053105675
+            },
+            "feature_std": {
+              "d_over_px": 0.031610642209434096,
+              "d_over_py": 0.01457402977045127,
+              "inlet_over_width": 0.0,
+              "inv_sqrt_n": 0.10543792076112575,
+              "log_n": 0.45697923627393106,
+              "n_rows": 0.6839396446324778,
+              "px_over_py": 0.1360043338259647,
+              "staggered": 0.4496092053105675
+            },
+            "in_domain": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "outside_features": [
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            "outside_z": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "outside_z_limit": 1.0
+          },
+          "domain_coverage": 1.0,
+          "metrics": {
+            "mae": 0.0059458161916445375,
+            "mape_pct": 0.4017506341960717,
+            "max_abs_error": 0.013552630496823648,
+            "max_abs_rel_error_pct": 0.8655493468960478,
+            "mean_error_bias": -0.0023149943451902023,
+            "n": 5,
+            "r2": 0.9958852344865133,
+            "rmse": 0.007186342860514029
+          },
+          "model_id": "via-coupon-kgeom-dc",
+          "n_in_domain": 5,
+          "n_out_of_domain": 0,
+          "note": "Frozen model evaluated without refitting on untouched split; research-only correction.",
+          "predictions": [
+            {
+              "abs_error": 0.006055867141460336,
+              "actual": 1.3580983679498766,
+              "design": {
+                "n_cols": 2,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.4,
+                "pitch_y_mm": 1.2
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.364154235091337,
+              "rel_error_pct": 0.44590784322950017,
+              "run_id": "femm-verify-r3_staggered-1",
+              "sample_id": "sample-verify-r3_staggered-1-kg",
+              "std": 0.03870747336511777
+            },
+            {
+              "abs_error": 0.003021187474675502,
+              "actual": 1.5241555458147635,
+              "design": {
+                "n_cols": 3,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.4,
+                "pitch_y_mm": 1.2
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.527176733289439,
+              "rel_error_pct": 0.198220416739715,
+              "run_id": "femm-verify-r3_staggered-2",
+              "sample_id": "sample-verify-r3_staggered-2-kg",
+              "std": 0.03875858907145985
+            },
+            {
+              "abs_error": 0.0022189060747370704,
+              "actual": 1.6243004582325113,
+              "design": {
+                "n_cols": 4,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.4,
+                "pitch_y_mm": 1.2
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.6220815521577743,
+              "rel_error_pct": 0.13660687365387938,
+              "run_id": "femm-verify-r3_staggered-3",
+              "sample_id": "sample-verify-r3_staggered-3-kg",
+              "std": 0.03896348599987697
+            },
+            {
+              "abs_error": 0.013552630496823648,
+              "actual": 1.5657836893326562,
+              "design": {
+                "n_cols": 4,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.0,
+                "pitch_y_mm": 1.0
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.5522310588358326,
+              "rel_error_pct": 0.8655493468960478,
+              "run_id": "femm-verify-r3_staggered-4",
+              "sample_id": "sample-verify-r3_staggered-4-kg",
+              "std": 0.04705770471679937
+            },
+            {
+              "abs_error": 0.004880489770526131,
+              "actual": 1.346458300802767,
+              "design": {
+                "n_cols": 2,
+                "n_rows": 3,
+                "pattern": "staggered",
+                "pitch_x_mm": 1.2,
+                "pitch_y_mm": 1.0
+              },
+              "group_id": "r3_staggered",
+              "predicted": 1.341577811032241,
+              "rel_error_pct": 0.362468690461216,
+              "run_id": "femm-verify-r3_staggered-5",
+              "sample_id": "sample-verify-r3_staggered-5-kg",
+              "std": 0.04437727884855659
+            }
+          ],
+          "split": "VERIFY",
+          "version": "v003"
+        },
+        "version": "v003"
       }
     }
   ]

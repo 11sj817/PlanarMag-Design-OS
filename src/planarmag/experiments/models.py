@@ -120,9 +120,13 @@ def fit_predictor(
         est.fit(X, y)
         return est, {"alpha": float(alpha), "poly_degree": 2}
     if model_type == "gpr":
-        kernel = ConstantKernel(1.0, (1e-3, 1e3)) * RBF(length_scale=np.ones(X.shape[1]), length_scale_bounds=(1e-1, 1e2)) + WhiteKernel(
-            noise_level=1e-4, noise_level_bounds=(1e-8, 1e-1)
-        )
+        # Regularized small-data kernel: ARD RBF with moderate length-scale bounds
+        # and a non-negligible white-noise floor.  Earlier settings drove the noise
+        # to 1e-8 and saturated length scales at their upper bound, producing
+        # overconfident training fits and near-constant, uninformative uncertainty.
+        kernel = ConstantKernel(1.0, (1e-2, 1e2)) * RBF(
+            length_scale=np.full(X.shape[1], 2.0), length_scale_bounds=(0.3, 10.0)
+        ) + WhiteKernel(noise_level=2e-3, noise_level_bounds=(1e-5, 1e-1))
         est = Pipeline(
             [
                 ("scaler", StandardScaler()),
@@ -131,7 +135,8 @@ def fit_predictor(
                     GaussianProcessRegressor(
                         kernel=kernel,
                         normalize_y=True,
-                        n_restarts_optimizer=1,
+                        alpha=1e-8,
+                        n_restarts_optimizer=2,
                         random_state=seed,
                     ),
                 ),
@@ -206,14 +211,19 @@ def applicability_domain(
     Xq = _to_2d(X_query)
     mean = X_train.mean(axis=0)
     std = X_train.std(axis=0)
-    std = np.where(std < 1e-12, 1.0, std)
     lo = X_train.min(axis=0)
     hi = X_train.max(axis=0)
+    # For a feature that was constant in training, std=0.  Using 1.0 as a fallback
+    # would silently accept real extrapolation (e.g. pitch_y 1.2 -> 1.4 gives only
+    # 0.2 "z").  Use a floor tied to the feature magnitude instead, so any material
+    # departure from a constant training feature is rejected by the domain check.
+    scale_floor = 0.05 * np.maximum(np.maximum(np.abs(lo), np.abs(hi)), 1e-6)
+    effective_std = np.where(std < 1e-12, scale_floor, std)
     scores = []
     outside = []
     for row in Xq:
-        above = np.maximum(row - hi, 0.0) / std
-        below = np.maximum(lo - row, 0.0) / std
+        above = np.maximum(row - hi, 0.0) / effective_std
+        below = np.maximum(lo - row, 0.0) / effective_std
         dz = np.maximum(above, below)
         scores.append(float(np.max(dz)))
         outside.append([feature_names[i] for i in range(len(feature_names)) if dz[i] > 0])
@@ -225,5 +235,6 @@ def applicability_domain(
         "feature_max": dict(zip(feature_names, hi.tolist())),
         "feature_mean": dict(zip(feature_names, mean.tolist())),
         "feature_std": dict(zip(feature_names, std.tolist())),
+        "feature_scale_effective": dict(zip(feature_names, effective_std.tolist())),
         "outside_z_limit": outside_z_limit,
     }

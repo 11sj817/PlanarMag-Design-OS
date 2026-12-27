@@ -68,24 +68,24 @@ def plot_kgeom_dataset(store: SimulationStore, out_png: str | Path, target_name:
     p.parent.mkdir(parents=True, exist_ok=True)
     rows = store.get_samples(target_name=target_name, tier="L2_FEMM_2D", solver="FEMM_CURRENT_FLOW")
     fig, ax = plt.subplots(figsize=(7.6, 4.6), constrained_layout=True)
-    markers = {"FIT": "o", "VAL": "s", "TEST": "D", "VERIFY": "^"}
+    markers = {"FIT": "o", "VAL": "s", "TEST": "D", "VERIFY": "^", "VERIFY2": "v"}
     colors = {"r1_rect": "#4c72b0", "r2_rect": "#dd8452", "r2_staggered": "#55a868", "r3_rect": "#8172b3", "r3_staggered": "#c44e52"}
-    for split in ["FIT", "VAL", "TEST", "VERIFY"]:
+    for split in ["FIT", "VAL", "TEST", "VERIFY", "VERIFY2"]:
         for group in sorted({r["group_id"] for r in rows if r["split"] == split}):
             sub = [r for r in rows if r["split"] == split and r["group_id"] == group]
             sub.sort(key=lambda r: r["params"]["n_vias"])
             ax.scatter([r["params"]["n_vias"] for r in sub], [r["target_value"] for r in sub], marker=markers[split], color=colors.get(group, "#555555"), s=52, edgecolor="black", linewidth=0.4, label=f"{group} / {split}")
     # connect by group for readability
-    for group in sorted({r["group_id"] for r in rows if r["split"] in ("FIT", "TEST", "VERIFY")}):
-        sub = [r for r in rows if r["group_id"] == group and r["split"] in ("FIT", "TEST", "VERIFY")]
+    for group in sorted({r["group_id"] for r in rows if r["split"] in ("FIT", "VAL", "TEST", "VERIFY", "VERIFY2")}):
+        sub = [r for r in rows if r["group_id"] == group and r["split"] in ("FIT", "VAL", "TEST", "VERIFY", "VERIFY2")]
         # only connect within same split (avoid mixing active px variants arbitrarily)
-        for split in ("FIT", "TEST", "VERIFY"):
+        for split in ("FIT", "VAL", "TEST", "VERIFY", "VERIFY2"):
             ss = sorted([r for r in sub if r["split"] == split], key=lambda r: r["params"]["n_vias"])
             if len(ss) >= 2:
                 ax.plot([r["params"]["n_vias"] for r in ss], [r["target_value"] for r in ss], color=colors.get(group, "#555555"), alpha=0.35, linewidth=1)
     ax.set_xlabel("Number of vias N")
     ax.set_ylabel("K_geom = R_eff / R_ideal (DC)")
-    ax.set_title("FEMM current-flow dataset: geometry / current-sharing correction K_geom\n26 initial/active FIT+VAL+TEST + 5 untouched VERIFY coupons; fixed d=0.30 mm, plating 25 µm")
+    ax.set_title("FEMM current-flow dataset: geometry / current-sharing correction K_geom\nFIT/VAL/TEST/VERIFY/VERIFY2 model data (layout scan omitted); fixed d=0.30 mm, plating 25 µm, copper 35 µm")
     ax.grid(True, alpha=0.3)
     ax.legend(fontsize=6.5, ncol=2, loc="upper left")
     fig.savefig(p, dpi=180)

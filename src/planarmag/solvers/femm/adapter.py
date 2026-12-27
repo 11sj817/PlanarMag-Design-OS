@@ -22,11 +22,12 @@ import re
 import shutil
 import tempfile
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
 from planarmag.analytical.conductor import (
+    copper_resistivity,
     via_barrel_area,
     via_dc_resistance,
 )
@@ -80,6 +81,11 @@ class FemmViaCoupon:
             raise ValueError("pattern must be 'rect' or 'staggered'")
         if self.finished_diameter_m >= self.pitch_x_m or self.finished_diameter_m >= self.pitch_y_m:
             raise ValueError("finished_diameter must be smaller than both pitches")
+        if self.pitch_x_m - self.finished_diameter_m < 0.20e-3 or self.pitch_y_m - self.finished_diameter_m < 0.20e-3:
+            raise ValueError("hole-to-hole copper web must be >= 0.20 mm in this coupon model (teaching rule)")
+        if not math.isfinite(self.temp_c):
+            raise ValueError("temp_c must be finite")
+        copper_resistivity(self.temp_c, self.rho_ohm_m)  # validates temperature/material range
         span_y = (self.n_rows - 1) * self.pitch_y_m
         if span_y + self.finished_diameter_m + 0.2e-3 > self.pad_width_m:
             raise ValueError("via array plus hole diameter does not fit inside pad_width_m with 0.2 mm margin")
@@ -120,12 +126,17 @@ class FemmViaCoupon:
             },
         }
 
+    def effective_resistivity(self) -> float:
+        """Copper resistivity at the coupon temperature (rho_ohm_m is the 20 degC base)."""
+        return copper_resistivity(self.temp_c, self.rho_ohm_m)
+
     def analytical(self) -> dict[str, float]:
         pos = self.positions_m()
         n = len(pos)
+        rho = self.effective_resistivity()
         area = via_barrel_area(self.finished_diameter_m, self.plating_thickness_m)
-        r_via = via_dc_resistance(self.finished_diameter_m, self.plating_thickness_m, self.barrel_length_m, self.rho_ohm_m)
-        r_sheet_ideal = self.rho_ohm_m * self.inlet_length_m / (self.pad_width_m * self.copper_thickness_m)
+        r_via = via_dc_resistance(self.finished_diameter_m, self.plating_thickness_m, self.barrel_length_m, rho)
+        r_sheet_ideal = rho * self.inlet_length_m / (self.pad_width_m * self.copper_thickness_m)
         r_barrel_ideal = r_via / n
         return {
             "n_vias": float(n),
@@ -222,9 +233,10 @@ def solve_via_coupon(
     name = _safe_name(coupon.coupon_id)
     final_fec = out / f"{name}.fec"
     final_anc = out / f"{name}.anc"
-    for p in (final_fec, final_anc):
-        if p.exists():
-            p.unlink()
+    if write_artifacts:
+        for p in (final_fec, final_anc):
+            if p.exists():
+                p.unlink()
     work = _ascii_staging_dir()
     fec_path = work / f"{name}.fec"
     anc_path = work / f"{name}.anc"
@@ -234,7 +246,8 @@ def solve_via_coupon(
     Lx_mm, Wy_mm = layout["length_x_mm"], layout["width_y_mm"]
     depth_mm = coupon.copper_thickness_m * 1e3
     r_mm = coupon.finished_diameter_m * 0.5e3
-    sigma = 1.0 / coupon.rho_ohm_m
+    rho_eff = coupon.effective_resistivity()
+    sigma = 1.0 / rho_eff
 
     own_session = session is None
     sess = session or FemmSession()
@@ -243,6 +256,8 @@ def solve_via_coupon(
     femm = sess.femm
     t0 = time.perf_counter()
     solved = False
+    n_nodes = None
+    n_elements = None
     try:
         femm.newdocument(3)  # 3 = current-flow problem
         femm.ci_probdef("millimeters", "planar", 0.0, coupon.precision, depth_mm, coupon.min_angle_deg)
@@ -302,6 +317,12 @@ def solve_via_coupon(
         solved = True
         femm.ci_loadsolution()
         problem_info = femm.co_getprobleminfo()
+        try:
+            n_nodes = int(femm.co_numnodes())
+            n_elements = int(femm.co_numelements())
+        except Exception:
+            n_nodes = None
+            n_elements = None
         femm.co_selectblock(label_x, label_y)
         p_sheet = float(femm.co_blockintegral(0))
         v_in, i_in_raw = femm.co_getconductorproperties("IN")
@@ -319,6 +340,9 @@ def solve_via_coupon(
             femm.ci_close()
         except Exception:
             pass
+    except Exception:
+        shutil.rmtree(work, ignore_errors=True)
+        raise
     finally:
         if own_session:
             sess.__exit__(None, None, None)
@@ -349,7 +373,10 @@ def solve_via_coupon(
     r_barrel_eff = ana["single_via_r_dc_ohm"] * sharing_factor / n
     r_total_eff = r_sheet_eff + r_barrel_eff
     r_total_ideal = ana["r_total_ideal_equal_share_ohm"]
-    converged = (current_residual < 1e-5) and (kcl_residual < 1e-5) and (p_sheet >= 0)
+    converged = (current_residual < 1e-5) and (kcl_residual < 1e-5) and (p_sheet >= 0) and (n_nodes is not None)
+    # NOTE: 'converged' here means the linear solve completed with balanced currents
+    # and retrievable mesh metadata; numerical mesh convergence is checked separately
+    # by run_mesh_convergence().
     max_j = None  # point level sampling intentionally left to dedicated field post-processing
     metrics: dict[str, float] = {
         "p_sheet_w": p_sheet,
@@ -399,6 +426,8 @@ def solve_via_coupon(
             "mesh_size_mm": coupon.mesh_size_m * 1e3,
             "arc_max_deg": coupon.arc_max_deg,
             "conductivity_s_per_m": sigma,
+            "rho_effective_ohm_m": rho_eff,
+            "temp_c": coupon.temp_c,
             "inlet_conductor": "IN prescribed total current",
             "via_conductor": "V1..VN fixed 0 V grouped per hole",
             "outer_other_edges": "natural zero-normal-current",
@@ -406,7 +435,14 @@ def solve_via_coupon(
             "plane": "2D planar",
         },
         "problem_info": list(problem_info),
-        "mesh": {"reported_nodes": None, "reported_elements": None, "note": "node/element count not queried by adapter"},
+        "mesh": {
+            "reported_nodes": n_nodes,
+            "reported_elements": n_elements,
+            "mesh_size_m": coupon.mesh_size_m,
+            "mesh_size_mm": coupon.mesh_size_m * 1e3,
+            "arc_max_deg": coupon.arc_max_deg,
+            "note": "node/element counts read from FEMM co_numnodes/co_numelements; mesh-size convergence checked by run_mesh_convergence()",
+        },
         "analytical": ana,
         "metrics": metrics,
         "via_currents_a": via_currents,
@@ -432,3 +468,77 @@ def solve_via_coupon(
         write_json(out / f"{name}.json", result)
     shutil.rmtree(work, ignore_errors=True)
     return result
+
+
+def run_mesh_convergence(
+    coupon: FemmViaCoupon,
+    out_dir: str | Path,
+    *,
+    mesh_sizes_m: tuple[float, ...] = (0.30e-3, 0.20e-3, 0.14e-3),
+    rel_tol: float = 0.02,
+    write_artifacts: bool = True,
+) -> dict[str, Any]:
+    """Solve one coupon at several mesh sizes and quantify mesh sensitivity.
+
+    Returns relative differences of sheet-loss/geometry metrics against the finest
+    level.  ``mesh_converged`` requires all solves PASSED and the absolute change of
+    ``geometry_factor_total`` between the two finest levels <= ``rel_tol``.  This is
+    the actual mesh-convergence evidence; the per-solve KCL residual alone only
+    proves current conservation.
+    """
+    if len(mesh_sizes_m) < 2:
+        raise ValueError("at least two mesh levels are required")
+    for m in mesh_sizes_m:
+        if not (isinstance(m, (int, float)) and m > 0 and math.isfinite(m)):
+            raise ValueError(f"invalid mesh size {m!r}")
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    levels: list[dict[str, Any]] = []
+    with FemmSession() as session:
+        for m in sorted(mesh_sizes_m, reverse=True):  # coarse -> fine
+            tag = f"mesh{int(round(m * 1e6))}um"
+            c = replace(coupon, coupon_id=f"{coupon.coupon_id}-{tag}", mesh_size_m=float(m))
+            res = solve_via_coupon(c, out / tag, session=session, write_artifacts=write_artifacts)
+            levels.append(
+                {
+                    "mesh_size_m": float(m),
+                    "mesh_size_mm": float(m) * 1e3,
+                    "tag": tag,
+                    "status": res["status"],
+                    "converged": res["converged"],
+                    "mesh_nodes": res["mesh"].get("reported_nodes"),
+                    "mesh_elements": res["mesh"].get("reported_elements"),
+                    "kcl_via_residual_rel": res["metrics"]["kcl_via_residual_rel"],
+                    "p_sheet_w": res["metrics"]["p_sheet_w"],
+                    "r_sheet_eff_ohm": res["metrics"]["r_sheet_eff_ohm"],
+                    "geometry_factor_sheet": res["metrics"]["geometry_factor_sheet"],
+                    "sharing_factor": res["metrics"]["sharing_factor"],
+                    "geometry_factor_total": res["metrics"]["geometry_factor_total"],
+                    "elapsed_s": res["metrics"]["elapsed_s"],
+                    "artifact_dir": str(out / tag),
+                }
+            )
+    finest = levels[-1]
+    prev = levels[-2]
+    rel = {}
+    for key in ("p_sheet_w", "r_sheet_eff_ohm", "geometry_factor_sheet", "sharing_factor", "geometry_factor_total"):
+        a, b = prev[key], finest[key]
+        rel[key] = abs(b - a) / abs(b) if b != 0 else float("inf")
+    all_passed = all(lv["status"] == "PASSED" and lv["converged"] for lv in levels)
+    key_change = rel["geometry_factor_total"]
+    mesh_converged = bool(all_passed and key_change <= rel_tol)
+    summary = {
+        "coupon_id": coupon.coupon_id,
+        "status": "PASSED" if mesh_converged else "REVIEW_REQUIRED",
+        "mesh_converged": mesh_converged,
+        "relative_change_two_finest": rel,
+        "tolerance": rel_tol,
+        "criterion": "all levels PASSED and |K_geom(finest)-K_geom(second_finest)|/K_geom(finest) <= rel_tol",
+        "levels": levels,
+        "physics_scope": "FEMM 2-D DC current-flow only; mesh convergence does not validate AC/3-D physics",
+    }
+    if write_artifacts:
+        from planarmag.core.io import write_json
+
+        write_json(out / "mesh_convergence_summary.json", summary)
+    return summary

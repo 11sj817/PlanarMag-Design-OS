@@ -1,6 +1,9 @@
 
 --- STDERR ---
 test_basic_relations (test_analytical.TestTransformerAnalytics.test_basic_relations) ... ok
+test_sharing_factor_in_inverse_diameter_and_peak_density (test_analytical.TestTransformerAnalytics.test_sharing_factor_in_inverse_diameter_and_peak_density) ... ok
+test_strict_validation_and_temperature_coupling (test_analytical.TestTransformerAnalytics.test_strict_validation_and_temperature_coupling) ... ok
+test_transformer_validation (test_analytical.TestTransformerAnalytics.test_transformer_validation) ... ok
 test_benchmark_min_vias_is_20 (test_analytical.TestViaAnalytics.test_benchmark_min_vias_is_20) ... ok
 test_benchmark_reference_area (test_analytical.TestViaAnalytics.test_benchmark_reference_area) ... ok
 test_benchmark_reference_resistance (test_analytical.TestViaAnalytics.test_benchmark_reference_resistance) ... ok
@@ -11,11 +14,11 @@ test_sharing_factor_increases_loss (test_analytical.TestViaAnalytics.test_sharin
 test_skin_depth (test_analytical.TestViaAnalytics.test_skin_depth) ... ok
 test_temperature_correction (test_analytical.TestViaAnalytics.test_temperature_correction) ... ok
 test_via_point_shape (test_analytical.TestViaAnalytics.test_via_point_shape) ... ok
-test_geometry_and_dowell_artifacts (test_benchmark_artifacts.TestBenchmark001.test_geometry_and_dowell_artifacts) ... ok
-test_optimization_constraints_and_pareto (test_benchmark_artifacts.TestBenchmark001.test_optimization_constraints_and_pareto) ... ok
-test_reference_expectations (test_benchmark_artifacts.TestBenchmark001.test_reference_expectations) ... ok
-test_teaching_scope_marked (test_benchmark_artifacts.TestBenchmark001.test_teaching_scope_marked) ... ok
-test_via_table_complete (test_benchmark_artifacts.TestBenchmark001.test_via_table_complete) ... ok
+test_geometry_and_dowell_artifacts (test_benchmark_artifacts.TestBenchmark001Artifacts.test_geometry_and_dowell_artifacts) ... ok
+test_optimization_constraints_and_pareto (test_benchmark_artifacts.TestBenchmark001Artifacts.test_optimization_constraints_and_pareto) ... ok
+test_reference_expectations (test_benchmark_artifacts.TestBenchmark001Artifacts.test_reference_expectations) ... ok
+test_teaching_scope_marked (test_benchmark_artifacts.TestBenchmark001Artifacts.test_teaching_scope_marked) ... ok
+test_via_table_complete (test_benchmark_artifacts.TestBenchmark001Artifacts.test_via_table_complete) ... ok
 test_active_learning_interface_excludes_test_family_and_existing (test_data_factory.TestStoreAndFactory.test_active_learning_interface_excludes_test_family_and_existing) ... ok
 test_counts_and_tiers (test_data_factory.TestStoreAndFactory.test_counts_and_tiers) ... ok
 test_every_femm_run_converged_with_kcl_conservation (test_data_factory.TestStoreAndFactory.test_every_femm_run_converged_with_kcl_conservation) ... ok
@@ -23,20 +26,29 @@ test_feature_engineering_and_physics_baseline (test_data_factory.TestStoreAndFac
 test_frozen_verification_reevaluation_matches (test_data_factory.TestStoreAndFactory.test_frozen_verification_reevaluation_matches) ... ok
 test_gate_logic_and_rollback (test_data_factory.TestStoreAndFactory.test_gate_logic_and_rollback) ... ok
 test_metric_functions (test_data_factory.TestStoreAndFactory.test_metric_functions) ... ok
-test_models_and_no_data_leakage (test_data_factory.TestStoreAndFactory.test_models_and_no_data_leakage) ... ok
+test_models_statuses_and_no_data_leakage (test_data_factory.TestStoreAndFactory.test_models_statuses_and_no_data_leakage) ... ok
 test_saved_model_predicts_and_detects_out_of_domain (test_data_factory.TestStoreAndFactory.test_saved_model_predicts_and_detects_out_of_domain) ... ok
 test_structured_search_filters (test_data_factory.TestStoreAndFactory.test_structured_search_filters) ... ok
+test_v002_failed_domain_gate_but_v003_passed (test_data_factory.TestStoreAndFactory.test_v002_failed_domain_gate_but_v003_passed) ... ok
 test_classical_matches_layer_model (test_dowell.TestDowell.test_classical_matches_layer_model) ... ok
 test_dc_limit (test_dowell.TestDowell.test_dc_limit) ... ok
+test_high_penetration_ratio_and_large_delta_continuity (test_dowell.TestDowell.test_high_penetration_ratio_and_large_delta_continuity) ... ok
+test_invalid_inputs (test_dowell.TestDowell.test_invalid_inputs) ... ok
 test_known_value (test_dowell.TestDowell.test_known_value) ... ok
 test_loss_and_harmonics (test_dowell.TestDowell.test_loss_and_harmonics) ... ok
+test_resistivity_is_consistent_between_classical_and_layer_models (test_dowell.TestDowell.test_resistivity_is_consistent_between_classical_and_layer_models) ... ok
 test_sequence_interleaving_reduces_proximity_loss (test_dowell.TestDowell.test_sequence_interleaving_reduces_proximity_loss) ... ok
 test_unbalanced_sequence_rejected (test_dowell.TestDowell.test_unbalanced_sequence_rejected) ... ok
+test_coupon_validation (test_femm_integration.TestFemmIntegration.test_coupon_validation) ... ok
 test_real_femm_current_flow_coupon (test_femm_integration.TestFemmIntegration.test_real_femm_current_flow_coupon) ... ok
+test_real_femm_mesh_convergence_and_temperature (test_femm_integration.TestFemmIntegration.test_real_femm_mesh_convergence_and_temperature) ... ok
+test_mesh_convergence_artifact (test_femm_studies.TestFemmStudies.test_mesh_convergence_artifact) ... ok
+test_n20_layout_scan_artifact (test_femm_studies.TestFemmStudies.test_n20_layout_scan_artifact) ... ok
 test_neck_and_branch (test_geometry.TestCopperExits.test_neck_and_branch) ... ok
 test_straight_and_taper_geometry (test_geometry.TestCopperExits.test_straight_and_taper_geometry) ... ok
 test_bounding_box_with_pad (test_geometry.TestViaGeometry.test_bounding_box_with_pad) ... ok
 test_layout_rule_violations (test_geometry.TestViaGeometry.test_layout_rule_violations) ... ok
+test_pad_antipad_consistency_and_polygon_edge_clearance (test_geometry.TestViaGeometry.test_pad_antipad_consistency_and_polygon_edge_clearance) ... ok
 test_rect_array_counts_and_positions (test_geometry.TestViaGeometry.test_rect_array_counts_and_positions) ... ok
 test_spec_validation (test_geometry.TestViaGeometry.test_spec_validation) ... ok
 test_staggered_rows_shift_half_pitch (test_geometry.TestViaGeometry.test_staggered_rows_shift_half_pitch) ... ok
@@ -53,6 +65,12 @@ test_param_requires_provenance_and_unit (test_protocol_models.TestProtocol.test_
 test_roundtrip_and_hash_determinism (test_protocol_models.TestProtocol.test_roundtrip_and_hash_determinism) ... ok
 test_schemas_validate_model_instances (test_protocol_models.TestProtocol.test_schemas_validate_model_instances) ... ok
 test_stackup_layer_count_consistency (test_protocol_models.TestProtocol.test_stackup_layer_count_consistency) ... ok
+test_antiparallel_branch_reports_polarity_mismatch (test_winding_graph.TestWindingGraph.test_antiparallel_branch_reports_polarity_mismatch) ... ok
+test_default_expected_polarity_reversal_detected (test_winding_graph.TestWindingGraph.test_default_expected_polarity_reversal_detected) ... ok
+test_empty_winding_rejected (test_winding_graph.TestWindingGraph.test_empty_winding_rejected) ... ok
+test_invalid_turns_and_polarity_fields (test_winding_graph.TestWindingGraph.test_invalid_turns_and_polarity_fields) ... ok
+test_mislabelled_via_is_not_a_primary_secondary_short (test_winding_graph.TestWindingGraph.test_mislabelled_via_is_not_a_primary_secondary_short) ... ok
+test_missing_terminals_rejected (test_winding_graph.TestWindingGraph.test_missing_terminals_rejected) ... ok
 test_open_circuit_missing_edge (test_winding_graph.TestWindingGraph.test_open_circuit_missing_edge) ... ok
 test_parallel_equal_branches_valid (test_winding_graph.TestWindingGraph.test_parallel_equal_branches_valid) ... ok
 test_parallel_turns_mismatch (test_winding_graph.TestWindingGraph.test_parallel_turns_mismatch) ... ok
@@ -61,10 +79,11 @@ test_primary_secondary_short (test_winding_graph.TestWindingGraph.test_primary_s
 test_same_side_cross_winding_short (test_winding_graph.TestWindingGraph.test_same_side_cross_winding_short) ... ok
 test_shorted_turn_via_bypass (test_winding_graph.TestWindingGraph.test_shorted_turn_via_bypass) ... ok
 test_split_open_circuit (test_winding_graph.TestWindingGraph.test_split_open_circuit) ... ok
+test_three_layer_closed_ring_is_shorted_turn (test_winding_graph.TestWindingGraph.test_three_layer_closed_ring_is_shorted_turn) ... ok
 test_turns_mismatch (test_winding_graph.TestWindingGraph.test_turns_mismatch) ... ok
 test_valid_series_and_secondary (test_winding_graph.TestWindingGraph.test_valid_series_and_secondary) ... ok
 
 ----------------------------------------------------------------------
-Ran 63 tests in 5.873s
+Ran 82 tests in 9.604s
 
 OK

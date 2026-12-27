@@ -42,7 +42,7 @@ def probe_kicad() -> dict[str, Any]:
         out["pcbnew_version_output"] = r.stdout.strip()
         out["pcbnew_import_error"] = r.stderr.strip()[-500:]
     out["pcbnew_headless_create_verify"] = (
-        "verified separately by tests/test_eda_kicad.py" if out.get("pcbnew_import_returncode") == 0 else "unverified"
+        "see tests/test_kicad_integration.py and capability_report.json kicad.live_board_build" if out.get("pcbnew_import_returncode") == 0 else "unverified"
     )
     if out.get("kicad_cli_returncode") == 0 and out.get("pcbnew_import_returncode") == 0:
         out["status"] = "VERIFIED_INTERFACE"
@@ -148,11 +148,15 @@ def run_drc(pcb_path: str | Path, report_path: str | Path) -> dict[str, Any]:
     if report_path.exists():
         try:
             data = json.loads(report_path.read_text(encoding="utf-8"))
-            out["violation_count"] = len(data.get("violations", []))
-            out["unconnected_count"] = len(data.get("unconnected_items", []))
-            out["schema_violations"] = len(data.get("schematic_parity", []))
+            violations = len(data.get("violations", []))
+            unconnected = len(data.get("unconnected_items", []))
+            other = len(data.get("schematic_parity", []))
+            out["violation_count"] = violations
+            out["unconnected_count"] = unconnected
+            out["drc_clean"] = bool(violations == 0 and unconnected == 0)
+            out["other_report_items_count"] = other
             out["report_summary"] = {k: data.get(k) for k in ("date", "kicad_version", "coordinate_units")}
         except Exception as exc:
             out["report_parse_error"] = repr(exc)
-    out["note"] = "DRC result is an EDA-rule check only; not electrical, insulation, thermal or fabrication release."
+    out["note"] = "DRC result is an EDA-rule check only; not electrical, insulation, thermal or fabrication release. Only drc_clean=True with zero violations/unconnected would be a clean DRC, and even that is not manufacturing release."
     return out

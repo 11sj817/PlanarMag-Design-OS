@@ -106,6 +106,17 @@ def check_via_layout(
     cover voltage clearance, creepage, drilling aspect ratio or thermal limits.
     """
     violations: list[dict[str, Any]] = []
+    for v in vias:
+        if v.pad_diameter_m is not None and v.pad_diameter_m < v.finished_diameter_m - 1e-15:
+            violations.append({"rule": "pad_lt_hole", "vias": [v.via_id], "observed_m": v.pad_diameter_m, "limit_m": v.finished_diameter_m})
+        if v.antipad_diameter_m is not None:
+            base = v.pad_diameter_m if v.pad_diameter_m is not None else v.finished_diameter_m
+            if v.antipad_diameter_m < base - 1e-15:
+                violations.append({"rule": "antipad_lt_pad", "vias": [v.via_id], "observed_m": v.antipad_diameter_m, "limit_m": base})
+    if min_pad_to_pad_m is not None and any(v.pad_diameter_m is None for v in vias):
+        raise ValueError("min_pad_to_pad_m requires pad_diameter_m on every via")
+    if min_antipad_web_m is not None and any(v.antipad_diameter_m is None for v in vias):
+        raise ValueError("min_antipad_web_m requires antipad_diameter_m on every via")
     for a, b in itertools.combinations(vias, 2):
         d = math.hypot(a.x_m - b.x_m, a.y_m - b.y_m)
         if d - a.finished_diameter_m / 2 - b.finished_diameter_m / 2 < min_hole_to_hole_m - 1e-15:
@@ -135,12 +146,32 @@ def check_via_layout(
                     }
                 )
     if board_outline_m and min_board_edge_clearance_m is not None:
-        xs = [p[0] for p in board_outline_m]
-        ys = [p[1] for p in board_outline_m]
-        xmin, xmax, ymin, ymax = min(xs), max(xs), min(ys), max(ys)
+        if len(board_outline_m) < 3:
+            raise ValueError("board_outline_m must be a simple polygon with at least 3 vertices")
+
+        def point_in_poly(x: float, y: float, poly: list[tuple[float, float]]) -> bool:
+            inside = False
+            n = len(poly)
+            for i in range(n):
+                x1, y1 = poly[i]
+                x2, y2 = poly[(i + 1) % n]
+                if ((y1 > y) != (y2 > y)) and (x < (x2 - x1) * (y - y1) / (y2 - y1) + x1):
+                    inside = not inside
+            return inside
+
+        def dist_to_segment(px: float, py: float, ax: float, ay: float, bx: float, by: float) -> float:
+            dx, dy = bx - ax, by - ay
+            l2 = dx * dx + dy * dy
+            if l2 <= 0:
+                return math.hypot(px - ax, py - ay)
+            t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2))
+            return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+        poly = [(float(x), float(y)) for x, y in board_outline_m]
         for v in vias:
             r = (v.pad_diameter_m or v.finished_diameter_m) / 2
-            margin = min(v.x_m - xmin, xmax - v.x_m, v.y_m - ymin, ymax - v.y_m) - r
+            d_edge = min(dist_to_segment(v.x_m, v.y_m, poly[i][0], poly[i][1], poly[(i + 1) % len(poly)][0], poly[(i + 1) % len(poly)][1]) for i in range(len(poly)))
+            margin = (d_edge if point_in_poly(v.x_m, v.y_m, poly) else -d_edge) - r
             if margin < min_board_edge_clearance_m - 1e-15:
                 violations.append(
                     {

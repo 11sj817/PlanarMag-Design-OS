@@ -287,6 +287,10 @@ def evaluate_frozen_model(
         "version": version,
         "split": split,
         "metrics": metrics,
+        "domain_coverage": float(np.mean(domain["in_domain"])) if len(domain["in_domain"]) else 0.0,
+        "n_in_domain": int(sum(1 for x in domain["in_domain"] if x)),
+        "n_out_of_domain": int(sum(1 for x in domain["in_domain"] if not x)),
+        "all_in_domain": bool(all(domain["in_domain"])) if domain["in_domain"] else False,
         "predictions": [
             {
                 "sample_id": r["sample_id"],
@@ -309,32 +313,63 @@ def evaluate_frozen_model(
     return payload
 
 
-def release_research_model(store: SimulationStore, model_id: str, version: str, *, reason: str, min_r2: float = 0.75, max_mape_pct: float = 5.0, max_rel_error_pct: float = 10.0, require_verify: bool = True) -> dict[str, Any]:
+def release_research_model(
+    store: SimulationStore,
+    model_id: str,
+    version: str,
+    *,
+    reason: str,
+    min_r2: float = 0.75,
+    max_mape_pct: float = 5.0,
+    max_rel_error_pct: float = 10.0,
+    require_verify: bool = True,
+    verify_split: str = "verify2",
+    min_domain_coverage: float = 1.0,
+) -> dict[str, Any]:
     """Promote a candidate to RELEASED_RESEARCH only after independent gates pass.
 
     This never marks a model as manufacturing-released or as a replacement for
     real simulation/measurement in the design release process.  If ``require_verify``
-    is true, a separate untouched VERIFY split must also pass the same thresholds.
+    is true, an untouched verification split (default ``verify2``) must also pass.
+    Both TEST and the verification split must lie inside the model applicability
+    domain (default coverage 100%); out-of-domain points are not allowed to carry
+    a release decision even if their numeric error happens to be small.
     """
     model = store.get_model(model_id, version)
     if not model:
         raise KeyError(f"model {model_id} {version} not found")
+    validation = model.get("validation") or {}
     test = model["metrics"].get("test", {})
     n_test = int(test.get("n", 0))
     gate = acceptance_gate(test, n_test, min_r2=min_r2, max_mape_pct=max_mape_pct, max_rel_error_pct=max_rel_error_pct)
-    gate["splits"] = {"test": gate["pass"]}
-    verify = model["metrics"].get("verify")
+    test_cov = float(((validation.get("test_applicability") or {}).get("in_domain") or []) and sum(1 for x in validation["test_applicability"]["in_domain"] if x) / max(1, len(validation["test_applicability"]["in_domain"])) or 0.0)
+    test_domain_ok = test_cov + 1e-12 >= min_domain_coverage
+    gate["test_domain_coverage"] = test_cov
+    gate["test_domain_ok"] = test_domain_ok
+    gate["splits"] = {"test": bool(gate["pass"] and test_domain_ok)}
+    gate["min_domain_coverage"] = min_domain_coverage
+    verify_eval = validation.get(f"{verify_split}_evaluation")
     if require_verify:
-        if not verify:
-            gate["splits"]["verify"] = False
+        if not verify_eval:
+            gate["splits"][verify_split] = False
             gate["pass"] = False
+            gate["verify_split"] = verify_split
+            gate["verify_error"] = f"missing {verify_split}_evaluation"
         else:
+            verify = verify_eval.get("metrics", {})
             vg = acceptance_gate(verify, int(verify.get("n", 0)), min_r2=min_r2, max_mape_pct=max_mape_pct, max_rel_error_pct=max_rel_error_pct)
-            gate["splits"]["verify"] = vg["pass"]
+            verify_cov = float(verify_eval.get("domain_coverage", 0.0))
+            verify_domain_ok = verify_cov + 1e-12 >= min_domain_coverage
+            gate["verify_split"] = verify_split
+            gate["verify_domain_coverage"] = verify_cov
+            gate["verify_domain_ok"] = verify_domain_ok
             gate["verify_gate"] = vg
-            gate["pass"] = gate["pass"] and vg["pass"]
+            gate["splits"][verify_split] = bool(vg["pass"] and verify_domain_ok)
+            gate["pass"] = bool(gate["splits"]["test"] and gate["splits"][verify_split])
+    else:
+        gate["pass"] = bool(gate["splits"]["test"])
     if not gate["pass"]:
-        store.set_model_status(model_id, version, "CANDIDATE", note=f"release gate FAILED: {gate['checks']}; splits={gate['splits']}")
+        store.set_model_status(model_id, version, "CANDIDATE", note=f"release gate FAILED: {gate['checks']}; splits={gate['splits']}; domain(min={min_domain_coverage}) test={test_cov:.2f} verify={gate.get('verify_domain_coverage')}")
         return {"released": False, "gate": gate, "model_id": model_id, "version": version}
     # supersede other released versions for this model id
     for other in store.list_models(model_id=model_id, status="RELEASED_RESEARCH"):

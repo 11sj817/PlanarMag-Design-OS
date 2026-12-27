@@ -92,9 +92,13 @@ def make_copper_exit(
     """
     if length_m <= 0 or inlet_width_m <= 0 or outlet_width_m <= 0 or thickness_m <= 0:
         raise ValueError("length, widths and thickness must be positive")
-    polys: list[dict[str, Any]] = []
+    if style not in ("straight", "taper", "straight_neck", "branch"):
+        raise ValueError(f"unknown copper exit style: {style!r}")
+    if not (5.0 <= branch_angle_deg <= 80.0):
+        raise ValueError("branch_angle_deg must be within [5, 80] degrees")
     L, t = length_m, thickness_m
 
+    polys: list[dict[str, Any]] = []
     def add(poly_id: str, role: str, pts: list[Point2D]) -> None:
         polys.append(
             {
@@ -121,10 +125,13 @@ def make_copper_exit(
                                 "linear taper; R = rho*L/(t*(w_out-w_in))*ln(w_out/w_in)")
 
     if style == "straight_neck":
-        nw = neck_width_m if neck_width_m is not None else min(inlet_width_m, outlet_width_m) * 0.5
+        max_neck_w = min(inlet_width_m, outlet_width_m)
+        nw = neck_width_m if neck_width_m is not None else max_neck_w * 0.5
         nl = neck_length_m if neck_length_m is not None else L / 3
-        nl = min(nl, L)
-        nw = min(nw, inlet_width_m, outlet_width_m)
+        if nl <= 0 or nl > L:
+            raise ValueError(f"neck_length_m must be in (0, L], got {nl!r} with L={L!r}")
+        if nw <= 0 or nw > max_neck_w:
+            raise ValueError(f"neck_width_m must be in (0, min(inlet,outlet)={max_neck_w!r}], got {nw!r}")
         lead = (L - nl) / 2
         # three abutted trapezoids/rectangles along x; drawing only, resistance uses 1-D series integral
         add("lead_a", "lead", _rect(0, -inlet_width_m / 2, lead, inlet_width_m / 2))
@@ -143,17 +150,24 @@ def make_copper_exit(
         theta = math.radians(branch_angle_deg)
         # trunk from x=0 to x=half, then two branch polygons from split point
         add("trunk", "trunk", _rect(0, -trunk_w / 2, half, trunk_w / 2))
-        # achieve final branch separation of 2*outlet_width by choosing branch length
+        # Achieve as much branch separation as fits inside total length L.
+        # Branch rectangles are rotated, so their far corner extends by
+        # (br_w/2)*sin(theta) beyond bl*cos(theta).  Keep every polygon point inside
+        # x <= L while achieving as much separation as fits.
         sep_target = max(outlet_width_m * 2.0, trunk_w)
-        y_end = sep_target / 2
-        bl = max(half, 0.5 * sep_target / max(math.tan(theta), 1e-3))
+        x_margin = 0.5 * br_w * math.sin(theta)
+        max_branch_len = (L - half - x_margin) / math.cos(theta)
+        if max_branch_len <= 0:
+            raise ValueError("branch style geometry does not fit inside length L; increase L or reduce angle/width")
+        bl = min(max_branch_len, 0.5 * sep_target / max(math.tan(theta), 1e-6))
+        if bl <= 0:
+            raise ValueError("computed branch length is non-positive; adjust lengths/angle")
         # start branches at split centre; overlap at trunk end ensures electrical continuity
         add("branch_a", "branch", _rotate_rect(half, 0.0, bl, br_w, -theta, 1))
         add("branch_b", "branch", _rotate_rect(half, 0.0, bl, br_w, theta, -1))
         r_trunk = half / (trunk_w * t)
         r_branch = bl / (br_w * t)
         r = rho_ohm_m * (r_trunk + r_branch / 2.0)
-        area = 2 * (math.sin(theta) * 0 + 0.5 * br_w * bl)  # projected rectangle area computed exactly below
         area = 2 * br_w * bl + trunk_w * half
         return CopperExitDesign(
             style,
@@ -161,12 +175,10 @@ def make_copper_exit(
             r,
             min(trunk_w, br_w),
             area,
-            "one trunk splitting into two symmetric branches of equal width; simple parallel 1-D resistance; overlap region area not subtracted",
+            "one trunk splitting into two symmetric branches of equal width, both wholly inside x in [0,L]; simple parallel 1-D resistance; overlap region area not subtracted",
         )
 
     raise ValueError(f"unknown copper exit style: {style!r}")
-
-    # (unreachable)
 
 
 def copper_exit_variants(length_m: float, inlet_width_m: float, thickness_m: float) -> dict[str, CopperExitDesign]:

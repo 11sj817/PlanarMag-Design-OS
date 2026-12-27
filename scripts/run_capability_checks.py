@@ -147,9 +147,14 @@ def main() -> int:
         drc = run_drc(pcb_path, cap / "kicad_via_coupon_drc.json")
         kicad["live_board_build"] = build
         kicad["drc"] = drc
+        kicad["drc_clean"] = bool(drc.get("drc_clean", False))
         kicad["pcb_sha256"] = sha256_file(pcb_path)
         kicad["capability_status"] = "VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC" if build.get("saved") and build.get("reloaded_via_count") == 20 else "PARTIAL"
-        kicad["drc_note"] = "DRC report is from a research-only via-array coupon without full schematic/pads; violations are expected and are recorded, not hidden."
+        kicad["drc_note"] = (
+            f"DRC executed on a research-only via-array coupon without full schematic/pads; "
+            f"violations={drc.get('violation_count')}, unconnected={drc.get('unconnected_count')}, drc_clean={kicad['drc_clean']}. "
+            "Capability status means the headless build+DRC interface works; it does NOT mean DRC passed or the board is releasable."
+        )
     except Exception as exc:
         kicad["live_board_build_error"] = repr(exc)
         kicad["capability_status"] = "FAILED"
@@ -172,12 +177,12 @@ def main() -> int:
         "python_core_packages": "VERIFIED_IMPORTED",
         "matlab_cli": report["matlab"].get("status"),
         "femm_current_flow_live": report["femm"].get("capability_status"),
-        "femm_ac_eddy_current": "NOT_SUPPORTED_BY_FEMM_CURRENT_FLOW; use Maxwell/FEMM magnetics limitations as documented",
+        "femm_ac_eddy_current": "NOT_RUN / NOT_SUPPORTED_BY_FEMM_CURRENT_FLOW; only DC 2-D current-flow was executed; AC/3-D copper-loss solver not run",
         "maxwell_pyaedt_live": "NOT_EXECUTED_IN_THIS_RUN; interface detected=" + str(report["maxwell"].get("status")),
         "plecs_live": "NOT_EXECUTED; " + str(report["plecs"].get("status")),
-        "kicad_build_and_drc": report["kicad"].get("capability_status"),
+        "kicad_build_and_drc": report["kicad"].get("capability_status") + f"; drc_clean={report['kicad'].get('drc_clean')} (violations={report['kicad'].get('drc', {}).get('violation_count')}, unconnected={report['kicad'].get('drc', {}).get('unconnected_count')})",
         "zotero_readonly": "VERIFIED_READONLY_CATALOG" if report["zotero"].get("exists") else "NOT_AVAILABLE",
-        "openalex": "VERIFIED_IN_LITERATURE_RUN",
+        "openalex_and_literature_workflow": "RECORDED_IN artifacts/literature/literature_learning_summary.json (not produced by this capability script)",
     }
     write_json(cap / "capability_report.json", report)
     print(json.dumps(report["capability_matrix"], ensure_ascii=False, indent=2))

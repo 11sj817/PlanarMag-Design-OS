@@ -30,10 +30,12 @@ Project-specific rules for future developers and AI agents. Read `README.md` and
 
 - Any external solver call must save: solver + version, geometry/material/operating-point version/hash, settings, mesh/mesh settings, convergence/status, raw outputs, timestamps. Failed calls are recorded as failed runs, not silently dropped.
 - Only call a solver “verified” when a real run completes and post-checks (e.g. KCL/current balance) pass. FEMM/pyfemm currently requires ASCII staging paths; keep the existing staging + copy design.
-- Model statuses: `CANDIDATE` -> `RELEASED_RESEARCH` only when the research gate passes BOTH the held-out TEST family and the untouched VERIFY split. Never promote to manufacturing release from this repo. Keep prior versions; use `rollback_model` + tests.
+- Model statuses: `CANDIDATE` -> `RELEASED_RESEARCH` only when the research gate passes BOTH the held-out TEST family and the untouched verification split (default `VERIFY2`), with **100% applicability-domain coverage** on both splits. Never promote to manufacturing release from this repo. Keep prior versions; use `rollback_model` + tests.
+- Deliberate domain expansion (see `domain_expansion_designs()` in `experiments/factory.py`) is allowed only on training-family boundaries and must never include TEST-family / held-out-family points. `LAYOUT_SCAN` samples are for engineering studies only and must never enter model training/evaluation splits.
+- `applicability_domain` uses a magnitude-based scale floor for features that were constant in training; never fall back to `std=1.0` for zero-variance features (that caused false in-domain extrapolation).
 - No data leakage: group split by geometry family; TEST/VERIFY families never enter training/candidate pool. Frozen model evaluation must not refit.
 - Out-of-domain queries must return fallback-to-real-simulation. Do not use the surrogate for AC loss, thermal or manufacturing decisions.
-- Literature knowledge entries stay `FULLTEXT_READ`/`REPRODUCED`/`VALIDATED_INTERNAL` etc. only when evidence supports it; do not auto-promote a rule from one paper.
+- Do not promote a rule from one paper. Use `INDUSTRY_PRESENTATION` / `REVIEW` where appropriate; do not label a presentation as `MANUFACTURER_CONFIRMED`.
 
 ## 5. Safety and release language
 

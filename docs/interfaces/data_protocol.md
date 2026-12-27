@@ -64,7 +64,8 @@ active_rounds(round_id PK, target_name, model_id, model_version, acquisition,
               budget, selected_json, status, created_at)
 ```
 
-- `split ∈ {FIT, VAL, TEST, VERIFY, UNASSIGNED}`；`group_id` 为几何族（如 `r3_staggered`）。
+- `split ∈ {FIT, VAL, TEST, VERIFY, VERIFY2, LAYOUT_SCAN, UNASSIGNED}`；`group_id` 为几何族（如 `r3_staggered`）。`LAYOUT_SCAN` 仅用于排列工程研究，禁止进入模型训练/验证/测试；`UNASSIGNED` 当前为 24 条 L1 Dowell 数据。
+- `models.validation_json` 中保存 TEST 域覆盖、`verify_evaluation` / `verify2_evaluation` 的逐点预测、指标与适用域结果；`RELEASED_RESEARCH` 要求 TEST 与 `VERIFY2` 均通过精度门禁且域内覆盖率 100%。
 - 结构化检索：`SimulationStore.search_samples(target_name, tier, solver, project_id, param_filters, feature_filters)`；过滤器支持等值或 `[min,max]`，走 SQLite `json_extract`。
 - 模型状态：`CANDIDATE`, `RELEASED_RESEARCH`, `SUPERSEDED`（以及未来 `REJECTED` 等）；`RELEASED_RESEARCH` 不等于制造放行。
 

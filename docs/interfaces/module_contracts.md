@@ -102,5 +102,16 @@
 ## M14 项目与报告
 
 - BENCHMARK-001 目录：`projects/BENCHMARK-001/{project_spec.json, operating_point.json}`；
-- 报告：`artifacts/V0_1_RUN_REPORT.md`、CSV/JSON/PNG、验证 JSON、交付清单 SHA-256。
+- 报告：`artifacts/V0_1_RUN_REPORT.md`、CSV/JSON/PNG、验证 JSON、交付清单 SHA-256 与自校验记录 `artifacts/validation/delivery_manifest_verification.json`。
 - 未实现：多项目设计版本树、DOCX/PPT 自动导出、仿真/实验对比仪表板。
+
+## V0.1.1 增补契约（向后兼容）
+
+- `analytical.conductor`：所有公共函数拒绝 NaN/Inf/非正电阻率；`copper_resistivity` 检查线性模型仍为正；`required_via_diameter` 与 `min_vias_for_current_density` 支持 `sharing_factor`；`via_point` 的 `loss_budget_w` 校验。
+- `winding.check_winding_graph`：空绕组、缺端子、非法字段均失败；短路/并联/标签冲突按实际声明层与图结构分类（新增码 `EMPTY_WINDING`, `MISSING_TERMINAL`, `PARALLEL_POLARITY_MISMATCH`, `WINDING_LABEL_MISMATCH`, `DANGLING_INTERCONNECT`, `INVALID_POLARITY`）。
+- `geometry.check_via_layout`：增加 pad≥hole、antipad≥pad 校验；请求 pad/antipad 间距但对象缺少对应直径时抛 `ValueError`；板边净空按任意简单多边形距离计算。
+- `optimization.optimize_via_array`：候选含不可行点（约束过滤可观察）；Pareto 目标为 `total_loss_w, footprint_area_m2, n_vias`，权重 0.45/0.35/0.20；铜体积仅报告不参与目标。
+- `solvers.femm.run_mesh_convergence(coupon, out_dir, mesh_sizes_m, rel_tol)`：返回 `mesh_converged`、`levels[]`、`relative_change_two_finest`；KCL 残差 ≠ 网格收敛。
+- `experiments.fitting.evaluate_frozen_model` 返回域覆盖字段；`release_research_model(..., verify_split="verify2", min_domain_coverage=1.0)` 强制 TEST 与 `VERIFY2` 精度门禁及 100% 域内覆盖。
+- `experiments.layout_optimization.run_n20_layout_scan`：真实 FEMM DC 2D，固定 Pad 宽 6.5 mm，样本仅存 `split=LAYOUT_SCAN`，禁止进入训练/验证/测试。
+- KiCad `run_drc` 返回 `drc_clean`、`violation_count`、`unconnected_count`、`other_report_items_count`；只有 `drc_clean=True` 才表示 DRC 清零（仍非制造放行）。

@@ -108,7 +108,11 @@ def scan_via_candidates(
             area = via_barrel_area(d, t)
             n_min = math.ceil(r_single * current_rms_a**2 / loss_budget_w - 1e-12)
             max_n = min(int(rules["max_vias"]), n_min + 16)
-            for n in range(n_min, max_n + 1):
+            # Include two deliberately under-budget candidates (N < N_min) so the
+            # constraint filter is exercised rather than all enumerated candidates
+            # being feasible by construction.
+            start_n = max(1, n_min - 2)
+            for n in range(start_n, max_n + 1):
                 layout = _best_layout_for_n(n, d, rules)
                 if layout is None:
                     continue
@@ -182,7 +186,10 @@ def optimize_via_array(
         item = dict(r)
         item["feasible"] = bool(r["loss_ok"] and r["drc_geometry_ok"])
         feasible.append(item)
-    objectives = ["total_loss_w", "footprint_area_m2", "n_vias", "copper_volume_m3"]
+    # Three minimized objectives are kept: loss, footprint, via count.  Copper
+    # volume is still reported as a metric but not double-counted in the Pareto
+    # objective set (it is strongly correlated with N and via geometry).
+    objectives = ["total_loss_w", "footprint_area_m2", "n_vias"]
     front_idx = pareto_indices(feasible, objectives)
     front_ids = {feasible[i]["candidate_id"] for i in front_idx}
 
@@ -190,7 +197,7 @@ def optimize_via_array(
     feas_rows = [r for r in feasible if r["feasible"]]
     mins = {k: min(r[k] for r in feas_rows) for k in objectives}
     maxs = {k: max(r[k] for r in feas_rows) for k in objectives}
-    weights = {"total_loss_w": 0.40, "footprint_area_m2": 0.30, "n_vias": 0.20, "copper_volume_m3": 0.10}
+    weights = {"total_loss_w": 0.45, "footprint_area_m2": 0.35, "n_vias": 0.20}
 
     def score(r: dict[str, Any]) -> float:
         s = 0.0
@@ -240,7 +247,7 @@ def optimize_via_array(
     opt = OptimizationResult(
         optimization_id="OPT-BENCHMARK-001-VIA-DC",
         project_id="BENCHMARK-001",
-        objective_names=["total_loss_w", "footprint_area_m2", "n_vias", "copper_volume_m3"],
+        objective_names=["total_loss_w", "footprint_area_m2", "n_vias"],
         candidate_count=len(feasible),
         feasible_count=len(feas_rows),
         selected=selected_candidates,

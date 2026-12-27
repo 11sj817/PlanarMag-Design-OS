@@ -13,6 +13,7 @@
 `delta = sqrt(rho / (pi * f * mu0 * mu_r))`，`mu0 = 4π×10^-7 H/m`。
 
 - 400 kHz、ρ=1.724e-8 Ω·m 时 delta ≈ 0.1045 mm。仅用于特征尺度比较；过孔直流电阻公式不含频率。
+- 正弦磁通密度采用精确因子 `√2π = 4.4428829…`（`B_pk = V_rms/(√2π f N Ae)`），不再使用会带来约 0.065% 偏移的四舍五入常数 4.44。
 
 ## 3. 过孔孔壁直流（L0）
 
@@ -56,11 +57,13 @@ R_ac = F_R * R_dc ; P_ac = I_rms^2 * R_ac
 
 沿叠层逐层更新边界切向场 `H_k`：
 
+- 大 Δ 渐近：`F_R → Δ[1 + (2/3)(m²−1)]`（Δ>20 时启用，避免溢出并保持连续）。
+- 层解析模型必须以输入 `rho_ohm_m` 计算 R_dc（不再硬编码 ρ20）；`Delta ≈ 1, 15, 34, 76, 106` 等测试与闭式相对差 <1e-9。
 - 层内复扩散方程：`H'' = gamma^2 H`，`gamma = sqrt(j*omega*mu*sigma)`；
 - 边界条件：`H(0)=H_bottom`，`H(h)=H_top`；`H_top - H_bottom = I_layer / w`；
 - 损耗：`P = (w/sigma) * ∫ |J(x)|^2 dx`，`J = gamma*(H_b*sinh(gamma x) + B*cosh(gamma x))`；
 - 层序闭合条件：`Σ I_layer / w = 0`（安匝平衡/闭合磁窗）。
-- 数值实现：48 点 Gauss-Legendre；当 m 个相同层 + 一个回流层时，与闭式 Dowell 的 F_R 相对差 < 1e-9（测试）。
+- 数值实现：指数缩放基函数（避免高 Δ 相消/溢出）+ 边界层加密复合 Gauss-Legendre 积分；层序须闭合磁窗且至少一层电流非零；当 m 个相同层 + 一个回流层时，与闭式 Dowell 的 F_R 相对差 < 1e-9（测试覆盖高穿透比与不同 ρ）。
 - 用途：比较层序（如 PPPPSSSS vs PSPSPSPS）的邻近效应趋势；平行层电流分配未知时需外部给出每层电流。
 
 ## 6. 阻抗矩阵连接复现（文献方法，Xie 2026）
@@ -87,7 +90,8 @@ R_total_eff = (P_sheet_FEMM + R_via_single * Σ I_k^2) / I_in^2
 
 - `P_sheet_FEMM` 来自真实 FEMM 2D 电流场块积分；`I_k` 为各孔电极电流；`R_via_single` 为解析孔壁电阻。
 - 学习模型只预测 `K_geom(features)`，不替代确定性公式；输出 `R_pred = R_ideal * K_pred`。
-- 当前模型适用于固定 2D DC coupon 设计域，超域必须回退真实仿真；不能用于 AC 或制造放行。
+- 当前发布模型 v003：特征 `[inv_sqrt_n, log_n, staggered, n_rows, d_over_px, d_over_py, px_over_py, inlet_over_width]`，训练域参数 `n_rows∈{1,2,3}`、`n_cols∈{2,3,4}`、`px∈{1.0,1.4} mm`、`py∈{1.0,1.2} mm`；固定 `d=0.30 mm`、plating=25 µm、L=1.60 mm、inlet=3.0 mm、pad width=4.0 mm、copper=35 µm、temp=20°C。
+- 适用域检查：对训练中恒定特征使用 `scale_floor = 0.05*max(|min|,|max|,1e-6)` 而非 `std=1.0`，明显偏离即判域外；`release_research_model` 要求 TEST 与未触碰 `VERIFY2` 域内覆盖率均 100%，且 R²≥0.75、MAPE≤5%、最大相对误差≤10%。超过此域必须回退真实仿真，不能用于 AC/热/制造放行。
 
 ## 8. 单位与数值注意
 

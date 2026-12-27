@@ -53,8 +53,8 @@ V0.1 已执行的闭环：
 
 ## 5. 当前未闭环/接口占位
 
-- `solvers/maxwell/adapter.py`：仅环境探测 + 未执行脚手架；尚未实现参数化 Maxwell 3D 建模/求解。
-- `solvers/plecs/adapter.py`：仅环境探测 + 只读模型头解析；尚未实现 PLECS 自动运行与真实电流波形提取。
+- `solvers/maxwell/adapter.py`：仅环境探测 + 未执行脚手架；子代理确认 PyAEDT 1.9.0 无顶层 `EddyCurrent`，需使用 `solution_type="EddyCurrent"` 的 Maxwell 3D/2D；尚未启动或求解。
+- `solvers/plecs/adapter.py`：仅环境探测 + 只读模型头解析；子代理文档调查表明 PLECS 外部自动化候选路径为 localhost RPC（默认关闭、需首选项启用），Standalone 无已验证 CLI，需用户授权后实测。
 - `orchestration/`、`validation/`：目前以脚本工作流 + 状态枚举 + 验证 JSON 实现，尚未实现持久化任务状态机与中断恢复。
 - `experiments/`：现有为小数据代理模型与主动学习接口；尚未实现 XGBoost/神经网络/多保真度模型，也未在数据足够前引入。
 - `experiments` L4/experiment 校准：`MeasurementResult` 协议存在，但无实验数据。

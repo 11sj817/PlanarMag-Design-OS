@@ -52,6 +52,11 @@ INITIAL_FEMM_DESIGNS = _make_initial_designs()
 
 
 def design_to_params(design: dict[str, Any]) -> dict[str, Any]:
+    """Convert a design dict to stored engineering-unit parameters.
+
+    Fixed teaching defaults are used unless the design explicitly overrides the
+    geometry field (e.g. wider pad for larger arrays in the N=20 layout scan).
+    """
     return {
         "n_rows": int(design["n_rows"]),
         "n_cols": int(design["n_cols"]),
@@ -59,14 +64,14 @@ def design_to_params(design: dict[str, Any]) -> dict[str, Any]:
         "pattern": design["pattern"],
         "pitch_x_mm": float(design["pitch_x_mm"]),
         "pitch_y_mm": float(design["pitch_y_mm"]),
-        "finished_diameter_mm": BASE_COUPON["finished_diameter_m"] * 1e3,
-        "plating_um": BASE_COUPON["plating_thickness_m"] * 1e6,
-        "barrel_length_mm": BASE_COUPON["barrel_length_m"] * 1e3,
-        "inlet_length_mm": BASE_COUPON["inlet_length_m"] * 1e3,
-        "pad_width_mm": BASE_COUPON["pad_width_m"] * 1e3,
-        "edge_margin_mm": BASE_COUPON["edge_margin_m"] * 1e3,
-        "copper_thickness_um": BASE_COUPON["copper_thickness_m"] * 1e6,
-        "temp_c": 20.0,
+        "finished_diameter_mm": float(design.get("finished_diameter_mm", BASE_COUPON["finished_diameter_m"] * 1e3)),
+        "plating_um": float(design.get("plating_um", BASE_COUPON["plating_thickness_m"] * 1e6)),
+        "barrel_length_mm": float(design.get("barrel_length_mm", BASE_COUPON["barrel_length_m"] * 1e3)),
+        "inlet_length_mm": float(design.get("inlet_length_mm", BASE_COUPON["inlet_length_m"] * 1e3)),
+        "pad_width_mm": float(design.get("pad_width_mm", BASE_COUPON["pad_width_m"] * 1e3)),
+        "edge_margin_mm": float(design.get("edge_margin_mm", BASE_COUPON["edge_margin_m"] * 1e3)),
+        "copper_thickness_um": float(design.get("copper_thickness_um", BASE_COUPON["copper_thickness_m"] * 1e6)),
+        "temp_c": float(design.get("temp_c", 20.0)),
     }
 
 
@@ -78,7 +83,14 @@ def design_to_coupon(design: dict[str, Any], coupon_id: str) -> FemmViaCoupon:
         pitch_x_m=float(design["pitch_x_mm"]) * 1e-3,
         pitch_y_m=float(design["pitch_y_mm"]) * 1e-3,
         pattern=str(design["pattern"]),
-        **BASE_COUPON,
+        finished_diameter_m=float(design.get("finished_diameter_mm", BASE_COUPON["finished_diameter_m"] * 1e3)) * 1e-3,
+        plating_thickness_m=float(design.get("plating_um", BASE_COUPON["plating_thickness_m"] * 1e6)) * 1e-6,
+        barrel_length_m=float(design.get("barrel_length_mm", BASE_COUPON["barrel_length_m"] * 1e3)) * 1e-3,
+        inlet_length_m=float(design.get("inlet_length_mm", BASE_COUPON["inlet_length_m"] * 1e3)) * 1e-3,
+        pad_width_m=float(design.get("pad_width_mm", BASE_COUPON["pad_width_m"] * 1e3)) * 1e-3,
+        edge_margin_m=float(design.get("edge_margin_mm", BASE_COUPON["edge_margin_m"] * 1e3)) * 1e-3,
+        copper_thickness_m=float(design.get("copper_thickness_um", BASE_COUPON["copper_thickness_m"] * 1e6)) * 1e-6,
+        temp_c=float(design.get("temp_c", 20.0)),
     )
 
 
@@ -152,7 +164,13 @@ def run_femm_job(
             "operating_point_version": "dc-1a-20c-0.1.0",
             "geometry_hash": geometry_hash,
             "settings_json": settings,
-            "mesh_json": {"mesh_size_mm": coupon.mesh_size_m * 1e3, "arc_max_deg": coupon.arc_max_deg, "mesh_note": result["mesh"]["note"]},
+            "mesh_json": {
+                "mesh_size_mm": coupon.mesh_size_m * 1e3,
+                "arc_max_deg": coupon.arc_max_deg,
+                "reported_nodes": result["mesh"].get("reported_nodes"),
+                "reported_elements": result["mesh"].get("reported_elements"),
+                "mesh_note": result["mesh"]["note"],
+            },
             "source": "FEMM 4.2 current-flow (csolv) real solve",
             "artifact_dir": str(target_dir),
             "created_at": _ts(),
@@ -336,18 +354,157 @@ def verification_designs() -> list[dict[str, Any]]:
     return out
 
 
+def _family_designs(prefix: str, split: str, family: str, specs: list[tuple[int, int, str, float, float]]) -> list[dict[str, Any]]:
+    out = []
+    for j, (n_rows, n_cols, pattern, px, py) in enumerate(specs, start=1):
+        out.append(
+            {
+                "coupon_id": f"{prefix}-{family}-{j}",
+                "family": family,
+                "split": split,
+                "n_rows": n_rows,
+                "n_cols": n_cols,
+                "pattern": pattern,
+                "pitch_x_mm": px,
+                "pitch_y_mm": py,
+            }
+        )
+    return out
+
+
+def domain_expansion_designs() -> list[dict[str, Any]]:
+    """Deliberate FEMM batch to fill training-family feature ranges px=1.4 / py=1.0.
+
+    This is NOT active-learning exploitation: after v002 failed the domain-coverage
+    gate on px=1.4 VERIFY points, this batch adds real FEMM data at the *training*
+    family boundaries only (no r3_staggered / TEST-family points) so a later model
+    can be evaluated on in-domain points.  These samples become FIT after solving.
+    """
+    specs: list[tuple[int, int, str, float, float]] = [
+        # px=1.4, py=1.2 -> d_over_px=0.214, px_over_py=1.167
+        (1, 3, "rect", 1.4, 1.2),
+        (2, 2, "rect", 1.4, 1.2),
+        (2, 3, "rect", 1.4, 1.2),
+        (2, 2, "staggered", 1.4, 1.2),
+        (2, 3, "staggered", 1.4, 1.2),
+        (3, 2, "rect", 1.4, 1.2),
+        (3, 3, "rect", 1.4, 1.2),
+        # px=1.2, py=1.0 -> d_over_py=0.30, px_over_py=1.2
+        (2, 3, "rect", 1.2, 1.0),
+        (2, 3, "staggered", 1.2, 1.0),
+        (3, 3, "rect", 1.2, 1.0),
+    ]
+    return [
+        {
+            "coupon_id": f"expand-{i:02d}",
+            "family": f"r{n_rows}_{pattern}",
+            "split": "FIT",
+            "n_rows": n_rows,
+            "n_cols": n_cols,
+            "pattern": pattern,
+            "pitch_x_mm": px,
+            "pitch_y_mm": py,
+        }
+        for i, (n_rows, n_cols, pattern, px, py) in enumerate(specs, start=1)
+    ]
+
+
+def verification2_designs() -> list[dict[str, Any]]:
+    """Second untouched verification set, solved only after the final model is frozen.
+
+    Same held-out family r3_staggered as TEST/VERIFY, but new parameter combinations
+    inside the post-expansion training feature box.
+    """
+    specs = [
+        (3, 2, "staggered", 1.0, 1.0),
+        (3, 2, "staggered", 1.2, 1.0),
+        (3, 3, "staggered", 1.0, 1.0),
+        (3, 3, "staggered", 1.2, 1.0),
+        (3, 4, "staggered", 1.0, 1.2),
+    ]
+    return [
+        {
+            "coupon_id": f"verify2-r3_staggered-{j}",
+            "family": "r3_staggered",
+            "split": "VERIFY2",
+            "n_rows": nr,
+            "n_cols": nc,
+            "pattern": pattern,
+            "pitch_x_mm": px,
+            "pitch_y_mm": py,
+        }
+        for j, (nr, nc, pattern, px, py) in enumerate(specs, start=1)
+    ]
+
+
 def run_verification_batch(
     store: SimulationStore,
     out_dir: str | Path = "artifacts/data_factory/femm_verify",
     *,
     write_artifacts: bool = True,
+    designs: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     results = []
+    designs = designs or verification_designs()
     with FemmSession() as session:
-        for d in verification_designs():
-            res = run_femm_job(store, d, out_dir=out_dir, split="VERIFY", session=session, write_artifacts=write_artifacts)
+        for d in designs:
+            res = run_femm_job(store, d, out_dir=out_dir, split=str(d.get("split", "VERIFY")), session=session, write_artifacts=write_artifacts)
             results.append(res)
     return results
+
+
+def run_domain_expansion_round(
+    store: SimulationStore,
+    *,
+    out_dir: str | Path = "artifacts/data_factory/femm_domain_expansion",
+    round_id: str | None = None,
+    actor_model: tuple[str, str] = ("via-coupon-kgeom-dc", "v002"),
+) -> dict[str, Any]:
+    """Solve deliberate boundary-fill coupons with real FEMM and add them to FIT."""
+    round_id = round_id or f"DOMAIN-EXP-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    designs = domain_expansion_designs()
+    store.add_active_round(
+        {
+            "round_id": round_id,
+            "target_name": TARGET_NAME,
+            "model_id": actor_model[0],
+            "model_version": actor_model[1],
+            "acquisition": "deliberate domain expansion (training-family boundaries px=1.4 / py=1.0; no r3_staggered; not LCB active learning)",
+            "budget": len(designs),
+            "selected_json": designs,
+            "status": "RUNNING",
+            "created_at": _ts(),
+        }
+    )
+    results = []
+    with FemmSession() as session:
+        for d in designs:
+            results.append(run_femm_job(store, d, out_dir=out, split="FIT", session=session, write_artifacts=True))
+    status = "COMPLETED" if all(r["status"] == "PASSED" for r in results) else "COMPLETED_WITH_FAILURES"
+    selected_with_results = []
+    for d, r in zip(designs, results):
+        item = dict(d)
+        item["run_id"] = r["run_id"]
+        item["run_status"] = r["status"]
+        item["actual_k_geom"] = r.get("metrics", {}).get("geometry_factor_total")
+        selected_with_results.append(item)
+    store.add_active_round(
+        {
+            "round_id": round_id,
+            "target_name": TARGET_NAME,
+            "model_id": actor_model[0],
+            "model_version": actor_model[1],
+            "acquisition": "deliberate domain expansion (training-family boundaries px=1.4 / py=1.0; no r3_staggered; not LCB active learning)",
+            "budget": len(designs),
+            "selected_json": selected_with_results,
+            "status": status,
+            "created_at": _ts(),
+        }
+    )
+    write_json(out / f"{round_id}_results.json", {"round_id": round_id, "status": status, "designs": designs, "results": results})
+    return {"round_id": round_id, "status": status, "results": results}
 
 
 # ---------------------------------------------------------------------------

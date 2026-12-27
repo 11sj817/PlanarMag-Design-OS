@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T17:00:49+00:00",
+  "generated_at": "2026-12-27T17:35:47+00:00",
   "host": {
     "platform": "Windows-11-10.0.26300-SP0",
     "python": "3.13.13 (tags/v3.13.13:01104ce, Apr  7 2026, 19:25:48) [MSC v.1944 64 bit (AMD64)]",
@@ -52,7 +52,7 @@
       "kcl_via_residual_rel": 1.1546319456101628e-14,
       "sharing_factor": 2.5751552640908963,
       "geometry_factor_total": 1.3967994863745852,
-      "elapsed_s": 1.230360799934715,
+      "elapsed_s": 1.2644382999278605,
       "via_currents_a": [
         0.3159729250985572,
         0.02613104459041956,
@@ -156,7 +156,7 @@
     "pcbnew_import_returncode": 0,
     "pcbnew_version_output": "10.0.3",
     "pcbnew_import_error": "",
-    "pcbnew_headless_create_verify": "verified separately by tests/test_eda_kicad.py",
+    "pcbnew_headless_create_verify": "see tests/test_kicad_integration.py and capability_report.json kicad.live_board_build",
     "summary": "kicad-cli and bundled pcbnew Python are callable; research board generation is supported.",
     "live_board_build": {
       "pcbnew_version": "10.0.3",
@@ -187,17 +187,19 @@
       "report_exists": true,
       "violation_count": 25,
       "unconnected_count": 18,
-      "schema_violations": 0,
+      "drc_clean": false,
+      "other_report_items_count": 0,
       "report_summary": {
-        "date": "2026-12-28T01:01:17",
+        "date": "2026-12-28T01:36:43",
         "kicad_version": "10.0.3",
         "coordinate_units": "mm"
       },
-      "note": "DRC result is an EDA-rule check only; not electrical, insulation, thermal or fabrication release."
+      "note": "DRC result is an EDA-rule check only; not electrical, insulation, thermal or fabrication release. Only drc_clean=True with zero violations/unconnected would be a clean DRC, and even that is not manufacturing release."
     },
-    "pcb_sha256": "a6630f454c5e3e9adb220aabafe16e629407893e676a610756044c73778ccf6a",
+    "drc_clean": false,
+    "pcb_sha256": "d68c7fc76bbfb9ce2b90b91c791f9c79bc522aace92ff34ce587cc9c922ef8fa",
     "capability_status": "VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC",
-    "drc_note": "DRC report is from a research-only via-array coupon without full schematic/pads; violations are expected and are recorded, not hidden."
+    "drc_note": "DRC executed on a research-only via-array coupon without full schematic/pads; violations=25, unconnected=18, drc_clean=False. Capability status means the headless build+DRC interface works; it does NOT mean DRC passed or the board is releasable."
   },
   "zotero": {
     "exists": true,
@@ -377,11 +379,11 @@
     "python_core_packages": "VERIFIED_IMPORTED",
     "matlab_cli": "VERIFIED_CLI",
     "femm_current_flow_live": "VERIFIED_LIVE_CURRENT_FLOW_DC_2D",
-    "femm_ac_eddy_current": "NOT_SUPPORTED_BY_FEMM_CURRENT_FLOW; use Maxwell/FEMM magnetics limitations as documented",
+    "femm_ac_eddy_current": "NOT_RUN / NOT_SUPPORTED_BY_FEMM_CURRENT_FLOW; only DC 2-D current-flow was executed; AC/3-D copper-loss solver not run",
     "maxwell_pyaedt_live": "NOT_EXECUTED_IN_THIS_RUN; interface detected=INTERFACE_AVAILABLE_NOT_EXECUTED",
     "plecs_live": "NOT_EXECUTED; INSTALLED_UNVERIFIED_AUTOMATION",
-    "kicad_build_and_drc": "VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC",
+    "kicad_build_and_drc": "VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC; drc_clean=False (violations=25, unconnected=18)",
     "zotero_readonly": "VERIFIED_READONLY_CATALOG",
-    "openalex": "VERIFIED_IN_LITERATURE_RUN"
+    "openalex_and_literature_workflow": "RECORDED_IN artifacts/literature/literature_learning_summary.json (not produced by this capability script)"
   }
 }

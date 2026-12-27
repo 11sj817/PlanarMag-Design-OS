@@ -108,13 +108,61 @@ class TestTransformerAnalytics(unittest.TestCase):
     def test_basic_relations(self):
         self.assertEqual(turns_ratio(8, 2), 4.0)
         self.assertAlmostEqual(flux_density_square_rms(400.0, 400e3, 4, 100e-6), 400.0 / (4 * 400e3 * 4 * 100e-6))
-        self.assertAlmostEqual(flux_density_sine_rms(400.0, 100e3, 4, 100e-6), 400.0 / (4.44 * 100e3 * 4 * 100e-6))
+        self.assertAlmostEqual(flux_density_sine_rms(400.0, 100e3, 4, 100e-6), 400.0 / (math.sqrt(2.0) * math.pi * 100e3 * 4 * 100e-6))
+        self.assertAlmostEqual(flux_density_sine_rms(400.0, 100e3, 4, 100e-6), 2.25079, places=4)
         self.assertAlmostEqual(magnetizing_inductance(100e-9, 20), 40e-6)
         self.assertAlmostEqual(llc_resonant_frequency_hz(3.7e-6, 330e-9), 1 / (2 * math.pi * math.sqrt(3.7e-6 * 330e-9)))
         p = core_loss_steinmetz(1e-6, 1.0, 1e5, 0.1, 1.3, 2.5)
         self.assertAlmostEqual(p, 1e-6 * (1e5**1.3) * (0.1**2.5))
         with self.assertRaises(ValueError):
             flux_density_sine_rms(400, 0, 4, 100e-6)
+
+
+    def test_strict_validation_and_temperature_coupling(self):
+        # Non-finite / invalid inputs must not propagate NaN or negative resistance.
+        for bad_temp in (float("nan"), float("inf"), -300.0):
+            with self.assertRaises(ValueError):
+                copper_resistivity(bad_temp)
+        with self.assertRaises(ValueError):
+            copper_resistivity(-250.0)  # linear model becomes non-positive below ~-234 C
+        rho100 = copper_resistivity(100.0)
+        self.assertAlmostEqual(rho100, COPPER_RHO_20_OHM_M * (1.0 + 3.93e-3 * 80.0), places=18)
+        p100_at_20 = parallel_via_loss(66.64, 20, via_dc_resistance(0.30e-3, 25e-6, 1.6e-3, rho100))
+        self.assertAlmostEqual(p100_at_20, 0.31539, places=4)
+        self.assertGreater(p100_at_20, 0.30)
+        self.assertEqual(min_vias_for_loss(66.64, via_dc_resistance(0.30e-3, 25e-6, 1.6e-3, rho100), 0.25), 26)
+        with self.assertRaises(ValueError):
+            min_vias_for_loss(66.64, -1e-3, 0.25)
+        with self.assertRaises(ValueError):
+            min_vias_for_loss(float("nan"), 1e-3, 0.25)
+        with self.assertRaises(ValueError):
+            required_via_diameter(0.0, 20, 25e-6, 1.6e-3, 0.25)
+        with self.assertRaises(ValueError):
+            via_point(0.30e-3, 25e-6, 1.6e-3, 66.64, 0.25, sharing_factor=0.9)
+
+    def test_sharing_factor_in_inverse_diameter_and_peak_density(self):
+        d_req = required_via_diameter(66.64, 20, 25e-6, 1.6e-3, 0.25, sharing_factor=1.3)
+        self.assertAlmostEqual(d_req * 1e3, 0.380519, places=5)
+        loss = parallel_via_loss(66.64, 20, via_dc_resistance(d_req, 25e-6, 1.6e-3), 1.3)
+        self.assertAlmostEqual(loss, 0.25, places=10)
+        n_ideal = min_vias_for_current_density(66.64, 100e6, 0.30e-3, 25e-6, 1.0)
+        n_nonuniform = min_vias_for_current_density(66.64, 100e6, 0.30e-3, 25e-6, 1.3)
+        self.assertGreaterEqual(n_nonuniform, n_ideal)
+        self.assertGreaterEqual(1.3 * 66.64 / n_nonuniform, 0.0)
+        self.assertLessEqual(1.3 * 66.64 / n_nonuniform, 100e6 * via_barrel_area(0.30e-3, 25e-6) + 1e-9)
+
+    def test_transformer_validation(self):
+        for args in [(8.5, 2), (8, 2.0), (0, 2)]:
+            with self.assertRaises(ValueError):
+                turns_ratio(*args)
+        with self.assertRaises(ValueError):
+            flux_density_square_rms(400.0, 0.0, 4, 100e-6)
+        with self.assertRaises(ValueError):
+            flux_density_sine_rms(-1.0, 100e3, 4, 100e-6)
+        with self.assertRaises(ValueError):
+            core_loss_steinmetz(1e-6, 1.0, 1e5, 0.1, float("nan"), 2.5)
+        with self.assertRaises(ValueError):
+            core_loss_steinmetz(1e-6, 1.0, 1e5, 0.1, -1.0, 2.5)
 
 
 if __name__ == "__main__":
