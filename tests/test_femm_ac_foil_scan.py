@@ -721,8 +721,10 @@ class TestFoilScanArtifactReadOnly(unittest.TestCase):
         self.assertLess(SCAN_JSON.stat().st_size, MAX_JSON_BYTES)
         self.assertLess(SCAN_MD.stat().st_size, 64 * 1024)
         aw = self.data["artifacts_written"]
-        self.assertEqual(Path(aw["json"]).name, "foil_scan_v014.json")
-        self.assertEqual(Path(aw["md"]).name, "foil_scan_v014.md")
+        # Output paths in the artifact were recorded on Windows; compare basenames
+        # in a platform-neutral way (PurePosixPath does not split backslashes on Linux).
+        self.assertEqual(str(aw["json"]).replace("\\", "/").rsplit("/", 1)[-1], "foil_scan_v014.json")
+        self.assertEqual(str(aw["md"]).replace("\\", "/").rsplit("/", 1)[-1], "foil_scan_v014.md")
 
     def test_markdown_matches_json(self):
         md = SCAN_MD.read_text(encoding="utf-8")
