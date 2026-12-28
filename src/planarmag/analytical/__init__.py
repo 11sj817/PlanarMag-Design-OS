@@ -14,4 +14,10 @@ from planarmag.analytical.core_loss import (
     steinmetz_k_to_igse_ki,
     volumetric_loss_steinmetz,
 )
+from planarmag.analytical.core_materials import (
+    DEFAULT_DATASET_PATH,
+    find_steinmetz_records,
+    load_steinmetz_records,
+    steinmetz_loss_density,
+)
 from planarmag.analytical.transformer import *  # noqa: F401,F403

@@ -77,6 +77,7 @@ active_rounds(round_id PK, target_name, model_id, model_version, acquisition,
   - `artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json`：FEMM 2-D AC 探针（复电路 V/I、损耗、网格噪声、校验、raw 清理清单）；仅单铜箔 `VERIFIED_LIVE_AC`。
   - `artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json`：全 12 布局耦合结果；`n20_mesh_sensitivity.json`：最佳布局两档网格；`artifacts/plecs_llc16k_structure.json`：PLECS 模型只读结构，不是仿真结果；`artifacts/plecs_live/probe_summary.json`：RPC 端口探测（BLOCKED/UNVERIFIED）。
   - 大体积原始求解文件（`.aedt/.aedtresults/.fem/.ans/.fec/.anc` 临时、PDF、下载文件）不进入仓库：先写 `raw_cleanup_manifest`（相对路径、size、SHA-256），再删除；`artifacts/archive/**` 现有历史快照不自动清理；已有 tracked V0.1/V0.1.2 FEMM 原始 `.fec/.anc` 保留。
+  - **V0.1.4**：`artifacts/maxwell_v012/ac_crosscheck_femm2d.json`（同截面 FEMM 2-D AC 交叉验证，auxiliary_probe_record）；`artifacts/maxwell_via3d/via3d_live_summary.json`（2via 100 kHz 真实求解，`UNVERIFIED_LIVE`，临时 268.3 MB 清理）；`artifacts/data_factory/femm_ac_probe/foil_scan_v014.json`（18 组单箔 2-D AC 扫描，临时 49.2 MB 清理）；`datasets/literature/curated_benchmark_points_v014.jsonl`（10 条人工回原页复核基准，`source_type` 本地 Zotero/DOI、`curated` 状态）。所有新文件按同一 provenance/清理/验证规则处理。
 - 结构化检索：`SimulationStore.search_samples(target_name, tier, solver, project_id, param_filters, feature_filters)`；过滤器支持等值或 `[min,max]`，走 SQLite `json_extract`。
 - 模型状态：`CANDIDATE`, `RELEASED_RESEARCH`, `SUPERSEDED`（以及未来 `REJECTED` 等）；`RELEASED_RESEARCH` 不等于制造放行。
 

@@ -1,4 +1,4 @@
-# PM-DOS 架构总览（V0.1.3）
+# PM-DOS 架构总览（V0.1.4）
 
 ## 1. 目标与边界
 
@@ -55,7 +55,7 @@ V0.1.2 已执行的闭环：
 
 ## 5. 当前未闭环/接口占位
 
-- `solvers/maxwell/`：adapter 接口探测 + `live_benchmark.py` **真实 AEDT 2026 R1 AC Magnetic (EddyCurrent) 求解**（单铜板 4 频率、双铜箔 2 频率；`artifacts/maxwell_v012/`），模型 A 因 3-D 有限宽度边缘效应超 1-D 判据为 `UNVERIFIED_LIVE`，双铜箔在 20% 容差内 `VERIFIED_LIVE`（15% 默认更严会 FAIL）；`via3d_runner.py` 仅 dry-run 计划；无生产级 Maxwell 模型/过孔/绕组结果，临时工程 ~465 MB 已按哈希清理。
+- `solvers/maxwell/`：adapter 接口探测 + `live_benchmark.py` 真实 AEDT 2026 R1 AC Magnetic (EddyCurrent) 单铜板/双铜箔求解；`scripts/run_maxwell_via_live.py`/`via3d_runner.py` 真实 2via 双层铜 coupon 100 kHz 求解（`UNVERIFIED_LIVE`，R_ac=2.4163 mΩ，179,101 单元）；`artifacts/maxwell_v012/`（单铜板/双铜箔/交叉验证）与 `artifacts/maxwell_via3d/`（2via 100 kHz）；FEMM 2-D AC 同截面对照确认单铜板 +42–45% 偏差来自有限宽度边缘效应（差 +4.11%/+0.37%）；所有临时工程共 ~465+268 MB 已哈希清理，无生产级 Maxwell 模型/完整绕组结果。
 - `solvers/femm/`：`adapter.py` 固定 0 V DC 2-D + `coupled.py` 多端口+串联 R_b（全部 12 个 N=20 布局 + 最佳布局两档网格敏感性）+ `ac_probe.py` 真实 FEMM 2-D AC 磁学探针（单铜箔 0/100/400 kHz，`VERIFIED_LIVE_AC`）；均有明确 2-D/DC/等温边界，不是变压器级 AC。
 - `solvers/plecs/`：只读探测 PLECS 4.7.5、注册表 RPC（enabled=True, port=1080 未监听）；`extract_plecs_model_structure.py` 只读提取 LLC16K（95 组件、70 连接、Lr/Lm/Cr 等，`artifacts/plecs_llc16k_structure.json`）；**未发起真实 RPC/仿真**（BLOCKED/UNVERIFIED）。
 - `docs/research/` 与 `datasets/`：V0.1.2/V0.1.3 多份只读调研与 provenance 校验数据集（OpenAlex/Zotero/OA 片段、MKF/MAS 外部参考、Steinmetz 参数）；均为设计参考/未整理数据，不作为已验证设计规则；不保存全文 PDF/大文件。

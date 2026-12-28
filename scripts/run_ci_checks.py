@@ -112,6 +112,11 @@ OFFLINE_TESTS: list[tuple[str, str]] = [
     ("test_external_datasets", "external MIT/Apache data manifest/hash checks"),
     ("test_core_loss_dataset", "core-loss Steinmetz dataset schema/units checks"),
     ("test_summarize_new_data", "new-data summary script (synthetic fixtures)"),
+    ("test_ac_crosscheck", "Maxwell 3D vs FEMM 2-D AC cross-check summary (read-only)"),
+    ("test_maxwell_via_live_script", "Maxwell 3D via live-run summary/script offline tests"),
+    ("test_femm_ac_foil_scan", "FEMM AC foil scan summary offline checks"),
+    ("test_core_materials", "core-loss Steinmetz material registry (temp/synthetic)"),
+    ("test_curated_benchmark_points", "curated literature benchmark points schema/provenance"),
 ]
 
 # Listed only for transparency in the summary; these are NEVER executed here.

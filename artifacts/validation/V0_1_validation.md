@@ -1,17 +1,17 @@
-# PM-DOS V0.1.3 validation summary
+# PM-DOS V0.1.4 validation summary
 
-- Generated (UTC): 2026-12-28T04:26:12+00:00
-- Version: pyproject=0.1.3; __init__=0.1.3; consistent=True
+- Generated (UTC): 2026-12-28T05:47:55+00:00
+- Version: pyproject=0.1.4; __init__=0.1.4; consistent=True
 - Overall (executed scope): **VERIFIED_FOR_EXECUTED_SCOPE_WITH_OPEN_ISSUES_AND_UNVERIFIED_ITEMS**
 - Hardware / manufacturing release: **NOT_RELEASED**
 - Checks: VERIFIED=19, FAILED=0, UNVERIFIED=1
-- Tests: available=True, ran=620, skipped=4, OK=True, status=VERIFIED, complete_format=True, reason=none
+- Tests: available=True, ran=723, skipped=5, OK=True, status=VERIFIED, complete_format=True, reason=none
 - Open known issues: KI-02, KI-03, KI-05
 
 | ID | Requirement | Status | Measured | Evidence |
 |---|---|---|---|---|
 | V01-01 | 本机工具/版本/接口与已有资源检查（只读） | VERIFIED | sections_ok=True; femm=VERIFIED_LIVE_CURRENT_FLOW_DC_2D; maxwell=INTERFACE_AVAILABLE_NOT_EXECUTED; plecs=INSTALLED_UNVERIFIED_AUTOMATION; kicad=VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC | artifacts/capability/capability_report.json |
-| V01-02 | 独立 Git 项目及基础目录（版本来源一致） | VERIFIED | git=True; pyproject=0.1.3; __init__=0.1.3; consistent=True | .git; pyproject.toml; src/planarmag; src/planarmag/__init__.py |
+| V01-02 | 独立 Git 项目及基础目录（版本来源一致） | VERIFIED | git=True; pyproject=0.1.4; __init__=0.1.4; consistent=True | .git; pyproject.toml; src/planarmag; src/planarmag/__init__.py |
 | V01-03 | 15 个统一协议对象 + JSON Schema | VERIFIED | objects=19; missing=0; invalid=0; tests=VERIFIED | schemas/index.json; tests/test_protocol_models.py |
 | V01-04 | L0 理论引擎（公式、单位、输入校验、温度耦合、反推） | VERIFIED | barrel_area=0.02552544 mm2; R_single=1.080647 mOhm; N_min=20; tests=VERIFIED | artifacts/benchmark-001/reference_via_point.json; benchmark_001_summary.json; tests/test_analytical.py; tests/test_benchmark_artifacts.py |
 | V01-05 | 绕组连接图检查（开路/短路环/极性/并联/标签/非法字段） | VERIFIED | source=True; tests_defined=17; passed_in_log=17; tests=VERIFIED | src/planarmag/winding/graph.py; tests/test_winding_graph.py |
@@ -26,8 +26,8 @@
 | V01-14 | 主动学习闭环 + 有意域扩展（真实 FEMM 入库→重训→独立验证） | VERIFIED | rounds=2; AL=1; expansion=1; issues=[]; tests=VERIFIED | artifacts/data_factory/femm_active; femm_domain_expansion; data_factory_summary.json; databases/simulation_factory.sqlite (active_rounds) |
 | V01-15 | FEMM 网格收敛研究与节点/单元统计 | VERIFIED | levels=4; nodes=[4449, 5603, 7756, 12335]; rel_change(recomputed)=3.26916e-05 vs reported=3.26916e-05; tol=0.02; converged=True; db_mesh_complete=58/58; tests=VERIFIED | artifacts/data_factory/femm_mesh_convergence/mesh_convergence_summary.json; tests/test_femm_integration.py; tests/test_femm_studies.py |
 | V01-16 | BENCHMARK-001 N=20 真实 FEMM DC 2D 排列/节距扫描 | VERIFIED | candidates=12; passed=12; db_rows=12; maxKCL=4.17e-14; best=femm-layout20-r5c4-rect-p1.0(1.4628); leakage=[]; tests=VERIFIED | artifacts/data_factory/femm_layout_n20/n20_layout_scan_summary.json; n20_layout_scan.png; tests/test_femm_studies.py |
-| V01-17 | 自动测试与验收证据（仅存在且 Ran/OK 格式完整时认作通过） | VERIFIED | available=True; Ran=620; OK=True; complete_format=True; passed_lines=616; skipped=4; reason=none | artifacts/test_log.txt |
-| V01-18 | 实际运行报告、验证记录与哈希自校验交付清单 | VERIFIED | key_files=524; preexisting_missing=0; post-write SHA-256 verification recorded separately | artifacts/V0_1_RUN_REPORT.md; artifacts/validation/V0_1_validation.json; artifacts/DELIVERY_MANIFEST.json; artifacts/validation/delivery_manifest_verification.json |
+| V01-17 | 自动测试与验收证据（仅存在且 Ran/OK 格式完整时认作通过） | VERIFIED | available=True; Ran=723; OK=True; complete_format=True; passed_lines=718; skipped=5; reason=none | artifacts/test_log.txt |
+| V01-18 | 实际运行报告、验证记录与哈希自校验交付清单 | VERIFIED | key_files=542; preexisting_missing=0; post-write SHA-256 verification recorded separately | artifacts/V0_1_RUN_REPORT.md; artifacts/validation/V0_1_validation.json; artifacts/DELIVERY_MANIFEST.json; artifacts/validation/delivery_manifest_verification.json |
 | V01-19 | 20 个并行子代理完成 V0.1.2 优化/GitHub调研并由主会话复核整合（需可核验记录） | VERIFIED | record=artifacts/validation/subagent_audit.json; launched=20; returned=20 | artifacts/validation/subagent_audit.json (expected if claimed); docs/architecture/status_matrix.md; report section 7 (narrative) |
 | V01-20 | Maxwell 3D/涡流实跑、PLECS 实跑、L4 实验校准、AC 涡流损耗、制造放行 | UNVERIFIED | maxwell_live=False; plecs_live=False; L4_samples=0; drc_clean=True; NOT_RELEASED | artifacts/capability/capability_report.json; databases/simulation_factory.sqlite; artifacts/capability/kicad_via_coupon_drc.json |
 
@@ -52,4 +52,4 @@
 - Literature full-text distillation beyond curated records; remaining catalog records are CATALOGED only
 - Machine-readable subagent launch/return audit record is absent (V01-19 is UNVERIFIED; report section 7 is narrative only)
 
-Scope: Only the executed scope of PM-DOS V0.1.3 is assessed from repository evidence; no physical hardware, PCB fabrication, insulation, thermal or 800 V test is qualified. Hardware release status is NOT_RELEASED.
+Scope: Only the executed scope of PM-DOS V0.1.4 is assessed from repository evidence; no physical hardware, PCB fabrication, insulation, thermal or 800 V test is qualified. Hardware release status is NOT_RELEASED.

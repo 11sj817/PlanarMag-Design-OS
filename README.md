@@ -1,10 +1,10 @@
-# PlanarMag Design OS (PM-DOS) — V0.1.3
+# PlanarMag Design OS (PM-DOS) — V0.1.4
 
-**Status: executable research platform with V0.1.3 real Maxwell 3D / FEMM AC / literature-data increment — NOT_RELEASED for any physical hardware, PCB fabrication, or 800 V/high-power test.**
+**Status: executable research platform with real Maxwell 3D / FEMM AC / literature-data increments — NOT_RELEASED for any physical hardware, PCB fabrication, or 800 V/high-power test.**
 
 Repository: `https://github.com/11sj817/PlanarMag-Design-OS` (private; GitHub Actions CI runs the offline test subset).
 
-PM-DOS is a traceable, modular automation platform for high-frequency planar transformers. V0.1 built the stable interfaces and real-solver data factory; V0.1.2 integrated 20 subagent audits/fixes; **V0.1.3** adds real Maxwell 3D eddy-current solves, a real FEMM 2-D AC magnetics probe, full 12-layout coupled FEMM results with mesh sensitivity, PLECS static model extraction, multi-source literature/external datasets, and mandatory temporary-solver-file cleanup. It is **not** a finished automatic transformer designer.
+PM-DOS is a traceable, modular automation platform for high-frequency planar transformers. V0.1 built the stable interfaces and real-solver data factory; V0.1.2 integrated 20 subagent audits/fixes; V0.1.3 added real Maxwell 3D eddy-current solves, a real FEMM 2-D AC magnetics probe, full 12-layout coupled FEMM results with mesh sensitivity, PLECS static model extraction, multi-source literature/external datasets, and mandatory temporary-solver-file cleanup. **V0.1.4** adds a Maxwell-3D/FEMM cross-check resolving the single-block discrepancy, a real Maxwell 3D 2-via copper coupon solve, an 18-case FEMM AC foil scan, a usable core-loss material registry, and 10 page-verified literature benchmark points. It is **not** a finished automatic transformer designer.
 
 ## What actually runs (V0.1.3)
 
@@ -20,11 +20,27 @@ PM-DOS is a traceable, modular automation platform for high-frequency planar tra
 | PLECS | read-only structure extraction of `LLC16K.plecs` (95 components, 70 connections, Lr/Lm/Cr etc.); live RPC probe **BLOCKED** (port 1080 not listening; no config/process changed) | `artifacts/plecs_llc16k_structure.json`; `artifacts/plecs_live/probe_summary.json` |
 | Data factory + fitting | physics baseline `R_dc_ideal * K_geom`; grouped FIT/VAL/TEST; active-learning 6 real FEMM points; v002 rejected by domain gate; 10-point domain expansion; v003 GPR passes TEST + unique VERIFY2 with feature+raw-parameter domain coverage; v001/v002 `CANDIDATE`, v003 `RELEASED_RESEARCH` | `artifacts/models/via-coupon-kgeom-dc/`; `artifacts/data_factory/data_factory_summary.json` |
 | KiCad 10.0.3 | research coupon headless create/save/reload + DRC: **0 violations / 0 unconnected (`drc_clean=True`)**; still `NOT FOR FABRICATION` | `artifacts/capability/kicad_via_coupon.kicad_pcb`, `..._drc.json` |
-| Verification/CI/cleanup | 620 unittest tests (4 skipped by design); CI subset 33 modules / 539 tests; dynamic V01/KI report; full deliverable manifest SHA-256; independent audit; artifact retention utility | `artifacts/validation/`; `.github/workflows/ci.yml`; `scripts/compact_solver_artifacts.py` |
+| **V0.1.4 cross-check (new)** | same 5×0.5 mm cross-section: FEMM 2-D AC R_ac/R_dc=1.7628/3.3494 vs Maxwell 3-D block 1.6933/3.3372 → **+4.11% / +0.37%**, confirming +42–45% vs 1-D is finite-width edge crowding | `artifacts/maxwell_v012/ac_crosscheck_femm2d.json`; `scripts/run_ac_crosscheck.py` |
+| **V0.1.4 Maxwell 3D via (new)** | real 3-D 2via double-layer copper coupon at 100 kHz: SolidLoss=1.2082e-3 W, R_ac=2.4163 mΩ, 179,101 elements, 2 adaptive passes converged, `UNVERIFIED_LIVE` (single frequency/no mesh convergence) | `artifacts/maxwell_via3d/via3d_live_summary.json`; `scripts/run_maxwell_via_live.py` |
+| **V0.1.4 FEMM AC scan (new)** | 18 real 2-D foil cases (w=5/10/20 mm, t=0.1/0.35/0.5 mm, 100/400 kHz): R_ac/R_dc 1.172–2.115 @100 kHz, 1.459–4.138 @400 kHz; wider foil → larger R_ac/R_dc (opposite of naive preset; reported) | `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` |
+| **V0.1.4 core/literature (new)** | `analytical/core_materials.py` loads 41 vendor Steinmetz rows with explicit conditions/warnings; 10 page-verified literature benchmark points (`curated_benchmark_points_v014.jsonl`) | `src/planarmag/analytical/core_materials.py`; `datasets/literature/curated_benchmark_points_v014.jsonl` |
+| Verification/CI/cleanup | 723 unittest tests (5 skipped by design); CI subset 38 modules / 642 tests; dynamic V01/KI report; full deliverable manifest SHA-256; independent audit; artifact retention utility | `artifacts/validation/`; `.github/workflows/ci.yml`; `scripts/compact_solver_artifacts.py` |
 
 **Not run / not verified in V0.1.3:** production-qualified Maxwell 3D transformer/via model (only block/foil benchmark coupons solved; block fails 1-D criterion, two foils pass only the 20% tolerance), PLECS live simulation, 3-D thermal/insulation/partial-discharge tests, measurement calibration (L4 empty), any manufacturing release.
 
 Read the run report: **`artifacts/V0_1_RUN_REPORT.md`**. Acceptance record: **`artifacts/validation/V0_1_validation.md`**. Independent audit: **`artifacts/validation/independent_audit.json`**. Module status: **`docs/architecture/status_matrix.md`**. New data summary: **`artifacts/validation/new_data_summary.md`**.
+
+## V0.1.4 new results (honest scope)
+
+- **Maxwell 3-D ↔ FEMM 2-D AC cross-check**: identical 5×0.5 mm copper cross-section, 1 A peak, rho=1.724e-8 Ω·m:
+  - 100 kHz: FEMM 2-D R_ac/R_dc=**1.7628** vs Maxwell 3-D **1.6933** (+4.11% FEMM higher);
+  - 400 kHz: FEMM 2-D **3.3494** vs Maxwell 3-D **3.3372** (+0.37%);
+  - both are +42–51% above the infinite-width 1-D symmetric-slab reference, so the earlier 42–45% discrepancy of the Maxwell block is explained by finite-width 3-D edge current crowding, not a Maxwell solver error. 29.8 MB temp `.fem/.ans` cleaned after hashing.
+- **Maxwell 3-D 2via double-layer copper coupon** (100 kHz, real AEDT 2026 R1 AC Magnetic/EddyCurrent): upper/lower copper 12×3×0.035 mm, two vias d=0.3 mm/25 µm plating/1.6 mm barrel; `analyze_returned=True`, `is_solved=True`, 2 adaptive passes converged (final energy error 0.0298%), 179,101 elements (31,085 copper tets), SolidLoss=**0.001208164069 W**, R_ac=**2.4163 mΩ** (peak-phasor convention). `UNVERIFIED_LIVE` only: single frequency, no multi-level mesh convergence, no low-frequency/DC anchor; R_dc_naive is a rough scale reference only. 268.3 MB temp project cleaned with SHA-256 manifest, no AEDT processes left. Not a production-grade via/winding model.
+- **FEMM 2-D AC foil parameter scan** (`VERIFIED_LIVE_AC`): 18/18 real solves, widths 5/10/20 mm × thickness 0.1/0.35/0.5 mm × 100/400 kHz. R_ac/R_dc at 100 kHz = **1.1720–2.1149**, at 400 kHz = **1.4592–4.1379**; all above symmetric 1-D, +17.2%…+91.6%; vs single-sided Dowell m=1 −29.8%…+58.4%. Measured trend is **wider foil → higher R_ac/R_dc** (more single-sided-Dowell-like), opposite the preset naive expectation and reported as such. 49.2 MB raw `.fem/.ans` cleaned. Isolated 2-D foil only.
+- **Core-loss material registry**: `analytical/core_materials.py` loads the 41-row vendor dataset; explicit material+temperature required, no default material, out-of-range conditions rejected unless `allow_extrapolation=True` with warning; marks N87 derived-k, 3C90 source discrepancy, 3C98 overlap, temperature non-interpolation, etc.
+- **Curated literature benchmark points**: 10 points re-opened and verified on original Zotero PDF pages (Xie 2026 AC resistance 80.55 mΩ @1 MHz; Li 2023 4.24 mΩ @500 kHz; PIM 55.6 mΩ; Shen 2020 optimal unfilled via diameter ~0.25 mm; 3F35 45 mW/cm³ @500 kHz/40 mT; etc.) with `CURATED_FROM_SOURCE_PAGE_AND_SNIPPET`/`CURATED_NOT_REPRODUCED` status; dataset validator now **14 files / 717 records / 0 failures / 79 warnings**.
+- **Cleanup total**: V0.1.4 adds ~347 MB deleted-with-hash-manifest (29.8 MB cross-check + 268.3 MB Maxwell via + 49.2 MB FEMM AC scan) on top of V0.1.3's ~520 MB; compact artifacts only in repo.
 
 ## V0.1.3 real simulation results (honest scope)
 
@@ -90,7 +106,7 @@ PlanarMag-Design-OS/
   projects/BENCHMARK-001/       project spec + operating point
   artifacts/                    evidence: reports, figures, solver summaries, models, archive
   scripts/                      reproducible workflows, validators, report builder, audit, CI, cleanup
-  tests/                        620 unittest tests
+  tests/                        723 unittest tests
 ```
 
 ## Quick start (Windows PowerShell)

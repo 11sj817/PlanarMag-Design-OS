@@ -39,4 +39,10 @@
 | `docs/research/plecs_llc16k_structure_v013.md` + `artifacts/plecs_llc16k_structure.json` | LLC16K.plecs 只读结构/参数提取（95 组件/70 连接/201 参数） | 非仿真结果；RPC 端口 1080 未监听，未执行 PLECS |
 | `docs/workflows/artifact_retention.md` + `scripts/compact_solver_artifacts.py` | 临时求解文件哈希清单后清理规范与工具 | 只删除明确 run 目录内 raw；不追溯删除已跟踪证据/历史归档 |
 
-**V0.1.3 数据总览**：`artifacts/validation/datasets_validation_v013.json`（13 文件 / 707 记录 / 0 failures / 79 warnings）；`artifacts/validation/new_data_summary.md`；`artifacts/validation/maxwell_validation_summary.json`。
+**V0.1.3 数据总览**：`artifacts/validation/datasets_validation_v013.json`（14 文件 / 717 记录 / 0 failures / 79 warnings，含 V0.1.4 新增整理点）；`artifacts/validation/new_data_summary.md`；`artifacts/validation/maxwell_validation_summary.json`。
+
+## V0.1.4 新增（2026-12-28）
+
+- `docs/research/curated_benchmarks_v014.md` + `datasets/literature/curated_benchmark_points_v014.jsonl`：10 条人工回到 Zotero PDF 原页复核的基准点（AC 电阻、过孔热/端接、磁芯损耗、Dowell 偏差等），均为 `CURATED_FROM_SOURCE_PAGE_AND_SNIPPET`/`CURATED_NOT_REPRODUCED`，不能当通用设计规则。
+- `docs/reviews/v013_progress_audit.md`：V0.1.3 独立成熟度审查（主观约 20–25%；证据基础设施 60–70%、物理/多物理闭环 10–15%）。
+- 新仿真结果与清理记录：`artifacts/maxwell_v012/ac_crosscheck_femm2d.json`（Maxwell 3D vs FEMM 2D AC 同截面对照）、`artifacts/maxwell_via3d/via3d_live_summary.json`（2via 100 kHz，`UNVERIFIED_LIVE`）、`artifacts/data_factory/femm_ac_probe/foil_scan_v014.json`（18 组 FEMM 2D AC 扫描）。

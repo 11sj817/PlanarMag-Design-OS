@@ -3085,7 +3085,8 @@ def render_report_markdown(
     A(f"- 版本来源（动态读取）：`pyproject.toml` = `{version_info.get('pyproject_version')}`，`src/planarmag/__init__.py` = `{version_info.get('init_version')}`，一致 = {version_info.get('consistent')}")
     A("- 工程目录：`PlanarMag-Design-OS/`（独立 Git 仓库，独立于已有 100 W 与 16.5 kW 工程）")
     A(f"- 总体状态：**V{version} 已执行范围动态验收 = `{overall_status}`（VERIFIED {len(checks_summary['verified'])} / FAILED {len(checks_summary['failed'])} / UNVERIFIED {len(checks_summary['unverified'])}）；所有硬件/制造相关结论均为 NOT_RELEASED**")
-    A("- 本轮增量（V0.1.2）：20 个并行子代理全部返回并由主会话复核整合——修复原始参数适用域漏洞与 VERIFY2 物理重复、重建前自动归档历史状态、FEMM 多端口耦合孔壁电阻原型、可验证的网格/圆弧细化、N=20 非均流损耗预算评估、KiCad 研究板 DRC 清零、动态验收报告与全量交付清单哈希；新增 Steinmetz/iGSE 磁芯损耗、绕组层序综合、矩形螺旋几何、Maxwell/PLECS 离线适配测试、离线 CI，并完成 GitHub 公开源码调研（见 docs/research/）。")
+    A("- 历史增量（V0.1.2）：20 个并行子代理全部返回并由主会话复核整合——修复原始参数适用域漏洞与 VERIFY2 物理重复、重建前自动归档历史状态、FEMM 多端口耦合孔壁电阻原型、可验证的网格/圆弧细化、N=20 非均流损耗预算评估、KiCad 研究板 DRC 清零、动态验收报告与全量交付清单哈希；新增 Steinmetz/iGSE 磁芯损耗、绕组层序综合、矩形螺旋几何、Maxwell/PLECS 离线适配测试、离线 CI，并完成 GitHub 公开源码调研（见 docs/research/）。")
+    A("- 本轮增量（V0.1.4）：Maxwell 3D 单铜板与 FEMM 2-D AC 5×0.5 mm 同截面对照相差 +4.11%/+0.37%（确认 +42–45% 对 1-D 的偏差来自有限宽度边缘效应）；真实 Maxwell 3D 2via 双层铜 coupon 100 kHz 求解成功（UNVERIFIED_LIVE，单频/未做多档网格收敛）；FEMM AC 18 组铜箔参数扫描（VERIFIED_LIVE_AC）；核心损耗 41 条材料注册模块；10 条人工复核文献基准点；临时文件追加清理约 347 MB。")
     A("- 验收口径：V01-01..V01-20 及已知问题均由 `scripts/build_report.py` 从实际文件、SQLite、测试日志、模型评估预测复算与 DRC JSON 动态计算；未修复的问题在报告与 validation 中显式保留，不声称已修复。")
     A(f"- 结论范围：只证明 V{version} 代码、数据、外部求解器调用与验收流程的真实状态；不证明任何 12 kW / 16.5 kW / 800 V 实物设计合格。")
     A()
@@ -3419,7 +3420,7 @@ def render_report_markdown(
     key_total = len(ctx.get("key_paths") or []) if isinstance(ctx.get("key_paths"), list) else "n/a"
     A(f"- 交付清单由 `scripts/build_report.py` 在报告和验证记录写完后按 `deliverable` 全量列表（{key_total} 个路径：源码、测试、文档、知识库、数据库、Schema 及含 FEMM 原始 .fec/.anc 在内的 artifacts）逐文件计算 SHA-256 并立即复核；`artifacts/archive/**`（历史快照）、清单自身、`delivery_manifest_verification.json` 与 `independent_audit.json` 有意排除在清单递归之外并记录在文档中。复核结果写入 `artifacts/validation/delivery_manifest_verification.json`，缺失或不匹配时脚本以非零退出。")
     A("")
-    A("## 10. V0.1.3 新增真实求解与文献/公开数据（紧凑留存）")
+    A("## 10. V0.1.3/V0.1.4 新增真实求解与文献/公开数据（紧凑留存）")
     A()
     mxb, _ = safe_json(root / "artifacts" / "maxwell_v012" / "maxwell_3d_block_eddy.json")
     mxt, _ = safe_json(root / "artifacts" / "maxwell_v012" / "maxwell_3d_two_foils.json")
@@ -3444,7 +3445,7 @@ def render_report_markdown(
         A("- Maxwell 3D 双铜箔结果不可用（UNVERIFIED）。")
     if isinstance(mxv, dict):
         mc = mxv.get("counts") or {}
-        A(f"- **Maxwell 独立校验汇总**（`--slab-tolerance 0.20`，见 `artifacts/validation/maxwell_validation_summary.json`）：overall={mxv.get('overall_status')}，VERIFIED/FAILED/UNVERIFIED={mc.get('verified')}/{mc.get('failed')}/{mc.get('unverified')}；双铜箔=VERIFIED，单铜板与两个控制算例因 3-D 有限宽度边缘效应超 1-D 参考 20% 判据为 FAILED，粗网格/探索/清理清单=UNVERIFIED。未通过项如实保留，不调阈值伪造通过。")
+        A(f"- **Maxwell 独立校验汇总**（`--slab-tolerance 0.20`，见 `artifacts/validation/maxwell_validation_summary.json`）：overall={mxv.get('overall_status')}，VERIFIED/FAILED/UNVERIFIED={mc.get('verified')}/{mc.get('failed')}/{mc.get('unverified')}；双铜箔=VERIFIED，单铜板与两个控制算例因 3-D 有限宽度边缘效应超 1-D 参考 20% 判据为 FAILED，粗网格/探索/清理清单/交叉核对辅助记录=UNVERIFIED（交叉核对 JSON 为 auxiliary_probe_record，不改变主结果 pass/fail 判定）。未通过项如实保留，不调阈值伪造通过。")
     ac, _ = safe_json(root / "artifacts" / "data_factory" / "femm_ac_probe" / "ac_magnetics_probe.json")
     if isinstance(ac, dict) and isinstance(ac.get("cases"), list):
         by_id = {c.get("case_id"): c for c in ac["cases"] if isinstance(c, dict)}
@@ -3480,16 +3481,43 @@ def render_report_markdown(
         ms = plecs_struct.get("model_summary") or {}
         src = plecs_struct.get("source") or {}
         A(f"- **PLECS LLC16K 只读结构提取**：解析 {ms.get('component_count')} 个组件、{ms.get('connection_count')} 条连接、{ms.get('parameter_count')} 个参数；模型 SHA-256 `{str(src.get('sha256', ''))[:16]}…` 未变（未执行仿真）。真实 RPC 端口 1080 仍未监听，PLECS 实跑保持 UNVERIFIED/BLOCKED（见 `artifacts/plecs_live/probe_summary.json`）。")
+    xc, _ = safe_json(root / "artifacts" / "maxwell_v012" / "ac_crosscheck_femm2d.json")
+    if isinstance(xc, dict) and isinstance(xc.get("femm_cases"), list):
+        def _xc_factor(spec_key: str, freq: float) -> float | None:
+            for c in xc["femm_cases"]:
+                if isinstance(c, dict) and c.get("spec_key") == spec_key and float(c.get("frequency_hz", -1)) == freq:
+                    return _finite(c.get("r_ac_over_r_dc"))
+            return None
+        f100 = _xc_factor("w5_d20", 100000.0)
+        f400 = _xc_factor("w5_d20", 400000.0)
+        raw_xc = xc.get("raw_cleanup") or {}
+        A(f"- **Maxwell–FEMM AC 交叉验证（同截面 5×0.5 mm，100/400 kHz）**：FEMM 2-D R_ac/R_dc={_fmt(f100, '.4f')}/{_fmt(f400, '.4f')}，Maxwell 3-D 单铜板=1.6933/3.3372，相差 **+4.11% / +0.37%**（≤5%）；FEMM 2-D 对无限宽双面 1-D 解也高 +50.8%/+42.2%，支持“+42–45% 偏差来自有限宽 3-D 边缘电流拥挤而非 Maxwell 求解错误”的解释；仅 5% 工程阈值检查，不是完整不确定度分析。临时 .fem/.ans {_fmt((raw_xc.get('total_bytes') or 0)/1e6, '.2f')} MB 已哈希后清理。")
+    via_sum, _ = safe_json(root / "artifacts" / "maxwell_via3d" / "via3d_live_summary.json")
+    if isinstance(via_sum, dict) and isinstance(via_sum.get("results"), list) and via_sum["results"]:
+        vr = via_sum["results"][0]
+        vmesh = (via_sum.get("mesh_and_convergence") or {}).get("statistics") or {}
+        vraw = via_sum.get("raw_cleanup") or {}
+        A(f"- **Maxwell 3D 2via 双层铜 coupon 真实求解（100 kHz）**：`is_solved={_dget(via_sum, 'solve', 'is_solved')}`，原始 SolidLoss={_fmt(vr.get('raw_solid_loss_w'), '.6e')} W，峰值约定 R_ac={_fmt(vr.get('r_ac_equivalent_ohm'), '.6f')} Ω（R_ac/R_dc_naive={_fmt(vr.get('r_ac_over_r_dc_naive'), '.4f')}，仅尺度参考非验证）；总单元 {vmesh.get('total_mesh_elements')}、铜内四面体 {_dget(vmesh, 'objects', 'top_copper', 'num_tets')}，2 个自适应 pass 收敛；状态 `{via_sum.get('status')}`（单频、未做多档网格收敛/直流锚点，不能称生产级验证）。临时工程 {_dget(vraw, 'deleted_file_count')} 文件/{_fmt((vraw.get('total_bytes_deleted') or 0)/1e6, '.1f')} MB 已哈希后删除，无残留 AEDT 进程。")
+    foil_scan, _ = safe_json(root / "artifacts" / "data_factory" / "femm_ac_probe" / "foil_scan_v014.json")
+    if isinstance(foil_scan, dict) and isinstance(foil_scan.get("summary"), dict):
+        fs = foil_scan["summary"]
+        fr = fs.get("r_ac_over_r_dc") or {}
+        by_freq = fr.get("by_frequency_khz") or {}
+        f100s = by_freq.get("100") or {}
+        f400s = by_freq.get("400") or {}
+        fraw = foil_scan.get("raw_cleanup") or {}
+        A(f"- **FEMM AC 铜箔参数扫描（w=5/10/20 mm × t=0.1/0.35/0.5 mm × 100/400 kHz，18 组真实求解）**：状态 `{foil_scan.get('status')}`，100 kHz R_ac/R_dc={_fmt(f100s.get('min'), '.4f')}–{_fmt(f100s.get('max'), '.4f')}，400 kHz={_fmt(f400s.get('min'), '.4f')}–{_fmt(f400s.get('max'), '.4f')}；数据呈“越宽 R_ac/R_dc 越大”（更接近单面 Dowell，已如实修正预设方向）；无磁芯/邻近绕组/过孔/端接。临时 raw {_fmt((fraw.get('total_bytes') or 0)/1e6, '.2f')} MB 已哈希后清理。")
     dv, _ = safe_json(root / "artifacts" / "validation" / "datasets_validation_v013.json")
     if isinstance(dv, dict):
-        A(f"- **文献/公开数据集（均含 provenance，仅紧凑数据）**：数据集校验 status={dv.get('status')}，files={len(dv.get('files') or [])}、records={dv.get('records')}、failures={len(dv.get('failures') or [])}、warnings={len(dv.get('warnings') or [])}。新增 OpenAlex 元数据 108 条、Zotero 114 篇 PDF 的 496 条短片段、4 篇 OA 论文的 40 条短片段、MKF(MIT) 86 个 R_ac/R_dc 参考点+4 个 MAS(Apache)样例、41 条厂商 Steinmetz 参数（10 材料）；均为元数据/未整理片段或外部参考，不作为已验证设计数据。`docs/research/` 另有 v013 只读调研。")
-        A("- **空间清理**：Maxwell 3D 临时工程/结果约 465 MB、FEMM 耦合全布局 16.18 MB、FEMM 耦合网格 3.05 MB、FEMM AC 17.32 MB、OA PDF 17.25 MB 均在记录大小与 SHA-256 后删除，仓库仅保留紧凑 JSON/MD/CSV；已跟踪的 V0.1/V0.1.2 原始 FEMM 证据未追溯删除。清理工具见 `scripts/compact_solver_artifacts.py` 与 `docs/workflows/artifact_retention.md`。")
+        A(f"- **文献/公开数据集（均含 provenance，仅紧凑数据）**：数据集校验 status={dv.get('status')}，files={len(dv.get('files') or [])}、records={dv.get('records')}、failures={len(dv.get('failures') or [])}、warnings={len(dv.get('warnings') or [])}。新增 OpenAlex 元数据 108 条、Zotero 114 篇 PDF 的 496 条短片段、4 篇 OA 论文的 40 条短片段、MKF(MIT) 86 个 R_ac/R_dc 参考点+4 个 MAS(Apache)样例、41 条厂商 Steinmetz 参数（10 材料）、10 条人工回原页复核的基准点（`curated_benchmark_points_v014.jsonl`）；均为元数据/未整理片段或外部参考，不作为已验证设计数据。`docs/research/` 另有 v013/v014 只读调研。")
+        A("- **核心损耗注册模块**：`analytical/core_materials.py` 读取 41 条 Steinmetz 记录，必须显式指定材料/温度；条件越界默认拒绝，仅 `allow_extrapolation=True` 时外推并给出警告；N87 反推 k、3C90 来源差异、3C98 重叠记录等均显式提示，无默认材料、不改数据集。")
+        A("- **空间清理**：V0.1.3 已清理 Maxwell 3D ~465 MB、FEMM 耦合 16.97+3.20 MB、FEMM AC 17.32 MB、OA PDF 17.25 MB；V0.1.4 追加清理 Maxwell–FEMM 交叉验证 29.81 MB、Maxwell 3D 过孔临时工程 268.26 MB、FEMM AC 参数扫描 49.22 MB，均记录大小与 SHA-256 后删除，仓库仅保留紧凑 JSON/MD/CSV；已跟踪的 V0.1/V0.1.2 原始 FEMM 证据未追溯删除。清理工具见 `scripts/compact_solver_artifacts.py` 与 `docs/workflows/artifact_retention.md`。")
     A()
     A("## 11. 未实现、未验证与阻塞事项")
     A()
-    A("- Maxwell 3D：V0.1.3 已获得真实求解数据（单铜板 4 频率、双铜箔 2 频率；A/B json 可复核），但单铜板未通过 1D 对称板 20% 判据（3D 有限宽度边缘效应），双铜箔仅在 20% 容差内通过（15% 默认更严格判据下 19.46% 会 FAIL）；尚无经过多种几何/网格收敛验证的生产级 Maxwell AC 模型，且未完成 Maxwell 3D 过孔/完整绕组模型真实求解。")
+    A("- Maxwell 3D：已获得真实求解数据——单铜板 4 频率、双铜箔 2 频率、2via 双层铜 coupon 100 kHz（SolidLoss=1.208e-3 W、R_ac=2.4163 mΩ、179,101 单元、2 pass 收敛，`UNVERIFIED_LIVE`）；单铜板/双铜箔的 1-D 超差已由同截面 FEMM 2-D AC 交叉验证解释为有限宽度 3-D 边缘效应（相差 +4.11%/+0.37%）。但尚无经过多档网格收敛、直流锚点与多频率验证的生产级 Maxwell AC 模型，也未完成完整绕组/磁芯模型。")
     A("- PLECS 整机仿真：**UNVERIFIED/BLOCKED**（capability status=" + str(_dget(cap, 'plecs', 'status')) + "，live_simulation_executed=False；RPC 端口 1080 未监听、未发起调用；已完成 LLC16K 只读结构/参数提取，但不是仿真结果）。")
-    A("- FEMM AC：已真实跑通单铜箔 2-D AC 磁学探针（`VERIFIED_LIVE_AC`，100/400 kHz），但只是单端口 2-D 有限宽探针，含有限宽边缘电流拥挤、不含端接/过孔/磁芯，尚未接入生产数据工厂或代理模型；不可外推为完整变压器 AC 损耗。")
+    A("- FEMM AC：已真实跑通单铜箔 2-D AC 磁学探针（`VERIFIED_LIVE_AC`，100/400 kHz）及 18 组 w/t/f 参数扫描；但只是单铜箔 2-D 有限宽探针，含边缘电流拥挤、不含端接/过孔/磁芯/邻近绕组，尚未接入生产数据工厂或代理模型；不可外推为完整变压器 AC 损耗。")
     l4_samples = sum(int(n or 0) for t, n in by_tier.items() if str(t).upper().startswith("L4"))
     A(f"- 实验 L4：DB 中 L4 样本数 = {l4_samples}；无测量、温升、阻抗曲线、制造偏差；无实验校准。")
     ki02 = next((i for i in known_issues if i.get("id") == "KI-02"), {})
@@ -3505,7 +3533,7 @@ def render_report_markdown(
     dup_tail = "该数据问题未修复，仅记录（KI-01）。" if cross_dup_n else "V0.1.2 数据重建后跨 split 物理重复组数为 0，KI-01 置为 CLOSED。"
     A(f"- DB 跨 split 物理重复设计：{cross_dup_n} 组（总重复组 {ki01m.get('duplicate_group_count', 0)}）；" + ("；".join(dup_lines) if dup_lines else "无") + f"。{dup_tail}")
     A("- 损耗结论口径：旧固定 0 V 电极的 12 布局评估是保守上界（S 3.305–4.527，66.64 A/20°C 孔壁 0.793–1.086 W，0/12 满足 0.25 W）；耦合孔壁电阻模型已覆盖全部 12 个 N=20 布局，S=1.2145–1.5036、K_geom=1.1468–1.3287、0.291–0.361 W（0/12 满足 0.25 W，固定 S 的 N_min 24–29），排序不变但旧模型高估 K_geom 约 20–25%。耦合模型尚未覆盖 46 个模型 coupon，也未在耦合目标上重训代理模型；仅最佳布局做了两档耦合网格敏感性检查（变化 0.011–0.019%）。")
-    A("- 新增能力边界：`core_loss.py` 无真实材料参数库（新增公开 Steinmetz 参数数据集仅作可追溯参考，未接入工程放行）；`winding/synthesis.py` 仅拓扑；`geometry/spiral.py` 仅平角/45° 倒角；Maxwell 3D 已真实求解单铜板/双铜箔但尚无生产级验证模型；PLECS 仅只读结构提取与端口探测（无实时仿真）；FEMM AC 仅为单铜箔 2-D 探针；无 L4 测量。所有硬件/制造结论保持 NOT_RELEASED。")
+    A("- 新增能力边界：`analytical/core_materials.py` 已接入 41 条厂商 Steinmetz 参数，但无默认材料、越界拒绝/显式外推且来源差异（3C90、N87 反推等）未消除，不能直接当设计放行库；`winding/synthesis.py` 仅拓扑；`geometry/spiral.py` 仅平角/45° 倒角；Maxwell 3D 已求解单铜板/双铜箔/2via coupon 但无生产级验证模型；PLECS 仅只读结构提取与端口探测（无实时仿真）；FEMM AC 仅为单铜箔 2-D 探针与参数扫描；文献基准 10 条仅人工核对未模型复现；无 L4 测量。所有硬件/制造结论保持 NOT_RELEASED。")
     if target_entry and meta:
         A(f"- {target_ver} 的适用域只含固定几何参数（d={', '.join(str(v) for v in meta.get('training_param_values', {}).get('finished_diameter_mm', []))} mm 等）；恒定特征={meta.get('constant_features')}；模型不覆盖这些维度的外推（KI-05）。")
     A(f"- KiCad 研究板 DRC：drc_clean={kicad.get('drc_clean')}，{kicad.get('violation_count')} 违规/{kicad.get('unconnected_count')} 未连接（DRC {'通过' if kicad.get('drc_clean') else '未通过'}），无制造 Gerber/钻孔发布包（KI-04）。")

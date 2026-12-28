@@ -2,7 +2,17 @@
 
 本路线用于控制建设节奏，不代表功能已具备。每个版本完成后必须更新验收记录；任何 Maxwell/PLECS/实测数据都必须真实运行/采集并记录失败与边界。
 
-## V0.1.3（当前交付：真实 Maxwell 3D / FEMM AC / 文献与公开数据 + 清理）
+## V0.1.4（当前交付：Maxwell–FEMM 交叉验证、Maxwell 3D 过孔实跑、FEMM AC 扫描与核心材料注册）
+
+- Maxwell 3D 单铜板（5×0.5 mm 截面）与 FEMM 2-D AC 同截面对照：100/400 kHz 下 FEMM R_ac/R_dc=1.7628/3.3494 vs Maxwell 1.6933/3.3372（+4.11%/+0.37%），证实 +42–45% 对 1-D 偏差来自有限宽度 3-D 边缘效应，而非 Maxwell 错误；29.81 MB 临时 raw 清理。
+- Maxwell 3D 2via 双层铜 coupon 真实 100 kHz 求解成功（UNVERIFIED_LIVE）：SolidLoss=1.2082e-3 W，R_ac=2.4163 mΩ，179,101 单元、2 自适应 pass 收敛；单频/无多档网格/无 DC 锚点，268.26 MB 工程用后哈希清理，无残留进程。
+- FEMM AC 18 组单箔扫描（VERIFIED_LIVE_AC）：100 kHz R_ac/R_dc=1.1720–2.1149，400 kHz=1.4592–4.1379；观测“越宽 R_ac/R_dc 越高”，修正预设方向；49.22 MB raw 清理。
+- 核心材料注册 `analytical/core_materials.py`（41 条、显式条件、越界拒绝/显式外推、N87/3C90/3C98 等警告）；10 条人工回原页复核文献基准点；数据集 14 文件/717 记录/0 failures。
+- 独立 V0.1.3 进度审计：`docs/reviews/v013_progress_audit.md`（主观成熟度约 20–25%；证据基础设施 60–70%；物理/多物理 10–15%）。
+- 完整测试 723 项（5 跳过）；离线 CI 38 模块 642 测试；V0.1.4 追加清理约 347 MB。
+- 仍未完成：Maxwell 生产级模型/多档网格收敛/多频率过孔/完整绕组与磁芯；PLECS 实时仿真；L4 实测；热/绝缘/EMC；耦合目标代理重训与跨族独立验证。
+
+## V0.1.3（真实 Maxwell 3D / FEMM AC / 文献与公开数据 + 清理）
 
 - **Maxwell 3D 真实求解**：AEDT 2026 R1 + PyAEDT 1.9.0 非图形 AC Magnetic (EddyCurrent) 单铜板 1/10/100/400 kHz（R_ac/R_dc=1.0010/1.0732/1.6933/3.3372；对双面 1-D 偏差 +0.1/7.1/44.9/41.7%，有限宽度 3-D 边缘效应，`UNVERIFIED_LIVE`）；双铜箔 0.2 mm 间隙反向电流 100/400 kHz 每片 R_ac/R_dc=1.8969/4.1829（对 Dowell m=1 −19.46%/−12.57%；20% 容差内 `VERIFIED_LIVE`，15% 默认严格阈值会 FAIL）；约 465 MB 临时工程用后哈希清理；独立校验器结果为 overall FAILED（1/3/3）如实保留。
 - **FEMM 2-D AC 磁学探针**：`ac_probe.py` 真实跑通单铜箔 0/100/400 kHz（R_ac/R_dc=1.9205/3.7065，两档铜网格差 0.408%，`VERIFIED_LIVE_AC`）；17.32 MB raw 清理；仅单箔 2-D 探针。

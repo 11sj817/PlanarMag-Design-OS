@@ -1,10 +1,10 @@
 {
   "schema_version": "maxwell_validation_summary_v1",
-  "generated_at_utc": "2026-12-28T04:09:26+00:00",
+  "generated_at_utc": "2026-12-28T05:39:07+00:00",
   "validator": "scripts/validate_maxwell_results.py",
   "input_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\maxwell_v012",
   "output_path": "artifacts\\validation\\maxwell_validation_summary.json",
-  "n_input_files": 7,
+  "n_input_files": 8,
   "thresholds": {
     "dc_relative_error_max": 0.05,
     "slab_relative_error_max": 0.2,
@@ -16,13 +16,124 @@
   },
   "hardware_release_status": "NOT_RELEASED",
   "overall_status": "FAILED",
-  "overall_reason": "3 file(s) failed required validation checks (n_verified=1, n_unverified=3)",
+  "overall_reason": "3 file(s) failed required validation checks (n_verified=1, n_unverified=4)",
   "counts": {
     "verified": 1,
     "failed": 3,
-    "unverified": 3
+    "unverified": 4
   },
   "files": [
+    {
+      "file": "ac_crosscheck_femm2d.json",
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\maxwell_v012\\ac_crosscheck_femm2d.json",
+      "sha256": "820f2e68dd087883ed7079dede6201c00df50f82d4ac810eecd5087b26a71765",
+      "bytes": 48160,
+      "kind": "auxiliary",
+      "status": "UNVERIFIED",
+      "checks": [
+        {
+          "id": "json_parse",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "valid_json": true,
+            "is_object": true,
+            "error": null
+          },
+          "threshold": "valid JSON object"
+        },
+        {
+          "id": "artifact_role",
+          "required": false,
+          "status": "UNVERIFIED",
+          "observed": {
+            "role": "auxiliary_probe_record",
+            "reason": "auxiliary record_type='auxiliary_crosscheck_comparison' without full model/solve/results arrays",
+            "record_type": "auxiliary_crosscheck_comparison",
+            "status": "CROSSCHECK_COMPLETE"
+          },
+          "threshold": "full Maxwell result record with model geometry, material, frequency sweep, solve evidence and loss/R_ac"
+        },
+        {
+          "id": "timestamp",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "present": true,
+            "raw": "2026-12-28T05:08:11.972267+00:00",
+            "parsed_utc": "2026-12-28T05:08:11.972267+00:00",
+            "path": "timestamp_utc",
+            "error": null
+          },
+          "threshold": "parseable ISO-8601 timestamp for auxiliary record"
+        },
+        {
+          "id": "raw_file_cleanup_record",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "present": true,
+            "path": "raw_cleanup",
+            "record": {
+              "temp_root": "D:\\Temp\\19863\\opencode\\femm_ac_crosscheck_tmp",
+              "run_dir": "D:\\Temp\\19863\\opencode\\femm_ac_crosscheck_tmp\\run_20261228T050811Z_p38976",
+              "files": [
+                {
+                  "relative_path": "w10_d1000_ac_100khz_fine.ans",
+                  "bytes": 4929074,
+                  "sha256": "86eae0c451a1314931788ed0b784059e749eb51ed3e4944a73e7e4bb6d1c3dcd"
+                },
+                {
+                  "relative_path": "w10_d1000_ac_100khz_fine.fem",
+                  "bytes": 1883,
+                  "sha256": "9fe3087f6659b307e7ef4140dd50ddf47792ca515a5fbf26fa2168b5db614c10"
+                },
+                {
+                  "relative_path": "w10_d1000_ac_400khz_coarse.ans",
+                  "bytes": 2323635,
+                  "sha256": "8826c4ccff7c3219e134d7cd5e776f86943c0cb6fb31f9740c88ccd3e1641dd7"
+                },
+                {
+                  "relative_path": "w10_d1000_ac_400khz_coarse.fem",
+                  "bytes": 1883,
+                  "sha256": "7b729e5f8960bb4bcd3fed2f63fdaed142cc3767eee2fadf8c5bdb37f0737459"
+                },
+                "... 14 more"
+              ],
+              "file_count": 18,
+              "total_bytes": 29810157,
+              "run_dir_removed": true,
+              "tmp_dir_removed": true,
+              "tmp_dir_exists_after_cleanup": false,
+              "leftover_paths": [],
+              "all_deleted": true,
+              "errors": [],
+              "status": "deleted_after_hash_manifest"
+            },
+            "reason": null
+          },
+          "threshold": "non-empty raw-file cleanup/retention record for auxiliary record"
+        },
+        {
+          "id": "auxiliary_no_verified_claim",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "claims_verified": false,
+            "claim_sources": []
+          },
+          "threshold": "auxiliary/non-result record must not claim VERIFIED/verified_live"
+        }
+      ],
+      "comparison": {
+        "status": "UNVERIFIED",
+        "reason": "auxiliary record (not a full Maxwell result); no analytic comparison or trend fabricated"
+      },
+      "problems": [
+        "artifact_role UNVERIFIED: auxiliary_probe_record (auxiliary record_type='auxiliary_crosscheck_comparison' without full model/solve/results arrays)"
+      ],
+      "artifact_role": "auxiliary_probe_record"
+    },
     {
       "file": "exploratory_failures.json",
       "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\maxwell_v012\\exploratory_failures.json",
@@ -2857,6 +2968,7 @@
     }
   ],
   "problems": [
+    "ac_crosscheck_femm2d.json: artifact_role UNVERIFIED: auxiliary_probe_record (auxiliary record_type='auxiliary_crosscheck_comparison' without full model/solve/results arrays)",
     "exploratory_failures.json: artifact_role UNVERIFIED: auxiliary_probe_record (auxiliary record_type='exploratory_failures_and_fixes' without full model/solve/results arrays)",
     "maxwell_3d_block_eddy.json: solve_evidence UNVERIFIED: threshold=objective solved evidence: success status + executed flag true + convergence/passes evidence + non-empty plausible report quantities + >= 2 result points (['success status (solved/converged/completed)', 'all recorded postchecks passed (failed: postchecks/highest_frequency_within_20pct_of_analytic)'])",
     "maxwell_3d_block_eddy.json: slab_analytic_comparison FAIL: threshold=max relative error <= 0.200 vs selected 1-D slab reference ({\"convention\": \"two_sided\", \"convention_source\": \"model/matching_reference\", \"max_relative_error\": 0.44859, \"mean_relative_error\": 0.234427, \"worst_frequency_hz\": 100000.0, \"at_worst_observed_r_ac_ohm\": 0.000233561, \"at_worst_analytic_r_ac_)",

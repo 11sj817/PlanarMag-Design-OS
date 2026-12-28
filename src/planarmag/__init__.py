@@ -1,4 +1,4 @@
 """PlanarMag Design OS (PM-DOS)."""
 
-__version__ = "0.1.3"
+__version__ = "0.1.4"
 SCHEMA_VERSION = "0.1.0"

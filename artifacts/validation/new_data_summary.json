@@ -1,26 +1,26 @@
 {
   "schema_version": "new_data_summary_v1",
-  "generated_at": "2026-12-28T04:14:53+00:00",
+  "generated_at": "2026-12-28T05:39:07+00:00",
   "counts": {
-    "total_items": 35,
-    "verified": 10,
-    "unverified": 23,
+    "total_items": 38,
+    "verified": 12,
+    "unverified": 24,
     "not_found": 2,
-    "present_items": 33,
+    "present_items": 36,
     "by_status": {
-      "VERIFIED": 10,
-      "UNVERIFIED": 23,
+      "VERIFIED": 12,
+      "UNVERIFIED": 24,
       "NOT_FOUND": 2
     },
     "by_kind": {
       "dataset_json": 6,
-      "dataset_jsonl": 4,
+      "dataset_jsonl": 5,
       "dataset_manifest": 3,
       "dataset_readme": 1,
-      "femm_ac_probe": 1,
+      "femm_ac_probe": 2,
       "femm_n20_full_summary": 1,
       "femm_n20_mesh_sensitivity": 1,
-      "maxwell_result": 7,
+      "maxwell_result": 8,
       "maxwell_validation_summary": 1,
       "misc_presence": 1,
       "plecs_live": 1,
@@ -29,6 +29,93 @@
     }
   },
   "items": [
+    {
+      "path": "artifacts/maxwell_v012/ac_crosscheck_femm2d.json",
+      "exists": true,
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": "FEMM 2-D planar 10x0.5 mm isolated foil (depth 1 m, rho 1.724e-8 ohm*m, ac_probe default spec)",
+        "model_info": {
+          "name": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)",
+          "spec_id": "crosscheck_5x0.5_depth20mm_rho_58e6",
+          "model": "FEMM 2-D planar 10x0.5 mm isolated foil (depth 1 m, rho 1.724e-8 ohm*m, ac_probe default spec)"
+        },
+        "tier": null,
+        "hardware_release_status": "NOT_RELEASED",
+        "frequencies_hz": [
+          0.0,
+          100000.0,
+          400000.0
+        ],
+        "r_ac_ohm": 0.0002431490109965691,
+        "r_dc_ohm": 0.00013793103448275863,
+        "r_ac_over_r_dc": 0.9999999999999977,
+        "r_ac_by_frequency": null,
+        "analytical": {
+          "specs.w5_d20.r_dc_analytic_ohm": 0.00013793103448275863,
+          "specs.w5_d1000.r_dc_analytic_ohm": 0.006896551724137931,
+          "specs.w10_d1000.r_dc_analytic_ohm": 0.0034479999999999997,
+          "femm_cases[0].r_dc_analytic_ohm": 0.00013793103448275863,
+          "femm_cases[1].r_dc_analytic_ohm": 0.00013793103448275863,
+          "femm_cases[2].r_dc_analytic_ohm": 0.00013793103448275863,
+          "femm_cases[3].r_dc_analytic_ohm": 0.00013793103448275863,
+          "femm_cases[4].r_dc_analytic_ohm": 0.006896551724137931,
+          "femm_cases[5].r_dc_analytic_ohm": 0.0034479999999999997,
+          "femm_cases[6].r_dc_analytic_ohm": 0.0034479999999999997,
+          "femm_cases[7].r_dc_analytic_ohm": 0.0034479999999999997,
+          "femm_cases[8].r_dc_analytic_ohm": 0.0034479999999999997
+        },
+        "solved": null,
+        "solved_flags": null,
+        "verified_flags": null,
+        "cleanup_ok": true,
+        "cleanup": {
+          "raw_cleanup.run_dir_removed": true,
+          "raw_cleanup.tmp_dir_removed": true,
+          "raw_cleanup.tmp_dir_exists_after_cleanup": false,
+          "raw_cleanup.leftover_paths": [],
+          "raw_cleanup.all_deleted": true
+        },
+        "status_texts": [
+          "CROSSCHECK_COMPLETE"
+        ],
+        "r_ac_sources": [
+          "femm_r_ac_ohm",
+          "femm_r_ac_ohm",
+          "femm_r_ac_ohm"
+        ],
+        "r_dc_sources": [
+          "femm_r_dc_ohm",
+          "femm_r_dc_ohm",
+          "femm_r_dc_ohm"
+        ],
+        "r_ac_values_ohm": [
+          0.0002431490109965691,
+          0.0004619869984121315,
+          0.006621871850619483,
+          0.006621871850619483,
+          0.0127800521037502,
+          0.0127800521037502,
+          0.0001380665977,
+          0.00014802531494
+        ],
+        "r_dc_values_ohm": [
+          0.00013793103448275863,
+          0.00013793103448275863,
+          0.0034479999999999997,
+          0.0034479999999999997,
+          0.00013793103448275863,
+          0.00013793103448275863,
+          0.00027586206896551725
+        ]
+      },
+      "notes": [
+        "缺少明确 solved/is_solved=true 证据",
+        "FEMM 2-D planar extrusion has no 3-D end faces, terminals or lead effects; the Maxwell 3-D block has 1 A current terminals on both 20 mm end faces, so an exact match is not expect…",
+        "FEMM air box is 30 x 20 mm with A=0 outer boundary; Maxwell air region pads are 6 mm in y/z and 0 mm in x. Outer-boundary placement differs and is not swept here."
+      ]
+    },
     {
       "path": "artifacts/maxwell_v012/exploratory_failures.json",
       "exists": true,
@@ -1289,6 +1376,198 @@
       ]
     },
     {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_scan_v014.json",
+      "exists": true,
+      "kind": "femm_ac_probe",
+      "status": "VERIFIED",
+      "metrics": {
+        "model": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)",
+        "model_info": {
+          "name": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)"
+        },
+        "frequencies_hz": [
+          100000.0,
+          400000.0
+        ],
+        "ac_frequencies_hz": [
+          100000.0,
+          400000.0
+        ],
+        "r_ac_ohm": 0.04041185843296619,
+        "r_dc_ohm": 0.03448,
+        "r_dc_source": "r_dc_ohm",
+        "r_ac_over_r_dc": 1.172037657568625,
+        "r_ac_by_frequency": [
+          {
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.04041185843296619
+          },
+          {
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.05031231445822115
+          }
+        ],
+        "cases": [
+          {
+            "case_id": "w5mm_t0p1mm_f100khz",
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.04041185843296619,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w5mm_t0p1mm_f400khz",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.05031231445822115,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w5mm_t0p35mm_f100khz",
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.01501419758774362,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w5mm_t0p35mm_f400khz",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.02455068476668404,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w5mm_t0p5mm_f100khz",
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.01216597417859523,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w5mm_t0p5mm_f400khz",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.02315226239759294,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w20mm_t0p1mm_f100khz",
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.01189653379069873,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w20mm_t0p1mm_f400khz",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.01463754663063832,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w20mm_t0p35mm_f100khz",
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.00443735070015653,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w20mm_t0p35mm_f400khz",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.007270009939342756,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w20mm_t0p5mm_f100khz",
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.003646107740293919,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w20mm_t0p5mm_f400khz",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.007133823942501685,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w10mm_t0p1mm_f100khz",
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.02187190312469309,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w10mm_t0p1mm_f400khz",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.0270011872223864,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w10mm_t0p35mm_f100khz",
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.008115999772411052,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w10mm_t0p35mm_f400khz",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.0132668352040634,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w10mm_t0p5mm_f100khz",
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.006633173059260524,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w10mm_t0p5mm_f400khz",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.01283245271764748,
+            "checks_all_true": true
+          }
+        ],
+        "metrics": null,
+        "analytical": {
+          "metadata.solver.reused_api.ac_reference_factors": "planarmag.solvers.femm.ac_probe",
+          "baseline_v013_reference.path": "artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json",
+          "baseline_v013_reference.md_path": "artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.md",
+          "baseline_v013_reference.read_only": true,
+          "baseline_v013_reference.sha256_before": "17efe17738faa02c324b26a353447baf2c9e4740f8f8828d26f0d10383aa1f34",
+          "baseline_v013_reference.sha256_after": "17efe17738faa02c324b26a353447baf2c9e4740f8f8828d26f0d10383aa1f34",
+          "baseline_v013_reference.md_sha256_before": "5f128ac8e0a32e49a870ec4e61846f32ec08c72b7fa3244f470fa75d799cfe21",
+          "baseline_v013_reference.md_sha256_after": "5f128ac8e0a32e49a870ec4e61846f32ec08c72b7fa3244f470fa75d799cfe21",
+          "baseline_v013_reference.unchanged": true,
+          "baseline_v013_reference.available": true,
+          "baseline_v013_reference.baseline_status": "VERIFIED_LIVE_AC",
+          "baseline_v013_reference.baseline_width_mm": 10.0
+        },
+        "verified_flags": null,
+        "status_texts": [
+          "VERIFIED_LIVE_AC"
+        ],
+        "validation_checks_total": null,
+        "validation_checks_failed": null,
+        "validation_checks_failed_nongating": null,
+        "cleanup_ok": true,
+        "cleanup": {
+          "summary.raw_cleanup.all_deleted": true,
+          "summary.raw_cleanup.run_dir_exists_after_cleanup": false,
+          "summary.raw_cleanup.temp_root_removed": true,
+          "summary.raw_cleanup.temp_dir_exists_after_cleanup": false,
+          "raw_cleanup.all_deleted": true,
+          "raw_cleanup.run_dir_exists_after_cleanup": false,
+          "raw_cleanup.temp_root_removed": true,
+          "raw_cleanup.temp_dir_exists_after_cleanup": false
+        },
+        "physics": "compact_parametric_scan_femm_2d_planar_ac_magnetics_single_foil",
+        "tier": null,
+        "solver": null,
+        "solver_version": null,
+        "r_ac_values_ohm": [
+          0.04041185843296619,
+          0.05031231445822115,
+          0.01501419758774362,
+          0.02455068476668404,
+          0.01216597417859523,
+          0.02315226239759294,
+          0.01189653379069873,
+          0.01463754663063832
+        ]
+      },
+      "notes": []
+    },
+    {
       "path": "artifacts/plecs_live/probe_summary.json",
       "exists": true,
       "kind": "plecs_live",
@@ -1406,6 +1685,60 @@
           "retrieved_at",
           "source_type",
           "source_url"
+        ]
+      },
+      "notes": [
+        "JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确）"
+      ]
+    },
+    {
+      "path": "datasets/literature/curated_benchmark_points_v014.jsonl",
+      "exists": true,
+      "kind": "dataset_jsonl",
+      "status": "VERIFIED",
+      "metrics": {
+        "bytes": 25267,
+        "lines_total": 10,
+        "blank_lines": 0,
+        "record_count": 10,
+        "invalid_lines": 0,
+        "invalid_line_numbers": null,
+        "nonempty_records": 10,
+        "empty_records": 0,
+        "provenance_records": 10,
+        "fields_sample": [
+          "attachment_key",
+          "case_id",
+          "conditions",
+          "doi",
+          "license_note",
+          "notes",
+          "page",
+          "pdf_filename",
+          "pdf_sha256",
+          "quantity",
+          "quote",
+          "retrieved_at",
+          "scope_limits",
+          "source_kind",
+          "source_url",
+          "status",
+          "title",
+          "topic",
+          "unit",
+          "unit_si"
+        ],
+        "provenance_ratio": 1.0,
+        "missing_provenance_records": 0,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": [
+          "attachment_key",
+          "doi",
+          "pdf_sha256",
+          "retrieved_at",
+          "solver",
+          "source_url",
+          "zotero_key"
         ]
       },
       "notes": [
@@ -2158,6 +2491,12 @@
   ],
   "unverified": [
     {
+      "path": "artifacts/maxwell_v012/ac_crosscheck_femm2d.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "缺少明确 solved/is_solved=true 证据; FEMM 2-D planar extrusion has no 3-D end faces, terminals or lead effects; the Maxwell 3-D block has 1 A current terminals on both 20 mm end faces, so an exact match is not expect…; FEMM air box is 30 x 20 mm with A=0 outer boundary; Maxwell air region pads are 6 mm i…"
+    },
+    {
       "path": "artifacts/maxwell_v012/exploratory_failures.json",
       "kind": "maxwell_result",
       "status": "UNVERIFIED",
@@ -2322,6 +2661,12 @@
       "kind": "misc_presence",
       "status": "NOT_FOUND",
       "reason": "未发现额外的 pelec*/plecs* 产物（artifacts/plecs_live 与 artifacts/plecs_llc16k_structure.json 已单独扫描）"
+    },
+    {
+      "path": "artifacts/maxwell_v012/ac_crosscheck_femm2d.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "缺少明确 solved/is_solved=true 证据; FEMM 2-D planar extrusion has no 3-D end faces, terminals or lead effects; the Maxwell 3-D block has 1 A current terminals on both 20 mm end faces, so an exact match is not expect…; FEMM air box is 30 x 20 mm with A=0 outer boundary; Maxwell air region pads are 6 mm i…"
     },
     {
       "path": "artifacts/maxwell_v012/exploratory_failures.json",
@@ -2691,6 +3036,51 @@
       "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
     },
     {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_scan_v014.json",
+      "kind": "femm_ac_probe",
+      "metric": "frequencies_hz",
+      "value": [
+        100000.0,
+        400000.0
+      ],
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_scan_v014.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm",
+      "value": 0.04041185843296619,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_scan_v014.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_dc_ohm",
+      "value": 0.03448,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_scan_v014.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_over_r_dc",
+      "value": 1.172037657568625,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_scan_v014.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm@100 kHz",
+      "value": 0.04041185843296619,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_scan_v014.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm@400 kHz",
+      "value": 0.05031231445822115,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
       "path": "datasets/core_loss/steinmetz_parameters_v013.jsonl",
       "kind": "dataset_jsonl",
       "metric": "record_count",
@@ -2717,6 +3107,34 @@
       "metric": "provenance_ratio",
       "value": 1.0,
       "evidence": "records=41; nonempty=41; provenance=41"
+    },
+    {
+      "path": "datasets/literature/curated_benchmark_points_v014.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "record_count",
+      "value": 10,
+      "evidence": "records=10; nonempty=10; provenance=10"
+    },
+    {
+      "path": "datasets/literature/curated_benchmark_points_v014.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "nonempty_records",
+      "value": 10,
+      "evidence": "records=10; nonempty=10; provenance=10"
+    },
+    {
+      "path": "datasets/literature/curated_benchmark_points_v014.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_records",
+      "value": 10,
+      "evidence": "records=10; nonempty=10; provenance=10"
+    },
+    {
+      "path": "datasets/literature/curated_benchmark_points_v014.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_ratio",
+      "value": 1.0,
+      "evidence": "records=10; nonempty=10; provenance=10"
     },
     {
       "path": "datasets/literature/oa_case_extracts_v013.jsonl",

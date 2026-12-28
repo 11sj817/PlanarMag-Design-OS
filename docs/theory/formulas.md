@@ -156,3 +156,28 @@ R_total_eff = (P_sheet_FEMM + R_via_single * Σ I_k^2) / I_in^2
 ### 11.5 磁芯 Steinmetz 数据集边界
 
 - `datasets/core_loss/steinmetz_parameters_v013.jsonl` 含 41 条厂商来源参数（10 种铁氧体）；Ferroxcube 的 `Cm` 换算为 `k_SI(T)=Cm·(ct2T²−ct1T+ct0)`（`Pv[mW/cm³]=Cm·f[Hz]^x·B[T]^y·(ct2T²−ct1T+ct0)/1000`），TDK N87 MDT 仅报 `Pvsin, α, β`，`k` 为工具公式反推并明确标注。不同温度/频率范围/版本不能混用；部分材料（如 3C90 工作簿与旧规格书）存在明显差异，使用前必须逐条复核，不能直接当设计库。
+
+## 12. V0.1.4 交叉验证与扩展数据口径
+
+### 12.1 Maxwell 3-D vs FEMM 2-D AC（同截面交叉验证）
+
+- 同一 5×0.5 mm 铜截面、1 A 峰值、ρ=1.724e-8 Ω·m：100 kHz FEMM 2-D `R_ac/R_dc=1.7628` vs Maxwell 3-D `1.6933`（FEMM 高 +4.11%）；400 kHz FEMM `3.3494` vs Maxwell `3.3372`（+0.37%）。
+- 两者对无限宽双面 1-D `Re[(z/2)coth(z/2)]` 分别高 +50.8%/+42.2%（FEMM）与 +44.9%/+41.7%（Maxwell）；因此 Maxwell 单铜板相对 1-D 的 +42–45% 偏差主要来自有限宽度（w/t=10）的 2-D/3-D 边缘电流拥挤，而非 Maxwell 求解错误。该交叉验证仅检查 5% 工程阈值，未将 +4.11% 残差分解为网格/域边界/端部贡献，也不改变 Maxwell 原始记录 `UNVERIFIED_LIVE` 的 1-D 后验状态。
+- 2-D planar 的 R_ac/R_dc 对挤出深度严格不变（深度 20 mm 与 1 m 下 R_ac 严格按 50 倍缩放，R_ac/R_dc 不变）；这只是 2-D 线性缩放验证，不代表 3-D 物理。
+
+### 12.2 Maxwell 3-D 2via 双层铜 coupon（真实求解，100 kHz）
+
+- 几何：上下铜层 12×3×0.035 mm；2 个过孔成品孔径 0.3 mm、镀层 25 µm（外径 0.35 mm）、桶长 1.6 mm、中心 (5.5,0)/(6.5,0) mm；每层桶外清空（clearance cutout）并合并为单一导体；1 A 峰值；100 kHz。
+- 结果：`analyze_returned=True`、`is_solved=True`，Real AEDT 2026 R1 AC Magnetic；2 个自适应 pass（总单元 137,227→179,101；铜内 31,085 tets；能量误差 0.0298% / ΔEnergy 0.10037%）；原始 SolidLoss `0.001208164069 W`；按峰值相量 `R_ac=2·P/I_peak²=2.4163 mΩ`。
+- 边界：单频、单网格档、无 400 kHz/扫频、无直流/低频锚点与端子功率平衡；`R_dc_naive=2.5108 mΩ` 仅一维条带+并联桶的尺度参考，不是验证过的 via 直流电阻，`R_ac/R_dc_naive=0.9624` 仅作 sanity，不证明物理一致。状态 `UNVERIFIED_LIVE`。
+
+### 12.3 FEMM 2-D AC 单箔参数扫描（18 组真实解）
+
+- w∈{5,10,20} mm、t∈{0.1,0.35,0.5} mm、f∈{100,400} kHz；铜网格固定 0.02 mm、空气 0.5 mm、深度 1 m、1 A 峰值、20°C；18/18 求解通过 KCL/功率/单调检查。
+- `R_ac/R_dc`：100 kHz 1.1720–2.1149，400 kHz 1.4592–4.1379；相对双面对称 1-D 的带符号偏差 +17.17%…+91.58%，相对单面 Dowell m=1 为 −29.83%…+58.36%。
+- 观测趋势：同厚度/频率下**箔越宽 R_ac/R_dc 越高**（12/12 对严格成立），更接近单面 Dowell、窄箔更接近双面对称；与预设“越窄越大”相反，已以真实数据为准并记录。该趋势不是固定空气盒造成的假象（60×40 mm 大盒验证未写入 artifact）；为孤立 2-D 单箔，无磁芯/邻近层/端接/过孔；固定铜网格，未逐 case 做网格收敛；不构成完整变压器 AC 损耗模型。
+
+### 12.4 核心材料查询边界（`analytical/core_materials.py`）
+
+- 必须显式提供材料与温度；未声明范围（如 Ferroxcube 多数 `b_max_t=null`、N87 仅参考点）不等于覆盖；带越界条件默认 `ValueError`，`allow_extrapolation=True` 才外推并返回 warnings，且不会在并列记录中自动挑选（需显式 `record_id`）。
+- 离散温度不插值（PC95/N87）；Ferroxcube 有温度多项式时按厂商多项式计算但提示缺少声明有效温度范围；`k_source` 区分厂商 SI 值、单位换算、温度多项式和 N87 工具公式反推；3C90/旧规格书差异、3F3 Obsolete、3F36 `beta<alpha` 仅经典 Steinmetz、3C98 重叠记录均显式警告/拒绝。

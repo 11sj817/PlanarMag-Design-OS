@@ -105,6 +105,15 @@
 - 报告：`artifacts/V0_1_RUN_REPORT.md`、CSV/JSON/PNG、验证 JSON、交付清单 SHA-256 与自校验记录 `artifacts/validation/delivery_manifest_verification.json`。
 - 未实现：多项目设计版本树、DOCX/PPT 自动导出、仿真/实验对比仪表板。
 
+## V0.1.4 增补契约（交叉验证、过孔实跑与材料注册；向后兼容）
+
+- `scripts/run_ac_crosscheck.py` → `artifacts/maxwell_v012/ac_crosscheck_femm2d.json`：同截面 5×0.5 mm 的 FEMM 2-D AC（100/400 kHz）与 Maxwell 3-D 单铜板对比、1-D 参考、KCL/功率/网格/深度检查、29.8 MB raw 清理记录；记录型 `record_type=auxiliary_probe_record`，不改变现有 Maxwell 记录状态。
+- `scripts/run_maxwell_via_live.py`（配合 `via3d_runner.py`）→ `artifacts/maxwell_via3d/via3d_live_summary.json/.md`：2via 双层铜 coupon 真实 AEDT 求解（默认 dry-run，`--execute` 才启动；checkpoint、timebox、`raw_cleanup` SHA-256 清单）；当前结果为 100 kHz `UNVERIFIED_LIVE`（单频/单网格、无直流锚点），原始 268.3 MB 工程已删除且无 AEDT 残留。
+- `scripts/run_femm_ac_foil_scan.py` → `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json/.md`：18 组 2-D 单铜箔 AC 扫描（w 5/10/20 mm、t 0.1/0.35/0.5 mm、100/400 kHz），含每 case R_dc/R_ac/R_ac_R_dc、双面/单面 1-D 偏差、节点/单元、清理清单；数据呈“越宽 R_ac/R_dc 越高”，预设反向假设记录为 false。`tests/test_femm_ac_probe.py` 的产物目录断言允许 `foil_scan_v014.*`。
+- `analytical/core_materials.py`：`load_steinmetz_records()`、`find_steinmetz_records()`、`steinmetz_loss_density(...)`；显式 `material`+`temperature_c`、无默认材料；范围缺失不作为覆盖、越界默认 `ValueError`、`allow_extrapolation=True` 才外推并 warnings；`k_source` 区分厂商/换算/温度多项式/工具反推；不修改数据集。
+- `datasets/literature/curated_benchmark_points_v014.jsonl`：10 条人工回原页复核基准点（`CURATED_FROM_SOURCE_PAGE_AND_SNIPPET`/`CURATED_NOT_REPRODUCED`），含 value/value_si、conditions、quote≤300、pdf_sha256、page；不得当已验证设计规则。`scripts/validate_datasets.py` 现覆盖 14 文件/717 记录/0 failures。
+- `docs/reviews/v013_progress_audit.md`：V0.1.3 独立只读进度审计（主观成熟度约 20–25%；证据基础设施 60–70%；物理/多物理 10–15%）；V0.1.4 项目已针对其最高优先级建议完成交叉验证与 2via 实跑，但审计文档保持原始 V0.1.3 快照不改写。
+
 ## V0.1.3 增补契约（真实求解与数据采集；向后兼容）
 
 - `solvers/maxwell/live_benchmark.py`：独立 CLI（`--model A|B` 等），真实调用 AEDT 2026 R1 `EddyCurrent`（运行期 `AC Magnetic`）；输出紧凑 JSON 含 geometry/setup/solve（`analyze_returned/is_solved/solve_s`）、adaptive pass/mesh 统计、原始 SolidLoss、R_ac/R_dc、1-D 参考（双面/单面）、postchecks、raw_cleanup 清单。临时工程必须位于 `D:\Temp\19863\opencode\...` 并于哈希/大小入 JSON 后删除；绝不把未求解或后验失败标为 VERIFIED_LIVE。

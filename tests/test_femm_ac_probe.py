@@ -368,7 +368,14 @@ class TestFemmAcProbeArtifactReadOnly(unittest.TestCase):
         self.assertFalse(DEFAULT_TEMP_ROOT.joinpath(Path(raw["run_dir"]).name).exists())
         leftovers = [p.name for p in DEFAULT_ARTIFACT_DIR.iterdir() if p.suffix.lower() in (".fem", ".ans")]
         self.assertEqual(leftovers, [])
-        self.assertEqual(sorted(p.name for p in DEFAULT_ARTIFACT_DIR.iterdir()), ["ac_magnetics_probe.json", "ac_magnetics_probe.md"])
+        artifact_names = sorted(p.name for p in DEFAULT_ARTIFACT_DIR.iterdir())
+        self.assertTrue({"ac_magnetics_probe.json", "ac_magnetics_probe.md"}.issubset(set(artifact_names)))
+        self.assertTrue(set(artifact_names).issubset({
+            "ac_magnetics_probe.json",
+            "ac_magnetics_probe.md",
+            "foil_scan_v014.json",
+            "foil_scan_v014.md",
+        }))
         self.assertLess(ARTIFACT_JSON.stat().st_size, 64 * 1024)
         self.assertLess(ARTIFACT_MD.stat().st_size, 32 * 1024)
 

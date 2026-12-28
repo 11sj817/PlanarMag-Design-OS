@@ -8,7 +8,7 @@
 | 4 | Dowell 快速损耗筛选 | 经典 Dowell + 层解析模型 + 24 条 L1 数据 | 8 层箔片示例 | 互校 <1e-9；谐波/扫描测试通过 | **已执行 (L1)** |
 | 5 | FEMM 2D 验证 | 真实 FEMM 4.2 电流场 DC coupon（46 模型数据 + 12 布局扫描）；4 档网格/圆弧细化；V0.1.3 耦合孔壁电阻全部 12 个 N=20 布局 + 最佳布局两档网格敏感性；真实 FEMM 2-D AC 磁学单铜箔探针（0/100/400 kHz） | `FemmViaCoupon` / `coupled.py` / `ac_probe.py` | 58 次 DC 求解全部 PASSED；耦合 S=1.2145–1.5036、0.291–0.361 W（0/12 满足 0.25 W）；AC 探针 100/400 kHz R_ac/R_dc=1.9205/3.7065，两档网格差 0.408%；临时 raw 17–20 MB 已按哈希清理 | **已执行 (DC 2D + 单箔 2D AC 探针)**；非完整 AC 生产模型 |
 | 6 | 参数化 PCB 绕组/出线/过孔 | 过孔阵列、等宽/渐扩/铜颈/分支出线多边形、2D 图；矩形/45° 倒角平面螺旋几何 `geometry/spiral.py`；KiCad 研究板 | 几何参数 | 图形/JSON/CSV；几何规则检查；24 螺旋几何测试 | **已执行**（局部过孔/单层螺旋几何，无完整多层绕组版图/圆弧圆角/端接） |
-| 7 | Maxwell 3D 端接与绕组优化 | V0.1.3 真实 AEDT 2026 R1 AC Magnetic (EddyCurrent) 求解：单铜板 20×5×0.5 mm 4 频率、双铜箔 2 频率；临时工程 465 MB 用后哈希清理；1D 解析校验 | `live_benchmark.py` / `artifacts/maxwell_v012/` | 块 R_ac/R_dc=1.001/1.073/1.693/3.337（`UNVERIFIED_LIVE`，有限宽 3-D 边缘超 1D）；双箔每片=1.897/4.183（20% 容差内 `VERIFIED_LIVE`，15% 会 FAIL）；独立校验 overall FAILED 如实记录 | **部分执行（仅研究 coupon）**；无绕组/过孔/磁芯/生产级 AC 模型 |
+| 7 | Maxwell 3D 端接与绕组优化 | V0.1.3 真实单铜板/双铜箔求解；V0.1.4：同截面 FEMM 2-D AC 交叉验证确认单铜板偏差来自有限宽 3-D 边缘（+4.11%/+0.37%）；真实 2via 双层铜 coupon 100 kHz 求解（R_ac=2.4163 mΩ，179,101 单元，2 pass 收敛，`UNVERIFIED_LIVE`）；临时工程共 ~465+268 MB 用后哈希清理 | `live_benchmark.py` / `run_maxwell_via_live.py` / `artifacts/maxwell_v012/` / `artifacts/maxwell_via3d/` | 单铜板/双箔/2via 数据可复核；2via 仅单频、无多档网格/DC 锚点；独立校验 overall FAILED 如实记录 | **部分执行（仅研究 coupon）**；无完整绕组/磁芯/生产级 AC 模型 |
 | 8 | PLECS 整机验证与工况反馈 | 仅只读结构提取 LLC16K.plecs（95 组件/70 连接/Lr/Lm/Cr 参数）；RPC 端口 1080 探测 | `extract_plecs_model_structure.py` / `run_plecs_live_probe.py` | 模型哈希未变；端口未监听、20 个既有进程未触碰；无仿真结果 | **未执行（BLOCKED_PORT_NOT_LISTENING）**；需用户重启 PLECS 并授权 |
 | 9 | EDA 工程生成与制造审查 | KiCad 10.0.3 无界面生成研究板并回读 + DRC | 20 孔 coupon | 读回成功；修正同网络走线/入口焊盘/板框/丝印后 **DRC 0 违规 / 0 未连接**（仍为 NOT FOR FABRICATION 研究板） | **能力已执行**；无制造放行 |
 | 10 | 实物实验与模型校准 | 无 L4 数据；仅保留 `MeasurementResult` 协议 | — | — | **未执行** |
@@ -29,10 +29,10 @@ scripts/run_simulation_factory.py   -> 先归档旧状态到 artifacts/archive/<
 scripts/assess_n20_loss_budget.py   -> artifacts/benchmark-001/n20_loss_budget_assessment.json（固定 0 V 上界）
 scripts/assess_n20_coupled_loss.py  -> artifacts/benchmark-001/n20_coupled_loss_summary.json（耦合探针后处理）
 scripts/export_schemas.py           -> schemas/*
-python -m unittest discover -s tests -v -> artifacts/test_log.txt（620 项，4 项按设计跳过）
-scripts/build_report.py             -> 动态 V01/KI、报告、validation、524 文件 SHA-256 清单
+python -m unittest discover -s tests -v -> artifacts/test_log.txt（723 项，5 项按设计跳过）
+scripts/build_report.py             -> 动态 V01/KI、报告、validation、542 文件 SHA-256 清单
 scripts/audit_delivery.py           -> artifacts/validation/independent_audit.json（独立只读复算）
-scripts/run_ci_checks.py            -> 离线 CI 子集（33 模块 539 测试，GitHub Actions 同脚本）
+scripts/run_ci_checks.py            -> 离线 CI 子集（38 模块 642 测试，GitHub Actions 同脚本）
 scripts/run_all_checks.py           -> 全流程串联（遇失败即停止，不掩盖）
 
 # V0.1.3 数据/求解与清理（多为手动或独立运行，避免每次全量重跑）

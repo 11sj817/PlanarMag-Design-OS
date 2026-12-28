@@ -116,6 +116,13 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _elapsed_since(started_iso: str) -> float:
+    try:
+        return (datetime.now(timezone.utc) - datetime.fromisoformat(started_iso)).total_seconds()
+    except Exception:
+        return 0.0
+
+
 def _to_mm(value_m: float) -> float:
     """Convert metres to a clean millimetre float for presentation/API calls."""
     return float(f"{value_m * 1e3:.12g}")
@@ -135,6 +142,16 @@ def _write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(text, encoding="utf-8")
     os.replace(tmp, path)
+
+
+def _emit_progress(progress: Any | None, stage: str, **details: Any) -> None:
+    """Best-effort stage callback for checkpointing; never raises into the live run."""
+    if progress is None:
+        return
+    try:
+        progress(str(stage), _json_ready(details))
+    except Exception:
+        pass
 
 
 def _hz_to_aedt_string(freq_hz: float) -> str:
@@ -422,6 +439,26 @@ class Via3DConfig:
         object.__setattr__(self, "via_positions_source", source)
         object.__setattr__(self, "frequency_step_hz", step)
 
+    def live_region_pad_mm(self) -> list[float]:
+        """Padding list ``[+X, -X, +Y, -Y, +Z, -Z]`` in mm for the live Region.
+
+        Live AEDT external current terminals must border the problem region (the
+        block benchmark recorded ``Illegal external terminal ... must border the
+        edge of the problem region`` for padded +/-X).  The live runner therefore
+        clamps +/-X padding to zero and uses an ``Absolute Offset`` on +/-Y and
+        +/-Z equal to ``region_padding_percent`` of half the largest copper span
+        (default: 100 % of 6 mm -> 6 mm on each Y/Z side).
+        """
+        span_mm = max(
+            _to_mm(self.top_copper_length_m),
+            _to_mm(self.bottom_copper_length_m),
+            _to_mm(self.top_copper_width_m),
+            _to_mm(self.bottom_copper_width_m),
+            _to_mm(self.via_barrel_length_m),
+        )
+        pad = float(f"{0.5 * span_mm * self.region_padding_percent / 100.0:.12g}")
+        return [0.0, 0.0, pad, pad, pad, pad]
+
     # -- serialization ------------------------------------------------------
     def to_dict(self) -> dict[str, Any]:
         """JSON-ready dict of the declared configuration fields (SI units)."""
@@ -569,6 +606,7 @@ class Via3DConfig:
             }
         )
         order += 1
+        live_region_pad_mm = self.live_region_pad_mm()
         objects.append(
             {
                 "order": order,
@@ -577,6 +615,12 @@ class Via3DConfig:
                 "material": "vacuum",
                 "pad_value": self.region_padding_percent,
                 "pad_type": "Percentage Offset",
+                "live_pad_type": "Absolute Offset",
+                "live_pad_value_mm": list(live_region_pad_mm),
+                "live_note": (
+                    "The live runner clamps +/-X padding to 0 mm and uses Absolute Offset "
+                    "on +/-Y and +/-Z so the two x-min current terminal faces border the Region."
+                ),
                 "role": "bounding air/vacuum region around all copper",
             }
         )
@@ -759,6 +803,15 @@ class Via3DConfig:
                         "pad_type": "Percentage Offset",
                         "name": REGION_NAME,
                     },
+                    "live_kwargs": {
+                        "pad_value": list(live_region_pad_mm),
+                        "pad_type": "Absolute Offset",
+                        "name": REGION_NAME,
+                    },
+                    "live_note": (
+                        "Live override: +/-X padding is zero so x-min terminal faces border the Region "
+                        "(AEDT external terminal requirement); +/-Y/+-Z padding is Absolute Offset."
+                    ),
                 },
             },
             "mesh_and_setup_plan": {
@@ -1018,7 +1071,79 @@ def _collect_postprocess(m3d: Any, config: Via3DConfig) -> dict[str, Any]:
     return out
 
 
-def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
+def _object_names(m3d: Any) -> list[str] | None:
+    names = getattr(getattr(m3d, "modeler", None), "object_names", None)
+    if names is None:
+        return None
+    try:
+        return [str(x) for x in names]
+    except Exception:
+        return None
+
+
+def _capture_aedt_messages(m3d: Any, result: dict[str, Any]) -> bool:
+    """Best-effort ``odesktop.GetMessages`` capture before desktop release."""
+    odesktop = getattr(m3d, "odesktop", None)
+    if odesktop is None or not hasattr(odesktop, "GetMessages"):
+        return False
+    try:
+        raw = odesktop.GetMessages(m3d.project_name, m3d.design_name, 0)
+        result["aedt_messages"] = [str(x) for x in (raw or [])]
+        result["messages_error"] = None
+        return True
+    except Exception as exc:  # pragma: no cover - depends on live AEDT
+        result["messages_error"] = f"{type(exc).__name__}: {exc}"
+        return False
+
+
+def _capture_profile_entries(m3d: Any, setup_name: str, result: dict[str, Any]) -> None:
+    """Best-effort solver profile status capture (does not fail the run)."""
+    getter = getattr(m3d, "get_profile", None)
+    if getter is None:
+        return
+    try:
+        profiles = getter(setup_name)
+        entries: list[dict[str, Any]] = []
+        for key in list(profiles):
+            entry = profiles[key]
+            status = getattr(entry, "status", None)
+            entries.append({"key": str(key), "status": None if status is None else str(status)})
+        result["profile_entries"] = entries
+    except Exception as exc:  # pragma: no cover - depends on live AEDT
+        result["profile_error"] = f"{type(exc).__name__}: {exc}"
+
+
+def _capture_solved_diagnostics(
+    m3d: Any, config: Via3DConfig, workdir: Path, result: dict[str, Any]
+) -> None:
+    """Best-effort mesh stats and convergence export after a confirmed solve."""
+    if hasattr(m3d, "export_mesh_stats"):
+        ms_path = workdir / f"{config.project_name}_meshstats.ms"
+        try:
+            exported = m3d.export_mesh_stats(setup=config.setup_name, variations="", output_file=str(ms_path))
+            ms_file = Path(exported or ms_path)
+            if ms_file.exists():
+                result["mesh_stats_file"] = str(ms_file)
+                result["mesh_stats_text"] = ms_file.read_text(encoding="utf-8", errors="replace")[:50000]
+            else:
+                result["mesh_stats_error"] = f"export_mesh_stats wrote no file at {ms_file}"
+        except Exception as exc:  # pragma: no cover - depends on live AEDT
+            result["mesh_stats_error"] = f"{type(exc).__name__}: {exc}"
+    if hasattr(m3d, "export_convergence"):
+        conv_path = workdir / "convergence.prop"
+        try:
+            exported = m3d.export_convergence(config.setup_name, variations="", output_file=str(conv_path))
+            conv_file = Path(exported or conv_path)
+            if conv_file.exists():
+                result["convergence_file"] = str(conv_file)
+                result["convergence_text"] = conv_file.read_text(encoding="utf-8", errors="replace")[:50000]
+            else:
+                result["convergence_error"] = f"export_convergence wrote no file at {conv_file}"
+        except Exception as exc:  # pragma: no cover - depends on live AEDT
+            result["convergence_error"] = f"{type(exc).__name__}: {exc}"
+
+
+def _execute_live(config: Via3DConfig, workdir: Path, progress: Any | None = None) -> dict[str, Any]:
     """Live AEDT path.  Only called with ``execute=True``; never claims VERIFIED."""
     started = _utc_now()
     result: dict[str, Any] = {
@@ -1051,12 +1176,29 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
         "project_file": str(workdir / f"{config.project_name}.aedt"),
         "settings": config.to_dict(),
         "runtime_solution_type": None,
+        "pyaedt_version": None,
+        "aedt_version_id_runtime": None,
+        "aedt_process_id": None,
         "model_units_readback": None,
         "material_conductivity_readback_s_per_m": None,
         "united_copper_object": None,
+        "object_names_after_unite": None,
+        "object_names_after_region": None,
+        "region": None,
         "terminal_face_ids": {},
+        "terminal_props": {},
         "setup_props_readback": {},
         "postprocess": None,
+        "aedt_messages": [],
+        "messages_error": None,
+        "profile_entries": [],
+        "profile_error": None,
+        "mesh_stats_file": None,
+        "mesh_stats_text": None,
+        "mesh_stats_error": None,
+        "convergence_file": None,
+        "convergence_text": None,
+        "convergence_error": None,
         "calls": [],
         "warnings": [],
         "error": None,
@@ -1094,11 +1236,13 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
     calls: list[dict[str, Any]] = result["calls"]
     m3d: Any = None
     setup: Any = None
+    messages_captured = False
     stage = "import"
     try:
         # Lazy import: only execute=True may touch ansys.aedt.core.
         import ansys.aedt.core as aedt_core  # type: ignore
 
+        result["pyaedt_version"] = str(getattr(aedt_core, "__version__", None))
         # --- construct non-graphical Maxwell 3D EddyCurrent session ---
         stage = "construct"
         init_kwargs = {
@@ -1119,6 +1263,21 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
             result["runtime_solution_type"] = str(getattr(m3d, "solution_type", None))
         except Exception as exc:  # pragma: no cover - depends on live PyAEDT
             result["warnings"].append(f"reading m3d.solution_type failed: {exc!r}")
+        desktop = getattr(m3d, "desktop_class", None)
+        try:
+            pid_raw = getattr(desktop, "aedt_process_id", None)
+            result["aedt_process_id"] = int(pid_raw) if pid_raw is not None else None
+        except (TypeError, ValueError):
+            result["aedt_process_id"] = None
+        if desktop is not None:
+            result["aedt_version_id_runtime"] = str(getattr(desktop, "aedt_version_id", None) or "") or None
+        _emit_progress(
+            progress,
+            "session_constructed",
+            runtime_solution_type=result["runtime_solution_type"],
+            aedt_process_id=result["aedt_process_id"],
+            elapsed_s=round(_elapsed_since(started), 2),
+        )
 
         # --- model units mm ---
         stage = "model_units"
@@ -1160,6 +1319,12 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
                 f"material conductivity readback {cond_readback} S/m != requested "
                 f"{config.copper_conductivity_s_per_m} S/m"
             )
+        _emit_progress(
+            progress,
+            "material_ready",
+            conductivity_readback_s_per_m=cond_readback,
+            elapsed_s=round(_elapsed_since(started), 2),
+        )
 
         # --- geometry: boxes, via barrels, clearance holes, unite ---
         mm = _to_mm
@@ -1282,6 +1447,13 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
             calls.append({"target": "m3d.modeler.subtract", "kwargs": dict(cut_kwargs)})
             if not ok:
                 raise RuntimeError(f"modeler.subtract(plate cutout for via {idx}) returned falsy")
+            _emit_progress(
+                progress,
+                f"geometry_via_{idx}_done",
+                via_index=idx,
+                object_names=_object_names(m3d),
+                elapsed_s=round(_elapsed_since(started), 2),
+            )
 
         stage = "geometry:unite"
         unite_assignment = [TOP_COPPER_NAME, BOTTOM_COPPER_NAME] + barrel_names
@@ -1295,19 +1467,50 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
         if not united:
             raise RuntimeError("modeler.unite returned falsy")
         result["united_copper_object"] = str(united)
+        result["object_names_after_unite"] = _object_names(m3d)
         copper_object_names = [TOP_COPPER_NAME]
+        _emit_progress(
+            progress,
+            "geometry_united",
+            united_copper_object=result["united_copper_object"],
+            object_names=result["object_names_after_unite"],
+            elapsed_s=round(_elapsed_since(started), 2),
+        )
 
         # --- bounding air/vacuum region ---
+        # Live AEDT external Current terminals must border the problem region; use
+        # zero +/-X padding (Absolute Offset) exactly like the successful block/foil
+        # benchmark.  The legacy Percentage Offset plan stays available above.
         stage = "region"
         region_kwargs = {
-            "pad_value": config.region_padding_percent,
-            "pad_type": "Percentage Offset",
+            "pad_value": config.live_region_pad_mm(),
+            "pad_type": "Absolute Offset",
             "name": REGION_NAME,
         }
         region = m3d.modeler.create_region(**region_kwargs)
-        calls.append({"target": "m3d.modeler.create_region", "kwargs": dict(region_kwargs)})
+        calls.append({"target": "m3d.modeler.create_region", "kwargs": _json_ready(region_kwargs)})
         if not region:
             raise RuntimeError("modeler.create_region returned falsy")
+        region_info: dict[str, Any] = {
+            "name": REGION_NAME,
+            "pad_type": "Absolute Offset",
+            "pad_value_mm": list(region_kwargs["pad_value"]),
+            "bounding_box_mm": None,
+            "bounding_box_error": None,
+        }
+        try:
+            region_info["bounding_box_mm"] = _json_ready(region.bounding_box)
+        except Exception as exc:
+            region_info["bounding_box_error"] = f"{type(exc).__name__}: {exc}"
+        result["region"] = region_info
+        result["object_names_after_region"] = _object_names(m3d)
+        _emit_progress(
+            progress,
+            "region_created",
+            region_bounding_box_mm=region_info["bounding_box_mm"],
+            object_names=result["object_names_after_region"],
+            elapsed_s=round(_elapsed_since(started), 2),
+        )
 
         # --- eddy effects on the united copper body ---
         stage = "eddy_effects"
@@ -1320,6 +1523,7 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
         calls.append({"target": "m3d.eddy_effects_on", "kwargs": dict(eddy_kwargs)})
         if not eddy_ok:
             raise RuntimeError("eddy_effects_on returned falsy")
+        _emit_progress(progress, "eddy_effects_set", elapsed_s=round(_elapsed_since(started), 2))
 
         # --- current terminals on x-min faces of top and bottom strips ---
         stage = "terminals"
@@ -1356,6 +1560,19 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
         calls.append({"target": "m3d.assign_current", "kwargs": _json_ready(out_kwargs)})
         if not b_out:
             raise RuntimeError("assign_current(I_out) returned falsy")
+        try:
+            result["terminal_props"] = {
+                "I_in": _json_ready(getattr(b_in, "props", None)),
+                "I_out": _json_ready(getattr(b_out, "props", None)),
+            }
+        except Exception:
+            result["terminal_props"] = {}
+        _emit_progress(
+            progress,
+            "terminals_assigned",
+            terminal_face_ids=result["terminal_face_ids"],
+            elapsed_s=round(_elapsed_since(started), 2),
+        )
 
         # --- optional length-based mesh operation ---
         if config.mesh_max_length_m is not None or config.mesh_max_elements is not None:
@@ -1375,6 +1592,7 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
             calls.append({"target": "m3d.mesh.assign_length_mesh", "kwargs": dict(mesh_kwargs)})
             if mesh_op is None or mesh_op is False:
                 raise RuntimeError("mesh.assign_length_mesh returned falsy")
+            _emit_progress(progress, "mesh_assigned", elapsed_s=round(_elapsed_since(started), 2))
 
         # --- EddyCurrent setup, explicit props, readback ---
         stage = "setup"
@@ -1413,6 +1631,12 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
             raise RuntimeError(f"setup readback PercentError={readback.get('PercentError')!r} is not numeric") from exc
         if not math.isclose(actual_pct, config.percent_error, rel_tol=1e-9, abs_tol=0.0):
             raise RuntimeError(f"setup readback PercentError={actual_pct} != requested {config.percent_error}")
+        _emit_progress(
+            progress,
+            "setup_updated",
+            setup_props_readback=result.get("setup_props_readback"),
+            elapsed_s=round(_elapsed_since(started), 2),
+        )
 
         # --- optional frequency sweep (uniform list -> one LinearStep subrange) ---
         if len(config.frequencies_hz) > 1:
@@ -1430,6 +1654,7 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
             calls.append({"target": "setup.add_eddy_current_sweep", "kwargs": _json_ready(sweep_kwargs)})
             if sweep is None or sweep is False:
                 raise RuntimeError("setup.add_eddy_current_sweep returned falsy")
+            _emit_progress(progress, "sweep_added", elapsed_s=round(_elapsed_since(started), 2))
 
         # --- save before solve ---
         stage = "save_before_solve"
@@ -1440,6 +1665,7 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
             raise RuntimeError("save_project returned falsy before analyze")
         result["project_saved"] = True
         result["model_built"] = True
+        _emit_progress(progress, "saved_before_solve", elapsed_s=round(_elapsed_since(started), 2))
 
         # --- the ONLY analyze call in this module ---
         stage = "analyze"
@@ -1447,9 +1673,22 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
         result["analyze_called"] = True
         result["analyze_calls"] = result["analyze_calls"] + 1
         result["solve_executed"] = True
+        _emit_progress(
+            progress,
+            "analyze_started",
+            analyze_kwargs=dict(analyze_kwargs),
+            elapsed_s=round(_elapsed_since(started), 2),
+        )
         analyze_ret = m3d.analyze(**analyze_kwargs)
         calls.append({"target": "m3d.analyze", "kwargs": dict(analyze_kwargs)})
         result["analyze_returned"] = bool(analyze_ret)
+        messages_captured = _capture_aedt_messages(m3d, result)
+        _emit_progress(
+            progress,
+            "analyze_returned",
+            analyze_returned=bool(analyze_ret),
+            elapsed_s=round(_elapsed_since(started), 2),
+        )
         if not analyze_ret:
             raise RuntimeError(f"m3d.analyze returned falsy ({analyze_ret!r})")
 
@@ -1459,6 +1698,11 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
         if not is_solved_value:
             raise RuntimeError("setup.is_solved is False after analyze(); no solution data to accept")
         result["solve_completed"] = True
+        _emit_progress(progress, "solve_confirmed", is_solved=True, elapsed_s=round(_elapsed_since(started), 2))
+
+        # --- solved-state diagnostics (best effort; live methods only) ---
+        _capture_profile_entries(m3d, config.setup_name, result)
+        _capture_solved_diagnostics(m3d, config, workdir, result)
 
         # --- save after solve (non-fatal warning if it fails) ---
         stage = "save_after_solve"
@@ -1478,11 +1722,22 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
             result["postprocess"] = _collect_postprocess(m3d, config)
         except Exception as exc:  # pragma: no cover - defensive, helper catches internally
             result["postprocess"] = {"attempted": True, "ok": False, "errors": [repr(exc)]}
+        _emit_progress(progress, "postprocess_done", elapsed_s=round(_elapsed_since(started), 2))
     except Exception as exc:
         result["error_stage"] = stage
         result["error"] = f"{type(exc).__name__}: {exc}"
+        _emit_progress(
+            progress,
+            "runner_exception",
+            error_stage=stage,
+            error=result["error"],
+            elapsed_s=round(_elapsed_since(started), 2),
+        )
     finally:
         if m3d is not None:
+            if not messages_captured:
+                _capture_aedt_messages(m3d, result)
+            _emit_progress(progress, "releasing_desktop", elapsed_s=round(_elapsed_since(started), 2))
             release_kwargs = {"close_projects": True, "close_desktop": True}
             try:
                 released = m3d.release_desktop(**release_kwargs)
@@ -1501,6 +1756,12 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
                 if result["error"] is None:
                     result["error_stage"] = "release_desktop"
                     result["error"] = result["release_error"]
+            _emit_progress(
+                progress,
+                "desktop_released",
+                desktop_released=result.get("desktop_released"),
+                elapsed_s=round(_elapsed_since(started), 2),
+            )
         else:
             result["desktop_released"] = None
 
@@ -1534,7 +1795,13 @@ def _execute_live(config: Via3DConfig, workdir: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
-def run_via3d_simulation(config: Via3DConfig, workdir: str | Path, execute: bool = False) -> dict[str, Any]:
+def run_via3d_simulation(
+    config: Via3DConfig,
+    workdir: str | Path,
+    execute: bool = False,
+    *,
+    progress: Any | None = None,
+) -> dict[str, Any]:
     """Plan (default) or explicitly attempt a Maxwell 3D EddyCurrent via coupon run.
 
     Parameters
@@ -1560,7 +1827,7 @@ def run_via3d_simulation(config: Via3DConfig, workdir: str | Path, execute: bool
         raise ValueError(f"execute must be a bool, got {execute!r}")
     workdir_path = Path(workdir)
     if execute:
-        return _execute_live(config, workdir_path)
+        return _execute_live(config, workdir_path, progress=progress)
     return _dry_run(config, workdir_path)
 
 
