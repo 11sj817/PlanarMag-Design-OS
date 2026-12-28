@@ -897,7 +897,14 @@ class TestSavedArtifact(unittest.TestCase):
             self.assertTrue(entry["unchanged"], msg=key)
             self.assertEqual(entry["sha256_before"], entry["sha256_after"], msg=key)
             # The recorded hash still matches the current file on disk (read-only guarantee).
-            self.assertEqual(entry["sha256_before"], _sha256(ROOT / entry["path"]), msg=key)
+            # The artifact was produced on Windows where git checks text files out with
+            # CRLF; GitHub's Linux checkout has LF, so accept the equivalent line-ending
+            # canonical forms for tracked JSON inputs (content unchanged).
+            raw = (ROOT / entry["path"]).read_bytes()
+            lf = raw.replace(b"\r\n", b"\n")
+            crlf = lf.replace(b"\n", b"\r\n")
+            variants = {hashlib.sha256(b).hexdigest() for b in (raw, lf, crlf)}
+            self.assertIn(entry["sha256_before"], variants, msg=key)
 
     def test_saved_artifact_matches_fresh_required_derived_results(self):
         fresh = cmp.run_comparison(ROOT, write_outputs=False)

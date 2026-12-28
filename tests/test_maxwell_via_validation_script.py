@@ -1188,7 +1188,13 @@ class TestCommittedValidationSummaryReadOnly(unittest.TestCase):
         ref = summary["reference_v014"]
         self.assertEqual(ref["source_path"], val.REFERENCE_SUMMARY_REL)
         if val.REFERENCE_SUMMARY_PATH.is_file():
-            self.assertEqual(ref["source_sha256"], val.via_live.sha256_file(val.REFERENCE_SUMMARY_PATH))
+            # Reference hash was recorded on Windows (CRLF checkout); GitHub Linux
+            # checkout is LF. Accept raw or equivalent LF/CRLF forms of the JSON file.
+            raw_ref = val.REFERENCE_SUMMARY_PATH.read_bytes()
+            lf_ref = raw_ref.replace(b"\r\n", b"\n")
+            crlf_ref = lf_ref.replace(b"\n", b"\r\n")
+            ref_variants = {hashlib.sha256(b).hexdigest() for b in (raw_ref, lf_ref, crlf_ref)}
+            self.assertIn(ref["source_sha256"], ref_variants)
             self.assertTrue(ref["valid"])
             self.assertAlmostEqual(ref["r_ac_mohm"], 2.416328138, places=6)
         self.assertTrue(summary["geometry"]["matches_reference_v014"] in (True, None))

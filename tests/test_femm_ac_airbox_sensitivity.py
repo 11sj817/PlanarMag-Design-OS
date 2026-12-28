@@ -996,7 +996,27 @@ class TestAirboxArtifactReadOnly(unittest.TestCase):
             skipped=self.data["skipped"],
             limitations=s["limitations"],
         )
-        self.assertEqual(recomputed, s)
+        # Floating-point sums can differ in the last ulp between Python/libm
+        # versions (e.g. 3.11 vs 3.13); non-float fields must match exactly and
+        # floats within 1e-9 relative (or 1e-12 absolute near zero).
+        def _assert_close(a, b, path="root"):
+            if isinstance(a, float) and isinstance(b, float):
+                self.assertTrue(
+                    math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12),
+                    f"{path}: {a!r} != {b!r}",
+                )
+            elif isinstance(a, dict) and isinstance(b, dict):
+                self.assertEqual(set(a), set(b), f"{path}: key mismatch")
+                for key in a:
+                    _assert_close(a[key], b[key], f"{path}.{key}")
+            elif isinstance(a, list) and isinstance(b, list):
+                self.assertEqual(len(a), len(b), f"{path}: length mismatch")
+                for i, (x, y) in enumerate(zip(a, b)):
+                    _assert_close(x, y, f"{path}[{i}]")
+            else:
+                self.assertEqual(a, b, path)
+
+        _assert_close(recomputed, s)
         # core aggregates independent re-check
         self.assertEqual(s["cases_planned"], 4)
         self.assertEqual(s["solves_planned"], 12)

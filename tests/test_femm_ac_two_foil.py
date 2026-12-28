@@ -795,7 +795,15 @@ class TestTwoFoilArtifactReadOnly(unittest.TestCase):
             self.assertEqual(meta["sha256_before"], meta["sha256_after"], msg=key)
             p = ROOT / meta["path"]
             self.assertTrue(p.exists(), msg=key)
-            self.assertEqual(sha256_file(p), meta["sha256_after"], msg=key)
+            # Hash was recorded on Windows (CRLF checkout); Linux git checkout is LF.
+            # Accept raw or equivalent LF/CRLF forms of the tracked JSON source.
+            import hashlib
+
+            raw = p.read_bytes()
+            lf = raw.replace(b"\r\n", b"\n")
+            crlf = lf.replace(b"\n", b"\r\n")
+            variants = {hashlib.sha256(b).hexdigest() for b in (raw, lf, crlf)}
+            self.assertIn(meta["sha256_after"], variants, msg=key)
         self.assertEqual(
             d["source_artifacts_read_only"]["maxwell_two_foils"]["sha256_after"],
             comp["maxwell_source"]["sha256"],
