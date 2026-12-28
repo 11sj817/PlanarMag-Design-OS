@@ -24,3 +24,19 @@
 2. **GPL-2.0 / GPL-3.0**（如 `power-design-toolkit`、`CoilForge`、`HVplanar`）：仅只读交叉参考，不纳入本仓库代码。
 3. **无许可证 / 非商业许可**（如 `Sunidhi-Satika/Planar_Transformer`、`LaplaceYoung/ansys-aedt-mcp`）：禁止复用代码或数据；仅记录链接与公开事实。
 4. 外部主张以实际读取的 commit 为准；仓库 README 与源码不一致时以源码为准（已有记录，如 MKF 的 Dowell 遗留说明与 MAS 样例字段方向）。所有第三方结论均需在 PM-DOS 中独立复算后才可用于设计判断。
+
+## V0.1.3 新增调研与数据（2026-12-28）
+
+| 文档 / 数据 | 内容 | 状态与限制 |
+|---|---|---|
+| `docs/research/github_maxwell3d_examples_v013.md` | 核对 20 个 GitHub 仓库，提炼 PyAEDT 1.9 + Maxwell 3D EddyCurrent 的实际用法/损耗报告名/单位/清理经验 | 只读调研；未运行第三方代码；1.9.0+AEDT 2026 R1 的未确认 API 已标注 |
+| `docs/research/literature_maxwell_benchmarks_v013.md` | OpenAlex/Crossref/arXiv 14 组查询；25 条候选（15 OA）、8 个优先基准（3D FEM/实测平面电感等） | 仅元数据/公开摘要，未获取全文；不是已验证数据 |
+| `docs/research/literature_openalex_v013.md` + `datasets/literature/openalex_planar_records_v013.jsonl` | 14 查询 108 条唯一记录（99 DOI/37 OA URL） | 元数据，未逐条二次核验；未保存全文 |
+| `docs/research/literature_zotero_data_v013.md` + `datasets/literature/zotero_numeric_extracts_v013.jsonl` | 114 篇本机 PDF 只读扫描 → 496 条带页号/DOI/哈希短片段 | 未整理原文（`UNVERIFIED_SNIPPET_NOT_CURATED`），需人工复核；未修改 Zotero |
+| `docs/research/literature_oa_cases_v013.md` + `datasets/literature/oa_case_extracts_v013.jsonl` | 4 篇 OA 论文 40 条短片段；PDF 17.25 MB 用后删除 | 未整理原文；403/乱码失败如实记录 |
+| `docs/research/core_loss_materials_v013.md` + `datasets/core_loss/steinmetz_parameters_v013.jsonl` | 41 条厂商来源 Steinmetz 参数（10 种铁氧体：Ferroxcube 8、TDK PC95/N87） | 有单位换算与来源差异（如 3C90 差异、N87 局部拟合），不能直接当设计库 |
+| `datasets/external/`（MKF MIT、MAS Apache-2.0） | 11 组/86 个 MKF R_ac/R_dc 参考点、4 个 MAS provenance-wrapped 样例 | 外部参考数据，非 PM-DOS 求解结果；86 点逐点回查源码行通过 |
+| `docs/research/plecs_llc16k_structure_v013.md` + `artifacts/plecs_llc16k_structure.json` | LLC16K.plecs 只读结构/参数提取（95 组件/70 连接/201 参数） | 非仿真结果；RPC 端口 1080 未监听，未执行 PLECS |
+| `docs/workflows/artifact_retention.md` + `scripts/compact_solver_artifacts.py` | 临时求解文件哈希清单后清理规范与工具 | 只删除明确 run 目录内 raw；不追溯删除已跟踪证据/历史归档 |
+
+**V0.1.3 数据总览**：`artifacts/validation/datasets_validation_v013.json`（13 文件 / 707 记录 / 0 failures / 79 warnings）；`artifacts/validation/new_data_summary.md`；`artifacts/validation/maxwell_validation_summary.json`。

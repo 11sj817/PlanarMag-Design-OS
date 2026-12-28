@@ -1,0 +1,44 @@
+{
+  "schema_version": "pmdos-external-provenance-wrapper-v013",
+  "wrapper_note": "PM-DOS provenance wrapper for a verbatim PSMA/MAS JSON file (datasets/SCHEMA.md provenance contract). records[0] is the upstream JSON object unchanged - delete every other top-level field to recover the upstream document. upstream_sha256 hashes the raw downloaded bytes (re-download from upstream_url to verify); upstream_canonical_sha256 hashes records[0] canonically so offline tests can prove the payload was not altered.",
+  "source_repo": "Power-Supply-Manufacturers-Association/MAS",
+  "source_url": "https://raw.githubusercontent.com/Power-Supply-Manufacturers-Association/MAS/943e049fd51f17c55aaf1052dff1176b2cd43d5f/samples/magnetic/wire/foil/foil_0.02_0.0001.json",
+  "upstream_url": "https://github.com/Power-Supply-Manufacturers-Association/MAS/blob/943e049fd51f17c55aaf1052dff1176b2cd43d5f/samples/magnetic/wire/foil/foil_0.02_0.0001.json",
+  "source_path": "samples/magnetic/wire/foil/foil_0.02_0.0001.json",
+  "commit": "943e049fd51f17c55aaf1052dff1176b2cd43d5f",
+  "license": "Apache-2.0",
+  "license_file": "licenses/MAS-LICENSE.md",
+  "usage": "External reference data (field semantics / material constants); not an independent truth source and not for hardware release: MAS foil wire sample: type=foil, conductingHeight nominal 0.02 m (foil width), conductingWidth nominal 0.0001 m (foil thickness), tolerances, bare coating.",
+  "source_type": "external_reference_sample",
+  "retrieved_at": "2026-12-28T03:56:40Z",
+  "upstream_bytes": 451,
+  "upstream_sha256": "dd17ae49e4ce536154caa97772be5714e3a00b4c69aa7354d01dd00f80e4a18e",
+  "upstream_canonical_sha256": "e7e4d9fd1e3ed960df26c1e66f7fe9e658154d07a1e0a61c155542acf2244c86",
+  "status": "UNVERIFIED",
+  "records": [
+    {
+      "type": "foil",
+      "material": "copper",
+      "numberConductors": 1,
+      "conductingHeight": {
+        "minimum": 0.0193,
+        "nominal": 0.02,
+        "maximum": 0.0207
+      },
+      "conductingWidth": {
+        "nominal": 0.0001
+      },
+      "outerHeight": {
+        "minimum": 0.0193,
+        "nominal": 0.02,
+        "maximum": 0.0207
+      },
+      "outerWidth": {
+        "nominal": 0.0001
+      },
+      "coating": {
+        "type": "bare"
+      }
+    }
+  ]
+}

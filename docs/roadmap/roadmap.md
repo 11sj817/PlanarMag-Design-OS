@@ -2,7 +2,17 @@
 
 本路线用于控制建设节奏，不代表功能已具备。每个版本完成后必须更新验收记录；任何 Maxwell/PLECS/实测数据都必须真实运行/采集并记录失败与边界。
 
-## V0.1.2（当前交付：20 个并行子代理实现 + GitHub 开源调研结合）
+## V0.1.3（当前交付：真实 Maxwell 3D / FEMM AC / 文献与公开数据 + 清理）
+
+- **Maxwell 3D 真实求解**：AEDT 2026 R1 + PyAEDT 1.9.0 非图形 AC Magnetic (EddyCurrent) 单铜板 1/10/100/400 kHz（R_ac/R_dc=1.0010/1.0732/1.6933/3.3372；对双面 1-D 偏差 +0.1/7.1/44.9/41.7%，有限宽度 3-D 边缘效应，`UNVERIFIED_LIVE`）；双铜箔 0.2 mm 间隙反向电流 100/400 kHz 每片 R_ac/R_dc=1.8969/4.1829（对 Dowell m=1 −19.46%/−12.57%；20% 容差内 `VERIFIED_LIVE`，15% 默认严格阈值会 FAIL）；约 465 MB 临时工程用后哈希清理；独立校验器结果为 overall FAILED（1/3/3）如实保留。
+- **FEMM 2-D AC 磁学探针**：`ac_probe.py` 真实跑通单铜箔 0/100/400 kHz（R_ac/R_dc=1.9205/3.7065，两档铜网格差 0.408%，`VERIFIED_LIVE_AC`）；17.32 MB raw 清理；仅单箔 2-D 探针。
+- **FEMM 耦合全布局**：全部 12 个 N=20 布局（S=1.2145–1.5036，K=1.1468–1.3287，0.291–0.361 W，0/12 满足 0.25 W，N_min 24–29）；最佳布局两档耦合网格敏感性 0.011–0.019%；raw 16.18+3.05 MB 清理。
+- **PLECS**：LLC16K 只读结构提取（95 组件/70 连接/201 参数）；RPC 端口 1080 未监听，实跑保持 BLOCKED/UNVERIFIED；未修改配置/进程。
+- **文献/公开数据**：OpenAlex 108 元数据；Zotero 114 PDF → 496 片段；OA 4 论文 → 40 片段（PDF 17.25 MB 清理）；MKF(MIT) 86 个 R_ac/R_dc 参考点 + MAS(Apache) 4 样本；41 条厂商 Steinmetz 参数（10 材料，带来源差异警示）；`validate_datasets.py` 13 文件/707 记录/0 failures。
+- **清理/审计**：`compact_solver_artifacts.py`（dry-run 默认、SHA-256 清单后删除）；`docs/workflows/artifact_retention.md`；`validate_maxwell_results.py`、`summarize_new_data.py`、`datasets/SCHEMA.md`；离线 CI 扩到 33 模块 539 测试；完整测试 620 项（4 跳过）。
+- 仍未完成：Maxwell 生产级验证/过孔/完整绕组 3-D、PLECS 实时仿真、L4 实测、耦合目标代理重训、热/绝缘/EMC。
+
+## V0.1.2（20 个并行子代理实现 + GitHub 开源调研结合）
 
 - 审查修复：原始几何/材料参数域并入适用域（外推 plating/barrel/copper/temp 等判域外）；VERIFY2 物理重复点替换为独立设计 + `run_femm_job` 跨 split 物理重复拦截；重建后跨 split 重复组数 0。
 - 历史保护与审计：`--fresh` 默认归档旧 DB/模型/data_factory 到 `artifacts/archive/<UTC>_fresh/`；`scripts/audit_delivery.py` 独立只读审计；`scripts/build_report.py` 全动态 V01/KI、437 文件 SHA-256 清单。

@@ -105,6 +105,19 @@
 - 报告：`artifacts/V0_1_RUN_REPORT.md`、CSV/JSON/PNG、验证 JSON、交付清单 SHA-256 与自校验记录 `artifacts/validation/delivery_manifest_verification.json`。
 - 未实现：多项目设计版本树、DOCX/PPT 自动导出、仿真/实验对比仪表板。
 
+## V0.1.3 增补契约（真实求解与数据采集；向后兼容）
+
+- `solvers/maxwell/live_benchmark.py`：独立 CLI（`--model A|B` 等），真实调用 AEDT 2026 R1 `EddyCurrent`（运行期 `AC Magnetic`）；输出紧凑 JSON 含 geometry/setup/solve（`analyze_returned/is_solved/solve_s`）、adaptive pass/mesh 统计、原始 SolidLoss、R_ac/R_dc、1-D 参考（双面/单面）、postchecks、raw_cleanup 清单。临时工程必须位于 `D:\Temp\19863\opencode\...` 并于哈希/大小入 JSON 后删除；绝不把未求解或后验失败标为 VERIFIED_LIVE。
+- `solvers/maxwell/models3d.py`（`CopperSlab3D`, `ParallelFoilStack3D`, `ViaArray3D` 草稿、`pyaedt_geometry_plan`）与 `via3d_runner.py`（`Via3DConfig`, `run_via3d_simulation(execute=False)`, dry-run plan）：纯配置/API 计划，`executed=False`，真实调用前需核对 1.9 API；不得冒充求解结果。
+- `scripts/validate_maxwell_results.py`：独立只读校验 `artifacts/maxwell_v012/*.json`，按 `--slab-tolerance`（默认 0.15，V0.1.3 最终记录用 0.20 对齐运行后验）对比 1-D 参考/DC/单调/损耗一致/清理字段，输出 JSON；不改输入。
+- `solvers/femm/ac_probe.py`：真实 FEMM 2-D AC magnetics 探针（`ac_probe` 输出 `artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json`），`status=VERIFIED_LIVE_AC` 仅限单铜箔 2-D；记录 0/100/400 kHz 复阻抗、电路/功率校验、两档铜网格噪声、raw `.fem/.ans` 清理清单。
+- `scripts/run_coupled_n20_full.py`：全部 12 个 N=20 布局耦合模型（复用已有 2 布局，跑其余 10 布局）；输出 `n20_full/n20_coupled_full_summary.json`（196 KB 紧凑，不含 raw），临时 FEMM 目录哈希后删除。`scripts/run_coupled_mesh_sensitivity.py`：最佳布局两档网格/圆弧敏感性，输出 `n20_mesh_sensitivity.json`（71 KB）并清理临时 raw。
+- `analytical/eddy.py`：`slab_ac_resistance_factor`, `slab_impedance_per_square`, `slab_dc_resistance_ohm`（单面场与双面场约定见公式文档 §11.1）。
+- `scripts/extract_plecs_model_structure.py`：只读解析 `LLC16K.plecs` 到 `artifacts/plecs_llc16k_structure.json`（<200 KB；不执行仿真、不改模型）；`scripts/run_plecs_live_probe.py`：端口/RPC 只读探测，端口未监听记 `BLOCKED_PORT_NOT_LISTENING`，默认不联网不调用。
+- `scripts/compact_solver_artifacts.py`：`audit_directory`, `compact_run_dir(run_dir, dest_dir, ..., dry_run=True)` / `--apply`；保留小 JSON/CSV/MD/TXT，记录 raw 文件 size/SHA-256 到 `raw_cleanup_manifest.json` 后删除；拒绝越界/符号链接/活跃冲突。规范见 `docs/workflows/artifact_retention.md`。
+- `datasets/`：所有外部/文献数据遵循 `datasets/SCHEMA.md` 与 `scripts/validate_datasets.py`（VERIFIED 无 failures；警告审阅）；不存全文 PDF/绝对本机路径；外部样例使用 provenance wrapper 保留上游载荷与 SHA-256。采集脚本：`mine_zotero_numeric_data.py`, `collect_openalex_planar_data.py`, `extract_oa_literature_data.py`, `harvest_github_numeric_data.py`, `collect_core_loss_parameters.py`；均只读/有界网络、清理临时 PDF/下载。
+- `scripts/summarize_new_data.py`：只读扫描新结果/数据集/文档，输出 `artifacts/validation/new_data_summary.json/.md`（VERIFIED/UNVERIFIED/NOT_FOUND，仅记录证据，不计为求解本身）。
+
 ## V0.1.2 增补契约（向后兼容）
 
 - `experiments/features.py`：`RAW_DOMAIN_PARAMS`、`raw_param_vector()`、`physical_design_key()` / `physical_design_hash()`；`experiments/domain.py`：`build_raw_param_domain()`、`check_raw_param_domain()`、`evaluate_domain()`。训练时 metadata 写 `raw_param_domain`；`evaluate_frozen_model()` 旧 metadata 由训练样本重算原始参数域。

@@ -1,6 +1,11 @@
 """Deterministic L0 analytical engine."""
 
 from planarmag.analytical.conductor import *  # noqa: F401,F403
+from planarmag.analytical.eddy import (
+    slab_ac_resistance_factor,
+    slab_dc_resistance_ohm,
+    slab_impedance_per_square,
+)
 from planarmag.analytical.core_loss import (
     core_loss_w,
     fit_steinmetz,

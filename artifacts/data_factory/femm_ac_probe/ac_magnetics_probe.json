@@ -1,0 +1,670 @@
+{
+  "schema_version": "1.0",
+  "probe_id": "femm_ac_magnetics_probe",
+  "kind": "bounded_feasibility_probe_femm_2d_planar_ac_magnetics",
+  "status": "VERIFIED_LIVE_AC",
+  "status_meaning": {
+    "VERIFIED_LIVE_AC": "real FEMM AC magnetics solved live at f>0 and every gating post-check passed for this probe model",
+    "FAILED": "real FEMM run completed but a gating post-check contradicted expectations (see validation_checks)",
+    "UNVERIFIED": "FEMM/pyfemm unavailable or a real API/solver error prevented reliable AC definition/readout; no AC numbers are claimed"
+  },
+  "timestamps_utc": {
+    "started": "2026-12-28T03:51:05.075216+00:00",
+    "finished": "2026-12-28T03:51:19.381788+00:00",
+    "elapsed_s": 14.306572
+  },
+  "solver": {
+    "name": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)",
+    "interface": "pyfemm mi_*/mo_* API inside planarmag.solvers.femm.adapter.FemmSession (existing cross-process lock + ASCII staging)",
+    "femm_environment": {
+      "available": true,
+      "python_module": "D:\\DevTools\\Python313\\Lib\\site-packages\\femm\\__init__.py",
+      "pyfemm_version": "0.1.4"
+    },
+    "pyfemm_version": "0.1.4",
+    "model_scope": "2-D planar time-harmonic magnetics with eddy currents; single isolated solid copper foil in a series circuit",
+    "tier_tag": "L2_FEMM_2D_AC_PROBE"
+  },
+  "api_contract": [
+    {
+      "call": "femm.newdocument(0)",
+      "purpose": "open a magnetics problem (0 = magnetics, 3 = current flow)"
+    },
+    {
+      "call": "femm.mi_probdef(freq, 'millimeters', 'planar', precision, depth_mm, minangle, acsolver)",
+      "purpose": "planar AC magnetics problem definition; nonzero freq enables eddy currents"
+    },
+    {
+      "call": "femm.mi_addmaterial(name, mux, muy, hc, J, Cduct, lamd, phih, lamfill, lamtype, phihx, phihy, nstr, dwire)",
+      "purpose": "linear copper/air material; Cduct is conductivity in MS/m (manual p.89), so 1/rho/1e6 = 58.0046 is passed"
+    },
+    {
+      "call": "femm.mi_addcircprop(name, i_peak, 1)",
+      "purpose": "series-connected circuit (1 = series) with real peak current"
+    },
+    {
+      "call": "femm.mi_setblockprop(name, automesh, meshsize_mm, circuit_name, magdir, group, turns)",
+      "purpose": "assign the solid copper block to the series circuit with turns=1"
+    },
+    {
+      "call": "femm.mi_addboundprop('A0', 0,0,0,0,0,0,0,0,0) + mi_setsegmentprop('A0', ...)",
+      "purpose": "homogeneous Dirichlet A = 0 outer box boundary"
+    },
+    {
+      "call": "femm.mi_saveas(path); femm.mi_analyze(1); femm.mi_loadsolution()",
+      "purpose": "save ASCII .fem, run fkern minimized, load postprocessor"
+    },
+    {
+      "call": "femm.mo_getcircuitproperties(name)",
+      "purpose": "returns [current, volts, flux_linkage]; complex phasors for f > 0"
+    },
+    {
+      "call": "femm.mo_blockintegral(4)",
+      "purpose": "resistive losses in W over the selected copper block (time-average for AC)"
+    },
+    {
+      "call": "femm.mo_blockintegral(6/2/5/7/0), mo_numnodes(), mo_numelements(), mo_getprobleminfo()",
+      "purpose": "total loss, magnetic energy, area, block current, A.J, mesh counts, problem info"
+    }
+  ],
+  "model": {
+    "spec": {
+      "spec_id": "single_copper_foil_ac_probe",
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "depth_m": 1.0,
+      "box_half_x_m": 0.015,
+      "box_half_y_m": 0.01,
+      "mesh_copper_m": 1.5e-05,
+      "mesh_copper_coarse_m": 2.5e-05,
+      "mesh_air_m": 0.0005,
+      "rho_ohm_m": 1.724e-08,
+      "mu_r": 1.0,
+      "current_peak_a": 1.0,
+      "ac_frequencies_hz": [
+        100000.0,
+        400000.0
+      ],
+      "precision": 1e-09,
+      "min_angle_deg": 30.0,
+      "acsolver": 0,
+      "circuit_name": "foil"
+    },
+    "derived": {
+      "sigma_s_per_m": 58004640.37122969,
+      "sigma_ms_per_m": 58.00464037122969,
+      "r_dc_analytic_ohm": 0.0034479999999999997,
+      "r_dc_formula": "rho_ohm_m * depth_m / (width_m * thickness_m)"
+    },
+    "geometry_mm": {
+      "foil_width_x_mm": 10.0,
+      "foil_thickness_y_mm": 0.5,
+      "foil_center_mm": [
+        0.0,
+        0.0
+      ],
+      "air_box_half_x_mm": 15.0,
+      "air_box_half_y_mm": 10.0,
+      "depth_into_page_mm": 1000.0,
+      "outer_boundary": "A = 0 on all four box sides (Prescribed A, A0=0)"
+    },
+    "excitation": {
+      "circuit_name": "foil",
+      "connection": "series",
+      "turns": 1,
+      "current_peak_a": 1.0,
+      "feasibility_description": "single solid copper block carrying the prescribed total circuit current; eddy currents redistribute inside the block"
+    },
+    "materials": {
+      "copper": {
+        "mu_x": 1.0,
+        "mu_y": 1.0,
+        "hc_a_per_m": 0.0,
+        "Cduct_ms_per_m": 58.00464037122969,
+        "lam_type": 0
+      },
+      "air": {
+        "mu_x": 1.0,
+        "mu_y": 1.0,
+        "Cduct_ms_per_m": 0.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "dc_0hz_fine",
+      "frequency_hz": 0.0,
+      "mesh_copper_mm": 0.015000000000000001,
+      "mesh_air_mm": 0.5,
+      "depth_mm": 1000.0,
+      "femm_problem_info": [
+        0,
+        0,
+        1,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 32734,
+        "elements": 65219
+      },
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.003448000000000019,
+          "im": 0.0
+        },
+        "flux_linkage": {
+          "re": 3.357515022889431e-07,
+          "im": 0.0
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.003448000000000019,
+        "im_ohm": 0.0,
+        "magnitude_ohm": 0.003448000000000019,
+        "phase_deg": 0.0,
+        "equivalent_inductance_from_X_h": null,
+        "equivalent_inductance_from_flux_h": null
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.00344800000000005,
+        "resistive_loss_block_imag": 0.0,
+        "total_loss_block_integral_w": 0.00344800000000005,
+        "magnetic_energy_block_integral_j": 4.34305978912705e-09,
+        "total_current_block_integral": {
+          "re": 1.000000000000003,
+          "im": 0.0
+        },
+        "copper_area_m2": 5.000000000000013e-06,
+        "aj_block_integral": {
+          "re": 3.357515022889431e-07,
+          "im": 0.0
+        },
+        "expected_power_from_circuit_w": 0.003448000000000019,
+        "power_basis": "DC I^2*R = Re(V*I*) for real excitation"
+      },
+      "checks": {
+        "current_residual_rel": 0.0,
+        "power_identity_rel": 8.930203508871275e-15
+      },
+      "raw_files": {
+        "fem": "dc_0hz_fine.fem",
+        "ans": "dc_0hz_fine.ans"
+      },
+      "timings_s": {
+        "setup": 0.12368200020864606,
+        "solve": 1.42092559998855,
+        "total": 2.7603184001054615
+      }
+    },
+    {
+      "case_id": "ac_100khz_fine",
+      "frequency_hz": 100000.0,
+      "mesh_copper_mm": 0.015000000000000001,
+      "mesh_air_mm": 0.5,
+      "depth_mm": 1000.0,
+      "femm_problem_info": [
+        0,
+        100000,
+        1,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 32734,
+        "elements": 65219
+      },
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.006621871850619483,
+          "im": 0.1973781120061195
+        },
+        "flux_linkage": {
+          "re": 3.141370218385312e-07,
+          "im": -4.301198550839119e-18
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.006621871850619483,
+        "im_ohm": 0.1973781120061195,
+        "magnitude_ohm": 0.19748915991999733,
+        "phase_deg": 88.07849484641612,
+        "equivalent_inductance_from_X_h": 3.1413702183919697e-07,
+        "equivalent_inductance_from_flux_h": 3.141370218385312e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.003310935924025113,
+        "resistive_loss_block_imag": 1.167304699467903e-21,
+        "total_loss_block_integral_w": 0.003310935924025113,
+        "magnetic_energy_block_integral_j": 1.659828356162045e-09,
+        "total_current_block_integral": {
+          "re": 0.9999999999979029,
+          "im": 7.446536232959006e-13
+        },
+        "copper_area_m2": 5.000000000000013e-06,
+        "aj_block_integral": {
+          "re": 3.141370218385312e-07,
+          "im": -4.301190919613292e-18
+        },
+        "expected_power_from_circuit_w": 0.0033109359253097417,
+        "power_basis": "time-average 0.5*Re(V*I*) for peak current excitation"
+      },
+      "checks": {
+        "current_residual_rel": 0.0,
+        "power_identity_rel": 3.879956249327701e-10
+      },
+      "raw_files": {
+        "fem": "ac_100khz_fine.fem",
+        "ans": "ac_100khz_fine.ans"
+      },
+      "timings_s": {
+        "setup": 0.09693180001340806,
+        "solve": 3.1934503000229597,
+        "total": 5.037866599857807
+      }
+    },
+    {
+      "case_id": "ac_400khz_fine",
+      "frequency_hz": 400000.0,
+      "mesh_copper_mm": 0.015000000000000001,
+      "mesh_air_mm": 0.5,
+      "depth_mm": 1000.0,
+      "femm_problem_info": [
+        0,
+        400000,
+        1,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 32734,
+        "elements": 65219
+      },
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.0127800521037502,
+          "im": 0.7804090433395895
+        },
+        "flux_linkage": {
+          "re": 3.105148922017156e-07,
+          "im": 5.155567553727619e-19
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.0127800521037502,
+        "im_ohm": 0.7804090433395895,
+        "magnitude_ohm": 0.7805136799941356,
+        "phase_deg": 89.06180277189603,
+        "equivalent_inductance_from_X_h": 3.105148922027821e-07,
+        "equivalent_inductance_from_flux_h": 3.105148922017156e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.006390026052309496,
+        "resistive_loss_block_imag": 3.580677747956355e-21,
+        "total_loss_block_integral_w": 0.006390026052309496,
+        "magnetic_energy_block_integral_j": 1.075242158464084e-09,
+        "total_current_block_integral": {
+          "re": 0.999999999996555,
+          "im": -4.913113237645442e-13
+        },
+        "copper_area_m2": 5.000000000000013e-06,
+        "aj_block_integral": {
+          "re": 3.105148922017155e-07,
+          "im": 5.155584056950191e-19
+        },
+        "expected_power_from_circuit_w": 0.0063900260518751,
+        "power_basis": "time-average 0.5*Re(V*I*) for peak current excitation"
+      },
+      "checks": {
+        "current_residual_rel": 0.0,
+        "power_identity_rel": 6.798038676236261e-11
+      },
+      "raw_files": {
+        "fem": "ac_400khz_fine.fem",
+        "ans": "ac_400khz_fine.ans"
+      },
+      "timings_s": {
+        "setup": 0.091115300077945,
+        "solve": 2.5722210998646915,
+        "total": 4.3394617000594735
+      }
+    },
+    {
+      "case_id": "ac_400khz_coarse",
+      "frequency_hz": 400000.0,
+      "mesh_copper_mm": 0.025,
+      "mesh_air_mm": 0.5,
+      "depth_mm": 1000.0,
+      "femm_problem_info": [
+        0,
+        400000,
+        1,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 15781,
+        "elements": 31313
+      },
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.0128321378155207,
+          "im": 0.7802815423497999
+        },
+        "flux_linkage": {
+          "re": 3.104641611732109e-07,
+          "im": 8.502506465560367e-18
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.0128321378155207,
+        "im_ohm": 0.7802815423497999,
+        "magnitude_ohm": 0.7803870508233072,
+        "phase_deg": 89.0578258900291,
+        "equivalent_inductance_from_X_h": 3.104641611708468e-07,
+        "equivalent_inductance_from_flux_h": 3.104641611732109e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.006416068902882852,
+        "resistive_loss_block_imag": 2.455782893819154e-20,
+        "total_loss_block_integral_w": 0.006416068902882852,
+        "magnetic_energy_block_integral_j": 1.074313807326718e-09,
+        "total_current_block_integral": {
+          "re": 1.000000000006952,
+          "im": -4.000200485524547e-11
+        },
+        "copper_area_m2": 4.999999999999984e-06,
+        "aj_block_integral": {
+          "re": 3.104641611732108e-07,
+          "im": 8.502499415138114e-18
+        },
+        "expected_power_from_circuit_w": 0.00641606890776035,
+        "power_basis": "time-average 0.5*Re(V*I*) for peak current excitation"
+      },
+      "checks": {
+        "current_residual_rel": 0.0,
+        "power_identity_rel": 7.602003316042794e-10
+      },
+      "raw_files": {
+        "fem": "ac_400khz_coarse.fem",
+        "ans": "ac_400khz_coarse.ans"
+      },
+      "timings_s": {
+        "setup": 0.09981949999928474,
+        "solve": 0.8073062999173999,
+        "total": 1.6660900001879781
+      }
+    }
+  ],
+  "one_d_references": {
+    "100_khz": {
+      "frequency_hz": 100000.0,
+      "skin_depth_m": 0.00020897231909955822,
+      "penetration_ratio_delta": 2.3926613924487814,
+      "f_r_symmetric_slab": 1.1689662195885322,
+      "f_r_symmetric_slab_layer_solver": 1.1689662195885369,
+      "f_r_dowell_m1": 2.3553389420275503,
+      "z_real_ohm": 0.004030595525141258,
+      "z_imag_ohm": 0.0031317899249979175,
+      "f_r_femm_2d": 1.920496476397762,
+      "r_ac_femm_ohm": 0.006621871850619483,
+      "rel_diff_femm_vs_symmetric_slab": 0.6429016033275651,
+      "rel_diff_femm_vs_dowell_m1": -0.1846199109056729,
+      "between_1d_brackets": true,
+      "note": "1-D slab factors assume an infinite-width foil. The 2-D FEMM foil also carries finite-width current crowding (higher surface field near the edges), so it need not equal either 1-D value; the 1-D factors bracket it here as a plausibility check only (not a gating check)."
+    },
+    "400_khz": {
+      "frequency_hz": 400000.0,
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 4.785322784897563,
+      "f_r_symmetric_slab": 2.3553389420275503,
+      "f_r_symmetric_slab_layer_solver": 2.3553389420275876,
+      "f_r_dowell_m1": 4.784565390008015,
+      "z_real_ohm": 0.008121208672110993,
+      "z_imag_ohm": 0.00839638539280254,
+      "f_r_femm_2d": 3.7065116310180395,
+      "r_ac_femm_ohm": 0.0127800521037502,
+      "rel_diff_femm_vs_symmetric_slab": 0.5736638005175412,
+      "rel_diff_femm_vs_dowell_m1": -0.2253190564061179,
+      "between_1d_brackets": true,
+      "note": "1-D slab factors assume an infinite-width foil. The 2-D FEMM foil also carries finite-width current crowding (higher surface field near the edges), so it need not equal either 1-D value; the 1-D factors bracket it here as a plausibility check only (not a gating check)."
+    }
+  },
+  "mesh_noise_check": {
+    "frequency_hz": 400000.0,
+    "fine_mesh_copper_mm": 0.015000000000000001,
+    "coarse_mesh_copper_mm": 0.025,
+    "fine_nodes": 32734,
+    "fine_elements": 65219,
+    "coarse_nodes": 15781,
+    "coarse_elements": 31313,
+    "r_ac_fine_ohm": 0.0127800521037502,
+    "r_ac_coarse_ohm": 0.0128321378155207,
+    "relative_difference": 0.004075547685382002,
+    "tolerance": 0.01,
+    "note": "two-mesh noise check only (coarse vs fine copper mesh); not a full mesh-convergence study"
+  },
+  "validation_checks": [
+    {
+      "name": "dc_resistance_matches_analytic",
+      "gating": true,
+      "passed": true,
+      "value": 5.659988139425488e-15,
+      "limit": 0.001,
+      "note": "|R_dc(FEMM 0 Hz) - rho*depth/(w*t)| / R_dc_analytic"
+    },
+    {
+      "name": "dc_current_matches_prescribed",
+      "gating": true,
+      "passed": true,
+      "value": 0.0,
+      "limit": 1e-06,
+      "note": "|I_FEMM - I_set| / I_set at 0 Hz"
+    },
+    {
+      "name": "dc_block_loss_equals_I2R",
+      "gating": true,
+      "passed": true,
+      "value": 8.930203508871275e-15,
+      "limit": 1e-05,
+      "note": "|P_block - Re(V*I)| / Re(V*I) at 0 Hz"
+    },
+    {
+      "name": "ac_100khz_finite_complex_impedance",
+      "gating": true,
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "note": "Re and Im of V/I are finite"
+    },
+    {
+      "name": "ac_100khz_current_matches_prescribed",
+      "gating": true,
+      "passed": true,
+      "value": 0.0,
+      "limit": 1e-05,
+      "note": "|I_FEMM - I_set| / I_set, prescribed peak current"
+    },
+    {
+      "name": "ac_100khz_block_loss_power_identity",
+      "gating": true,
+      "passed": true,
+      "value": 3.879956249327701e-10,
+      "limit": 1e-05,
+      "note": "|P_block(4) - 0.5*Re(V*I*)| / (0.5*Re(V*I*))"
+    },
+    {
+      "name": "ac_100khz_r_ac_exceeds_r_dc",
+      "gating": true,
+      "passed": true,
+      "value": 1.920496476397762,
+      "limit": 1.001,
+      "note": "R_ac / R_dc_analytic must exceed 1 (eddy-current loss raises resistance)"
+    },
+    {
+      "name": "ac_400khz_finite_complex_impedance",
+      "gating": true,
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "note": "Re and Im of V/I are finite"
+    },
+    {
+      "name": "ac_400khz_current_matches_prescribed",
+      "gating": true,
+      "passed": true,
+      "value": 0.0,
+      "limit": 1e-05,
+      "note": "|I_FEMM - I_set| / I_set, prescribed peak current"
+    },
+    {
+      "name": "ac_400khz_block_loss_power_identity",
+      "gating": true,
+      "passed": true,
+      "value": 6.798038676236261e-11,
+      "limit": 1e-05,
+      "note": "|P_block(4) - 0.5*Re(V*I*)| / (0.5*Re(V*I*))"
+    },
+    {
+      "name": "ac_400khz_r_ac_exceeds_r_dc",
+      "gating": true,
+      "passed": true,
+      "value": 3.7065116310180395,
+      "limit": 1.001,
+      "note": "R_ac / R_dc_analytic must exceed 1 (eddy-current loss raises resistance)"
+    },
+    {
+      "name": "r_ac_increases_with_frequency",
+      "gating": true,
+      "passed": true,
+      "value": 0.006158180253130716,
+      "limit": 0.0,
+      "note": "R_ac(400 kHz) > R_ac(100 kHz); difference in ohm"
+    },
+    {
+      "name": "equivalent_inductance_stable_across_frequency",
+      "gating": false,
+      "passed": true,
+      "value": 0.01153041311465977,
+      "limit": 0.05,
+      "note": "|L(hi)-L(lo)|/max(L); informative only (includes internal inductance)"
+    },
+    {
+      "name": "ac_400khz_mesh_noise_within_1pct",
+      "gating": true,
+      "passed": true,
+      "value": 0.004075547685382002,
+      "limit": 0.01,
+      "note": "|R_ac(mesh 0.025 mm) - R_ac(mesh 0.015 mm)| / R_ac(fine); nodes 15781 vs 32734"
+    }
+  ],
+  "status_rationale": "Real FEMM 4.2 planar AC magnetics solved at 100 kHz and 400 kHz (plus 0 Hz DC anchor and a second mesh at 400 kHz); complex circuit V/I/flux were read back and all gating checks (DC anchor, current constraint, power identity, R_ac > R_dc, R_ac increasing with frequency, two-mesh noise <= 1%) passed. This verifies only this bounded probe model.",
+  "limitations": [
+    "2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads or end effects.",
+    "No magnetic core, no neighbouring turns/layers, no explicit return conductor geometry; the A = 0 air-box boundary closes the return flux, so proximity effect from a real winding window is not represented.",
+    "Single series circuit with real prescribed peak current; only the self impedance Re(V/I), Im(V/I) of this one extrusion is read.",
+    "FEMM AC block integral (type 4) is the time-average resistive loss 0.5*Re(V*I*) for peak current excitation; at 0 Hz the same integral equals I^2*R. Both conventions were checked against Re(V*I*).",
+    "1-D slab references assume infinite width; the 2-D finite-width foil (10 mm x 0.5 mm) shows extra current crowding near the edges, so agreement with 1-D is not expected to be exact and the 1-D values are reported as brackets, not truth.",
+    "Mesh-noise check uses only two copper mesh sizes at the highest frequency; it is not a full mesh-convergence study and says nothing about 3-D accuracy.",
+    "Feasibility probe only: NOT a production AC adapter, NOT part of the L2 data factory or surrogate training data, and NOT a hardware design release (NOT_RELEASED)."
+  ],
+  "raw_artifacts": {
+    "temp_root": "D:\\Temp\\19863\\opencode\\femm_ac_probe_tmp",
+    "run_dir": "D:\\Temp\\19863\\opencode\\femm_ac_probe_tmp\\run_k3ij5gqx",
+    "files": [
+      {
+        "name": "ac_100khz_fine.ans",
+        "bytes": 4929074,
+        "sha256": "86eae0c451a1314931788ed0b784059e749eb51ed3e4944a73e7e4bb6d1c3dcd",
+        "deleted": true
+      },
+      {
+        "name": "ac_100khz_fine.fem",
+        "bytes": 1883,
+        "sha256": "9fe3087f6659b307e7ef4140dd50ddf47792ca515a5fbf26fa2168b5db614c10",
+        "deleted": true
+      },
+      {
+        "name": "ac_400khz_coarse.ans",
+        "bytes": 2323635,
+        "sha256": "8826c4ccff7c3219e134d7cd5e776f86943c0cb6fb31f9740c88ccd3e1641dd7",
+        "deleted": true
+      },
+      {
+        "name": "ac_400khz_coarse.fem",
+        "bytes": 1883,
+        "sha256": "7b729e5f8960bb4bcd3fed2f63fdaed142cc3767eee2fadf8c5bdb37f0737459",
+        "deleted": true
+      },
+      {
+        "name": "ac_400khz_fine.ans",
+        "bytes": 4930661,
+        "sha256": "2c6005b3669219a9c73a233ad7da7422b63b26cf990d8dec761060b7a7f0449d",
+        "deleted": true
+      },
+      {
+        "name": "ac_400khz_fine.fem",
+        "bytes": 1883,
+        "sha256": "23d61f68d7d47c636daeb376881002d856366c821172943f705eec8b5e4907b5",
+        "deleted": true
+      },
+      {
+        "name": "dc_0hz_fine.ans",
+        "bytes": 5128139,
+        "sha256": "867530d4c34606478a5567829e7e25e5cce9e49ed6c8c44f589d7690a1c7432b",
+        "deleted": true
+      },
+      {
+        "name": "dc_0hz_fine.fem",
+        "bytes": 1878,
+        "sha256": "a4ea65b464fe96b7f0382df9d441aeb6e9b7996868bd842e24e4e7f146f273a0",
+        "deleted": true
+      }
+    ],
+    "total_bytes": 17319036,
+    "file_count": 8,
+    "all_deleted": true,
+    "temp_dir_exists_after_cleanup": false
+  },
+  "errors": [],
+  "artifacts_written": {
+    "json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_ac_probe\\ac_magnetics_probe.json",
+    "md": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_ac_probe\\ac_magnetics_probe.md"
+  }
+}

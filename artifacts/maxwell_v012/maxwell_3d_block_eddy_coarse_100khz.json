@@ -1,0 +1,470 @@
+{
+  "schema_version": "maxwell_live_benchmark_v012",
+  "record_type": "exploratory_coarse_single_point_probe",
+  "benchmark_id": "model_A_single_copper_block",
+  "capability": "M08_Maxwell3D",
+  "source_tier": "L3_MAXWELL_3D_LIVE",
+  "hardware_release_status": "NOT_RELEASED",
+  "status": "UNVERIFIED_LIVE",
+  "verified_live": false,
+  "status_reason": "Real 100 kHz solve completed with is_solved=True, but adaptive passes did NOT converge (8 passes, 306 tets total, 44 tets in copper) and only one frequency was solved without a skin-depth mesh. Kept as coarse-mesh sensitivity evidence only.",
+  "timestamp_utc": "2026-12-28T03:45:00Z (approx; local 11:45 +08:00)",
+  "source_run": {
+    "probe_script": "D:/Temp/19863/opencode/maxwell_live_probe/probe_a4.py (exploratory, deleted after hashing)",
+    "project": "probe_a4.aedt / EC_Block",
+    "aedt_version_id": "2026.1",
+    "solution_type_runtime": "AC Magnetic",
+    "aedt_process_id": 10468,
+    "solve_s": 15.53,
+    "analyze_returned": true,
+    "is_solved": true,
+    "aedt_messages_after_analyze": [
+      "Project: probe_a4, Design: EC_Block (AC Magnetic), [info]  Verify conduction path: Conduction path validate success. (11:45:09 AM  Dec 28, 2026)",
+      "Project: probe_a4, Design: EC_Block (AC Magnetic), [warning]  Adaptive Passes did not converge based on specified criteria. (11:45:20 AM  Dec 28, 2026)",
+      "Project: probe_a4, Design: EC_Block (AC Magnetic), [info]  Normal completion of simulation on server: Local Machine. (11:45:21 AM  Dec 28, 2026)"
+    ],
+    "mesh_operation": "none (default initial mesh, adaptive max 8 passes, PercentError 1.0, PercentRefinement 20)",
+    "setup_frequency": "100kHz"
+  },
+  "mesh_statistics": {
+    "total_mesh_elements": 306,
+    "objects": {
+      "cu_block": {
+        "num_tets": 44,
+        "min_edge_length": 2.83945,
+        "max_edge_length": 5.61249,
+        "rms_edge_length": 5.16104,
+        "min_tet_vol": 0.520833,
+        "max_tet_vol": 2.08333,
+        "mean_tet_vol": 1.13636
+      },
+      "Region": {
+        "num_tets": 262,
+        "min_edge_length": 3.94724,
+        "max_edge_length": 13.1244,
+        "rms_edge_length": 7.68968,
+        "min_tet_vol": 1.25,
+        "max_tet_vol": 75.8032,
+        "mean_tet_vol": 16.0305
+      }
+    }
+  },
+  "mesh_statistics_raw_text": "Maxwell 3D Mesh Statistics\n  Project:           probe_a4\n  Design:            EC_Block\n  Solution setup:    Setup_EC\n\nTotal number of mesh elements: 306\n         |     Num Tets  | Min edge length  | Max edge length  | RMS edge length  |     Min tet vol  |     Max tet vol  |    Mean tet vol  |  Std Devn (vol)  |\ncu_block |           44  |         2.83945  |         5.61249  |         5.16104  |        0.520833  |         2.08333  |         1.13636  |         0.54188  |\n  Region |          262  |         3.94724  |         13.1244  |         7.68968  |            1.25  |         75.8032  |         16.0305  |         12.9879  |\n\n |\n",
+  "raw_extraction": {
+    "solid_loss_w": 7.726201161e-05,
+    "source_file": "EC_Block.results/DV45_SOL8_PD0_V0.sd",
+    "sd_files": [
+      {
+        "relative_path": "EC_Block.results/DV45_SOL7_PD0_V0.sd",
+        "size_bytes": 1177,
+        "sha256": "4c52d72e27f880aa29c6d0108ff66fac439b1784411b4e93425144a83ccdb564",
+        "entries": [
+          {
+            "frequency_hz": 1.0,
+            "solid_loss_w": 6.992599837e-05,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          },
+          {
+            "frequency_hz": 2.0,
+            "solid_loss_w": 6.989763527e-05,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          },
+          {
+            "frequency_hz": 3.0,
+            "solid_loss_w": 7.166516101e-05,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          },
+          {
+            "frequency_hz": 4.0,
+            "solid_loss_w": 7.389461089e-05,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          },
+          {
+            "frequency_hz": 5.0,
+            "solid_loss_w": 7.470036275e-05,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          },
+          {
+            "frequency_hz": 6.0,
+            "solid_loss_w": 7.502468897e-05,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          },
+          {
+            "frequency_hz": 7.0,
+            "solid_loss_w": 7.529895804e-05,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          },
+          {
+            "frequency_hz": 8.0,
+            "solid_loss_w": 7.726201161e-05,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          }
+        ]
+      },
+      {
+        "relative_path": "EC_Block.results/DV45_SOL8_PD0_V0.sd",
+        "size_bytes": 148,
+        "sha256": "9cabdc486fc68c38039e95639d249fd17bb8f6578427487b5899b760c6b41f1d",
+        "entries": [
+          {
+            "frequency_hz": 100000.0,
+            "solid_loss_w": 7.726201161e-05,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          }
+        ]
+      }
+    ],
+    "pyaedt_solution_data_solid_loss_mw": [
+      [
+        0.0001
+      ],
+      [
+        0.0
+      ]
+    ],
+    "note": "PyAEDT get_solution_data returned 0.07726201161 (display unit mW); raw .sd SL = 7.726201161e-5 W."
+  },
+  "derived": {
+    "r_dc_uniform_ohm": 0.00013793103448275863,
+    "r_ac_total_ohm": 0.00015452402322,
+    "r_ac_over_r_dc": 1.1202991683449999,
+    "analytic_isolated_two_sided_factor": 1.1689411211833665,
+    "analytic_isolated_ratio_error_pct": -4.161197853072734,
+    "analytic_single_sided_factor": 2.3552294326741863,
+    "analytic_single_sided_ratio_error_pct": -52.43354414635587
+  },
+  "comparison_with_final_converged_run": {
+    "final_raw_solid_loss_w_100khz": 0.0001167804199,
+    "coarse_to_final_loss_ratio": 0.661600734747829,
+    "note": "The unconverged coarse mesh under-predicts the 100 kHz SolidLoss by ~34% relative to the skin-mesh adaptive-converged run."
+  },
+  "raw_cleanup": {
+    "workdir": "D:\\Temp\\19863\\opencode\\maxwell_live_20261228_114041",
+    "allowed_root": "D:\\Temp\\19863\\opencode",
+    "existed_before_cleanup": true,
+    "removed": true,
+    "deleted_file_count": 57,
+    "total_bytes_deleted": 656664,
+    "deleted_files": [
+      {
+        "relative_path": "meshstats_a2.ms",
+        "size_bytes": 120,
+        "sha256": "bb0ccdbf35fda38d77ae823fecf254897b2b74cf78eee771c75f78db7e0e6e9a"
+      },
+      {
+        "relative_path": "probe_a.aedt",
+        "size_bytes": 4530,
+        "sha256": "70c34b68c23b756074c98d059e436d7da7ceda191d48c3118ba14cc2eb0c7ea2"
+      },
+      {
+        "relative_path": "probe_a.log",
+        "size_bytes": 934,
+        "sha256": "29973a060e5eeabcc9e6d3c907e8dbf2ca30b23ba81a7a3010cf12345e526b76"
+      },
+      {
+        "relative_path": "probe_a2.aedt",
+        "size_bytes": 26860,
+        "sha256": "c5249d9a81fd87a20b4f8a1daa9b37faef6056e63716d0bfd8efa84ce7285a72"
+      },
+      {
+        "relative_path": "probe_a2.aedtresults/EC_Block.asol",
+        "size_bytes": 1955,
+        "sha256": "0df3c722c2cd591251e298103e33f1e9baa6acc8509baed6179a96c25da311f2"
+      },
+      {
+        "relative_path": "probe_a2.aedtresults/ManagedFiles_Design0.asol",
+        "size_bytes": 103,
+        "sha256": "0a0f5ad3e13291a83f88c209b53452532ae49c49dfed2a9954a96814aefc00e3"
+      },
+      {
+        "relative_path": "probe_a2.aedtresults/mf_0/GeometryCache/CacheDataVersion.tmp",
+        "size_bytes": 111,
+        "sha256": "5c8f6af255c5ff0e06c7ae0c66ebf893c5c0d46662abcefc284eaa6ef044121f"
+      },
+      {
+        "relative_path": "probe_a2.aedtresults/mf_0/GeometryCache/InterrogationCache.tmp",
+        "size_bytes": 524,
+        "sha256": "163eb813ae7e911c5ee340156f219b3cfa008d35ab58d4a357f7df81a4d732d8"
+      },
+      {
+        "relative_path": "probe_a2.aedtresults/mf_0/GeometryCache/OperationDataCache.tmp",
+        "size_bytes": 12,
+        "sha256": "09f4493a7016a764f6190b5e84a16d72f8d5f85c3119f6b4d79f2785b628881c"
+      },
+      {
+        "relative_path": "probe_a2.aedtresults/mf_0/svcache/HDR0CAE3903617984293575.tmp",
+        "size_bytes": 317,
+        "sha256": "6875c1ad658fdec29b20887c2db9376886e3dce76591fecb03d99792076e6467"
+      },
+      {
+        "relative_path": "probe_a2.aedtresults/mf_0/ValidationCache",
+        "size_bytes": 48,
+        "sha256": "17ee84cfab1c5d89ecc02b79a8397ce534dc35c5c18cced9e58515d7843ccfa4"
+      },
+      {
+        "relative_path": "probe_a2.log",
+        "size_bytes": 6039,
+        "sha256": "353fdd27c4bc865634959de05041b38b2da29544d88111bb082313b4ae68c4d6"
+      },
+      {
+        "relative_path": "probe_a2.pyaedt/EC_Block/pyaedt_config.acf",
+        "size_bytes": 1001,
+        "sha256": "b76acf1a4ecb8c7f14f031f2714f3159b5fb36df0db5f322e6686967e3b2cc04"
+      },
+      {
+        "relative_path": "probe_a2_diag.json",
+        "size_bytes": 7529,
+        "sha256": "01809227555a16043af11b0b478c7f01d89c01e7a6e85f3da6ef0b54fdc790a0"
+      },
+      {
+        "relative_path": "probe_a3_out.json",
+        "size_bytes": 6063,
+        "sha256": "f38ba568d944a2b8152a9a0b3682c7d84521917e3da4f0e758bd36a3f589f3f7"
+      },
+      {
+        "relative_path": "probe_a4.aedt",
+        "size_bytes": 26327,
+        "sha256": "d6a9a72cd3f45c8d06628e1c32b9988ef069acccd6e0c6ccc2d763b2d4b6211a"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.asol",
+        "size_bytes": 4571,
+        "sha256": "d8eeaafa0558648e992aa2a9e38b3bb87aba97d340466dd7b1a5d356435278bc"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_MI0_V2.sd/initial.stats",
+        "size_bytes": 684,
+        "sha256": "99271fdc5f76367e4b0b896966d9dbbabcd2abeac328c34dd3545447357b44c7"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_S6_MI0_V0.sd/current.stats",
+        "size_bytes": 684,
+        "sha256": "330a66b00f020d7e7a6a6c9da6284b2f9dbecddaceefc760792e05bd78f6a489"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_S6_V0.cmesh48/current.ngmesh",
+        "size_bytes": 59998,
+        "sha256": "3e51fc1d1a7ad534562d5118437036a1c0869b0ead8122978a4816417d802ae0"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_S6_V0.profile",
+        "size_bytes": 9317,
+        "sha256": "deb49b0edaf8d6a70e6753d9241fbcebae6ca09122906aaca7d641ab49a8f48f"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_S6_V0_P1.adp",
+        "size_bytes": 201,
+        "sha256": "fe77a61c356c64786f1fbf910fe56759da5d3cf71d7dd2a030ac632f7b58049c"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_S6_V0_P2.adp",
+        "size_bytes": 229,
+        "sha256": "2db2f060931fd1f6dfe3d3027b79bc18272e57a17faf2b5e5306814f38d4b262"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_S6_V0_P3.adp",
+        "size_bytes": 250,
+        "sha256": "b4b684a012f8308b61ae26aebe7cb815c7ccb7b3f5c290ada06691d23b806730"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_S6_V0_P4.adp",
+        "size_bytes": 295,
+        "sha256": "d79f0fb959d93dadb516b15902565e090ff1f42d610eca0d23c003c085e47b62"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_S6_V0_P5.adp",
+        "size_bytes": 326,
+        "sha256": "2b4450d8df629368a8f23a64817e94dc9c97c39eee9b3cd4f11f1877a1981c45"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_S6_V0_P6.adp",
+        "size_bytes": 371,
+        "sha256": "1bca36a9b4069c6d4bbf7ec6dd30cb3effd933a7734576ce7a26a9cbc0d14ff3"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_S6_V0_P7.adp",
+        "size_bytes": 437,
+        "sha256": "c6be1686923a88b236da0c6d13c85e083a158d2e10e450d56b47c0e3f088241e"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_S6_V0_P8.adp",
+        "size_bytes": 530,
+        "sha256": "cb84b4574acba7ae45bf9f6ee5a58b5c4b4f36397c0ef33fea5e6f7c2b84135d"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL7_NFSP10_V0.sd",
+        "size_bytes": 377,
+        "sha256": "ee0c6d520a048d05ed5dbeb382766b36a1f5da3347fd3fcad9f349fa6ec9f822"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL7_PD0_V0.sd",
+        "size_bytes": 1177,
+        "sha256": "4c52d72e27f880aa29c6d0108ff66fac439b1784411b4e93425144a83ccdb564"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_NFSP10_V9.sd",
+        "size_bytes": 48,
+        "sha256": "94cd06ee38f86dfeeffd36d1871110c35cf0121024234ffda1e6490d8feb6cdd"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_PD0_V0.sd",
+        "size_bytes": 148,
+        "sha256": "9cabdc486fc68c38039e95639d249fd17bb8f6578427487b5899b760c6b41f1d"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_V9.Field50/FieldData",
+        "size_bytes": 212626,
+        "sha256": "ad79387163332ce0377be6b873b7468f1019d4b542c76f3f05c67411802aea64"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_V9.Field50/fields.blo",
+        "size_bytes": 59996,
+        "sha256": "2d0f23d54dbf55b47b59f9d4a56215c8788b4ea2a73bdf2dd61b4f96fb1456fa"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_V9.Field50/fields.hdr",
+        "size_bytes": 166,
+        "sha256": "4b7c41aa889e722e5ae69d35fc34d25f9b7806be67abd22a52a83a73322c6068"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_V9.Field50/fields.hlo",
+        "size_bytes": 59996,
+        "sha256": "2053855eb8cda166c516cfde1ff6fabb3c47e000879e43620779c1f2e2474c8b"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_V9.Field50/fields.sat",
+        "size_bytes": 3285,
+        "sha256": "280ecb688083a8206fa12d53a222499bc3df8692a1eef2d0f821d04e2b469fbf"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_V9.Field50/fields.sls",
+        "size_bytes": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_V9.Field50/fields.sstr",
+        "size_bytes": 6920,
+        "sha256": "7861d539fa897ed4e121e015783b73d681fc3d08d126c0e205b543db870d5de6"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_V9.Field50/fields.sstr_ac",
+        "size_bytes": 13256,
+        "sha256": "224f5b340bb68bc4a061a97c62a6b443d51b68abae31f924f28b648796738a32"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_V9.Field50/fields.str",
+        "size_bytes": 30612,
+        "sha256": "a97b255c7c34ccf1487e2940b274a195e3ee9179ad6fa7860d5bcb14d705dafb"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_V9.Field50/fields.str_ac",
+        "size_bytes": 59988,
+        "sha256": "e2e3bedadf16704158f20f773bfe4e7fe27f68c35607a1b35a8b47a2483d82fa"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_V9.Field50/fields.stt",
+        "size_bytes": 403,
+        "sha256": "1020888b2465ba806a40910adfbf8dad9c3c45775020aef8ee091d811bd06012"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/EC_Block.results/DV45_V2.imesh/initial.ngmesh",
+        "size_bytes": 31361,
+        "sha256": "24661075cd914c51c2963ca3cb161220a69e13ab132d489ebdd43884f47b608f"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/ManagedFiles_Design0.asol",
+        "size_bytes": 135,
+        "sha256": "4d394489dd44bb300b4e02728779a5e3f04d37c1102cdda3caaa2107fb995191"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/mf_0/GeometryCache/CacheDataVersion.tmp",
+        "size_bytes": 111,
+        "sha256": "5c8f6af255c5ff0e06c7ae0c66ebf893c5c0d46662abcefc284eaa6ef044121f"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/mf_0/GeometryCache/InterrogationCache.tmp",
+        "size_bytes": 550,
+        "sha256": "0bda6e4ba7a951c36e4d64eccc2cf3a9ce91aa92ae36db4cad782cf48886aa98"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/mf_0/GeometryCache/OperationDataCache.tmp",
+        "size_bytes": 12,
+        "sha256": "09f4493a7016a764f6190b5e84a16d72f8d5f85c3119f6b4d79f2785b628881c"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/mf_0/svcache/HDR0E911046817984295055.tmp",
+        "size_bytes": 1097,
+        "sha256": "e044c9804b43258fb2fe72dc4c01e066e9a7d287573d0044a79141b2305889de"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/mf_0/svcache/min0ECC10468179842952310.tmp",
+        "size_bytes": 90,
+        "sha256": "98ee98e2dc5a48133dcb662d01e15692f6e40c01284270acfbe887f10953847c"
+      },
+      {
+        "relative_path": "probe_a4.aedtresults/mf_0/ValidationCache",
+        "size_bytes": 48,
+        "sha256": "17ee84cfab1c5d89ecc02b79a8397ce534dc35c5c18cced9e58515d7843ccfa4"
+      },
+      {
+        "relative_path": "probe_a4.log",
+        "size_bytes": 4112,
+        "sha256": "3e415c4fb4d0949aa2f12cf347a0d11f8498335e72b7b926994c5237b2e30029"
+      },
+      {
+        "relative_path": "probe_a4.pyaedt/EC_Block/pyaedt_config.acf",
+        "size_bytes": 1001,
+        "sha256": "b76acf1a4ecb8c7f14f031f2714f3159b5fb36df0db5f322e6686967e3b2cc04"
+      },
+      {
+        "relative_path": "probe_a4_diag.json",
+        "size_bytes": 6727,
+        "sha256": "d3b6b0b41b6933b940ca60e60ba1d5bbd8311194f1fdc442f5a3bde78c73d9fc"
+      },
+      {
+        "relative_path": "probe_a4_meshstats.ms",
+        "size_bytes": 645,
+        "sha256": "4fae677bf2e6791d7cb12e07d01f8c3d79ae4eeb47f1b976ea200db17447a1e4"
+      },
+      {
+        "relative_path": "probe_a_diag.json",
+        "size_bytes": 1407,
+        "sha256": "1f9d119b9eb7606f33d7278a46f92d256543dd47eb95a6a39ed126838058dc70"
+      }
+    ],
+    "deleted_dirs": [
+      "probe_a.aedtresults",
+      "probe_a2.aedtresults",
+      "probe_a2.aedtresults/mf_0",
+      "probe_a2.aedtresults/mf_0/GeometryCache",
+      "probe_a2.aedtresults/mf_0/GeometryCache/BodyCache",
+      "probe_a2.aedtresults/mf_0/svcache",
+      "probe_a2.pyaedt",
+      "probe_a2.pyaedt/EC_Block",
+      "probe_a4.aedtresults",
+      "probe_a4.aedtresults/EC_Block.results",
+      "probe_a4.aedtresults/EC_Block.results/DV45_MI0_V2.sd",
+      "probe_a4.aedtresults/EC_Block.results/DV45_S6_MI0_V0.sd",
+      "probe_a4.aedtresults/EC_Block.results/DV45_S6_V0.cmesh48",
+      "probe_a4.aedtresults/EC_Block.results/DV45_SOL8_V9.Field50",
+      "probe_a4.aedtresults/EC_Block.results/DV45_V2.imesh",
+      "probe_a4.aedtresults/mf_0",
+      "probe_a4.aedtresults/mf_0/GeometryCache",
+      "probe_a4.aedtresults/mf_0/GeometryCache/BodyCache",
+      "probe_a4.aedtresults/mf_0/svcache",
+      "probe_a4.pyaedt",
+      "probe_a4.pyaedt/EC_Block"
+    ],
+    "error": null,
+    "status": "deleted_after_hash_manifest"
+  }
+}

@@ -1,0 +1,2862 @@
+{
+  "schema_version": "new_data_summary_v1",
+  "generated_at": "2026-12-28T04:14:53+00:00",
+  "counts": {
+    "total_items": 35,
+    "verified": 10,
+    "unverified": 23,
+    "not_found": 2,
+    "present_items": 33,
+    "by_status": {
+      "VERIFIED": 10,
+      "UNVERIFIED": 23,
+      "NOT_FOUND": 2
+    },
+    "by_kind": {
+      "dataset_json": 6,
+      "dataset_jsonl": 4,
+      "dataset_manifest": 3,
+      "dataset_readme": 1,
+      "femm_ac_probe": 1,
+      "femm_n20_full_summary": 1,
+      "femm_n20_mesh_sensitivity": 1,
+      "maxwell_result": 7,
+      "maxwell_validation_summary": 1,
+      "misc_presence": 1,
+      "plecs_live": 1,
+      "plecs_structure": 1,
+      "research_doc": 7
+    }
+  },
+  "items": [
+    {
+      "path": "artifacts/maxwell_v012/exploratory_failures.json",
+      "exists": true,
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": null,
+        "model_info": null,
+        "tier": null,
+        "hardware_release_status": "NOT_RELEASED",
+        "frequencies_hz": null,
+        "r_ac_ohm": null,
+        "r_dc_ohm": null,
+        "r_ac_over_r_dc": null,
+        "r_ac_by_frequency": null,
+        "analytical": null,
+        "solved": null,
+        "solved_flags": null,
+        "verified_flags": null,
+        "cleanup_ok": null,
+        "cleanup": null,
+        "status_texts": null,
+        "r_ac_sources": null,
+        "r_dc_sources": null
+      },
+      "notes": [
+        "缺少明确 solved/is_solved=true 证据",
+        "失败/错误字段: failures 非空(2)",
+        "缺少有效 R_ac",
+        "未记录清理信息"
+      ]
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_block_eddy.json",
+      "exists": true,
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": "model_A_single_copper_block",
+        "model_info": {
+          "benchmark_id": "model_A_single_copper_block",
+          "name": "copper_58e6",
+          "project_name": "maxwell_3d_block_eddy",
+          "design_name": "EC_Block",
+          "model.benchmark_id": "model_A_single_copper_block"
+        },
+        "tier": "L3_MAXWELL_3D_LIVE",
+        "hardware_release_status": "NOT_RELEASED",
+        "frequencies_hz": [
+          1000.0,
+          10000.0,
+          100000.0,
+          400000.0
+        ],
+        "r_ac_ohm": 0.0001380665977,
+        "r_dc_ohm": 0.00013793103448275863,
+        "r_ac_over_r_dc": 1.000982833325,
+        "r_ac_by_frequency": [
+          {
+            "frequency_hz": 1000.0,
+            "r_ac_ohm": 0.0001380665977,
+            "r_dc_ohm": 0.00013793103448275863,
+            "r_ac_over_r_dc": 1.000982833325,
+            "error_vs_analytic_pct": 0.09646112299418422
+          },
+          {
+            "frequency_hz": 10000.0,
+            "r_ac_ohm": 0.00014802531494,
+            "r_dc_ohm": 0.00013793103448275863,
+            "r_ac_over_r_dc": 1.073183533315,
+            "error_vs_analytic_pct": 7.123490502676175
+          },
+          {
+            "frequency_hz": 100000.0,
+            "r_ac_ohm": 0.0002335608398,
+            "r_dc_ohm": 0.00013793103448275863,
+            "r_ac_over_r_dc": 1.69331608855,
+            "error_vs_analytic_pct": 44.858971753494956
+          },
+          {
+            "frequency_hz": 400000.0,
+            "r_ac_ohm": 0.0004602984254,
+            "r_dc_ohm": 0.00013793103448275863,
+            "r_ac_over_r_dc": 3.33716358415,
+            "error_vs_analytic_pct": 41.69165593183425
+          }
+        ],
+        "analytical": {
+          "postchecks.low_frequency_dc_scale_consistency.analytic_ratio": 1.0000182045347594,
+          "postchecks.low_frequency_dc_scale_consistency.error_pct": 0.09646112299418422,
+          "highest_frequency_within_20pct_of_analytic.passed": false,
+          "highest_frequency_within_20pct_of_analytic.frequency_hz": 400000.0,
+          "highest_frequency_within_20pct_of_analytic.fem_ratio": 3.33716358415,
+          "highest_frequency_within_20pct_of_analytic.analytic_ratio": 2.3552294326741863,
+          "highest_frequency_within_20pct_of_analytic.error_pct": 41.69165593183425,
+          "highest_frequency_within_20pct_of_analytic.tolerance_pct": 20.0,
+          "postchecks.highest_frequency_within_20pct_of_analytic.analytic_ratio": 2.3552294326741863,
+          "postchecks.highest_frequency_within_20pct_of_analytic.error_pct": 41.69165593183425,
+          "model.matching_reference": "isolated_two_sided",
+          "max_error_vs_analytic_pct": 44.858971753494956
+        },
+        "solved": true,
+        "solved_flags": {
+          "solve.is_solved": true
+        },
+        "verified_flags": {
+          "verified_live": false
+        },
+        "cleanup_ok": true,
+        "cleanup": {
+          "raw_cleanup.existed_before_cleanup": true,
+          "raw_cleanup.removed": true,
+          "raw_cleanup.deleted_file_count": 37,
+          "raw_cleanup.total_bytes_deleted": 63088586,
+          "raw_cleanup.deleted_files": "<list len=37>",
+          "raw_cleanup.deleted_dirs": [
+            "maxwell_3d_block_eddy.aedtresults",
+            "maxwell_3d_block_eddy.aedtresults/EC_Block.results",
+            "maxwell_3d_block_eddy.aedtresults/EC_Block.results/DV45_MI0_V2.sd",
+            "maxwell_3d_block_eddy.aedtresults/EC_Block.results/DV45_S6_MI0_V0.sd",
+            "…+9"
+          ]
+        },
+        "status_texts": [
+          "UNVERIFIED_LIVE"
+        ],
+        "r_ac_sources": [
+          "r_ac_total_ohm",
+          "r_ac_total_ohm",
+          "r_ac_total_ohm"
+        ],
+        "r_dc_sources": [
+          "r_dc_uniform_single_conductor_ohm",
+          "r_dc_uniform_total_ohm",
+          "r_dc_uniform_total_ohm"
+        ],
+        "r_ac_values_ohm": [
+          0.0001380665977,
+          0.00014802531494,
+          0.0002335608398,
+          0.0004602984254,
+          0.0001380665977,
+          0.00014802531494,
+          0.0002335608398,
+          0.0004602984254
+        ]
+      },
+      "notes": [
+        "状态未通过: UNVERIFIED_LIVE",
+        "verified 标志为 false: verified_live",
+        "失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic",
+        "Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.",
+        "Hardware remains NOT_RELEASED; no design release, fabrication or energization is implied."
+      ]
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_block_eddy_coarse_100khz.json",
+      "exists": true,
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": "model_A_single_copper_block",
+        "model_info": {
+          "benchmark_id": "model_A_single_copper_block",
+          "project": "probe_a4.aedt / EC_Block"
+        },
+        "tier": "L3_MAXWELL_3D_LIVE",
+        "hardware_release_status": "NOT_RELEASED",
+        "frequencies_hz": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          100000.0
+        ],
+        "r_ac_ohm": 0.00015452402322,
+        "r_dc_ohm": 0.00013793103448275863,
+        "r_ac_over_r_dc": 1.1202991683449999,
+        "r_ac_by_frequency": null,
+        "analytical": {
+          "derived.analytic_isolated_two_sided_factor": 1.1689411211833665,
+          "derived.analytic_isolated_ratio_error_pct": -4.161197853072734,
+          "derived.analytic_single_sided_factor": 2.3552294326741863,
+          "derived.analytic_single_sided_ratio_error_pct": -52.43354414635587,
+          "comparison_with_final_converged_run.final_raw_solid_loss_w_100khz": 0.0001167804199,
+          "comparison_with_final_converged_run.coarse_to_final_loss_ratio": 0.661600734747829
+        },
+        "solved": true,
+        "solved_flags": {
+          "source_run.is_solved": true
+        },
+        "verified_flags": {
+          "verified_live": false
+        },
+        "cleanup_ok": true,
+        "cleanup": {
+          "raw_cleanup.existed_before_cleanup": true,
+          "raw_cleanup.removed": true,
+          "raw_cleanup.deleted_file_count": 57,
+          "raw_cleanup.total_bytes_deleted": 656664,
+          "raw_cleanup.deleted_files": "<list len=57>",
+          "raw_cleanup.deleted_dirs": [
+            "probe_a.aedtresults",
+            "probe_a2.aedtresults",
+            "probe_a2.aedtresults/mf_0",
+            "probe_a2.aedtresults/mf_0/GeometryCache",
+            "…+17"
+          ]
+        },
+        "status_texts": [
+          "UNVERIFIED_LIVE"
+        ],
+        "r_ac_sources": [
+          "r_ac_total_ohm"
+        ],
+        "r_dc_sources": [
+          "r_dc_uniform_ohm"
+        ]
+      },
+      "notes": [
+        "状态未通过: UNVERIFIED_LIVE",
+        "verified 标志为 false: verified_live",
+        "Real 100 kHz solve completed with is_solved=True, but adaptive passes did NOT converge (8 passes, 306 tets total, 44 tets in copper) and only one frequency was solved without a sk…"
+      ]
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_block_length40_control_100khz.json",
+      "exists": true,
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": "model_A_single_copper_block",
+        "model_info": {
+          "benchmark_id": "model_A_single_copper_block",
+          "name": "copper_58e6",
+          "project_name": "maxwell_3d_block_length40_control_100khz",
+          "design_name": "EC_Block",
+          "model.benchmark_id": "model_A_single_copper_block"
+        },
+        "tier": "L3_MAXWELL_3D_LIVE",
+        "hardware_release_status": "NOT_RELEASED",
+        "frequencies_hz": [
+          100000.0
+        ],
+        "r_ac_ohm": 0.0004623871796,
+        "r_dc_ohm": 0.00027586206896551725,
+        "r_ac_over_r_dc": 1.67615352605,
+        "r_ac_by_frequency": [
+          {
+            "frequency_hz": 100000.0,
+            "r_ac_ohm": 0.0004623871796,
+            "r_dc_ohm": 0.00027586206896551725,
+            "r_ac_over_r_dc": 1.67615352605,
+            "error_vs_analytic_pct": 43.39075729949185
+          }
+        ],
+        "analytical": {
+          "highest_frequency_within_20pct_of_analytic.passed": false,
+          "highest_frequency_within_20pct_of_analytic.frequency_hz": 100000.0,
+          "highest_frequency_within_20pct_of_analytic.fem_ratio": 1.67615352605,
+          "highest_frequency_within_20pct_of_analytic.analytic_ratio": 1.1689411211833665,
+          "highest_frequency_within_20pct_of_analytic.error_pct": 43.39075729949185,
+          "highest_frequency_within_20pct_of_analytic.tolerance_pct": 20.0,
+          "postchecks.highest_frequency_within_20pct_of_analytic.analytic_ratio": 1.1689411211833665,
+          "postchecks.highest_frequency_within_20pct_of_analytic.error_pct": 43.39075729949185,
+          "model.matching_reference": "isolated_two_sided",
+          "model.trailing_reference": "single_sided_dowell_m1",
+          "analytic_matching.frequency_hz": 100000.0,
+          "max_error_vs_analytic_pct": 43.39075729949185
+        },
+        "solved": true,
+        "solved_flags": {
+          "solve.is_solved": true
+        },
+        "verified_flags": {
+          "verified_live": false
+        },
+        "cleanup_ok": true,
+        "cleanup": {
+          "raw_cleanup.existed_before_cleanup": true,
+          "raw_cleanup.removed": true,
+          "raw_cleanup.deleted_file_count": 36,
+          "raw_cleanup.total_bytes_deleted": 99163706,
+          "raw_cleanup.deleted_files": "<list len=36>",
+          "raw_cleanup.deleted_dirs": [
+            "maxwell_3d_block_length40_control_100khz.aedtresults",
+            "maxwell_3d_block_length40_control_100khz.aedtresults/EC_Block.results",
+            "maxwell_3d_block_length40_control_100khz.aedtresults/EC_Block.results/DV45_MI0_V2.sd",
+            "maxwell_3d_block_length40_control_100khz.aedtresults/EC_Block.results/DV45_S6_MI0_V0.sd",
+            "…+9"
+          ]
+        },
+        "status_texts": [
+          "UNVERIFIED_LIVE"
+        ],
+        "r_ac_sources": [
+          "r_ac_total_ohm"
+        ],
+        "r_dc_sources": [
+          "r_dc_uniform_single_conductor_ohm",
+          "r_dc_uniform_total_ohm"
+        ]
+      },
+      "notes": [
+        "状态未通过: UNVERIFIED_LIVE",
+        "verified 标志为 false: verified_live",
+        "失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic",
+        "Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.",
+        "Hardware remains NOT_RELEASED; no design release, fabrication or energization is implied."
+      ]
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_block_thin_control_1p6mhz.json",
+      "exists": true,
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": "model_A_single_copper_block",
+        "model_info": {
+          "benchmark_id": "model_A_single_copper_block",
+          "name": "copper_58e6",
+          "project_name": "maxwell_3d_block_thin_control_1p6mhz",
+          "design_name": "EC_Block",
+          "model.benchmark_id": "model_A_single_copper_block"
+        },
+        "tier": "L3_MAXWELL_3D_LIVE",
+        "hardware_release_status": "NOT_RELEASED",
+        "frequencies_hz": [
+          1600000.0
+        ],
+        "r_ac_ohm": 0.0011677389672,
+        "r_dc_ohm": 0.0006896551724137932,
+        "r_ac_over_r_dc": 1.69322150244,
+        "r_ac_by_frequency": [
+          {
+            "frequency_hz": 1600000.0,
+            "r_ac_ohm": 0.0011677389672,
+            "r_dc_ohm": 0.0006896551724137932,
+            "r_ac_over_r_dc": 1.69322150244,
+            "error_vs_analytic_pct": 57.91110119289138
+          }
+        ],
+        "analytical": {
+          "highest_frequency_within_20pct_of_analytic.passed": false,
+          "highest_frequency_within_20pct_of_analytic.frequency_hz": 1600000.0,
+          "highest_frequency_within_20pct_of_analytic.fem_ratio": 1.69322150244,
+          "highest_frequency_within_20pct_of_analytic.analytic_ratio": 1.0722624879752425,
+          "highest_frequency_within_20pct_of_analytic.error_pct": 57.91110119289138,
+          "highest_frequency_within_20pct_of_analytic.tolerance_pct": 20.0,
+          "postchecks.highest_frequency_within_20pct_of_analytic.analytic_ratio": 1.0722624879752425,
+          "postchecks.highest_frequency_within_20pct_of_analytic.error_pct": 57.91110119289138,
+          "model.matching_reference": "isolated_two_sided",
+          "model.trailing_reference": "single_sided_dowell_m1",
+          "analytic_matching.frequency_hz": 1600000.0,
+          "max_error_vs_analytic_pct": 57.91110119289138
+        },
+        "solved": true,
+        "solved_flags": {
+          "solve.is_solved": true
+        },
+        "verified_flags": {
+          "verified_live": false
+        },
+        "cleanup_ok": true,
+        "cleanup": {
+          "raw_cleanup.existed_before_cleanup": true,
+          "raw_cleanup.removed": true,
+          "raw_cleanup.deleted_file_count": 38,
+          "raw_cleanup.total_bytes_deleted": 40871795,
+          "raw_cleanup.deleted_files": "<list len=38>",
+          "raw_cleanup.deleted_dirs": [
+            "maxwell_3d_block_thin_control_1p6mhz.aedtresults",
+            "maxwell_3d_block_thin_control_1p6mhz.aedtresults/EC_Block.results",
+            "maxwell_3d_block_thin_control_1p6mhz.aedtresults/EC_Block.results/DV45_MI0_V2.sd",
+            "maxwell_3d_block_thin_control_1p6mhz.aedtresults/EC_Block.results/DV45_S6_MI0_V0.sd",
+            "…+9"
+          ]
+        },
+        "status_texts": [
+          "UNVERIFIED_LIVE"
+        ],
+        "r_ac_sources": [
+          "r_ac_total_ohm"
+        ],
+        "r_dc_sources": [
+          "r_dc_uniform_single_conductor_ohm",
+          "r_dc_uniform_total_ohm"
+        ]
+      },
+      "notes": [
+        "状态未通过: UNVERIFIED_LIVE",
+        "verified 标志为 false: verified_live",
+        "失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic",
+        "Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.",
+        "Hardware remains NOT_RELEASED; no design release, fabrication or energization is implied."
+      ]
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_two_foils.json",
+      "exists": true,
+      "kind": "maxwell_result",
+      "status": "VERIFIED",
+      "metrics": {
+        "model": "model_B_two_parallel_foils",
+        "model_info": {
+          "benchmark_id": "model_B_two_parallel_foils",
+          "name": "copper_58e6",
+          "project_name": "maxwell_3d_two_foils",
+          "design_name": "EC_TwoFoil",
+          "model.benchmark_id": "model_B_two_parallel_foils"
+        },
+        "tier": "L3_MAXWELL_3D_LIVE",
+        "hardware_release_status": "NOT_RELEASED",
+        "frequencies_hz": [
+          100000.0,
+          400000.0
+        ],
+        "r_ac_ohm": 0.0005232790402,
+        "r_dc_ohm": 0.00013793103448275863,
+        "r_ac_over_r_dc": 1.8968865207249999,
+        "r_ac_by_frequency": [
+          {
+            "frequency_hz": 100000.0,
+            "r_ac_ohm": 0.0005232790402,
+            "r_dc_ohm": 0.00027586206896551725,
+            "r_ac_over_r_dc": 1.8968865207249999,
+            "error_vs_analytic_pct": -19.46064810462106
+          },
+          {
+            "frequency_hz": 400000.0,
+            "r_ac_ohm": 0.0011539071158,
+            "r_dc_ohm": 0.00027586206896551725,
+            "r_ac_over_r_dc": 4.182913294775,
+            "error_vs_analytic_pct": -12.571355071425817
+          }
+        ],
+        "analytical": {
+          "highest_frequency_within_20pct_of_analytic.passed": true,
+          "highest_frequency_within_20pct_of_analytic.frequency_hz": 400000.0,
+          "highest_frequency_within_20pct_of_analytic.fem_ratio": 4.182913294775,
+          "highest_frequency_within_20pct_of_analytic.analytic_ratio": 4.7843739293823875,
+          "highest_frequency_within_20pct_of_analytic.error_pct": -12.571355071425817,
+          "highest_frequency_within_20pct_of_analytic.tolerance_pct": 20.0,
+          "postchecks.highest_frequency_within_20pct_of_analytic.analytic_ratio": 4.7843739293823875,
+          "postchecks.highest_frequency_within_20pct_of_analytic.error_pct": -12.571355071425817,
+          "model.matching_reference": "single_sided_dowell_m1",
+          "model.trailing_reference": "isolated_two_sided",
+          "analytic_matching.frequency_hz": 100000.0,
+          "max_error_vs_analytic_pct": -12.571355071425817
+        },
+        "solved": true,
+        "solved_flags": {
+          "solve.is_solved": true
+        },
+        "verified_flags": {
+          "verified_live": true
+        },
+        "cleanup_ok": true,
+        "cleanup": {
+          "raw_cleanup.existed_before_cleanup": true,
+          "raw_cleanup.removed": true,
+          "raw_cleanup.deleted_file_count": 37,
+          "raw_cleanup.total_bytes_deleted": 130762807,
+          "raw_cleanup.deleted_files": "<list len=37>",
+          "raw_cleanup.deleted_dirs": [
+            "maxwell_3d_two_foils.aedtresults",
+            "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results",
+            "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_MI0_V3.sd",
+            "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_S9_MI0_V0.sd",
+            "…+9"
+          ]
+        },
+        "status_texts": [
+          "VERIFIED_LIVE"
+        ],
+        "r_ac_sources": [
+          "r_ac_total_ohm",
+          "r_ac_total_ohm",
+          "r_ac_total_ohm"
+        ],
+        "r_dc_sources": [
+          "r_dc_uniform_single_conductor_ohm",
+          "r_dc_uniform_total_ohm",
+          "r_dc_uniform_per_foil_ohm"
+        ],
+        "r_ac_values_ohm": [
+          0.0005232790402,
+          0.0011539071158,
+          0.0005232790402,
+          0.0002616395201,
+          0.0011539071158,
+          0.0005769535579
+        ],
+        "r_dc_values_ohm": [
+          0.00013793103448275863,
+          0.00027586206896551725,
+          0.00013793103448275863,
+          0.00027586206896551725,
+          0.00013793103448275863
+        ]
+      },
+      "notes": [
+        "Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.",
+        "Hardware remains NOT_RELEASED; no design release, fabrication or energization is implied."
+      ]
+    },
+    {
+      "path": "artifacts/maxwell_v012/session_cleanup_manifest.json",
+      "exists": true,
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": null,
+        "model_info": null,
+        "tier": null,
+        "hardware_release_status": "NOT_RELEASED",
+        "frequencies_hz": null,
+        "r_ac_ohm": null,
+        "r_dc_ohm": null,
+        "r_ac_over_r_dc": null,
+        "r_ac_by_frequency": null,
+        "analytical": null,
+        "solved": null,
+        "solved_flags": null,
+        "verified_flags": null,
+        "cleanup_ok": null,
+        "cleanup": {
+          "removed_workdirs": "<list len=2>"
+        },
+        "status_texts": null,
+        "r_ac_sources": null,
+        "r_dc_sources": null
+      },
+      "notes": [
+        "缺少明确 solved/is_solved=true 证据",
+        "缺少有效 R_ac",
+        "未记录清理信息"
+      ]
+    },
+    {
+      "path": "artifacts/validation/maxwell_validation_summary.json",
+      "exists": true,
+      "kind": "maxwell_validation_summary",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": null,
+        "model_info": null,
+        "tier": null,
+        "hardware_release_status": "NOT_RELEASED",
+        "frequencies_hz": [
+          0.5,
+          1000.0,
+          10000.0,
+          100000.0,
+          400000.0,
+          1600000.0
+        ],
+        "r_ac_ohm": 0.02,
+        "r_dc_ohm": 0.000137931,
+        "r_ac_over_r_dc": 145.0000362500091,
+        "r_ac_by_frequency": null,
+        "analytical": {
+          "comparison.status": "UNVERIFIED",
+          "comparison.reason": "auxiliary record (not a full Maxwell result); no analytic comparison or trend fabricated",
+          "comparison.kind": "block_eddy",
+          "convention": "two_sided",
+          "convention_source": "model/matching_reference",
+          "quantity_scope": "single_conductor",
+          "comparison.rho_ohm_m": 1.7241379e-08,
+          "rho_source": "sigma_s_per_m",
+          "comparison.mu_r": 1.0,
+          "r_dc_analytic_ohm": 0.00013793103,
+          "slab_threshold": 0.2,
+          "dc_threshold": 0.05
+        },
+        "solved": null,
+        "solved_flags": null,
+        "verified_flags": null,
+        "cleanup_ok": null,
+        "cleanup": null,
+        "status_texts": null,
+        "r_ac_sources": [
+          "r_ac_floor_relative_tolerance",
+          "rows_with_r_ac",
+          "at_worst_observed_r_ac_ohm"
+        ],
+        "r_dc_sources": [
+          "reported_r_dc_ohm",
+          "reported_r_dc_ohm",
+          "reported_r_dc_ohm"
+        ],
+        "r_ac_values_ohm": [
+          0.02,
+          4.0,
+          0.000233561,
+          0.0001380666,
+          0.00014802531,
+          0.00023356084,
+          0.00046029843,
+          1.0
+        ],
+        "r_dc_values_ohm": [
+          0.000137931,
+          0.000275862,
+          0.000689655,
+          0.000137931
+        ]
+      },
+      "notes": [
+        "缺少明确 solved/is_solved=true 证据",
+        "未记录清理信息"
+      ]
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json",
+      "exists": true,
+      "kind": "femm_n20_full_summary",
+      "status": "VERIFIED",
+      "metrics": {
+        "n_layouts": 12,
+        "layouts_key": "layouts",
+        "verified": true,
+        "status_texts": [
+          "VERIFIED"
+        ],
+        "flags": {
+          "verified": true,
+          "checks.all_layouts_verified": true,
+          "complete": true,
+          "summary.complete": true
+        },
+        "checks_all_true": false,
+        "top_level_metrics": {
+          "n_vias": 20.0
+        },
+        "sharing_factor_range": [
+          1.2145300707760835,
+          1.503629244311481
+        ],
+        "geometry_factor_total_range": [
+          1.1468029474068437,
+          1.3286739132471344
+        ],
+        "geometry_factor_sheet_range": [
+          1.1307061484182144,
+          1.2870920379801023
+        ],
+        "r_total_eff_ohm_range": [
+          0.0003226794177842635,
+          0.00037385300214058887
+        ],
+        "r_sheet_eff_ohm_range": [
+          0.0002570554813019343,
+          0.00029260835254650943
+        ],
+        "p_total_w_range": [
+          0.0003226794177842635,
+          0.00037385300214058887
+        ],
+        "rows_total": 12,
+        "rows_verified": 12,
+        "rows_neutral": 0,
+        "layouts": [
+          {
+            "id": "layout20-r5c4-rect-p1.0",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": null,
+            "metrics": {
+              "n_vias": 20.0,
+              "via_current_min_a": 0.02502881521395666,
+              "via_current_max_a": 0.0899060642413377,
+              "via_current_max_over_mean": 1.7981212848267965,
+              "via_current_min_over_mean": 0.500576304279145,
+              "sharing_factor": 1.2145300707760835,
+              "p_sheet_w": 0.0002570554813019343,
+              "p_barrel_w": 6.56239364823292e-05,
+              "p_total_w": 0.0003226794177842635,
+              "r_sheet_eff_ohm": 0.0002570554813019343,
+              "r_sheet_ideal_ohm": 0.00022734065934065936,
+              "geometry_factor_sheet": 1.1307061484182144,
+              "r_barrel_eff_ohm": 6.56239364823292e-05,
+              "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+              "r_total_eff_ohm": 0.0003226794177842635,
+              "r_total_ideal_ohm": 0.000281373027959082,
+              "geometry_factor_total": 1.1468029474068437
+            }
+          },
+          {
+            "id": "layout20-r5c4-rect-p1.2",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": null,
+            "metrics": {
+              "n_vias": 20.0,
+              "via_current_min_a": 0.022777377399000768,
+              "via_current_max_a": 0.0937154280603661,
+              "via_current_max_over_mean": 1.8743085612072865,
+              "via_current_min_over_mean": 0.45554754798000674,
+              "sharing_factor": 1.2841424951854559,
+              "p_sheet_w": 0.00025716803503264996,
+              "p_barrel_w": 6.938526065844421e-05,
+              "p_total_w": 0.00032655329569109416,
+              "r_sheet_eff_ohm": 0.00025716803503264996,
+              "r_sheet_ideal_ohm": 0.00022734065934065936,
+              "geometry_factor_sheet": 1.1312012368508868,
+              "r_barrel_eff_ohm": 6.938526065844421e-05,
+              "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+              "r_total_eff_ohm": 0.00032655329569109416,
+              "r_total_ideal_ohm": 0.000281373027959082,
+              "geometry_factor_total": 1.1605707130485243
+            }
+          },
+          {
+            "id": "layout20-r5c4-rect-p1.4",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": null,
+            "metrics": {
+              "n_vias": 20.0,
+              "via_current_min_a": 0.020278884751049747,
+              "via_current_max_a": 0.09873847689657943,
+              "via_current_max_over_mean": 1.9747695379315666,
+              "via_current_min_over_mean": 0.4055776950209904,
+              "sharing_factor": 1.3495818553733592,
+              "p_sheet_w": 0.00025906137537674037,
+              "p_barrel_w": 7.292110429026975e-05,
+              "p_total_w": 0.00033198247966701014,
+              "r_sheet_eff_ohm": 0.00025906137537674037,
+              "r_sheet_ideal_ohm": 0.00022734065934065936,
+              "geometry_factor_sheet": 1.1395294450543008,
+              "r_barrel_eff_ohm": 7.292110429026975e-05,
+              "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+              "r_total_eff_ohm": 0.00033198247966701014,
+              "r_total_ideal_ohm": 0.000281373027959082,
+              "geometry_factor_total": 1.1798660378893455
+            }
+          },
+          {
+            "id": "layout20-r4c5-rect-p1.0",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": null,
+            "metrics": {
+              "n_vias": 20.0,
+              "via_current_min_a": 0.022048851498267907,
+              "via_current_max_a": 0.10110348470042203,
+              "via_current_max_over_mean": 2.0220696940083966,
+              "via_current_min_over_mean": 0.4409770299653486,
+              "sharing_factor": 1.2975516969459382,
+              "p_sheet_w": 0.0002715121265450992,
+              "p_barrel_w": 7.010979159084583e-05,
+              "p_total_w": 0.00034162191813594505,
+              "r_sheet_eff_ohm": 0.0002715121265450992,
+              "r_sheet_ideal_ohm": 0.00022734065934065936,
+              "geometry_factor_sheet": 1.1942963802979518,
+              "r_barrel_eff_ohm": 7.010979159084583e-05,
+              "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+              "r_total_eff_ohm": 0.00034162191813594505,
+              "r_total_ideal_ohm": 0.000281373027959082,
+              "geometry_factor_total": 1.2141246110683523
+            }
+          },
+          {
+            "id": "layout20-r5c4-staggered-p1.0",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": null,
+            "metrics": {
+              "n_vias": 20.0,
+              "via_current_min_a": 0.024777146734377774,
+              "via_current_max_a": 0.09777641443869016,
+              "via_current_max_over_mean": 1.9555282887738115,
+              "via_current_min_over_mean": 0.49554293468755756,
+              "sharing_factor": 1.233578860744151,
+              "p_sheet_w": 0.00026847734270739055,
+              "p_barrel_w": 6.665318772362128e-05,
+              "p_total_w": 0.00033513053043101183,
+              "r_sheet_eff_ohm": 0.00026847734270739055,
+              "r_sheet_ideal_ohm": 0.00022734065934065936,
+              "geometry_factor_sheet": 1.1809473214603896,
+              "r_barrel_eff_ohm": 6.665318772362128e-05,
+              "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+              "r_total_eff_ohm": 0.00033513053043101183,
+              "r_total_ideal_ohm": 0.000281373027959082,
+              "geometry_factor_total": 1.1910542131982436
+            }
+          },
+          {
+            "id": "layout20-r4c5-rect-p1.2",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": null,
+            "metrics": {
+              "n_vias": 20.0,
+              "via_current_min_a": 0.018813296296152467,
+              "via_current_max_a": 0.10769398138589388,
+              "via_current_max_over_mean": 2.1538796277178345,
+              "via_current_min_over_mean": 0.3762659259230418,
+              "sharing_factor": 1.390419394360535,
+              "p_sheet_w": 0.00027074829774949565,
+              "p_barrel_w": 7.512765325029542e-05,
+              "p_total_w": 0.00034587595099979106,
+              "r_sheet_eff_ohm": 0.00027074829774949565,
+              "r_sheet_ideal_ohm": 0.00022734065934065936,
+              "geometry_factor_sheet": 1.1909365378578936,
+              "r_barrel_eff_ohm": 7.512765325029542e-05,
+              "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+              "r_total_eff_ohm": 0.00034587595099979106,
+              "r_total_ideal_ohm": 0.000281373027959082,
+              "geometry_factor_total": 1.2292434477766974
+            }
+          },
+          {
+            "id": "layout20-r5c4-staggered-p1.2",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": null,
+            "metrics": {
+              "n_vias": 20.0,
+              "via_current_min_a": 0.021742176957585246,
+              "via_current_max_a": 0.10295798355287115,
+              "via_current_max_over_mean": 2.0591596710574214,
+              "via_current_min_over_mean": 0.43484353915170454,
+              "sharing_factor": 1.3052379163965586,
+              "p_sheet_w": 0.00027112759283538606,
+              "p_barrel_w": 7.052509623348091e-05,
+              "p_total_w": 0.000341652689068867,
+              "r_sheet_eff_ohm": 0.00027112759283538606,
+              "r_sheet_ideal_ohm": 0.00022734065934065936,
+              "geometry_factor_sheet": 1.1926049375493102,
+              "r_barrel_eff_ohm": 7.052509623348091e-05,
+              "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+              "r_total_eff_ohm": 0.000341652689068867,
+              "r_total_ideal_ohm": 0.000281373027959082,
+              "geometry_factor_total": 1.214233970992241
+            }
+          },
+          {
+            "id": "layout20-r5c4-staggered-p1.4",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": null,
+            "metrics": {
+              "n_vias": 20.0,
+              "via_current_min_a": 0.019659946143373644,
+              "via_current_max_a": 0.11097310986501273,
+              "via_current_max_over_mean": 2.2194621973003557,
+              "via_current_min_over_mean": 0.39319892286749075,
+              "sharing_factor": 1.370713875760367,
+              "p_sheet_w": 0.00027572694604090795,
+              "p_barrel_w": 7.406291740546423e-05,
+              "p_total_w": 0.00034978986344637216,
+              "r_sheet_eff_ohm": 0.00027572694604090795,
+              "r_sheet_ideal_ohm": 0.00022734065934065936,
+              "geometry_factor_sheet": 1.212836044553491,
+              "r_barrel_eff_ohm": 7.406291740546423e-05,
+              "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+              "r_total_eff_ohm": 0.00034978986344637216,
+              "r_total_ideal_ohm": 0.000281373027959082,
+              "geometry_factor_total": 1.2431534962094501
+            }
+          },
+          {
+            "id": "layout20-r4c5-rect-p1.4",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": null,
+            "metrics": {
+              "n_vias": 20.0,
+              "via_current_min_a": 0.01636377901810338,
+              "via_current_max_a": 0.11311562006921592,
+              "via_current_max_over_mean": 2.26231240138432,
+              "via_current_min_over_mean": 0.32727558036206783,
+              "sharing_factor": 1.4800066310188273,
+              "p_sheet_w": 0.00027079037459307414,
+              "p_barrel_w": 7.9968263844919e-05,
+              "p_total_w": 0.0003507586384379931,
+              "r_sheet_eff_ohm": 0.00027079037459307414,
+              "r_sheet_ideal_ohm": 0.00022734065934065936,
+              "geometry_factor_sheet": 1.1911216206481896,
+              "r_barrel_eff_ohm": 7.9968263844919e-05,
+              "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+              "r_total_eff_ohm": 0.0003507586384379931,
+              "r_total_ideal_ohm": 0.000281373027959082,
+              "geometry_factor_total": 1.246596523420153
+            }
+          },
+          {
+            "id": "layout20-r4c5-staggered-p1.0",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": null,
+            "metrics": {
+              "n_vias": 20.0,
+              "via_current_min_a": 0.021781543140152248,
+              "via_current_max_a": 0.11112319028492001,
+              "via_current_max_over_mean": 2.2224638056984487,
+              "via_current_min_over_mean": 0.43563086280305446,
+              "sharing_factor": 1.3120926127916162,
+              "p_sheet_w": 0.00028742017758234264,
+              "p_barrel_w": 7.089547171586283e-05,
+              "p_total_w": 0.0003583156492982055,
+              "r_sheet_eff_ohm": 0.00028742017758234264,
+              "r_sheet_ideal_ohm": 0.00022734065934065936,
+              "geometry_factor_sheet": 1.2642708894041559,
+              "r_barrel_eff_ohm": 7.089547171586283e-05,
+              "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+              "r_total_eff_ohm": 0.0003583156492982055,
+              "r_total_ideal_ohm": 0.000281373027959082,
+              "geometry_factor_total": 1.2734541469636267
+            }
+          },
+          {
+            "id": "layout20-r4c5-staggered-p1.2",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": null,
+            "metrics": {
+              "n_vias": 20.0,
+              "via_current_min_a": 0.018346092995751098,
+              "via_current_max_a": 0.11935527444939248,
+              "via_current_max_over_mean": 2.3871054889878245,
+              "via_current_min_over_mean": 0.36692185991501813,
+              "sharing_factor": 1.4095413920016429,
+              "p_sheet_w": 0.0002896310407913093,
+              "p_barrel_w": 7.616086007555895e-05,
+              "p_total_w": 0.00036579190086686827,
+              "r_sheet_eff_ohm": 0.0002896310407913093,
+              "r_sheet_ideal_ohm": 0.00022734065934065936,
+              "geometry_factor_sheet": 1.2739957807429014,
+              "r_barrel_eff_ohm": 7.616086007555895e-05,
+              "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+              "r_total_eff_ohm": 0.00036579190086686827,
+              "r_total_ideal_ohm": 0.000281373027959082,
+              "geometry_factor_total": 1.3000247519107009
+            }
+          },
+          {
+            "id": "layout20-r4c5-staggered-p1.4",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": null,
+            "metrics": {
+              "n_vias": 20.0,
+              "via_current_min_a": 0.01577392422131699,
+              "via_current_max_a": 0.126350196534224,
+              "via_current_max_over_mean": 2.5270039306844607,
+              "via_current_min_over_mean": 0.3154784844263374,
+              "sharing_factor": 1.503629244311481,
+              "p_sheet_w": 0.00029260835254650943,
+              "p_barrel_w": 8.124464959407945e-05,
+              "p_total_w": 0.00037385300214058887,
+              "r_sheet_eff_ohm": 0.00029260835254650943,
+              "r_sheet_ideal_ohm": 0.00022734065934065936,
+              "geometry_factor_sheet": 1.2870920379801023,
+              "r_barrel_eff_ohm": 8.124464959407945e-05,
+              "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+              "r_total_eff_ohm": 0.00037385300214058887,
+              "r_total_ideal_ohm": 0.000281373027959082,
+              "geometry_factor_total": 1.3286739132471344
+            }
+          }
+        ]
+      },
+      "notes": [
+        "DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss.",
+        "2-D planar sheet only: no 3-D barrel geometry, pad/antipad capacitance, dielectric loss, magnetic/core effects.",
+        "限制: DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss."
+      ]
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_mesh_sensitivity.json",
+      "exists": true,
+      "kind": "femm_n20_mesh_sensitivity",
+      "status": "VERIFIED",
+      "metrics": {
+        "n_levels": 2,
+        "levels_key": "levels",
+        "verified": true,
+        "mesh_converged": true,
+        "mesh_refinement_effective": true,
+        "tolerance": 0.02,
+        "max_relative_change": 0.00021572433123223693,
+        "relative_changes": {
+          "relative_change_fine_vs_coarse.sharing_factor": 0.00011199857195363091,
+          "relative_change_fine_vs_coarse.k_geom_total": 0.00017429512172472368,
+          "relative_change_fine_vs_coarse.k_geom_sheet": 0.00019019886672143273,
+          "relative_change_fine_vs_coarse.r_total_eff_ohm": 0.0001742951217247628,
+          "relative_change_fine_vs_coarse.i_max_over_i_mean": 0.00014432138818794873,
+          "relative_change_fine_vs_coarse.i_min_over_i_mean": 0.00021572433123223693,
+          "relative_change_fine_vs_coarse.r_sheet_eff_ohm": 0.0001901988667213522,
+          "relative_change_fine_vs_coarse.r_barrel_eff_ohm": 0.00011199857196308472,
+          "relative_change_fine_vs_coarse.p_sheet_w": 0.0001901988667213522,
+          "relative_change_fine_vs_coarse.p_barrel_w": 0.00011199857196308472,
+          "relative_change_fine_vs_coarse.p_total_w": 0.0001742951217247628
+        },
+        "within_tolerance_ok": true,
+        "status_texts": [
+          "VERIFIED"
+        ],
+        "flags": {
+          "verified": true,
+          "all_recorded_metrics_within_tolerance": true,
+          "coupled_mesh_sensitive_pass": true,
+          "checks.all_requested_levels_verified": true,
+          "checks.mesh_refinement_effective": true,
+          "checks.all_recorded_metrics_within_tolerance": true,
+          "complete": true
+        },
+        "cleanup_ok": true,
+        "cleanup": {
+          "tmp_dir": "D:\\Temp\\19863\\opencode\\femm_coupled_mesh_tmp",
+          "run_dir": "D:\\Temp\\19863\\opencode\\femm_coupled_mesh_tmp\\run_20261228T034329Z_p25032",
+          "preexisting_tmp_dir_entries": [],
+          "files": [
+            {
+              "level": "coarse",
+              "category": "coupled_direct",
+              "relative_path": "run_20261228T034329Z_p25032/coarse-mesh150um-arc12deg/coupled_direct/layout20-r5c4-rect-p1.0-mesh150um-arc12deg-coupled-direct.anc",
+              "bytes": 639433,
+              "sha256": "04d7565d605af2d035280cfd8355327f3c17aa9127203fb19ba61b45b1280f75"
+            },
+            {
+              "level": "coarse",
+              "category": "coupled_direct",
+              "relative_path": "run_20261228T034329Z_p25032/coarse-mesh150um-arc12deg/coupled_direct/layout20-r5c4-rect-p1.0-mesh150um-arc12deg-coupled-direct.fec",
+              "bytes": 8097,
+              "sha256": "4b02cc08daa030a4242ed98aa5f28ef637b3266a2a1e18fcfcbe42f0160874d1"
+            },
+            {
+              "level": "coarse",
+              "category": "coupled_direct",
+              "relative_path": "run_20261228T034329Z_p25032/coarse-mesh150um-arc12deg/coupled_direct/layout20-r5c4-rect-p1.0-mesh150um-arc12deg-coupled-direct.json",
+              "bytes": 8427,
+              "sha256": "e9cce5b391c415de8f961f7401cf0e67b106d112f5d3dbe75e149dfd5135499f"
+            },
+            {
+              "level": "coarse",
+              "category": "extraction",
+              "relative_path": "run_20261228T034329Z_p25032/coarse-mesh150um-arc12deg/extraction/layout20-r5c4-rect-p1.0-mesh150um-arc12deg_extract.anc",
+              "bytes": 604364,
+              "sha256": "da53ae523d94ba1450d549fe0776718e86fc0d2a736d52b517fcb8dc419941da"
+            },
+            {
+              "level": "coarse",
+              "category": "extraction",
+              "relative_path": "run_20261228T034329Z_p25032/coarse-mesh150um-arc12deg/extraction/layout20-r5c4-rect-p1.0-mesh150um-arc12deg_extract.fec",
+              "bytes": 7699,
+              "sha256": "ab4d831d9d91ee861731ad7fb5fb7302cc9638c131f3d7e954fd6c66de65dec4"
+            },
+            {
+              "level": "fine",
+              "category": "coupled_direct",
+              "relative_path": "run_20261228T034329Z_p25032/fine-mesh100um-arc6deg/coupled_direct/layout20-r5c4-rect-p1.0-mesh100um-arc6deg-coupled-direct.anc",
+              "bytes": 985436,
+              "sha256": "1ce9e45565ce9bb3a77c6c26de98c55807c75b1287cfce37b708683bdb87c54a"
+            },
+            {
+              "level": "fine",
+              "category": "coupled_direct",
+              "relative_path": "run_20261228T034329Z_p25032/fine-mesh100um-arc6deg/coupled_direct/layout20-r5c4-rect-p1.0-mesh100um-arc6deg-coupled-direct.fec",
+              "bytes": 8059,
+              "sha256": "cd098b79fbe66c0531bc4f629aa70db58410b91101e43621139b0009d464716c"
+            },
+            {
+              "level": "fine",
+              "category": "coupled_direct",
+              "relative_path": "run_20261228T034329Z_p25032/fine-mesh100um-arc6deg/coupled_direct/layout20-r5c4-rect-p1.0-mesh100um-arc6deg-coupled-direct.json",
+              "bytes": 8412,
+              "sha256": "9688e5c0cda4d1c29a7c0726175e81bb592487bd0b1a14898e98c3a849e1856c"
+            },
+            "…+2"
+          ],
+          "file_count": 10,
+          "total_bytes": 3197140,
+          "verified_levels": 2,
+          "expected_min_files_for_verified_levels": 10,
+          "…": "+8 keys"
+        },
+        "sharing_factor_range": [
+          1.2145300707760835,
+          1.2146660964096052
+        ],
+        "geometry_factor_total_range": [
+          1.1468029474068437,
+          1.1470028295661563
+        ],
+        "r_total_eff_ohm_range": [
+          0.0003226794177842635,
+          0.00032273565923266427
+        ],
+        "top_level_metrics": {
+          "n_vias": 20.0
+        },
+        "levels": [
+          {
+            "id": "mesh150um-arc12deg",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": true,
+            "metrics": {
+              "mesh_size_mm": 0.15,
+              "arc_max_deg": 12.0,
+              "mesh_nodes": 6209,
+              "mesh_elements": 12185,
+              "sharing_factor": 1.2145300707760835,
+              "k_geom_total": 1.1468029474068437,
+              "k_geom_sheet": 1.1307061484182144,
+              "r_total_eff_ohm": 0.0003226794177842635,
+              "r_sheet_eff_ohm": 0.0002570554813019343,
+              "elapsed_s": 30.094531700015068,
+              "geometry_factor_total": 1.1468029474068437,
+              "geometry_factor_sheet": 1.1307061484182144
+            }
+          },
+          {
+            "id": "mesh100um-arc6deg",
+            "status": "VERIFIED",
+            "verified": true,
+            "converged": true,
+            "metrics": {
+              "mesh_size_mm": 0.1,
+              "arc_max_deg": 6.0,
+              "mesh_nodes": 9553,
+              "mesh_elements": 18832,
+              "sharing_factor": 1.2146660964096052,
+              "k_geom_total": 1.1470028295661563,
+              "k_geom_sheet": 1.1309212074462385,
+              "r_total_eff_ohm": 0.00032273565923266427,
+              "r_sheet_eff_ohm": 0.00025710437296316244,
+              "elapsed_s": 36.21785779995844,
+              "geometry_factor_total": 1.1470028295661563,
+              "geometry_factor_sheet": 1.1309212074462385
+            }
+          }
+        ]
+      },
+      "notes": [
+        "DC conduction only (0 Hz), 2-D planar, single copper layer, isothermal; no skin/proximity/eddy-current AC copper loss.",
+        "2-D planar sheet only: no 3-D barrel geometry, pad/antipad capacitance, dielectric loss or magnetic/core effects."
+      ]
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json",
+      "exists": true,
+      "kind": "femm_ac_probe",
+      "status": "VERIFIED",
+      "metrics": {
+        "model": "femm_ac_magnetics_probe",
+        "model_info": {
+          "probe_id": "femm_ac_magnetics_probe",
+          "name": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)",
+          "spec_id": "single_copper_foil_ac_probe"
+        },
+        "frequencies_hz": [
+          0.0,
+          100000.0,
+          400000.0
+        ],
+        "ac_frequencies_hz": [
+          100000.0,
+          400000.0
+        ],
+        "r_ac_ohm": 0.006621871850619483,
+        "r_dc_ohm": 0.003448000000000019,
+        "r_dc_source": "case_0hz",
+        "r_ac_over_r_dc": 1.9204964763977512,
+        "r_ac_by_frequency": [
+          {
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.006621871850619483
+          },
+          {
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.0127800521037502
+          }
+        ],
+        "cases": [
+          {
+            "case_id": "dc_0hz_fine",
+            "frequency_hz": 0.0,
+            "r_ohm": 0.003448000000000019,
+            "x_ohm": 0.0,
+            "phase_deg": 0.0,
+            "resistive_loss_block_integral_w": 0.00344800000000005,
+            "total_loss_block_integral_w": 0.00344800000000005
+          },
+          {
+            "case_id": "ac_100khz_fine",
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.006621871850619483,
+            "x_ohm": 0.1973781120061195,
+            "phase_deg": 88.07849484641612,
+            "resistive_loss_block_integral_w": 0.003310935924025113,
+            "total_loss_block_integral_w": 0.003310935924025113
+          },
+          {
+            "case_id": "ac_400khz_fine",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.0127800521037502,
+            "x_ohm": 0.7804090433395895,
+            "phase_deg": 89.06180277189603,
+            "resistive_loss_block_integral_w": 0.006390026052309496,
+            "total_loss_block_integral_w": 0.006390026052309496
+          },
+          {
+            "case_id": "ac_400khz_coarse",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.0128321378155207,
+            "x_ohm": 0.7802815423497999,
+            "phase_deg": 89.0578258900291,
+            "resistive_loss_block_integral_w": 0.006416068902882852,
+            "total_loss_block_integral_w": 0.006416068902882852
+          }
+        ],
+        "metrics": {
+          "fine_nodes": 32734.0,
+          "fine_elements": 65219.0,
+          "coarse_nodes": 15781.0,
+          "coarse_elements": 31313.0
+        },
+        "analytical": {
+          "model.derived.r_dc_analytic_ohm": 0.0034479999999999997,
+          "one_d_references.100_khz.f_r_dowell_m1": 2.3553389420275503,
+          "one_d_references.100_khz.rel_diff_femm_vs_dowell_m1": -0.1846199109056729,
+          "one_d_references.400_khz.f_r_dowell_m1": 4.784565390008015,
+          "one_d_references.400_khz.rel_diff_femm_vs_dowell_m1": -0.2253190564061179
+        },
+        "verified_flags": null,
+        "status_texts": [
+          "VERIFIED_LIVE_AC"
+        ],
+        "validation_checks_total": 14,
+        "validation_checks_failed": null,
+        "validation_checks_failed_nongating": null,
+        "cleanup_ok": true,
+        "cleanup": {
+          "raw_artifacts.all_deleted": true,
+          "raw_artifacts.temp_dir_exists_after_cleanup": false
+        },
+        "physics": "2-D planar time-harmonic magnetics with eddy currents; single isolated solid copper foil in a series circuit | bounded_feasibility_probe_femm_2d_planar_ac_magnetics",
+        "tier": "L2_FEMM_2D_AC_PROBE",
+        "solver": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)",
+        "solver_version": "0.1.4",
+        "r_ac_values_ohm": [
+          0.0127800521037502,
+          0.0128321378155207
+        ]
+      },
+      "notes": [
+        "2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads or end effects.",
+        "No magnetic core, no neighbouring turns/layers, no explicit return conductor geometry; the A = 0 air-box boundary closes the return flux, so proximity effect from a real winding w…"
+      ]
+    },
+    {
+      "path": "artifacts/plecs_live/probe_summary.json",
+      "exists": true,
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": null,
+        "model_info": null,
+        "version": null,
+        "stop_time_s": null,
+        "execution_flags": {
+          "live_simulation_executed": false
+        },
+        "verified_flags": {
+          "verified_live": false
+        },
+        "status_texts": [
+          "UNVERIFIED",
+          "TIMEOUT",
+          "enabled"
+        ],
+        "simulated": false,
+        "counts": null,
+        "metrics": null
+      },
+      "notes": [
+        "未发现 live_simulation_executed/simulation_executed=true 证据",
+        "状态为未验证/失败: UNVERIFIED, TIMEOUT, enabled",
+        "执行标志为 false: live_simulation_executed",
+        "verified 标志为 false: verified_live",
+        "失败/错误字段: port_check.error=TimeoutError: timed out"
+      ]
+    },
+    {
+      "path": "artifacts/plecs_llc16k_structure.json",
+      "exists": true,
+      "kind": "plecs_structure",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": "LLC16K",
+        "model_info": {
+          "name": "LLC16K"
+        },
+        "counts": null,
+        "keys": [
+          "schema_version",
+          "generated_at",
+          "generator",
+          "status",
+          "read_only",
+          "executed",
+          "simulation_executed",
+          "model_modified",
+          "errors",
+          "warnings",
+          "unparsed_lines",
+          "source",
+          "format",
+          "parser",
+          "header",
+          "initialization",
+          "terminals",
+          "schematic",
+          "model_summary",
+          "sibling_files"
+        ],
+        "title": null,
+        "status_text": "PARSED",
+        "live_simulation_executed": null
+      },
+      "notes": [
+        "PLECS 模型结构/只读解析信息，非实时仿真求解结果（不作为求解成功证据）"
+      ]
+    },
+    {
+      "path": "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+      "exists": true,
+      "kind": "dataset_jsonl",
+      "status": "VERIFIED",
+      "metrics": {
+        "bytes": 125341,
+        "lines_total": 41,
+        "blank_lines": 0,
+        "record_count": 41,
+        "invalid_lines": 0,
+        "invalid_line_numbers": null,
+        "nonempty_records": 41,
+        "empty_records": 0,
+        "provenance_records": 41,
+        "fields_sample": [
+          "record_id",
+          "material",
+          "manufacturer",
+          "k_value_as_reported",
+          "f_unit_as_reported",
+          "b_unit_as_reported",
+          "p_unit_as_reported",
+          "alpha",
+          "beta",
+          "k_value_SI_per_m3_Hz_T",
+          "f_min_hz",
+          "f_max_hz",
+          "b_max_t",
+          "temp_c",
+          "waveform",
+          "source_url",
+          "source_title",
+          "source_page_or_table",
+          "retrieved_at",
+          "verification_status"
+        ],
+        "provenance_ratio": 1.0,
+        "missing_provenance_records": 0,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": [
+          "retrieved_at",
+          "source_type",
+          "source_url"
+        ]
+      },
+      "notes": [
+        "JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确）"
+      ]
+    },
+    {
+      "path": "datasets/literature/oa_case_extracts_v013.jsonl",
+      "exists": true,
+      "kind": "dataset_jsonl",
+      "status": "VERIFIED",
+      "metrics": {
+        "bytes": 32686,
+        "lines_total": 40,
+        "blank_lines": 0,
+        "record_count": 40,
+        "invalid_lines": 0,
+        "invalid_line_numbers": null,
+        "nonempty_records": 40,
+        "empty_records": 0,
+        "provenance_records": 40,
+        "fields_sample": [
+          "arxiv_id",
+          "authors",
+          "doi",
+          "interpretation_status",
+          "keyword",
+          "license",
+          "oa_url",
+          "page",
+          "pdf_bytes",
+          "pdf_deleted",
+          "pdf_sha256",
+          "retrieved_at",
+          "snippet",
+          "source_type",
+          "title",
+          "year"
+        ],
+        "provenance_ratio": 1.0,
+        "missing_provenance_records": 0,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": [
+          "doi",
+          "pdf_sha256",
+          "retrieved_at",
+          "source_type"
+        ]
+      },
+      "notes": [
+        "JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确）"
+      ]
+    },
+    {
+      "path": "datasets/literature/openalex_planar_records_v013.jsonl",
+      "exists": true,
+      "kind": "dataset_jsonl",
+      "status": "VERIFIED",
+      "metrics": {
+        "bytes": 65168,
+        "lines_total": 108,
+        "blank_lines": 0,
+        "record_count": 108,
+        "invalid_lines": 0,
+        "invalid_line_numbers": null,
+        "nonempty_records": 108,
+        "empty_records": 0,
+        "provenance_records": 108,
+        "fields_sample": [
+          "authors",
+          "cited_by_count",
+          "doi",
+          "is_oa",
+          "landing_page_url",
+          "oa_url",
+          "openalex_id",
+          "query",
+          "retrieved_at",
+          "source_api",
+          "title",
+          "type",
+          "venue",
+          "year"
+        ],
+        "provenance_ratio": 1.0,
+        "missing_provenance_records": 0,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": [
+          "doi",
+          "openalex_id",
+          "retrieved_at",
+          "source_api"
+        ]
+      },
+      "notes": [
+        "JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确）"
+      ]
+    },
+    {
+      "path": "datasets/literature/zotero_numeric_extracts_v013.jsonl",
+      "exists": true,
+      "kind": "dataset_jsonl",
+      "status": "VERIFIED",
+      "metrics": {
+        "bytes": 310567,
+        "lines_total": 496,
+        "blank_lines": 0,
+        "record_count": 496,
+        "invalid_lines": 0,
+        "invalid_line_numbers": null,
+        "nonempty_records": 496,
+        "empty_records": 0,
+        "provenance_records": 496,
+        "fields_sample": [
+          "attachment_key",
+          "doi",
+          "interpretation_status",
+          "keyword",
+          "page",
+          "pdf_filename",
+          "pdf_sha256",
+          "retrieved_at",
+          "snippet",
+          "source_type",
+          "title",
+          "year",
+          "zotero_key"
+        ],
+        "provenance_ratio": 1.0,
+        "missing_provenance_records": 0,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": [
+          "attachment_key",
+          "doi",
+          "pdf_sha256",
+          "retrieved_at",
+          "source_type",
+          "zotero_key"
+        ]
+      },
+      "notes": [
+        "JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确）"
+      ]
+    },
+    {
+      "path": "datasets/external/mas_examples/copper_wire_material.json",
+      "exists": true,
+      "kind": "dataset_json",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 2542,
+        "structure": "object:records",
+        "record_count": 1,
+        "nonempty_records": 1,
+        "empty_records": 0,
+        "provenance_records": 0,
+        "invalid_lines": 0,
+        "fields_sample": [
+          "name",
+          "permeability",
+          "resistivity",
+          "thermalConductivity"
+        ],
+        "top_level_keys": [
+          "schema_version",
+          "wrapper_note",
+          "source_repo",
+          "source_url",
+          "upstream_url",
+          "source_path",
+          "commit",
+          "license",
+          "license_file",
+          "usage",
+          "source_type",
+          "retrieved_at",
+          "upstream_bytes",
+          "upstream_sha256",
+          "upstream_canonical_sha256",
+          "status",
+          "records"
+        ],
+        "schema_version": "pmdos-external-provenance-wrapper-v013",
+        "status": "UNVERIFIED",
+        "provenance_ratio": 0.0,
+        "missing_provenance_records": 1,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": null
+      },
+      "notes": [
+        "缺少 provenance 字段的记录 1/1"
+      ]
+    },
+    {
+      "path": "datasets/external/mas_examples/foil_0.02_0.0001.json",
+      "exists": true,
+      "kind": "dataset_json",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 2263,
+        "structure": "object:records",
+        "record_count": 1,
+        "nonempty_records": 1,
+        "empty_records": 0,
+        "provenance_records": 0,
+        "invalid_lines": 0,
+        "fields_sample": [
+          "type",
+          "material",
+          "numberConductors",
+          "conductingHeight",
+          "conductingWidth",
+          "outerHeight",
+          "outerWidth",
+          "coating"
+        ],
+        "top_level_keys": [
+          "schema_version",
+          "wrapper_note",
+          "source_repo",
+          "source_url",
+          "upstream_url",
+          "source_path",
+          "commit",
+          "license",
+          "license_file",
+          "usage",
+          "source_type",
+          "retrieved_at",
+          "upstream_bytes",
+          "upstream_sha256",
+          "upstream_canonical_sha256",
+          "status",
+          "records"
+        ],
+        "schema_version": "pmdos-external-provenance-wrapper-v013",
+        "status": "UNVERIFIED",
+        "provenance_ratio": 0.0,
+        "missing_provenance_records": 1,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": null
+      },
+      "notes": [
+        "缺少 provenance 字段的记录 1/1"
+      ]
+    },
+    {
+      "path": "datasets/external/mas_examples/planar_wire_schema.json",
+      "exists": true,
+      "kind": "dataset_json",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 3354,
+        "structure": "object:records",
+        "record_count": 1,
+        "nonempty_records": 1,
+        "empty_records": 0,
+        "provenance_records": 0,
+        "invalid_lines": 0,
+        "fields_sample": [
+          "$schema",
+          "$id",
+          "$comment",
+          "$ref",
+          "title",
+          "description",
+          "type",
+          "properties",
+          "required",
+          "unevaluatedProperties",
+          "if",
+          "then",
+          "else"
+        ],
+        "top_level_keys": [
+          "schema_version",
+          "wrapper_note",
+          "source_repo",
+          "source_url",
+          "upstream_url",
+          "source_path",
+          "commit",
+          "license",
+          "license_file",
+          "usage",
+          "source_type",
+          "retrieved_at",
+          "upstream_bytes",
+          "upstream_sha256",
+          "upstream_canonical_sha256",
+          "status",
+          "records"
+        ],
+        "schema_version": "pmdos-external-provenance-wrapper-v013",
+        "status": "UNVERIFIED",
+        "provenance_ratio": 0.0,
+        "missing_provenance_records": 1,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": null
+      },
+      "notes": [
+        "缺少 provenance 字段的记录 1/1"
+      ]
+    },
+    {
+      "path": "datasets/external/mas_examples/rectangular_0.0014_0.004.json",
+      "exists": true,
+      "kind": "dataset_json",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 2481,
+        "structure": "object:records",
+        "record_count": 1,
+        "nonempty_records": 1,
+        "empty_records": 0,
+        "provenance_records": 0,
+        "invalid_lines": 0,
+        "fields_sample": [
+          "type",
+          "material",
+          "numberConductors",
+          "conductingHeight",
+          "conductingWidth",
+          "outerHeight",
+          "outerWidth",
+          "coating"
+        ],
+        "top_level_keys": [
+          "schema_version",
+          "wrapper_note",
+          "source_repo",
+          "source_url",
+          "upstream_url",
+          "source_path",
+          "commit",
+          "license",
+          "license_file",
+          "usage",
+          "source_type",
+          "retrieved_at",
+          "upstream_bytes",
+          "upstream_sha256",
+          "upstream_canonical_sha256",
+          "status",
+          "records"
+        ],
+        "schema_version": "pmdos-external-provenance-wrapper-v013",
+        "status": "UNVERIFIED",
+        "provenance_ratio": 0.0,
+        "missing_provenance_records": 1,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": null
+      },
+      "notes": [
+        "缺少 provenance 字段的记录 1/1"
+      ]
+    },
+    {
+      "path": "datasets/external/mkf_winding_loss_reference_v013.json",
+      "exists": true,
+      "kind": "dataset_json",
+      "status": "VERIFIED",
+      "metrics": {
+        "bytes": 229498,
+        "structure": "object",
+        "record_count": 1,
+        "nonempty_records": 1,
+        "empty_records": 0,
+        "provenance_records": 1,
+        "invalid_lines": 0,
+        "fields_sample": [
+          "schema_version",
+          "dataset_id",
+          "title",
+          "description",
+          "generated_by",
+          "generated_at",
+          "retrieved_at",
+          "source_url",
+          "source_type",
+          "usage",
+          "status",
+          "doc_ref",
+          "license",
+          "source",
+          "units",
+          "evidence_class",
+          "usage_limits",
+          "cases",
+          "not_collected"
+        ],
+        "top_level_keys": [
+          "schema_version",
+          "dataset_id",
+          "title",
+          "description",
+          "generated_by",
+          "generated_at",
+          "retrieved_at",
+          "source_url",
+          "source_type",
+          "usage",
+          "status",
+          "doc_ref",
+          "license",
+          "source",
+          "units",
+          "evidence_class",
+          "usage_limits",
+          "cases",
+          "not_collected"
+        ],
+        "title": "MKF planar/foil winding-loss reference values (R_ac/R_dc pinned against 2D OMFEM in tests)",
+        "description": "Structured extraction of planar (PLANAR) and foil (FOIL) winding R_ac/R_dc reference values that OpenMagnetics/MKF pins in tests/TestWindingLosses.cpp at the co",
+        "schema_version": "external-mkf-winding-loss-reference-v013",
+        "status": "UNVERIFIED",
+        "provenance_ratio": 1.0,
+        "missing_provenance_records": 0,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": [
+          "generated_by",
+          "provenance",
+          "retrieved_at",
+          "source",
+          "source_type",
+          "source_url"
+        ]
+      },
+      "notes": [
+        "JSON 解析、非空与 provenance 覆盖检查通过（不代表物理正确）"
+      ]
+    },
+    {
+      "path": "datasets/literature/openalex_planar_summary_v013.json",
+      "exists": true,
+      "kind": "dataset_json",
+      "status": "VERIFIED",
+      "metrics": {
+        "bytes": 6345,
+        "structure": "object",
+        "record_count": 1,
+        "nonempty_records": 1,
+        "empty_records": 0,
+        "provenance_records": 1,
+        "invalid_lines": 0,
+        "fields_sample": [
+          "schema_version",
+          "dataset_id",
+          "source_api",
+          "api_endpoint",
+          "generated_at",
+          "rows_requested_per_query",
+          "timeout_s",
+          "max_attempts",
+          "queries_planned",
+          "queries_succeeded",
+          "queries_failed",
+          "queries",
+          "total_unique_records",
+          "records_with_doi",
+          "records_missing_doi",
+          "records_with_oa_url",
+          "records_with_is_oa_true",
+          "records_with_landing_page_url",
+          "records_missing_title",
+          "records_missing_year"
+        ],
+        "top_level_keys": [
+          "schema_version",
+          "dataset_id",
+          "source_api",
+          "api_endpoint",
+          "generated_at",
+          "rows_requested_per_query",
+          "timeout_s",
+          "max_attempts",
+          "queries_planned",
+          "queries_succeeded",
+          "queries_failed",
+          "queries",
+          "total_unique_records",
+          "records_with_doi",
+          "records_missing_doi",
+          "records_with_oa_url",
+          "records_with_is_oa_true",
+          "records_with_landing_page_url",
+          "records_missing_title",
+          "records_missing_year"
+        ],
+        "schema_version": "openalex-planar-v013/1",
+        "provenance_ratio": 1.0,
+        "missing_provenance_records": 0,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": [
+          "doi",
+          "openalex_id",
+          "source_api"
+        ]
+      },
+      "notes": [
+        "JSON 解析、非空与 provenance 覆盖检查通过（不代表物理正确）"
+      ]
+    },
+    {
+      "path": "datasets/README*",
+      "exists": false,
+      "kind": "dataset_readme",
+      "status": "NOT_FOUND",
+      "metrics": {},
+      "notes": [
+        "未发现 README*"
+      ]
+    },
+    {
+      "path": "datasets/external/manifest_v013.json",
+      "exists": true,
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 11827,
+        "suffix": ".json",
+        "top_level_keys": [
+          "schema_version",
+          "manifest_id",
+          "generated_at",
+          "retrieved_at",
+          "internal",
+          "source_type",
+          "source_url",
+          "usage",
+          "license",
+          "status",
+          "doc_ref",
+          "generator",
+          "policy",
+          "license_summary",
+          "file_count",
+          "total_bytes",
+          "files"
+        ],
+        "schema_version": "external-datasets-manifest-v013",
+        "status": "UNVERIFIED",
+        "generated_at": "2026-12-28T03:56:40Z",
+        "list_counts": {
+          "files": 9
+        }
+      },
+      "notes": [
+        "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+      ]
+    },
+    {
+      "path": "datasets/literature/oa_case_manifest_v013.json",
+      "exists": true,
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 72551,
+        "suffix": ".json",
+        "top_level_keys": [
+          "schema_version",
+          "status",
+          "generated_at",
+          "retrieved_at",
+          "source_api",
+          "source_type",
+          "interpretation_status",
+          "parameters",
+          "queries",
+          "candidates",
+          "attempt_queue_order",
+          "stop_reason",
+          "downloads",
+          "parse",
+          "counts",
+          "papers",
+          "failures",
+          "cleanup",
+          "outputs",
+          "notes"
+        ],
+        "schema_version": "0.1.3",
+        "status": "OK",
+        "generated_at": "2026-12-28T03:47:24+00:00",
+        "list_counts": {
+          "queries": 6,
+          "candidates": 42,
+          "attempt_queue_order": 32,
+          "papers": 4,
+          "failures": 4,
+          "notes": 5
+        }
+      },
+      "notes": [
+        "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+      ]
+    },
+    {
+      "path": "datasets/literature/zotero_numeric_manifest_v013.json",
+      "exists": true,
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 54875,
+        "suffix": ".json",
+        "top_level_keys": [
+          "schema_version",
+          "artifact",
+          "generated_at",
+          "retrieved_at",
+          "tool",
+          "source",
+          "limits",
+          "keywords",
+          "counts",
+          "by_keyword",
+          "missing_pdfs",
+          "errors",
+          "not_scanned_due_to_limit",
+          "scanned_pdfs",
+          "interpretation_status",
+          "pdf_sha256_note",
+          "compliance",
+          "outputs",
+          "notes"
+        ],
+        "schema_version": "v013",
+        "generated_at": "2026-12-28T03:54:38Z",
+        "list_counts": {
+          "keywords": 19,
+          "missing_pdfs": 0,
+          "errors": 0,
+          "not_scanned_due_to_limit": 0,
+          "scanned_pdfs": 114,
+          "notes": 4
+        }
+      },
+      "notes": [
+        "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+      ]
+    },
+    {
+      "path": "docs/research/core_loss_materials_v013.md",
+      "exists": true,
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 33753,
+        "title": "软磁铁氧体 Steinmetz 参数核验报告（v013，2026-12-28）",
+        "summary_preview": "本报告记录为 `analytical/core_loss.py` 后续接入而收集、核验公开 Steinmetz 参数的过程、结果与边界。 配套产物： - 数据集：`datasets/core_loss/steinmetz_parameters_v013.jsonl`（41 条记录） - 数据说明：`datasets/core_loss/README.md` - 可复现采集脚本：`scripts/…"
+      },
+      "notes": [
+        "仅统计存在与标题/摘要，未逐条核验内容"
+      ]
+    },
+    {
+      "path": "docs/research/github_maxwell3d_examples_v013.md",
+      "exists": true,
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 119095,
+        "title": "GitHub 上 PyAEDT 做 Maxwell 3D EddyCurrent 的实际脚本核对（v0.1.3）",
+        "summary_preview": "- **调研日期**：2026-12-28（GitHub 元数据/文件为当日 UTC 快照；在线文档为当日读取） - **目标**：为 PM-DOS `M08_Maxwell3D` 的 Maxwell 实跑寻找并核对可验证的公开 API 参考，重点是 **PyAEDT / `ansys.aedt.core` 1.9.0 + AEDT 2026 R1 + Maxwell 3D EddyCurren…"
+      },
+      "notes": [
+        "仅统计存在与标题/摘要，未逐条核验内容"
+      ]
+    },
+    {
+      "path": "docs/research/literature_maxwell_benchmarks_v013.md",
+      "exists": true,
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 50114,
+        "title": "公开文献检索：Maxwell 3D 涡流 / 平面变压器 AC 电阻 / 平面磁件端接损耗 / 过孔电流拥挤（v013）",
+        "summary_preview": "- **调研日期**：2026-12-28（元数据与摘要快照为 UTC；主批 `2026-12-28T03:40:20Z`，补充批 `2026-12-28T03:44:42Z`，DOI 回查 `2026-12-28T03:47:11Z`） - **用途**：为后续验证与文献数据采集提供公开研究基准/测量案例候选清单；不替代全文精读，不构成任何设计规则。 - **任务边界**：只通过 OpenAl…"
+      },
+      "notes": [
+        "仅统计存在与标题/摘要，未逐条核验内容"
+      ]
+    },
+    {
+      "path": "docs/research/literature_oa_cases_v013.md",
+      "exists": true,
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 21498,
+        "title": "开放获取文献数值片段摘录 V0.1.3（OA case extracts v013）",
+        "summary_preview": "- **运行标识**：`retrieved_at = 2026-12-28T03:46:43+00:00`，`generated_at = 2026-12-28T03:47:24+00:00`（UTC，manifest 记录） - **结果摘要**：OpenAlex 6/6 个查询成功；去重后 42 个候选（均满足 `is_oa=true` 且有 OA `pdf_url`）；实际下载尝试 8 次…"
+      },
+      "notes": [
+        "仅统计存在与标题/摘要，未逐条核验内容"
+      ]
+    },
+    {
+      "path": "docs/research/literature_openalex_v013.md",
+      "exists": true,
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 21411,
+        "title": "OpenAlex 平面变压器 / 平面磁件文献元数据采集（v013）",
+        "summary_preview": "- **采集时间**：2026-12-28T03:42:14+00:00（UTC，`openalex_planar_summary_v013.json` 的 `generated_at`） - **数据源**：OpenAlex Works API（`https://api.openalex.org/works`），只采集元数据与开放获取链接；**未下载、未保存任何全文 PDF**。 - **产物…"
+      },
+      "notes": [
+        "仅统计存在与标题/摘要，未逐条核验内容"
+      ]
+    },
+    {
+      "path": "docs/research/literature_zotero_data_v013.md",
+      "exists": true,
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 19281,
+        "title": "Zotero 本地 PDF 数值片段定向采集（v0.1.3）",
+        "summary_preview": "- **日期 / 数据时间戳（UTC）**：2026-12-28，`2026-12-28T03:54:38Z` - **采集脚本**：`scripts/mine_zotero_numeric_data.py` - **数据输出**：`datasets/literature/zotero_numeric_extracts_v013.jsonl`（496 行，310,567 字节，SHA-256 `…"
+      },
+      "notes": [
+        "仅统计存在与标题/摘要，未逐条核验内容"
+      ]
+    },
+    {
+      "path": "docs/research/plecs_llc16k_structure_v013.md",
+      "exists": true,
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 17219,
+        "title": "LLC16K.plecs 只读结构/参数提取（v013）",
+        "summary_preview": "日期：2026-12-28　schema：`plecs_llc16k_structure_v013` ／ 项 ／ 值 ／ ／---／---／ ／ 模型（只读，仓库外） ／ `C:\\Users\\19863\\Desktop\\AHB\\100W半桥同步整流LLC\\V1.6_样机验证\\R1.6K_四层同板评审\\04_PLECS\\LLC16K.plecs` ／ ／ 模型大小 / SHA-256 ／ 100,…"
+      },
+      "notes": [
+        "仅统计存在与标题/摘要，未逐条核验内容"
+      ]
+    },
+    {
+      "path": "artifacts/pelec*",
+      "exists": false,
+      "kind": "misc_presence",
+      "status": "NOT_FOUND",
+      "metrics": {},
+      "notes": [
+        "未发现额外的 pelec*/plecs* 产物（artifacts/plecs_live 与 artifacts/plecs_llc16k_structure.json 已单独扫描）"
+      ]
+    }
+  ],
+  "unverified": [
+    {
+      "path": "artifacts/maxwell_v012/exploratory_failures.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "缺少明确 solved/is_solved=true 证据; 失败/错误字段: failures 非空(2); 缺少有效 R_ac; 未记录清理信息"
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_block_eddy.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic; Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.; Hardware remains NOT_RELEASED; no design release, fabri…"
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_block_eddy_coarse_100khz.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; Real 100 kHz solve completed with is_solved=True, but adaptive passes did NOT converge (8 passes, 306 tets total, 44 tets in copper) and only one frequency was solved without a sk…"
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_block_length40_control_100khz.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic; Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.; Hardware remains NOT_RELEASED; no design release, fabri…"
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_block_thin_control_1p6mhz.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic; Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.; Hardware remains NOT_RELEASED; no design release, fabri…"
+    },
+    {
+      "path": "artifacts/maxwell_v012/session_cleanup_manifest.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "缺少明确 solved/is_solved=true 证据; 缺少有效 R_ac; 未记录清理信息"
+    },
+    {
+      "path": "artifacts/validation/maxwell_validation_summary.json",
+      "kind": "maxwell_validation_summary",
+      "status": "UNVERIFIED",
+      "reason": "缺少明确 solved/is_solved=true 证据; 未记录清理信息"
+    },
+    {
+      "path": "artifacts/plecs_live/probe_summary.json",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "reason": "未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED, TIMEOUT, enabled; 执行标志为 false: live_simulation_executed; verified 标志为 false: verified_live; 失败/错误字段: port_check.error=TimeoutError: timed out"
+    },
+    {
+      "path": "artifacts/plecs_llc16k_structure.json",
+      "kind": "plecs_structure",
+      "status": "UNVERIFIED",
+      "reason": "PLECS 模型结构/只读解析信息，非实时仿真求解结果（不作为求解成功证据）"
+    },
+    {
+      "path": "datasets/external/mas_examples/copper_wire_material.json",
+      "kind": "dataset_json",
+      "status": "UNVERIFIED",
+      "reason": "缺少 provenance 字段的记录 1/1"
+    },
+    {
+      "path": "datasets/external/mas_examples/foil_0.02_0.0001.json",
+      "kind": "dataset_json",
+      "status": "UNVERIFIED",
+      "reason": "缺少 provenance 字段的记录 1/1"
+    },
+    {
+      "path": "datasets/external/mas_examples/planar_wire_schema.json",
+      "kind": "dataset_json",
+      "status": "UNVERIFIED",
+      "reason": "缺少 provenance 字段的记录 1/1"
+    },
+    {
+      "path": "datasets/external/mas_examples/rectangular_0.0014_0.004.json",
+      "kind": "dataset_json",
+      "status": "UNVERIFIED",
+      "reason": "缺少 provenance 字段的记录 1/1"
+    },
+    {
+      "path": "datasets/external/manifest_v013.json",
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+    },
+    {
+      "path": "datasets/literature/oa_case_manifest_v013.json",
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+    },
+    {
+      "path": "datasets/literature/zotero_numeric_manifest_v013.json",
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+    },
+    {
+      "path": "docs/research/core_loss_materials_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    },
+    {
+      "path": "docs/research/github_maxwell3d_examples_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    },
+    {
+      "path": "docs/research/literature_maxwell_benchmarks_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    },
+    {
+      "path": "docs/research/literature_oa_cases_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    },
+    {
+      "path": "docs/research/literature_openalex_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    },
+    {
+      "path": "docs/research/literature_zotero_data_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    },
+    {
+      "path": "docs/research/plecs_llc16k_structure_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    }
+  ],
+  "missing": [
+    {
+      "path": "datasets/README*",
+      "kind": "dataset_readme",
+      "status": "NOT_FOUND",
+      "reason": "未发现 README*"
+    },
+    {
+      "path": "artifacts/pelec*",
+      "kind": "misc_presence",
+      "status": "NOT_FOUND",
+      "reason": "未发现额外的 pelec*/plecs* 产物（artifacts/plecs_live 与 artifacts/plecs_llc16k_structure.json 已单独扫描）"
+    }
+  ],
+  "unverified_or_missing": [
+    {
+      "path": "datasets/README*",
+      "kind": "dataset_readme",
+      "status": "NOT_FOUND",
+      "reason": "未发现 README*"
+    },
+    {
+      "path": "artifacts/pelec*",
+      "kind": "misc_presence",
+      "status": "NOT_FOUND",
+      "reason": "未发现额外的 pelec*/plecs* 产物（artifacts/plecs_live 与 artifacts/plecs_llc16k_structure.json 已单独扫描）"
+    },
+    {
+      "path": "artifacts/maxwell_v012/exploratory_failures.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "缺少明确 solved/is_solved=true 证据; 失败/错误字段: failures 非空(2); 缺少有效 R_ac; 未记录清理信息"
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_block_eddy.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic; Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.; Hardware remains NOT_RELEASED; no design release, fabri…"
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_block_eddy_coarse_100khz.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; Real 100 kHz solve completed with is_solved=True, but adaptive passes did NOT converge (8 passes, 306 tets total, 44 tets in copper) and only one frequency was solved without a sk…"
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_block_length40_control_100khz.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic; Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.; Hardware remains NOT_RELEASED; no design release, fabri…"
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_block_thin_control_1p6mhz.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic; Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.; Hardware remains NOT_RELEASED; no design release, fabri…"
+    },
+    {
+      "path": "artifacts/maxwell_v012/session_cleanup_manifest.json",
+      "kind": "maxwell_result",
+      "status": "UNVERIFIED",
+      "reason": "缺少明确 solved/is_solved=true 证据; 缺少有效 R_ac; 未记录清理信息"
+    },
+    {
+      "path": "artifacts/validation/maxwell_validation_summary.json",
+      "kind": "maxwell_validation_summary",
+      "status": "UNVERIFIED",
+      "reason": "缺少明确 solved/is_solved=true 证据; 未记录清理信息"
+    },
+    {
+      "path": "artifacts/plecs_live/probe_summary.json",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "reason": "未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED, TIMEOUT, enabled; 执行标志为 false: live_simulation_executed; verified 标志为 false: verified_live; 失败/错误字段: port_check.error=TimeoutError: timed out"
+    },
+    {
+      "path": "artifacts/plecs_llc16k_structure.json",
+      "kind": "plecs_structure",
+      "status": "UNVERIFIED",
+      "reason": "PLECS 模型结构/只读解析信息，非实时仿真求解结果（不作为求解成功证据）"
+    },
+    {
+      "path": "datasets/external/mas_examples/copper_wire_material.json",
+      "kind": "dataset_json",
+      "status": "UNVERIFIED",
+      "reason": "缺少 provenance 字段的记录 1/1"
+    },
+    {
+      "path": "datasets/external/mas_examples/foil_0.02_0.0001.json",
+      "kind": "dataset_json",
+      "status": "UNVERIFIED",
+      "reason": "缺少 provenance 字段的记录 1/1"
+    },
+    {
+      "path": "datasets/external/mas_examples/planar_wire_schema.json",
+      "kind": "dataset_json",
+      "status": "UNVERIFIED",
+      "reason": "缺少 provenance 字段的记录 1/1"
+    },
+    {
+      "path": "datasets/external/mas_examples/rectangular_0.0014_0.004.json",
+      "kind": "dataset_json",
+      "status": "UNVERIFIED",
+      "reason": "缺少 provenance 字段的记录 1/1"
+    },
+    {
+      "path": "datasets/external/manifest_v013.json",
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+    },
+    {
+      "path": "datasets/literature/oa_case_manifest_v013.json",
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+    },
+    {
+      "path": "datasets/literature/zotero_numeric_manifest_v013.json",
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+    },
+    {
+      "path": "docs/research/core_loss_materials_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    },
+    {
+      "path": "docs/research/github_maxwell3d_examples_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    },
+    {
+      "path": "docs/research/literature_maxwell_benchmarks_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    },
+    {
+      "path": "docs/research/literature_oa_cases_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    },
+    {
+      "path": "docs/research/literature_openalex_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    },
+    {
+      "path": "docs/research/literature_zotero_data_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    },
+    {
+      "path": "docs/research/plecs_llc16k_structure_v013.md",
+      "kind": "research_doc",
+      "status": "UNVERIFIED",
+      "reason": "仅统计存在与标题/摘要，未逐条核验内容"
+    }
+  ],
+  "verified_metric_list": [
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_two_foils.json",
+      "kind": "maxwell_result",
+      "metric": "frequencies_hz",
+      "value": [
+        100000.0,
+        400000.0
+      ],
+      "evidence": "status=VERIFIED_LIVE; solved=True; cleanup_ok=True"
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_two_foils.json",
+      "kind": "maxwell_result",
+      "metric": "r_ac_ohm",
+      "value": 0.0005232790402,
+      "evidence": "status=VERIFIED_LIVE; solved=True; cleanup_ok=True"
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_two_foils.json",
+      "kind": "maxwell_result",
+      "metric": "r_dc_ohm",
+      "value": 0.00013793103448275863,
+      "evidence": "status=VERIFIED_LIVE; solved=True; cleanup_ok=True"
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_two_foils.json",
+      "kind": "maxwell_result",
+      "metric": "r_ac_over_r_dc",
+      "value": 1.8968865207249999,
+      "evidence": "status=VERIFIED_LIVE; solved=True; cleanup_ok=True"
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_two_foils.json",
+      "kind": "maxwell_result",
+      "metric": "r_ac_ohm@100 kHz",
+      "value": 0.0005232790402,
+      "evidence": "status=VERIFIED_LIVE; solved=True; cleanup_ok=True"
+    },
+    {
+      "path": "artifacts/maxwell_v012/maxwell_3d_two_foils.json",
+      "kind": "maxwell_result",
+      "metric": "r_ac_ohm@400 kHz",
+      "value": 0.0011539071158,
+      "evidence": "status=VERIFIED_LIVE; solved=True; cleanup_ok=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json",
+      "kind": "femm_n20_full_summary",
+      "metric": "n_layouts",
+      "value": 12,
+      "evidence": "status=VERIFIED; verified=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json",
+      "kind": "femm_n20_full_summary",
+      "metric": "sharing_factor_range",
+      "value": [
+        1.2145300707760835,
+        1.503629244311481
+      ],
+      "evidence": "status=VERIFIED; verified=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json",
+      "kind": "femm_n20_full_summary",
+      "metric": "geometry_factor_total_range",
+      "value": [
+        1.1468029474068437,
+        1.3286739132471344
+      ],
+      "evidence": "status=VERIFIED; verified=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json",
+      "kind": "femm_n20_full_summary",
+      "metric": "geometry_factor_sheet_range",
+      "value": [
+        1.1307061484182144,
+        1.2870920379801023
+      ],
+      "evidence": "status=VERIFIED; verified=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json",
+      "kind": "femm_n20_full_summary",
+      "metric": "r_total_eff_ohm_range",
+      "value": [
+        0.0003226794177842635,
+        0.00037385300214058887
+      ],
+      "evidence": "status=VERIFIED; verified=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json",
+      "kind": "femm_n20_full_summary",
+      "metric": "p_total_w_range",
+      "value": [
+        0.0003226794177842635,
+        0.00037385300214058887
+      ],
+      "evidence": "status=VERIFIED; verified=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_mesh_sensitivity.json",
+      "kind": "femm_n20_mesh_sensitivity",
+      "metric": "n_levels",
+      "value": 2,
+      "evidence": "status=VERIFIED; mesh_converged=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_mesh_sensitivity.json",
+      "kind": "femm_n20_mesh_sensitivity",
+      "metric": "max_relative_change",
+      "value": 0.00021572433123223693,
+      "evidence": "status=VERIFIED; mesh_converged=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_mesh_sensitivity.json",
+      "kind": "femm_n20_mesh_sensitivity",
+      "metric": "tolerance",
+      "value": 0.02,
+      "evidence": "status=VERIFIED; mesh_converged=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_mesh_sensitivity.json",
+      "kind": "femm_n20_mesh_sensitivity",
+      "metric": "mesh_converged",
+      "value": true,
+      "evidence": "status=VERIFIED; mesh_converged=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_mesh_sensitivity.json",
+      "kind": "femm_n20_mesh_sensitivity",
+      "metric": "sharing_factor_range",
+      "value": [
+        1.2145300707760835,
+        1.2146660964096052
+      ],
+      "evidence": "status=VERIFIED; mesh_converged=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_mesh_sensitivity.json",
+      "kind": "femm_n20_mesh_sensitivity",
+      "metric": "geometry_factor_total_range",
+      "value": [
+        1.1468029474068437,
+        1.1470028295661563
+      ],
+      "evidence": "status=VERIFIED; mesh_converged=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_coupled_probe/n20_mesh_sensitivity.json",
+      "kind": "femm_n20_mesh_sensitivity",
+      "metric": "r_total_eff_ohm_range",
+      "value": [
+        0.0003226794177842635,
+        0.00032273565923266427
+      ],
+      "evidence": "status=VERIFIED; mesh_converged=True"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json",
+      "kind": "femm_ac_probe",
+      "metric": "frequencies_hz",
+      "value": [
+        0.0,
+        100000.0,
+        400000.0
+      ],
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm",
+      "value": 0.006621871850619483,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_dc_ohm",
+      "value": 0.003448000000000019,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_over_r_dc",
+      "value": 1.9204964763977512,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm@100 kHz",
+      "value": 0.006621871850619483,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm@400 kHz",
+      "value": 0.0127800521037502,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json",
+      "kind": "femm_ac_probe",
+      "metric": "fine_nodes",
+      "value": 32734.0,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json",
+      "kind": "femm_ac_probe",
+      "metric": "fine_elements",
+      "value": 65219.0,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json",
+      "kind": "femm_ac_probe",
+      "metric": "coarse_nodes",
+      "value": 15781.0,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "record_count",
+      "value": 41,
+      "evidence": "records=41; nonempty=41; provenance=41"
+    },
+    {
+      "path": "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "nonempty_records",
+      "value": 41,
+      "evidence": "records=41; nonempty=41; provenance=41"
+    },
+    {
+      "path": "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_records",
+      "value": 41,
+      "evidence": "records=41; nonempty=41; provenance=41"
+    },
+    {
+      "path": "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_ratio",
+      "value": 1.0,
+      "evidence": "records=41; nonempty=41; provenance=41"
+    },
+    {
+      "path": "datasets/literature/oa_case_extracts_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "record_count",
+      "value": 40,
+      "evidence": "records=40; nonempty=40; provenance=40"
+    },
+    {
+      "path": "datasets/literature/oa_case_extracts_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "nonempty_records",
+      "value": 40,
+      "evidence": "records=40; nonempty=40; provenance=40"
+    },
+    {
+      "path": "datasets/literature/oa_case_extracts_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_records",
+      "value": 40,
+      "evidence": "records=40; nonempty=40; provenance=40"
+    },
+    {
+      "path": "datasets/literature/oa_case_extracts_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_ratio",
+      "value": 1.0,
+      "evidence": "records=40; nonempty=40; provenance=40"
+    },
+    {
+      "path": "datasets/literature/openalex_planar_records_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "record_count",
+      "value": 108,
+      "evidence": "records=108; nonempty=108; provenance=108"
+    },
+    {
+      "path": "datasets/literature/openalex_planar_records_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "nonempty_records",
+      "value": 108,
+      "evidence": "records=108; nonempty=108; provenance=108"
+    },
+    {
+      "path": "datasets/literature/openalex_planar_records_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_records",
+      "value": 108,
+      "evidence": "records=108; nonempty=108; provenance=108"
+    },
+    {
+      "path": "datasets/literature/openalex_planar_records_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_ratio",
+      "value": 1.0,
+      "evidence": "records=108; nonempty=108; provenance=108"
+    },
+    {
+      "path": "datasets/literature/zotero_numeric_extracts_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "record_count",
+      "value": 496,
+      "evidence": "records=496; nonempty=496; provenance=496"
+    },
+    {
+      "path": "datasets/literature/zotero_numeric_extracts_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "nonempty_records",
+      "value": 496,
+      "evidence": "records=496; nonempty=496; provenance=496"
+    },
+    {
+      "path": "datasets/literature/zotero_numeric_extracts_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_records",
+      "value": 496,
+      "evidence": "records=496; nonempty=496; provenance=496"
+    },
+    {
+      "path": "datasets/literature/zotero_numeric_extracts_v013.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_ratio",
+      "value": 1.0,
+      "evidence": "records=496; nonempty=496; provenance=496"
+    },
+    {
+      "path": "datasets/external/mkf_winding_loss_reference_v013.json",
+      "kind": "dataset_json",
+      "metric": "record_count",
+      "value": 1,
+      "evidence": "records=1; nonempty=1; provenance=1"
+    },
+    {
+      "path": "datasets/external/mkf_winding_loss_reference_v013.json",
+      "kind": "dataset_json",
+      "metric": "nonempty_records",
+      "value": 1,
+      "evidence": "records=1; nonempty=1; provenance=1"
+    },
+    {
+      "path": "datasets/external/mkf_winding_loss_reference_v013.json",
+      "kind": "dataset_json",
+      "metric": "provenance_records",
+      "value": 1,
+      "evidence": "records=1; nonempty=1; provenance=1"
+    },
+    {
+      "path": "datasets/external/mkf_winding_loss_reference_v013.json",
+      "kind": "dataset_json",
+      "metric": "provenance_ratio",
+      "value": 1.0,
+      "evidence": "records=1; nonempty=1; provenance=1"
+    },
+    {
+      "path": "datasets/literature/openalex_planar_summary_v013.json",
+      "kind": "dataset_json",
+      "metric": "record_count",
+      "value": 1,
+      "evidence": "records=1; nonempty=1; provenance=1"
+    },
+    {
+      "path": "datasets/literature/openalex_planar_summary_v013.json",
+      "kind": "dataset_json",
+      "metric": "nonempty_records",
+      "value": 1,
+      "evidence": "records=1; nonempty=1; provenance=1"
+    },
+    {
+      "path": "datasets/literature/openalex_planar_summary_v013.json",
+      "kind": "dataset_json",
+      "metric": "provenance_records",
+      "value": 1,
+      "evidence": "records=1; nonempty=1; provenance=1"
+    },
+    {
+      "path": "datasets/literature/openalex_planar_summary_v013.json",
+      "kind": "dataset_json",
+      "metric": "provenance_ratio",
+      "value": 1.0,
+      "evidence": "records=1; nonempty=1; provenance=1"
+    }
+  ]
+}

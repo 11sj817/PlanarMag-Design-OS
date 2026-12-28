@@ -25,6 +25,24 @@ Included (offline, base dependencies only, portable paths):
                                     the host-specific API check skips when PyAEDT is absent)
   * tests.test_report_builder       dynamic report/validation status logic on synthetic fixtures
   * tests.test_audit_delivery       independent read-only audit script on synthetic/temporary data
+  * tests.test_eddy_analytical      analytical slab eddy-current reference (pure Python)
+  * tests.test_maxwell_models3d     Maxwell 3D config/plan helpers (no AEDT import)
+  * tests.test_maxwell_live_benchmark  Maxwell benchmark geometry/config/evidence helpers (offline)
+  * tests.test_maxwell_via3d_runner Maxwell 3D via dry-run/API-plan offline tests
+  * tests.test_validate_maxwell_results  read-only Maxwell result validator on temp fixtures
+  * tests.test_femm_ac_probe        FEMM 2-D AC probe offline tests (live test opt-in)
+  * tests.test_coupled_n20_full     compact FEMM coupled 12-layout summary checks
+  * tests.test_coupled_mesh_sensitivity  compact FEMM coupled mesh-sensitivity checks
+  * tests.test_compact_solver_artifacts  artifact retention/cleanup utility on temp dirs
+  * tests.test_validate_datasets    dataset provenance validator on temp fixtures
+  * tests.test_plecs_live_probe     PLECS RPC gate/probe offline tests (mock sockets)
+  * tests.test_plecs_structure      PLECS LLC16K structure parser (synthetic; skip real model off-host)
+  * tests.test_zotero_numeric_mining  Zotero snippet miner (synthetic; skip real DB off-host)
+  * tests.test_openalex_planar_collect  OpenAlex collector with mocked responses
+  * tests.test_oa_case_extraction   OA PDF snippet extractor (synthetic PDFs; no network)
+  * tests.test_external_datasets    external MIT/Apache data manifest/hash checks
+  * tests.test_core_loss_dataset    core-loss Steinmetz dataset schema/units checks
+  * tests.test_summarize_new_data   new-data summary script on synthetic fixtures
 
 Deliberately NOT run here (need local tools/data, optional ML stack or have
 Windows-only persisted paths):
@@ -76,6 +94,24 @@ OFFLINE_TESTS: list[tuple[str, str]] = [
     ("test_maxwell_adapter_unit", "offline PyAEDT adaptor/API contract tests (no live solve)"),
     ("test_report_builder", "dynamic report/validation status logic (synthetic fixtures)"),
     ("test_audit_delivery", "independent read-only delivery audit (temp/synthetic data)"),
+    ("test_eddy_analytical", "analytical slab eddy-current reference (pure Python)"),
+    ("test_maxwell_models3d", "Maxwell 3D config/plan helpers (no AEDT import)"),
+    ("test_maxwell_live_benchmark", "Maxwell 3D benchmark geometry/evidence helpers (offline)"),
+    ("test_maxwell_via3d_runner", "Maxwell 3D via dry-run/API-plan offline tests"),
+    ("test_validate_maxwell_results", "read-only Maxwell result validator (temp fixtures)"),
+    ("test_femm_ac_probe", "FEMM 2-D AC probe offline tests (live opt-in)"),
+    ("test_coupled_n20_full", "compact FEMM coupled 12-layout summary checks"),
+    ("test_coupled_mesh_sensitivity", "compact FEMM coupled mesh-sensitivity checks"),
+    ("test_compact_solver_artifacts", "artifact retention/cleanup utility (temp dirs)"),
+    ("test_validate_datasets", "dataset provenance validator (temp fixtures)"),
+    ("test_plecs_live_probe", "PLECS RPC gate/probe offline tests (mock sockets)"),
+    ("test_plecs_structure", "PLECS LLC16K structure parser (synthetic; skip off-host)"),
+    ("test_zotero_numeric_mining", "Zotero snippet miner (synthetic; skip real DB off-host)"),
+    ("test_openalex_planar_collect", "OpenAlex collector with mocked responses"),
+    ("test_oa_case_extraction", "OA PDF snippet extractor (synthetic PDFs; no network)"),
+    ("test_external_datasets", "external MIT/Apache data manifest/hash checks"),
+    ("test_core_loss_dataset", "core-loss Steinmetz dataset schema/units checks"),
+    ("test_summarize_new_data", "new-data summary script (synthetic fixtures)"),
 ]
 
 # Listed only for transparency in the summary; these are NEVER executed here.

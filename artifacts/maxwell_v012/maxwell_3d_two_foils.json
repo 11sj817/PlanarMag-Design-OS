@@ -1,0 +1,1043 @@
+{
+  "schema_version": "maxwell_live_benchmark_v012",
+  "benchmark_id": "model_B_two_parallel_foils",
+  "capability": "M08_Maxwell3D",
+  "source_tier": "L3_MAXWELL_3D_LIVE",
+  "hardware_release_status": "NOT_RELEASED",
+  "status": "VERIFIED_LIVE",
+  "verified_live": true,
+  "status_reason": "Real Maxwell 3D AC Magnetic (EddyCurrent) solve completed and all recorded post-checks passed.",
+  "failed_postchecks": [],
+  "postchecks": {
+    "solve_completed": {
+      "passed": true,
+      "detail": "analyze() returned True and setup.is_solved is True",
+      "analyze_returned": true,
+      "is_solved": true
+    },
+    "normal_completion_message": {
+      "passed": true,
+      "detail": "AEDT message log contains 'Normal completion of simulation' and no '[error]' entries after solve",
+      "normal_completion_found": true,
+      "error_message_count": 0
+    },
+    "adaptive_mesh_converged": {
+      "passed": true,
+      "detail": "No 'Adaptive Passes did not converge based on specified criteria' warning in AEDT messages and solver profile does not contradict convergence",
+      "non_convergence_warning_present": false,
+      "profile_converged_footnote": true,
+      "adaptive_passes_recorded": 5
+    },
+    "mesh_statistics_captured": {
+      "passed": true,
+      "detail": "export_mesh_stats exported total element count and conductor tetrahedra counts",
+      "total_mesh_elements": 53966,
+      "conductor_tets": {
+        "cu_foil_1": 15013,
+        "cu_foil_2": 15070
+      }
+    },
+    "raw_loss_points_complete": {
+      "passed": true,
+      "detail": "Raw solver *.sd SolidLoss (W) parsed for every requested frequency with consistent duplicates",
+      "requested_frequencies_hz": [
+        100000.0,
+        400000.0
+      ],
+      "raw_frequencies_hz": [
+        100000.0,
+        400000.0
+      ],
+      "notes": []
+    },
+    "pyaedt_sd_unit_crosscheck": {
+      "passed": true,
+      "detail": "PyAEDT get_solution_data SolidLoss values agree with raw .sd watts by one constant unit factor",
+      "available": true,
+      "setup_sweep_name": "Setup_EC : LastAdaptive",
+      "raw_over_pyaedt_ratio": [
+        0.001,
+        0.001
+      ],
+      "inferred_display_unit_scale_to_watt": 0.001,
+      "inferred_pyaedt_display_unit": "mW",
+      "max_relative_spread": 0.0,
+      "consistent": true
+    },
+    "r_ac_non_decreasing_with_frequency": {
+      "passed": true,
+      "detail": "Extracted R_ac is non-decreasing over the solved frequency points",
+      "r_ac_total_ohm": [
+        0.0005232790402,
+        0.0011539071158
+      ],
+      "applicable": true
+    },
+    "low_frequency_dc_scale_consistency": {
+      "passed": true,
+      "detail": "Not applicable: no solved frequency <= 10 kHz in this run, so the DC-scale point is not available (reported as skipped, not as passed evidence).",
+      "applicable": false
+    },
+    "highest_frequency_within_20pct_of_analytic": {
+      "passed": true,
+      "detail": "Highest solved frequency R_ac/R_dc within 20% of the matching 1-D reference (finite-width/end/fringing effects expected small)",
+      "frequency_hz": 400000.0,
+      "fem_ratio": 4.182913294775,
+      "analytic_ratio": 4.7843739293823875,
+      "error_pct": -12.571355071425817,
+      "tolerance_pct": 20.0
+    }
+  },
+  "description": "Two parallel solid copper foils of equal thickness carrying equal opposite currents (transformer primary/secondary approximation) separated by a vacuum insulation gap; all four terminal faces lie on the +/-X air-region boundary.",
+  "model": {
+    "benchmark_id": "model_B_two_parallel_foils",
+    "description": "Two parallel solid copper foils of equal thickness carrying equal opposite currents (transformer primary/secondary approximation) separated by a vacuum insulation gap; all four terminal faces lie on the +/-X air-region boundary.",
+    "conductors": [
+      {
+        "name": "cu_foil_1",
+        "origin_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "size_mm": [
+          20.0,
+          5.0,
+          0.5
+        ],
+        "current_a": 1.0,
+        "current_direction": "+x",
+        "material": "copper_58e6"
+      },
+      {
+        "name": "cu_foil_2",
+        "origin_mm": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "size_mm": [
+          20.0,
+          5.0,
+          0.5
+        ],
+        "current_a": 1.0,
+        "current_direction": "-x",
+        "material": "copper_58e6"
+      }
+    ],
+    "sigma_s_per_m": 58000000.0,
+    "material_name": "copper_58e6",
+    "region_pad_y_mm": 6.0,
+    "region_pad_z_mm": 6.0,
+    "region_name": "Region",
+    "matching_reference": "single_sided_dowell_m1",
+    "trailing_reference": "isolated_two_sided",
+    "geometry_conductors": [
+      {
+        "name": "cu_foil_1",
+        "origin_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "size_mm": [
+          20.0,
+          5.0,
+          0.5
+        ],
+        "current_a_peak": 1.0,
+        "current_direction": "+x",
+        "material": "copper_58e6"
+      },
+      {
+        "name": "cu_foil_2",
+        "origin_mm": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "size_mm": [
+          20.0,
+          5.0,
+          0.5
+        ],
+        "current_a_peak": 1.0,
+        "current_direction": "-x",
+        "material": "copper_58e6"
+      }
+    ],
+    "material": {
+      "name": "copper_58e6",
+      "conductivity_s_per_m_set": 58000000.0,
+      "conductivity_s_per_m_readback": 58000000.0
+    },
+    "air_region": {
+      "name": "Region",
+      "pad_mm_plus_minus_x": 0.0,
+      "pad_mm_y": 6.0,
+      "pad_mm_z": 6.0,
+      "pad_type": "Absolute Offset",
+      "bounding_box_mm": [
+        0.0,
+        -6.0,
+        -6.0,
+        20.0,
+        11.0,
+        7.2
+      ],
+      "note": "Zero padding along +/-X makes both X end faces border the problem-region edge (required for external Current terminals)."
+    },
+    "object_names": [
+      "cu_foil_1",
+      "cu_foil_2",
+      "Region"
+    ]
+  },
+  "excitation": {
+    "type": "Current terminals on both X end faces of each conductor (IsSolid=True, phase 0deg)",
+    "amplitude_a": 1.0,
+    "amplitude_convention": "peak",
+    "loss_convention": "R_ac = 2*P/I^2 (peak phasor)",
+    "terminals": [
+      {
+        "conductor": "cu_foil_1",
+        "face_centroids_mm": {
+          "7": [
+            10.0,
+            2.5,
+            0.5
+          ],
+          "9": [
+            10.0,
+            0.0,
+            0.25
+          ],
+          "10": [
+            0.0,
+            2.5,
+            0.25
+          ],
+          "11": [
+            10.0,
+            5.0,
+            0.25
+          ],
+          "8": [
+            10.0,
+            2.5,
+            0.0
+          ],
+          "12": [
+            20.0,
+            2.5,
+            0.25
+          ]
+        },
+        "inlet_face": {
+          "id": 10,
+          "swap_direction": false,
+          "boundary": "cu_foil_1_I_in",
+          "props": {
+            "Faces": [
+              10
+            ],
+            "Current": "1A",
+            "Phase": "0deg",
+            "IsSolid": true,
+            "Point out of terminal": false
+          }
+        },
+        "outlet_face": {
+          "id": 12,
+          "swap_direction": true,
+          "boundary": "cu_foil_1_I_out",
+          "props": {
+            "Faces": [
+              12
+            ],
+            "Current": "1A",
+            "Phase": "0deg",
+            "IsSolid": true,
+            "Point out of terminal": true
+          }
+        },
+        "current_direction": "+x"
+      },
+      {
+        "conductor": "cu_foil_2",
+        "face_centroids_mm": {
+          "35": [
+            10.0,
+            2.5,
+            1.2
+          ],
+          "37": [
+            10.0,
+            0.0,
+            0.95
+          ],
+          "38": [
+            0.0,
+            2.5,
+            0.95
+          ],
+          "39": [
+            10.0,
+            5.0,
+            0.95
+          ],
+          "36": [
+            10.0,
+            2.5,
+            0.7
+          ],
+          "40": [
+            20.0,
+            2.5,
+            0.95
+          ]
+        },
+        "inlet_face": {
+          "id": 40,
+          "swap_direction": false,
+          "boundary": "cu_foil_2_I_in",
+          "props": {
+            "Faces": [
+              40
+            ],
+            "Current": "1A",
+            "Phase": "0deg",
+            "IsSolid": true,
+            "Point out of terminal": false
+          }
+        },
+        "outlet_face": {
+          "id": 38,
+          "swap_direction": true,
+          "boundary": "cu_foil_2_I_out",
+          "props": {
+            "Faces": [
+              38
+            ],
+            "Current": "1A",
+            "Phase": "0deg",
+            "IsSolid": true,
+            "Point out of terminal": true
+          }
+        },
+        "current_direction": "-x"
+      }
+    ],
+    "eddy_effects": {
+      "assignment": [
+        "cu_foil_1",
+        "cu_foil_2"
+      ],
+      "enable_eddy_effects": true,
+      "enable_displacement_current": false,
+      "returned": true
+    },
+    "field_boundary_interpretation": "Two closely coupled opposite-current foils: field ~0 outside the pair and ~I/w inside the gap, so each foil sees a single-sided field; primary analytic reference is Dowell m=1 F_R = Re[z*coth(z)] (limit t/delta) per foil. The isolated-foil F_R = Re[(z/2)coth(z/2)] is recorded as contrast."
+  },
+  "solver": {
+    "engine": "Ansys Maxwell 3D AC Magnetic (created with solution_type='EddyCurrent')",
+    "ansysedt_version_requested": "2026.1",
+    "aedt_version_id_runtime": "2026.1",
+    "solution_type_runtime": "AC Magnetic",
+    "design_type": "Maxwell 3D",
+    "pyaedt_version": "1.9.0",
+    "project_name": "maxwell_3d_two_foils",
+    "design_name": "EC_TwoFoil",
+    "aedt_process_id": 12408,
+    "non_graphical": true,
+    "new_desktop_session": true,
+    "cores": 4
+  },
+  "setup": {
+    "name": "Setup_EC",
+    "setup_type_requested": "EddyCurrent",
+    "requested": {
+      "setup_name": "Setup_EC",
+      "frequencies_hz": [
+        100000.0,
+        400000.0
+      ],
+      "adaptive_frequency_hz": 400000.0,
+      "maximum_passes": 12,
+      "minimum_passes": 1,
+      "percent_error": 1.0,
+      "percent_refinement": 25.0,
+      "use_skin_depth_mesh": true,
+      "skin_depth_mm": 0.105,
+      "triangulation_max_length_mm": 1.0,
+      "skin_layers": 2,
+      "use_high_order_shape_func": false,
+      "cores": 4,
+      "aedt_version": "2026.1",
+      "solution_type": "EddyCurrent",
+      "design_name": null
+    },
+    "props_readback": {
+      "Enabled": true,
+      "MeshLink": {
+        "ImportMesh": false
+      },
+      "MaximumPasses": 12,
+      "MinimumPasses": 1,
+      "MinimumConvergedPasses": 1,
+      "PercentRefinement": 25.0,
+      "SolveFieldOnly": false,
+      "PercentError": 1.0,
+      "SolveMatrixAtLast": true,
+      "UseIterativeSolver": false,
+      "RelativeResidual": 1e-05,
+      "NonLinearResidual": 0.0001,
+      "SmoothBHCurve": false,
+      "Frequency": "400kHz",
+      "HasSweepSetup": true,
+      "UseHighOrderShapeFunc": false,
+      "UseMuLink": false,
+      "Name": "Setup_EC",
+      "SaveAllFields": false,
+      "SweepRanges": {
+        "Subrange": [
+          {
+            "RangeType": "SinglePoints",
+            "RangeStart": "100000.0Hz",
+            "RangeEnd": "100000.0Hz"
+          }
+        ]
+      }
+    },
+    "sweep_subranges_added": [
+      {
+        "frequency_hz": 100000.0,
+        "returned": "Setup_EC"
+      }
+    ],
+    "sweeps_readback": [
+      {
+        "name": "Setup_EC",
+        "props": {
+          "RangeType": "SinglePoints",
+          "RangeStart": "100000.0Hz",
+          "RangeEnd": "100000.0Hz"
+        }
+      }
+    ],
+    "mesh_operations": {
+      "skin_depth_mesh": {
+        "requested": {
+          "skin_depth_mm": 0.105,
+          "triangulation_max_length_mm": 1.0,
+          "layers_number": 2,
+          "assignment": [
+            "cu_foil_1",
+            "cu_foil_2"
+          ]
+        },
+        "returned": "skin_depth_mesh",
+        "meshoperation_names": [
+          "skin_depth_mesh"
+        ]
+      }
+    },
+    "adaptive_frequency_hz": "400kHz"
+  },
+  "solve": {
+    "attempted": true,
+    "analyze_returned": true,
+    "is_solved": true,
+    "solve_s": 97.53,
+    "setup_sweeps_names": [
+      "Setup_EC"
+    ],
+    "started_at_utc": "2026-12-28T03:58:08.536107+00:00",
+    "finished_at_utc": "2026-12-28T04:00:27.673079+00:00",
+    "wall_s_including_launch_and_release": 139.14,
+    "aedt_message_count": 2,
+    "aedt_messages": [
+      "Project: maxwell_3d_two_foils, Design: EC_TwoFoil (AC Magnetic), [info]  Verify conduction path: Conduction path validate success. (11:58:37 AM  Dec 28, 2026)",
+      "Project: maxwell_3d_two_foils, Design: EC_TwoFoil (AC Magnetic), [info]  Normal completion of simulation on server: Local Machine. (12:00:12 PM  Dec 28, 2026)"
+    ],
+    "log_tail": [
+      "[   1.47s] launching Maxwell3d project=D:\\Temp\\19863\\opencode\\maxwell_live_20261228_114041_b_final\\maxwell_3d_two_foils.aedt design=EC_TwoFoil solution_type=EddyCurrent",
+      "[  17.78s] launched: runtime solution_type=AC Magnetic pid=12408",
+      "[  25.87s] geometry created: ['cu_foil_1', 'cu_foil_2', 'Region']",
+      "[  26.23s] current terminals assigned on 2 conductor(s)",
+      "[  26.56s] setup 'Setup_EC' freq=400kHz max_passes=12 sweep_points=(100000.0,)",
+      "[ 124.87s] analyze returned=True is_solved=True solve_s=97.53",
+      "[ 124.87s] AEDT: Project: maxwell_3d_two_foils, Design: EC_TwoFoil (AC Magnetic), [info]  Verify conduction path: Conduction path validate success. (11:58:37 AM  Dec 28, 2026)",
+      "[ 124.87s] AEDT: Project: maxwell_3d_two_foils, Design: EC_TwoFoil (AC Magnetic), [info]  Normal completion of simulation on server: Local Machine. (12:00:12 PM  Dec 28, 2026)"
+    ],
+    "error": null
+  },
+  "mesh_and_convergence": {
+    "statistics": {
+      "total_mesh_elements": 53966,
+      "objects": {
+        "cu_foil_1": {
+          "num_tets": 15013,
+          "min_edge_length": 0.190666,
+          "max_edge_length": 1.39039,
+          "rms_edge_length": 0.643941,
+          "min_tet_vol": 5.21061e-05,
+          "max_tet_vol": 0.0341868,
+          "mean_tet_vol": 0.00333045
+        },
+        "cu_foil_2": {
+          "num_tets": 15070,
+          "min_edge_length": 0.198659,
+          "max_edge_length": 1.33601,
+          "rms_edge_length": 0.644224,
+          "min_tet_vol": 2.61944e-05,
+          "max_tet_vol": 0.037871,
+          "mean_tet_vol": 0.00331785
+        },
+        "Region": {
+          "num_tets": 23883,
+          "min_edge_length": 0.284769,
+          "max_edge_length": 6.14648,
+          "rms_edge_length": 1.64271,
+          "min_tet_vol": 0.000823975,
+          "max_tet_vol": 6.00176,
+          "mean_tet_vol": 0.183729
+        }
+      }
+    },
+    "statistics_raw_text": "Maxwell 3D Mesh Statistics\n  Project:           maxwell_3d_two_foils\n  Design:            EC_TwoFoil\n  Solution setup:    Setup_EC\n\nTotal number of mesh elements: 53966\n          |     Num Tets  | Min edge length  | Max edge length  | RMS edge length  |     Min tet vol  |     Max tet vol  |    Mean tet vol  |  Std Devn (vol)  |\ncu_foil_1 |        15013  |        0.190666  |         1.39039  |        0.643941  |     5.21061e-05  |       0.0341868  |      0.00333045  |      0.00439898  |\ncu_foil_2 |        15070  |        0.198659  |         1.33601  |        0.644224  |     2.61944e-05  |        0.037871  |      0.00331785  |      0.00437676  |\n   Region |        23883  |        0.284769  |         6.14648  |         1.64271  |     0.000823975  |         6.00176  |        0.183729  |        0.436664  |\n\n |\n",
+    "adaptive_passes": [
+      {
+        "pass": 1,
+        "tetrahedra": 21795
+      },
+      {
+        "pass": 2,
+        "tetrahedra": 27344
+      },
+      {
+        "pass": 3,
+        "tetrahedra": 34299
+      },
+      {
+        "pass": 4,
+        "tetrahedra": 43024
+      },
+      {
+        "pass": 5,
+        "tetrahedra": 53966
+      }
+    ],
+    "profile_file": "EC_TwoFoil.results/DV48_S9_V0.profile",
+    "profile_files": [
+      "EC_TwoFoil.results/DV48_S9_V0.profile"
+    ],
+    "profile_converged_footnote": true,
+    "adaptive_converged_warning_present": false,
+    "export_error": null
+  },
+  "report_quantities_available": {
+    "AC Magnetic": [
+      "CoreLoss",
+      "SolidLoss",
+      "StrandedLoss",
+      "StrandedLossAC",
+      "StrandedLossR"
+    ],
+    "EddyCurrent": [
+      "CoreLoss",
+      "SolidLoss",
+      "StrandedLoss",
+      "StrandedLossAC",
+      "StrandedLossR"
+    ]
+  },
+  "raw_extraction": {
+    "authoritative_source": "solver raw *.sd file SolidLoss term SL(<watts>), SI time-average watts",
+    "sd_files": [
+      {
+        "relative_path": "EC_TwoFoil.results/DV48_SOL10_PD0_V0.sd",
+        "size_bytes": 736,
+        "sha256": "b73b23294b4bd6d6f41df5d57140c6c2615d2988596988e32cfb7e84187862a5",
+        "entries": [
+          {
+            "frequency_hz": 1.0,
+            "solid_loss_w": 0.0006099536372,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          },
+          {
+            "frequency_hz": 2.0,
+            "solid_loss_w": 0.00058984998,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          },
+          {
+            "frequency_hz": 3.0,
+            "solid_loss_w": 0.0005802151394,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          },
+          {
+            "frequency_hz": 4.0,
+            "solid_loss_w": 0.0005782022345,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          },
+          {
+            "frequency_hz": 5.0,
+            "solid_loss_w": 0.0002616395201,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          }
+        ]
+      },
+      {
+        "relative_path": "EC_TwoFoil.results/DV48_SOL11_PD0_V0.sd",
+        "size_bytes": 295,
+        "sha256": "690f94543eff8c8ade967fc5cd9088777c7ae6fd9c192c9d81f1eb0e89a92ffb",
+        "entries": [
+          {
+            "frequency_hz": 100000.0,
+            "solid_loss_w": 0.0002616395201,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          },
+          {
+            "frequency_hz": 400000.0,
+            "solid_loss_w": 0.0005769535579,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0
+          }
+        ]
+      }
+    ],
+    "raw_points": [
+      {
+        "frequency_hz": 100000.0,
+        "solid_loss_w": 0.0002616395201,
+        "duplicate_count": 1,
+        "consistent": true,
+        "sources": [
+          "EC_TwoFoil.results/DV48_SOL11_PD0_V0.sd"
+        ]
+      },
+      {
+        "frequency_hz": 400000.0,
+        "solid_loss_w": 0.0005769535579,
+        "duplicate_count": 1,
+        "consistent": true,
+        "sources": [
+          "EC_TwoFoil.results/DV48_SOL11_PD0_V0.sd"
+        ]
+      }
+    ],
+    "notes": [],
+    "indexed_loss_table_entries": [
+      {
+        "frequency_hz": 1.0,
+        "solid_loss_w": 0.0006099536372,
+        "dielectric_loss_w": 0.0,
+        "core_loss_w": 0.0,
+        "source_file": "EC_TwoFoil.results/DV48_SOL10_PD0_V0.sd"
+      },
+      {
+        "frequency_hz": 2.0,
+        "solid_loss_w": 0.00058984998,
+        "dielectric_loss_w": 0.0,
+        "core_loss_w": 0.0,
+        "source_file": "EC_TwoFoil.results/DV48_SOL10_PD0_V0.sd"
+      },
+      {
+        "frequency_hz": 3.0,
+        "solid_loss_w": 0.0005802151394,
+        "dielectric_loss_w": 0.0,
+        "core_loss_w": 0.0,
+        "source_file": "EC_TwoFoil.results/DV48_SOL10_PD0_V0.sd"
+      },
+      {
+        "frequency_hz": 4.0,
+        "solid_loss_w": 0.0005782022345,
+        "dielectric_loss_w": 0.0,
+        "core_loss_w": 0.0,
+        "source_file": "EC_TwoFoil.results/DV48_SOL10_PD0_V0.sd"
+      },
+      {
+        "frequency_hz": 5.0,
+        "solid_loss_w": 0.0002616395201,
+        "dielectric_loss_w": 0.0,
+        "core_loss_w": 0.0,
+        "source_file": "EC_TwoFoil.results/DV48_SOL10_PD0_V0.sd"
+      }
+    ],
+    "indexed_loss_table_note": "Lines from *.sd files whose leading column is a small integer (1..N) rather than a requested frequency; recorded verbatim for traceability (AEDT solution/pass-indexed loss table) and excluded from R_ac extraction.",
+    "pyaedt_solution_data_raw": [
+      {
+        "setup_sweep_name": "Setup_EC : LastAdaptive",
+        "expression": "SolidLoss",
+        "report_category": "AC Magnetic",
+        "available": true,
+        "primary_sweep_values": [
+          0.0001,
+          0.0004
+        ],
+        "values": [
+          [
+            0.0001,
+            0.0004
+          ],
+          [
+            0.26163952009999997,
+            0.5769535579
+          ]
+        ]
+      },
+      {
+        "setup_sweep_name": "Setup_EC : LastAdaptive",
+        "expression": "CoreLoss",
+        "report_category": "AC Magnetic",
+        "available": true,
+        "primary_sweep_values": [
+          0.0001,
+          0.0004
+        ],
+        "values": [
+          [
+            0.0001,
+            0.0004
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    ],
+    "pyaedt_vs_raw_unit_crosscheck": {
+      "available": true,
+      "setup_sweep_name": "Setup_EC : LastAdaptive",
+      "pyaedt_values_sorted": [
+        0.26163952009999997,
+        0.5769535579
+      ],
+      "raw_watts_sorted": [
+        0.0002616395201,
+        0.0005769535579
+      ],
+      "raw_over_pyaedt_ratio": [
+        0.001,
+        0.001
+      ],
+      "inferred_display_unit_scale_to_watt": 0.001,
+      "inferred_pyaedt_display_unit": "mW",
+      "max_relative_spread": 0.0,
+      "consistent": true
+    }
+  },
+  "r_dc_uniform_single_conductor_ohm": 0.00013793103448275863,
+  "current_a": 1.0,
+  "results": [
+    {
+      "frequency_hz": 100000.0,
+      "raw_solid_loss_w": 0.0002616395201,
+      "sources": [
+        "EC_TwoFoil.results/DV48_SOL11_PD0_V0.sd"
+      ],
+      "duplicate_count": 1,
+      "raw_consistent": true,
+      "r_dc_uniform_total_ohm": 0.00027586206896551725,
+      "r_ac_total_ohm": 0.0005232790402,
+      "r_ac_over_r_dc_total": 1.8968865207249999,
+      "amplitude_convention": "peak",
+      "r_dc_uniform_per_foil_ohm": 0.00013793103448275863,
+      "r_ac_per_foil_ohm": 0.0002616395201,
+      "r_ac_over_r_dc_per_foil": 1.8968865207249999,
+      "analytic_matching": {
+        "frequency_hz": 100000.0,
+        "condition": "single_sided_dowell_m1",
+        "skin_depth_m": 0.00020898067849388921,
+        "thickness_over_skin_depth": 2.3925656840788774,
+        "field_factor_r_ac_over_r_dc": 2.3552294326741863,
+        "r_dc_ohm": 0.00013793103448275863,
+        "r_ac_ohm": 0.00032485923209299124,
+        "predicted_loss_w_peak_1a": 0.00016242961604649562
+      },
+      "analytic_alternative_other_field_boundary": {
+        "frequency_hz": 100000.0,
+        "condition": "isolated_two_sided",
+        "skin_depth_m": 0.00020898067849388921,
+        "thickness_over_skin_depth": 2.3925656840788774,
+        "field_factor_r_ac_over_r_dc": 1.1689411211833665,
+        "r_dc_ohm": 0.00013793103448275863,
+        "r_ac_ohm": 0.00016123325809425744,
+        "predicted_loss_w_peak_1a": 8.061662904712872e-05
+      },
+      "error_vs_matching_analytic_pct": -19.46064810462106,
+      "error_vs_alternative_analytic_pct": 62.2739149431842,
+      "assumption": "Foils identical with equal |current| and equal loss; only the summed SolidLoss is reported."
+    },
+    {
+      "frequency_hz": 400000.0,
+      "raw_solid_loss_w": 0.0005769535579,
+      "sources": [
+        "EC_TwoFoil.results/DV48_SOL11_PD0_V0.sd"
+      ],
+      "duplicate_count": 1,
+      "raw_consistent": true,
+      "r_dc_uniform_total_ohm": 0.00027586206896551725,
+      "r_ac_total_ohm": 0.0011539071158,
+      "r_ac_over_r_dc_total": 4.182913294775,
+      "amplitude_convention": "peak",
+      "r_dc_uniform_per_foil_ohm": 0.00013793103448275863,
+      "r_ac_per_foil_ohm": 0.0005769535579,
+      "r_ac_over_r_dc_per_foil": 4.182913294775,
+      "analytic_matching": {
+        "frequency_hz": 400000.0,
+        "condition": "single_sided_dowell_m1",
+        "skin_depth_m": 0.00010449033924694461,
+        "thickness_over_skin_depth": 4.785131368157755,
+        "field_factor_r_ac_over_r_dc": 4.7843739293823875,
+        "r_dc_ohm": 0.00013793103448275863,
+        "r_ac_ohm": 0.0006599136454320534,
+        "predicted_loss_w_peak_1a": 0.0003299568227160267
+      },
+      "analytic_alternative_other_field_boundary": {
+        "frequency_hz": 400000.0,
+        "condition": "isolated_two_sided",
+        "skin_depth_m": 0.00010449033924694461,
+        "thickness_over_skin_depth": 4.785131368157755,
+        "field_factor_r_ac_over_r_dc": 2.3552294326741863,
+        "r_dc_ohm": 0.00013793103448275863,
+        "r_ac_ohm": 0.00032485923209299124,
+        "predicted_loss_w_peak_1a": 0.00016242961604649562
+      },
+      "error_vs_matching_analytic_pct": -12.571355071425817,
+      "error_vs_alternative_analytic_pct": 77.60109638344727,
+      "assumption": "Foils identical with equal |current| and equal loss; only the summed SolidLoss is reported."
+    }
+  ],
+  "raw_cleanup": {
+    "workdir": "D:\\Temp\\19863\\opencode\\maxwell_live_20261228_114041_b_final",
+    "allowed_root": "D:\\Temp\\19863\\opencode",
+    "existed_before_cleanup": true,
+    "removed": true,
+    "deleted_file_count": 37,
+    "total_bytes_deleted": 130762807,
+    "deleted_files": [
+      {
+        "relative_path": "maxwell_3d_two_foils.aedt",
+        "size_bytes": 30850,
+        "sha256": "d2d7a9700286f0d1a5b3bf30ec6c0dd0d2eef91af75546b031df761deb788891"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.asol",
+        "size_bytes": 4319,
+        "sha256": "2200866517ce4cab035dc2041b986e4fecd940003dcd4227153b81008e2dace2"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_MI0_V3.sd/initial.stats",
+        "size_bytes": 837,
+        "sha256": "e677f9395959d4374a131f8aa7fe29f3a1da09b4579f3bdd5d6c9479a125138b"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_S9_MI0_V0.sd/current.stats",
+        "size_bytes": 993,
+        "sha256": "243a02b92e636ea2836ed10ab36ff0357ac8925b4f3f2e3cc80c47d04a081c40"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_S9_V0.cmesh51/current.ngmesh",
+        "size_bytes": 5181871,
+        "sha256": "9fed67472c8e6a144dbbe45d29f0c34b2b7b2269016324ff537cdb7bf71a8b0e"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_S9_V0.profile",
+        "size_bytes": 8110,
+        "sha256": "8745d91e436de1a44fd9a6ca4598c7991612ed4eb81a51c74e85326a83419275"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_S9_V0_P1.adp",
+        "size_bytes": 49320,
+        "sha256": "64f32e3a97f4d0ba47db6afaea69914f464758eba4f124cd53f266b015163874"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_S9_V0_P2.adp",
+        "size_bytes": 63141,
+        "sha256": "af7e428b24d9d287f913351107174e270b97bafaa3b65d7a02d3939458f4b9bd"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_S9_V0_P3.adp",
+        "size_bytes": 80138,
+        "sha256": "2c8dfcb62b1196f3d8d395ce015c271426d8d64836609e950615170edf74a6fb"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_S9_V0_P4.adp",
+        "size_bytes": 101306,
+        "sha256": "b37e295bc95bab810e3097284c7d7607c2c797cd89f3dd9d90d45344e2957ee8"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_S9_V0_P5.adp",
+        "size_bytes": 128044,
+        "sha256": "f84797d27b480fcaaf0a3e574f4ce9dd716feb8378a5573b787437861cb63fdb"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL10_NFSP10_V0.sd",
+        "size_bytes": 236,
+        "sha256": "2b9b7825e76d9b17db574b91c073bda3067fa61c3ef6648062ffe2a27a35cedc"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL10_PD0_V0.sd",
+        "size_bytes": 736,
+        "sha256": "b73b23294b4bd6d6f41df5d57140c6c2615d2988596988e32cfb7e84187862a5"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_NFSP10_V12.sd",
+        "size_bytes": 95,
+        "sha256": "986b29c466f91687a9ee77e7e21389f8d50daee3a6727c48bd225321ea487c61"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_PD0_V0.sd",
+        "size_bytes": 295,
+        "sha256": "690f94543eff8c8ade967fc5cd9088777c7ae6fd9c192c9d81f1eb0e89a92ffb"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_V12.Field53/FieldData",
+        "size_bytes": 41423970,
+        "sha256": "4fe62b41f5f24b9852d118c1b22e8c02402c081a288aaab6be1d9ba52dc743ef"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_V12.Field53/fields.blo",
+        "size_bytes": 10577356,
+        "sha256": "d671c1a17322ac64b7751928fadbca3785ffff0ceb252af39a0b134490f617ad"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_V12.Field53/fields.hdr",
+        "size_bytes": 166,
+        "sha256": "4b7c41aa889e722e5ae69d35fc34d25f9b7806be67abd22a52a83a73322c6068"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_V12.Field53/fields.hlo",
+        "size_bytes": 10577356,
+        "sha256": "1f3f14304c10bfd42d7e02c2de5c7a6714ee177ac53620b8fa39c395bd403141"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_V12.Field53/fields.sat",
+        "size_bytes": 4695,
+        "sha256": "7d987af20b9d991ec425a3e7d12e492b93dcc2bea90c976cf5f81159004297f2"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_V12.Field53/fields.sls",
+        "size_bytes": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_V12.Field53/fields.sstr",
+        "size_bytes": 582482,
+        "sha256": "86aa05bc271e69e899460fa974c36bad543bc8feed8c304af8544367ee3a8425"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_V12.Field53/fields.sstr_ac",
+        "size_bytes": 1116722,
+        "sha256": "dd5def8a9b61ac663af76385817d3b0e3f0542e2a0c88f5c27c1e7b96859a743"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_V12.Field53/fields.str",
+        "size_bytes": 5396612,
+        "sha256": "df4276eee83b744bee45b9dd2e241ca071fc17c79e8fd6bb47a87f73267bbb7f"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_V12.Field53/fields.str_ac",
+        "size_bytes": 10577348,
+        "sha256": "9fa00e2f1f65f067741e9da47beb65193e4310cd320fa8799fe8144c120d3f85"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_V12.Field53/fields.stt",
+        "size_bytes": 403,
+        "sha256": "79dd04a2f324326efc74009fffcef75fd097659c0444e1bda924052a1af71b79"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_V3.imesh/initial.ngmesh",
+        "size_bytes": 46194,
+        "sha256": "95c9dc54d5bb1a62ae451d2a5a5e4a2f75c85fba277f4300619e0e073e6dda00"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/nominalmesh.g3derr",
+        "size_bytes": 44805150,
+        "sha256": "812abbdcdfecc56211ae37fa41cf9d966797653ed2dc797106d46b02688f084c"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/ManagedFiles_Design0.asol",
+        "size_bytes": 135,
+        "sha256": "eb5fa423f7d3854487999e6e58007fa08ee05617de531905a04aecbc898d7aec"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/mf_0/GeometryCache/CacheDataVersion.tmp",
+        "size_bytes": 111,
+        "sha256": "aa806e9e0333bba6ad1a90b2d3ba65ab95205cd606fd0b8add97ce5500c3c450"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/mf_0/GeometryCache/InterrogationCache.tmp",
+        "size_bytes": 714,
+        "sha256": "1a63ac98e1f070f227e77a2ff69bafe913eef7073150c2688cd418a13b83ddf7"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/mf_0/GeometryCache/OperationDataCache.tmp",
+        "size_bytes": 12,
+        "sha256": "09f4493a7016a764f6190b5e84a16d72f8d5f85c3119f6b4d79f2785b628881c"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/mf_0/svcache/HDR18E61240817984303155.tmp",
+        "size_bytes": 1100,
+        "sha256": "11a394b615f472da0297d2b15468e01631d244c5c9aa4a6fca9e4b205c21355b"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/mf_0/svcache/min1A2612408179843041315.tmp",
+        "size_bytes": 111,
+        "sha256": "94def9c49422a3706d5d6cb8cffc4155741d988c08659a6aa5f7367baebf10f4"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.aedtresults/mf_0/ValidationCache",
+        "size_bytes": 48,
+        "sha256": "17ee84cfab1c5d89ecc02b79a8397ce534dc35c5c18cced9e58515d7843ccfa4"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils.pyaedt/EC_TwoFoil/pyaedt_config.acf",
+        "size_bytes": 1001,
+        "sha256": "b76acf1a4ecb8c7f14f031f2714f3159b5fb36df0db5f322e6686967e3b2cc04"
+      },
+      {
+        "relative_path": "maxwell_3d_two_foils_meshstats.ms",
+        "size_bytes": 826,
+        "sha256": "79f88d1fcc727dee061daa307fae46673fc731e9cd696a635013c7286140c362"
+      }
+    ],
+    "deleted_dirs": [
+      "maxwell_3d_two_foils.aedtresults",
+      "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results",
+      "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_MI0_V3.sd",
+      "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_S9_MI0_V0.sd",
+      "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_S9_V0.cmesh51",
+      "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_SOL11_V12.Field53",
+      "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_V3.imesh",
+      "maxwell_3d_two_foils.aedtresults/mf_0",
+      "maxwell_3d_two_foils.aedtresults/mf_0/GeometryCache",
+      "maxwell_3d_two_foils.aedtresults/mf_0/GeometryCache/BodyCache",
+      "maxwell_3d_two_foils.aedtresults/mf_0/svcache",
+      "maxwell_3d_two_foils.pyaedt",
+      "maxwell_3d_two_foils.pyaedt/EC_TwoFoil"
+    ],
+    "error": null,
+    "status": "deleted_after_hash_manifest"
+  },
+  "limitations": [
+    "Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.",
+    "Hardware remains NOT_RELEASED; no design release, fabrication or energization is implied.",
+    "1-D slab references neglect finite-width edge effects, terminal/contact crowding at the ends and the finite air region.",
+    "AEDT 2026 R1 reports the runtime solution type as 'AC Magnetic' even when created with solution_type='EddyCurrent' (same solver as Maxwell EddyCurrent).",
+    "Only the total SolidLoss is available in the raw .sd output; per-object split for Model B assumes two identical foils with equal |current|."
+  ],
+  "schema_validation": {
+    "valid": true,
+    "problems": []
+  }
+}

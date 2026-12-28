@@ -1,4 +1,4 @@
-# PM-DOS 架构总览（V0.1.2）
+# PM-DOS 架构总览（V0.1.3）
 
 ## 1. 目标与边界
 
@@ -55,10 +55,11 @@ V0.1.2 已执行的闭环：
 
 ## 5. 当前未闭环/接口占位
 
-- `solvers/maxwell/adapter.py`：`ansys.aedt.core` 1.9.0 接口探测 + API 签名检查；非 GUI AEDT 2026 R1 会话开启/关闭已实测，但**未建模、未调用 analyze**；真实 3D/涡流结果为空（UNVERIFIED_LIVE）。1.9.0 `assign_matrix` 无 `"EddyCurrent"` 键等陷阱见 `docs/research/github_maxwell_plecs_sources.md`。
-- `solvers/plecs/adapter.py`：只读探测 PLECS 4.7.5、模型头与注册表 RPC 配置（enabled=True, port=1080）；当前端口未监听，**未发起 RPC 调用/未执行仿真**（UNVERIFIED_LIVE）；默认不联网的短超时客户端已做离线测试。
-- `docs/research/`：3 份 GitHub 只读调研 + 索引；用于接口/模型设计参考，不包含复制代码，不当作已验证结果。
-- 实验/耦合：L4 为空；耦合孔壁电阻模型仅在 3 个探针 coupon 实跑，未替换默认 46 点固定 0 V 数据集/代理模型目标，也未覆盖全部 12 个 N=20 布局。
+- `solvers/maxwell/`：adapter 接口探测 + `live_benchmark.py` **真实 AEDT 2026 R1 AC Magnetic (EddyCurrent) 求解**（单铜板 4 频率、双铜箔 2 频率；`artifacts/maxwell_v012/`），模型 A 因 3-D 有限宽度边缘效应超 1-D 判据为 `UNVERIFIED_LIVE`，双铜箔在 20% 容差内 `VERIFIED_LIVE`（15% 默认更严会 FAIL）；`via3d_runner.py` 仅 dry-run 计划；无生产级 Maxwell 模型/过孔/绕组结果，临时工程 ~465 MB 已按哈希清理。
+- `solvers/femm/`：`adapter.py` 固定 0 V DC 2-D + `coupled.py` 多端口+串联 R_b（全部 12 个 N=20 布局 + 最佳布局两档网格敏感性）+ `ac_probe.py` 真实 FEMM 2-D AC 磁学探针（单铜箔 0/100/400 kHz，`VERIFIED_LIVE_AC`）；均有明确 2-D/DC/等温边界，不是变压器级 AC。
+- `solvers/plecs/`：只读探测 PLECS 4.7.5、注册表 RPC（enabled=True, port=1080 未监听）；`extract_plecs_model_structure.py` 只读提取 LLC16K（95 组件、70 连接、Lr/Lm/Cr 等，`artifacts/plecs_llc16k_structure.json`）；**未发起真实 RPC/仿真**（BLOCKED/UNVERIFIED）。
+- `docs/research/` 与 `datasets/`：V0.1.2/V0.1.3 多份只读调研与 provenance 校验数据集（OpenAlex/Zotero/OA 片段、MKF/MAS 外部参考、Steinmetz 参数）；均为设计参考/未整理数据，不作为已验证设计规则；不保存全文 PDF/大文件。
+- 实验/耦合：L4 为空；耦合模型未替换默认 46 点固定 0 V 数据集/代理目标，未在耦合目标上重训代理；PLECS 实跑仍阻塞；`artifacts/archive/**` 保留历史快照不自动清理。
 - `orchestration/`、`validation/`：目前以脚本工作流 + 状态枚举 + 验证 JSON 实现，尚未实现持久化任务状态机与中断恢复。
 - `experiments/`：现有为小数据代理模型与主动学习接口；尚未实现 XGBoost/神经网络/多保真度模型，也未在数据足够前引入。
 - `experiments` L4/experiment 校准：`MeasurementResult` 协议存在，但无实验数据。

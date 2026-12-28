@@ -1,0 +1,2878 @@
+{
+  "schema_version": "maxwell_validation_summary_v1",
+  "generated_at_utc": "2026-12-28T04:09:26+00:00",
+  "validator": "scripts/validate_maxwell_results.py",
+  "input_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\maxwell_v012",
+  "output_path": "artifacts\\validation\\maxwell_validation_summary.json",
+  "n_input_files": 7,
+  "thresholds": {
+    "dc_relative_error_max": 0.05,
+    "slab_relative_error_max": 0.2,
+    "loss_resistance_relative_error_max": 0.02,
+    "monotonic_relative_tolerance": 0.005,
+    "structure_trend_relative_tolerance": 0.02,
+    "r_ac_floor_relative_tolerance": 0.02,
+    "low_frequency_delta_limit": 0.5
+  },
+  "hardware_release_status": "NOT_RELEASED",
+  "overall_status": "FAILED",
+  "overall_reason": "3 file(s) failed required validation checks (n_verified=1, n_unverified=3)",
+  "counts": {
+    "verified": 1,
+    "failed": 3,
+    "unverified": 3
+  },
+  "files": [
+    {
+      "file": "exploratory_failures.json",
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\maxwell_v012\\exploratory_failures.json",
+      "sha256": "de53618854a9e7e529a1e40bf33ba5f05e539898b07344f84cd487aa7eadfdf2",
+      "bytes": 4256,
+      "kind": "auxiliary",
+      "status": "UNVERIFIED",
+      "checks": [
+        {
+          "id": "json_parse",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "valid_json": true,
+            "is_object": true,
+            "error": null
+          },
+          "threshold": "valid JSON object"
+        },
+        {
+          "id": "artifact_role",
+          "required": false,
+          "status": "UNVERIFIED",
+          "observed": {
+            "role": "auxiliary_probe_record",
+            "reason": "auxiliary record_type='exploratory_failures_and_fixes' without full model/solve/results arrays",
+            "record_type": "exploratory_failures_and_fixes",
+            "status": null
+          },
+          "threshold": "full Maxwell result record with model geometry, material, frequency sweep, solve evidence and loss/R_ac"
+        },
+        {
+          "id": "auxiliary_no_verified_claim",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "claims_verified": false,
+            "claim_sources": []
+          },
+          "threshold": "auxiliary/non-result record must not claim VERIFIED/verified_live"
+        }
+      ],
+      "comparison": {
+        "status": "UNVERIFIED",
+        "reason": "auxiliary record (not a full Maxwell result); no analytic comparison or trend fabricated"
+      },
+      "problems": [
+        "artifact_role UNVERIFIED: auxiliary_probe_record (auxiliary record_type='exploratory_failures_and_fixes' without full model/solve/results arrays)"
+      ],
+      "artifact_role": "auxiliary_probe_record"
+    },
+    {
+      "file": "maxwell_3d_block_eddy.json",
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\maxwell_v012\\maxwell_3d_block_eddy.json",
+      "sha256": "2ce11a92068ef5bd5fc7e02eed51640707bf763c2c31d302c382cd61829ea562",
+      "bytes": 38733,
+      "kind": "block_eddy",
+      "status": "FAILED",
+      "checks": [
+        {
+          "id": "json_parse",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "valid_json": true,
+            "is_object": true,
+            "error": null
+          },
+          "threshold": "valid JSON object"
+        },
+        {
+          "id": "field_geometry",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "found": {
+              "length": {
+                "value_m": 0.02,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "width": {
+                "value_m": 0.005,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "thickness": {
+                "value_m": 0.0005,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "unordered_sizes_m": [
+                0.02,
+                0.005,
+                0.0005
+              ]
+            },
+            "issues": [],
+            "n_issues": 0,
+            "size_order": [
+              "length",
+              "width",
+              "thickness"
+            ],
+            "size_order_source": "description (ordered dimension words in description)"
+          },
+          "threshold": "geometry with positive finite dimensions (thickness/width/length; SI metres or explicit unit suffix)"
+        },
+        {
+          "id": "geometry_valid",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "issues": [],
+            "n_issues": 0,
+            "found": {
+              "length": {
+                "value_m": 0.02,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "width": {
+                "value_m": 0.005,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "thickness": {
+                "value_m": 0.0005,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "unordered_sizes_m": [
+                0.02,
+                0.005,
+                0.0005
+              ]
+            }
+          },
+          "threshold": "all geometry dimensions finite, > 0 and <= 10 m; no conflicting duplicates"
+        },
+        {
+          "id": "field_materials",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "source": "model",
+            "name": "copper_58e6"
+          },
+          "threshold": "material specification present (name and/or conductivity/resistivity)"
+        },
+        {
+          "id": "material_properties",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "property_status": "OK",
+            "name": "copper_58e6",
+            "rho_ohm_m": 1.72414e-08,
+            "sigma_s_per_m": 58000000.0,
+            "mu_r": 1.0,
+            "rho_source": "sigma_s_per_m",
+            "issues": []
+          },
+          "threshold": "numeric conductivity/resistivity finite, positive, reciprocal-consistent and conductor-plausible (or copper fallback at stated temperature)"
+        },
+        {
+          "id": "field_frequencies",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_rows": 4,
+            "source": "list_of_dicts",
+            "explicit_frequency_list": {
+              "path": "setup/requested/frequencies_hz",
+              "count": 4
+            },
+            "frequency_range_hz": [
+              1000.0,
+              400000.0
+            ]
+          },
+          "threshold": "frequency list present (>= 2 finite positive points)"
+        },
+        {
+          "id": "field_results",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_rows": 4,
+            "rows_with_r_ac": 4,
+            "rows_with_loss": 4,
+            "source": "list_of_dicts",
+            "source_path": "results"
+          },
+          "threshold": "loss or R_ac values present for each frequency point"
+        },
+        {
+          "id": "numeric_finite_positive",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 4,
+            "all_finite_positive": true,
+            "r_ac_or_loss_finite": true
+          },
+          "threshold": "all frequencies, R_ac/loss (and any R_dc/current) finite; frequencies >= 0; R_ac/loss/current/R_dc > 0"
+        },
+        {
+          "id": "frequencies_valid",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_frequencies": 4,
+            "duplicates": false,
+            "ascending": true,
+            "note": null
+          },
+          "threshold": "distinct finite non-negative frequencies covering every result row"
+        },
+        {
+          "id": "frequency_point_count",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "observed": 4,
+            "declared": null,
+            "problem": null
+          },
+          "threshold": ">= 2 frequency points; any declared solved-count field equals observed count"
+        },
+        {
+          "id": "frequency_list_consistency",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "explicit_frequency_list": {
+              "path": "setup/requested/frequencies_hz",
+              "count": 4
+            },
+            "n_rows": 4,
+            "match": true
+          },
+          "threshold": "explicit frequency list length equals number of result rows"
+        },
+        {
+          "id": "field_solve_status",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "status_fields": [
+              {
+                "path": "status",
+                "value": "UNVERIFIED_LIVE",
+                "class": "not_solved"
+              }
+            ],
+            "executed_true": [
+              "postchecks/solve_completed/analyze_returned",
+              "postchecks/solve_completed/is_solved",
+              "solve/analyze_returned",
+              "solve/is_solved"
+            ],
+            "executed_false": [],
+            "executed_ok": true,
+            "convergence_ok": true,
+            "conv_true": [
+              "postchecks/solve_completed",
+              "postchecks/adaptive_mesh_converged",
+              "postchecks/adaptive_mesh_converged/non_convergence_warning_present",
+              "mesh_and_convergence/adaptive_passes[non_empty]"
+            ],
+            "conv_false": [],
+            "passes": [
+              {
+                "path": "mesh_and_convergence/adaptive_passes",
+                "count": 5
+              }
+            ],
+            "report_quantities": [
+              "CoreLoss",
+              "SolidLoss",
+              "StrandedLoss",
+              "StrandedLossAC",
+              "StrandedLossR",
+              "CoreLoss",
+              "... 2 more"
+            ],
+            "declared_frequency_counts": [],
+            "claims_verified": false
+          },
+          "threshold": "solve status/execution/convergence fields present"
+        },
+        {
+          "id": "solve_evidence",
+          "required": true,
+          "status": "UNVERIFIED",
+          "observed": {
+            "state": "NOT_SOLVED",
+            "claims_verified": false,
+            "claim_sources": [],
+            "statuses": [
+              {
+                "path": "status",
+                "value": "UNVERIFIED_LIVE",
+                "class": "not_solved"
+              }
+            ],
+            "executed_true": [
+              "postchecks/solve_completed/analyze_returned",
+              "postchecks/solve_completed/is_solved",
+              "solve/analyze_returned",
+              "solve/is_solved"
+            ],
+            "executed_false": [],
+            "conv_true": [
+              "postchecks/solve_completed",
+              "postchecks/adaptive_mesh_converged",
+              "postchecks/adaptive_mesh_converged/non_convergence_warning_present",
+              "mesh_and_convergence/adaptive_passes[non_empty]"
+            ],
+            "conv_false": [],
+            "report_quantities": [
+              "CoreLoss",
+              "SolidLoss",
+              "StrandedLoss",
+              "StrandedLossAC",
+              "StrandedLossR",
+              "CoreLoss",
+              "... 4 more"
+            ],
+            "report_quantities_ok": true,
+            "postcheck_passed": [
+              "postchecks/solve_completed",
+              "postchecks/normal_completion_message",
+              "postchecks/adaptive_mesh_converged",
+              "postchecks/mesh_statistics_captured",
+              "postchecks/raw_loss_points_complete",
+              "postchecks/pyaedt_sd_unit_crosscheck",
+              "... 2 more"
+            ],
+            "postcheck_failed": [
+              "postchecks/highest_frequency_within_20pct_of_analytic"
+            ],
+            "missing": [
+              "success status (solved/converged/completed)",
+              "all recorded postchecks passed (failed: postchecks/highest_frequency_within_20pct_of_analytic)"
+            ],
+            "observed_frequency_count": 4
+          },
+          "threshold": "objective solved evidence: success status + executed flag true + convergence/passes evidence + non-empty plausible report quantities + >= 2 result points"
+        },
+        {
+          "id": "claim_consistency",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "claims_verified": false,
+            "claim_sources": [],
+            "evidence_state": "NOT_SOLVED",
+            "missing_evidence": [
+              "success status (solved/converged/completed)",
+              "all recorded postchecks passed (failed: postchecks/highest_frequency_within_20pct_of_analytic)"
+            ]
+          },
+          "threshold": "self-reported VERIFIED/verified_live requires complete objective solve evidence"
+        },
+        {
+          "id": "solver_identity",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "solver": [
+              "Ansys Maxwell 3D AC Magnetic (created with solution_type='EddyCurrent')",
+              "Ansys Maxwell 3D AC Magnetic (created with solution_type='EddyCurrent')"
+            ],
+            "solution_type": [
+              "AC Magnetic",
+              "EddyCurrent"
+            ],
+            "issues": [],
+            "note": null
+          },
+          "threshold": "if recorded: solver is Ansys Maxwell/AEDT and solution_type is EddyCurrent/AC Magnetic"
+        },
+        {
+          "id": "timestamp",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "present": true,
+            "raw": "2026-12-28T03:55:53.438514+00:00",
+            "parsed_utc": "2026-12-28T03:55:53.438514+00:00",
+            "path": "solve/started_at_utc",
+            "error": null
+          },
+          "threshold": "parseable ISO-8601 timestamp (or epoch seconds in 2000..2100) recorded"
+        },
+        {
+          "id": "raw_file_cleanup_record",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "present": true,
+            "path": "raw_cleanup",
+            "record": {
+              "workdir": "D:\\Temp\\19863\\opencode\\maxwell_live_20261228_114041_a_final",
+              "allowed_root": "D:\\Temp\\19863\\opencode",
+              "existed_before_cleanup": true,
+              "removed": true,
+              "deleted_file_count": 37,
+              "total_bytes_deleted": 63088586,
+              "deleted_files": [
+                {
+                  "relative_path": "maxwell_3d_block_eddy.aedt",
+                  "size_bytes": 27266,
+                  "sha256": "ce05f7524ff4d79ed4dbd372296a12a5fe5f62a89b04bc9c0675db942de377d8"
+                },
+                {
+                  "relative_path": "maxwell_3d_block_eddy.aedtresults/EC_Block.asol",
+                  "size_bytes": 4305,
+                  "sha256": "8851f2a7ee2da9b3aff28686fcb3f72f5eb2d8fe00cfc844927865166a48667b"
+                },
+                {
+                  "relative_path": "maxwell_3d_block_eddy.aedtresults/EC_Block.results/DV45_MI0_V2.sd/initial.stats",
+                  "size_bytes": 684,
+                  "sha256": "99271fdc5f76367e4b0b896966d9dbbabcd2abeac328c34dd3545447357b44c7"
+                },
+                {
+                  "relative_path": "maxwell_3d_block_eddy.aedtresults/EC_Block.results/DV45_S6_MI0_V0.sd/current.stats",
+                  "size_bytes": 840,
+                  "sha256": "1fbf05f5f9a01e8a343e127afe27198ef84bb751674e080c5310d79415ea5a49"
+                },
+                "... 33 more"
+              ],
+              "deleted_dirs": [
+                "maxwell_3d_block_eddy.aedtresults",
+                "maxwell_3d_block_eddy.aedtresults/EC_Block.results",
+                "maxwell_3d_block_eddy.aedtresults/EC_Block.results/DV45_MI0_V2.sd",
+                "maxwell_3d_block_eddy.aedtresults/EC_Block.results/DV45_S6_MI0_V0.sd",
+                "... 9 more"
+              ],
+              "error": null,
+              "status": "deleted_after_hash_manifest"
+            },
+            "reason": null
+          },
+          "threshold": "non-empty raw-file cleanup/retention record (object/list/string with details)"
+        },
+        {
+          "id": "dc_analytic_resistance",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "source": "reported_r_dc",
+            "reported_path": "per_frequency_record",
+            "reported_r_dc_ohm": 0.000137931,
+            "analytic_r_dc_ohm": 0.000137931,
+            "relative_error": 0.0,
+            "n_points_checked": 1
+          },
+          "threshold": "relative error <= 0.050 between FE R_dc/low-frequency R_ac and analytic rho*length/(width*thickness)"
+        },
+        {
+          "id": "resistance_monotonic_vs_frequency",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "quantity": "R_ac_ohm",
+            "n_points": 4,
+            "min_ratio": 1.07213,
+            "max_ratio": 1.97079,
+            "ratios": [
+              1.07213,
+              1.57784,
+              1.97079
+            ]
+          },
+          "threshold": "non-decreasing with frequency (tolerance 0.005 relative)"
+        },
+        {
+          "id": "loss_trend_vs_frequency",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "quantity": "loss_w",
+            "n_points": 4,
+            "min_ratio": 1.07213,
+            "max_ratio": 1.97079,
+            "ratios": [
+              1.07213,
+              1.57784,
+              1.97079
+            ],
+            "note": null
+          },
+          "threshold": "loss non-decreasing with frequency (tolerance 0.005 relative)"
+        },
+        {
+          "id": "resistance_not_below_dc",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "r_dc_reference_ohm": 0.000137931,
+            "r_dc_reference_source": "reported_r_dc",
+            "min_r_ac_over_r_dc": 1.00098,
+            "max_r_ac_over_r_dc": 3.33716
+          },
+          "threshold": "R_ac(f) >= (1 - 0.02) * R_dc for every frequency point"
+        },
+        {
+          "id": "loss_resistance_consistency",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "n_points_checked": 4,
+            "max_relative_error": 0.0,
+            "points": [
+              {
+                "frequency_hz": 1000.0,
+                "current_a": 1.0,
+                "amplitude_convention": "peak",
+                "observed_loss_w": 6.90333e-05,
+                "expected_loss_w": 6.90333e-05,
+                "relative_error": 0.0
+              },
+              {
+                "frequency_hz": 10000.0,
+                "current_a": 1.0,
+                "amplitude_convention": "peak",
+                "observed_loss_w": 7.40127e-05,
+                "expected_loss_w": 7.40127e-05,
+                "relative_error": 0.0
+              },
+              {
+                "frequency_hz": 100000.0,
+                "current_a": 1.0,
+                "amplitude_convention": "peak",
+                "observed_loss_w": 0.00011678,
+                "expected_loss_w": 0.00011678,
+                "relative_error": 0.0
+              },
+              {
+                "frequency_hz": 400000.0,
+                "current_a": 1.0,
+                "amplitude_convention": "peak",
+                "observed_loss_w": 0.000230149,
+                "expected_loss_w": 0.000230149,
+                "relative_error": 0.0
+              }
+            ]
+          },
+          "threshold": "|loss - I_rms^2 * R_ac| / max(loss, I_rms^2 R_ac) <= 0.020 (where explicit values and current exist)"
+        },
+        {
+          "id": "slab_analytic_comparison",
+          "required": true,
+          "status": "FAIL",
+          "observed": {
+            "convention": "two_sided",
+            "convention_source": "model/matching_reference",
+            "max_relative_error": 0.44859,
+            "mean_relative_error": 0.234427,
+            "worst_frequency_hz": 100000.0,
+            "at_worst_observed_r_ac_ohm": 0.000233561,
+            "at_worst_analytic_r_ac_ohm": 0.000161233,
+            "n_points": 4,
+            "other_convention_max_relative_error": 0.302487
+          },
+          "threshold": "max relative error <= 0.200 vs selected 1-D slab reference"
+        },
+        {
+          "id": "slab_regime_sensitivity",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "max_delta_thickness_over_skin_depth": 4.78513,
+            "n_points_delta_ge_0p5": 3
+          },
+          "threshold": "at least one frequency point with thickness/skin_depth >= 0.5"
+        }
+      ],
+      "comparison": {
+        "status": "FAIL",
+        "kind": "block_eddy",
+        "convention": "two_sided",
+        "convention_source": "model/matching_reference",
+        "convention_reason": null,
+        "boundary_candidates": [
+          {
+            "path": "model/matching_reference",
+            "value": "isolated_two_sided",
+            "classified": "two_sided",
+            "note": null
+          }
+        ],
+        "quantity_scope": "single_conductor",
+        "quantity_scope_source": null,
+        "quantity_scope_reason": null,
+        "rho_ohm_m": 1.7241379e-08,
+        "rho_source": "sigma_s_per_m",
+        "mu_r": 1.0,
+        "r_dc_analytic_ohm": 0.00013793103,
+        "slab_threshold": 0.2,
+        "dc_threshold": 0.05,
+        "formula": {
+          "one_sided": "F_R = Re[z coth(z)], z=(1+j)*Delta, Delta=thickness/skin_depth; Re[z coth z]=Delta*(sinh2Delta+sin2Delta)/(cosh2Delta-cos2Delta)",
+          "two_sided": "F_R = Re[(z/2) coth(z/2)], z=(1+j)*Delta, Delta=thickness/skin_depth",
+          "R_ac": "F_R * rho * length / (width * thickness) * scope_factor",
+          "skin_depth": "sqrt(rho / (pi * f * mu0 * mu_r))"
+        },
+        "points": [
+          {
+            "frequency_hz": 1000.0,
+            "skin_depth_m": 0.0020898068,
+            "delta_thickness_over_skin_depth": 0.239257,
+            "observed_r_ac_ohm": 0.0001380666,
+            "analytic_r_dc_ohm": 0.00013793103,
+            "observed_fr_over_analytic_rdc": 1.0009828,
+            "one_sided": {
+              "fr": 1.0002912,
+              "analytic_r_ac_ohm": 0.00013797121,
+              "relative_error": 0.000691393
+            },
+            "two_sided": {
+              "fr": 1.0000182,
+              "analytic_r_ac_ohm": 0.00013793355,
+              "relative_error": 0.000964611
+            }
+          },
+          {
+            "frequency_hz": 10000.0,
+            "skin_depth_m": 0.00066085493,
+            "delta_thickness_over_skin_depth": 0.756596,
+            "observed_r_ac_ohm": 0.00014802531,
+            "analytic_r_dc_ohm": 0.00013793103,
+            "observed_fr_over_analytic_rdc": 1.0731835,
+            "one_sided": {
+              "fr": 1.0287687,
+              "analytic_r_ac_ohm": 0.00014189913,
+              "relative_error": 0.0431728
+            },
+            "two_sided": {
+              "fr": 1.001819,
+              "analytic_r_ac_ohm": 0.00013818194,
+              "relative_error": 0.0712349
+            }
+          },
+          {
+            "frequency_hz": 100000.0,
+            "skin_depth_m": 0.00020898068,
+            "delta_thickness_over_skin_depth": 2.39257,
+            "observed_r_ac_ohm": 0.00023356084,
+            "analytic_r_dc_ohm": 0.00013793103,
+            "observed_fr_over_analytic_rdc": 1.6933161,
+            "one_sided": {
+              "fr": 2.3552294,
+              "analytic_r_ac_ohm": 0.00032485923,
+              "relative_error": 0.28104
+            },
+            "two_sided": {
+              "fr": 1.1689411,
+              "analytic_r_ac_ohm": 0.00016123326,
+              "relative_error": 0.44859
+            }
+          },
+          {
+            "frequency_hz": 400000.0,
+            "skin_depth_m": 0.00010449034,
+            "delta_thickness_over_skin_depth": 4.78513,
+            "observed_r_ac_ohm": 0.00046029843,
+            "analytic_r_dc_ohm": 0.00013793103,
+            "observed_fr_over_analytic_rdc": 3.3371636,
+            "one_sided": {
+              "fr": 4.7843739,
+              "analytic_r_ac_ohm": 0.00065991365,
+              "relative_error": 0.302487
+            },
+            "two_sided": {
+              "fr": 2.3552294,
+              "analytic_r_ac_ohm": 0.00032485923,
+              "relative_error": 0.416917
+            }
+          }
+        ],
+        "one_sided_max_relative_error": 0.302487,
+        "two_sided_max_relative_error": 0.44859,
+        "n_points": 4,
+        "max_delta": 4.78513,
+        "mean_relative_error": 0.234427,
+        "max_relative_error": 0.44859,
+        "worst_frequency_hz": 100000.0,
+        "delta_definition": "Delta = thickness/skin_depth (two-sided arg = Delta/2)",
+        "reason": null
+      },
+      "problems": [
+        "solve_evidence UNVERIFIED: threshold=objective solved evidence: success status + executed flag true + convergence/passes evidence + non-empty plausible report quantities + >= 2 result points (['success status (solved/converged/completed)', 'all recorded postchecks passed (failed: postchecks/highest_frequency_within_20pct_of_analytic)'])",
+        "slab_analytic_comparison FAIL: threshold=max relative error <= 0.200 vs selected 1-D slab reference ({\"convention\": \"two_sided\", \"convention_source\": \"model/matching_reference\", \"max_relative_error\": 0.44859, \"mean_relative_error\": 0.234427, \"worst_frequency_hz\": 100000.0, \"at_worst_observed_r_ac_ohm\": 0.000233561, \"at_worst_analytic_r_ac_)"
+      ],
+      "extraction": {
+        "records_source": "list_of_dicts",
+        "records_path": "results",
+        "n_records": 4,
+        "current_doc": {
+          "present": true,
+          "value": 1.0,
+          "path": "current_a"
+        },
+        "r_dc_doc": {
+          "present": true,
+          "value": 0.00013793103,
+          "path": "r_dc_uniform_single_conductor_ohm"
+        },
+        "material_source": "model"
+      }
+    },
+    {
+      "file": "maxwell_3d_block_eddy_coarse_100khz.json",
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\maxwell_v012\\maxwell_3d_block_eddy_coarse_100khz.json",
+      "sha256": "6cf3a14240ff4a32b1df769a872bfb8cddfa4432a923f4d1fff820fc16ba04cf",
+      "bytes": 19693,
+      "kind": "auxiliary",
+      "status": "UNVERIFIED",
+      "checks": [
+        {
+          "id": "json_parse",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "valid_json": true,
+            "is_object": true,
+            "error": null
+          },
+          "threshold": "valid JSON object"
+        },
+        {
+          "id": "artifact_role",
+          "required": false,
+          "status": "UNVERIFIED",
+          "observed": {
+            "role": "auxiliary_probe_record",
+            "reason": "auxiliary record_type='exploratory_coarse_single_point_probe' without full model/solve/results arrays",
+            "record_type": "exploratory_coarse_single_point_probe",
+            "status": "UNVERIFIED_LIVE"
+          },
+          "threshold": "full Maxwell result record with model geometry, material, frequency sweep, solve evidence and loss/R_ac"
+        },
+        {
+          "id": "timestamp",
+          "required": false,
+          "status": "UNVERIFIED",
+          "observed": {
+            "present": true,
+            "raw": "2026-12-28T03:45:00Z (approx; local 11:45 +08:00)",
+            "parsed_utc": null,
+            "path": "timestamp_utc",
+            "error": "not ISO-8601: Invalid isoformat string: '2026-12-28T03:45:00Z (approx; local 11:45 +08:00)'"
+          },
+          "threshold": "parseable ISO-8601 timestamp for auxiliary record"
+        },
+        {
+          "id": "raw_file_cleanup_record",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "present": true,
+            "path": "raw_cleanup",
+            "record": {
+              "workdir": "D:\\Temp\\19863\\opencode\\maxwell_live_20261228_114041",
+              "allowed_root": "D:\\Temp\\19863\\opencode",
+              "existed_before_cleanup": true,
+              "removed": true,
+              "deleted_file_count": 57,
+              "total_bytes_deleted": 656664,
+              "deleted_files": [
+                {
+                  "relative_path": "meshstats_a2.ms",
+                  "size_bytes": 120,
+                  "sha256": "bb0ccdbf35fda38d77ae823fecf254897b2b74cf78eee771c75f78db7e0e6e9a"
+                },
+                {
+                  "relative_path": "probe_a.aedt",
+                  "size_bytes": 4530,
+                  "sha256": "70c34b68c23b756074c98d059e436d7da7ceda191d48c3118ba14cc2eb0c7ea2"
+                },
+                {
+                  "relative_path": "probe_a.log",
+                  "size_bytes": 934,
+                  "sha256": "29973a060e5eeabcc9e6d3c907e8dbf2ca30b23ba81a7a3010cf12345e526b76"
+                },
+                {
+                  "relative_path": "probe_a2.aedt",
+                  "size_bytes": 26860,
+                  "sha256": "c5249d9a81fd87a20b4f8a1daa9b37faef6056e63716d0bfd8efa84ce7285a72"
+                },
+                "... 53 more"
+              ],
+              "deleted_dirs": [
+                "probe_a.aedtresults",
+                "probe_a2.aedtresults",
+                "probe_a2.aedtresults/mf_0",
+                "probe_a2.aedtresults/mf_0/GeometryCache",
+                "... 17 more"
+              ],
+              "error": null,
+              "status": "deleted_after_hash_manifest"
+            },
+            "reason": null
+          },
+          "threshold": "non-empty raw-file cleanup/retention record for auxiliary record"
+        },
+        {
+          "id": "auxiliary_no_verified_claim",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "claims_verified": false,
+            "claim_sources": []
+          },
+          "threshold": "auxiliary/non-result record must not claim VERIFIED/verified_live"
+        }
+      ],
+      "comparison": {
+        "status": "UNVERIFIED",
+        "reason": "auxiliary record (not a full Maxwell result); no analytic comparison or trend fabricated"
+      },
+      "problems": [
+        "artifact_role UNVERIFIED: auxiliary_probe_record (auxiliary record_type='exploratory_coarse_single_point_probe' without full model/solve/results arrays)"
+      ],
+      "artifact_role": "auxiliary_probe_record"
+    },
+    {
+      "file": "maxwell_3d_block_length40_control_100khz.json",
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\maxwell_v012\\maxwell_3d_block_length40_control_100khz.json",
+      "sha256": "f562613dc1f59c63e204062e38a755e84ed1da66c9159ab96b03ce5fab440f19",
+      "bytes": 31059,
+      "kind": "block_eddy",
+      "status": "FAILED",
+      "checks": [
+        {
+          "id": "json_parse",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "valid_json": true,
+            "is_object": true,
+            "error": null
+          },
+          "threshold": "valid JSON object"
+        },
+        {
+          "id": "field_geometry",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "found": {
+              "length": {
+                "value_m": 0.04,
+                "raw": [
+                  40.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "width": {
+                "value_m": 0.005,
+                "raw": [
+                  40.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "thickness": {
+                "value_m": 0.0005,
+                "raw": [
+                  40.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "unordered_sizes_m": [
+                0.04,
+                0.005,
+                0.0005
+              ]
+            },
+            "issues": [],
+            "n_issues": 0,
+            "size_order": [
+              "length",
+              "width",
+              "thickness"
+            ],
+            "size_order_source": "description (ordered dimension words in description)"
+          },
+          "threshold": "geometry with positive finite dimensions (thickness/width/length; SI metres or explicit unit suffix)"
+        },
+        {
+          "id": "geometry_valid",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "issues": [],
+            "n_issues": 0,
+            "found": {
+              "length": {
+                "value_m": 0.04,
+                "raw": [
+                  40.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "width": {
+                "value_m": 0.005,
+                "raw": [
+                  40.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "thickness": {
+                "value_m": 0.0005,
+                "raw": [
+                  40.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "unordered_sizes_m": [
+                0.04,
+                0.005,
+                0.0005
+              ]
+            }
+          },
+          "threshold": "all geometry dimensions finite, > 0 and <= 10 m; no conflicting duplicates"
+        },
+        {
+          "id": "field_materials",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "source": "model",
+            "name": "copper_58e6"
+          },
+          "threshold": "material specification present (name and/or conductivity/resistivity)"
+        },
+        {
+          "id": "material_properties",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "property_status": "OK",
+            "name": "copper_58e6",
+            "rho_ohm_m": 1.72414e-08,
+            "sigma_s_per_m": 58000000.0,
+            "mu_r": 1.0,
+            "rho_source": "sigma_s_per_m",
+            "issues": []
+          },
+          "threshold": "numeric conductivity/resistivity finite, positive, reciprocal-consistent and conductor-plausible (or copper fallback at stated temperature)"
+        },
+        {
+          "id": "field_frequencies",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_rows": 1,
+            "source": "list_of_dicts",
+            "explicit_frequency_list": {
+              "path": "setup/requested/frequencies_hz",
+              "count": 1
+            },
+            "frequency_range_hz": [
+              100000.0,
+              100000.0
+            ]
+          },
+          "threshold": "frequency list present (>= 2 finite positive points)"
+        },
+        {
+          "id": "field_results",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_rows": 1,
+            "rows_with_r_ac": 1,
+            "rows_with_loss": 1,
+            "source": "list_of_dicts",
+            "source_path": "results"
+          },
+          "threshold": "loss or R_ac values present for each frequency point"
+        },
+        {
+          "id": "numeric_finite_positive",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 1,
+            "all_finite_positive": true,
+            "r_ac_or_loss_finite": true
+          },
+          "threshold": "all frequencies, R_ac/loss (and any R_dc/current) finite; frequencies >= 0; R_ac/loss/current/R_dc > 0"
+        },
+        {
+          "id": "frequencies_valid",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_frequencies": 1,
+            "duplicates": false,
+            "ascending": true,
+            "note": null
+          },
+          "threshold": "distinct finite non-negative frequencies covering every result row"
+        },
+        {
+          "id": "frequency_point_count",
+          "required": true,
+          "status": "FAIL",
+          "observed": {
+            "observed": 1,
+            "declared": null,
+            "problem": null
+          },
+          "threshold": ">= 2 frequency points; any declared solved-count field equals observed count"
+        },
+        {
+          "id": "frequency_list_consistency",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "explicit_frequency_list": {
+              "path": "setup/requested/frequencies_hz",
+              "count": 1
+            },
+            "n_rows": 1,
+            "match": true
+          },
+          "threshold": "explicit frequency list length equals number of result rows"
+        },
+        {
+          "id": "field_solve_status",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "status_fields": [
+              {
+                "path": "status",
+                "value": "UNVERIFIED_LIVE",
+                "class": "not_solved"
+              }
+            ],
+            "executed_true": [
+              "postchecks/solve_completed/analyze_returned",
+              "postchecks/solve_completed/is_solved",
+              "solve/analyze_returned",
+              "solve/is_solved"
+            ],
+            "executed_false": [],
+            "executed_ok": true,
+            "convergence_ok": true,
+            "conv_true": [
+              "postchecks/solve_completed",
+              "postchecks/adaptive_mesh_converged",
+              "postchecks/adaptive_mesh_converged/non_convergence_warning_present",
+              "mesh_and_convergence/adaptive_passes[non_empty]"
+            ],
+            "conv_false": [],
+            "passes": [
+              {
+                "path": "mesh_and_convergence/adaptive_passes",
+                "count": 4
+              }
+            ],
+            "report_quantities": [
+              "CoreLoss",
+              "SolidLoss",
+              "StrandedLoss",
+              "StrandedLossAC",
+              "StrandedLossR",
+              "CoreLoss",
+              "... 2 more"
+            ],
+            "declared_frequency_counts": [],
+            "claims_verified": false
+          },
+          "threshold": "solve status/execution/convergence fields present"
+        },
+        {
+          "id": "solve_evidence",
+          "required": true,
+          "status": "UNVERIFIED",
+          "observed": {
+            "state": "NOT_SOLVED",
+            "claims_verified": false,
+            "claim_sources": [],
+            "statuses": [
+              {
+                "path": "status",
+                "value": "UNVERIFIED_LIVE",
+                "class": "not_solved"
+              }
+            ],
+            "executed_true": [
+              "postchecks/solve_completed/analyze_returned",
+              "postchecks/solve_completed/is_solved",
+              "solve/analyze_returned",
+              "solve/is_solved"
+            ],
+            "executed_false": [],
+            "conv_true": [
+              "postchecks/solve_completed",
+              "postchecks/adaptive_mesh_converged",
+              "postchecks/adaptive_mesh_converged/non_convergence_warning_present",
+              "mesh_and_convergence/adaptive_passes[non_empty]"
+            ],
+            "conv_false": [],
+            "report_quantities": [
+              "CoreLoss",
+              "SolidLoss",
+              "StrandedLoss",
+              "StrandedLossAC",
+              "StrandedLossR",
+              "CoreLoss",
+              "... 4 more"
+            ],
+            "report_quantities_ok": true,
+            "postcheck_passed": [
+              "postchecks/solve_completed",
+              "postchecks/normal_completion_message",
+              "postchecks/adaptive_mesh_converged",
+              "postchecks/mesh_statistics_captured",
+              "postchecks/raw_loss_points_complete",
+              "postchecks/pyaedt_sd_unit_crosscheck",
+              "... 2 more"
+            ],
+            "postcheck_failed": [
+              "postchecks/highest_frequency_within_20pct_of_analytic"
+            ],
+            "missing": [
+              "success status (solved/converged/completed)",
+              "all recorded postchecks passed (failed: postchecks/highest_frequency_within_20pct_of_analytic)"
+            ],
+            "observed_frequency_count": 1
+          },
+          "threshold": "objective solved evidence: success status + executed flag true + convergence/passes evidence + non-empty plausible report quantities + >= 2 result points"
+        },
+        {
+          "id": "claim_consistency",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "claims_verified": false,
+            "claim_sources": [],
+            "evidence_state": "NOT_SOLVED",
+            "missing_evidence": [
+              "success status (solved/converged/completed)",
+              "all recorded postchecks passed (failed: postchecks/highest_frequency_within_20pct_of_analytic)"
+            ]
+          },
+          "threshold": "self-reported VERIFIED/verified_live requires complete objective solve evidence"
+        },
+        {
+          "id": "solver_identity",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "solver": [
+              "Ansys Maxwell 3D AC Magnetic (created with solution_type='EddyCurrent')",
+              "Ansys Maxwell 3D AC Magnetic (created with solution_type='EddyCurrent')"
+            ],
+            "solution_type": [
+              "AC Magnetic",
+              "EddyCurrent"
+            ],
+            "issues": [],
+            "note": null
+          },
+          "threshold": "if recorded: solver is Ansys Maxwell/AEDT and solution_type is EddyCurrent/AC Magnetic"
+        },
+        {
+          "id": "timestamp",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "present": true,
+            "raw": "2026-12-28T04:03:06.283673+00:00",
+            "parsed_utc": "2026-12-28T04:03:06.283673+00:00",
+            "path": "solve/started_at_utc",
+            "error": null
+          },
+          "threshold": "parseable ISO-8601 timestamp (or epoch seconds in 2000..2100) recorded"
+        },
+        {
+          "id": "raw_file_cleanup_record",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "present": true,
+            "path": "raw_cleanup",
+            "record": {
+              "workdir": "D:\\Temp\\19863\\opencode\\maxwell_live_20261228_114041_len40",
+              "allowed_root": "D:\\Temp\\19863\\opencode",
+              "existed_before_cleanup": true,
+              "removed": true,
+              "deleted_file_count": 36,
+              "total_bytes_deleted": 99163706,
+              "deleted_files": [
+                {
+                  "relative_path": "maxwell_3d_block_length40_control_100khz.aedt",
+                  "size_bytes": 26642,
+                  "sha256": "17871dacb39eaf434843cc66157938c91a2ccb69738a7cda625f196704fa5bbf"
+                },
+                {
+                  "relative_path": "maxwell_3d_block_length40_control_100khz.aedtresults/EC_Block.asol",
+                  "size_bytes": 4190,
+                  "sha256": "8fbfac24c0d7907f4cec4162e6e8edef37c97b126331f60e67f4609a9d1a7404"
+                },
+                {
+                  "relative_path": "maxwell_3d_block_length40_control_100khz.aedtresults/EC_Block.results/DV45_MI0_V2.sd/initial.stats",
+                  "size_bytes": 684,
+                  "sha256": "bfbd6014e9bf201b1315345115c2ec5e7d546339080c2fb4206518f5d701e0f1"
+                },
+                {
+                  "relative_path": "maxwell_3d_block_length40_control_100khz.aedtresults/EC_Block.results/DV45_S6_MI0_V0.sd/current.stats",
+                  "size_bytes": 840,
+                  "sha256": "684da4ce9288448a07078f67fd3eaaa3eb2808b94fadfffd1235c7b536a6cb2f"
+                },
+                "... 32 more"
+              ],
+              "deleted_dirs": [
+                "maxwell_3d_block_length40_control_100khz.aedtresults",
+                "maxwell_3d_block_length40_control_100khz.aedtresults/EC_Block.results",
+                "maxwell_3d_block_length40_control_100khz.aedtresults/EC_Block.results/DV45_MI0_V2.sd",
+                "maxwell_3d_block_length40_control_100khz.aedtresults/EC_Block.results/DV45_S6_MI0_V0.sd",
+                "... 9 more"
+              ],
+              "error": null,
+              "status": "deleted_after_hash_manifest"
+            },
+            "reason": null
+          },
+          "threshold": "non-empty raw-file cleanup/retention record (object/list/string with details)"
+        },
+        {
+          "id": "dc_analytic_resistance",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "source": "reported_r_dc",
+            "reported_path": "per_frequency_record",
+            "reported_r_dc_ohm": 0.000275862,
+            "analytic_r_dc_ohm": 0.000275862,
+            "relative_error": 0.0,
+            "n_points_checked": 1
+          },
+          "threshold": "relative error <= 0.050 between FE R_dc/low-frequency R_ac and analytic rho*length/(width*thickness)"
+        },
+        {
+          "id": "resistance_monotonic_vs_frequency",
+          "required": true,
+          "status": "UNVERIFIED",
+          "observed": {
+            "reason": "fewer than 2 finite R_ac_ohm points"
+          },
+          "threshold": "non-decreasing with frequency (tolerance 0.005 relative)"
+        },
+        {
+          "id": "loss_trend_vs_frequency",
+          "required": false,
+          "status": "UNVERIFIED",
+          "observed": {
+            "reason": "fewer than 2 finite loss_w points",
+            "note": null
+          },
+          "threshold": "loss non-decreasing with frequency (tolerance 0.005 relative)"
+        },
+        {
+          "id": "resistance_not_below_dc",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "r_dc_reference_ohm": 0.000275862,
+            "r_dc_reference_source": "reported_r_dc",
+            "min_r_ac_over_r_dc": 1.67615,
+            "max_r_ac_over_r_dc": 1.67615
+          },
+          "threshold": "R_ac(f) >= (1 - 0.02) * R_dc for every frequency point"
+        },
+        {
+          "id": "loss_resistance_consistency",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "n_points_checked": 1,
+            "max_relative_error": 0.0,
+            "points": [
+              {
+                "frequency_hz": 100000.0,
+                "current_a": 1.0,
+                "amplitude_convention": "peak",
+                "observed_loss_w": 0.000231194,
+                "expected_loss_w": 0.000231194,
+                "relative_error": 0.0
+              }
+            ]
+          },
+          "threshold": "|loss - I_rms^2 * R_ac| / max(loss, I_rms^2 R_ac) <= 0.020 (where explicit values and current exist)"
+        },
+        {
+          "id": "slab_analytic_comparison",
+          "required": true,
+          "status": "FAIL",
+          "observed": {
+            "convention": "two_sided",
+            "convention_source": "model/matching_reference",
+            "max_relative_error": 0.433908,
+            "mean_relative_error": 0.433908,
+            "worst_frequency_hz": 100000.0,
+            "at_worst_observed_r_ac_ohm": 0.000462387,
+            "at_worst_analytic_r_ac_ohm": 0.000322467,
+            "n_points": 1,
+            "other_convention_max_relative_error": 0.288327
+          },
+          "threshold": "max relative error <= 0.200 vs selected 1-D slab reference"
+        },
+        {
+          "id": "slab_regime_sensitivity",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "max_delta_thickness_over_skin_depth": 2.39257,
+            "n_points_delta_ge_0p5": 1
+          },
+          "threshold": "at least one frequency point with thickness/skin_depth >= 0.5"
+        }
+      ],
+      "comparison": {
+        "status": "FAIL",
+        "kind": "block_eddy",
+        "convention": "two_sided",
+        "convention_source": "model/matching_reference",
+        "convention_reason": null,
+        "boundary_candidates": [
+          {
+            "path": "model/matching_reference",
+            "value": "isolated_two_sided",
+            "classified": "two_sided",
+            "note": null
+          }
+        ],
+        "quantity_scope": "single_conductor",
+        "quantity_scope_source": null,
+        "quantity_scope_reason": null,
+        "rho_ohm_m": 1.7241379e-08,
+        "rho_source": "sigma_s_per_m",
+        "mu_r": 1.0,
+        "r_dc_analytic_ohm": 0.00027586207,
+        "slab_threshold": 0.2,
+        "dc_threshold": 0.05,
+        "formula": {
+          "one_sided": "F_R = Re[z coth(z)], z=(1+j)*Delta, Delta=thickness/skin_depth; Re[z coth z]=Delta*(sinh2Delta+sin2Delta)/(cosh2Delta-cos2Delta)",
+          "two_sided": "F_R = Re[(z/2) coth(z/2)], z=(1+j)*Delta, Delta=thickness/skin_depth",
+          "R_ac": "F_R * rho * length / (width * thickness) * scope_factor",
+          "skin_depth": "sqrt(rho / (pi * f * mu0 * mu_r))"
+        },
+        "points": [
+          {
+            "frequency_hz": 100000.0,
+            "skin_depth_m": 0.00020898068,
+            "delta_thickness_over_skin_depth": 2.39257,
+            "observed_r_ac_ohm": 0.00046238718,
+            "analytic_r_dc_ohm": 0.00027586207,
+            "observed_fr_over_analytic_rdc": 1.6761535,
+            "one_sided": {
+              "fr": 2.3552294,
+              "analytic_r_ac_ohm": 0.00064971846,
+              "relative_error": 0.288327
+            },
+            "two_sided": {
+              "fr": 1.1689411,
+              "analytic_r_ac_ohm": 0.00032246652,
+              "relative_error": 0.433908
+            }
+          }
+        ],
+        "one_sided_max_relative_error": 0.288327,
+        "two_sided_max_relative_error": 0.433908,
+        "n_points": 1,
+        "max_delta": 2.39257,
+        "mean_relative_error": 0.433908,
+        "max_relative_error": 0.433908,
+        "worst_frequency_hz": 100000.0,
+        "delta_definition": "Delta = thickness/skin_depth (two-sided arg = Delta/2)",
+        "reason": null
+      },
+      "problems": [
+        "frequency_point_count FAIL: threshold=>= 2 frequency points; any declared solved-count field equals observed count ({\"observed\": 1, \"declared\": null, \"problem\": null})",
+        "solve_evidence UNVERIFIED: threshold=objective solved evidence: success status + executed flag true + convergence/passes evidence + non-empty plausible report quantities + >= 2 result points (['success status (solved/converged/completed)', 'all recorded postchecks passed (failed: postchecks/highest_frequency_within_20pct_of_analytic)'])",
+        "resistance_monotonic_vs_frequency UNVERIFIED: threshold=non-decreasing with frequency (tolerance 0.005 relative) (fewer than 2 finite R_ac_ohm points)",
+        "loss_trend_vs_frequency UNVERIFIED: threshold=loss non-decreasing with frequency (tolerance 0.005 relative) (fewer than 2 finite loss_w points)",
+        "slab_analytic_comparison FAIL: threshold=max relative error <= 0.200 vs selected 1-D slab reference ({\"convention\": \"two_sided\", \"convention_source\": \"model/matching_reference\", \"max_relative_error\": 0.433908, \"mean_relative_error\": 0.433908, \"worst_frequency_hz\": 100000.0, \"at_worst_observed_r_ac_ohm\": 0.000462387, \"at_worst_analytic_r_ac)"
+      ],
+      "extraction": {
+        "records_source": "list_of_dicts",
+        "records_path": "results",
+        "n_records": 1,
+        "current_doc": {
+          "present": true,
+          "value": 1.0,
+          "path": "current_a"
+        },
+        "r_dc_doc": {
+          "present": true,
+          "value": 0.00027586207,
+          "path": "r_dc_uniform_single_conductor_ohm"
+        },
+        "material_source": "model"
+      }
+    },
+    {
+      "file": "maxwell_3d_block_thin_control_1p6mhz.json",
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\maxwell_v012\\maxwell_3d_block_thin_control_1p6mhz.json",
+      "sha256": "01c7c64c4379cd6d442736b4330baf85a2288e40be74cf5a59c8d1ce1f6cbdd1",
+      "bytes": 32250,
+      "kind": "block_eddy",
+      "status": "FAILED",
+      "checks": [
+        {
+          "id": "json_parse",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "valid_json": true,
+            "is_object": true,
+            "error": null
+          },
+          "threshold": "valid JSON object"
+        },
+        {
+          "id": "field_geometry",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "found": {
+              "length": {
+                "value_m": 0.02,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.1
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "width": {
+                "value_m": 0.005,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.1
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "thickness": {
+                "value_m": 0.0001,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.1
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "unordered_sizes_m": [
+                0.02,
+                0.005,
+                0.0001
+              ]
+            },
+            "issues": [],
+            "n_issues": 0,
+            "size_order": [
+              "length",
+              "width",
+              "thickness"
+            ],
+            "size_order_source": "description (ordered dimension words in description)"
+          },
+          "threshold": "geometry with positive finite dimensions (thickness/width/length; SI metres or explicit unit suffix)"
+        },
+        {
+          "id": "geometry_valid",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "issues": [],
+            "n_issues": 0,
+            "found": {
+              "length": {
+                "value_m": 0.02,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.1
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "width": {
+                "value_m": 0.005,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.1
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "thickness": {
+                "value_m": 0.0001,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.1
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "description (ordered dimension words in description)"
+              },
+              "unordered_sizes_m": [
+                0.02,
+                0.005,
+                0.0001
+              ]
+            }
+          },
+          "threshold": "all geometry dimensions finite, > 0 and <= 10 m; no conflicting duplicates"
+        },
+        {
+          "id": "field_materials",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "source": "model",
+            "name": "copper_58e6"
+          },
+          "threshold": "material specification present (name and/or conductivity/resistivity)"
+        },
+        {
+          "id": "material_properties",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "property_status": "OK",
+            "name": "copper_58e6",
+            "rho_ohm_m": 1.72414e-08,
+            "sigma_s_per_m": 58000000.0,
+            "mu_r": 1.0,
+            "rho_source": "sigma_s_per_m",
+            "issues": []
+          },
+          "threshold": "numeric conductivity/resistivity finite, positive, reciprocal-consistent and conductor-plausible (or copper fallback at stated temperature)"
+        },
+        {
+          "id": "field_frequencies",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_rows": 1,
+            "source": "list_of_dicts",
+            "explicit_frequency_list": {
+              "path": "setup/requested/frequencies_hz",
+              "count": 1
+            },
+            "frequency_range_hz": [
+              1600000.0,
+              1600000.0
+            ]
+          },
+          "threshold": "frequency list present (>= 2 finite positive points)"
+        },
+        {
+          "id": "field_results",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_rows": 1,
+            "rows_with_r_ac": 1,
+            "rows_with_loss": 1,
+            "source": "list_of_dicts",
+            "source_path": "results"
+          },
+          "threshold": "loss or R_ac values present for each frequency point"
+        },
+        {
+          "id": "numeric_finite_positive",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 1,
+            "all_finite_positive": true,
+            "r_ac_or_loss_finite": true
+          },
+          "threshold": "all frequencies, R_ac/loss (and any R_dc/current) finite; frequencies >= 0; R_ac/loss/current/R_dc > 0"
+        },
+        {
+          "id": "frequencies_valid",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_frequencies": 1,
+            "duplicates": false,
+            "ascending": true,
+            "note": null
+          },
+          "threshold": "distinct finite non-negative frequencies covering every result row"
+        },
+        {
+          "id": "frequency_point_count",
+          "required": true,
+          "status": "FAIL",
+          "observed": {
+            "observed": 1,
+            "declared": null,
+            "problem": null
+          },
+          "threshold": ">= 2 frequency points; any declared solved-count field equals observed count"
+        },
+        {
+          "id": "frequency_list_consistency",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "explicit_frequency_list": {
+              "path": "setup/requested/frequencies_hz",
+              "count": 1
+            },
+            "n_rows": 1,
+            "match": true
+          },
+          "threshold": "explicit frequency list length equals number of result rows"
+        },
+        {
+          "id": "field_solve_status",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "status_fields": [
+              {
+                "path": "status",
+                "value": "UNVERIFIED_LIVE",
+                "class": "not_solved"
+              }
+            ],
+            "executed_true": [
+              "postchecks/solve_completed/analyze_returned",
+              "postchecks/solve_completed/is_solved",
+              "solve/analyze_returned",
+              "solve/is_solved"
+            ],
+            "executed_false": [],
+            "executed_ok": true,
+            "convergence_ok": true,
+            "conv_true": [
+              "postchecks/solve_completed",
+              "postchecks/adaptive_mesh_converged",
+              "postchecks/adaptive_mesh_converged/non_convergence_warning_present",
+              "mesh_and_convergence/adaptive_passes[non_empty]"
+            ],
+            "conv_false": [],
+            "passes": [
+              {
+                "path": "mesh_and_convergence/adaptive_passes",
+                "count": 6
+              }
+            ],
+            "report_quantities": [
+              "CoreLoss",
+              "SolidLoss",
+              "StrandedLoss",
+              "StrandedLossAC",
+              "StrandedLossR",
+              "CoreLoss",
+              "... 2 more"
+            ],
+            "declared_frequency_counts": [],
+            "claims_verified": false
+          },
+          "threshold": "solve status/execution/convergence fields present"
+        },
+        {
+          "id": "solve_evidence",
+          "required": true,
+          "status": "UNVERIFIED",
+          "observed": {
+            "state": "NOT_SOLVED",
+            "claims_verified": false,
+            "claim_sources": [],
+            "statuses": [
+              {
+                "path": "status",
+                "value": "UNVERIFIED_LIVE",
+                "class": "not_solved"
+              }
+            ],
+            "executed_true": [
+              "postchecks/solve_completed/analyze_returned",
+              "postchecks/solve_completed/is_solved",
+              "solve/analyze_returned",
+              "solve/is_solved"
+            ],
+            "executed_false": [],
+            "conv_true": [
+              "postchecks/solve_completed",
+              "postchecks/adaptive_mesh_converged",
+              "postchecks/adaptive_mesh_converged/non_convergence_warning_present",
+              "mesh_and_convergence/adaptive_passes[non_empty]"
+            ],
+            "conv_false": [],
+            "report_quantities": [
+              "CoreLoss",
+              "SolidLoss",
+              "StrandedLoss",
+              "StrandedLossAC",
+              "StrandedLossR",
+              "CoreLoss",
+              "... 4 more"
+            ],
+            "report_quantities_ok": true,
+            "postcheck_passed": [
+              "postchecks/solve_completed",
+              "postchecks/normal_completion_message",
+              "postchecks/adaptive_mesh_converged",
+              "postchecks/mesh_statistics_captured",
+              "postchecks/raw_loss_points_complete",
+              "postchecks/pyaedt_sd_unit_crosscheck",
+              "... 2 more"
+            ],
+            "postcheck_failed": [
+              "postchecks/highest_frequency_within_20pct_of_analytic"
+            ],
+            "missing": [
+              "success status (solved/converged/completed)",
+              "all recorded postchecks passed (failed: postchecks/highest_frequency_within_20pct_of_analytic)"
+            ],
+            "observed_frequency_count": 1
+          },
+          "threshold": "objective solved evidence: success status + executed flag true + convergence/passes evidence + non-empty plausible report quantities + >= 2 result points"
+        },
+        {
+          "id": "claim_consistency",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "claims_verified": false,
+            "claim_sources": [],
+            "evidence_state": "NOT_SOLVED",
+            "missing_evidence": [
+              "success status (solved/converged/completed)",
+              "all recorded postchecks passed (failed: postchecks/highest_frequency_within_20pct_of_analytic)"
+            ]
+          },
+          "threshold": "self-reported VERIFIED/verified_live requires complete objective solve evidence"
+        },
+        {
+          "id": "solver_identity",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "solver": [
+              "Ansys Maxwell 3D AC Magnetic (created with solution_type='EddyCurrent')",
+              "Ansys Maxwell 3D AC Magnetic (created with solution_type='EddyCurrent')"
+            ],
+            "solution_type": [
+              "AC Magnetic",
+              "EddyCurrent"
+            ],
+            "issues": [],
+            "note": null
+          },
+          "threshold": "if recorded: solver is Ansys Maxwell/AEDT and solution_type is EddyCurrent/AC Magnetic"
+        },
+        {
+          "id": "timestamp",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "present": true,
+            "raw": "2026-12-28T04:00:45.529109+00:00",
+            "parsed_utc": "2026-12-28T04:00:45.529109+00:00",
+            "path": "solve/started_at_utc",
+            "error": null
+          },
+          "threshold": "parseable ISO-8601 timestamp (or epoch seconds in 2000..2100) recorded"
+        },
+        {
+          "id": "raw_file_cleanup_record",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "present": true,
+            "path": "raw_cleanup",
+            "record": {
+              "workdir": "D:\\Temp\\19863\\opencode\\maxwell_live_20261228_114041_thin",
+              "allowed_root": "D:\\Temp\\19863\\opencode",
+              "existed_before_cleanup": true,
+              "removed": true,
+              "deleted_file_count": 38,
+              "total_bytes_deleted": 40871795,
+              "deleted_files": [
+                {
+                  "relative_path": "maxwell_3d_block_thin_control_1p6mhz.aedt",
+                  "size_bytes": 26642,
+                  "sha256": "05809fabd5cd1469a66ca784d11b817f3372c5eb563f6e25f80badabf4e10e1a"
+                },
+                {
+                  "relative_path": "maxwell_3d_block_thin_control_1p6mhz.aedtresults/EC_Block.asol",
+                  "size_bytes": 4417,
+                  "sha256": "151f87f8fec9ebec0b9bc1f46a3215cc48f8a61c54a8da66e6a22bfa01a3d2ff"
+                },
+                {
+                  "relative_path": "maxwell_3d_block_thin_control_1p6mhz.aedtresults/EC_Block.results/DV45_MI0_V2.sd/initial.stats",
+                  "size_bytes": 684,
+                  "sha256": "c7f8fcac0e6275db066e7545341baff6158dbddcaa63b469896121e11442f2ab"
+                },
+                {
+                  "relative_path": "maxwell_3d_block_thin_control_1p6mhz.aedtresults/EC_Block.results/DV45_S6_MI0_V0.sd/current.stats",
+                  "size_bytes": 840,
+                  "sha256": "154259f3ae610b0b868a8c18010a54d8fe238f8294215d486189683c17e3d7f2"
+                },
+                "... 34 more"
+              ],
+              "deleted_dirs": [
+                "maxwell_3d_block_thin_control_1p6mhz.aedtresults",
+                "maxwell_3d_block_thin_control_1p6mhz.aedtresults/EC_Block.results",
+                "maxwell_3d_block_thin_control_1p6mhz.aedtresults/EC_Block.results/DV45_MI0_V2.sd",
+                "maxwell_3d_block_thin_control_1p6mhz.aedtresults/EC_Block.results/DV45_S6_MI0_V0.sd",
+                "... 9 more"
+              ],
+              "error": null,
+              "status": "deleted_after_hash_manifest"
+            },
+            "reason": null
+          },
+          "threshold": "non-empty raw-file cleanup/retention record (object/list/string with details)"
+        },
+        {
+          "id": "dc_analytic_resistance",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "source": "reported_r_dc",
+            "reported_path": "per_frequency_record",
+            "reported_r_dc_ohm": 0.000689655,
+            "analytic_r_dc_ohm": 0.000689655,
+            "relative_error": 1.57209e-16,
+            "n_points_checked": 1
+          },
+          "threshold": "relative error <= 0.050 between FE R_dc/low-frequency R_ac and analytic rho*length/(width*thickness)"
+        },
+        {
+          "id": "resistance_monotonic_vs_frequency",
+          "required": true,
+          "status": "UNVERIFIED",
+          "observed": {
+            "reason": "fewer than 2 finite R_ac_ohm points"
+          },
+          "threshold": "non-decreasing with frequency (tolerance 0.005 relative)"
+        },
+        {
+          "id": "loss_trend_vs_frequency",
+          "required": false,
+          "status": "UNVERIFIED",
+          "observed": {
+            "reason": "fewer than 2 finite loss_w points",
+            "note": null
+          },
+          "threshold": "loss non-decreasing with frequency (tolerance 0.005 relative)"
+        },
+        {
+          "id": "resistance_not_below_dc",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "r_dc_reference_ohm": 0.000689655,
+            "r_dc_reference_source": "reported_r_dc",
+            "min_r_ac_over_r_dc": 1.69322,
+            "max_r_ac_over_r_dc": 1.69322
+          },
+          "threshold": "R_ac(f) >= (1 - 0.02) * R_dc for every frequency point"
+        },
+        {
+          "id": "loss_resistance_consistency",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "n_points_checked": 1,
+            "max_relative_error": 0.0,
+            "points": [
+              {
+                "frequency_hz": 1600000.0,
+                "current_a": 1.0,
+                "amplitude_convention": "peak",
+                "observed_loss_w": 0.000583869,
+                "expected_loss_w": 0.000583869,
+                "relative_error": 0.0
+              }
+            ]
+          },
+          "threshold": "|loss - I_rms^2 * R_ac| / max(loss, I_rms^2 R_ac) <= 0.020 (where explicit values and current exist)"
+        },
+        {
+          "id": "slab_analytic_comparison",
+          "required": true,
+          "status": "FAIL",
+          "observed": {
+            "convention": "two_sided",
+            "convention_source": "model/matching_reference",
+            "max_relative_error": 0.579111,
+            "mean_relative_error": 0.579111,
+            "worst_frequency_hz": 1600000.0,
+            "at_worst_observed_r_ac_ohm": 0.00116774,
+            "at_worst_analytic_r_ac_ohm": 0.000739491,
+            "n_points": 1,
+            "other_convention_max_relative_error": 0.0587928
+          },
+          "threshold": "max relative error <= 0.200 vs selected 1-D slab reference"
+        },
+        {
+          "id": "slab_regime_sensitivity",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "max_delta_thickness_over_skin_depth": 1.91405,
+            "n_points_delta_ge_0p5": 1
+          },
+          "threshold": "at least one frequency point with thickness/skin_depth >= 0.5"
+        }
+      ],
+      "comparison": {
+        "status": "FAIL",
+        "kind": "block_eddy",
+        "convention": "two_sided",
+        "convention_source": "model/matching_reference",
+        "convention_reason": null,
+        "boundary_candidates": [
+          {
+            "path": "model/matching_reference",
+            "value": "isolated_two_sided",
+            "classified": "two_sided",
+            "note": null
+          }
+        ],
+        "quantity_scope": "single_conductor",
+        "quantity_scope_source": null,
+        "quantity_scope_reason": null,
+        "rho_ohm_m": 1.7241379e-08,
+        "rho_source": "sigma_s_per_m",
+        "mu_r": 1.0,
+        "r_dc_analytic_ohm": 0.00068965517,
+        "slab_threshold": 0.2,
+        "dc_threshold": 0.05,
+        "formula": {
+          "one_sided": "F_R = Re[z coth(z)], z=(1+j)*Delta, Delta=thickness/skin_depth; Re[z coth z]=Delta*(sinh2Delta+sin2Delta)/(cosh2Delta-cos2Delta)",
+          "two_sided": "F_R = Re[(z/2) coth(z/2)], z=(1+j)*Delta, Delta=thickness/skin_depth",
+          "R_ac": "F_R * rho * length / (width * thickness) * scope_factor",
+          "skin_depth": "sqrt(rho / (pi * f * mu0 * mu_r))"
+        },
+        "points": [
+          {
+            "frequency_hz": 1600000.0,
+            "skin_depth_m": 5.224517e-05,
+            "delta_thickness_over_skin_depth": 1.91405,
+            "observed_r_ac_ohm": 0.001167739,
+            "analytic_r_dc_ohm": 0.00068965517,
+            "observed_fr_over_analytic_rdc": 1.6932215,
+            "one_sided": {
+              "fr": 1.7989892,
+              "analytic_r_ac_ohm": 0.0012406822,
+              "relative_error": 0.0587928
+            },
+            "two_sided": {
+              "fr": 1.0722625,
+              "analytic_r_ac_ohm": 0.00073949137,
+              "relative_error": 0.579111
+            }
+          }
+        ],
+        "one_sided_max_relative_error": 0.0587928,
+        "two_sided_max_relative_error": 0.579111,
+        "n_points": 1,
+        "max_delta": 1.91405,
+        "mean_relative_error": 0.579111,
+        "max_relative_error": 0.579111,
+        "worst_frequency_hz": 1600000.0,
+        "delta_definition": "Delta = thickness/skin_depth (two-sided arg = Delta/2)",
+        "reason": null
+      },
+      "problems": [
+        "frequency_point_count FAIL: threshold=>= 2 frequency points; any declared solved-count field equals observed count ({\"observed\": 1, \"declared\": null, \"problem\": null})",
+        "solve_evidence UNVERIFIED: threshold=objective solved evidence: success status + executed flag true + convergence/passes evidence + non-empty plausible report quantities + >= 2 result points (['success status (solved/converged/completed)', 'all recorded postchecks passed (failed: postchecks/highest_frequency_within_20pct_of_analytic)'])",
+        "resistance_monotonic_vs_frequency UNVERIFIED: threshold=non-decreasing with frequency (tolerance 0.005 relative) (fewer than 2 finite R_ac_ohm points)",
+        "loss_trend_vs_frequency UNVERIFIED: threshold=loss non-decreasing with frequency (tolerance 0.005 relative) (fewer than 2 finite loss_w points)",
+        "slab_analytic_comparison FAIL: threshold=max relative error <= 0.200 vs selected 1-D slab reference ({\"convention\": \"two_sided\", \"convention_source\": \"model/matching_reference\", \"max_relative_error\": 0.579111, \"mean_relative_error\": 0.579111, \"worst_frequency_hz\": 1600000.0, \"at_worst_observed_r_ac_ohm\": 0.00116774, \"at_worst_analytic_r_ac)"
+      ],
+      "extraction": {
+        "records_source": "list_of_dicts",
+        "records_path": "results",
+        "n_records": 1,
+        "current_doc": {
+          "present": true,
+          "value": 1.0,
+          "path": "current_a"
+        },
+        "r_dc_doc": {
+          "present": true,
+          "value": 0.00068965517,
+          "path": "r_dc_uniform_single_conductor_ohm"
+        },
+        "material_source": "model"
+      }
+    },
+    {
+      "file": "maxwell_3d_two_foils.json",
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\maxwell_v012\\maxwell_3d_two_foils.json",
+      "sha256": "b2dadf4af33ccf292623d25622e35c26476d108e2676e353f5d9e09e7a377d6c",
+      "bytes": 36765,
+      "kind": "two_foils",
+      "status": "VERIFIED",
+      "checks": [
+        {
+          "id": "json_parse",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "valid_json": true,
+            "is_object": true,
+            "error": null
+          },
+          "threshold": "valid JSON object"
+        },
+        {
+          "id": "field_geometry",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "found": {
+              "length": {
+                "value_m": 0.02,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "inferred from current_direction along x and conductor origins stacked along z"
+              },
+              "width": {
+                "value_m": 0.005,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "inferred from current_direction along x and conductor origins stacked along z"
+              },
+              "thickness": {
+                "value_m": 0.0005,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "inferred from current_direction along x and conductor origins stacked along z"
+              },
+              "unordered_sizes_m": [
+                0.02,
+                0.005,
+                0.0005
+              ]
+            },
+            "issues": [],
+            "n_issues": 0,
+            "size_order": [
+              "length",
+              "width",
+              "thickness"
+            ],
+            "size_order_source": "inferred from current_direction along x and conductor origins stacked along z"
+          },
+          "threshold": "geometry with positive finite dimensions (thickness/width/length; SI metres or explicit unit suffix)"
+        },
+        {
+          "id": "geometry_valid",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "issues": [],
+            "n_issues": 0,
+            "found": {
+              "length": {
+                "value_m": 0.02,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "inferred from current_direction along x and conductor origins stacked along z"
+              },
+              "width": {
+                "value_m": 0.005,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "inferred from current_direction along x and conductor origins stacked along z"
+              },
+              "thickness": {
+                "value_m": 0.0005,
+                "raw": [
+                  20.0,
+                  5.0,
+                  0.5
+                ],
+                "path": "model/conductors/#0/size_mm",
+                "valid": true,
+                "assumed_si": false,
+                "from_size_list": true,
+                "size_order_source": "inferred from current_direction along x and conductor origins stacked along z"
+              },
+              "unordered_sizes_m": [
+                0.02,
+                0.005,
+                0.0005
+              ]
+            }
+          },
+          "threshold": "all geometry dimensions finite, > 0 and <= 10 m; no conflicting duplicates"
+        },
+        {
+          "id": "field_materials",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "source": "model",
+            "name": "copper_58e6"
+          },
+          "threshold": "material specification present (name and/or conductivity/resistivity)"
+        },
+        {
+          "id": "material_properties",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "property_status": "OK",
+            "name": "copper_58e6",
+            "rho_ohm_m": 1.72414e-08,
+            "sigma_s_per_m": 58000000.0,
+            "mu_r": 1.0,
+            "rho_source": "sigma_s_per_m",
+            "issues": []
+          },
+          "threshold": "numeric conductivity/resistivity finite, positive, reciprocal-consistent and conductor-plausible (or copper fallback at stated temperature)"
+        },
+        {
+          "id": "field_frequencies",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_rows": 2,
+            "source": "list_of_dicts",
+            "explicit_frequency_list": {
+              "path": "setup/requested/frequencies_hz",
+              "count": 2
+            },
+            "frequency_range_hz": [
+              100000.0,
+              400000.0
+            ]
+          },
+          "threshold": "frequency list present (>= 2 finite positive points)"
+        },
+        {
+          "id": "field_results",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_rows": 2,
+            "rows_with_r_ac": 2,
+            "rows_with_loss": 2,
+            "source": "list_of_dicts",
+            "source_path": "results"
+          },
+          "threshold": "loss or R_ac values present for each frequency point"
+        },
+        {
+          "id": "numeric_finite_positive",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 2,
+            "all_finite_positive": true,
+            "r_ac_or_loss_finite": true
+          },
+          "threshold": "all frequencies, R_ac/loss (and any R_dc/current) finite; frequencies >= 0; R_ac/loss/current/R_dc > 0"
+        },
+        {
+          "id": "frequencies_valid",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_frequencies": 2,
+            "duplicates": false,
+            "ascending": true,
+            "note": null
+          },
+          "threshold": "distinct finite non-negative frequencies covering every result row"
+        },
+        {
+          "id": "frequency_point_count",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "observed": 2,
+            "declared": null,
+            "problem": null
+          },
+          "threshold": ">= 2 frequency points; any declared solved-count field equals observed count"
+        },
+        {
+          "id": "frequency_list_consistency",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "explicit_frequency_list": {
+              "path": "setup/requested/frequencies_hz",
+              "count": 2
+            },
+            "n_rows": 2,
+            "match": true
+          },
+          "threshold": "explicit frequency list length equals number of result rows"
+        },
+        {
+          "id": "field_solve_status",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "status_fields": [
+              {
+                "path": "status",
+                "value": "VERIFIED_LIVE",
+                "class": "success"
+              }
+            ],
+            "executed_true": [
+              "postchecks/solve_completed/analyze_returned",
+              "postchecks/solve_completed/is_solved",
+              "solve/analyze_returned",
+              "solve/is_solved"
+            ],
+            "executed_false": [],
+            "executed_ok": true,
+            "convergence_ok": true,
+            "conv_true": [
+              "postchecks/solve_completed",
+              "postchecks/adaptive_mesh_converged",
+              "postchecks/adaptive_mesh_converged/non_convergence_warning_present",
+              "mesh_and_convergence/adaptive_passes[non_empty]"
+            ],
+            "conv_false": [],
+            "passes": [
+              {
+                "path": "mesh_and_convergence/adaptive_passes",
+                "count": 5
+              }
+            ],
+            "report_quantities": [
+              "CoreLoss",
+              "SolidLoss",
+              "StrandedLoss",
+              "StrandedLossAC",
+              "StrandedLossR",
+              "CoreLoss",
+              "... 2 more"
+            ],
+            "declared_frequency_counts": [],
+            "claims_verified": true
+          },
+          "threshold": "solve status/execution/convergence fields present"
+        },
+        {
+          "id": "solve_evidence",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "state": "COMPLETE",
+            "claims_verified": true,
+            "claim_sources": [
+              "verified_live",
+              "status"
+            ],
+            "statuses": [
+              {
+                "path": "status",
+                "value": "VERIFIED_LIVE",
+                "class": "success"
+              }
+            ],
+            "executed_true": [
+              "postchecks/solve_completed/analyze_returned",
+              "postchecks/solve_completed/is_solved",
+              "solve/analyze_returned",
+              "solve/is_solved"
+            ],
+            "executed_false": [],
+            "conv_true": [
+              "postchecks/solve_completed",
+              "postchecks/adaptive_mesh_converged",
+              "postchecks/adaptive_mesh_converged/non_convergence_warning_present",
+              "mesh_and_convergence/adaptive_passes[non_empty]"
+            ],
+            "conv_false": [],
+            "report_quantities": [
+              "CoreLoss",
+              "SolidLoss",
+              "StrandedLoss",
+              "StrandedLossAC",
+              "StrandedLossR",
+              "CoreLoss",
+              "... 4 more"
+            ],
+            "report_quantities_ok": true,
+            "postcheck_passed": [
+              "postchecks/solve_completed",
+              "postchecks/normal_completion_message",
+              "postchecks/adaptive_mesh_converged",
+              "postchecks/mesh_statistics_captured",
+              "postchecks/raw_loss_points_complete",
+              "postchecks/pyaedt_sd_unit_crosscheck",
+              "... 2 more"
+            ],
+            "postcheck_failed": [],
+            "missing": [],
+            "observed_frequency_count": 2
+          },
+          "threshold": "objective solved evidence: success status + executed flag true + convergence/passes evidence + non-empty plausible report quantities + >= 2 result points"
+        },
+        {
+          "id": "claim_consistency",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "claims_verified": true,
+            "claim_sources": [
+              "verified_live",
+              "status"
+            ],
+            "evidence_state": "COMPLETE",
+            "missing_evidence": []
+          },
+          "threshold": "self-reported VERIFIED/verified_live requires complete objective solve evidence"
+        },
+        {
+          "id": "solver_identity",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "solver": [
+              "Ansys Maxwell 3D AC Magnetic (created with solution_type='EddyCurrent')",
+              "Ansys Maxwell 3D AC Magnetic (created with solution_type='EddyCurrent')"
+            ],
+            "solution_type": [
+              "AC Magnetic",
+              "EddyCurrent"
+            ],
+            "issues": [],
+            "note": null
+          },
+          "threshold": "if recorded: solver is Ansys Maxwell/AEDT and solution_type is EddyCurrent/AC Magnetic"
+        },
+        {
+          "id": "timestamp",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "present": true,
+            "raw": "2026-12-28T03:58:08.536107+00:00",
+            "parsed_utc": "2026-12-28T03:58:08.536107+00:00",
+            "path": "solve/started_at_utc",
+            "error": null
+          },
+          "threshold": "parseable ISO-8601 timestamp (or epoch seconds in 2000..2100) recorded"
+        },
+        {
+          "id": "raw_file_cleanup_record",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "present": true,
+            "path": "raw_cleanup",
+            "record": {
+              "workdir": "D:\\Temp\\19863\\opencode\\maxwell_live_20261228_114041_b_final",
+              "allowed_root": "D:\\Temp\\19863\\opencode",
+              "existed_before_cleanup": true,
+              "removed": true,
+              "deleted_file_count": 37,
+              "total_bytes_deleted": 130762807,
+              "deleted_files": [
+                {
+                  "relative_path": "maxwell_3d_two_foils.aedt",
+                  "size_bytes": 30850,
+                  "sha256": "d2d7a9700286f0d1a5b3bf30ec6c0dd0d2eef91af75546b031df761deb788891"
+                },
+                {
+                  "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.asol",
+                  "size_bytes": 4319,
+                  "sha256": "2200866517ce4cab035dc2041b986e4fecd940003dcd4227153b81008e2dace2"
+                },
+                {
+                  "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_MI0_V3.sd/initial.stats",
+                  "size_bytes": 837,
+                  "sha256": "e677f9395959d4374a131f8aa7fe29f3a1da09b4579f3bdd5d6c9479a125138b"
+                },
+                {
+                  "relative_path": "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_S9_MI0_V0.sd/current.stats",
+                  "size_bytes": 993,
+                  "sha256": "243a02b92e636ea2836ed10ab36ff0357ac8925b4f3f2e3cc80c47d04a081c40"
+                },
+                "... 33 more"
+              ],
+              "deleted_dirs": [
+                "maxwell_3d_two_foils.aedtresults",
+                "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results",
+                "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_MI0_V3.sd",
+                "maxwell_3d_two_foils.aedtresults/EC_TwoFoil.results/DV48_S9_MI0_V0.sd",
+                "... 9 more"
+              ],
+              "error": null,
+              "status": "deleted_after_hash_manifest"
+            },
+            "reason": null
+          },
+          "threshold": "non-empty raw-file cleanup/retention record (object/list/string with details)"
+        },
+        {
+          "id": "dc_analytic_resistance",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "source": "reported_r_dc",
+            "reported_path": "per_frequency_record",
+            "reported_r_dc_ohm": 0.000137931,
+            "analytic_r_dc_ohm": 0.000137931,
+            "relative_error": 0.0,
+            "n_points_checked": 1
+          },
+          "threshold": "relative error <= 0.050 between FE R_dc/low-frequency R_ac and analytic rho*length/(width*thickness) * scope_factor"
+        },
+        {
+          "id": "resistance_monotonic_vs_frequency",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "quantity": "R_ac_ohm",
+            "n_points": 2,
+            "min_ratio": 2.20515,
+            "max_ratio": 2.20515,
+            "ratios": [
+              2.20515
+            ]
+          },
+          "threshold": "non-decreasing with frequency (tolerance 0.005 relative)"
+        },
+        {
+          "id": "loss_trend_vs_frequency",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "quantity": "loss_w",
+            "n_points": 2,
+            "min_ratio": 2.20515,
+            "max_ratio": 2.20515,
+            "ratios": [
+              2.20515
+            ],
+            "note": null
+          },
+          "threshold": "loss non-decreasing with frequency (tolerance 0.005 relative)"
+        },
+        {
+          "id": "resistance_not_below_dc",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "r_dc_reference_ohm": 0.000137931,
+            "r_dc_reference_source": "reported_r_dc",
+            "min_r_ac_over_r_dc": 1.89689,
+            "max_r_ac_over_r_dc": 4.18291
+          },
+          "threshold": "R_ac(f) >= (1 - 0.02) * R_dc for every frequency point"
+        },
+        {
+          "id": "loss_resistance_consistency",
+          "required": false,
+          "status": "UNVERIFIED",
+          "observed": {
+            "reason": "loss vs R_ac consistency is not evaluated for two-foil records (total loss vs per-foil/pair R_ac mapping left unchecked here)"
+          },
+          "threshold": "|loss - I_rms^2 * R_ac| / max(loss, I_rms^2 R_ac) <= 0.020 (where explicit values and current exist)"
+        },
+        {
+          "id": "slab_analytic_comparison",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "convention": "one_sided",
+            "convention_source": "model/matching_reference",
+            "max_relative_error": 0.194606,
+            "mean_relative_error": 0.16016,
+            "worst_frequency_hz": 100000.0,
+            "at_worst_observed_r_ac_ohm": 0.00026164,
+            "at_worst_analytic_r_ac_ohm": 0.000324859,
+            "n_points": 2,
+            "other_convention_max_relative_error": 0.776011
+          },
+          "threshold": "max relative error <= 0.200 vs selected 1-D slab reference"
+        },
+        {
+          "id": "slab_regime_sensitivity",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "max_delta_thickness_over_skin_depth": 4.78513,
+            "n_points_delta_ge_0p5": 2
+          },
+          "threshold": "at least one frequency point with thickness/skin_depth >= 0.5"
+        },
+        {
+          "id": "structure_trend",
+          "required": false,
+          "status": "UNVERIFIED",
+          "observed": {
+            "reason": "single structure / no structural variants (cases) present; structural trend cannot be verified from this file",
+            "cases_path": null
+          },
+          "threshold": {
+            "expected": "at common frequency: value at larger spacing/gap <= value at smaller spacing * (1 + tolerance); each case monotonic in frequency",
+            "relative_tolerance": 0.02
+          }
+        }
+      ],
+      "comparison": {
+        "status": "PASS",
+        "kind": "two_foils",
+        "convention": "one_sided",
+        "convention_source": "model/matching_reference",
+        "convention_reason": null,
+        "boundary_candidates": [
+          {
+            "path": "model/matching_reference",
+            "value": "single_sided_dowell_m1",
+            "classified": "one_sided",
+            "note": null
+          }
+        ],
+        "quantity_scope": "per_foil",
+        "quantity_scope_source": "results field r_ac_per_foil_ohm",
+        "quantity_scope_reason": null,
+        "rho_ohm_m": 1.7241379e-08,
+        "rho_source": "sigma_s_per_m",
+        "mu_r": 1.0,
+        "r_dc_analytic_ohm": 0.00013793103,
+        "slab_threshold": 0.2,
+        "dc_threshold": 0.05,
+        "formula": {
+          "one_sided": "F_R = Re[z coth(z)], z=(1+j)*Delta, Delta=thickness/skin_depth; Re[z coth z]=Delta*(sinh2Delta+sin2Delta)/(cosh2Delta-cos2Delta)",
+          "two_sided": "F_R = Re[(z/2) coth(z/2)], z=(1+j)*Delta, Delta=thickness/skin_depth",
+          "R_ac": "F_R * rho * length / (width * thickness) * scope_factor",
+          "skin_depth": "sqrt(rho / (pi * f * mu0 * mu_r))"
+        },
+        "points": [
+          {
+            "frequency_hz": 100000.0,
+            "skin_depth_m": 0.00020898068,
+            "delta_thickness_over_skin_depth": 2.39257,
+            "observed_r_ac_ohm": 0.00026163952,
+            "analytic_r_dc_ohm": 0.00013793103,
+            "observed_fr_over_analytic_rdc": 1.8968865,
+            "one_sided": {
+              "fr": 2.3552294,
+              "analytic_r_ac_ohm": 0.00032485923,
+              "relative_error": 0.194606
+            },
+            "two_sided": {
+              "fr": 1.1689411,
+              "analytic_r_ac_ohm": 0.00016123326,
+              "relative_error": 0.622739
+            }
+          },
+          {
+            "frequency_hz": 400000.0,
+            "skin_depth_m": 0.00010449034,
+            "delta_thickness_over_skin_depth": 4.78513,
+            "observed_r_ac_ohm": 0.00057695356,
+            "analytic_r_dc_ohm": 0.00013793103,
+            "observed_fr_over_analytic_rdc": 4.1829133,
+            "one_sided": {
+              "fr": 4.7843739,
+              "analytic_r_ac_ohm": 0.00065991365,
+              "relative_error": 0.125714
+            },
+            "two_sided": {
+              "fr": 2.3552294,
+              "analytic_r_ac_ohm": 0.00032485923,
+              "relative_error": 0.776011
+            }
+          }
+        ],
+        "one_sided_max_relative_error": 0.194606,
+        "two_sided_max_relative_error": 0.776011,
+        "n_points": 2,
+        "max_delta": 4.78513,
+        "mean_relative_error": 0.16016,
+        "max_relative_error": 0.194606,
+        "worst_frequency_hz": 100000.0,
+        "delta_definition": "Delta = thickness/skin_depth (one-sided arg = Delta)",
+        "reason": null
+      },
+      "problems": [
+        "loss_resistance_consistency UNVERIFIED: threshold=|loss - I_rms^2 * R_ac| / max(loss, I_rms^2 R_ac) <= 0.020 (where explicit values and current exist) (loss vs R_ac consistency is not evaluated for two-foil records (total loss vs per-foil/pair R_ac mapping left unchecked here))",
+        "structure_trend UNVERIFIED: threshold={'expected': 'at common frequency: value at larger spacing/gap <= value at smaller spacing * (1 + tolerance); each case monotonic in frequency', 'relative_tolerance': 0.02} (single structure / no structural variants (cases) present; structural trend cannot be verified from this file)"
+      ],
+      "extraction": {
+        "records_source": "list_of_dicts",
+        "records_path": "results",
+        "n_records": 2,
+        "current_doc": {
+          "present": true,
+          "value": 1.0,
+          "path": "current_a"
+        },
+        "r_dc_doc": {
+          "present": true,
+          "value": 0.00013793103,
+          "path": "r_dc_uniform_single_conductor_ohm"
+        },
+        "material_source": "model"
+      }
+    },
+    {
+      "file": "session_cleanup_manifest.json",
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\maxwell_v012\\session_cleanup_manifest.json",
+      "sha256": "8ea934dc5fefaa13304bd43ff77613c6b53f4d79b180e7360ba57ce79103d0ff",
+      "bytes": 25639,
+      "kind": "auxiliary",
+      "status": "UNVERIFIED",
+      "checks": [
+        {
+          "id": "json_parse",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "valid_json": true,
+            "is_object": true,
+            "error": null
+          },
+          "threshold": "valid JSON object"
+        },
+        {
+          "id": "artifact_role",
+          "required": false,
+          "status": "UNVERIFIED",
+          "observed": {
+            "role": "cleanup_manifest",
+            "reason": "session/cleanup manifest, not a Maxwell result record",
+            "record_type": null,
+            "status": null
+          },
+          "threshold": "full Maxwell result record with model geometry, material, frequency sweep, solve evidence and loss/R_ac"
+        },
+        {
+          "id": "timestamp",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "present": true,
+            "raw": "2026-12-28T03:58:29.421062+00:00",
+            "parsed_utc": "2026-12-28T03:58:29.421062+00:00",
+            "path": "created_at_utc",
+            "error": null
+          },
+          "threshold": "parseable ISO-8601 timestamp for auxiliary record"
+        },
+        {
+          "id": "auxiliary_no_verified_claim",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "claims_verified": false,
+            "claim_sources": []
+          },
+          "threshold": "auxiliary/non-result record must not claim VERIFIED/verified_live"
+        }
+      ],
+      "comparison": {
+        "status": "UNVERIFIED",
+        "reason": "auxiliary record (not a full Maxwell result); no analytic comparison or trend fabricated"
+      },
+      "problems": [
+        "artifact_role UNVERIFIED: cleanup_manifest (session/cleanup manifest, not a Maxwell result record)"
+      ],
+      "artifact_role": "cleanup_manifest"
+    }
+  ],
+  "problems": [
+    "exploratory_failures.json: artifact_role UNVERIFIED: auxiliary_probe_record (auxiliary record_type='exploratory_failures_and_fixes' without full model/solve/results arrays)",
+    "maxwell_3d_block_eddy.json: solve_evidence UNVERIFIED: threshold=objective solved evidence: success status + executed flag true + convergence/passes evidence + non-empty plausible report quantities + >= 2 result points (['success status (solved/converged/completed)', 'all recorded postchecks passed (failed: postchecks/highest_frequency_within_20pct_of_analytic)'])",
+    "maxwell_3d_block_eddy.json: slab_analytic_comparison FAIL: threshold=max relative error <= 0.200 vs selected 1-D slab reference ({\"convention\": \"two_sided\", \"convention_source\": \"model/matching_reference\", \"max_relative_error\": 0.44859, \"mean_relative_error\": 0.234427, \"worst_frequency_hz\": 100000.0, \"at_worst_observed_r_ac_ohm\": 0.000233561, \"at_worst_analytic_r_ac_)",
+    "maxwell_3d_block_eddy_coarse_100khz.json: artifact_role UNVERIFIED: auxiliary_probe_record (auxiliary record_type='exploratory_coarse_single_point_probe' without full model/solve/results arrays)",
+    "maxwell_3d_block_length40_control_100khz.json: frequency_point_count FAIL: threshold=>= 2 frequency points; any declared solved-count field equals observed count ({\"observed\": 1, \"declared\": null, \"problem\": null})",
+    "maxwell_3d_block_length40_control_100khz.json: solve_evidence UNVERIFIED: threshold=objective solved evidence: success status + executed flag true + convergence/passes evidence + non-empty plausible report quantities + >= 2 result points (['success status (solved/converged/completed)', 'all recorded postchecks passed (failed: postchecks/highest_frequency_within_20pct_of_analytic)'])",
+    "maxwell_3d_block_length40_control_100khz.json: resistance_monotonic_vs_frequency UNVERIFIED: threshold=non-decreasing with frequency (tolerance 0.005 relative) (fewer than 2 finite R_ac_ohm points)",
+    "maxwell_3d_block_length40_control_100khz.json: loss_trend_vs_frequency UNVERIFIED: threshold=loss non-decreasing with frequency (tolerance 0.005 relative) (fewer than 2 finite loss_w points)",
+    "maxwell_3d_block_length40_control_100khz.json: slab_analytic_comparison FAIL: threshold=max relative error <= 0.200 vs selected 1-D slab reference ({\"convention\": \"two_sided\", \"convention_source\": \"model/matching_reference\", \"max_relative_error\": 0.433908, \"mean_relative_error\": 0.433908, \"worst_frequency_hz\": 100000.0, \"at_worst_observed_r_ac_ohm\": 0.000462387, \"at_worst_analytic_r_ac)",
+    "maxwell_3d_block_thin_control_1p6mhz.json: frequency_point_count FAIL: threshold=>= 2 frequency points; any declared solved-count field equals observed count ({\"observed\": 1, \"declared\": null, \"problem\": null})",
+    "maxwell_3d_block_thin_control_1p6mhz.json: solve_evidence UNVERIFIED: threshold=objective solved evidence: success status + executed flag true + convergence/passes evidence + non-empty plausible report quantities + >= 2 result points (['success status (solved/converged/completed)', 'all recorded postchecks passed (failed: postchecks/highest_frequency_within_20pct_of_analytic)'])",
+    "maxwell_3d_block_thin_control_1p6mhz.json: resistance_monotonic_vs_frequency UNVERIFIED: threshold=non-decreasing with frequency (tolerance 0.005 relative) (fewer than 2 finite R_ac_ohm points)",
+    "maxwell_3d_block_thin_control_1p6mhz.json: loss_trend_vs_frequency UNVERIFIED: threshold=loss non-decreasing with frequency (tolerance 0.005 relative) (fewer than 2 finite loss_w points)",
+    "maxwell_3d_block_thin_control_1p6mhz.json: slab_analytic_comparison FAIL: threshold=max relative error <= 0.200 vs selected 1-D slab reference ({\"convention\": \"two_sided\", \"convention_source\": \"model/matching_reference\", \"max_relative_error\": 0.579111, \"mean_relative_error\": 0.579111, \"worst_frequency_hz\": 1600000.0, \"at_worst_observed_r_ac_ohm\": 0.00116774, \"at_worst_analytic_r_ac)",
+    "maxwell_3d_two_foils.json: loss_resistance_consistency UNVERIFIED: threshold=|loss - I_rms^2 * R_ac| / max(loss, I_rms^2 R_ac) <= 0.020 (where explicit values and current exist) (loss vs R_ac consistency is not evaluated for two-foil records (total loss vs per-foil/pair R_ac mapping left unchecked here))",
+    "maxwell_3d_two_foils.json: structure_trend UNVERIFIED: threshold={'expected': 'at common frequency: value at larger spacing/gap <= value at smaller spacing * (1 + tolerance); each case monotonic in frequency', 'relative_tolerance': 0.02} (single structure / no structural variants (cases) present; structural trend cannot be verified from this file)",
+    "session_cleanup_manifest.json: artifact_role UNVERIFIED: cleanup_manifest (session/cleanup manifest, not a Maxwell result record)"
+  ]
+}

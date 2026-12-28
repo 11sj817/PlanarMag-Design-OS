@@ -1,0 +1,46 @@
+{
+  "schema_version": "maxwell_live_benchmark_v012",
+  "record_type": "exploratory_failures_and_fixes",
+  "hardware_release_status": "NOT_RELEASED",
+  "note": "Recorded from real non-graphical AEDT 2026 R1 sessions during this benchmark. Original temporary project/log files were deleted after hashing; their SHA-256 manifest is in session_cleanup_manifest.json and maxwell_3d_block_eddy_coarse_100khz.json.",
+  "failures": [
+    {
+      "run": "exploratory probe_a2 (PyAEDT 1.9.0, AEDT 2026.1, non-graphical, project probe_a2 / EC_Block)",
+      "date_local": "2026-12-28 11:42-11:44 +08:00",
+      "model_geometry_at_failure": {
+        "copper_block_mm": [20.0, 5.0, 0.5],
+        "region_padding_mm": {"+X": 6.0, "-X": 6.0, "+Y": 6.0, "-Y": 6.0, "+Z": 6.0, "-Z": 6.0},
+        "current_terminals": ["x=0 face swap_direction=False (I_in)", "x=20 face swap_direction=True (I_out)"],
+        "conductivity_s_per_m": 58000000.0,
+        "setup": {"Frequency": "100kHz", "MaximumPasses": 8, "PercentError": 1.0, "PercentRefinement": 20.0}
+      },
+      "analyze_returned": false,
+      "solve_is_solved": false,
+      "solve_elapsed_s": 4.73,
+      "aedt_messages": [
+        "Project: probe_a2, Design: EC_Block (AC Magnetic), [error]  Illegal external terminal 'I_in': An external terminal must border the edge of the problem region and coincides with the surface of a 3D object.",
+        "Project: probe_a2, Design: EC_Block (AC Magnetic), [error]  Illegal external terminal 'I_out': An external terminal must border the edge of the problem region and coincides with the surface of a 3D object.",
+        "Project: probe_a2, Design: EC_Block (AC Magnetic), [error]  Simulation completed with execution error on server: Local Machine.",
+        "Project: probe_a2, Design: EC_Block (AC Magnetic), [error]  Script macro error: Simulation for probe_a2 : EC_Block : Setup_EC has failed with execution error."
+      ],
+      "pyAEDT_wrapper_message": "PyAEDT ERROR: Error in Solving Setup Setup_EC",
+      "root_cause": "Both X end faces of the copper block were inside the air Region (6 mm pad on +/-X). In Maxwell 3D AC Magnetic (EddyCurrent), a solid-conductor Current terminal is an external terminal and must lie on the problem-region boundary.",
+      "fix": "Create Region with zero padding on +X and -X: pad_value=[0, 0, 6, 6, 6, 6], pad_type='Absolute Offset', so x=0 and x=20 mm faces of the copper coincide with the Region boundary planes. Confirmed by 'Verify conduction path: Conduction path validate success' and is_solved=True in probe_a4 and all later runs.",
+      "verification_after_fix": "probe_a4 (coarse, 100 kHz): analyze=True, is_solved=True, Normal completion, raw .sd SL=7.726201161e-5 W, but 'Adaptive Passes did not converge' warning with 306 total elements (44 in copper) -> recorded as UNVERIFIED_LIVE in maxwell_3d_block_eddy_coarse_100khz.json."
+    },
+    {
+      "run": "exploratory probe_a (first attempt)",
+      "date_local": "2026-12-28 11:41 +08:00",
+      "error": "TypeError in the exploratory driver's own logging helper (keyword 'name' collided with the step label); occurred right after material creation, before any solve.",
+      "classification": "harness_script_bug_not_solver",
+      "fix": "Renamed helper argument; no solver evidence used from probe_a."
+    }
+  ],
+  "other_observations": [
+    "PyAEDT 1.9.0 warning on available_report_quantities(report_category='EddyCurrent'): 'Change the report category to AC Magnetic.' Both categories returned the same quantities ['CoreLoss','SolidLoss','StrandedLoss','StrandedLossAC','StrandedLossR'].",
+    "m3d.solution_type at runtime is 'AC Magnetic' although Maxwell3d was constructed with solution_type='EddyCurrent' on AEDT 2026 R1.",
+    "get_solution_data(expressions='SolidLoss', report_category='AC Magnetic', setup_sweep_name='Setup_EC : LastAdaptive') returned values scaled to mW (raw .sd SL in W times 1000); raw .sd values were used for R_ac.",
+    "get_solution_data(expressions='OhmicLoss') returned unavailable (no OhmicLoss quantity for this solid-conductor model).",
+    "export_mesh_stats raised GrpcApiError('Failed to execute gRPC AEDT command: ExportMeshStats') when called on an unsolved setup; it worked after a successful solve."
+  ]
+}

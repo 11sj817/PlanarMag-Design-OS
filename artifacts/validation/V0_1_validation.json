@@ -1,16 +1,16 @@
 {
-  "target_id": "PM-DOS-V0.1.2",
-  "version": "0.1.2",
+  "target_id": "PM-DOS-V0.1.3",
+  "version": "0.1.3",
   "base_version": "0.1.0",
-  "revision": "0.1.2",
-  "generated_at": "2026-12-28T03:25:50+00:00",
+  "revision": "0.1.3",
+  "generated_at": "2026-12-28T04:20:55+00:00",
   "overall_status": "VERIFIED_FOR_EXECUTED_SCOPE_WITH_OPEN_ISSUES_AND_UNVERIFIED_ITEMS",
   "hardware_release_status": "NOT_RELEASED",
-  "scope_statement": "Only the executed scope of PM-DOS V0.1.2 is assessed from repository evidence; no physical hardware, PCB fabrication, insulation, thermal or 800 V test is qualified. Hardware release status is NOT_RELEASED.",
+  "scope_statement": "Only the executed scope of PM-DOS V0.1.3 is assessed from repository evidence; no physical hardware, PCB fabrication, insulation, thermal or 800 V test is qualified. Hardware release status is NOT_RELEASED.",
   "version_info": {
-    "pyproject_version": "0.1.2",
-    "init_version": "0.1.2",
-    "version": "0.1.2",
+    "pyproject_version": "0.1.3",
+    "init_version": "0.1.3",
+    "version": "0.1.3",
     "consistent": true,
     "status": "VERIFIED",
     "errors": []
@@ -46,12 +46,12 @@
         "git_exists": true,
         "pyproject_exists": true,
         "src_exists": true,
-        "pyproject_version": "0.1.2",
-        "init_version": "0.1.2",
+        "pyproject_version": "0.1.3",
+        "init_version": "0.1.3",
         "version_consistent": true,
         "errors": []
       },
-      "measured_summary": "git=True; pyproject=0.1.2; __init__=0.1.2; consistent=True",
+      "measured_summary": "git=True; pyproject=0.1.3; __init__=0.1.3; consistent=True",
       "scope": null,
       "note": null
     },
@@ -595,18 +595,18 @@
       "evidence": "artifacts/test_log.txt",
       "measured": {
         "available": true,
-        "ran": 283,
-        "seconds": 40.76,
+        "ran": 620,
+        "seconds": 80.367,
         "ok": true,
         "complete_format": true,
-        "passed_lines": 281,
-        "result_lines": 283,
-        "skipped": 2,
+        "passed_lines": 616,
+        "result_lines": 620,
+        "skipped": 4,
         "failed_tests": [],
         "reason": "",
-        "final_line": "OK (skipped=2)"
+        "final_line": "OK (skipped=4)"
       },
-      "measured_summary": "available=True; Ran=283; OK=True; complete_format=True; passed_lines=281; skipped=2; reason=none",
+      "measured_summary": "available=True; Ran=620; OK=True; complete_format=True; passed_lines=616; skipped=4; reason=none",
       "scope": null,
       "note": null
     },
@@ -616,7 +616,7 @@
       "status": "VERIFIED",
       "evidence": "artifacts/V0_1_RUN_REPORT.md; artifacts/validation/V0_1_validation.json; artifacts/DELIVERY_MANIFEST.json; artifacts/validation/delivery_manifest_verification.json",
       "measured": {
-        "key_files_total": 437,
+        "key_files_total": 524,
         "preexisting_missing": [],
         "generated_by_this_run": [
           "artifacts/DELIVERY_MANIFEST.json",
@@ -627,7 +627,7 @@
         ],
         "manifest_verification": "manifest written and verified file-by-file (SHA-256) after report/validation; build fails on mismatch"
       },
-      "measured_summary": "key_files=437; preexisting_missing=0; post-write SHA-256 verification recorded separately",
+      "measured_summary": "key_files=524; preexisting_missing=0; post-write SHA-256 verification recorded separately",
       "scope": null,
       "note": null
     },
@@ -806,9 +806,9 @@
   ],
   "dynamic_checks": {
     "version": {
-      "pyproject_version": "0.1.2",
-      "init_version": "0.1.2",
-      "version": "0.1.2",
+      "pyproject_version": "0.1.3",
+      "init_version": "0.1.3",
+      "version": "0.1.3",
       "consistent": true,
       "status": "VERIFIED",
       "errors": []
@@ -1034,16 +1034,16 @@
     "tests": {
       "available": true,
       "log": "artifacts/test_log.txt",
-      "ran": 283,
-      "seconds": 40.76,
+      "ran": 620,
+      "seconds": 80.367,
       "ok": true,
       "status": "VERIFIED",
       "complete_format": true,
-      "passed_lines": 281,
-      "result_lines": 283,
-      "skipped": 2,
+      "passed_lines": 616,
+      "result_lines": 620,
+      "skipped": 4,
       "failed_tests": [],
-      "final_line": "OK (skipped=2)",
+      "final_line": "OK (skipped=4)",
       "reason": "",
       "modules": {
         "test_active_learning_policy": {
@@ -1076,8 +1076,32 @@
           "skipped": 0,
           "other": 0
         },
+        "test_compact_solver_artifacts": {
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_core_loss": {
           "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_core_loss_dataset": {
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_coupled_mesh_sensitivity": {
+          "passed": 14,
+          "failed": 0,
+          "skipped": 1,
+          "other": 0
+        },
+        "test_coupled_n20_full": {
+          "passed": 11,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1100,10 +1124,28 @@
           "skipped": 0,
           "other": 0
         },
+        "test_eddy_analytical": {
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_external_datasets": {
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_factory_dedup": {
           "passed": 10,
           "failed": 0,
           "skipped": 0,
+          "other": 0
+        },
+        "test_femm_ac_probe": {
+          "passed": 13,
+          "failed": 0,
+          "skipped": 1,
           "other": 0
         },
         "test_femm_coupled": {
@@ -1149,7 +1191,7 @@
           "other": 0
         },
         "unknown": {
-          "passed": 1,
+          "passed": 2,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1166,8 +1208,50 @@
           "skipped": 0,
           "other": 0
         },
+        "test_maxwell_live_benchmark": {
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_maxwell_models3d": {
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_maxwell_via3d_runner": {
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_oa_case_extraction": {
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_openalex_planar_collect": {
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_plecs_adapter_unit": {
           "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_plecs_live_probe": {
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_plecs_structure": {
+          "passed": 16,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1190,6 +1274,24 @@
           "skipped": 0,
           "other": 0
         },
+        "test_summarize_new_data": {
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_validate_datasets": {
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_validate_maxwell_results": {
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_winding_graph": {
           "passed": 17,
           "failed": 0,
@@ -1198,6 +1300,12 @@
         },
         "test_winding_synthesis": {
           "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_zotero_numeric_mining": {
+          "passed": 17,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1401,7 +1509,7 @@
       }
     },
     "manifest": {
-      "key_files_total": 437,
+      "key_files_total": 524,
       "preexisting_missing": [],
       "generated_by_this_run": [
         "artifacts/DELIVERY_MANIFEST.json",
@@ -1415,16 +1523,16 @@
   "tests": {
     "available": true,
     "log": "artifacts/test_log.txt",
-    "ran": 283,
-    "seconds": 40.76,
+    "ran": 620,
+    "seconds": 80.367,
     "ok": true,
     "status": "VERIFIED",
     "complete_format": true,
-    "passed_lines": 281,
-    "result_lines": 283,
-    "skipped": 2,
+    "passed_lines": 616,
+    "result_lines": 620,
+    "skipped": 4,
     "failed_tests": [],
-    "final_line": "OK (skipped=2)",
+    "final_line": "OK (skipped=4)",
     "reason": "",
     "modules": {
       "test_active_learning_policy": {
@@ -1457,8 +1565,32 @@
         "skipped": 0,
         "other": 0
       },
+      "test_compact_solver_artifacts": {
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_core_loss": {
         "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_core_loss_dataset": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_coupled_mesh_sensitivity": {
+        "passed": 14,
+        "failed": 0,
+        "skipped": 1,
+        "other": 0
+      },
+      "test_coupled_n20_full": {
+        "passed": 11,
         "failed": 0,
         "skipped": 0,
         "other": 0
@@ -1481,10 +1613,28 @@
         "skipped": 0,
         "other": 0
       },
+      "test_eddy_analytical": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_external_datasets": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_factory_dedup": {
         "passed": 10,
         "failed": 0,
         "skipped": 0,
+        "other": 0
+      },
+      "test_femm_ac_probe": {
+        "passed": 13,
+        "failed": 0,
+        "skipped": 1,
         "other": 0
       },
       "test_femm_coupled": {
@@ -1530,7 +1680,7 @@
         "other": 0
       },
       "unknown": {
-        "passed": 1,
+        "passed": 2,
         "failed": 0,
         "skipped": 0,
         "other": 0
@@ -1547,8 +1697,50 @@
         "skipped": 0,
         "other": 0
       },
+      "test_maxwell_live_benchmark": {
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_maxwell_models3d": {
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_maxwell_via3d_runner": {
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_oa_case_extraction": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_openalex_planar_collect": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_plecs_adapter_unit": {
         "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_plecs_live_probe": {
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_plecs_structure": {
+        "passed": 16,
         "failed": 0,
         "skipped": 0,
         "other": 0
@@ -1571,6 +1763,24 @@
         "skipped": 0,
         "other": 0
       },
+      "test_summarize_new_data": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_validate_datasets": {
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_validate_maxwell_results": {
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_winding_graph": {
         "passed": 17,
         "failed": 0,
@@ -1579,6 +1789,12 @@
       },
       "test_winding_synthesis": {
         "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_zotero_numeric_mining": {
+        "passed": 17,
         "failed": 0,
         "skipped": 0,
         "other": 0

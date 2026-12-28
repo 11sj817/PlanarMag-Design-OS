@@ -1,4 +1,4 @@
-# 统一数据协议（V0.1.2）
+# 统一数据协议（V0.1.3）
 
 代码源：`src/planarmag/core/models.py`；JSON Schema：`schemas/`（由 `scripts/export_schemas.py` 生成）。`schema_version = "0.1.0"`。
 
@@ -71,6 +71,12 @@ active_rounds(round_id PK, target_name, model_id, model_version, acquisition,
 - **适用域（V0.1.2）**：模型 metadata 含 `raw_param_domain`（12 个原始几何/材料/温度参数的训练 min/max）与 `applicability_domain.feature_*`；评估同时检查 8 维特征域与原始参数域，输出 `applicability.raw_param_in_domain/raw_param_outside/feature_in_domain/in_domain`。旧模型缺 `raw_param_domain` 时由 `training_sample_ids` 重算。
 - `models.validation_json` 中保存 TEST 域覆盖、`verify_evaluation` / `verify2_evaluation` 的逐点预测、指标与适用域结果；`RELEASED_RESEARCH` 要求 TEST 与 `VERIFY2` 均通过精度门禁且域内覆盖率 100%。
 - 历史保护：`run_simulation_factory.py --fresh` 默认先将旧 DB、模型目录和 data_factory 输出移动到 `artifacts/archive/<UTC>_fresh/`，并写 `archive_manifest.json`（逐文件 SHA-256）；`artifacts/validation/subagent_audit.json` 记录 20 个并行子代理启动/返回；`independent_audit.json` 由独立脚本生成（不纳入 manifest 递归）。
+- **V0.1.3 新数据协议**：
+  - `datasets/**/*.jsonl|json` 为紧凑文献/公开参考/磁芯参数数据，字段遵循 `datasets/SCHEMA.md`：外部记录必须有来源 URL/DOI、retrieved_at、许可证/用途（WARN 级）与核验状态；`UNVERIFIED_SNIPPET_NOT_CURATED` 片段不得作为已验证设计数值；外部样例使用 provenance wrapper。
+  - `artifacts/maxwell_v012/*.json`：真实 Maxwell 3D 结果（几何/材料/设置/频率、solve 标志、mesh/adaptive pass、原始 SolidLoss、参考对比、postchecks、`raw_cleanup` 哈希清单）；求解成功不等于基准验证通过，状态可为 `VERIFIED_LIVE`/`UNVERIFIED_LIVE`。
+  - `artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json`：FEMM 2-D AC 探针（复电路 V/I、损耗、网格噪声、校验、raw 清理清单）；仅单铜箔 `VERIFIED_LIVE_AC`。
+  - `artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json`：全 12 布局耦合结果；`n20_mesh_sensitivity.json`：最佳布局两档网格；`artifacts/plecs_llc16k_structure.json`：PLECS 模型只读结构，不是仿真结果；`artifacts/plecs_live/probe_summary.json`：RPC 端口探测（BLOCKED/UNVERIFIED）。
+  - 大体积原始求解文件（`.aedt/.aedtresults/.fem/.ans/.fec/.anc` 临时、PDF、下载文件）不进入仓库：先写 `raw_cleanup_manifest`（相对路径、size、SHA-256），再删除；`artifacts/archive/**` 现有历史快照不自动清理；已有 tracked V0.1/V0.1.2 FEMM 原始 `.fec/.anc` 保留。
 - 结构化检索：`SimulationStore.search_samples(target_name, tier, solver, project_id, param_filters, feature_filters)`；过滤器支持等值或 `[min,max]`，走 SQLite `json_extract`。
 - 模型状态：`CANDIDATE`, `RELEASED_RESEARCH`, `SUPERSEDED`（以及未来 `REJECTED` 等）；`RELEASED_RESEARCH` 不等于制造放行。
 

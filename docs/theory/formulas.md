@@ -126,3 +126,33 @@ R_total_eff = (P_sheet_FEMM + R_via_single * Σ I_k^2) / I_in^2
 - 均匀节距矩形螺旋：`pitch = track_width_m + spacing_m`；中心线为从内端到外端的开口折线；`inner_width_m × inner_length_m` 是居中矩形禁布内窗。`turns=1` 为开口 C 形环。
 - 支持 `square`（90° 斜接）与 `chamfer`（45° 直切，`chamfer_m` 为切角边长）；倒角时整体外扩 `d = chamfer_m - (track_width_m/2)*(2-√2)` 以保持内窗无铜。多边形面积和 = `track_width_m × centerline_length_m`（数值验证）。
 - 中心线长度 `L` 与理想直流电阻 `R_dc = rho(T)*L/(track_width_m*copper_thickness_m)`；**不含**端接、过孔、接触电阻、电流拥挤/交流效应、蚀刻偏差；铜多边形为 2D 平面近似，不是 KiCad DRC/耐压/工艺签核。`spacing_m=0` 仅保证不重叠，不提供电气隔离。
+
+## 11. 交流箔片解析参考与 V0.1.3 AC/3D 数据口径
+
+### 11.1 一维薄板精确解（`analytical/eddy.py`，符号约定 `exp(+jωt)`）
+
+- 趋肤深度 `δ = sqrt(ρ/(π f μ0 μr))`，穿透比 `Δ = h/δ`，`z = (1+j)Δ`。
+- 单面场（背面 H=0、正面 H=K；与 Dowell m=1 一致）：`F_R = Re[z·coth(z)] = Δ(sinh2Δ+sin2Δ)/(cosh2Δ−cos2Δ)`；高频 `→ Δ`；`Z_square = (ρ/h)·z·coth(z)`（Ω/square）。
+- 孤立铜板两侧对称场（H=±K/2）：`F_R = Re[(z/2)·coth(z/2)]`；高频 `→ Δ/2`。比较 Maxwell/FEMM 时必须先确认模型磁场边界条件，不能混用两条参考。
+- DC 电阻 `R_dc = ρL/(Wh)`；模块仅一维、均匀、线性、正弦稳态，无端部/过孔/边缘场。
+
+### 11.2 FEMM 2-D AC 磁学探针（`solvers/femm/ac_probe.py`）
+
+- API 约定（本机 FEMM 4.2 实测）：`newdocument(0)`；`mi_probdef(freq_hz, "millimeters", "planar", precision, depth_mm, minangle, acsolver)`；铜电导率在 `mi_addmaterial(..., Cduct=...)` 中单位为 **MS/m**（铜约 58.0046）；串联电路 `mi_addcircprop(name, i_peak, 1)` + `mi_setblockprop(..., circuit, turns=1)`；`mo_getcircuitproperties()` 返回复数 `[I, V, flux linkage]`；频域下 `mo_blockintegral(4)` 为时间平均损耗 `0.5·Re(V I*)`（峰值电流约定），0 Hz 为 `I²R`。
+- 实测（10×0.5 mm 铜箔，深度 1 m，ρ=1.724e-8 Ω·m，1 A 峰值）：R_dc=3.448 mΩ；100 kHz R_ac=6.6219 mΩ（R_ac/R_dc=1.9205）；400 kHz R_ac=12.7801 mΩ（R_ac/R_dc=3.7065）；400 kHz 粗/细铜网格差 0.408%。结果落在双面对称 1-D 与单面 Dowell m=1 之间，差异来自有限宽 2-D 边缘电流拥挤；仅单铜箔 2-D 探针，无端接/过孔/磁芯，不是生产级 AC 模型。
+
+### 11.3 Maxwell 3D EddyCurrent（AEDT 2026 R1 + PyAEDT 1.9.0，`artifacts/maxwell_v012/`）
+
+- 运行期 `solution_type="EddyCurrent"` 返回 `AC Magnetic`；端面 `Current` 端子须位于 Region 边界（±X 零偏移），1 A 峰值相量、损耗为时间平均 → `R_ac = 2·SolidLoss/I_peak²`；PyAEDT `get_solution_data("SolidLoss")` 显示值为 **mW**，权威原始量为 `*.sd` 的 `SL(<W>)`。
+- 模型 A 单铜板 20×5×0.5 mm（孤立、双面场参考 `Re[(z/2)coth(z/2)]`）：1/10/100/400 kHz 的 R_ac/R_dc=1.0010/1.0732/1.6933/3.3372，对 1-D 误差 +0.10/+7.12/+44.86/+41.69%。长度加倍控制仅 −1.0%，表明超差主要是 5 mm 有限宽度 3-D 边缘电流拥挤（导出 B 场未做，属推断）；约 2–3% 网格敏感度；状态 `UNVERIFIED_LIVE`（20% 最高频后验失败）。
+- 模型 B 两片 20×5×0.5 mm、0.2 mm 真空隙、反向 1 A 峰值（近似单面场 Dowell m=1）：100/400 kHz 每片 R_ac/R_dc=1.8969/4.1829，偏差 −19.46%/−12.57%；运行后验 20% 容差内通过（`VERIFIED_LIVE`），但独立校验默认 15% 阈值会 FAIL 19.46% 点；不得只报一个阈值。
+- 独立校验器阈值：DC/低频相对误差 ≤5%，损耗-R_ac 一致性 ≤2%，R_ac 非随频率下降（0.5% 容差），1-D slab 相对误差 ≤15%（默认；可 `--slab-tolerance 0.20` 对齐运行后验）；没有证据自称 VERIFIED 会判 FAIL。
+
+### 11.4 耦合 N=20 全部布局与网格
+
+- 全部 12 个布局（DC 0 Hz 2-D，集总 R_b）：S=1.2145–1.5036，K_geom,total=1.1468–1.3287，66.64 A RMS/20°C 孔壁损耗 0.2914–0.3608 W，0/12 满足 0.25 W；固定 S 的 N_min=24–29；旧固定 0 V 上界为 0.793–1.086 W（高估 K_geom 约 20–25%）。
+- 最佳布局两档耦合网格（0.15 mm/12° vs 0.10 mm/6°）：节点 6209→9553、单元 12185→18832，S/K_geom 相对变化 0.011–0.019%（≤2%）；仅此一个布局两档，不是完整收敛外推。
+
+### 11.5 磁芯 Steinmetz 数据集边界
+
+- `datasets/core_loss/steinmetz_parameters_v013.jsonl` 含 41 条厂商来源参数（10 种铁氧体）；Ferroxcube 的 `Cm` 换算为 `k_SI(T)=Cm·(ct2T²−ct1T+ct0)`（`Pv[mW/cm³]=Cm·f[Hz]^x·B[T]^y·(ct2T²−ct1T+ct0)/1000`），TDK N87 MDT 仅报 `Pvsin, α, β`，`k` 为工具公式反推并明确标注。不同温度/频率范围/版本不能混用；部分材料（如 3C90 工作簿与旧规格书）存在明显差异，使用前必须逐条复核，不能直接当设计库。

@@ -1,0 +1,63 @@
+{
+  "schema_version": "pmdos-external-provenance-wrapper-v013",
+  "wrapper_note": "PM-DOS provenance wrapper for a verbatim PSMA/MAS JSON file (datasets/SCHEMA.md provenance contract). records[0] is the upstream JSON object unchanged - delete every other top-level field to recover the upstream document. upstream_sha256 hashes the raw downloaded bytes (re-download from upstream_url to verify); upstream_canonical_sha256 hashes records[0] canonically so offline tests can prove the payload was not altered.",
+  "source_repo": "Power-Supply-Manufacturers-Association/MAS",
+  "source_url": "https://raw.githubusercontent.com/Power-Supply-Manufacturers-Association/MAS/943e049fd51f17c55aaf1052dff1176b2cd43d5f/schemas/magnetic/wire/planar.json",
+  "upstream_url": "https://github.com/Power-Supply-Manufacturers-Association/MAS/blob/943e049fd51f17c55aaf1052dff1176b2cd43d5f/schemas/magnetic/wire/planar.json",
+  "source_path": "schemas/magnetic/wire/planar.json",
+  "commit": "943e049fd51f17c55aaf1052dff1176b2cd43d5f",
+  "license": "Apache-2.0",
+  "license_file": "licenses/MAS-LICENSE.md",
+  "usage": "External reference data (field semantics / material constants); not an independent truth source and not for hardware release: MAS JSON Schema for wire type 'planar' (no planar wire sample JSON exists in MAS at the pinned commit): conductingWidth/conductingHeight/outerWidth/outerHeight, required conductingHeight.",
+  "source_type": "external_reference_sample",
+  "retrieved_at": "2026-12-28T03:56:40Z",
+  "upstream_bytes": 1574,
+  "upstream_sha256": "c94189d554e66c5bd2aad78c5ec9a5660d643599dce33673e858c5ce04611974",
+  "upstream_canonical_sha256": "34856e6594a7d165d1d2c167278a0c19b981dd2e1650f0c2d653fb0003a73c7f",
+  "status": "UNVERIFIED",
+  "records": [
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://psma.com/mas/magnetic/wire/planar.json",
+      "$comment": "SPDX-License-Identifier: Apache-2.0",
+      "$ref": "./basicWire.json",
+      "title": "wire/planar",
+      "description": "The description of a solid planar magnet wire Discriminator: this file matches ONLY documents with type='planar' (enforced by the if/required/else:false conditional, which stays invisible to code generators so the shared wireType enum keeps generating as WireType).",
+      "type": "object",
+      "properties": {
+        "conductingWidth": {
+          "description": "The conducting width of the wire, in m",
+          "$ref": "../../utils.json#/$defs/dimensionWithTolerance"
+        },
+        "conductingHeight": {
+          "description": "The conducting height of the wire, in m",
+          "$ref": "../../utils.json#/$defs/dimensionWithTolerance"
+        },
+        "outerWidth": {
+          "description": "The outer width of the wire, in m",
+          "$ref": "../../utils.json#/$defs/dimensionWithTolerance"
+        },
+        "outerHeight": {
+          "description": "The outer height of the wire, in m",
+          "$ref": "../../utils.json#/$defs/dimensionWithTolerance"
+        }
+      },
+      "required": [
+        "conductingHeight"
+      ],
+      "unevaluatedProperties": false,
+      "if": {
+        "properties": {
+          "type": {
+            "const": "planar"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": true,
+      "else": false
+    }
+  ]
+}

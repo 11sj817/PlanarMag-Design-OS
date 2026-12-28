@@ -1,0 +1,59 @@
+{
+  "schema_version": "pmdos-external-provenance-wrapper-v013",
+  "wrapper_note": "PM-DOS provenance wrapper for a verbatim PSMA/MAS JSON file (datasets/SCHEMA.md provenance contract). records[0] is the upstream JSON object unchanged - delete every other top-level field to recover the upstream document. upstream_sha256 hashes the raw downloaded bytes (re-download from upstream_url to verify); upstream_canonical_sha256 hashes records[0] canonically so offline tests can prove the payload was not altered.",
+  "source_repo": "Power-Supply-Manufacturers-Association/MAS",
+  "source_url": "https://raw.githubusercontent.com/Power-Supply-Manufacturers-Association/MAS/943e049fd51f17c55aaf1052dff1176b2cd43d5f/samples/magnetic/wire/material/copper.json",
+  "upstream_url": "https://github.com/Power-Supply-Manufacturers-Association/MAS/blob/943e049fd51f17c55aaf1052dff1176b2cd43d5f/samples/magnetic/wire/material/copper.json",
+  "source_path": "samples/magnetic/wire/material/copper.json",
+  "commit": "943e049fd51f17c55aaf1052dff1176b2cd43d5f",
+  "license": "Apache-2.0",
+  "license_file": "licenses/MAS-LICENSE.md",
+  "usage": "External reference data (field semantics / material constants); not an independent truth source and not for hardware release: MAS copper wire material sample: resistivity 1.678e-8 ohm*m at 20 C, temperature coefficient 0.004041 /K, relative permeability 0.999994, thermal conductivity table.",
+  "source_type": "external_reference_sample",
+  "retrieved_at": "2026-12-28T03:56:40Z",
+  "upstream_bytes": 780,
+  "upstream_sha256": "724cb0e5b2d4f74597562c8ebb719e3742038c7025427c4b8f6c7c0963a0481d",
+  "upstream_canonical_sha256": "8c28a974d99c118b7b5b63a6682481d5d0be1367609f14bd5f4ebbd2a3ec3509",
+  "status": "UNVERIFIED",
+  "records": [
+    {
+      "name": "copper",
+      "permeability": 0.999994,
+      "resistivity": {
+        "referenceValue": 1.678e-08,
+        "referenceTemperature": 20.0,
+        "temperatureCoefficient": 0.004041
+      },
+      "thermalConductivity": [
+        {
+          "value": 413,
+          "temperature": -73
+        },
+        {
+          "value": 401,
+          "temperature": 0
+        },
+        {
+          "value": 392,
+          "temperature": 127
+        },
+        {
+          "value": 383,
+          "temperature": 327
+        },
+        {
+          "value": 371,
+          "temperature": 527
+        },
+        {
+          "value": 357,
+          "temperature": 727
+        },
+        {
+          "value": 342,
+          "temperature": 927
+        }
+      ]
+    }
+  ]
+}

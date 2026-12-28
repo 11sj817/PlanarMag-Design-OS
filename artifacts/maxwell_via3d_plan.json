@@ -1,0 +1,562 @@
+{
+  "schema_version": "maxwell_via3d_plan_v1",
+  "status": "UNVERIFIED_DRY_RUN_NOT_EXECUTED",
+  "solver": "Ansys Maxwell 3D EddyCurrent (PyAEDT)",
+  "api_baseline_note": "Call signatures checked statically against PyAEDT 1.9.0 / ansys.aedt.core 1.9.0 sources; live AEDT 2026 R1 behavior has NOT been validated by this runner.",
+  "executed": false,
+  "solve_executed": false,
+  "verified_live": false,
+  "is_solver_result": false,
+  "hardware_release_status": "NOT_RELEASED",
+  "generated_at_utc": "2026-12-28T03:49:03.676154+00:00",
+  "config": {
+    "project_name": "pmdos_via3d_coupon",
+    "design_name": "via3d_coupon_EC",
+    "solution_type": "EddyCurrent",
+    "setup_name": "Setup_EC_via3d",
+    "aedt_version": null,
+    "non_graphical": true,
+    "top_copper_thickness_m": 3.5e-05,
+    "top_copper_width_m": 0.003,
+    "top_copper_length_m": 0.012,
+    "bottom_copper_thickness_m": 3.5e-05,
+    "bottom_copper_width_m": 0.003,
+    "bottom_copper_length_m": 0.012,
+    "via_finished_diameter_m": 0.0003,
+    "via_plating_thickness_m": 2.5e-05,
+    "via_barrel_length_m": 0.0016,
+    "via_layout": "2via",
+    "via_pitch_m": 0.001,
+    "via_pitch_y_m": null,
+    "via_centers_m": [
+      [
+        0.0055,
+        0.0
+      ],
+      [
+        0.006500000000000001,
+        0.0
+      ]
+    ],
+    "copper_material_name": "copper_via3d",
+    "copper_conductivity_s_per_m": 58000000.0,
+    "frequencies_hz": [
+      100000.0
+    ],
+    "current_rms_a": 1.0,
+    "maximum_passes": 12,
+    "minimum_passes": 1,
+    "percent_error": 1.0,
+    "region_padding_percent": 100.0,
+    "mesh_max_length_m": null,
+    "mesh_max_elements": null,
+    "cores": null
+  },
+  "geometry_plan": {
+    "schema_version": "maxwell_via3d_plan_v1",
+    "model_scope": "TWO_LAYER_COPPER_STRIPS_WITH_VERTICAL_PLATED_VIA_BARRELS_COUPON_NOT_A_TRANSFORMER_NO_CAPTURE_PADS",
+    "hardware_release_status": "NOT_RELEASED",
+    "units": {
+      "config": "SI (m, S/m, Hz, A)",
+      "geometry_plan": "mm (explicit _mm suffixes; AEDT model_units set to 'mm')",
+      "frequency_api_strings": "AEDT unit strings such as '100kHz' / '1MHz'"
+    },
+    "stackup_mm": {
+      "bottom_copper_z_min_mm": 0.0,
+      "bottom_copper_z_max_mm": 0.035,
+      "dielectric_gap_mm": 1.53,
+      "top_copper_z_min_mm": 1.565,
+      "top_copper_z_max_mm": 1.6,
+      "via_barrel_z_min_mm": 0.0,
+      "via_barrel_z_max_mm": 1.6,
+      "top_copper_length_mm": 12.0,
+      "top_copper_width_mm": 3.0,
+      "top_copper_thickness_mm": 0.035,
+      "bottom_copper_length_mm": 12.0,
+      "bottom_copper_width_mm": 3.0,
+      "bottom_copper_thickness_mm": 0.035
+    },
+    "via_array": {
+      "layout": "2via",
+      "via_count": 2,
+      "positions_source": "auto_from_pitch",
+      "pitch_x_mm": 1.0,
+      "pitch_y_mm": null,
+      "finished_inner_diameter_mm": 0.3,
+      "plating_thickness_mm": 0.025,
+      "outer_diameter_mm": 0.35,
+      "inner_radius_mm": 0.15,
+      "outer_radius_mm": 0.175,
+      "barrel_length_mm": 1.6,
+      "centers_xy_mm": [
+        [
+          5.5,
+          0.0
+        ],
+        [
+          6.5,
+          0.0
+        ]
+      ],
+      "capture_pads_modeled": false,
+      "antipads_modeled": false,
+      "centers_order_note": "2via: [-x, +x]; 3x3: rows y=-pitch,0,+pitch, columns x=-pitch,0,+pitch"
+    },
+    "material_plan": {
+      "copper": {
+        "name": "copper_via3d",
+        "conductivity_s_per_m": 58000000.0,
+        "relative_permeability": "not modified by runner (non-magnetic copper assumption; verify in AEDT)",
+        "api_calls": [
+          {
+            "target": "m3d.materials.add_material",
+            "kwargs": {
+              "name": "copper_via3d"
+            }
+          },
+          {
+            "target": "material.conductivity",
+            "kwargs": {
+              "value_s_per_m": 58000000.0
+            }
+          },
+          {
+            "target": "material.update",
+            "kwargs": {}
+          }
+        ],
+        "note": "custom project material; solver dielectric/displacement current disabled at boundary step"
+      },
+      "air_region": {
+        "name": "Region",
+        "material": "vacuum",
+        "padding_percent": 100.0
+      }
+    },
+    "objects": [
+      {
+        "order": 1,
+        "op": "box",
+        "name": "top_copper",
+        "material": "copper_via3d",
+        "origin_mm": [
+          0.0,
+          -1.5,
+          1.565
+        ],
+        "size_mm": [
+          12.0,
+          3.0,
+          0.035
+        ],
+        "role": "top copper strip; current inlet terminal on its x-min (x=0) face"
+      },
+      {
+        "order": 2,
+        "op": "box",
+        "name": "bottom_copper",
+        "material": "copper_via3d",
+        "origin_mm": [
+          0.0,
+          -1.5,
+          0.0
+        ],
+        "size_mm": [
+          12.0,
+          3.0,
+          0.035
+        ],
+        "role": "bottom copper strip; current outlet terminal on its x-min (x=0) face"
+      },
+      {
+        "order": 3,
+        "op": "cylinder",
+        "name": "via_0_barrel_outer",
+        "material": "copper_via3d",
+        "orientation": "Z",
+        "base_center_mm": [
+          5.5,
+          0.0,
+          0.0
+        ],
+        "radius_mm": 0.175,
+        "height_mm": 1.6,
+        "num_sides": 0,
+        "role": "via 0 outer copper barrel blank (full stack height)"
+      },
+      {
+        "order": 4,
+        "op": "cylinder",
+        "name": "via_0_hole",
+        "material": "vacuum",
+        "orientation": "Z",
+        "base_center_mm": [
+          5.5,
+          0.0,
+          0.0
+        ],
+        "radius_mm": 0.15,
+        "height_mm": 1.6,
+        "num_sides": 0,
+        "role": "via 0 finished-hole subtraction tool (inner radius)"
+      },
+      {
+        "order": 5,
+        "op": "subtract",
+        "blank": [
+          "via_0_barrel_outer"
+        ],
+        "tool": [
+          "via_0_hole"
+        ],
+        "keep_originals": false,
+        "result": "via_0_barrel_outer becomes annular plated barrel (r_in=0.15 mm, r_out=0.175 mm)"
+      },
+      {
+        "order": 6,
+        "op": "cylinder",
+        "name": "via_0_plate_cutout",
+        "material": "vacuum",
+        "orientation": "Z",
+        "base_center_mm": [
+          5.5,
+          0.0,
+          0.0
+        ],
+        "radius_mm": 0.175,
+        "height_mm": 1.6,
+        "num_sides": 0,
+        "role": "via 0 clearance-hole tool for top and bottom strips (radius = barrel outer radius)"
+      },
+      {
+        "order": 7,
+        "op": "subtract",
+        "blank": [
+          "top_copper",
+          "bottom_copper"
+        ],
+        "tool": [
+          "via_0_plate_cutout"
+        ],
+        "keep_originals": false,
+        "result": "top and bottom strips opened to barrel outer radius at via 0; through-hole stays clear after unite"
+      },
+      {
+        "order": 8,
+        "op": "cylinder",
+        "name": "via_1_barrel_outer",
+        "material": "copper_via3d",
+        "orientation": "Z",
+        "base_center_mm": [
+          6.5,
+          0.0,
+          0.0
+        ],
+        "radius_mm": 0.175,
+        "height_mm": 1.6,
+        "num_sides": 0,
+        "role": "via 1 outer copper barrel blank (full stack height)"
+      },
+      {
+        "order": 9,
+        "op": "cylinder",
+        "name": "via_1_hole",
+        "material": "vacuum",
+        "orientation": "Z",
+        "base_center_mm": [
+          6.5,
+          0.0,
+          0.0
+        ],
+        "radius_mm": 0.15,
+        "height_mm": 1.6,
+        "num_sides": 0,
+        "role": "via 1 finished-hole subtraction tool (inner radius)"
+      },
+      {
+        "order": 10,
+        "op": "subtract",
+        "blank": [
+          "via_1_barrel_outer"
+        ],
+        "tool": [
+          "via_1_hole"
+        ],
+        "keep_originals": false,
+        "result": "via_1_barrel_outer becomes annular plated barrel (r_in=0.15 mm, r_out=0.175 mm)"
+      },
+      {
+        "order": 11,
+        "op": "cylinder",
+        "name": "via_1_plate_cutout",
+        "material": "vacuum",
+        "orientation": "Z",
+        "base_center_mm": [
+          6.5,
+          0.0,
+          0.0
+        ],
+        "radius_mm": 0.175,
+        "height_mm": 1.6,
+        "num_sides": 0,
+        "role": "via 1 clearance-hole tool for top and bottom strips (radius = barrel outer radius)"
+      },
+      {
+        "order": 12,
+        "op": "subtract",
+        "blank": [
+          "top_copper",
+          "bottom_copper"
+        ],
+        "tool": [
+          "via_1_plate_cutout"
+        ],
+        "keep_originals": false,
+        "result": "top and bottom strips opened to barrel outer radius at via 1; through-hole stays clear after unite"
+      },
+      {
+        "order": 13,
+        "op": "unite",
+        "assignment": [
+          "top_copper",
+          "bottom_copper",
+          "via_0_barrel_outer",
+          "via_1_barrel_outer"
+        ],
+        "purge": false,
+        "keep_originals": false,
+        "result_name": "top_copper",
+        "role": "merge strips and annular barrels into one conducting copper body"
+      },
+      {
+        "order": 14,
+        "op": "region",
+        "name": "Region",
+        "material": "vacuum",
+        "pad_value": 100.0,
+        "pad_type": "Percentage Offset",
+        "role": "bounding air/vacuum region around all copper"
+      }
+    ],
+    "post_geometry_phases": [
+      "region",
+      "eddy_effects",
+      "terminals",
+      "optional_mesh",
+      "setup",
+      "optional_sweep",
+      "save_project",
+      "analyze_once",
+      "post_solve_check",
+      "save_after_solve",
+      "best_effort_postprocess",
+      "release_desktop_in_finally"
+    ],
+    "excitation_plan": {
+      "type": "conduction_current_terminal_faces",
+      "current_rms_a": 1.0,
+      "phase": "0deg",
+      "solid": true,
+      "terminals": [
+        {
+          "name": "I_in",
+          "object_after_unite": "top_copper",
+          "face_rule": "planar face of united copper body whose centre is nearest the expected point",
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            1.5825
+          ],
+          "swap_direction": false,
+          "role": "current enters top strip at x-min face"
+        },
+        {
+          "name": "I_out",
+          "object_after_unite": "top_copper",
+          "face_rule": "planar face of united copper body whose centre is nearest the expected point",
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            0.0175
+          ],
+          "swap_direction": true,
+          "role": "current leaves bottom strip at x-min face"
+        }
+      ],
+      "api_calls": [
+        {
+          "target": "m3d.assign_current",
+          "kwargs": {
+            "face_select": "nearest planar face centre to expected top point",
+            "expected_face_center_mm": [
+              0.0,
+              0.0,
+              1.5825
+            ],
+            "amplitude_a": 1.0,
+            "phase": "0deg",
+            "solid": true,
+            "swap_direction": false,
+            "name": "I_in"
+          }
+        },
+        {
+          "target": "m3d.assign_current",
+          "kwargs": {
+            "face_select": "nearest planar face centre to expected bottom point",
+            "expected_face_center_mm": [
+              0.0,
+              0.0,
+              0.0175
+            ],
+            "amplitude_a": 1.0,
+            "phase": "0deg",
+            "solid": true,
+            "swap_direction": true,
+            "name": "I_out"
+          }
+        }
+      ],
+      "current_convention_note": "current_rms_a is the intended RMS current. Whether AEDT EddyCurrent treats the numeric assign_current amplitude as RMS or peak MUST be confirmed by a real probe/run before using P/I_rms^2 to derive an equivalent AC resistance."
+    },
+    "boundary_plan": {
+      "eddy_effects": {
+        "target": "m3d.eddy_effects_on",
+        "kwargs": {
+          "assignment": [
+            "top_copper"
+          ],
+          "enable_eddy_effects": true,
+          "enable_displacement_current": false
+        },
+        "note": "single united copper conductor: eddy effects on, displacement current off"
+      },
+      "region": {
+        "target": "m3d.modeler.create_region",
+        "kwargs": {
+          "pad_value": 100.0,
+          "pad_type": "Percentage Offset",
+          "name": "Region"
+        }
+      }
+    },
+    "mesh_and_setup_plan": {
+      "model_units": "mm",
+      "length_mesh_op": null,
+      "setup": {
+        "target": "m3d.create_setup",
+        "kwargs": {
+          "name": "Setup_EC_via3d",
+          "setup_type": "EddyCurrent"
+        },
+        "props_after_create": {
+          "Frequency": "100kHz",
+          "MaximumPasses": 12,
+          "MinimumPasses": 1,
+          "PercentError": 1.0
+        },
+        "then": [
+          "setup.update()",
+          "read back setup.props and fail on mismatch"
+        ]
+      },
+      "sweep": null,
+      "frequency_points_hz": [
+        100000.0
+      ],
+      "cores": null,
+      "save_project": {
+        "target": "m3d.save_project",
+        "kwargs": {
+          "file_name": "<workdir>/<project_name>.aedt",
+          "overwrite": true
+        }
+      },
+      "solve": {
+        "target": "m3d.analyze",
+        "kwargs": {
+          "setup": "Setup_EC_via3d",
+          "blocking": true,
+          "cores": null
+        },
+        "max_calls": 1,
+        "executed_in_plan": false,
+        "requires_explicit_execute_true": true
+      },
+      "post_solve_check": "setup.is_solved must be True; otherwise the run is FAILED"
+    },
+    "report_quantity_plan": {
+      "category_candidates": [
+        "AC Magnetic",
+        "EddyCurrent"
+      ],
+      "category_note": "PyAEDT 1.9.0 maps EddyCurrent report requests to 'AC Magnetic' on AEDT >= 2025.2; enumerate actual categories/quantities at runtime before extracting data.",
+      "enumerate_call": {
+        "target": "m3d.post.available_report_quantities",
+        "kwargs": {
+          "report_category": "<category candidate>",
+          "display_type": "Data Table"
+        }
+      },
+      "primary_candidates": [
+        {
+          "name": "solid_loss_total_w",
+          "expression_candidates": [
+            "SolidLoss"
+          ],
+          "unit": "W",
+          "meaning": "total solid (ohmic + eddy) loss over the united copper body at each frequency"
+        },
+        {
+          "name": "ohmic_loss_w",
+          "expression_candidates": [
+            "Ohmic_Loss"
+          ],
+          "unit": "W",
+          "meaning": "alternative ohmic-loss expression name; confirm exact name and category on AEDT 2026 R1"
+        }
+      ],
+      "derived_after_manual_review": [
+        {
+          "name": "R_ac_equivalent_ohm",
+          "formula": "P_total_w / I_rms_a**2",
+          "preconditions": [
+            "loss integrated over the full united copper body",
+            "RMS-vs-peak excitation convention confirmed",
+            "no other loss channel mixed into P_total_w",
+            "mesh convergence checked"
+          ],
+          "computed_by_runner": false
+        }
+      ],
+      "extraction_call": {
+        "target": "m3d.post.get_solution_data",
+        "kwargs": {
+          "expressions": "<enumerated loss expression>",
+          "report_category": "<active category>"
+        },
+        "then": "get_expression_data(expression=..., formula='real', convert_to_SI=True)"
+      },
+      "do_not_assume": [
+        "exact loss expression names on AEDT 2026 R1 (SolidLoss/Ohmic_Loss candidates only)",
+        "report category string ('AC Magnetic' vs 'EddyCurrent')",
+        "RMS vs peak meaning of assign_current amplitude"
+      ]
+    },
+    "required_postchecks_before_any_verified_label": [
+      "solver exit status, setup.is_solved and convergence log saved",
+      "mesh convergence across at least two refinement levels",
+      "terminal current balance (inlet = outlet) and power balance post-check",
+      "RMS-vs-peak excitation convention confirmed and documented",
+      "saved project, settings snapshot, raw field/result export with hashes and timestamps",
+      "geometry/material/operating-point versions recorded"
+    ],
+    "limitations": [
+      "Coupon model only: two copper strips + vertical plated via barrels; NOT a transformer, winding or full PCB stackup.",
+      "No capture pads, antipads, solder mask, dielectric loss, core, temperature dependence or roughness.",
+      "Barrel/strip geometry is simplified as a single unified copper body with coaxial barrels.",
+      "Plan/API signatures are UNVERIFIED on live AEDT 2026 R1; no solve or mesh convergence exists yet.",
+      "Hardware remains NOT_RELEASED."
+    ]
+  }
+}

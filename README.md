@@ -1,77 +1,60 @@
-# PlanarMag Design OS (PM-DOS) — V0.1.2
+# PlanarMag Design OS (PM-DOS) — V0.1.3
 
-**Status: executable V0.1 research platform + V0.1.2 optimization increment — NOT_RELEASED for any physical hardware, PCB fabrication, or 800 V/high-power test.**
+**Status: executable research platform with V0.1.3 real Maxwell 3D / FEMM AC / literature-data increment — NOT_RELEASED for any physical hardware, PCB fabrication, or 800 V/high-power test.**
 
-Repository: `https://github.com/11sj817/PlanarMag-Design-OS` (private repository; offline CI via GitHub Actions runs only the non-solver test subset).
+Repository: `https://github.com/11sj817/PlanarMag-Design-OS` (private; GitHub Actions CI runs the offline test subset).
 
-PM-DOS is a traceable, modular automation platform for high-frequency planar transformers. V0.1 built the stable interfaces, deterministic physics, real external solver calls and honest evidence; **V0.1.2** integrates 20 parallel subagent tasks plus a read-only GitHub source survey. It is **not** a finished fully automatic transformer designer.
+PM-DOS is a traceable, modular automation platform for high-frequency planar transformers. V0.1 built the stable interfaces and real-solver data factory; V0.1.2 integrated 20 subagent audits/fixes; **V0.1.3** adds real Maxwell 3D eddy-current solves, a real FEMM 2-D AC magnetics probe, full 12-layout coupled FEMM results with mesh sensitivity, PLECS static model extraction, multi-source literature/external datasets, and mandatory temporary-solver-file cleanup. It is **not** a finished automatic transformer designer.
 
-## What actually runs in V0.1.2
+## What actually runs (V0.1.3)
 
 | Loop | What runs | Evidence |
 |---|---|---|
-| BENCHMARK-001 L0 | via barrel DC R, minimum vias, inverse diameter, 10-point scan, 4 copper-exit shapes, 81 candidates / 73 feasible / 8 rejects / 3-objective Pareto (10 points); nonuniform loss-budget assessment | `artifacts/benchmark-001/`, `n20_loss_budget_assessment.json`, `n20_coupled_loss_summary.json` |
+| BENCHMARK-001 L0 | via barrel DC R, minimum vias, inverse diameter, 10-point scan, 4 copper-exit shapes, 81 candidates / 73 feasible / 8 rejects / 3-objective Pareto (10 points); nonuniform loss-budget assessment | `artifacts/benchmark-001/` |
 | Dowell L1 | classical foil `F_R`, harmonic loss, layer-order-resolved 1-D solver (scaled basis, high-Delta stable, consistent rho), 24-run scan | `tests/test_dowell.py`, DB L1 runs |
-| Real FEMM L2 | 58 real FEMM 4.2 DC current-flow solves: 46 model coupons (20 initial + 6 active + 5 VERIFY + 10 domain expansion + 5 unique VERIFY2) + 12 N=20 layout-scan coupons; node/element counts, ρ(T), rho(T)-coupled temp; refined 4-level mesh/arc study | `artifacts/data_factory/`; `databases/simulation_factory.sqlite` |
-| **Coupled barrel prototype** | multi-port conductance extraction (N+1 FEMM solves) + series barrel R_b: verified on 3×3 and 2 representative N=20 layouts vs fixed-0 V model | `src/planarmag/solvers/femm/coupled.py`; `artifacts/data_factory/femm_coupled_probe/` |
-| Literature | read-only Zotero catalog (104 records, 99 with PDFs), 10 curated extractions, 14 traceable knowledge entries, 9 DOI checks, keyword searches | `databases/literature`, `databases/knowledge`, `artifacts/literature/` |
-| Reproduction | Xie et al. 2026 three-layer impedance-matrix case reproduced (loss error < 0.03%); source inconsistency recorded | `artifacts/literature/reproduction_xie2026.md` |
-| Data factory + fitting | physics baseline `R_dc_ideal * K_geom`; grouped FIT/VAL/TEST; active learning (6 real FEMM points); v002 rejected by domain gate; 10-point deliberate domain expansion; v003 GPR passes TEST + unique VERIFY2 with feature+raw-parameter domain coverage; v001/v002 remain `CANDIDATE`, v003 `RELEASED_RESEARCH` | `artifacts/models/via-coupon-kgeom-dc/`, `artifacts/data_factory/data_factory_summary.json` |
-| V0.1.2 physics/geometry | Steinmetz/iGSE core-loss tools (no material library); winding layer-sequence→ConnectionGraph synthesis; rectangular/45° chamfer spiral geometry; stronger active-learning held-out exclusion | `src/planarmag/analytical/core_loss.py`, `winding/synthesis.py`, `geometry/spiral.py`; tests |
-| KiCad 10.0.3 | headless `pcbnew` research coupon create/save/reload + `kicad-cli` DRC: **0 violations / 0 unconnected (`drc_clean=True`)**; still `NOT FOR FABRICATION` | `artifacts/capability/kicad_via_coupon.kicad_pcb`, `..._drc.json` |
-| CI / independent audit | offline GitHub Actions subset (15 modules, 202 tests); `scripts/audit_delivery.py` read-only recomputation of DB, duplicates, FEMM hashes/KCL, model gates, manifest, DRC | `.github/workflows/ci.yml`; `scripts/run_ci_checks.py`; `artifacts/validation/independent_audit.json` |
-| GitHub research | 3 read-only source surveys (40+ repository entries, overlaps across surveys) with license and commit pins | `docs/research/` |
+| Real FEMM L2 (DC) | 58 real FEMM 4.2 DC solves: 46 model coupons (20 initial + 6 active + 5 VERIFY + 10 expansion + 5 unique VERIFY2) + 12 N=20 layout-scan coupons; node/element counts, rho(T), refined mesh/arc study | `artifacts/data_factory/`; `databases/simulation_factory.sqlite` |
+| **Coupled barrel model** | multi-port conductance extraction (N+1=21 FEMM solves/layout) + series R_b: **all 12 N=20 layouts VERIFIED**; best-layout 2-level coupled mesh sensitivity (S/K change 0.011–0.019%) | `artifacts/data_factory/femm_coupled_probe/n20_full/`, `n20_mesh_sensitivity.json` |
+| **FEMM 2-D AC magnetics (new)** | real 10×0.5 mm copper-foil 2-D AC eddy-current probe at 0/100/400 kHz with series circuit, complex V/I, power identity and two-mesh noise check: `VERIFIED_LIVE_AC` | `artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json`; `src/planarmag/solvers/femm/ac_probe.py` |
+| **Maxwell 3D EddyCurrent (new)** | real AEDT 2026 R1 + PyAEDT 1.9 non-graphical solves: single copper block (1/10/100/400 kHz) and two parallel foils with opposite current (100/400 kHz); adaptive passes, SolidLoss raw values, independent validator | `artifacts/maxwell_v012/`; `artifacts/validation/maxwell_validation_summary.json`; `src/planarmag/solvers/maxwell/live_benchmark.py` |
+| Literature & datasets (new) | OpenAlex 108 unique records; Zotero 114 PDFs → 496 raw snippets; 4 OA papers → 40 snippets; MKF (MIT) 86 R_ac/R_dc reference points + 4 MAS (Apache-2.0) samples; 41 vendor-verified Steinmetz parameter rows (10 materials); all provenance-checked | `datasets/`; `docs/research/*_v013.md`; `artifacts/validation/datasets_validation_v013.json` |
+| PLECS | read-only structure extraction of `LLC16K.plecs` (95 components, 70 connections, Lr/Lm/Cr etc.); live RPC probe **BLOCKED** (port 1080 not listening; no config/process changed) | `artifacts/plecs_llc16k_structure.json`; `artifacts/plecs_live/probe_summary.json` |
+| Data factory + fitting | physics baseline `R_dc_ideal * K_geom`; grouped FIT/VAL/TEST; active-learning 6 real FEMM points; v002 rejected by domain gate; 10-point domain expansion; v003 GPR passes TEST + unique VERIFY2 with feature+raw-parameter domain coverage; v001/v002 `CANDIDATE`, v003 `RELEASED_RESEARCH` | `artifacts/models/via-coupon-kgeom-dc/`; `artifacts/data_factory/data_factory_summary.json` |
+| KiCad 10.0.3 | research coupon headless create/save/reload + DRC: **0 violations / 0 unconnected (`drc_clean=True`)**; still `NOT FOR FABRICATION` | `artifacts/capability/kicad_via_coupon.kicad_pcb`, `..._drc.json` |
+| Verification/CI/cleanup | 620 unittest tests (4 skipped by design); CI subset 33 modules / 539 tests; dynamic V01/KI report; full deliverable manifest SHA-256; independent audit; artifact retention utility | `artifacts/validation/`; `.github/workflows/ci.yml`; `scripts/compact_solver_artifacts.py` |
 
-**Not run / not verified in V0.1.2:** Maxwell 3-D live model build or solve (PyAEDT 1.9.0 + non-GUI AEDT 2026 R1 session open/close probe only), PLECS live simulation (RPC registry enabled at port 1080 but not listening; no call attempted), FEMM AC eddy-current loss, 3-D/thermal/insulation/partial-discharge tests, measurement calibration (L4 empty), any manufacturing release.
+**Not run / not verified in V0.1.3:** production-qualified Maxwell 3D transformer/via model (only block/foil benchmark coupons solved; block fails 1-D criterion, two foils pass only the 20% tolerance), PLECS live simulation, 3-D thermal/insulation/partial-discharge tests, measurement calibration (L4 empty), any manufacturing release.
 
-Read the actual run report: **`artifacts/V0_1_RUN_REPORT.md`**.
-Read the acceptance record: **`artifacts/validation/V0_1_validation.md`**.
-Read the independent audit: **`artifacts/validation/independent_audit.json`**.
-Fast module status: **`docs/architecture/status_matrix.md`**.
+Read the run report: **`artifacts/V0_1_RUN_REPORT.md`**. Acceptance record: **`artifacts/validation/V0_1_validation.md`**. Independent audit: **`artifacts/validation/independent_audit.json`**. Module status: **`docs/architecture/status_matrix.md`**. New data summary: **`artifacts/validation/new_data_summary.md`**.
 
-## Quick start (Windows PowerShell)
+## V0.1.3 real simulation results (honest scope)
 
-Prerequisites used here: Python 3.13, installed packages in the current environment (`numpy`, `scipy`, `pandas`, `matplotlib`, `pydantic`, `jsonschema`, `scikit-learn`, `joblib`, `PyMuPDF`, `pyfemm`). FEMM is optional at import/test time; FEMM integration tests skip if unavailable.
+### Maxwell 3D EddyCurrent (AEDT 2026 R1 / `ansys.aedt.core` 1.9.0, non-graphical)
+- Runtime `solution_type="EddyCurrent"` reports **`AC Magnetic`**; real `analyze=True`, `is_solved=True`, no solve errors; all temporary projects/results (~465 MB) deleted after recording SHA-256/size.
+- **Model A single copper block** 20×5×0.5 mm, 1 A peak, 58 MS/m, reported SolidLoss (PyAEDT display mW noted):
+  - 1 kHz R_ac/R_dc = **1.0010** (+0.10% vs 1-D), 10 kHz **1.0732** (+7.12%), 100 kHz **1.6933** (+44.86%), 400 kHz **3.3372** (+41.69%) vs isolated-slab 1-D `Re[(z/2)coth(z/2)]`.
+  - Status `UNVERIFIED_LIVE` (highest-frequency 20% postcheck failed). Length-doubling control changed 100 kHz ratio only −1%; attributed to 3-D finite-width (5 mm) edge current crowding (inferred, no field plot exported); ~2–3% mesh sensitivity.
+- **Model B two parallel foils** 2×(20×5×0.5 mm), 0.2 mm vacuum gap, opposite 1 A peak, 100/400 kHz:
+  - per-foil R_ac/R_dc = **1.8969** (100 kHz) / **4.1829** (400 kHz), −19.46% / −12.57% vs Dowell m=1.
+  - Status `VERIFIED_LIVE` within run-time 20% postcheck; independent validator default 15% threshold would FAIL the 19.46% point — both thresholds are reported.
+- Independent validator with `--slab-tolerance 0.20`: overall **FAILED** honestly (1 VERIFIED [two-foils], 3 FAILED [block + 2 controls], 3 UNVERIFIED [aux probes/cleanup]); **no threshold was relaxed to fake a pass**.
 
-```powershell
-cd "C:\Users\19863\Desktop\AHB\平面变压器自动化设计仿真平台\PlanarMag-Design-OS"
-python -m pip install -e . --no-deps
+### FEMM 2-D AC magnetics probe (`VERIFIED_LIVE_AC`)
+- 10×0.5 mm copper foil, 1 m extrusion depth, 1 A peak series circuit, rho=1.724e-8 Ω·m.
+- 0 Hz R_dc=**3.448 mΩ** (analytic match 5.7e-15); 100 kHz R_ac=**6.6219 mΩ** (R_ac/R_dc=**1.9205**); 400 kHz R_ac=**12.7801 mΩ** (**3.7065**); 400 kHz two-mesh copper noise **0.408%**.
+- 2-D finite-width edge crowding places results between symmetric 1-D slab and single-sided Dowell m=1; 2-D probe only (no vias/terminations/core/3-D). 17.3 MB `.fem/.ans` deleted after hashing.
 
-# fast deterministic L0 benchmark
-python scripts/run_v01_benchmark.py
+### FEMM coupled N=20 (DC 0 Hz 2-D, all 12 layouts)
+- S=**1.2145–1.5036**, K_geom,total=**1.1468–1.3287**, R_total=0.3227–0.3739 mΩ; 66.64 A RMS/20°C barrel loss **0.2914–0.3608 W** (0/12 pass 0.25 W; fixed-S implied N_min **24–29**); old fixed-0 V upper bound was 0.793–1.086 W.
+- Only 2-D DC isothermal lumped R_b(T); not AC/3-D/thermal. 16.18 MB temp raw deleted; mesh sensitivity 6209→9553 nodes, changes ≤0.022%.
 
-# literature catalog + knowledge + reproduction (network optional for OpenAlex)
-python scripts/run_literature_learning.py
-
-# capability checks: MATLAB CLI, FEMM live probe, KiCad headless build/DRC, interface probes
-python scripts/run_capability_checks.py
-
-# real FEMM data factory + train v001 + active learning + v002 + domain expansion + v003 + VERIFY2
-# --fresh now archives the previous DB/models/data_factory state into artifacts/archive/<UTC>_fresh/ FIRST
-python scripts/run_simulation_factory.py --fresh --budget 6
-
-# loss-budget/coupled post-processing, schemas, full tests, report + manifest, independent audit
-python scripts/run_v01_benchmark.py
-python scripts/assess_n20_loss_budget.py
-python scripts/assess_n20_coupled_loss.py
-python scripts/export_schemas.py
-python -m unittest discover -s tests -v
-python scripts/build_report.py
-python scripts/audit_delivery.py
-python scripts/run_ci_checks.py   # offline subset, same as GitHub Actions
-```
-
-`python scripts/run_all_checks.py` runs the complete sequence and saves `artifacts/test_log.txt`, validation record and delivery manifest. Historical V0.1.1 evidence was archived to `artifacts/archive/20261228T021802Z_fresh/` before the V0.1.2 rebuild.
-
-### CLI examples
-
-```powershell
-planarmag info
-planarmag via-point --diameter-mm 0.30 --plating-um 25 --length-mm 1.6 --current-a 66.64 --loss-budget-w 0.25
-planarmag via-inverse --current-a 66.64 --n-vias 20 --plating-um 25 --length-mm 1.6 --loss-budget-w 0.25
-planarmag db-search --target geometry_factor_total --tier L2_FEMM_2D --param "n_rows=3" --param "pitch_x_mm=1.3:1.5"
-planarmag models --model-id via-coupon-kgeom-dc
-```
+### Literature / external datasets
+- **OpenAlex**: 14/14 queries, 108 unique records (99 DOI, 37 OA URL).
+- **Zotero local**: 114 PDFs read-only, 106 with hits, 496 raw snippets with page/DOI/PDF hash (`UNVERIFIED_SNIPPET_NOT_CURATED`); no Zotero modifications.
+- **OA papers**: 4 parsed, 40 snippets; all PDFs/temp files (17.25 MB) deleted after hash.
+- **GitHub external (permissive licenses only)**: MKF (MIT) 11 cases / 86 R_ac/R_dc reference points + 4 MAS (Apache-2.0) provenance-wrapped examples; no GPL/unlicensed code/data copied.
+- **Core-loss Steinmetz**: 41 vendor-verified rows, 10 ferrites (Ferroxcube 8, TDK PC95/N87) from primary sources; distinctions between manufacturer-reported, derived, and unverified values are recorded.
+- Dataset validator: **13 files / 707 records / 0 failures / 79 warnings** (warnings mostly repeated DOIs across snippet datasets and upstream `/home/...` comments in MKF quotes).
+- Details: `docs/research/*_v013.md`, `datasets/SCHEMA.md`, and the `README.md`/manifest files inside `datasets/` subfolders.
 
 ## Repository map
 
@@ -82,77 +65,77 @@ PlanarMag-Design-OS/
   docs/architecture/            overview + module status matrix
   docs/interfaces/              module contracts + unified data protocol
   docs/theory/formulas.md       formulas, units, assumptions and limits
-  docs/workflows/               V0.1 loop + literature/data-factory workflow
-  docs/research/                GitHub open-source surveys (planar, Maxwell/PLECS, FEMM/Dowell/loss)
+  docs/workflows/               loops + artifact retention policy
+  docs/research/                GitHub/literature surveys (v012, v013)
   docs/reviews/                 independent V0.1.1 evidence audit
   docs/roadmap/                 V0.2..V1.0 plan
   schemas/                      19 generated JSON Schemas
+  datasets/                     provenance-checked compact literature/external/core-loss data
   src/planarmag/
-    core/                       Pydantic v2 protocol, IO, units, constants
-    requirements/               BENCHMARK-001 teaching spec
-    analytical/                 deterministic L0 conductor/transformer/core-loss formulas
+    analytical/                 L0 conductor/transformer/core-loss/eddy-current reference formulas
     winding/                    connection-graph checker + layer-sequence synthesis
-    geometry/                   via arrays, copper-exit polygons, rectangular spiral, DRC helper, 2-D plots
+    geometry/                   via arrays, copper-exit polygons, spiral geometry, DRC helpers
     solvers/dowell/             classical + layer-resolved 1-D foil model
-    solvers/femm/               real FEMM 4.2 current-flow adapter (DC 2-D) + coupled barrel prototype
-    solvers/maxwell|plecs/      environment/API probes, offline-tested adapters (live solve NOT executed)
+    solvers/femm/               FEMM DC current-flow + coupled barrel prototype + 2-D AC magnetics probe
+    solvers/maxwell/            PyAEDT probes, models3d, live_benchmark, via3d_runner (dry-run)
+    solvers/plecs/              probes, offline adapter, static structure parser
     optimization/               via scan/Pareto, nonuniform sharing loss budget
     experiments/                SQLite store, features, domain, fitting, active learning, archive
-    eda/                        KiCad headless adapter (research-only boards, DRC clean)
-    knowledge/                  Zotero read-only, OpenAlex, models, reproduction
+    eda/                        KiCad headless adapter (research boards, DRC clean)
+    knowledge/                  Zotero read-only, OpenAlex (with retries), models, reproduction
     reporting/                  benchmark runner, figures, report support
-    orchestration/, validation/ contracts/placeholders for later versions
   adapters/kicad/               bundled-python board builder (DRC-clean research coupon)
-  adapters/maxwell/             UNVERIFIED scaffold (not executed)
+  adapters/maxwell/             UNVERIFIED scaffold
   databases/                    knowledge JSONL, literature catalog, SQLite simulation DB
-  projects/BENCHMARK-001/       project spec + operating point (JSON)
-  artifacts/                    generated evidence: reports, figures, CSVs, solver files, models, archive
-  scripts/                      reproducible workflows, dynamic report builder, audit and CI helpers
-  tests/                        283 unittest tests (formula -> schema -> solver -> data leakage -> rollback)
+  projects/BENCHMARK-001/       project spec + operating point
+  artifacts/                    evidence: reports, figures, solver summaries, models, archive
+  scripts/                      reproducible workflows, validators, report builder, audit, CI, cleanup
+  tests/                        620 unittest tests
 ```
 
-## BENCHMARK-001 core results (teaching assumptions)
+## Quick start (Windows PowerShell)
 
-Inputs: 400 kHz context, via-group RMS 66.64 A, `L_eff = 1.60 mm`, DC barrel-loss budget 0.25 W, copper ρ20 = 1.724e-8 Ω·m. Not manufacturer parameters.
+```powershell
+cd "C:\Users\19863\Desktop\AHB\平面变压器自动化设计仿真平台\PlanarMag-Design-OS"
+python -m pip install -e . --no-deps
 
-- 0.30 mm finished hole + 25 µm plating: area **0.0255254 mm²**, single-via DC resistance **1.08065 mΩ**.
-- Ideal equal sharing: minimum **20 vias**, loss 0.23995 W. Required diameter for N=20 under the budget: **0.28694 mm** (0.25 mm fails, 0.30 mm passes).
-- L0 **81 candidates / 73 feasible / 10 Pareto points**; 3 minimized objectives (loss, footprint, via count; weights 45/35/20). L0 recommended candidate is preference-dependent; it is not an AC/3-D-qualified design.
-- N=20 real FEMM DC 2D layout scan (12 coupons, fixed 6.5 mm pad width, old fixed-0 V electrode model): best 5×4 rect pitch 1.0 mm, K_geom=1.4628, S=3.305 vs worst 4×5 staggered pitch 1.4 mm, K_geom=1.7727, S=4.527.
-- **Nonuniform barrel-loss budget (66.64 A RMS, 20°C)**:
-  - fixed-0 V upper-bound approximation (all 12 layouts): S=3.305–4.527 → **0.793–1.086 W**, 0/12 satisfy 0.25 W; fixed-S implied N_min 64–87.
-  - coupled barrel-resistance prototype (2 representative layouts only, N+1=21 FEMM solves each): S=1.2145–1.5036, K_geom=1.1468–1.3287 → **0.291–0.361 W**, 0/2 satisfy 0.25 W; fixed-S implied N_min 24–29 (20°C), 27–34 (60°C).
-  - The fixed-0 V model overestimates total K_geom by ~20–25% (3×3 coupon: 1.3907 → 1.1143, −19.9%). Both remain **DC 0 Hz, 2-D, isothermal** and NOT_RELEASED; no AC/3-D/thermal claim.
+python scripts/run_v01_benchmark.py
+python scripts/run_literature_learning.py
+python scripts/run_capability_checks.py
+python scripts/run_simulation_factory.py --fresh --budget 6   # 默认先归档旧 DB/模型/data_factory 到 artifacts/archive/
+python scripts/assess_n20_loss_budget.py
+python scripts/assess_n20_coupled_loss.py
+python scripts/export_schemas.py
+python -m unittest discover -s tests -v
+python scripts/validate_datasets.py
+python scripts/summarize_new_data.py
+python scripts/build_report.py
+python scripts/audit_delivery.py
+python scripts/run_ci_checks.py   # 离线子集，与 GitHub Actions 相同
+```
 
-## Data factory result (honest summary)
+V0.1.3 simulation/data scripts (need local solvers/network; temp solver outputs are cleaned after hashing):
+```powershell
+python scripts/run_coupled_n20_full.py
+python scripts/run_coupled_mesh_sensitivity.py
+python -m planarmag.solvers.femm.ac_probe
+python -m planarmag.solvers.maxwell.live_benchmark --help
+python scripts/validate_maxwell_results.py --slab-tolerance 0.20
+python scripts/compact_solver_artifacts.py --audit D:\Temp\19863\opencode\<run_dir>
+```
 
-- v001 (bootstrap ridge quadratic) failed the held-out-family TEST gate: R² −0.3458, MAPE 6.27%; remains `CANDIDATE`.
-- Active-learning round 1 ran 6 new real FEMM DC coupons (held-out families excluded); v002 GPR reached TEST R²=0.9983, but **failed the strict domain-coverage gate on VERIFY-A (0/5 in-domain)** and remains `CANDIDATE`.
-- A deliberate domain-expansion batch added 10 real FEMM coupons on training-family boundaries (px=1.4 / py=1.0, no TEST-family points). v003 GPR then passed:
+## Key data factory result (V0.1.2 rebuild, unchanged in V0.1.3)
+
+- v001 bootstrap ridge quadratic failed TEST (R² −0.3458, MAPE 6.27%), `CANDIDATE`.
+- v002 GPR reached TEST R²=0.9983 but failed strict domain gate on VERIFY-A (0/5 in-domain), `CANDIDATE`.
+- v003 GPR after 10-point domain expansion:
   - TEST (4 points): R² **0.9986**, MAPE **0.228%**, max rel error 0.366%;
-  - unique VERIFY2 (5 new `r3_staggered` parameter points, no duplicate with VERIFY; new point 2 = 3×4 staggered 1.2×1.0 mm): R² **0.9892**, MAPE **0.595%**, max rel error **1.093%**, 5/5 in-domain;
-  - domain gate now also checks **raw geometry/material parameters**: changing plating (e.g. 25→18 µm), barrel length (1.6→2.4 mm), copper thickness (35→70 µm), temp (20→60°C), etc. outside training values is rejected as out-of-domain.
-- Status: `RELEASED_RESEARCH` for the **2-D DC via-array fixed-0 V coupon only**. Not AC loss; not manufacturing release. Out-of-domain queries must fall back to real simulation. GPR uncertainty is conservative and not a calibrated confidence interval.
-- FEMM mesh/arc refinement: 4 levels (block 0.40/0.25/0.15/0.10 mm; arc 12/6/3/1.5°) gave 4449/5603/7756/12335 nodes and 8678/10992/15291/24450 elements; finest-pair K_geom relative change 0.0000327 (3.27e-5), `mesh_refinement_effective=True`.
-- Known open issues (explicit, not hidden): VERIFY2 has only 5 points and shares the `r3_staggered` family with TEST; v002 remains rejected by domain gate; surrogate only covers fixed training geometry/material values.
-
-## V0.1.2 audit fixes (from the independent review)
-
-- VERIFY2 duplicate design removed; physical-design duplicate guard added to FEMM ingestion; DB cross-split duplicate groups = 0.
-- Raw geometry/material parameter domain enforced in fitting and frozen evaluation (old v001–v003 metadata also recomputed from training samples when missing).
-- FEMM mesh/arc refinement now produces monotonically growing meshes; added cross-process FEMM file lock.
-- Coupled barrel-resistor model added as an opt-in prototype (does not silently replace the fixed-0 V dataset/surrogate target).
-- KiCad research coupon DRC clean; study remains NOT FOR FABRICATION.
-- `--fresh` archives previous DB/models/data_factory with SHA-256 manifest before rebuild.
-- Dynamic report/validation: all V01 checks and known issues are computed from files/DB/predictions; manifest covers all 437 deliverable files (including FEMM raw `.fec/.anc`); `scripts/audit_delivery.py` independently verifies it.
+  - unique VERIFY2 (5 independent `r3_staggered` points, no duplicate with VERIFY): R² **0.9892**, MAPE **0.595%**, max rel error **1.093%**, 5/5 in-domain; domain gate also rejects changes in raw geometry/material parameters (plating, barrel length, copper thickness, temperature, etc.).
+  - `RELEASED_RESEARCH` for the **2-D DC fixed-0 V coupon only**; not AC/coupled/3-D/manufacturing. GPR uncertainty is not calibrated.
 
 ## Safety and scope
 
-- Any 800 V+ or high-power hardware remains **NOT_RELEASED** until formal engineering review, insulation/creepage/clearance, partial discharge, thermal, fault, protection and low-energy test validation.
-- A DRC pass, simulation convergence, literature reproduction, coupled-model result or surrogate prediction is **not** hardware validation.
-- Sibling projects (`100W半桥同步整流LLC`, 16.5 kW research folder, Zotero library) were read only and never modified.
-- No license file has been selected for this repository; third-party code/data are not copied. GitHub research docs record licenses and commit pins; GPL/unlicensed repositories were used only as read-only references.
-
-## Third-party notice
-
-This is an internal research platform. Literature PDFs remain under their original licenses in the user's Zotero storage and are only referenced by path/hash; no copyrighted full text is copied into this repository. `docs/research/` records public GitHub repositories consulted read-only; no third-party code was copied into this repository.
+- All hardware and manufacturing conclusions remain **NOT_RELEASED**. DRC pass, solver convergence, Maxwell/FEMM probes, literature snippets and surrogate predictions are not hardware validation.
+- Sibling projects (`100W半桥同步整流LLC`, 16.5 kW research folder, Zotero library) were only read, never modified.
+- No third-party code was copied. Datasets contain only permissively licensed data or short literature snippets with provenance; see `datasets/SCHEMA.md` and `docs/research/`.
+- Historical V0.1.1/V0.1.2 snapshots remain in `artifacts/archive/` (excluded from current manifest, never auto-deleted).

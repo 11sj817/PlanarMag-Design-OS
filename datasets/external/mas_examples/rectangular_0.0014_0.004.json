@@ -1,0 +1,50 @@
+{
+  "schema_version": "pmdos-external-provenance-wrapper-v013",
+  "wrapper_note": "PM-DOS provenance wrapper for a verbatim PSMA/MAS JSON file (datasets/SCHEMA.md provenance contract). records[0] is the upstream JSON object unchanged - delete every other top-level field to recover the upstream document. upstream_sha256 hashes the raw downloaded bytes (re-download from upstream_url to verify); upstream_canonical_sha256 hashes records[0] canonically so offline tests can prove the payload was not altered.",
+  "source_repo": "Power-Supply-Manufacturers-Association/MAS",
+  "source_url": "https://raw.githubusercontent.com/Power-Supply-Manufacturers-Association/MAS/943e049fd51f17c55aaf1052dff1176b2cd43d5f/samples/magnetic/wire/rectangular/rectangular_0.0014_0.004.json",
+  "upstream_url": "https://github.com/Power-Supply-Manufacturers-Association/MAS/blob/943e049fd51f17c55aaf1052dff1176b2cd43d5f/samples/magnetic/wire/rectangular/rectangular_0.0014_0.004.json",
+  "source_path": "samples/magnetic/wire/rectangular/rectangular_0.0014_0.004.json",
+  "commit": "943e049fd51f17c55aaf1052dff1176b2cd43d5f",
+  "license": "Apache-2.0",
+  "license_file": "licenses/MAS-LICENSE.md",
+  "usage": "External reference data (field semantics / material constants); not an independent truth source and not for hardware release: MAS rectangular wire sample (1.4 mm x 4 mm nominal, enamelled grade 1); MAS docs allow 'rectangular' for flat/PCB-trace conductors, so it complements foil/planar.",
+  "source_type": "external_reference_sample",
+  "retrieved_at": "2026-12-28T03:56:40Z",
+  "upstream_bytes": 619,
+  "upstream_sha256": "8067222599936ee3d7655c3c361263943e1f7c749bb44953098b0074112f4b94",
+  "upstream_canonical_sha256": "3466a72408ade5b6d62a67941d9815b88fea814b9d5f76bddc8437580dac9f36",
+  "status": "UNVERIFIED",
+  "records": [
+    {
+      "type": "rectangular",
+      "material": "copper",
+      "numberConductors": 1,
+      "conductingHeight": {
+        "minimum": 0.00393,
+        "nominal": 0.004,
+        "maximum": 0.00407
+      },
+      "conductingWidth": {
+        "minimum": 0.00135,
+        "nominal": 0.0014,
+        "maximum": 0.00145
+      },
+      "outerHeight": {
+        "nominal": 0.00405
+      },
+      "outerWidth": {
+        "minimum": 0.00138,
+        "maximum": 0.00161
+      },
+      "coating": {
+        "type": "enamelled",
+        "thickness": {
+          "maximum": 0.00016
+        },
+        "grade": 1,
+        "breakdownVoltage": 1600
+      }
+    }
+  ]
+}
