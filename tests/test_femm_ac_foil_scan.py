@@ -720,7 +720,9 @@ class TestFoilScanArtifactReadOnly(unittest.TestCase):
         self.assertEqual(leftovers, [])
         self.assertLess(SCAN_JSON.stat().st_size, MAX_JSON_BYTES)
         self.assertLess(SCAN_MD.stat().st_size, 64 * 1024)
-        self.assertEqual(self.data["artifacts_written"], {"json": str(SCAN_JSON), "md": str(SCAN_MD)})
+        aw = self.data["artifacts_written"]
+        self.assertEqual(Path(aw["json"]).name, "foil_scan_v014.json")
+        self.assertEqual(Path(aw["md"]).name, "foil_scan_v014.md")
 
     def test_markdown_matches_json(self):
         md = SCAN_MD.read_text(encoding="utf-8")

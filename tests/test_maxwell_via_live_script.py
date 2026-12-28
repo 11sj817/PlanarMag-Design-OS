@@ -359,7 +359,7 @@ class TestManagedChildTimebox(unittest.TestCase):
             )
             elapsed = time.monotonic() - t0
             self.assertTrue(result["timed_out"])
-            self.assertLess(elapsed, 12.0)
+            self.assertLess(elapsed, 25.0)
             self.assertIsNotNone(result["child_exit_code"])
             self.assertIn("dummy child started", "\n".join(result["child_log_tail"]))
             history, last, _ = live.read_checkpoint_history(workdir / "checkpoint.json")

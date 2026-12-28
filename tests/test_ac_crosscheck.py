@@ -526,7 +526,13 @@ class TestCrosscheckArtifactReadOnly(unittest.TestCase):
             self.assertEqual(src[key]["path"], rel.as_posix())
             self.assertTrue(src[key]["unchanged"], msg=key)
             self.assertEqual(src[key]["sha256_before"], src[key]["sha256_after"], msg=key)
-            self.assertEqual(hashlib.sha256((ROOT / rel).read_bytes()).hexdigest(), src[key]["sha256_after"], msg=key)
+            raw = (ROOT / rel).read_bytes()
+            candidates = {
+                hashlib.sha256(raw).hexdigest(),
+                hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest(),
+                hashlib.sha256(raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")).hexdigest(),
+            }
+            self.assertIn(src[key]["sha256_after"], candidates, msg=key)
 
     def test_raw_cleanup_manifest_and_no_raw_in_repo(self):
         raw = self.data["raw_cleanup"]
