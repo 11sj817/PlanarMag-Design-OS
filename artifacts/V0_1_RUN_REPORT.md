@@ -1,6 +1,6 @@
 # PlanarMag Design OS（PM-DOS）V0.1.3 实际运行报告
 
-- 报告生成时间（UTC）：2026-12-28T04:20:55+00:00
+- 报告生成时间（UTC）：2026-12-28T04:26:12+00:00
 - 版本来源（动态读取）：`pyproject.toml` = `0.1.3`，`src/planarmag/__init__.py` = `0.1.3`，一致 = True
 - 工程目录：`PlanarMag-Design-OS/`（独立 Git 仓库，独立于已有 100 W 与 16.5 kW 工程）
 - 总体状态：**V0.1.3 已执行范围动态验收 = `VERIFIED_FOR_EXECUTED_SCOPE_WITH_OPEN_ISSUES_AND_UNVERIFIED_ITEMS`（VERIFIED 19 / FAILED 0 / UNVERIFIED 1）；所有硬件/制造相关结论均为 NOT_RELEASED**
@@ -193,7 +193,7 @@ V0.1.3 后续已推进：完成真实 Maxwell 3D 单铜板/双铜箔求解（数
 
 ## 9. 自动化测试与验收证据
 
-- `python -m unittest discover -s tests -v`：**Ran 620 tests in 80.367 s，OK**；通过行 616，结果行 620，跳过 4 项；Ran/OK 格式完整=True；失败测试=无；原因=无。日志：`artifacts/test_log.txt`。
+- `python -m unittest discover -s tests -v`：**Ran 620 tests in 49.628 s，OK**；通过行 616，结果行 620，跳过 4 项；Ran/OK 格式完整=True；失败测试=无；原因=无。日志：`artifacts/test_log.txt`。
 - 测试覆盖：V0.1 全部既有测试（解析公式与校验、Dowell、绕组图、几何、协议 Schema、真实 FEMM、SQLite/门禁/回滚、KiCad、文献/复现）+ V0.1.2 新增离线/集成测试（原始参数域、跨 split 去重、归档、KiCad DRC 清零、网格/圆弧细化、耦合孔壁电阻、非均流预算、动态报告、核心损耗、绕组综合、螺旋几何、Maxwell/PLECS 适配器、审计脚本、主动学习策略、CI 子集）。
 - 交付清单由 `scripts/build_report.py` 在报告和验证记录写完后按 `deliverable` 全量列表（524 个路径：源码、测试、文档、知识库、数据库、Schema 及含 FEMM 原始 .fec/.anc 在内的 artifacts）逐文件计算 SHA-256 并立即复核；`artifacts/archive/**`（历史快照）、清单自身、`delivery_manifest_verification.json` 与 `independent_audit.json` 有意排除在清单递归之外并记录在文档中。复核结果写入 `artifacts/validation/delivery_manifest_verification.json`，缺失或不匹配时脚本以非零退出。
 

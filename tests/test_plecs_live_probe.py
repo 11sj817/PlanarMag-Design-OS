@@ -14,6 +14,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -784,7 +785,8 @@ class TestCli(unittest.TestCase):
             mocks["probe_tcp_port"].assert_called_once_with(host="127.0.0.1", port=1080, timeout_s=0.2)
             mocks["probe_os_listener_table"].assert_called_once_with(port=1080)
             mocks["probe_plecs_processes"].assert_called_once_with()
-            mocks["probe_headless_batch_options"].assert_called_once_with(r"D:\PLECS")
+            expected_install_dir = r"D:\PLECS" if os.name == "nt" else "."
+            mocks["probe_headless_batch_options"].assert_called_once_with(expected_install_dir)
             mocks["call_plecs_rpc"].assert_not_called()
             # No temp files left next to the summary.
             self.assertEqual(sorted(p.name for p in out.parent.iterdir()), ["probe_summary.json"])

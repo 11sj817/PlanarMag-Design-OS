@@ -497,7 +497,10 @@ class TestSymlinkSafety(CompactArtifactTestBase):
         self.assertFalse(dest.exists())
         self.assert_run_intact(run, files)
         self.assertTrue(outside_file.is_file())
-        link_dir.rmdir()
+        if link_dir.is_symlink():
+            link_dir.unlink()
+        else:
+            link_dir.rmdir()
 
         # run_dir itself is a symlink.
         run_link = self.root / "run_link"

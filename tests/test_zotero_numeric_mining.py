@@ -379,14 +379,17 @@ class TestPureSnippetExtraction(unittest.TestCase):
             mn.mine_zotero_numeric_data(max_pdfs=0, write_outputs=False)
 
     def test_resolve_paths_precedence(self) -> None:
-        env = {"PLANARMAG_ZOTERO_DIR": r"E:\env_zotero", "PLANARMAG_ZOTERO_DB": r"E:\env_zotero\custom.sqlite"}
-        with mock.patch.dict(os.environ, env, clear=False):
-            db, storage = mn.resolve_zotero_paths()
-            self.assertEqual(db, Path(r"E:\env_zotero\custom.sqlite"))
-            self.assertEqual(storage, Path(r"E:\env_zotero\storage"))
-            db2, storage2 = mn.resolve_zotero_paths(zotero_dir=r"F:\arg_zotero")
-            self.assertEqual(db2, Path(r"F:\arg_zotero\zotero.sqlite"))
-            self.assertEqual(storage2, Path(r"F:\arg_zotero\storage"))
+        with tempfile.TemporaryDirectory(prefix="pmdos_zotero_paths_") as td:
+            env_dir = Path(td) / "env_zotero"
+            arg_dir = Path(td) / "arg_zotero"
+            env = {"PLANARMAG_ZOTERO_DIR": str(env_dir), "PLANARMAG_ZOTERO_DB": str(env_dir / "custom.sqlite")}
+            with mock.patch.dict(os.environ, env, clear=False):
+                db, storage = mn.resolve_zotero_paths()
+                self.assertEqual(db, env_dir / "custom.sqlite")
+                self.assertEqual(storage, env_dir / "storage")
+                db2, storage2 = mn.resolve_zotero_paths(zotero_dir=str(arg_dir))
+                self.assertEqual(db2, arg_dir / "zotero.sqlite")
+                self.assertEqual(storage2, arg_dir / "storage")
 
 
 @unittest.skipIf(fitz is None, "PyMuPDF not installed")
