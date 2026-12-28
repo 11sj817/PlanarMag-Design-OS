@@ -46,3 +46,17 @@
 - `docs/research/curated_benchmarks_v014.md` + `datasets/literature/curated_benchmark_points_v014.jsonl`：10 条人工回到 Zotero PDF 原页复核的基准点（AC 电阻、过孔热/端接、磁芯损耗、Dowell 偏差等），均为 `CURATED_FROM_SOURCE_PAGE_AND_SNIPPET`/`CURATED_NOT_REPRODUCED`，不能当通用设计规则。
 - `docs/reviews/v013_progress_audit.md`：V0.1.3 独立成熟度审查（主观约 20–25%；证据基础设施 60–70%、物理/多物理闭环 10–15%）。
 - 新仿真结果与清理记录：`artifacts/maxwell_v012/ac_crosscheck_femm2d.json`（Maxwell 3D vs FEMM 2D AC 同截面对照）、`artifacts/maxwell_via3d/via3d_live_summary.json`（2via 100 kHz，`UNVERIFIED_LIVE`）、`artifacts/data_factory/femm_ac_probe/foil_scan_v014.json`（18 组 FEMM 2D AC 扫描）。
+
+## V0.1.5 新增（2026-12-28）
+
+| 文档 / 数据 | 内容 | 状态与限制 |
+|---|---|---|
+| `docs/research/curated_benchmarks_v015.md` + `datasets/literature/curated_benchmark_points_v015.jsonl` | 新增 10 条回原 PDF 页核对的基准点（与 v014 合计 20 条/16 来源；9/20 实测/测量类、7/20 仿真） | 全部 `CURATED_NOT_REPRODUCED`，不能直接当通用设计规则 |
+| `docs/research/benchmark_reproducibility_v015.md` | 20 条基准的可复现性评估与最小验证计划 | 1 条可立即 L0 复算（Fineline 单孔热阻 193 K/W）、1 条部分 sanity、8 条缺参数不可直接复现；已有 Xie 2026 复现不覆盖 80.55/11.11 mΩ 点 |
+| `docs/research/oa_benchmarks_v015.md` + `datasets/literature/oa_benchmark_extracts_v015.jsonl` + `oa_benchmark_manifest_v015.json` | OpenAlex 9/9 查询，6 篇 OA 论文 48 条带页码短片段；9 个下载文件/响应体 10.25 MB 用后删除 | `UNVERIFIED_SNIPPET_NOT_CURATED`，非人工基准，不存全文 PDF；片段可能截断/公式失真 |
+| `docs/research/github_planar3d_data_v015.md` + `datasets/external/planar3d/` + `datasets/external/planar3d_benchmarks_v015.json` | 核对 25 个 GitHub 仓库；仅收录 MIT×3 + Apache-2.0×1 共 4 源、18 小文件、114 条外部参考（673 KB） | 全部 `UNVERIFIED_EXTERNAL_REFERENCE`；白名单许可下未找到 via 3D FEM/实测数据；GPL/无许可/CC-BY 仅记录未复制 |
+| `docs/research/ood_family_check_v015.md` + `artifacts/models/via-coupon-kgeom-dc/ood_family_check_v015.json` | r4_staggered 未见族真实 FEMM DC：K_geom=1.329260；v003 特征域 outside_z=1.462 与原始参数域均拒识并回退；硬预测 +7.593% 仅观察 | 单族/单网格检查，不代表所有未见族或 AC/热/3-D |
+| `docs/research/via_3d_result_review_v015.md` | Maxwell 3D 2via 解析量复核（单孔 R_dc、2 孔并联、铜条、naive 与改进 1-D 串并联参照 2.41788 mΩ vs R_ac 2.41633 mΩ） | 只是尺度自洽，非校准基准；缺 DC 锚点/端子功率平衡/多档网格/多频 |
+| `docs/reviews/v014_progress_audit.md`、`docs/reviews/core_materials_audit.md` | 独立 V0.1.4 进度审计（主观成熟度约 22–27%）与核心材料注册边界审计 | 只读审计；材料审计发现已修复（Ferroxcube 实现方温度界、3C98/3F36/单点/3F4 下界诊断） |
+| `docs/workflows/l4_validation_plan_v015.md` | L4 低能量实验验证计划（单箔/叠层/via/小功率样件、四线 DC、4TP AC、温升、漏感、不确定度、`MeasurementResult` 闭环） | 仅计划文档，未执行任何实验；样件均 `NOT_RELEASED`，启动前需用户/工程/EHS 批准 |
+| V0.1.5 仿真/对比/清理摘要 | `maxwell_via3d_validation/`（真实 campaign FAILED：3 必需 case 求解器失败，可选 100 kHz 粗网格精确复现）、FEMM AC 双箔/多层/网格/空气盒、`ac_model_comparison_v015.json`、`dowell_vs_femm_ac_scan_v015.json`、`artifacts/analytical/core_loss_examples_v015.json`、`artifacts/plecs_live/*_v015.json` | 详见 `artifacts/V0_1_RUN_REPORT.md` §10；V0.1.5 raw/下载清理约 521 MB；所有探针为研究级，不是生产 AC 模型或硬件放行 |

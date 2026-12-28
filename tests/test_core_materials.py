@@ -62,6 +62,16 @@ def _rel_err(observed: float, expected: float) -> float:
     return abs(observed - expected) / max(abs(observed), abs(expected))
 
 
+def _poly_k(record: dict[str, Any], temperature_c: float) -> float:
+    """Synthetic/real vendor temperature_factor polynomial k_SI(T)."""
+    tf = record["temperature_factor"]
+    return float(record["k_value_as_reported"]) * (
+        float(tf["ct2"]) * temperature_c * temperature_c
+        - float(tf["ct1"]) * temperature_c
+        + float(tf["ct0"])
+    )
+
+
 def _read_raw_rows(path: Path = REAL_DATASET) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     with path.open("r", encoding="utf-8") as handle:
@@ -487,6 +497,32 @@ class TestLoadSteinmetzRecords(unittest.TestCase):
         with self.assertRaises(ValueError):
             load_steinmetz_records(_write_records(self.tmpdir, [bad], "bad_missing.jsonl"))
 
+    def test_optional_temperature_range_c_validation(self) -> None:
+        valid = _poly_record("tr_valid", "SYN-H", temperature_range_c=[20.0, 120.0])
+        loaded = load_steinmetz_records(
+            _write_records(self.tmpdir, [valid], "ok_temperature_range.jsonl")
+        )
+        self.assertEqual(len(loaded), 1)
+        self.assertEqual(loaded[0]["temperature_range_c"], [20.0, 120.0])
+
+        bad_cases: dict[str, dict[str, Any]] = {
+            "not_a_list": _poly_record("tr_bad_1", temperature_range_c="20-120"),
+            "wrong_length": _poly_record("tr_bad_2", temperature_range_c=[20.0]),
+            "reversed": _poly_record("tr_bad_3", temperature_range_c=[120.0, 20.0]),
+            "equal_bounds": _poly_record("tr_bad_4", temperature_range_c=[100.0, 100.0]),
+            "temp_c_outside": _poly_record("tr_bad_5", temperature_range_c=[20.0, 90.0]),
+            "below_absolute_zero": _poly_record("tr_bad_6", temperature_range_c=[-300.0, 100.0]),
+            "non_numeric": _poly_record("tr_bad_7", temperature_range_c=[20.0, "120"]),
+            "on_non_polynomial_row": _base_record(
+                "tr_bad_8", "SYN-X", temperature_range_c=[20.0, 120.0]
+            ),
+        }
+        for label, record in bad_cases.items():
+            with self.subTest(case=label):
+                path = _write_records(self.tmpdir, [record], f"bad_tr_{label}.jsonl")
+                with self.assertRaises(ValueError):
+                    load_steinmetz_records(path)
+
 
 # ---------------------------------------------------------------------------
 # Query -- real dataset
@@ -852,6 +888,220 @@ class TestFindSteinmetzRecordsReal(unittest.TestCase):
             find_steinmetz_records(records=[bad])
         with self.assertRaises(ValueError):
             find_steinmetz_records(records="not-a-list-of-records")
+
+    def test_polynomial_temperature_bound_in_queries(self) -> None:
+        # v013 has no recorded temperature range -> conservative implementation
+        # bound [-40, 200] degC (inclusive) is applied to polynomial rows.
+        for temperature_c in (-40.0, 80.0, 100.0, 120.0, 200.0):
+            with self.subTest(in_bound=temperature_c):
+                result = find_steinmetz_records(
+                    material="3F4", temperature_c=temperature_c, frequency_hz=1e6, b_pk_t=0.04
+                )
+                self.assertEqual(self._ids(result), ["ferroxcube_3f4_row29"])
+                detail = result["diagnostics"]["match_details"][0]
+                self.assertEqual(detail["range_basis"]["temperature_c"]["status"], "temperature_polynomial")
+                self.assertTrue(any(
+                    "implementation temperature bound" in warning and "not vendor-declared" in warning
+                    for warning in detail["warnings"]
+                ), detail["warnings"])
+
+        f4_ids = {"ferroxcube_3f4_row29", "ferroxcube_3f4_row30"}
+        for temperature_c in (200.0001, 201.0, 500.0, 1000.0, -40.0001, -41.0, -100.0):
+            with self.subTest(out_of_bound=temperature_c):
+                result = find_steinmetz_records(
+                    material="3F4", temperature_c=temperature_c, frequency_hz=1e6, b_pk_t=0.04
+                )
+                self.assertEqual(result["matches"], [])
+                f4_exclusions = [
+                    item for item in result["diagnostics"]["exclusions"]
+                    if item["record_id"] in f4_ids
+                ]
+                self.assertEqual(len(f4_exclusions), 2)
+                for item in f4_exclusions:
+                    reasons = " ".join(item["reasons"])
+                    self.assertIn("outside the implementation temperature bound", reasons)
+                    self.assertIn("[-40, 200] C", reasons)
+                    self.assertIn("not a vendor statement", reasons)
+
+        # 3C95 polynomial rows are also excluded at 1000 C without allow flag.
+        hot = find_steinmetz_records(material="3C95", temperature_c=1000.0)
+        self.assertEqual(hot["matches"], [])
+        c95_exclusions = [
+            item for item in hot["diagnostics"]["exclusions"]
+            if item["record_id"].startswith("ferroxcube_3c95_")
+        ]
+        self.assertEqual(len(c95_exclusions), 3)
+        for item in c95_exclusions:
+            self.assertTrue(any("implementation temperature bound" in reason for reason in item["reasons"]))
+
+    def test_3c98_overlap_warnings_and_multiple_matches(self) -> None:
+        result = find_steinmetz_records(material="3C98", frequency_hz=100e3, temperature_c=100)
+        self.assertEqual(
+            self._ids(result), ["ferroxcube_3c98_row26", "ferroxcube_3c98_row27"]
+        )
+        overlap = result["diagnostics"]["overlap"]
+        self.assertTrue(overlap["has_overlap"])
+        self.assertEqual(len(overlap["groups"]), 1)
+        group = overlap["groups"][0]
+        self.assertEqual(group["record_ids"], ["ferroxcube_3c98_row26", "ferroxcube_3c98_row27"])
+        self.assertEqual(group["ranges"]["ferroxcube_3c98_row26"]["max"], 100001.0)
+        self.assertEqual(group["ranges"]["ferroxcube_3c98_row27"]["min"], 100000.0)
+        self.assertIn("overlap", group["message"])
+        for detail in result["diagnostics"]["match_details"]:
+            self.assertTrue(
+                any(
+                    warning.startswith("overlap:")
+                    and "ferroxcube_3c98_row26" in warning
+                    and "ferroxcube_3c98_row27" in warning
+                    for warning in detail["warnings"]
+                ),
+                detail["warnings"],
+            )
+        multiple = result["diagnostics"]["multiple_matches"]
+        self.assertTrue(multiple["has_multiple_matches"])
+        self.assertEqual(multiple["matched_count"], 2)
+        self.assertEqual(
+            multiple["groups_with_multiple_matches"][0]["record_ids"],
+            ["ferroxcube_3c98_row26", "ferroxcube_3c98_row27"],
+        )
+        self.assertTrue(any("matched_count=2" in note for note in result["diagnostics"]["notes"]))
+        self.assertTrue(any("diagnostics.overlap" in note for note in result["diagnostics"]["notes"]))
+        json.dumps(result)
+
+        # Explicit record_id filter: only one match, but overlap is still reported.
+        one = find_steinmetz_records(
+            material="3C98",
+            frequency_hz=100e3,
+            temperature_c=100,
+            record_id="ferroxcube_3c98_row26",
+        )
+        self.assertEqual(self._ids(one), ["ferroxcube_3c98_row26"])
+        self.assertTrue(one["diagnostics"]["overlap"]["has_overlap"])
+        self.assertEqual(
+            one["diagnostics"]["overlap"]["groups"][0]["record_ids"],
+            ["ferroxcube_3c98_row26", "ferroxcube_3c98_row27"],
+        )
+        self.assertTrue(
+            any(
+                warning.startswith("overlap:")
+                and "selected explicitly" in warning
+                and "ferroxcube_3c98_row27" in warning
+                for warning in one["diagnostics"]["match_details"][0]["warnings"]
+            ),
+            one["diagnostics"]["match_details"][0]["warnings"],
+        )
+
+        # Second overlap region at 300 kHz: row27 + row28.
+        hi = find_steinmetz_records(material="3C98", frequency_hz=300e3, temperature_c=100)
+        self.assertEqual(self._ids(hi), ["ferroxcube_3c98_row27", "ferroxcube_3c98_row28"])
+        self.assertTrue(hi["diagnostics"]["overlap"]["has_overlap"])
+        self.assertEqual(
+            hi["diagnostics"]["overlap"]["groups"][0]["record_ids"],
+            ["ferroxcube_3c98_row27", "ferroxcube_3c98_row28"],
+        )
+
+        # Just outside the overlapping interval: unique band, no overlap info.
+        edge = find_steinmetz_records(material="3C98", frequency_hz=100001.0, temperature_c=100)
+        self.assertEqual(self._ids(edge), ["ferroxcube_3c98_row27"])
+        self.assertFalse(edge["diagnostics"]["overlap"]["has_overlap"])
+        self.assertFalse(any(
+            warning.startswith("overlap:")
+            for warning in edge["diagnostics"]["match_details"][0]["warnings"]
+        ))
+
+        # PC95 has six temperature variants over the same printed range: that is
+        # multiple_matches, NOT a declared-band overlap (temperature selects).
+        pc95 = find_steinmetz_records(material="PC95", frequency_hz=150e3)
+        self.assertEqual(len(pc95["matches"]), 6)
+        self.assertFalse(pc95["diagnostics"]["overlap"]["has_overlap"])
+        self.assertTrue(pc95["diagnostics"]["multiple_matches"]["has_multiple_matches"])
+        self.assertEqual(
+            pc95["diagnostics"]["multiple_matches"]["groups_with_multiple_matches"][0]["record_ids"],
+            [
+                "tdk_pc95_25c",
+                "tdk_pc95_60c",
+                "tdk_pc95_80c",
+                "tdk_pc95_100c",
+                "tdk_pc95_120c",
+                "tdk_pc95_140c",
+            ],
+        )
+        self.assertFalse(any(
+            warning.startswith("overlap:")
+            for detail in pc95["diagnostics"]["match_details"]
+            for warning in detail["warnings"]
+        ))
+
+    def test_3f36_gap_and_single_point_find_diagnostics(self) -> None:
+        gap_cases = (
+            (499999.0, [499999.0, 500000.0], "ferroxcube_3f36_row31", "ferroxcube_3f36_row32"),
+            (499999.5, [499999.0, 500000.0], "ferroxcube_3f36_row31", "ferroxcube_3f36_row32"),
+            (799999.0, [799999.0, 800000.0], "ferroxcube_3f36_row32", "ferroxcube_3f36_row33"),
+            (799999.5, [799999.0, 800000.0], "ferroxcube_3f36_row32", "ferroxcube_3f36_row33"),
+        )
+        f36_ids = {
+            "ferroxcube_3f36_row31",
+            "ferroxcube_3f36_row32",
+            "ferroxcube_3f36_row33",
+        }
+        for frequency_hz, expected_gap, lower_id, upper_id in gap_cases:
+            with self.subTest(frequency_hz=frequency_hz):
+                result = find_steinmetz_records(
+                    material="3F36", temperature_c=100, frequency_hz=frequency_hz
+                )
+                self.assertEqual(result["matches"], [])
+                gap_info = result["diagnostics"]["frequency_gap"]
+                self.assertTrue(gap_info["in_declared_gap"])
+                self.assertEqual(len(gap_info["gaps"]), 1)
+                gap = gap_info["gaps"][0]
+                self.assertEqual(gap["gap_hz"], expected_gap)
+                self.assertAlmostEqual(gap["width_hz"], 1.0, delta=1e-12)
+                self.assertEqual(gap["lower_band_record_id"], lower_id)
+                self.assertEqual(gap["upper_band_record_id"], upper_id)
+                self.assertIn("gap", gap["message"])
+                self.assertIn("no record is invented", gap["message"])
+                f36_exclusions = [
+                    item for item in result["diagnostics"]["exclusions"]
+                    if item["record_id"] in f36_ids
+                ]
+                self.assertEqual(len(f36_exclusions), 3)
+                for item in f36_exclusions:
+                    self.assertTrue(
+                        any("gap" in reason and "no record is invented" in reason for reason in item["reasons"]),
+                        item,
+                    )
+
+        for frequency_hz, expected_ids in (
+            (499998.999, ["ferroxcube_3f36_row31"]),
+            (500000.0, ["ferroxcube_3f36_row32"]),
+            (799998.999, ["ferroxcube_3f36_row32"]),
+            (800000.0, ["ferroxcube_3f36_row33"]),
+        ):
+            with self.subTest(outside_gap=frequency_hz):
+                result = find_steinmetz_records(
+                    material="3F36", temperature_c=100, frequency_hz=frequency_hz
+                )
+                self.assertEqual(self._ids(result), expected_ids)
+                self.assertFalse(result["diagnostics"]["frequency_gap"]["in_declared_gap"])
+
+        # Single-point / 1 Hz extension segment warnings in find.
+        span = find_steinmetz_records(
+            material="3F4", temperature_c=100, frequency_hz=3e6, b_pk_t=0.04
+        )
+        self.assertEqual(self._ids(span), ["ferroxcube_3f4_row30"])
+        self.assertTrue(any(
+            "Single-point / extension frequency segment" in warning
+            and "[3000000, 3000001) Hz" in warning
+            and "1 Hz wide" in warning
+            for warning in span["diagnostics"]["match_details"][0]["warnings"]
+        ), span["diagnostics"]["match_details"][0]["warnings"])
+        row16 = find_steinmetz_records(material="3C94", temperature_c=100, frequency_hz=400e3)
+        self.assertEqual(self._ids(row16), ["ferroxcube_3c94_row16"])
+        self.assertTrue(any(
+            "Single-point / extension frequency segment" in warning
+            and "[400000, 400001) Hz" in warning
+            for warning in row16["diagnostics"]["match_details"][0]["warnings"]
+        ))
 
 
 # ---------------------------------------------------------------------------
@@ -1311,6 +1561,297 @@ class TestSteinmetzLossDensityReal(unittest.TestCase):
         with self.assertRaises(ValueError):
             steinmetz_loss_density(**base, verify_status="BOGUS")
 
+    def test_polynomial_temperature_bound_rejects_and_marks_extrapolation(self) -> None:
+        row29 = self.raw_by_id["ferroxcube_3f4_row29"]
+        # Inside the implementation temperature bound [-40, 200] degC (inclusive):
+        # 3F4 is otherwise fully bounded, so extrapolation stays False.
+        for temperature_c in (-40.0, 80.0, 100.0, 120.0, 200.0):
+            with self.subTest(in_bound=temperature_c):
+                result = steinmetz_loss_density("3F4", 1.0e6, 0.04, temperature_c)
+                self.assertEqual(result["record_id"], "ferroxcube_3f4_row29")
+                self.assertFalse(result["extrapolation"])
+                self.assertEqual(result["extrapolation_reasons"], [])
+                expected_k = _poly_k(row29, temperature_c)
+                self.assertLessEqual(_rel_err(result["k_si"], expected_k), 1e-12)
+                expected_pv = volumetric_loss_steinmetz(
+                    1.0e6, 0.04, expected_k, row29["alpha"], row29["beta"]
+                )
+                self.assertLessEqual(_rel_err(result["pv_w_m3"], expected_pv), 1e-12)
+                self.assertTrue(any(
+                    "implementation temperature bound" in warning
+                    and "not vendor-declared" in warning
+                    and "not a vendor statement" in warning
+                    for warning in result["warnings"]
+                ), result["warnings"])
+                self.assertFalse(any(
+                    "outside the implementation temperature bound" in warning
+                    for warning in result["warnings"]
+                ))
+                model = result["conditions"]["record_temperature_model"]
+                self.assertFalse(model["temperature_validity_range_declared"])
+                self.assertEqual(model["temperature_bound_c"], {"min": -40.0, "max": 200.0})
+                self.assertEqual(
+                    model["temperature_bound_source"], "implementation_default_not_vendor_declared"
+                )
+                self.assertTrue(model["temperature_bound_is_implementation_default"])
+                self.assertIn("not a vendor statement", model["temperature_bound_note"])
+                temp_detail = result["conditions"]["domain_assessment"]["temperature_c"]["detail"]
+                self.assertIn("implementation temperature bound", temp_detail)
+                self.assertIn("not a vendor statement", temp_detail)
+
+        extreme_temperatures = (200.0001, 201.0, 500.0, 1000.0, -40.0001, -41.0, -100.0)
+        for temperature_c in extreme_temperatures:
+            with self.subTest(out_of_bound=temperature_c):
+                with self.assertRaises(ValueError) as ctx:
+                    steinmetz_loss_density("3F4", 1.0e6, 0.04, temperature_c)
+                message = str(ctx.exception)
+                self.assertIn("implementation temperature bound", message)
+                self.assertIn("[-40, 200] C", message)
+                self.assertIn("not a vendor statement", message)
+
+                allowed = steinmetz_loss_density(
+                    "3F4", 1.0e6, 0.04, temperature_c, allow_extrapolation=True
+                )
+                self.assertEqual(allowed["record_id"], "ferroxcube_3f4_row29")
+                self.assertTrue(allowed["extrapolation"])
+                self.assertEqual(len(allowed["extrapolation_reasons"]), 1)
+                self.assertIn(
+                    "outside the implementation temperature bound",
+                    allowed["extrapolation_reasons"][0],
+                )
+                self.assertIn("not a vendor statement", allowed["extrapolation_reasons"][0])
+                self.assertTrue(any(
+                    warning.startswith("extrapolation:")
+                    and "outside the implementation temperature bound" in warning
+                    for warning in allowed["warnings"]
+                ))
+                expected_k = _poly_k(row29, temperature_c)
+                self.assertLessEqual(_rel_err(allowed["k_si"], expected_k), 1e-12)
+                expected_pv = volumetric_loss_steinmetz(
+                    1.0e6, 0.04, expected_k, row29["alpha"], row29["beta"]
+                )
+                self.assertLessEqual(_rel_err(allowed["pv_w_m3"], expected_pv), 1e-12)
+                self.assertTrue(allowed["conditions"]["record_temperature_model"]["temperature_bound_is_implementation_default"])
+                self.assertEqual(
+                    allowed["conditions"]["domain_assessment"]["temperature_c"]["status"],
+                    "temperature_out_of_range",
+                )
+                if temperature_c == 1000.0:
+                    self.assertTrue(any(
+                        "1000 mW/cm^3" in warning and "not reliable" in warning
+                        for warning in allowed["warnings"]
+                    ))
+
+        # 3C95 at 1000 C: rejected without allow; with allow it selects row17
+        # (only frequency-compatible band) and reports BOTH the undeclared b_max
+        # and the temperature bound violation.
+        with self.assertRaises(ValueError):
+            steinmetz_loss_density("3C95", 100e3, 0.1, 1000.0)
+        hot = steinmetz_loss_density(
+            "3C95", 100e3, 0.1, 1000.0, allow_extrapolation=True
+        )
+        self.assertEqual(hot["record_id"], "ferroxcube_3c95_row17")
+        self.assertTrue(hot["extrapolation"])
+        self.assertEqual(len(hot["extrapolation_reasons"]), 2)
+        hot_reasons = " ".join(hot["extrapolation_reasons"])
+        self.assertIn("b_max_t is not declared", hot_reasons)
+        self.assertIn("implementation temperature bound", hot_reasons)
+        expected_k = _poly_k(self.raw_by_id["ferroxcube_3c95_row17"], 1000.0)
+        self.assertLessEqual(_rel_err(hot["k_si"], expected_k), 1e-12)
+
+    def test_3c98_overlap_warning_with_explicit_record_id_and_rejection_unchanged(self) -> None:
+        with self.assertRaises(ValueError) as ctx:
+            steinmetz_loss_density("3C98", 100e3, 0.1, 100)
+        strict_message = str(ctx.exception)
+        self.assertIn("b_max_t is not declared", strict_message)
+        self.assertIn("overlap", strict_message)
+        self.assertIn("ferroxcube_3c98_row26", strict_message)
+        self.assertIn("ferroxcube_3c98_row27", strict_message)
+
+        with self.assertRaises(ValueError) as ctx:
+            steinmetz_loss_density("3C98", 100e3, 0.1, 100, allow_extrapolation=True)
+        ambiguity_message = str(ctx.exception)
+        self.assertIn("ambiguous", ambiguity_message)
+        self.assertIn("equally compatible records", ambiguity_message)
+        self.assertIn("overlapping declared frequency ranges", ambiguity_message)
+
+        for record_id in ("ferroxcube_3c98_row26", "ferroxcube_3c98_row27"):
+            with self.subTest(record=record_id):
+                result = steinmetz_loss_density(
+                    "3C98", 100e3, 0.1, 100, record_id=record_id, allow_extrapolation=True
+                )
+                self.assertEqual(result["record_id"], record_id)
+                # Rejection logic/numeric semantics unchanged: b_max_t is still undeclared.
+                self.assertTrue(result["extrapolation"])
+                self._assert_pv_matches_row(result, 100e3, 0.1)
+                overlap_warnings = [w for w in result["warnings"] if w.startswith("overlap:")]
+                self.assertEqual(len(overlap_warnings), 1, result["warnings"])
+                self.assertIn("ferroxcube_3c98_row26", overlap_warnings[0])
+                self.assertIn("ferroxcube_3c98_row27", overlap_warnings[0])
+                self.assertIn("selected explicitly", overlap_warnings[0])
+                overlap_cond = result["conditions"]["frequency_overlap"]
+                self.assertTrue(overlap_cond["has_overlap"])
+                self.assertEqual(
+                    overlap_cond["groups"][0]["record_ids"],
+                    ["ferroxcube_3c98_row26", "ferroxcube_3c98_row27"],
+                )
+
+        hi = steinmetz_loss_density(
+            "3C98", 300e3, 0.1, 100,
+            record_id="ferroxcube_3c98_row27", allow_extrapolation=True,
+        )
+        self.assertTrue(any(
+            warning.startswith("overlap:") and "ferroxcube_3c98_row28" in warning
+            for warning in hi["warnings"]
+        ))
+
+        # 250 kHz is inside only row27's band -> no overlap warning.
+        mid = steinmetz_loss_density("3C98", 250e3, 0.1, 100, allow_extrapolation=True)
+        self.assertEqual(mid["record_id"], "ferroxcube_3c98_row27")
+        self.assertFalse(mid["conditions"]["frequency_overlap"]["has_overlap"])
+        self.assertFalse(any(w.startswith("overlap:") for w in mid["warnings"]))
+
+        # PC95 selects its row by discrete temperature; no false overlap warning.
+        pc = steinmetz_loss_density("PC95", 100e3, 0.1, 100)
+        self.assertFalse(pc["conditions"]["frequency_overlap"]["has_overlap"])
+        self.assertFalse(any(w.startswith("overlap:") for w in pc["warnings"]))
+
+    def test_3f36_gap_known_boundary_rejection_and_explicit_record(self) -> None:
+        gap_cases = (
+            (499999.0, "[499999, 500000)"),
+            (499999.5, "[499999, 500000)"),
+            (799999.0, "[799999, 800000)"),
+            (799999.5, "[799999, 800000)"),
+        )
+        for frequency_hz, gap_text in gap_cases:
+            with self.subTest(frequency_hz=frequency_hz):
+                with self.assertRaises(ValueError) as ctx:
+                    steinmetz_loss_density("3F36", frequency_hz, 0.1, 100)
+                strict_message = str(ctx.exception)
+                self.assertIn("gap", strict_message)
+                self.assertIn(gap_text, strict_message)
+                self.assertIn("no record is invented", strict_message)
+
+                with self.assertRaises(ValueError) as ctx:
+                    steinmetz_loss_density(
+                        "3F36", frequency_hz, 0.1, 100, allow_extrapolation=True
+                    )
+                ambiguity_message = str(ctx.exception)
+                self.assertIn("ambiguous", ambiguity_message)
+                self.assertIn("3 equally compatible records", ambiguity_message)
+                self.assertIn(gap_text, ambiguity_message)
+                for record_id in (
+                    "ferroxcube_3f36_row31",
+                    "ferroxcube_3f36_row32",
+                    "ferroxcube_3f36_row33",
+                ):
+                    self.assertIn(record_id, ambiguity_message)
+
+        result = steinmetz_loss_density(
+            "3F36", 499999.5, 0.1, 100,
+            record_id="ferroxcube_3f36_row31", allow_extrapolation=True,
+        )
+        self.assertEqual(result["record_id"], "ferroxcube_3f36_row31")
+        self.assertTrue(result["extrapolation"])
+        gap_warnings = [w for w in result["warnings"] if w.startswith("gap:")]
+        self.assertEqual(len(gap_warnings), 1, result["warnings"])
+        self.assertIn("[499999, 500000)", gap_warnings[0])
+        self.assertIn("width 1 Hz", gap_warnings[0])
+        self.assertIn("ferroxcube_3f36_row31", gap_warnings[0])
+        self.assertIn("ferroxcube_3f36_row32", gap_warnings[0])
+        gap_cond = result["conditions"]["frequency_gap"]
+        self.assertTrue(gap_cond["in_declared_gap"])
+        self.assertEqual(gap_cond["gaps"][0]["gap_hz"], [499999.0, 500000.0])
+        self.assertEqual(gap_cond["gaps"][0]["width_hz"], 1.0)
+        reasons = " ".join(result["extrapolation_reasons"])
+        self.assertIn("outside declared frequency range", reasons)
+        self.assertIn("b_max_t is not declared", reasons)
+        self._assert_pv_matches_row(result, 499999.5, 0.1)
+
+        hi = steinmetz_loss_density(
+            "3F36", 799999.5, 0.1, 100,
+            record_id="ferroxcube_3f36_row32", allow_extrapolation=True,
+        )
+        self.assertEqual(hi["record_id"], "ferroxcube_3f36_row32")
+        gap_text = " ".join(w for w in hi["warnings"] if w.startswith("gap:"))
+        self.assertIn("[799999, 800000)", gap_text)
+        self.assertIn("ferroxcube_3f36_row33", gap_text)
+
+        # At 500 kHz the ordinary band selection (row32) is unchanged; no gap warning.
+        inside = steinmetz_loss_density("3F36", 500000.0, 0.1, 100, allow_extrapolation=True)
+        self.assertEqual(inside["record_id"], "ferroxcube_3f36_row32")
+        self.assertFalse(inside["conditions"]["frequency_gap"]["in_declared_gap"])
+        self.assertFalse(any(w.startswith("gap:") for w in inside["warnings"]))
+        self.assertTrue(inside["extrapolation"])  # b_max_t still undeclared
+
+    def test_single_point_extension_and_inferred_b_floor_transparency(self) -> None:
+        for frequency_hz in (3.0e6, 3000000.5):
+            with self.subTest(frequency_hz=frequency_hz):
+                result = steinmetz_loss_density("3F4", frequency_hz, 0.05, 100)
+                self.assertEqual(result["record_id"], "ferroxcube_3f4_row30")
+                self.assertFalse(result["extrapolation"])
+                self.assertEqual(result["extrapolation_reasons"], [])
+                self._assert_pv_matches_row(result, frequency_hz, 0.05)
+                single = [
+                    w for w in result["warnings"]
+                    if "Single-point / extension frequency segment" in w
+                ]
+                self.assertEqual(len(single), 1, result["warnings"])
+                self.assertIn("[3000000, 3000001) Hz", single[0])
+                self.assertIn("1 Hz wide", single[0])
+                self.assertIn("broad frequency band", single[0])
+
+        row16 = steinmetz_loss_density("3C94", 400e3, 0.1, 100, allow_extrapolation=True)
+        self.assertEqual(row16["record_id"], "ferroxcube_3c94_row16")
+        self.assertTrue(row16["extrapolation"])
+        self.assertTrue(any(
+            "Single-point / extension frequency segment" in w and "[400000, 400001) Hz" in w
+            for w in row16["warnings"]
+        ))
+        row16b = steinmetz_loss_density("3C94", 400000.5, 0.05, 100, allow_extrapolation=True)
+        self.assertEqual(row16b["record_id"], "ferroxcube_3c94_row16")
+        self._assert_pv_matches_row(row16b, 400000.5, 0.05)
+
+        # 400001 Hz lies outside all 3C94 bands: strict rejection and allow-mode
+        # ambiguity are unchanged from before this fix.
+        with self.assertRaises(ValueError):
+            steinmetz_loss_density("3C94", 400001.0, 0.1, 100)
+        with self.assertRaises(ValueError) as ctx:
+            steinmetz_loss_density("3C94", 400001.0, 0.1, 100, allow_extrapolation=True)
+        self.assertIn("ambiguous", str(ctx.exception))
+
+        # 3F4 lower B floor 0 T is inferred, not vendor-declared (b=0 allowed, pv=0).
+        zero = steinmetz_loss_density("3F4", 1.0e6, 0.0, 100)
+        self.assertEqual(zero["record_id"], "ferroxcube_3f4_row29")
+        self.assertEqual(zero["pv_w_m3"], 0.0)
+        self.assertFalse(zero["extrapolation"])
+
+        f4 = steinmetz_loss_density("3F4", 1.0e6, 0.04, 100)
+        self.assertEqual(f4["conditions"]["record_b_range_t"], {"min": 0.0, "max": 0.05})
+        basis = f4["conditions"]["record_b_range_basis"]
+        self.assertFalse(basis["min_declared"])
+        self.assertTrue(basis["min_inferred"])
+        self.assertEqual(basis["min_source"], "inferred_nonnegative_floor_not_vendor_declared")
+        self.assertEqual(basis["max_source"], "b_max_t")
+        self.assertIn("not vendor-declared", basis["note"])
+        detail = f4["conditions"]["domain_assessment"]["b_pk_t"]["detail"]
+        self.assertIn("declared upper bound b_max_t=0.05 T", detail)
+        self.assertIn("implementation inference", detail)
+        self.assertIn("not vendor-declared", detail)
+        self.assertTrue(any(
+            "lower bound 0 T" in w
+            and "implementation inference" in w
+            and "not vendor-declared" in w
+            for w in f4["warnings"]
+        ))
+
+        pc = steinmetz_loss_density("PC95", 100e3, 0.1, 100)
+        pc_basis = pc["conditions"]["record_b_range_basis"]
+        self.assertTrue(pc_basis["min_declared"])
+        self.assertFalse(pc_basis["min_inferred"])
+        self.assertEqual(pc_basis["min_source"], "calculation_range_b_t")
+        self.assertFalse(any("lower bound 0 T" in w for w in pc["warnings"]))
+
 
 # ---------------------------------------------------------------------------
 # Synthetic dataset (temporary files only)
@@ -1577,6 +2118,108 @@ class TestSyntheticDataset(unittest.TestCase):
         self.assertEqual(over_b["record_id"], "syn_poly")
         self.assertTrue(over_b["extrapolation"])
         self.assertTrue(any("exceeds declared b_max_t=0.1" in reason for reason in over_b["extrapolation_reasons"]))
+
+    def test_default_temperature_bound_on_synthetic_polynomial_row(self) -> None:
+        with self.assertRaises(ValueError):
+            steinmetz_loss_density("SYN-E", 120e3, 0.08, 201.0, path=self.path)
+        with self.assertRaises(ValueError):
+            steinmetz_loss_density("SYN-E", 120e3, 0.08, -40.001, path=self.path)
+        for boundary in (-40.0, 200.0):
+            with self.subTest(boundary=boundary):
+                at_boundary = steinmetz_loss_density("SYN-E", 120e3, 0.08, boundary, path=self.path)
+                self.assertFalse(at_boundary["extrapolation"])
+                self.assertLessEqual(
+                    _rel_err(at_boundary["k_si"], _poly_k(self.by_id["syn_poly"], boundary)), 1e-12
+                )
+        over = steinmetz_loss_density(
+            "SYN-E", 120e3, 0.08, 201.0, allow_extrapolation=True, path=self.path
+        )
+        self.assertTrue(over["extrapolation"])
+        self.assertTrue(any(
+            "implementation temperature bound" in reason for reason in over["extrapolation_reasons"]
+        ))
+        self.assertLessEqual(_rel_err(over["k_si"], _poly_k(self.by_id["syn_poly"], 201.0)), 1e-12)
+        model = over["conditions"]["record_temperature_model"]
+        self.assertEqual(model["temperature_bound_c"], {"min": -40.0, "max": 200.0})
+        self.assertEqual(model["temperature_bound_source"], "implementation_default_not_vendor_declared")
+        self.assertFalse(model["temperature_validity_range_declared"])
+        self.assertTrue(model["temperature_bound_is_implementation_default"])
+        self.assertIn("not a vendor statement", model["temperature_bound_note"])
+
+        query = find_steinmetz_records(path=self.path, material="SYN-E", temperature_c=201.0)
+        self.assertEqual(query["matches"], [])
+        poly_exclusions = [
+            item for item in query["diagnostics"]["exclusions"] if item["record_id"] == "syn_poly"
+        ]
+        self.assertEqual(len(poly_exclusions), 1)
+        self.assertTrue(any(
+            "outside the implementation temperature bound" in reason
+            and "not a vendor statement" in reason
+            for reason in poly_exclusions[0]["reasons"]
+        ))
+        ok = find_steinmetz_records(
+            path=self.path, material="SYN-E", temperature_c=200.0, frequency_hz=120e3, b_pk_t=0.08
+        )
+        self.assertEqual([row["record_id"] for row in ok["matches"]], ["syn_poly"])
+
+    def test_declared_temperature_range_c_is_preferred_and_enforced(self) -> None:
+        record = _poly_record("syn_declared_range", "SYN-H", temperature_range_c=[20.0, 120.0])
+        path = _write_records(self.tmpdir, [record], "declared_temperature_range.jsonl")
+        result = steinmetz_loss_density("SYN-H", 120e3, 0.08, 80.0, path=path)
+        self.assertEqual(result["record_id"], "syn_declared_range")
+        self.assertFalse(result["extrapolation"])
+        self.assertLessEqual(_rel_err(result["k_si"], _poly_k(record, 80.0)), 1e-12)
+        model = result["conditions"]["record_temperature_model"]
+        self.assertEqual(model["temperature_bound_c"], {"min": 20.0, "max": 120.0})
+        self.assertEqual(model["temperature_bound_source"], "record_field:temperature_range_c")
+        self.assertTrue(model["temperature_validity_range_declared"])
+        self.assertFalse(model["temperature_bound_is_implementation_default"])
+        self.assertIn("temperature_range_c", model["temperature_bound_note"])
+        self.assertTrue(any(
+            "declares temperature_range_c [20, 120] C" in warning for warning in result["warnings"]
+        ))
+        self.assertFalse(any("implementation temperature bound" in warning for warning in result["warnings"]))
+
+        for boundary in (20.0, 120.0):
+            with self.subTest(boundary=boundary):
+                at_boundary = steinmetz_loss_density("SYN-H", 120e3, 0.08, boundary, path=path)
+                self.assertFalse(at_boundary["extrapolation"])
+
+        # 150 C lies inside the implementation default bound but outside the
+        # recorded temperature_range_c [20, 120] C -> must be rejected.
+        for out_temp in (19.0, 120.001, 150.0, 201.0):
+            with self.subTest(out_temp=out_temp):
+                with self.assertRaises(ValueError) as ctx:
+                    steinmetz_loss_density("SYN-H", 120e3, 0.08, out_temp, path=path)
+                self.assertIn("declared temperature_range_c [20, 120] C", str(ctx.exception))
+                allowed = steinmetz_loss_density(
+                    "SYN-H", 120e3, 0.08, out_temp, allow_extrapolation=True, path=path
+                )
+                self.assertTrue(allowed["extrapolation"])
+                self.assertTrue(any(
+                    "declared temperature_range_c [20, 120] C" in reason
+                    for reason in allowed["extrapolation_reasons"]
+                ))
+                expected_k = _poly_k(record, out_temp)
+                self.assertLessEqual(_rel_err(allowed["k_si"], expected_k), 1e-12)
+                expected_pv = volumetric_loss_steinmetz(
+                    120e3, 0.08, expected_k, record["alpha"], record["beta"]
+                )
+                self.assertLessEqual(_rel_err(allowed["pv_w_m3"], expected_pv), 1e-12)
+                self.assertTrue(any(
+                    warning.startswith("extrapolation:") for warning in allowed["warnings"]
+                ))
+
+        query = find_steinmetz_records(path=path, material="SYN-H", temperature_c=150.0)
+        self.assertEqual(query["matches"], [])
+        self.assertTrue(any(
+            "declared temperature_range_c [20, 120] C" in reason
+            for reason in query["diagnostics"]["exclusions"][0]["reasons"]
+        ))
+        ok = find_steinmetz_records(
+            path=path, material="SYN-H", temperature_c=120.0, frequency_hz=120e3, b_pk_t=0.08
+        )
+        self.assertEqual([row["record_id"] for row in ok["matches"]], ["syn_declared_range"])
 
     def test_inline_records_and_exports(self) -> None:
         result = steinmetz_loss_density(

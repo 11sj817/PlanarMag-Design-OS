@@ -1,0 +1,284 @@
+{
+  "schema_version": "plecs_live_probe_v1",
+  "capability": "M09_PLECS",
+  "generated_at": "2026-12-28T12:28:29+00:00",
+  "mode": "allow_rpc",
+  "status": "UNVERIFIED",
+  "verified_live": false,
+  "block_code": "RPC_PROBE_UNVERIFIED",
+  "blocked": true,
+  "rpc_call_attempted": true,
+  "live_simulation_executed": false,
+  "installation": {
+    "found": true,
+    "version": "4.7.5",
+    "version_source": "windows_file_versioninfo",
+    "primary_executable": "D:\\PLECS\\PLECS.exe",
+    "server_executable": "D:\\PLECS\\PLECS_server.exe",
+    "executables": [
+      "D:\\PLECS\\PLECS.exe",
+      "D:\\PLECS\\PLECS_server.exe"
+    ],
+    "examples_dir_exists": true,
+    "launch_attempted": false
+  },
+  "port_check": {
+    "host": "127.0.0.1",
+    "port": 1080,
+    "timeout_s": 1.0,
+    "listening": true,
+    "state": "LISTENING",
+    "error_type": null,
+    "error": null,
+    "probe": "tcp_connect_then_close_no_bytes_sent",
+    "checked_at": "2026-12-28T12:28:29+00:00",
+    "os_listener_table": {
+      "method": "netstat_read_only",
+      "command": "netstat -ano -p TCP",
+      "available": true,
+      "port": 1080,
+      "port_has_listening_socket": true,
+      "listening_entries": [
+        {
+          "local_address": "127.0.0.1:1080",
+          "pid": 39548
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-12-28T12:28:29+00:00"
+    }
+  },
+  "rpc_config": {
+    "source": "windows_registry",
+    "state": "enabled",
+    "enabled": true,
+    "port": 1080,
+    "endpoint": "http://127.0.0.1:1080/RPC2",
+    "host": "127.0.0.1",
+    "path": "/RPC2",
+    "registry_key": "HKCU\\Software\\Plexim\\PLECS4.7",
+    "settings_path": null,
+    "raw": {
+      "XmlRpcEnabled": "true",
+      "XmlRpcPort": 1080
+    },
+    "read_only": true,
+    "config_modified": false,
+    "notes": [
+      "Preferences are read only; this probe never writes PLECS settings.",
+      "Per the PLECS tutorial, PLECS must be restarted after changing the XML-RPC preference.",
+      "RPC connections are only accepted from clients on the same machine (localhost)."
+    ]
+  },
+  "rpc_probe": {
+    "attempted": true,
+    "method": "plecs.get",
+    "params": [
+      "__pm_dos_probe__"
+    ],
+    "allow_rpc_flag": true,
+    "result": {
+      "status": "UNVERIFIED",
+      "verified_live": false,
+      "called": false,
+      "network_call_attempted": true,
+      "connected": true,
+      "response_received": true,
+      "method": "plecs.get",
+      "host": "127.0.0.1",
+      "port": 1080,
+      "endpoint": "http://127.0.0.1:1080/RPC2",
+      "timeout_s": 1.5,
+      "timeout_clamped": false,
+      "allow_network_call": true,
+      "http_status": 200,
+      "result": null,
+      "fault_code": -32500,
+      "fault_string": "method execution error: Invalid component path: '__pm_dos_probe__'.",
+      "error": "XML-RPC fault -32500: method execution error: Invalid component path: '__pm_dos_probe__'.",
+      "error_type": "xmlrpc.client.Fault",
+      "live_simulation_executed": false
+    },
+    "reason": "RPC probe did not verify a live round-trip: XML-RPC fault -32500: method execution error: Invalid component path: '__pm_dos_probe__'."
+  },
+  "processes": {
+    "method": "tasklist_read_only",
+    "available": true,
+    "images_queried": [
+      "PLECS.exe",
+      "PLECS_server.exe"
+    ],
+    "processes": [
+      {
+        "image": "PLECS.exe",
+        "pid": 1764
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 4820
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 6224
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 11280
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 12364
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 13768
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 18108
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 21608
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 25064
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 34692
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 36152
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 37076
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 37112
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 38540
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 38748
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 38952
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 39548
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 42184
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 42388
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 48432
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 52232
+      },
+      {
+        "image": "PLECS.exe",
+        "pid": 62460
+      }
+    ],
+    "count": 22,
+    "pids": [
+      1764,
+      4820,
+      6224,
+      11280,
+      12364,
+      13768,
+      18108,
+      21608,
+      25064,
+      34692,
+      36152,
+      37076,
+      37112,
+      38540,
+      38748,
+      38952,
+      39548,
+      42184,
+      42388,
+      48432,
+      52232,
+      62460
+    ],
+    "plecs_exe_count": 22,
+    "server_exe_count": 0,
+    "error": null,
+    "checked_at": "2026-12-28T12:28:29+00:00",
+    "note": "Read-only process enumeration. Existing PLECS processes belong to the user; they were not started, stopped, signalled, restarted or modified by this probe."
+  },
+  "headless_batch_investigation": {
+    "verified_no_gui_batch_available": false,
+    "status": "UNVERIFIED",
+    "local_readonly_inspection": {
+      "install_dir": "D:\\PLECS",
+      "inspected": true,
+      "plecs_exe_present": true,
+      "plecs_server_exe_present": true,
+      "onlinehelp_dir_present": true,
+      "compact_help_files": [
+        "demoshelp.qch",
+        "helpcollection.qhc",
+        "octavehelp.qch",
+        "pilhelp.qch",
+        "plecshelp.qch"
+      ],
+      "plain_text_doc_files": [
+        "license.txt"
+      ],
+      "command_line_reference_found_in_plain_text_docs": false,
+      "executables_run": false,
+      "error": null
+    },
+    "documented_facts": [
+      "Official PLECS 5.0 docs, 'Simulation Scripts' (https://docs.plexim.com/plecs/5.0/scripting, read 2026-12-28): PLECS Standalone scripting is either Octave simulation scripts run inside PLECS, or the RPC interface where PLECS acts as a localhost HTTP server while running. The RPC interface is disabled by default and must be enabled in the PLECS preferences; the 'Command Line Interface' section on that page applies to PLECS Blockset in MATLAB/Simulink, not to PLECS Standalone batch mode.",
+      "Official PLECS demo docs, 'Buck Converter with Parameter Sweep' (https://docs.plexim.com/plecs-demos/power-supplies/buck-converter-with-parameter-sweep, read 2026-12-28): running an external Python RPC script requires the RPC interface enabled under PLECS Preferences + General with port 1080, and 'PLECS must be first started manually'.",
+      "Internal research note docs/research/github_maxwell_plecs_sources.md (2026-12-28) records the same official facts and a third-party note (TomBernoulli/PLECS-MCP, MIT) that PLECS exposes no headless switch that enables RPC.",
+      "These facts come from external documentation read for this probe; PLECS 4.7.5 on this machine was not executed, so any no-GUI/batch invocation for the local install remains UNVERIFIED."
+    ],
+    "not_attempted": [
+      "Running PLECS.exe or PLECS_server.exe with --help, -nogui, -batch or any other flag (would spawn a process/GUI; forbidden in this round)",
+      "Parsing the compressed Qt help collections (onlinehelp/*.qch) or changing PLECS preferences/registry",
+      "Any network request from this script to fetch documentation (facts above were read separately and are recorded statically)"
+    ],
+    "conclusion": "No verified no-GUI/batch invocation of PLECS 4.7.5 was established. The documented automation path remains XML-RPC/JSON-RPC over localhost against a PLECS instance that the user has started manually with the RPC interface enabled in Preferences. The presence of PLECS_server.exe in the install directory is not evidence of a supported batch interface. Status: UNVERIFIED."
+  },
+  "limits": [
+    "read-only local probe; PLECS.exe and PLECS_server.exe were not launched",
+    "no PLECS preference, registry value or model file was written; no existing PLECS process was started, stopped, signalled or restarted",
+    "this script never calls plecs.load/plecs.close/plecs.set/plecs.scope/plecs.simulate/plecs.analyze; live_simulation_executed is always false",
+    "a listening port alone does not prove that PLECS RPC is enabled or that a simulation can run",
+    "a TCP connect timeout is reported as not listening (listening=false, state=TIMEOUT); the read-only OS TCP table (netstat -ano -p TCP) is recorded alongside it as corroborating evidence",
+    "port and process observations are point-in-time; process and netstat enumeration are read-only and may be unavailable on non-Windows hosts",
+    "headless/no-GUI batch invocation of PLECS 4.7.5 is not established; findings are documentation-based and UNVERIFIED on this machine",
+    "with --allow-rpc only a single side-effect-free plecs.get probe is sent; an XML-RPC fault or transport error is recorded as UNVERIFIED and never proves simulation capability"
+  ],
+  "next_steps": [
+    "Observed: an RPC probe was attempted but did not produce a parsed XML-RPC result; see rpc_probe.result for the real error.",
+    "User action: open PLECS Preferences (General tab), confirm the RPC/XML-RPC interface is enabled with TCP port 1080, then fully close and manually restart PLECS so a fresh instance starts listening.",
+    "User action: confirm the restarted PLECS instance and explicitly authorize a live transport probe; then run: python scripts/run_plecs_live_probe.py --allow-rpc (side-effect-free plecs.get only).",
+    "After a VERIFIED_LIVE RPC round-trip and with separate explicit authorization, run only a PM-DOS-owned copy of a small model (never the user's LLC16K.plecs original) via plecs.load + plecs.simulate with a full run manifest; hardware remains NOT_RELEASED."
+  ]
+}

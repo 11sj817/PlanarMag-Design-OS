@@ -106,6 +106,17 @@ class SimulationStore:
     def _init_schema(self) -> None:
         con = self._connect()
         try:
+            # Avoid a no-op write transaction on an already-initialized DB.
+            # Previously every read-only report/figure open rewrote
+            # PRAGMA user_version and bumped the SQLite change counter, making
+            # the tracked database binary differ even though no row changed.
+            current_version = con.execute("PRAGMA user_version").fetchone()[0]
+            tables = {
+                row[0]
+                for row in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall()
+            }
+            if current_version == SCHEMA_VERSION and {"runs", "samples", "models", "active_rounds"} <= tables:
+                return
             con.executescript(_SCHEMA)
             con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             con.commit()

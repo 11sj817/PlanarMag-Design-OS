@@ -112,18 +112,31 @@ class TestExternalManifest(unittest.TestCase):
             self.assertEqual(path.stat().st_size, row["size"], f"size mismatch: {row['path']}")
             self.assertEqual(_sha256(path), row["sha256"], f"sha256 mismatch: {row['path']}")
 
+    @staticmethod
+    def _in_v013_scope(rel_posix: str) -> bool:
+        """v013 manifest owns datasets/external minus the v015 additions.
+
+        V0.1.5 adds ``planar3d/**`` and ``planar3d_benchmarks_v015.json``; those
+        are covered by ``tests/test_external_planar3d_data.py``.  Keeping the
+        exact-coverage/size checks scoped to v013 lets both revisions coexist.
+        """
+        return rel_posix != "planar3d_benchmarks_v015.json" and not rel_posix.startswith("planar3d/")
+
     def test_directory_contains_exactly_the_manifest_entries(self):
         on_disk = {
             p.relative_to(EXT).as_posix()
             for p in EXT.rglob("*")
-            if p.is_file() and p.name != "manifest_v013.json"
+            if p.is_file()
+            and p.name != "manifest_v013.json"
+            and self._in_v013_scope(p.relative_to(EXT).as_posix())
         }
-        self.assertEqual(on_disk, set(self.by_path), "unlisted or missing files under datasets/external")
+        self.assertEqual(on_disk, set(self.by_path), "unlisted or missing v013 files under datasets/external")
 
     def test_size_limits(self):
         total = 0
         for path in EXT.rglob("*"):
-            if path.is_file() and path.name != "manifest_v013.json":
+            rel = path.relative_to(EXT).as_posix()
+            if path.is_file() and path.name != "manifest_v013.json" and self._in_v013_scope(rel):
                 size = path.stat().st_size
                 total += size
                 self.assertLessEqual(size, MAX_SINGLE_BYTES, f"{path.name} exceeds 300 KB")

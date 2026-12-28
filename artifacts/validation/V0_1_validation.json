@@ -1,16 +1,16 @@
 {
-  "target_id": "PM-DOS-V0.1.4",
-  "version": "0.1.4",
+  "target_id": "PM-DOS-V0.1.5",
+  "version": "0.1.5",
   "base_version": "0.1.0",
-  "revision": "0.1.4",
-  "generated_at": "2026-12-28T05:55:37+00:00",
+  "revision": "0.1.5",
+  "generated_at": "2026-12-28T13:04:30+00:00",
   "overall_status": "VERIFIED_FOR_EXECUTED_SCOPE_WITH_OPEN_ISSUES_AND_UNVERIFIED_ITEMS",
   "hardware_release_status": "NOT_RELEASED",
-  "scope_statement": "Only the executed scope of PM-DOS V0.1.4 is assessed from repository evidence; no physical hardware, PCB fabrication, insulation, thermal or 800 V test is qualified. Hardware release status is NOT_RELEASED.",
+  "scope_statement": "Only the executed scope of PM-DOS V0.1.5 is assessed from repository evidence; no physical hardware, PCB fabrication, insulation, thermal or 800 V test is qualified. Hardware release status is NOT_RELEASED.",
   "version_info": {
-    "pyproject_version": "0.1.4",
-    "init_version": "0.1.4",
-    "version": "0.1.4",
+    "pyproject_version": "0.1.5",
+    "init_version": "0.1.5",
+    "version": "0.1.5",
     "consistent": true,
     "status": "VERIFIED",
     "errors": []
@@ -46,12 +46,12 @@
         "git_exists": true,
         "pyproject_exists": true,
         "src_exists": true,
-        "pyproject_version": "0.1.4",
-        "init_version": "0.1.4",
+        "pyproject_version": "0.1.5",
+        "init_version": "0.1.5",
         "version_consistent": true,
         "errors": []
       },
-      "measured_summary": "git=True; pyproject=0.1.4; __init__=0.1.4; consistent=True",
+      "measured_summary": "git=True; pyproject=0.1.5; __init__=0.1.5; consistent=True",
       "scope": null,
       "note": null
     },
@@ -221,7 +221,7 @@
       "id": "V01-10",
       "requirement": "Maxwell/PLECS/KiCad 接口检查与 KiCad 研究板 DRC 如实判定（不把接口存在当求解成功；drc_clean 必须为 True）",
       "status": "VERIFIED",
-      "evidence": "artifacts/capability/capability_report.json; artifacts/capability/kicad_via_coupon_drc.json; tests/test_kicad_integration.py",
+      "evidence": "artifacts/capability/capability_report.json; artifacts/capability/kicad_via_coupon_drc.json; tests/test_kicad_integration.py; artifacts/maxwell_via3d_validation/; artifacts/plecs_live/",
       "measured": {
         "kicad_live_board_saved": true,
         "drc_available": true,
@@ -232,12 +232,17 @@
         "drc_mismatches": [],
         "maxwell_live_solve_executed": false,
         "plecs_live_simulation_executed": false,
+        "maxwell_via3d_validation_status": "FAILED",
+        "maxwell_via3d_validation_campaign_complete": true,
+        "plecs_rpc_transport_reachable": true,
+        "plecs_llc_simulation_status": "FAILED",
+        "plecs_llc_live_simulation_executed": false,
         "issues": [],
         "test_module_status": "VERIFIED"
       },
-      "measured_summary": "kicad_build_saved=True; drc_clean=True; violations=0; unconnected=0; drc_report_consistent=True; maxwell_live=False; plecs_live=False; tests=VERIFIED",
-      "scope": "INTERFACES_PLUS_KICAD_DRC_STATUS_WITH_UNVERIFIED_LIVE_RUNS",
-      "note": "能力接口已验证不等于求解成功；KiCad DRC 未通过或 capability 与原始 DRC JSON 矛盾时该项为 FAILED（另见已知问题 KI-04）。"
+      "measured_summary": "kicad_build_saved=True; drc_clean=True; violations=0; unconnected=0; drc_report_consistent=True; capability maxwell_live=False; capability plecs_live=False; V0.1.5 maxwell_via_validation=FAILED; V0.1.5 plecs_simulate=FAILED; tests=VERIFIED",
+      "scope": "INTERFACES_PLUS_KICAD_DRC_STATUS_WITH_EXTERNAL_LIVE_EVIDENCE",
+      "note": "能力接口已验证不等于求解成功；KiCad DRC 未通过或 capability 与原始 DRC JSON 矛盾时该项为 FAILED（另见已知问题 KI-04）。外部真实求解状态仅在 measured 中补充记录，不混同 capability 探针字段。"
     },
     {
       "id": "V01-11",
@@ -595,18 +600,18 @@
       "evidence": "artifacts/test_log.txt",
       "measured": {
         "available": true,
-        "ran": 723,
-        "seconds": 61.289,
+        "ran": 1090,
+        "seconds": 53.436,
         "ok": true,
         "complete_format": true,
-        "passed_lines": 718,
-        "result_lines": 723,
-        "skipped": 5,
+        "passed_lines": 1081,
+        "result_lines": 1090,
+        "skipped": 9,
         "failed_tests": [],
         "reason": "",
-        "final_line": "OK (skipped=5)"
+        "final_line": "OK (skipped=9)"
       },
-      "measured_summary": "available=True; Ran=723; OK=True; complete_format=True; passed_lines=718; skipped=5; reason=none",
+      "measured_summary": "available=True; Ran=1090; OK=True; complete_format=True; passed_lines=1081; skipped=9; reason=none",
       "scope": null,
       "note": null
     },
@@ -616,7 +621,7 @@
       "status": "VERIFIED",
       "evidence": "artifacts/V0_1_RUN_REPORT.md; artifacts/validation/V0_1_validation.json; artifacts/DELIVERY_MANIFEST.json; artifacts/validation/delivery_manifest_verification.json",
       "measured": {
-        "key_files_total": 542,
+        "key_files_total": 628,
         "preexisting_missing": [],
         "generated_by_this_run": [
           "artifacts/DELIVERY_MANIFEST.json",
@@ -627,41 +632,49 @@
         ],
         "manifest_verification": "manifest written and verified file-by-file (SHA-256) after report/validation; build fails on mismatch"
       },
-      "measured_summary": "key_files=542; preexisting_missing=0; post-write SHA-256 verification recorded separately",
+      "measured_summary": "key_files=628; preexisting_missing=0; post-write SHA-256 verification recorded separately",
       "scope": null,
       "note": null
     },
     {
       "id": "V01-19",
-      "requirement": "20 个并行子代理完成 V0.1.2 优化/GitHub调研并由主会话复核整合（需可核验记录）",
+      "requirement": "每轮 20 个并行子代理推进真实求解/数据/审计并由主会话复核整合（需可核验机读记录）",
       "status": "VERIFIED",
-      "evidence": "artifacts/validation/subagent_audit.json (expected if claimed); docs/architecture/status_matrix.md; report section 7 (narrative)",
+      "evidence": "artifacts/validation/subagent_audit_v015.json (machine-readable); docs/architecture/status_matrix.md; report section 7/10b",
       "measured": {
         "machine_readable_record": true,
-        "file": "artifacts/validation/subagent_audit.json",
+        "file": "artifacts/validation/subagent_audit_v015.json",
+        "schema": "pmdos_subagent_audit_v015",
+        "target_revision": "0.1.5",
         "launched": 20,
-        "returned": 20
+        "returned": 20,
+        "state": "all_returned",
+        "followups": 2
       },
-      "measured_summary": "record=artifacts/validation/subagent_audit.json; launched=20; returned=20",
+      "measured_summary": "record=artifacts/validation/subagent_audit_v015.json; launched=20; returned=20; followups=2",
       "scope": null,
-      "note": "V0.1.2 起提供 artifacts/validation/subagent_audit.json 机读记录（launched=20/returned=20）；其内容仍需与主会话复核后的代码/测试/报告一致，子代理自述不作为独立验收。"
+      "note": "优先读取最新的 artifacts/validation/subagent_audit_v015.json（其次 v013/v014、V0.1.2 基记录）；子代理自述不作为独立验收，主会话复核结果单独记录。"
     },
     {
       "id": "V01-20",
       "requirement": "Maxwell 3D/涡流实跑、PLECS 实跑、L4 实验校准、AC 涡流损耗、制造放行",
       "status": "UNVERIFIED",
-      "evidence": "artifacts/capability/capability_report.json; databases/simulation_factory.sqlite; artifacts/capability/kicad_via_coupon_drc.json",
+      "evidence": "artifacts/capability/capability_report.json; databases/simulation_factory.sqlite; artifacts/maxwell_via3d_validation/; artifacts/plecs_live/; artifacts/data_factory/femm_ac_probe/",
       "measured": {
-        "maxwell_live_solve_executed": false,
-        "plecs_live_simulation_executed": false,
+        "capability_maxwell_live_solve_executed": false,
+        "capability_plecs_live_simulation_executed": false,
+        "external_maxwell_via3d_validation_status": "FAILED",
+        "external_plecs_rpc_transport_reachable": true,
+        "external_plecs_simulation_status": "FAILED",
+        "external_plecs_live_simulation_executed": false,
         "l4_samples_in_db": 0,
         "femm_ac_eddy_current": "NOT_RUN / NOT_SUPPORTED_BY_FEMM_CURRENT_FLOW; only DC 2-D current-flow was executed; AC/3-D copper-loss solver not run",
         "drc_clean": true,
         "hardware_release_status": "NOT_RELEASED"
       },
-      "measured_summary": "maxwell_live=False; plecs_live=False; L4_samples=0; drc_clean=True; NOT_RELEASED",
+      "measured_summary": "capability maxwell_live=False; capability plecs_live=False; external maxwell via validation=FAILED; external PLECS simulate=FAILED; L4_samples=0; drc_clean=True; NOT_RELEASED (L4/manufacturing/full-production AC still out of executed scope)",
       "scope": "OUT_OF_EXECUTED_SCOPE",
-      "note": "明确不在已执行范围内；未伪造任何结果。"
+      "note": "明确不在已执行范围内（L4 实验/制造放行/生产级模型）；Maxwell/PLECS 的真实尝试及失败已同步记录，但无波形/生产级 AC 验证；未伪造任何结果。"
     }
   ],
   "checks_summary": {
@@ -806,9 +819,9 @@
   ],
   "dynamic_checks": {
     "version": {
-      "pyproject_version": "0.1.4",
-      "init_version": "0.1.4",
-      "version": "0.1.4",
+      "pyproject_version": "0.1.5",
+      "init_version": "0.1.5",
+      "version": "0.1.5",
       "consistent": true,
       "status": "VERIFIED",
       "errors": []
@@ -1034,16 +1047,16 @@
     "tests": {
       "available": true,
       "log": "artifacts/test_log.txt",
-      "ran": 723,
-      "seconds": 61.289,
+      "ran": 1090,
+      "seconds": 53.436,
       "ok": true,
       "status": "VERIFIED",
       "complete_format": true,
-      "passed_lines": 718,
-      "result_lines": 723,
-      "skipped": 5,
+      "passed_lines": 1081,
+      "result_lines": 1090,
+      "skipped": 9,
       "failed_tests": [],
-      "final_line": "OK (skipped=5)",
+      "final_line": "OK (skipped=9)",
       "reason": "",
       "modules": {
         "test_ac_crosscheck": {
@@ -1088,6 +1101,18 @@
           "skipped": 0,
           "other": 0
         },
+        "test_compare_ac_models": {
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_compare_dowell_femm_scan": {
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_core_loss": {
           "passed": 17,
           "failed": 0,
@@ -1100,8 +1125,14 @@
           "skipped": 0,
           "other": 0
         },
+        "test_core_loss_examples": {
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_core_materials": {
-          "passed": 36,
+          "passed": 46,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1120,6 +1151,12 @@
         },
         "test_curated_benchmark_points": {
           "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_curated_benchmark_points_v015": {
+          "passed": 12,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1154,10 +1191,22 @@
           "skipped": 0,
           "other": 0
         },
+        "test_external_planar3d_data": {
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_factory_dedup": {
           "passed": 10,
           "failed": 0,
           "skipped": 0,
+          "other": 0
+        },
+        "test_femm_ac_airbox_sensitivity": {
+          "passed": 21,
+          "failed": 0,
+          "skipped": 1,
           "other": 0
         },
         "test_femm_ac_foil_scan": {
@@ -1172,8 +1221,26 @@
           "skipped": 0,
           "other": 0
         },
+        "test_femm_ac_mesh_convergence": {
+          "passed": 25,
+          "failed": 0,
+          "skipped": 1,
+          "other": 0
+        },
+        "test_femm_ac_multilayer": {
+          "passed": 28,
+          "failed": 0,
+          "skipped": 1,
+          "other": 0
+        },
         "test_femm_ac_probe": {
           "passed": 13,
+          "failed": 0,
+          "skipped": 1,
+          "other": 0
+        },
+        "test_femm_ac_two_foil": {
+          "passed": 16,
           "failed": 0,
           "skipped": 1,
           "other": 0
@@ -1244,6 +1311,12 @@
           "skipped": 0,
           "other": 0
         },
+        "test_maxwell_planar3d_runner": {
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_maxwell_via3d_runner": {
           "passed": 36,
           "failed": 0,
@@ -1256,8 +1329,32 @@
           "skipped": 0,
           "other": 0
         },
+        "test_maxwell_via_validation": {
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_maxwell_via_validation_script": {
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_oa_benchmark_extraction_v015": {
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_oa_case_extraction": {
           "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_ood_family_check": {
+          "passed": 11,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1276,6 +1373,12 @@
         },
         "test_plecs_live_probe": {
           "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_plecs_llc_sim_script": {
+          "passed": 59,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1539,7 +1642,7 @@
       }
     },
     "manifest": {
-      "key_files_total": 542,
+      "key_files_total": 628,
       "preexisting_missing": [],
       "generated_by_this_run": [
         "artifacts/DELIVERY_MANIFEST.json",
@@ -1553,16 +1656,16 @@
   "tests": {
     "available": true,
     "log": "artifacts/test_log.txt",
-    "ran": 723,
-    "seconds": 61.289,
+    "ran": 1090,
+    "seconds": 53.436,
     "ok": true,
     "status": "VERIFIED",
     "complete_format": true,
-    "passed_lines": 718,
-    "result_lines": 723,
-    "skipped": 5,
+    "passed_lines": 1081,
+    "result_lines": 1090,
+    "skipped": 9,
     "failed_tests": [],
-    "final_line": "OK (skipped=5)",
+    "final_line": "OK (skipped=9)",
     "reason": "",
     "modules": {
       "test_ac_crosscheck": {
@@ -1607,6 +1710,18 @@
         "skipped": 0,
         "other": 0
       },
+      "test_compare_ac_models": {
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_compare_dowell_femm_scan": {
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_core_loss": {
         "passed": 17,
         "failed": 0,
@@ -1619,8 +1734,14 @@
         "skipped": 0,
         "other": 0
       },
+      "test_core_loss_examples": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_core_materials": {
-        "passed": 36,
+        "passed": 46,
         "failed": 0,
         "skipped": 0,
         "other": 0
@@ -1639,6 +1760,12 @@
       },
       "test_curated_benchmark_points": {
         "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_curated_benchmark_points_v015": {
+        "passed": 12,
         "failed": 0,
         "skipped": 0,
         "other": 0
@@ -1673,10 +1800,22 @@
         "skipped": 0,
         "other": 0
       },
+      "test_external_planar3d_data": {
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_factory_dedup": {
         "passed": 10,
         "failed": 0,
         "skipped": 0,
+        "other": 0
+      },
+      "test_femm_ac_airbox_sensitivity": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 1,
         "other": 0
       },
       "test_femm_ac_foil_scan": {
@@ -1691,8 +1830,26 @@
         "skipped": 0,
         "other": 0
       },
+      "test_femm_ac_mesh_convergence": {
+        "passed": 25,
+        "failed": 0,
+        "skipped": 1,
+        "other": 0
+      },
+      "test_femm_ac_multilayer": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 1,
+        "other": 0
+      },
       "test_femm_ac_probe": {
         "passed": 13,
+        "failed": 0,
+        "skipped": 1,
+        "other": 0
+      },
+      "test_femm_ac_two_foil": {
+        "passed": 16,
         "failed": 0,
         "skipped": 1,
         "other": 0
@@ -1763,6 +1920,12 @@
         "skipped": 0,
         "other": 0
       },
+      "test_maxwell_planar3d_runner": {
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_maxwell_via3d_runner": {
         "passed": 36,
         "failed": 0,
@@ -1775,8 +1938,32 @@
         "skipped": 0,
         "other": 0
       },
+      "test_maxwell_via_validation": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_maxwell_via_validation_script": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_oa_benchmark_extraction_v015": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_oa_case_extraction": {
         "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_ood_family_check": {
+        "passed": 11,
         "failed": 0,
         "skipped": 0,
         "other": 0
@@ -1795,6 +1982,12 @@
       },
       "test_plecs_live_probe": {
         "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_plecs_llc_sim_script": {
+        "passed": 59,
         "failed": 0,
         "skipped": 0,
         "other": 0
@@ -2028,17 +2221,23 @@
     }
   },
   "subagent_audit": {
-    "machine_readable_record": false,
-    "note": "No machine-readable subagent launch/return artifact found in repository; narrative only in report section 7. V01-19 is UNVERIFIED."
+    "machine_readable_record": true,
+    "file": "artifacts/validation/subagent_audit_v015.json",
+    "launched": 20,
+    "returned": 20,
+    "target_revision": "0.1.5",
+    "state": "all_returned",
+    "followups": 2,
+    "v01_19_status": "VERIFIED",
+    "note": "Latest machine-readable round audit record; subagent claims are not independent acceptance. Parent integration and re-checks are recorded in the report."
   },
   "unverified_or_not_implemented": [
-    "Maxwell 3D / eddy-current live solve and 3D scan (capability live_solve_executed=False)",
-    "PLECS system simulation and real LLC waveform extraction (capability live_simulation_executed=False)",
-    "FEMM AC eddy-current winding loss (FEMM current-flow is DC 2-D only)",
-    "L4 measurements, thermal calibration, insulation/partial-discharge/EMC and hardware release (L4 samples in DB = 0; hardware release = NOT_RELEASED)",
+    "Production-grade Maxwell 3D transformer/full-winding model and calibrated multi-frequency/multi-level-mesh via benchmark (V0.1.5 via validation status=FAILED; required 400 kHz/fine-mesh cases failed in AEDT; only V0.1.4 100 kHz coarse exact reproduction solved)",
+    "PLECS LLC16K system waveform extraction: RPC transport reachable and load/close succeeded, but bounded simulations failed with server maximum-runtime faults (plecs_simulate_status=FAILED, live_simulation_executed=False); no waveform/loss result",
+    "Production AC winding-loss adapter/proxy: FEMM 2-D AC probes, foil/two-foil/multilayer scans and mesh/air-box sensitivity exist as L2 research evidence only; no core/via/3-D/termination integration, no AC/coupled surrogate training",
+    "L4 measurements, thermal calibration, insulation/partial-discharge/EMC and hardware release (L4 samples in DB = 0; hardware release = NOT_RELEASED; V0.1.5 L4 validation plan is documentation only)",
     "KiCad manufacturing release (research coupon DRC drc_clean=True, violations=0, unconnected=0; no Gerber/drill release package)",
     "Independent unseen geometry family beyond r3_staggered for VERIFY2; TEST and VERIFY2 share family=['r3_staggered']; VERIFY2 points n=5 (DB=5), VERIFY2-overlap duplicate groups=0",
-    "Literature full-text distillation beyond curated records; remaining catalog records are CATALOGED only",
-    "Machine-readable subagent launch/return audit record is absent (V01-19 is UNVERIFIED; report section 7 is narrative only)"
+    "Literature full-text distillation beyond curated records; remaining catalog records are CATALOGED only; 20 curated benchmarks remain CURATED_NOT_REPRODUCED (1 L0 thermal reproducible, 1 partial sanity, 8 not directly reproducible)"
   ]
 }

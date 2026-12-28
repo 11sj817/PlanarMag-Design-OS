@@ -20,8 +20,12 @@ conservative:
   - Ferroxcube workbook rows carry ``temperature_factor``
     (``k_SI(T) = Cm * (ct2*T_c^2 - ct1*T_c + ct0)``) and follow the workbook
     frequency rule ``f_min_hz <= f < f_max_hz``.  The vendor polynomial is
-    evaluated at the requested temperature; the dataset records no temperature
-    validity range, which is surfaced as a warning.
+    evaluated at the requested temperature only inside a temperature bound: a
+    recorded ``temperature_range_c`` when present, otherwise the conservative
+    implementation default ``POLYNOMIAL_TEMPERATURE_BOUNDS_C`` (-40..200 degC),
+    which is explicitly marked as an implementer boundary, NOT a vendor
+    statement (v013 records no temperature range field).  Outside the bound a
+    ``ValueError`` is raised unless ``allow_extrapolation=True``.
   - TDK PC95 datasheet rows have discrete temperatures (``temp_c``), a closed
     printed calculation range ``f_min_hz <= f <= f_max_hz`` and
     ``calculation_range_b_t`` (50-200 mT).  No temperature interpolation rule
@@ -31,6 +35,25 @@ conservative:
     ``temp_c``) and only cover an exact reference-point query.  Their ``k`` is
     not printed by the tool; ``k_SI`` is derived from the printed ``P_vsin``
     with the tool formula and a warning is attached.
+
+Additional transparency metadata / warnings (they do not change numeric
+values or the existing rejection logic):
+
+* overlapping declared frequency bands of same-material records (e.g. 3C98
+  ``[100000, 100001)`` and ``[300000, 300001)`` Hz) are reported by
+  ``find_steinmetz_records`` (``diagnostics.overlap`` + ``'overlap:'`` match
+  warnings) and by ``steinmetz_loss_density`` (``'overlap:'`` warnings and
+  ``conditions.frequency_overlap``) even when an explicit ``record_id`` is
+  passed or only one record matches after filtering;
+* gaps between same-material declared bands (e.g. the 1 Hz 3F36 gaps
+  ``[499999, 500000)`` and ``[799999, 800000)`` Hz) are reported in
+  ``diagnostics.frequency_gap`` / error notes / ``'gap:'`` warnings while the
+  existing refusal/ambiguity logic is preserved unchanged;
+* 1 Hz single-point/extension segments (3C94 row16, 3F4 row30) carry a
+  dedicated warning; and the inferred lower flux-density floor 0 T for rows
+  that only declare ``b_max_t`` (3F4) is labelled in
+  ``conditions.record_b_range_basis`` as an implementation inference rather
+  than a vendor-declared lower bound.
 
 All returned values are *research-only reference estimates* (L0 numerical
 work); the dataset rows are NOT validated design inputs and hardware remains
@@ -53,6 +76,7 @@ __all__ = [
     "DATASET_RELATIVE_PATH",
     "DEFAULT_DATASET_PATH",
     "ALLOWED_VERIFICATION_STATUSES",
+    "POLYNOMIAL_TEMPERATURE_BOUNDS_C",
     "load_steinmetz_records",
     "find_steinmetz_records",
     "steinmetz_loss_density",
@@ -76,6 +100,17 @@ ALLOWED_VERIFICATION_STATUSES = frozenset(
 F_UNIT_SCALE = {"Hz": 1.0, "kHz": 1.0e3}
 B_UNIT_SCALE = {"T": 1.0, "mT": 1.0e-3}
 P_UNIT_SCALE = {"W/m^3": 1.0, "mW/cm^3": 1.0e3, "kW/m^3": 1.0e3}
+
+# Implementation-side temperature boundary for records with a vendor
+# ``temperature_factor`` polynomial (the 21 Ferroxcube workbook rows).
+# The v013 dataset records NO temperature validity range field (only ``temp_c``
+# evaluation points and the polynomial coefficients; see README section 4), so
+# this conservative [-40, 200] degC limit is an IMPLEMENTER boundary, NOT a
+# vendor statement.  If a record provides ``temperature_range_c`` [min, max],
+# that recorded range is used instead (the field does not occur in v013).
+POLYNOMIAL_TEMPERATURE_BOUNDS_C = (-40.0, 200.0)
+_TEMPERATURE_BOUND_DEFAULT_SOURCE = "implementation_default_not_vendor_declared"
+_TEMPERATURE_BOUND_FIELD_SOURCE = "record_field:temperature_range_c"
 
 # Required fields of a dataset row.  ``k_value_SI_per_m3_Hz_T`` is handled
 # separately: it may be absent/null on an incomplete record, which loads but
@@ -435,6 +470,28 @@ def _validate_record(obj: Any, loc: str) -> None:
                     f"Cm*temperature_factor={expected!r}"
                 )
 
+    if obj.get("temperature_range_c") is not None:
+        # Optional future/declared temperature range [min, max] degC for
+        # polynomial rows; not present in v013.  It takes precedence over the
+        # implementation default boundary when recorded.
+        if "temperature_factor" not in obj:
+            raise ValueError(f"{loc}: temperature_range_c is only supported on temperature_factor rows")
+        tr = obj["temperature_range_c"]
+        if not isinstance(tr, (list, tuple)) or len(tr) != 2:
+            raise ValueError(
+                f"{loc}: field 'temperature_range_c' must be a two-element numeric list [min, max] degC, got {tr!r}"
+            )
+        for item in tr:
+            if not _is_number(item) or not math.isfinite(float(item)):
+                raise ValueError(f"{loc}: temperature_range_c must contain finite numbers, got {tr!r}")
+        tr_low, tr_high = float(tr[0]), float(tr[1])
+        if not (-273.15 < tr_low < tr_high):
+            raise ValueError(f"{loc}: temperature_range_c must satisfy -273.15 < min < max, got {tr!r}")
+        if not (tr_low <= temp_c <= tr_high):
+            raise ValueError(
+                f"{loc}: temp_c={temp_c!r} is outside the recorded temperature_range_c {tr!r}"
+            )
+
     if obj.get("calculation_range_hz") is not None:
         lo, hi = _validate_pair(loc, "calculation_range_hz", obj["calculation_range_hz"], allow_zero_low=False)
         if f_min is not None and f_max is not None:
@@ -607,14 +664,21 @@ def _frequency_range(record: dict[str, Any]) -> tuple[float, float, bool] | None
     return float(low), float(high), ("temperature_factor" not in record)
 
 
-def _b_range(record: dict[str, Any]) -> tuple[float, float] | None:
-    """Declared flux-density range [b_min, b_max] or None when b_max is absent."""
+def _b_range(record: dict[str, Any]) -> tuple[float, float, bool] | None:
+    """Return (b_min, b_max, b_min_declared) or None when b_max_t is absent.
+
+    ``b_max_t`` is always the recorded upper bound.  A recorded lower bound
+    exists only through ``calculation_range_b_t`` (TDK PC95: 0.05 T); when that
+    field is absent, ``b_min = 0`` is an implementation inference from the
+    physical non-negativity of flux density, NOT a vendor-declared bound.
+    """
     high = record.get("b_max_t")
     if high is None:
         return None
     calc = record.get("calculation_range_b_t")
-    low = float(calc[0]) if calc is not None else 0.0
-    return low, float(high)
+    if calc is not None:
+        return float(calc[0]), float(high), True
+    return 0.0, float(high), False
 
 
 def _assess_frequency(record: dict[str, Any], frequency_hz: float) -> dict[str, Any]:
@@ -659,15 +723,30 @@ def _assess_frequency(record: dict[str, Any], frequency_hz: float) -> dict[str, 
 def _assess_flux_density(record: dict[str, Any], b_pk_t: float) -> dict[str, Any]:
     declared = _b_range(record)
     if declared is not None:
-        low, high = declared
-        detail = f"declared flux-density range [{_num(low)}, {_num(high)}] T (b_max_t={_num(high)} T)"
+        low, high, low_declared = declared
+        if low_declared:
+            detail = (
+                f"declared flux-density range [{_num(low)}, {_num(high)}] T "
+                f"(calculation_range_b_t / b_max_t={_num(high)} T)"
+            )
+        else:
+            detail = (
+                f"declared upper bound b_max_t={_num(high)} T; lower bound 0 T is an implementation "
+                "inference (not vendor-declared)"
+            )
         if low <= b_pk_t <= high:
             return {"status": "in_declared_range", "covered": True, "detail": detail}
         if b_pk_t < low:
-            reason = (
-                f"b_pk_t={_num(b_pk_t)} is below the declared calculation range minimum "
-                f"{_num(low)} T (declared range {detail})"
-            )
+            if low_declared:
+                reason = (
+                    f"b_pk_t={_num(b_pk_t)} is below the declared calculation range minimum "
+                    f"{_num(low)} T (declared range {detail})"
+                )
+            else:
+                reason = (
+                    f"b_pk_t={_num(b_pk_t)} is below the inferred lower bound 0 T "
+                    f"(only b_max_t={_num(high)} T is vendor-declared)"
+                )
         else:
             reason = f"b_pk_t={_num(b_pk_t)} exceeds declared b_max_t={_num(high)} T"
         return {"status": "violation", "covered": False, "detail": detail, "reason": reason}
@@ -694,13 +773,68 @@ def _assess_flux_density(record: dict[str, Any], b_pk_t: float) -> dict[str, Any
     }
 
 
+def _temperature_bound(record: dict[str, Any]) -> dict[str, Any] | None:
+    """Temperature applicability bound for a ``temperature_factor`` row.
+
+    Prefers a recorded ``temperature_range_c`` [min, max] when present.  v013
+    has no such field, so the conservative implementation default
+    ``POLYNOMIAL_TEMPERATURE_BOUNDS_C`` = (-40, 200) degC applies and is marked
+    as an implementer boundary, NOT a vendor declaration.
+    """
+    if "temperature_factor" not in record:
+        return None
+    declared = record.get("temperature_range_c")
+    if declared is not None:
+        low, high = float(declared[0]), float(declared[1])
+        return {
+            "min_c": low,
+            "max_c": high,
+            "declared": True,
+            "source": _TEMPERATURE_BOUND_FIELD_SOURCE,
+            "note": f"recorded in field 'temperature_range_c' [{_num(low)}, {_num(high)}] C",
+        }
+    low, high = POLYNOMIAL_TEMPERATURE_BOUNDS_C
+    return {
+        "min_c": low,
+        "max_c": high,
+        "declared": False,
+        "source": _TEMPERATURE_BOUND_DEFAULT_SOURCE,
+        "note": (
+            f"implementation temperature bound [{_num(low)}, {_num(high)}] C applied because "
+            "the dataset declares no temperature validity range for temperature_factor rows; "
+            "this bound is an implementer limit, not a vendor statement"
+        ),
+    }
+
+
 def _assess_temperature(record: dict[str, Any], temperature_c: float) -> dict[str, Any]:
     if "temperature_factor" in record:
+        bound = _temperature_bound(record)
+        assert bound is not None  # temperature_factor present
         detail = (
             "vendor temperature_factor polynomial k_SI(T) = Cm*(ct2*T_c^2 - ct1*T_c + ct0); "
-            "no temperature validity range is declared in the dataset"
+            + bound["note"]
         )
-        return {"status": "temperature_polynomial", "covered": True, "detail": detail}
+        if bound["min_c"] <= temperature_c <= bound["max_c"]:
+            return {"status": "temperature_polynomial", "covered": True, "detail": detail}
+        if bound["declared"]:
+            reason = (
+                f"temperature_c={_num(temperature_c)} is outside the record's declared "
+                f"temperature_range_c [{_num(bound['min_c'])}, {_num(bound['max_c'])}] C"
+            )
+        else:
+            reason = (
+                f"temperature_c={_num(temperature_c)} is outside the implementation temperature "
+                f"bound [{_num(bound['min_c'])}, {_num(bound['max_c'])}] C applied to "
+                "temperature_factor rows (the dataset declares no temperature validity range; "
+                "this bound is an implementer limit, not a vendor statement)"
+            )
+        return {
+            "status": "temperature_out_of_range",
+            "covered": False,
+            "detail": detail,
+            "reason": reason,
+        }
     stored = float(record["temp_c"])
     if _close(temperature_c, stored, rel_tol=0.0):
         detail = f"discrete temp_c={_num(stored)} C"
@@ -727,6 +861,191 @@ def _assess_record(
         "b_pk_t": _assess_flux_density(record, b_pk_t),
         "temperature_c": _assess_temperature(record, temperature_c),
     }
+
+
+def _frequency_range_metadata(record: dict[str, Any]) -> dict[str, Any] | None:
+    declared = _frequency_range(record)
+    if declared is None:
+        return None
+    low, high, inclusive = declared
+    return {
+        "min": low,
+        "max": high,
+        "upper_inclusive": inclusive,
+        "rule": "[f_min, f_max]" if inclusive else "[f_min, f_max)",
+    }
+
+
+def _frequency_range_text(record: dict[str, Any]) -> str:
+    declared = _frequency_range(record)
+    if declared is None:
+        return "(no declared frequency range)"
+    low, high, inclusive = declared
+    bracket = "]" if inclusive else ")"
+    return f"[{_num(low)}, {_num(high)}{bracket} Hz"
+
+
+def _declared_frequency_covers(record: dict[str, Any], frequency_hz: float) -> bool:
+    declared = _frequency_range(record)
+    if declared is None:
+        return False
+    low, high, inclusive = declared
+    return (low <= frequency_hz <= high) if inclusive else (low <= frequency_hz < high)
+
+
+def _temperature_overlap_key(
+    record: dict[str, Any], temperature_c: float | None
+) -> tuple[Any, ...] | None:
+    """Group key separating mutually-exclusive discrete-temperature variants.
+
+    Without a query temperature, discrete-temperature rows at different
+    ``temp_c`` are variants (e.g. PC95 25..140 C), not frequency overlaps;
+    rows with a vendor temperature polynomial are grouped together.  When a
+    query temperature is supplied, all records compatible with that
+    temperature share one group (polynomial rows plus exact-matching discrete
+    rows) so overlapping declared bands at that temperature are detected.
+    """
+    if "temperature_factor" in record:
+        return ("polynomial",) if temperature_c is None else ("query_compatible",)
+    if temperature_c is not None:
+        if _close(temperature_c, float(record["temp_c"]), rel_tol=0.0):
+            return ("query_compatible",)
+        return None
+    return ("discrete", float(record["temp_c"]))
+
+
+def _overlap_groups(
+    records: list[dict[str, Any]],
+    frequency_hz: float,
+    *,
+    temperature_c: float | None = None,
+    material: str | None = None,
+    manufacturer: str | None = None,
+) -> list[dict[str, Any]]:
+    """Same-material records whose declared frequency bands all cover a query.
+
+    Only groups with at least two non-mutually-exclusive records are returned.
+    ``record_id`` filtering is intentionally NOT applied by callers before this
+    helper so explicit ``record_id`` selection still reports overlaps.
+    """
+    buckets: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    for record in records:
+        if material is not None and not _eq_ci(record["material"], material):
+            continue
+        if manufacturer is not None and not _eq_ci(record["manufacturer"], manufacturer):
+            continue
+        if not _declared_frequency_covers(record, frequency_hz):
+            continue
+        temp_key = _temperature_overlap_key(record, temperature_c)
+        if temp_key is None:
+            continue
+        key = (
+            record["material"].strip().casefold(),
+            record["manufacturer"].strip().casefold(),
+            temp_key,
+        )
+        buckets.setdefault(key, []).append(record)
+
+    groups: list[dict[str, Any]] = []
+    for records_in_group in buckets.values():
+        if len(records_in_group) < 2:
+            continue
+        ordered = sorted(
+            records_in_group,
+            key=lambda rec: (float(rec["f_min_hz"]), float(rec["f_max_hz"]), rec["record_id"]),
+        )
+        ranges = {rec["record_id"]: _frequency_range_metadata(rec) for rec in ordered}
+        record_ids = [rec["record_id"] for rec in ordered]
+        description = "; ".join(
+            f"{rec['record_id']} {_frequency_range_text(rec)}" for rec in ordered
+        )
+        groups.append(
+            {
+                "material": ordered[0]["material"],
+                "manufacturer": ordered[0]["manufacturer"],
+                "frequency_hz": float(frequency_hz),
+                "record_ids": record_ids,
+                "ranges": ranges,
+                "message": (
+                    f"frequency_hz={_num(frequency_hz)} lies in overlapping declared frequency "
+                    f"ranges of {len(record_ids)} same-material record(s) for material "
+                    f"{ordered[0]['material']!r}: {description}; multiple same-material records "
+                    "cover this frequency (overlap/ambiguity)"
+                ),
+            }
+        )
+    return groups
+
+
+def _material_frequency_gaps(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Positive gaps between declared frequency bands of same material/manufacturer.
+
+    Uses only the recorded ``f_min_hz``/``f_max_hz`` bounds and their documented
+    interval convention; nothing is widened or invented.
+    """
+    grouped: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for record in records:
+        if _frequency_range(record) is None:
+            continue
+        key = (record["material"].strip().casefold(), record["manufacturer"].strip().casefold())
+        grouped.setdefault(key, []).append(record)
+
+    gaps: list[dict[str, Any]] = []
+    for records_in_group in grouped.values():
+        ordered = sorted(
+            records_in_group,
+            key=lambda rec: (float(rec["f_min_hz"]), float(rec["f_max_hz"]), rec["record_id"]),
+        )
+        end: float | None = None
+        end_record: dict[str, Any] | None = None
+        for record in ordered:
+            declared = _frequency_range(record)
+            assert declared is not None
+            low, high, _inclusive = declared
+            if end is not None and low > end and end_record is not None:
+                description = (
+                    f"{record['material']} declared frequency bands leave a gap "
+                    f"[{_num(end)}, {_num(low)}) Hz (width {_num(low - end)} Hz) between "
+                    f"{end_record['record_id']} ({_frequency_range_text(end_record)}) and "
+                    f"{record['record_id']} ({_frequency_range_text(record)}); recorded bounds are "
+                    "kept unchanged and no record is invented for this gap"
+                )
+                gaps.append(
+                    {
+                        "material": record["material"],
+                        "manufacturer": record["manufacturer"],
+                        "gap_hz": [end, low],
+                        "width_hz": low - end,
+                        "lower_band_record_id": end_record["record_id"],
+                        "upper_band_record_id": record["record_id"],
+                        "lower_band_range": _frequency_range_metadata(end_record),
+                        "upper_band_range": _frequency_range_metadata(record),
+                        "message": description,
+                    }
+                )
+            if end is None or high > end:
+                end = high
+                end_record = record
+    return gaps
+
+
+def _gaps_covering_frequency(
+    gaps: list[dict[str, Any]],
+    frequency_hz: float,
+    *,
+    material: str | None = None,
+    manufacturer: str | None = None,
+) -> list[dict[str, Any]]:
+    hits: list[dict[str, Any]] = []
+    for gap in gaps:
+        if material is not None and not _eq_ci(gap["material"], material):
+            continue
+        if manufacturer is not None and not _eq_ci(gap["manufacturer"], manufacturer):
+            continue
+        low, high = gap["gap_hz"]
+        if low <= frequency_hz < high:
+            hits.append(gap)
+    return hits
 
 
 # ---------------------------------------------------------------------------
@@ -778,6 +1097,39 @@ def _record_caveat_warnings(record: dict[str, Any]) -> list[str]:
             "TDK PC95 constants are manufacturer reference-fit values: the formula deviates from "
             "the same document's p.4 overview table at 100 kHz / 200 mT (up to about -16%, e.g. "
             "236 vs 280 kW/m^3 at 100 C) and applies to the T20X5X10 test core; reference estimate only."
+        )
+
+    bound = _temperature_bound(record)
+    if bound is not None:
+        if bound["declared"]:
+            warnings.append(
+                "Temperature applicability: record declares temperature_range_c "
+                f"[{_num(bound['min_c'])}, {_num(bound['max_c'])}] C; inside that range k_SI uses "
+                "the vendor temperature_factor polynomial."
+            )
+        else:
+            warnings.append(
+                "Temperature applicability: the dataset declares no temperature validity range for "
+                "Ferroxcube temperature_factor rows; this module enforces an implementation "
+                f"temperature bound [{_num(bound['min_c'])}, {_num(bound['max_c'])}] C "
+                "(not vendor-declared, not a vendor statement)."
+            )
+
+    freq_range = _frequency_range(record)
+    if freq_range is not None:
+        f_low, f_high, f_inclusive = freq_range
+        if not f_inclusive and abs((f_high - f_low) - 1.0) <= 1e-9:
+            warnings.append(
+                f"Single-point / extension frequency segment [{_num(f_low)}, {_num(f_high)}) Hz "
+                f"(1 Hz wide): intended only for the stated boundary frequency ({_num(f_low)} Hz); "
+                "do not treat it as a broad frequency band or extrapolate beyond it."
+            )
+
+    b_range = _b_range(record)
+    if b_range is not None and not b_range[2]:
+        warnings.append(
+            f"Flux-density applicability: only b_max_t={_num(b_range[1])} T is vendor-declared; "
+            "the lower bound 0 T used for checking is an implementation inference (not vendor-declared)."
         )
 
     if float(record["beta"]) < float(record["alpha"]):
@@ -918,12 +1270,19 @@ def find_steinmetz_records(
       ``reference_b_t``.  A record with neither is excluded.
     * ``temperature_c``: discrete-temperature rows require an exact ``temp_c``
       match (no interpolation is invented); rows carrying a vendor
-      ``temperature_factor`` polynomial match via that polynomial (with a
-      warning that no temperature validity range is declared).
+      ``temperature_factor`` polynomial match only inside their temperature
+      bound -- a recorded ``temperature_range_c`` when present, otherwise the
+      conservative implementation default ``POLYNOMIAL_TEMPERATURE_BOUNDS_C``
+      (-40..200 degC, explicitly not a vendor-declared validity range).
     * ``require_k_si=True`` requires a stored ``k_value_SI_per_m3_Hz_T``.
 
     The returned matches are deep copies; ``diagnostics`` records the query,
     counts, per-record exclusion reasons and per-match applicability basis.
+    ``diagnostics`` also exposes ``overlap`` (same-material declared frequency
+    bands covering ``frequency_hz``; computed independently of any
+    ``record_id`` filter), ``multiple_matches`` (same-material groups with more
+    than one matched record) and ``frequency_gap`` (gaps between declared
+    bands, e.g. the 1 Hz 3F36 gaps).
     """
     material_q = _optional_string("material", material)
     manufacturer_q = _optional_string("manufacturer", manufacturer)
@@ -944,6 +1303,31 @@ def find_steinmetz_records(
         )
         if value is not None
     }
+    overlap_groups = (
+        _overlap_groups(
+            pool,
+            frequency_q,
+            temperature_c=temperature_q,
+            material=material_q,
+            manufacturer=manufacturer_q,
+        )
+        if frequency_q is not None
+        else []
+    )
+    overlap_by_record: dict[str, list[str]] = {}
+    for overlap_group in overlap_groups:
+        for overlap_record_id in overlap_group["record_ids"]:
+            overlap_by_record.setdefault(overlap_record_id, []).append(overlap_group["message"])
+    gap_hits = (
+        _gaps_covering_frequency(
+            _material_frequency_gaps(pool),
+            frequency_q,
+            material=material_q,
+            manufacturer=manufacturer_q,
+        )
+        if frequency_q is not None
+        else []
+    )
 
     matches: list[dict[str, Any]] = []
     exclusions: list[dict[str, Any]] = []
@@ -992,27 +1376,80 @@ def find_steinmetz_records(
                 condition_reasons.append(assessment["reason"])
 
         if condition_reasons:
+            if gap_hits:
+                for gap in gap_hits:
+                    if _eq_ci(gap["material"], record["material"]) and _eq_ci(
+                        gap["manufacturer"], record["manufacturer"]
+                    ):
+                        condition_reasons.append(gap["message"])
             exclusions.append({"record_id": record["record_id"], "reasons": condition_reasons})
             continue
 
         matches.append(copy.deepcopy(record))
         notes: list[str] = []
         if temperature_q is not None and "temperature_factor" in record:
+            bound = _temperature_bound(record)
+            assert bound is not None
             notes.append(
                 "temperature_c filter matched via the vendor temperature_factor polynomial; "
-                "no temperature validity range is declared (record temp_c is only the workbook evaluation point)."
+                f"temperature bound [{_num(bound['min_c'])}, {_num(bound['max_c'])}] C applied "
+                f"({bound['note']}); record temp_c is only the workbook evaluation point."
             )
         if any(entry["status"] == "reference_point_exact" for entry in basis.values()):
             notes.append(
                 "Matched at the record's declared reference point only; no frequency/flux-density "
                 "validity range is declared for this record."
             )
+        overlap_warnings: list[str] = []
+        for message in overlap_by_record.get(record["record_id"], []):
+            suffix = (
+                f" (record_id={record['record_id']!r} selected explicitly; overlap warning persists)"
+                if record_id_q is not None
+                else ""
+            )
+            overlap_warnings.append(f"overlap: {message}{suffix}")
         match_details.append(
             {
                 "record_id": record["record_id"],
                 "range_basis": basis,
-                "warnings": notes + _record_caveat_warnings(record),
+                "warnings": notes + overlap_warnings + _record_caveat_warnings(record),
             }
+        )
+
+    multiple_groups: list[dict[str, Any]] = []
+    matches_by_material: dict[tuple[str, str], list[str]] = {}
+    for record in matches:
+        matches_by_material.setdefault((record["material"], record["manufacturer"]), []).append(
+            record["record_id"]
+        )
+    for (match_material, match_manufacturer), record_ids in matches_by_material.items():
+        if len(record_ids) > 1:
+            multiple_groups.append(
+                {
+                    "material": match_material,
+                    "manufacturer": match_manufacturer,
+                    "record_ids": record_ids,
+                }
+            )
+    diagnostic_notes = [
+        "Records without a declared range/reference for a queried condition are excluded; "
+        "missing bounds are never treated as coverage.",
+        "No default material or automatic material selection is performed by this function.",
+    ]
+    if len(matches) > 1:
+        diagnostic_notes.append(
+            f"matched_count={len(matches)} > 1: multiple records satisfy the query; inspect "
+            "matches/match_details and pass record_id when a single record is required."
+        )
+    if overlap_groups:
+        diagnostic_notes.append(
+            "frequency_hz lies in overlapping declared frequency ranges of multiple same-material "
+            "records; see diagnostics.overlap and the 'overlap:' warnings in match_details."
+        )
+    if gap_hits:
+        diagnostic_notes.append(
+            "frequency_hz lies in a gap between declared same-material frequency bands; no record "
+            "was invented or widened (see diagnostics.frequency_gap)."
         )
 
     diagnostics: dict[str, Any] = {
@@ -1031,11 +1468,22 @@ def find_steinmetz_records(
         "excluded_count": len(exclusions),
         "exclusions": exclusions,
         "match_details": match_details,
-        "notes": [
-            "Records without a declared range/reference for a queried condition are excluded; "
-            "missing bounds are never treated as coverage.",
-            "No default material or automatic material selection is performed by this function.",
-        ],
+        "overlap": {
+            "frequency_hz": frequency_q,
+            "has_overlap": bool(overlap_groups),
+            "groups": overlap_groups,
+        },
+        "multiple_matches": {
+            "matched_count": len(matches),
+            "has_multiple_matches": len(matches) > 1,
+            "groups_with_multiple_matches": multiple_groups,
+        },
+        "frequency_gap": {
+            "frequency_hz": frequency_q,
+            "in_declared_gap": bool(gap_hits),
+            "gaps": gap_hits,
+        },
+        "notes": diagnostic_notes,
     }
     return {"matches": matches, "diagnostics": diagnostics}
 
@@ -1045,12 +1493,20 @@ def find_steinmetz_records(
 # ---------------------------------------------------------------------------
 
 
+def _append_domain_notes(message: str, notes: list[str]) -> str:
+    if not notes:
+        return message
+    return message + "\nNotes:\n" + "\n".join(f"  - {note}" for note in notes)
+
+
 def _domain_error_message(
     material: str,
     frequency_hz: float,
     b_pk_t: float,
     temperature_c: float,
     candidates: list[tuple[dict[str, Any], dict[str, dict[str, Any]]]],
+    *,
+    extra_notes: list[str] | None = None,
 ) -> str:
     lines = [
         f"no record for material {material!r} covers the requested conditions "
@@ -1069,7 +1525,7 @@ def _domain_error_message(
         "Pass allow_extrapolation=True (and record_id=<id> if more than one record remains) "
         "to override explicitly."
     )
-    return "\n".join(lines)
+    return _append_domain_notes("\n".join(lines), extra_notes or [])
 
 
 def _discrete_temperature_error(
@@ -1078,6 +1534,7 @@ def _discrete_temperature_error(
     material_pool: list[dict[str, Any]],
     *,
     for_extrapolation: bool,
+    extra_notes: list[str] | None = None,
 ) -> str:
     discrete = sorted(
         {float(record["temp_c"]) for record in material_pool if "temperature_factor" not in record}
@@ -1088,17 +1545,19 @@ def _discrete_temperature_error(
         f"stored discrete temperatures are [{available}] C and no temperature interpolation rule is declared"
     )
     if for_extrapolation:
-        return (
+        message = (
             base
             + "; allow_extrapolation=True without record_id does not choose among records. "
             "Pass record_id=<id> with allow_extrapolation=True to use one record outside its "
             "stored temperature explicitly."
         )
-    return (
-        base
-        + ". Pass record_id=<id> with allow_extrapolation=True to use one record outside its "
-        "stored temperature explicitly."
-    )
+    else:
+        message = (
+            base
+            + ". Pass record_id=<id> with allow_extrapolation=True to use one record outside its "
+            "stored temperature explicitly."
+        )
+    return _append_domain_notes(message, extra_notes or [])
 
 
 def steinmetz_loss_density(
@@ -1125,6 +1584,17 @@ def steinmetz_loss_density(
     listed in ``warnings``.  ``allow_extrapolation=True`` never interpolates
     discrete temperatures and never chooses between multiple equally
     compatible records: pass ``record_id`` to select explicitly.
+
+    Polynomial (``temperature_factor``) rows are additionally bounded to a
+    temperature range: a recorded ``temperature_range_c`` if present, else the
+    implementation default ``POLYNOMIAL_TEMPERATURE_BOUNDS_C`` (-40..200 degC,
+    not vendor-declared); outside it the call raises unless
+    ``allow_extrapolation=True``.  Overlapping same-material declared bands
+    (e.g. 3C98 at 100/300 kHz) and gaps between declared bands (3F36 1 Hz gaps)
+    are reported as ``'overlap:'``/``'gap:'`` warnings and in
+    ``conditions['frequency_overlap']``/``conditions['frequency_gap']`` even
+    when ``record_id`` is explicit; they never alter the existing rejection or
+    numeric behaviour.
 
     The calculation calls :func:`planarmag.analytical.core_loss.volumetric_loss_steinmetz`
     with the SI coefficient ``k_SI``, ``alpha`` and ``beta``.
@@ -1162,6 +1632,14 @@ def steinmetz_loss_density(
             f"available materials: {available_materials}; no default material is selected"
         )
 
+    # Overlap and gap information is derived from the full material pool before
+    # any record_id selection, so explicit record_id use still surfaces them.
+    overlap_groups = _overlap_groups(material_pool, frequency, temperature_c=temperature)
+    gap_hits = _gaps_covering_frequency(_material_frequency_gaps(material_pool), frequency)
+    domain_notes = [f"overlap: {group['message']}" for group in overlap_groups] + [
+        f"gap: {gap['message']}" for gap in gap_hits
+    ]
+
     extrapolation_reasons: list[str] = []
     selected: dict[str, Any]
     assessment: dict[str, dict[str, Any]]
@@ -1190,9 +1668,12 @@ def steinmetz_loss_density(
         if extrapolation_reasons and not allow_extrapolation:
             details = "\n".join(f"  - {reason}" for reason in extrapolation_reasons)
             raise ValueError(
-                f"record {record_id_q!r} does not cover the requested conditions within its "
-                f"declared/reference domain:\n{details}\n"
-                "Pass allow_extrapolation=True to use this record explicitly outside/without declared coverage."
+                _append_domain_notes(
+                    f"record {record_id_q!r} does not cover the requested conditions within its "
+                    f"declared/reference domain:\n{details}\n"
+                    "Pass allow_extrapolation=True to use this record explicitly outside/without declared coverage.",
+                    domain_notes,
+                )
             )
     else:
         assessed = [
@@ -1214,25 +1695,43 @@ def steinmetz_loss_density(
         elif len(full_matches) > 1:
             ids = [record["record_id"] for record, _ in full_matches]
             raise ValueError(
-                f"ambiguous: {len(full_matches)} records for material {material_q!r} cover "
-                f"frequency_hz={_num(frequency)}, b_pk_t={_num(b_value)}, "
-                f"temperature_c={_num(temperature)} ({ids}); pass record_id explicitly"
+                _append_domain_notes(
+                    f"ambiguous: {len(full_matches)} records for material {material_q!r} cover "
+                    f"frequency_hz={_num(frequency)}, b_pk_t={_num(b_value)}, "
+                    f"temperature_c={_num(temperature)} ({ids}); pass record_id explicitly",
+                    domain_notes,
+                )
             )
         elif not allow_extrapolation:
             if not temperature_compatible:
                 raise ValueError(
                     _discrete_temperature_error(
-                        material_q, temperature, material_pool, for_extrapolation=False
+                        material_q,
+                        temperature,
+                        material_pool,
+                        for_extrapolation=False,
+                        extra_notes=domain_notes,
                     )
                 )
             raise ValueError(
-                _domain_error_message(material_q, frequency, b_value, temperature, temperature_compatible)
+                _domain_error_message(
+                    material_q,
+                    frequency,
+                    b_value,
+                    temperature,
+                    temperature_compatible,
+                    extra_notes=domain_notes,
+                )
             )
         else:
             if not temperature_compatible:
                 raise ValueError(
                     _discrete_temperature_error(
-                        material_q, temperature, material_pool, for_extrapolation=True
+                        material_q,
+                        temperature,
+                        material_pool,
+                        for_extrapolation=True,
+                        extra_notes=domain_notes,
                     )
                 )
 
@@ -1240,7 +1739,8 @@ def steinmetz_loss_density(
                 return sum(
                     1
                     for dimension in ("frequency_hz", "b_pk_t", "temperature_c")
-                    if result[dimension]["status"] in ("violation", "reference_mismatch", "discrete_mismatch")
+                    if result[dimension]["status"]
+                    in ("violation", "reference_mismatch", "discrete_mismatch", "temperature_out_of_range")
                 )
 
             minimum = min(_violations(result) for _, result in temperature_compatible)
@@ -1252,11 +1752,14 @@ def steinmetz_loss_density(
             if len(best) != 1:
                 ids = [record["record_id"] for record, _ in best]
                 raise ValueError(
-                    f"extrapolation is ambiguous for material {material_q!r} at "
-                    f"frequency_hz={_num(frequency)}, b_pk_t={_num(b_value)}, "
-                    f"temperature_c={_num(temperature)}: {len(best)} equally compatible records "
-                    f"({ids}); allow_extrapolation=True does not invent a record choice. "
-                    "Pass record_id explicitly with allow_extrapolation=True."
+                    _append_domain_notes(
+                        f"extrapolation is ambiguous for material {material_q!r} at "
+                        f"frequency_hz={_num(frequency)}, b_pk_t={_num(b_value)}, "
+                        f"temperature_c={_num(temperature)}: {len(best)} equally compatible records "
+                        f"({ids}); allow_extrapolation=True does not invent a record choice. "
+                        "Pass record_id explicitly with allow_extrapolation=True.",
+                        domain_notes,
+                    )
                 )
             selected, assessment = best[0]
             extrapolation_reasons = [
@@ -1275,7 +1778,19 @@ def steinmetz_loss_density(
     except ValueError as exc:
         raise ValueError(f"record {selected['record_id']!r}: {exc}") from exc
 
+    overlap_warnings: list[str] = []
+    for overlap_group in overlap_groups:
+        suffix = (
+            f" (record_id={selected['record_id']!r} selected explicitly; overlap warning persists)"
+            if record_id_q is not None and selected["record_id"] in overlap_group["record_ids"]
+            else ""
+        )
+        overlap_warnings.append(f"overlap: {overlap_group['message']}{suffix}")
+    gap_warnings = [f"gap: {gap['message']}" for gap in gap_hits]
+
     warnings: list[str] = [f"extrapolation: {reason}" for reason in extrapolation_reasons]
+    warnings.extend(overlap_warnings)
+    warnings.extend(gap_warnings)
     warnings.extend(k_extra_warnings)
     warnings.extend(_record_caveat_warnings(selected))
     notes = str(selected.get("notes", ""))
@@ -1288,6 +1803,7 @@ def steinmetz_loss_density(
     declared_frequency = _frequency_range(selected)
     declared_b = _b_range(selected)
     temperature_factor = selected.get("temperature_factor")
+    temperature_bound = _temperature_bound(selected)
     reference_point = None
     if any(selected.get(field) is not None for field in ("reference_f_hz", "reference_b_t", "reference_pv_kw_per_m3")):
         reference_point = {
@@ -1295,6 +1811,46 @@ def steinmetz_loss_density(
             "b_t": selected.get("reference_b_t"),
             "pv_kw_per_m3": selected.get("reference_pv_kw_per_m3"),
         }
+
+    if declared_b is None:
+        b_range_basis = None
+    elif declared_b[2]:
+        b_range_basis = {
+            "min_declared": True,
+            "min_inferred": False,
+            "min_source": "calculation_range_b_t",
+            "max_source": "b_max_t",
+            "note": "both bounds are recorded in the dataset (calculation_range_b_t / b_max_t).",
+        }
+    else:
+        b_range_basis = {
+            "min_declared": False,
+            "min_inferred": True,
+            "min_source": "inferred_nonnegative_floor_not_vendor_declared",
+            "max_source": "b_max_t",
+            "note": (
+                "b_max_t is the only vendor-declared flux-density bound; the lower bound 0 T used "
+                "for checking is an implementation inference, not vendor-declared."
+            ),
+        }
+
+    if temperature_factor is not None:
+        assert temperature_bound is not None
+        temperature_model: dict[str, Any] = {
+            "type": "vendor_temperature_polynomial",
+            "model": temperature_factor["model"],
+            "evaluated_factor_at_temperature_c": factor_value,
+            "temperature_validity_range_declared": temperature_bound["declared"],
+            "temperature_bound_c": {
+                "min": temperature_bound["min_c"],
+                "max": temperature_bound["max_c"],
+            },
+            "temperature_bound_source": temperature_bound["source"],
+            "temperature_bound_is_implementation_default": not temperature_bound["declared"],
+            "temperature_bound_note": temperature_bound["note"],
+        }
+    else:
+        temperature_model = {"type": "discrete_exact", "temperature_interpolation": "not_defined"}
 
     conditions: dict[str, Any] = {
         "frequency_hz": frequency,
@@ -1312,17 +1868,19 @@ def steinmetz_loss_density(
             }
         ),
         "record_b_range_t": None if declared_b is None else {"min": declared_b[0], "max": declared_b[1]},
+        "record_b_range_basis": b_range_basis,
         "record_temp_c": float(selected["temp_c"]),
-        "record_temperature_model": (
-            {
-                "type": "vendor_temperature_polynomial",
-                "model": temperature_factor["model"],
-                "evaluated_factor_at_temperature_c": factor_value,
-                "temperature_validity_range_declared": False,
-            }
-            if temperature_factor is not None
-            else {"type": "discrete_exact", "temperature_interpolation": "not_defined"}
-        ),
+        "record_temperature_model": temperature_model,
+        "frequency_overlap": {
+            "frequency_hz": frequency,
+            "has_overlap": bool(overlap_groups),
+            "groups": overlap_groups,
+        },
+        "frequency_gap": {
+            "frequency_hz": frequency,
+            "in_declared_gap": bool(gap_hits),
+            "gaps": gap_hits,
+        },
         "reference_point": reference_point,
         "vendor_material_status": selected.get("vendor_material_status"),
         "domain_assessment": {

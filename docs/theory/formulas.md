@@ -175,9 +175,34 @@ R_total_eff = (P_sheet_FEMM + R_via_single * Σ I_k^2) / I_in^2
 
 - w∈{5,10,20} mm、t∈{0.1,0.35,0.5} mm、f∈{100,400} kHz；铜网格固定 0.02 mm、空气 0.5 mm、深度 1 m、1 A 峰值、20°C；18/18 求解通过 KCL/功率/单调检查。
 - `R_ac/R_dc`：100 kHz 1.1720–2.1149，400 kHz 1.4592–4.1379；相对双面对称 1-D 的带符号偏差 +17.17%…+91.58%，相对单面 Dowell m=1 为 −29.83%…+58.36%。
-- 观测趋势：同厚度/频率下**箔越宽 R_ac/R_dc 越高**（12/12 对严格成立），更接近单面 Dowell、窄箔更接近双面对称；与预设“越窄越大”相反，已以真实数据为准并记录。该趋势不是固定空气盒造成的假象（60×40 mm 大盒验证未写入 artifact）；为孤立 2-D 单箔，无磁芯/邻近层/端接/过孔；固定铜网格，未逐 case 做网格收敛；不构成完整变压器 AC 损耗模型。
+- 观测趋势：同厚度/频率下**箔越宽 R_ac/R_dc 越高**（12/12 对严格成立），更接近单面 Dowell、窄箔更接近双面对称；与预设“越窄越大”相反，已以真实数据为准并记录。V0.1.5 空气盒敏感性（30×20 / 60×40 / 80×50 mm，4 代表 case）显示最大 |ΔR_ac| 0.771%/0.859%，趋势在三种盒下保持（见 §13.4）；为孤立 2-D 单箔，无磁芯/邻近层/端接/过孔；不构成完整变压器 AC 损耗模型。
 
 ### 12.4 核心材料查询边界（`analytical/core_materials.py`）
 
 - 必须显式提供材料与温度；未声明范围（如 Ferroxcube 多数 `b_max_t=null`、N87 仅参考点）不等于覆盖；带越界条件默认 `ValueError`，`allow_extrapolation=True` 才外推并返回 warnings，且不会在并列记录中自动挑选（需显式 `record_id`）。
-- 离散温度不插值（PC95/N87）；Ferroxcube 有温度多项式时按厂商多项式计算但提示缺少声明有效温度范围；`k_source` 区分厂商 SI 值、单位换算、温度多项式和 N87 工具公式反推；3C90/旧规格书差异、3F3 Obsolete、3F36 `beta<alpha` 仅经典 Steinmetz、3C98 重叠记录均显式警告/拒绝。
+- 离散温度不插值（PC95/N87）；Ferroxcube 有温度多项式时按厂商多项式计算；V0.1.5 起对多项式施加**实现方保守温度边界** `[-40, 200] °C`（不是厂商声明；记录若提供可选 `temperature_range_c` 则优先使用），越界默认拒绝/显式外推并标 `extrapolation=True`；`k_source` 区分厂商 SI 值、单位换算、温度多项式和 N87 工具公式反推；3C90/旧规格书差异、3F3 Obsolete、3F36 `beta<alpha` 仅经典 Steinmetz、3C98 重叠记录、3F36 频段 1 Hz 缺口、单点延伸段、3F4 推断 B 下界均显式警告/拒绝。
+
+## 13. V0.1.5 交叉验证、FEMM AC 扩展与失败记录口径
+
+### 13.1 Maxwell 3D 2via 多频/多档网格验证（真实 campaign，状态 `FAILED`）
+
+- 几何/激励与 V0.1.4 相同：两层 12×3×0.035 mm 铜 + 2 个 d=0.3 mm/25 µm/1.6 mm 过孔，1 A 峰值，粗网格 `mesh_max_length=0.20 mm`、细网格默认 0.15 mm；计划 3 个必需 case（`400k_coarse`、`100k_fine`、`400k_fine`）+ 可选精确复现 `100k_coarse_repro`。
+- 真实结果：3 个必需 case 均在 AEDT `analyze` 阶段失败（`m3d.analyze returned falsy (False)`）；日志显示 2 例 `Process '3dedy' terminated abnormally. It may have run out of memory...`，1 例 `[error] Memory allocation error.`；0 adaptive passes、无 SolidLoss/R_ac。可选 `100k_coarse_repro` SOLVED，与 V0.1.4 完全一致（SolidLoss=0.001208164069 W，R_ac=2.416328138 mΩ，179,101 单元/31,085 铜 tets，相对差 0）。
+- 状态判据：只有所有必需 case 真实 solved 且能量后验（末 pass Energy Error 与 ΔEnergy ≤ PercentError）、网格单元/tets 实际增长、两频两档网格 `|R_ac_fine−R_ac_coarse|/R_ac_coarse ≤ 5%`、`R_ac(400 kHz)>R_ac(100 kHz)`、复现通过、进程/临时清理通过，才可 `VERIFIED_LIVE_BENCHMARK`；任何显式求解器错误/必需 case 失败即 `FAILED`。本次总体 `FAILED`，无网格或频率收敛结论。
+- 独立校验器 `scripts/validate_maxwell_via_results.py`：V0.1.4 单频/单网格 = `UNVERIFIED_LIVE`；V0.1.5 真实失败 = `FAILED`；不信任派生声明块，从 case 证据独立重算覆盖。
+
+### 13.2 FEMM 2-D AC 双铜箔与 4 层多层扫描
+
+- 双铜箔：两片 5×0.5 mm、0.2 mm 间隙、反向 ±1 A 峰值、30×20 mm 空气盒 A=0、深度 20 mm、ρ=1.724e-8 Ω·m；每片独立串联电路。100/400 kHz 每片 `R_ac/R_dc = 1.9250 / 4.0158`（每片 R_ac=0.26550/0.55386 mΩ，总功率恒等残差 ≤7.8e-11），vs 同几何 Maxwell 3-D 双箔每片 1.8969/4.1829 → `+1.48% / −3.99%`（≤10%）；相对 Dowell m=1 −18.27%/−16.07%，位于对称 1-D 与单面 Dowell 之间。44 项门控通过；400 kHz 铜网格 0.025 vs 0.015 mm 差 0.278%；深度线性与空气盒检查通过。状态 `VERIFIED_LIVE_AC_2D_TWO_FOIL`。
+- 4 层多层：每层 10×0.5 mm、层间 0.2 mm、空气盒 30×20 mm、depth 1 m、每层独立电路 ±0.5 A（block `[+,+,-,-]`，interleaved `[+,-,+,-]`，ΣI²=1 A²，P_dc=0.001724 W）。100 kHz F_R,total = block 4.9784 / interleaved 1.8812（−62.2%）；400 kHz = 11.1877 / 4.0163（−64.1%）；Dowell 同口径 = 7.1008 / 2.3553 与 14.5015 / 4.7846（趋势一致，绝对 FEMM 更低，归因于无磁芯/开放窗口边界扩散，属未场验证推断）。6/6 求解通过；两档网格噪声 ≤0.242%。状态 `VERIFIED_LIVE_AC`。
+
+### 13.3 FEMM 单箔多档铜网格与跨模型对比口径
+
+- 单箔 400 kHz、10×0.5 与 5×0.5 mm、铜网格 0.030/0.020/0.012/0.008 mm（空气 0.5 mm 固定）：节点/单元逐档严格增长；最细两档 R_ac 相对变化 0.260% / 0.150%（≤1% 预注册阈值），符号为负（细化下降）。0.020 mm 档与 v014 数值完全一致。仅铜网格/2 case/单频，不含空气网格收敛或 Richardson 外推；状态 `VERIFIED_LIVE_AC`。
+- 跨模型匹配规则：只有几何/边界/拓扑匹配（宽度、厚度、长度、箔数、间隙、场边界、电导率相对差 ≤0.1%）才计算差异；4 个匹配点（单箔 100/400 kHz、双箔每箔 100/400 kHz）FEMM vs Maxwell `R_ac/R_dc` max |rel|=4.105%、mean=2.488%。50 个不匹配配对全部 `comparable=False` 并排除统计。
+- 18 点单箔扫描：相对对称双面 1-D +17.17%…+91.58%（均值 +57.21%，18/18 高于参考）；相对单面 Dowell m=1 −29.83%…+58.36%（均值 signed +3.70%、平均绝对 23.49%）；10/18 落在两条 1-D 参考之间，8/18 高于两者（全部薄箔 0.1 mm 6 例 + 2 个 0.35 mm/100 kHz 宽箔例）。仅本 18 组固定网格算例的经验观察，不是普适修正系数或设计规则。
+
+### 13.4 空气盒尺寸敏感性与 OOD 域门禁
+
+- 4 代表 case（w5/w20 × t0.5 × 100/400 kHz 匹配对）× 3 种空气盒（30×20 标准、60×40、80×50 mm），固定铜 0.02/空气 0.5 mm；12/12 求解通过。相对标准盒最大 |ΔR_ac|：60×40 = 0.771%、80×50 = 0.859%（80×50 vs 60×40 最大约 0.66%）；w20 呈非单调小幅变化，说明固定网格下 0.5% 量级差异包含网格噪声。宽度趋势在三种盒下均保持（宽箔 R_ac/R_dc 更高）；标准盒把宽度差距略放大 1.1–1.4 个百分点，但未制造趋势方向。
+- OOD：未见族 r4_staggered（4×2 staggered，pitch 1.0×1.0 mm，8 孔，d=0.30 mm/25 µm/1.6 mm，1 A）真实 FEMM DC 得 K_geom=1.329260；v003 特征域 `in_domain=False`（`outside_z=1.462117 > 1.0`，`n_rows=4 > 训练上界 3`），原始参数域 `in_domain=False` → 正确回退真实仿真；硬预测 K_pred=1.430196（相对 +7.593%）仅作观察、`would_be_used=False`，不得用于设计。

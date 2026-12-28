@@ -2,7 +2,18 @@
 
 本路线用于控制建设节奏，不代表功能已具备。每个版本完成后必须更新验收记录；任何 Maxwell/PLECS/实测数据都必须真实运行/采集并记录失败与边界。
 
-## V0.1.4（当前交付：Maxwell–FEMM 交叉验证、Maxwell 3D 过孔实跑、FEMM AC 扫描与核心材料注册）
+## V0.1.5（当前交付：Maxwell 2via 多频/多网格验证失败如实记录、FEMM AC 扩展、跨模型对比、OOD 检查、PLECS RPC 实跑超时与文献/外部数据）
+
+- Maxwell 3D 2via 多频/多档网格验证 campaign 真实执行 4 个新求解：3 个必需 case（400 kHz coarse、100 kHz fine、400 kHz fine）在 AEDT `analyze` 失败（`3dedy` 异常终止 ×2 + `Memory allocation error` ×1），仅可选 `100k_coarse_repro` SOLVED 并精确复现 V0.1.4（R_ac=2.416328138 mΩ，rel diff 0）；总体 `FAILED`，无收敛/频率趋势结论；268.63 MB 清理。
+- FEMM 2-D AC 扩展：双铜箔 `VERIFIED_LIVE_AC_2D_TWO_FOIL`（100/400 kHz 每片 R_ac/R_dc 1.9250/4.0158 vs Maxwell 1.8969/4.1829，+1.48%/−3.99%）；4 层 block/interleaved 6/6（100 kHz 4.978 vs 1.881，−62.2%；400 kHz 11.188 vs 4.016，−64.1%）；单箔 4 档铜网格最细两档变化 0.260%/0.150%；空气盒最大变化 0.771%/0.859%，宽度趋势保持；合计 raw 约 241.6 MB 清理。
+- 跨模型/OOD：4 同几何匹配点 FEMM vs Maxwell max 4.105%/mean 2.488%，50 不匹配点排除；18 点扫描 vs Dowell m=1 平均绝对偏差 23.49%（−29.83%…+58.36%）、vs 对称 1-D +17.17%…+91.58%，10/18 落区间内；r4_staggered OOD 真实 FEMM 检查正确回退（K_geom=1.329260；硬预测 +7.593% 仅观察）。
+- 核心材料/文献/数据：Ferroxcube 温度边界 [-40,200]°C（实现方保守值非厂商声明）与 3C98/3F36/单点/3F4 B 下界诊断修复；6 个核心损耗示例；新增 10 条页核文献基准（合计 20 条/16 来源，均 `CURATED_NOT_REPRODUCED`）；6 篇 OA 论文 48 条未整理片段（10.25 MB 清理）；25 仓库调研→4 宽松许可源/114 条 `UNVERIFIED_EXTERNAL_REFERENCE`（673 KB；无宽松许可 via 3D FEM 数据）；数据集校验 25 文件/902 记录/0 failures/84 warnings。
+- PLECS：RPC 传输可达、临时改名副本 `load`/`close` 真实成功，但两次有界 `simulate`（75 s 完整窗口、45 s 局部 5 ms）均被服务端最大运行时限中止，无波形；保持 UNVERIFIED，未改配置/进程，临时副本 0.20 MB 清理。
+- 计划/审计：L4 低能量验证计划文档（未执行实验）；独立 V0.1.4 进度审计（主观成熟度约 22–27%）、核心材料审计、Maxwell 2via 解析复核。
+- 完整测试 1090 项（9 跳过，opt-in live FEMM）；离线 CI 52 模块 998 测试（WSL Linux 预检通过，托管 CI 待推送确认）；V0.1.5 追加清理约 521 MB。
+- 仍未完成：Maxwell 多频/多网格/DC 锚点/完整绕组与磁芯模型；PLECS 真实波形；L4 实测；热/绝缘/EMC；AC/耦合代理重训与更多独立族验证；生产级 FEMM 3-D/端接模型。
+
+## V0.1.4（历史：Maxwell–FEMM 交叉验证、Maxwell 3D 过孔实跑、FEMM AC 扫描与核心材料注册）
 
 - Maxwell 3D 单铜板（5×0.5 mm 截面）与 FEMM 2-D AC 同截面对照：100/400 kHz 下 FEMM R_ac/R_dc=1.7628/3.3494 vs Maxwell 1.6933/3.3372（+4.11%/+0.37%），证实 +42–45% 对 1-D 偏差来自有限宽度 3-D 边缘效应，而非 Maxwell 错误；29.81 MB 临时 raw 清理。
 - Maxwell 3D 2via 双层铜 coupon 真实 100 kHz 求解成功（UNVERIFIED_LIVE）：SolidLoss=1.2082e-3 W，R_ac=2.4163 mΩ，179,101 单元、2 自适应 pass 收敛；单频/无多档网格/无 DC 锚点，268.26 MB 工程用后哈希清理，无残留进程。

@@ -1,0 +1,422 @@
+{
+  "schema_version": "1.0",
+  "check_id": "ood_family_check_v015",
+  "kind": "ood_family_applicability_domain_check_with_real_femm_target",
+  "created_at_utc": "2026-12-28T12:24:32+00:00",
+  "status": "VERIFIED_OOD_REJECTED",
+  "hardware_status": "NOT_RELEASED",
+  "scope": "Research-only check of v003 OOD fallback on one unseen geometry family (r4_staggered) with one real L2 FEMM 2-D DC target point; no model refit, no main DB write, no training-data change.",
+  "ood_design": {
+    "family": "r4_staggered",
+    "coupon_id": "ood-r4c2-staggered-p1.0",
+    "params": {
+      "n_rows": 4,
+      "n_cols": 2,
+      "n_vias": 8,
+      "pattern": "staggered",
+      "pitch_x_mm": 1.0,
+      "pitch_y_mm": 1.0,
+      "finished_diameter_mm": 0.3,
+      "plating_um": 25.0,
+      "barrel_length_mm": 1.6,
+      "inlet_length_mm": 3.0,
+      "pad_width_mm": 4.0,
+      "edge_margin_mm": 1.2,
+      "copper_thickness_um": 35.0,
+      "temp_c": 20.0
+    },
+    "rationale": "n_rows=4 exceeds the v003 training raw-parameter bound n_rows in [1, 3]; family r4_staggered is absent from v003 training_groups ['r1_rect', 'r2_rect', 'r2_staggered', 'r3_rect'] and test_groups ['r3_staggered']; all other geometry/material parameters equal the v003 training values.",
+    "physical_design_hash": "47a64cf08d088545fa06c7266973366501ce518c0803ed595309c11f19ec29fd",
+    "data_uniqueness": {
+      "in_db_samples": false,
+      "db_matching_sample_ids": [],
+      "unique_vs_db": true,
+      "family_in_v003_training_groups": false,
+      "family_in_v003_test_groups": false
+    },
+    "geometry_validation": {
+      "coupon_dataclass_constructed": true,
+      "checks": {
+        "pattern_is_rect_or_staggered": true,
+        "finished_diameter_lt_both_pitches": true,
+        "hole_to_hole_web_mm": 0.7,
+        "hole_to_hole_web_ge_0p20mm": true,
+        "array_span_y_mm": 3.0,
+        "array_plus_hole_plus_margin_fits_pad_width": true,
+        "inlet_long_enough": true,
+        "edge_margin_large_enough": true
+      },
+      "all_geometry_checks_pass": true,
+      "layout": {
+        "length_x_mm": 5.7,
+        "width_y_mm": 4.0,
+        "depth_mm": 0.034999999999999996,
+        "n_holes": 8,
+        "holes": [
+          {
+            "row": 0,
+            "col": 0,
+            "x_mm": 3.0,
+            "y_mm": 0.5
+          },
+          {
+            "row": 0,
+            "col": 1,
+            "x_mm": 4.0,
+            "y_mm": 0.5
+          },
+          {
+            "row": 1,
+            "col": 0,
+            "x_mm": 3.5,
+            "y_mm": 1.5
+          },
+          {
+            "row": 1,
+            "col": 1,
+            "x_mm": 4.500000000000001,
+            "y_mm": 1.5
+          },
+          {
+            "row": 2,
+            "col": 0,
+            "x_mm": 3.0,
+            "y_mm": 2.5
+          },
+          {
+            "row": 2,
+            "col": 1,
+            "x_mm": 4.0,
+            "y_mm": 2.5
+          },
+          {
+            "row": 3,
+            "col": 0,
+            "x_mm": 3.5,
+            "y_mm": 3.5
+          },
+          {
+            "row": 3,
+            "col": 1,
+            "x_mm": 4.500000000000001,
+            "y_mm": 3.5
+          }
+        ]
+      },
+      "design_echo_matches_requested": {
+        "n_rows": 4,
+        "n_cols": 2,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.0,
+        "pitch_y_mm": 1.0,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+    }
+  },
+  "femm_target": {
+    "status": "VERIFIED_LIVE_DC",
+    "solver_status": "PASSED",
+    "converged": true,
+    "solver": "FEMM current-flow (csolv) 2-D planar",
+    "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+    "tier": "L2_FEMM_2D",
+    "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+    "femm_environment": {
+      "available": true,
+      "pyfemm_version": "0.1.4",
+      "error": null
+    },
+    "started_at_utc": "2026-12-28T12:24:32+00:00",
+    "finished_at_utc": "2026-12-28T12:24:35+00:00",
+    "elapsed_s": 2.221974000101909,
+    "settings": {
+      "frequency_hz": 0.0,
+      "depth_mm": 0.034999999999999996,
+      "precision": 1e-09,
+      "min_angle_deg": 25.0,
+      "mesh_size_mm": 0.15,
+      "arc_max_deg": 12.0,
+      "conductivity_s_per_m": 58004640.37122969,
+      "rho_effective_ohm_m": 1.724e-08,
+      "temp_c": 20.0,
+      "inlet_conductor": "IN prescribed total current",
+      "via_conductor": "V1..VN fixed 0 V grouped per hole",
+      "outer_other_edges": "natural zero-normal-current",
+      "block_integral_type": 0,
+      "plane": "2D planar"
+    },
+    "mesh": {
+      "reported_nodes": 4534,
+      "reported_elements": 8836,
+      "mesh_size_m": 0.00015,
+      "mesh_size_mm": 0.15,
+      "arc_max_deg": 12.0,
+      "note": "node/element counts read from FEMM co_numnodes/co_numelements; mesh-size convergence checked by run_mesh_convergence()"
+    },
+    "problem_info": [
+      0,
+      0,
+      3.5e-05,
+      0.001
+    ],
+    "analytical": {
+      "n_vias": 8.0,
+      "via_barrel_area_m2": 2.5525440310417068e-08,
+      "single_via_r_dc_ohm": 0.0010806473723684532,
+      "r_sheet_ideal_ohm": 0.0003694285714285715,
+      "r_barrel_ideal_equal_share_ohm": 0.00013508092154605666,
+      "r_total_ideal_equal_share_ohm": 0.0005045094929746281
+    },
+    "metrics": {
+      "geometry_factor_total": 1.329260051728726,
+      "geometry_factor_sheet": 1.0452696365979068,
+      "sharing_factor": 2.105936522102185,
+      "p_sheet_w": 0.0003861524686060268,
+      "r_sheet_eff_ohm": 0.0003861524686060268,
+      "r_sheet_ideal_ohm": 0.0003694285714285715,
+      "r_barrel_eff_ohm": 0.0002844718461230606,
+      "r_barrel_ideal_ohm": 0.00013508092154605666,
+      "r_total_eff_ohm": 0.0006706243147290875,
+      "r_total_ideal_ohm": 0.0005045094929746281,
+      "i_total_a": 1.0,
+      "i_in_a": 1.0,
+      "i_in_residual_rel": 0.0,
+      "kcl_via_residual_rel": 4.3298697960381105e-15,
+      "sum_via_current_a": 0.9999999999999957,
+      "via_current_min_a": 0.005482314650289234,
+      "via_current_max_a": 0.3576535660201534,
+      "via_current_mean_a": 0.12499999999999946,
+      "via_current_std_a": 0.13145439573421075,
+      "via_current_max_over_mean": 2.8612285281612397,
+      "via_current_min_over_mean": 0.04385851720231406
+    },
+    "via_currents_a": [
+      0.306081255447958,
+      0.01720691258880749,
+      0.1254825767070555,
+      0.005482314650289234,
+      0.3576535660201534,
+      0.02320093739435631,
+      0.1580610483250538,
+      0.006831388866321968
+    ],
+    "kcl": {
+      "current_residual_limit": 1e-05,
+      "kcl_residual_limit": 1e-05,
+      "current_residual_pass": true,
+      "kcl_residual_pass": true
+    },
+    "mesh_check_note": "status PASSED/converged means the linear solve completed with balanced currents; numerical mesh convergence is not separately checked for this single OOD point (default mesh 0.15 mm / arc 12 deg applied).",
+    "raw_cleanup": {
+      "raw_dir": "<TEMP>/femm_ood_check_tmp/",
+      "files": [
+        {
+          "path": "ood-r4c2-staggered-p1.0.anc",
+          "size_bytes": 447837,
+          "sha256": "48d8f2964d0166cebf2695444f020179c8fac0ffe0411626b2c754ad21a88860"
+        },
+        {
+          "path": "ood-r4c2-staggered-p1.0.fec",
+          "size_bytes": 3541,
+          "sha256": "aab41ba6b6d63c7921e036f4be4dbd1bff0f2e8377ffe9be34b5b1bd30579ecb"
+        },
+        {
+          "path": "ood-r4c2-staggered-p1.0.json",
+          "size_bytes": 5767,
+          "sha256": "f3904f5b9c5d4651674c911479caeca4308974fa694783063170a82d56f7ea65"
+        }
+      ],
+      "total_files": 3,
+      "total_bytes": 457145,
+      "deleted": true,
+      "deleted_at_utc": "2026-12-28T12:24:35+00:00",
+      "policy": "raw .fec/.anc/.json written to ASCII temp dir only; SHA-256 + size recorded here, then directory deleted"
+    },
+    "limitations": [
+      "DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss.",
+      "2-D planar sheet: no 3-D via barrel geometry, pad/antipad capacitance or temperature rise.",
+      "Ideal fixed 0 V via electrodes; external interconnect impedance is not included.",
+      "Geometry not manufacturing-released; FEMM/DRC passing does not imply insulation or thermal qualification."
+    ]
+  },
+  "v003_evaluation": {
+    "model_id": "via-coupon-kgeom-dc",
+    "version": "v003",
+    "model_type": "gpr",
+    "model_dir": "artifacts/models/via-coupon-kgeom-dc/v003",
+    "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+    "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+    "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+    "loaded_read_only": true,
+    "refit": false,
+    "model_files_unchanged_after_evaluation": true,
+    "feature_names": [
+      "inv_sqrt_n",
+      "log_n",
+      "staggered",
+      "n_rows",
+      "d_over_px",
+      "d_over_py",
+      "px_over_py",
+      "inlet_over_width"
+    ],
+    "query_features": {
+      "inv_sqrt_n": 0.35355339059327373,
+      "log_n": 2.0794415416798357,
+      "staggered": 1.0,
+      "n_rows": 4.0,
+      "d_over_px": 0.3,
+      "d_over_py": 0.3,
+      "px_over_py": 1.0,
+      "inlet_over_width": 0.75
+    },
+    "feature_domain": {
+      "in_domain": false,
+      "outside_z": 1.4621173196318522,
+      "outside_z_limit": 1.0,
+      "outside_features": [
+        "n_rows"
+      ],
+      "outside_feature_details": [
+        {
+          "feature": "n_rows",
+          "value": 4.0,
+          "min": 1.0,
+          "max": 3.0,
+          "effective_std": 0.6839396446324778,
+          "displacement": 1.0,
+          "z": 1.4621173196318522
+        }
+      ],
+      "metadata_feature_bounds_match_training": true,
+      "n_training_samples_used": 32
+    },
+    "raw_param_domain": {
+      "in_domain": false,
+      "outside": [
+        "n_rows"
+      ],
+      "n_outside": 1,
+      "details": {
+        "n_rows": {
+          "value": 4.0,
+          "min": 1.0,
+          "max": 3.0,
+          "reason": "out_of_range"
+        }
+      },
+      "bounds": {
+        "n_rows": {
+          "min": 1.0,
+          "max": 3.0
+        },
+        "n_cols": {
+          "min": 2.0,
+          "max": 4.0
+        },
+        "pitch_x_mm": {
+          "min": 1.0,
+          "max": 1.4
+        },
+        "pitch_y_mm": {
+          "min": 1.0,
+          "max": 1.2
+        },
+        "finished_diameter_mm": {
+          "min": 0.3,
+          "max": 0.3
+        },
+        "plating_um": {
+          "min": 25.0,
+          "max": 25.0
+        },
+        "barrel_length_mm": {
+          "min": 1.6,
+          "max": 1.6
+        },
+        "inlet_length_mm": {
+          "min": 3.0,
+          "max": 3.0
+        },
+        "pad_width_mm": {
+          "min": 4.0,
+          "max": 4.0
+        },
+        "edge_margin_mm": {
+          "min": 1.2,
+          "max": 1.2
+        },
+        "copper_thickness_um": {
+          "min": 35.0,
+          "max": 35.0
+        },
+        "temp_c": {
+          "min": 20.0,
+          "max": 20.0
+        }
+      },
+      "abs_tol": 1e-09,
+      "note": "Raw-parameter box check over RAW_DOMAIN_PARAMS; n_rows=4 exceeds the v003 training bound n_rows in [1, 3], so this OOD family is rejected by the raw parameter domain as well as by the 8-D feature box."
+    },
+    "in_domain": false,
+    "decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+    "fallback_to_real_simulation": true,
+    "domain_gate_failure": false,
+    "domain_gate_effective": true,
+    "hard_prediction_observation_only": {
+      "k_geom_pred": 1.4301959809733744,
+      "k_geom_std": 0.10661768220155383,
+      "would_be_used": false,
+      "k_geom_target_femm": 1.329260051728726,
+      "abs_error": 0.10093592924464834,
+      "signed_error": 0.10093592924464834,
+      "rel_error": 0.0759339221195878,
+      "rel_error_pct": 7.59339221195878,
+      "note": "Hard prediction recorded ONLY to show what the frozen surrogate would have returned if the applicability gate were ignored. in_domain=False, so would_be_used=False; this is not a usable prediction and the error is an observation only, not a model-accuracy claim.",
+      "usable_for_design": false,
+      "in_domain": false
+    }
+  },
+  "raw_cleanup": {
+    "raw_dir": "<TEMP>/femm_ood_check_tmp/",
+    "files": [
+      {
+        "path": "ood-r4c2-staggered-p1.0.anc",
+        "size_bytes": 447837,
+        "sha256": "48d8f2964d0166cebf2695444f020179c8fac0ffe0411626b2c754ad21a88860"
+      },
+      {
+        "path": "ood-r4c2-staggered-p1.0.fec",
+        "size_bytes": 3541,
+        "sha256": "aab41ba6b6d63c7921e036f4be4dbd1bff0f2e8377ffe9be34b5b1bd30579ecb"
+      },
+      {
+        "path": "ood-r4c2-staggered-p1.0.json",
+        "size_bytes": 5767,
+        "sha256": "f3904f5b9c5d4651674c911479caeca4308974fa694783063170a82d56f7ea65"
+      }
+    ],
+    "total_files": 3,
+    "total_bytes": 457145,
+    "deleted": true,
+    "deleted_at_utc": "2026-12-28T12:24:35+00:00",
+    "policy": "raw .fec/.anc/.json written to ASCII temp dir only; SHA-256 + size recorded here, then directory deleted"
+  },
+  "limitations": [
+    "Single OOD geometry family and single FEMM point (r4_staggered, 4x2 staggered, 1.0x1.0 mm); does not prove the domain gate catches every possible unseen family.",
+    "L2 FEMM 2-D DC current-flow with fixed-0 V via-hole electrodes and analytical barrel resistance only; no AC/skin/proximity/eddy-current, 3-D, thermal or insulation physics.",
+    "Single default mesh (0.15 mm block mesh, 12 deg arc) for this OOD point; multi-level numerical mesh convergence was not run for it. KCL/current balance checks passed.",
+    "Hard prediction error is an observation of extrapolation behavior only; in_domain=False means the surrogate must not be used for this design and the error is not a model-accuracy claim.",
+    "The in-domain reference 3x2 staggered 1.0x1.0 mm already exists in the v003 VERIFY2 split, so no extra in-domain FEMM control was run.",
+    "Raw .fec/.anc/.json files were hashed/size-listed and deleted; only this compact JSON and the accompanying MD survive. Main SQLite DB and v003 model artifacts were not modified.",
+    "Research evidence only; all physical designs remain NOT_RELEASED (not fabrication-ready, not insulation- or thermally qualified)."
+  ]
+}

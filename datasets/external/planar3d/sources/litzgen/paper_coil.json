@@ -1,0 +1,69 @@
+{
+  "schema_version": "pmdos-external-provenance-wrapper-v015",
+  "wrapper_note": "PM-DOS provenance wrapper for a verbatim upstream JSON file (datasets/SCHEMA.md provenance contract). records[0] is the upstream JSON object unchanged (same parsed value; delete every other top-level field to recover the upstream document). upstream_sha256 hashes the raw downloaded bytes (re-download from upstream_url to verify); upstream_canonical_sha256 hashes records[0] canonically so offline tests can prove the payload was not altered.",
+  "source_repo": "jonahsaunders/litzgen",
+  "source_url": "https://raw.githubusercontent.com/jonahsaunders/litzgen/12712b55060f1d835db7b7953a0fc86cc16aa7dc/examples/paper_coil.json",
+  "upstream_url": "https://github.com/jonahsaunders/litzgen/blob/12712b55060f1d835db7b7953a0fc86cc16aa7dc/examples/paper_coil.json",
+  "source_path": "examples/paper_coil.json",
+  "commit": "12712b55060f1d835db7b7953a0fc86cc16aa7dc",
+  "license": "MIT",
+  "license_file": "planar3d/licenses/litzgen-LICENSE.md",
+  "usage": "Geometry/stackup parameters of the 160 mm 5-turn 4x4 PCB Litz coil from Kale & Wicht (WPTCE 2026) (wrapped upstream JSON; reference data only).",
+  "source_type": "external_reference_data",
+  "retrieved_at": "2026-12-28T12:39:44Z",
+  "upstream_bytes": 863,
+  "upstream_sha256": "ccbb679ae4b6c219a974f4ac357c3f85be63a077eb28dac681fe665fe33b8e54",
+  "upstream_canonical_sha256": "fe60323e27ed62bcfe1a0255492a40997b10004351d8aff583ad61f382e0d2f3",
+  "status": "UNVERIFIED",
+  "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+  "local_path_hint": "planar3d/sources/litzgen/paper_coil.json",
+  "records": [
+    {
+      "d_out": 160.0,
+      "n_turns": 5.0,
+      "turn_gap": null,
+      "d_in": 69.0,
+      "clockwise": false,
+      "center_x": 100.0,
+      "center_y": 100.0,
+      "start_angle_deg": 0.0,
+      "n_cols": 4,
+      "strand_width": 0.8,
+      "strand_gap": 0.2,
+      "stackup": {
+        "n_layers": 4,
+        "copper_thickness": 0.07,
+        "dielectric": [
+          0.4,
+          0.5,
+          0.4
+        ],
+        "kicad_layers": [
+          "F.Cu",
+          "In1.Cu",
+          "In2.Cu",
+          "B.Cu"
+        ]
+      },
+      "steps_per_turn": 24,
+      "stagger_alternate_turns": false,
+      "jog_width": null,
+      "clearance": 0.127,
+      "hole_clearance": 0.2,
+      "via": {
+        "drill": 0.2,
+        "pad": 0.45,
+        "plating": 0.02,
+        "filled": true
+      },
+      "omit_rings": [],
+      "terminal_margin_deg": 6.0,
+      "terminal_length": 6.0,
+      "terminal_drill": 1.2,
+      "max_arc_deg": 10.0,
+      "net_prefix": "LITZ1",
+      "per_strand_nets": false,
+      "group_name": "LitzCoil"
+    }
+  ]
+}

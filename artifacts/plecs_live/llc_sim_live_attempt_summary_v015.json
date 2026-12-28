@@ -1,0 +1,238 @@
+{
+  "schema_version": "plecs_live_attempt_summary_v015",
+  "generated_at": "2026-12-28T12:34:48+00:00",
+  "capability": "M09_PLECS",
+  "generator": "scripts/run_plecs_live_probe.py + scripts/run_plecs_llc_sim.py",
+  "scope_note": "Real localhost XML-RPC attempts against the user's already-running PLECS 4.7.5 on 127.0.0.1:1080. No registry/preference writes, no PLECS process start/restart/stop, no operation on user-open models: the temp copy was renamed to a unique model name and close used only that unique name.",
+  "transport_probe": {
+    "file": "artifacts/plecs_live/rpc_transport_probe_v015.json",
+    "file_sha256": "f8c4bbaed3c165d65ca3bf249b992d9e0eca4db14ea1ab74874a478404d1c0f6",
+    "probe_script_status": "UNVERIFIED",
+    "block_code": "RPC_PROBE_UNVERIFIED",
+    "port_listening": true,
+    "port_state": "LISTENING",
+    "rpc_config_state": "enabled",
+    "rpc_call_attempted": true,
+    "method": "plecs.get",
+    "params": [
+      "__pm_dos_probe__"
+    ],
+    "connected": true,
+    "response_received": true,
+    "http_status": 200,
+    "fault_code": -32500,
+    "fault_string": "method execution error: Invalid component path: '__pm_dos_probe__'.",
+    "live_simulation_executed": false,
+    "assessment": "TRANSPORT_REACHABLE_XMLRPC_APPLICATION_FAULT: HTTP 200 XML-RPC fault -32500 'Invalid component path' was returned by a live PLECS RPC server for the intentionally non-existent probe component. The probe script's strict VERIFIED_LIVE criterion requires a non-fault result, so its own status stays UNVERIFIED."
+  },
+  "runs": [
+    {
+      "file": "llc_sim_run_v015.json",
+      "file_size_bytes": 35928,
+      "file_sha256": "bada58e50fac90968303f1912597a28d8b03e620347bdb6f53a21e45499d3eb3",
+      "run_id": "20261228T123118Z_767cee",
+      "generated_at": "2026-12-28T12:31:18+00:00",
+      "status": "FAILED",
+      "block_code": "FAILED_RPC_SIMULATE",
+      "error": "plecs.simulate failed: XML-RPC fault -34000: Simulation error: Simulation exceeded maximum runtime of 75 seconds. ",
+      "live_simulation_executed": false,
+      "simulation_result_received": false,
+      "result_files": [],
+      "simulation_window": null,
+      "solver_timeout_s": 75.0,
+      "sim_rpc_timeout_s": 95.0,
+      "simulate_client": "script_local_bounded_xmlrpc",
+      "temp_model_name": "LLC16K_PMDOS_20261228T123118Z_767cee",
+      "temp_copy_expected_sha256": "0b3eadaa6e008d0cefcd4b53d8cd6c0c27163e943c514acfdc4cc1498712cb44",
+      "temp_copy_sha256_before": "0b3eadaa6e008d0cefcd4b53d8cd6c0c27163e943c514acfdc4cc1498712cb44",
+      "temp_copy_sha256_after": "0b3eadaa6e008d0cefcd4b53d8cd6c0c27163e943c514acfdc4cc1498712cb44",
+      "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+      "source_unchanged": true,
+      "rpc_calls": [
+        {
+          "method": "plecs.load",
+          "status": "VERIFIED_LIVE",
+          "called": true,
+          "network_call_attempted": true,
+          "connected": true,
+          "response_received": true,
+          "http_status": 200,
+          "elapsed_s": 0.984,
+          "timeout_s": 5.0,
+          "timeout_clamped": false,
+          "fault_code": null,
+          "fault_string": null,
+          "error_type": null,
+          "error": null,
+          "result": 0
+        },
+        {
+          "method": "plecs.simulate",
+          "status": "UNVERIFIED",
+          "called": false,
+          "network_call_attempted": true,
+          "connected": true,
+          "response_received": true,
+          "http_status": 200,
+          "elapsed_s": 76.067,
+          "timeout_s": 95.0,
+          "timeout_clamped": false,
+          "fault_code": -34000,
+          "fault_string": "Simulation error: Simulation exceeded maximum runtime of 75 seconds. ",
+          "error_type": "xmlrpc.client.Fault",
+          "error": "XML-RPC fault -34000: Simulation error: Simulation exceeded maximum runtime of 75 seconds. ",
+          "result": null
+        },
+        {
+          "method": "plecs.close",
+          "status": "VERIFIED_LIVE",
+          "called": true,
+          "network_call_attempted": true,
+          "connected": true,
+          "response_received": true,
+          "http_status": 200,
+          "elapsed_s": 0.178,
+          "timeout_s": 5.0,
+          "timeout_clamped": false,
+          "fault_code": null,
+          "fault_string": null,
+          "error_type": null,
+          "error": null,
+          "result": 0
+        }
+      ],
+      "cleanup": {
+        "temp_dir": "D:\\Temp\\19863\\opencode\\plecs_llc_sim_tmp_aqqcarzc",
+        "kept": false,
+        "deleted": true,
+        "deleted_files": [
+          {
+            "path": "LLC16K_PMDOS_20261228T123118Z_767cee.plecs",
+            "size_bytes": 100912,
+            "sha256": "0b3eadaa6e008d0cefcd4b53d8cd6c0c27163e943c514acfdc4cc1498712cb44"
+          }
+        ],
+        "deleted_total_bytes": 100912,
+        "error": null
+      }
+    },
+    {
+      "file": "llc_sim_run_partial_v015.json",
+      "file_size_bytes": 81922,
+      "file_sha256": "4cfba38b2836cc15bf1aff72dd121a9055b296e0dbcead25bc849061c78ea9a7",
+      "run_id": "20261228T123329Z_a384c4",
+      "generated_at": "2026-12-28T12:33:29+00:00",
+      "status": "FAILED",
+      "block_code": "FAILED_RPC_SIMULATE",
+      "error": "plecs.simulate failed: XML-RPC fault -34000: Simulation error: Simulation exceeded maximum runtime of 45 seconds. ",
+      "live_simulation_executed": false,
+      "simulation_result_received": false,
+      "result_files": [],
+      "simulation_window": {
+        "start_time_s": 0.0,
+        "time_span_s": 0.005,
+        "stop_time_s": 0.005,
+        "source": "cli_override",
+        "model_header_time_span_s": 0.475,
+        "covers_full_model_header_window": false,
+        "output_times_points": 2501,
+        "note": "BOUNDED PARTIAL WINDOW: shorter than the model header TimeSpan; returned data covers only this window and is not a full-run/steady-state result"
+      },
+      "solver_timeout_s": 45.0,
+      "sim_rpc_timeout_s": 65.0,
+      "simulate_client": "script_local_bounded_xmlrpc",
+      "temp_model_name": "LLC16K_PMDOS_20261228T123329Z_a384c4",
+      "temp_copy_expected_sha256": "d0e46cb643764d39705abd1abf1571fb217120dfa9b2ec719d5af97a7e5b12f1",
+      "temp_copy_sha256_before": "d0e46cb643764d39705abd1abf1571fb217120dfa9b2ec719d5af97a7e5b12f1",
+      "temp_copy_sha256_after": "d0e46cb643764d39705abd1abf1571fb217120dfa9b2ec719d5af97a7e5b12f1",
+      "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+      "source_unchanged": true,
+      "rpc_calls": [
+        {
+          "method": "plecs.load",
+          "status": "VERIFIED_LIVE",
+          "called": true,
+          "network_call_attempted": true,
+          "connected": true,
+          "response_received": true,
+          "http_status": 200,
+          "elapsed_s": 0.404,
+          "timeout_s": 5.0,
+          "timeout_clamped": false,
+          "fault_code": null,
+          "fault_string": null,
+          "error_type": null,
+          "error": null,
+          "result": 0
+        },
+        {
+          "method": "plecs.simulate",
+          "status": "UNVERIFIED",
+          "called": false,
+          "network_call_attempted": true,
+          "connected": true,
+          "response_received": true,
+          "http_status": 200,
+          "elapsed_s": 45.74,
+          "timeout_s": 65.0,
+          "timeout_clamped": false,
+          "fault_code": -34000,
+          "fault_string": "Simulation error: Simulation exceeded maximum runtime of 45 seconds. ",
+          "error_type": "xmlrpc.client.Fault",
+          "error": "XML-RPC fault -34000: Simulation error: Simulation exceeded maximum runtime of 45 seconds. ",
+          "result": null
+        },
+        {
+          "method": "plecs.close",
+          "status": "VERIFIED_LIVE",
+          "called": true,
+          "network_call_attempted": true,
+          "connected": true,
+          "response_received": true,
+          "http_status": 200,
+          "elapsed_s": 0.115,
+          "timeout_s": 5.0,
+          "timeout_clamped": false,
+          "fault_code": null,
+          "fault_string": null,
+          "error_type": null,
+          "error": null,
+          "result": 0
+        }
+      ],
+      "cleanup": {
+        "temp_dir": "D:\\Temp\\19863\\opencode\\plecs_llc_sim_tmp_2zybwibt",
+        "kept": false,
+        "deleted": true,
+        "deleted_files": [
+          {
+            "path": "LLC16K_PMDOS_20261228T123329Z_a384c4.plecs",
+            "size_bytes": 100912,
+            "sha256": "d0e46cb643764d39705abd1abf1571fb217120dfa9b2ec719d5af97a7e5b12f1"
+          }
+        ],
+        "deleted_total_bytes": 100912,
+        "error": null
+      }
+    }
+  ],
+  "overall": {
+    "live_simulation_executed": false,
+    "simulation_result_received": false,
+    "simulation_status": "FAILED",
+    "physical_verification": "UNVERIFIED",
+    "hardware_release": "NOT_RELEASED",
+    "real_errors": [
+      "plecs.simulate fault -34000: Simulation exceeded maximum runtime of 75 seconds (full 0.475 s header window).",
+      "plecs.simulate fault -34000: Simulation exceeded maximum runtime of 45 seconds (5 ms partial window)."
+    ],
+    "full_window_s": 0.475,
+    "partial_window_tried_s": 0.005,
+    "total_plecs_wall_wait_s": 123.488,
+    "model_source_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+    "model_source_sha256_now": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+    "temp_leftover_dirs": [],
+    "probe_summary_sha256": "fad828881002ed0f64ab9afe92d68ea5a6773eb5be19409f9c4951050dad7482",
+    "plan_v015_sha256": "e0c7ba7b314a3083a952054570d4f9869eb48368173deb72ce4f074c4347cc89"
+  }
+}

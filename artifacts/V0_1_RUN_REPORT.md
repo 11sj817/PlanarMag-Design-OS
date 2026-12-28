@@ -1,13 +1,14 @@
-# PlanarMag Design OS（PM-DOS）V0.1.4 实际运行报告
+# PlanarMag Design OS（PM-DOS）V0.1.5 实际运行报告
 
-- 报告生成时间（UTC）：2026-12-28T05:55:37+00:00
-- 版本来源（动态读取）：`pyproject.toml` = `0.1.4`，`src/planarmag/__init__.py` = `0.1.4`，一致 = True
+- 报告生成时间（UTC）：2026-12-28T13:04:30+00:00
+- 版本来源（动态读取）：`pyproject.toml` = `0.1.5`，`src/planarmag/__init__.py` = `0.1.5`，一致 = True
 - 工程目录：`PlanarMag-Design-OS/`（独立 Git 仓库，独立于已有 100 W 与 16.5 kW 工程）
-- 总体状态：**V0.1.4 已执行范围动态验收 = `VERIFIED_FOR_EXECUTED_SCOPE_WITH_OPEN_ISSUES_AND_UNVERIFIED_ITEMS`（VERIFIED 19 / FAILED 0 / UNVERIFIED 1）；所有硬件/制造相关结论均为 NOT_RELEASED**
+- 总体状态：**V0.1.5 已执行范围动态验收 = `VERIFIED_FOR_EXECUTED_SCOPE_WITH_OPEN_ISSUES_AND_UNVERIFIED_ITEMS`（VERIFIED 19 / FAILED 0 / UNVERIFIED 1）；所有硬件/制造相关结论均为 NOT_RELEASED**
 - 历史增量（V0.1.2）：20 个并行子代理全部返回并由主会话复核整合——修复原始参数适用域漏洞与 VERIFY2 物理重复、重建前自动归档历史状态、FEMM 多端口耦合孔壁电阻原型、可验证的网格/圆弧细化、N=20 非均流损耗预算评估、KiCad 研究板 DRC 清零、动态验收报告与全量交付清单哈希；新增 Steinmetz/iGSE 磁芯损耗、绕组层序综合、矩形螺旋几何、Maxwell/PLECS 离线适配测试、离线 CI，并完成 GitHub 公开源码调研（见 docs/research/）。
-- 本轮增量（V0.1.4）：Maxwell 3D 单铜板与 FEMM 2-D AC 5×0.5 mm 同截面对照相差 +4.11%/+0.37%（确认 +42–45% 对 1-D 的偏差来自有限宽度边缘效应）；真实 Maxwell 3D 2via 双层铜 coupon 100 kHz 求解成功（UNVERIFIED_LIVE，单频/未做多档网格收敛）；FEMM AC 18 组铜箔参数扫描（VERIFIED_LIVE_AC）；核心损耗 41 条材料注册模块；10 条人工复核文献基准点；临时文件追加清理约 347 MB。
-- 验收口径：V01-01..V01-20 及已知问题均由 `scripts/build_report.py` 从实际文件、SQLite、测试日志、模型评估预测复算与 DRC JSON 动态计算；未修复的问题在报告与 validation 中显式保留，不声称已修复。
-- 结论范围：只证明 V0.1.4 代码、数据、外部求解器调用与验收流程的真实状态；不证明任何 12 kW / 16.5 kW / 800 V 实物设计合格。
+- 历史增量（V0.1.4）：Maxwell 3D 单铜板与 FEMM 2-D AC 5×0.5 mm 同截面对照相差 +4.11%/+0.37%（确认 +42–45% 对 1-D 的偏差来自有限宽度边缘效应）；真实 Maxwell 3D 2via 双层铜 coupon 100 kHz 求解成功（UNVERIFIED_LIVE，单频/未做多档网格收敛）；FEMM AC 18 组铜箔参数扫描（VERIFIED_LIVE_AC）；核心损耗 41 条材料注册模块；10 条人工复核文献基准点；临时文件追加清理约 347 MB。
+- 本轮增量（V0.1.5）：20 个并行子代理推进——Maxwell 3D 2via 多频/多档网格验证 campaign 真实执行但 3 个必需 case 在 AEDT analyze 阶段失败（3dedy 异常终止/Memory allocation error；仅可选 100 kHz 粗网格精确复现成功，R_ac 相对差 0），状态如实为 `FAILED`；FEMM 2-D AC 双铜箔、多层 block/interleaved、单箔 4 档网格与空气盒敏感性均真实求解并通过各自校验；r4_staggered 域外拒识真实 FEMM 检查；跨求解器 AC 对比、Dowell/1-D 偏差分析、核心损耗示例与边界修复；新增 10 条人工复核文献基准（合计 20 条/16 来源）、6 篇 OA 论文 48 条片段、25 个 GitHub 仓库调研并收录 4 个宽松许可源 114 条外部参考；PLECS RPC 传输可达且 load/close 成功，但有界 simulate 两次均被服务端运行时限中止（无波形，UNVERIFIED）；L4 低能量验证计划与独立审计。临时/下载文件追加清理约 521 MB。
+- 验收口径：V01-01..V01-20 及已知问题均由 `scripts/build_report.py` 从实际文件、SQLite、测试日志、模型评估预测复算与 DRC JSON 动态计算；未修复的问题在报告与 validation 中显式保留，不声称已修复。子代理机读记录：`artifacts/validation/subagent_audit_v015.json`（launched=20, returned=20, followups=2）。
+- 结论范围：只证明 V0.1.5 代码、数据、外部求解器调用与验收流程的真实状态；不证明任何 12 kW / 16.5 kW / 800 V 实物设计合格。
 
 ## 1. 本机资源与软件接口能力检查
 
@@ -15,9 +16,9 @@
 |---|---|---|
 | Python | 可用，3.13.13 | `artifacts/capability/capability_report.json` |
 | MATLAB | VERIFIED_CLI，MATLAB_VERSION=24.1.0.2537033 (R2024a) | 子系统工具箱 114 个，Simscape Electrical=True |
-| FEMM 4.2 + pyfemm | **VERIFIED_LIVE_CURRENT_FLOW_DC_2D**；真实 2D 直流电流场；仅 DC 2D，不代表高频 AC 涡流 | 探针 KCL 残差 1.15e-14；全库 58 个 L2 样本最大 KCL 残差 8.26e-14（由 DB runs.settings_json 计算） |
-| Ansys Maxwell / PyAEDT | INTERFACE_AVAILABLE_NOT_EXECUTED：PyAEDT 1.9.0 可导入，`ansysedt.exe` 存在（capability 探针本轮未求解）；**V0.1.3 独立实跑已完成 Maxwell 3D 单铜板/双铜箔 AC Magnetic（EddyCurrent）求解，见第 10 节** | `artifacts/maxwell_v012/`（真实求解证据；单铜板 UNVERIFIED_LIVE、双铜箔 20% 容差内 VERIFIED_LIVE；见独立校验汇总） |
-| PLECS 4.7.5 | INSTALLED_UNVERIFIED_AUTOMATION：已安装，可只读解析已有 `LLC16K.plecs`；V0.1.3 已提取 95 个组件/70 条连接/关键 Lr/Lm/Cr 参数；`live_simulation_executed=False`；RPC 端口 1080 未监听，未执行仿真 | `artifacts/plecs_llc16k_structure.json`、`artifacts/plecs_live/probe_summary.json`；等待用户重启 PLECS 并授权后才可 RPC 实测 |
+| FEMM 4.2 + pyfemm | **VERIFIED_LIVE_CURRENT_FLOW_DC_2D**；数据工厂为真实 2D DC 电流场；另有独立 2D AC 磁学探针/扫描（见第 10 节），不混入 L2 DC 代理数据 | 探针 KCL 残差 1.15e-14；全库 58 个 L2 样本最大 KCL 残差 8.26e-14（由 DB runs.settings_json 计算） |
+| Ansys Maxwell / PyAEDT | INTERFACE_AVAILABLE_NOT_EXECUTED：PyAEDT 1.9.0 可导入，`ansysedt.exe` 存在（capability 探针未求解）；独立实跑已完成 Maxwell 3D 单铜板/双铜箔/2via 100 kHz 求解；V0.1.5 多频/多网格 2via campaign 真实执行但 3 个必需 case 失败（`FAILED`，见第 10 节） | `artifacts/maxwell_v012/`、`artifacts/maxwell_via3d/`、`artifacts/maxwell_via3d_validation/`、`artifacts/validation/maxwell_validation_summary.json`、`maxwell_via_validation_summary.json` |
+| PLECS 4.7.5 | INSTALLED_UNVERIFIED_AUTOMATION：已安装，可只读解析已有 `LLC16K.plecs`；已提取 95 个组件/70 条连接/关键 Lr/Lm/Cr 参数；V0.1.5 端口 1080 可达，XML-RPC `plecs.get`/`load`/`close` 真实响应，但有界 `plecs.simulate`（75 s 完整窗口、45 s 局部 5 ms 窗口）均因服务端最大运行时限 fault 失败，无波形；`live_simulation_executed=False` | `artifacts/plecs_llc16k_structure.json`、`artifacts/plecs_live/probe_summary.json`、`artifacts/plecs_live/llc_sim_live_attempt_summary_v015.json`；源模型 SHA-256 未变，未改注册表/首选项或终止任何 PLECS 进程 |
 | KiCad 10.0.3 | **VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC**：无界面生成/保存/回读研究板 + DRC；**DRC 通过**（0 违规 / 0 未连接，`drc_clean=True`；capability 与 DRC JSON 一致=True；来源 `kicad_via_coupon.kicad_pcb`） | 能力已验证不等于 DRC 通过；不生成制造发布包 |
 | Zotero | **只读**打开 `D:\文献\ZoteroData\zotero.sqlite`；编目 104 条（99 条有 PDF） | 未修改 Zotero；实际主库不是默认空库 `C:\Users\19863\Zotero\zotero.sqlite` |
 | OpenAlex / 文献工作流 | DOI 核对 9/9 命中；12/12 组关键词检索成功，返回 36 条候选 | 证据在 `artifacts/literature/literature_learning_summary.json`、`openalex_doi_checks.json`、`openalex_search_results.jsonl`；不替代全文阅读 |
@@ -25,8 +26,8 @@
 
 - **Maxwell V0.1.2 探测**：`ansys.aedt.core` 版本 1.9.0，状态 `INTERFACE_AVAILABLE`；非 GUI 会话开启/关闭证据见 `artifacts/capability/maxwell_probe_v012.json`（`live_solve_executed=False`，无建模/analyze）。
 - **PLECS V0.1.2 探测**：状态 `INSTALLED_UNVERIFIED_AUTOMATION`；RPC 配置 `enabled`（enabled=True, port=1080），`live_simulation_executed=False`；未修改注册表/首选项、未发起 RPC 调用。
-- 20 个并行子代理的可核验启动/返回记录：`artifacts/validation/subagent_audit.json`（launched=20, returned=20；主会话逐项复核后整合）。
-- GitHub 开源调研详见 `docs/research/`（3 份分领域报告与索引）；仅作设计参考，未复制 GPL/无许可证代码，第三方结论未当作已验证结果。
+- 20 个并行子代理的可核验启动/返回记录：V0.1.2 基记录 `artifacts/validation/subagent_audit.json`、V0.1.3 `artifacts/validation/subagent_audit_v013.json`、V0.1.5 `artifacts/validation/subagent_audit_v015.json`（均 launched=20, returned=20；主会话逐项复核后整合，V0.1.5 另有 2 次 bounded follow-up）。
+- GitHub 开源调研详见 `docs/research/`（V0.1.5 含 25 个仓库定向核对）；仅作设计参考，未复制 GPL/无许可证代码，第三方结论未当作已验证结果。
 
 **Dowell 复用说明**：未在上级 AHB 目录发现可独立复用的 Dowell 源码；因此实现经典闭式与层解析 1-D 模型，并用测试互校。
 
@@ -194,9 +195,9 @@ V0.1.3 后续已推进：完成真实 Maxwell 3D 单铜板/双铜箔求解（数
 
 ## 9. 自动化测试与验收证据
 
-- `python -m unittest discover -s tests -v`：**Ran 723 tests in 61.289 s，OK**；通过行 718，结果行 723，跳过 5 项；Ran/OK 格式完整=True；失败测试=无；原因=无。日志：`artifacts/test_log.txt`。
+- `python -m unittest discover -s tests -v`：**Ran 1090 tests in 53.436 s，OK**；通过行 1081，结果行 1090，跳过 9 项；Ran/OK 格式完整=True；失败测试=无；原因=无。日志：`artifacts/test_log.txt`。
 - 测试覆盖：V0.1 全部既有测试（解析公式与校验、Dowell、绕组图、几何、协议 Schema、真实 FEMM、SQLite/门禁/回滚、KiCad、文献/复现）+ V0.1.2 新增离线/集成测试（原始参数域、跨 split 去重、归档、KiCad DRC 清零、网格/圆弧细化、耦合孔壁电阻、非均流预算、动态报告、核心损耗、绕组综合、螺旋几何、Maxwell/PLECS 适配器、审计脚本、主动学习策略、CI 子集）。
-- 交付清单由 `scripts/build_report.py` 在报告和验证记录写完后按 `deliverable` 全量列表（542 个路径：源码、测试、文档、知识库、数据库、Schema 及含 FEMM 原始 .fec/.anc 在内的 artifacts）逐文件计算 SHA-256 并立即复核；`artifacts/archive/**`（历史快照）、清单自身、`delivery_manifest_verification.json` 与 `independent_audit.json` 有意排除在清单递归之外并记录在文档中。复核结果写入 `artifacts/validation/delivery_manifest_verification.json`，缺失或不匹配时脚本以非零退出。
+- 交付清单由 `scripts/build_report.py` 在报告和验证记录写完后按 `deliverable` 全量列表（628 个路径：源码、测试、文档、知识库、数据库、Schema 及含 FEMM 原始 .fec/.anc 在内的 artifacts）逐文件计算 SHA-256 并立即复核；`artifacts/archive/**`（历史快照）、清单自身、`delivery_manifest_verification.json` 与 `independent_audit.json` 有意排除在清单递归之外并记录在文档中。复核结果写入 `artifacts/validation/delivery_manifest_verification.json`，缺失或不匹配时脚本以非零退出。
 
 ## 10. V0.1.3/V0.1.4 新增真实求解与文献/公开数据（紧凑留存）
 
@@ -206,38 +207,57 @@ V0.1.3 后续已推进：完成真实 Maxwell 3D 单铜板/双铜箔求解（数
 - **FEMM 2-D AC 磁学探针（10×0.5 mm 铜箔，深度 1 m，`VERIFIED_LIVE_AC`）**：0 Hz R_dc=3.4480 mΩ；100 kHz R_ac=6.6219 mΩ（R_ac/R_dc=1.9205）；400 kHz R_ac=12.7801 mΩ（R_ac/R_dc=3.7065）；400 kHz 粗/细铜网格相对差 0.0041。有限宽 2-D 边缘电流拥挤使其介于双面对称 1-D 与单面 Dowell m=1 参考之间；不是完整 AC 生产适配器。原始 .fem/.ans 17.32 MB 已记录哈希后删除。
 - **FEMM 耦合孔壁电阻全部 12 个 N=20 布局（DC 0 Hz 2-D）**：12/12 VERIFIED；S=1.2145–1.5036，K_geom,total=1.1468–1.3287；66.64 A RMS/20°C 孔壁损耗 0.2914–0.3608 W（0.25 W 通过 0/12；固定 S 的 N_min [24, 29]）。原始临时目录 16.97 MB 已记录 SHA-256 后清理。
 - **FEMM 耦合 N=20 网格敏感性（最佳布局）**：节点 [6209, 9553]、单元 [12185, 18832]；S/K_geom_total 相对变化 0.000112/0.000174（≤2% 通过）；临时文件 3.20 MB 已清理。仅两档该布局，不等同完整 AC/3-D 收敛。
-- **PLECS LLC16K 只读结构提取**：解析 95 个组件、70 条连接、201 个参数；模型 SHA-256 `8b416f4b64bcb9bb…` 未变（未执行仿真）。真实 RPC 端口 1080 仍未监听，PLECS 实跑保持 UNVERIFIED/BLOCKED（见 `artifacts/plecs_live/probe_summary.json`）。
+- **PLECS LLC16K 只读结构提取**：解析 95 个组件、70 条连接、201 个参数；模型 SHA-256 `8b416f4b64bcb9bb…` 未变。V0.1.4 时端口未监听；V0.1.5 端口可达、load/close 成功但 simulate 被运行时限中止（无波形/未物理验证），见下方 V0.1.5 小节与 `artifacts/plecs_live/llc_sim_live_attempt_summary_v015.json`。
 - **Maxwell–FEMM AC 交叉验证（同截面 5×0.5 mm，100/400 kHz）**：FEMM 2-D R_ac/R_dc=1.7628/3.3494，Maxwell 3-D 单铜板=1.6933/3.3372，相差 **+4.11% / +0.37%**（≤5%）；FEMM 2-D 对无限宽双面 1-D 解也高 +50.8%/+42.2%，支持“+42–45% 偏差来自有限宽 3-D 边缘电流拥挤而非 Maxwell 求解错误”的解释；仅 5% 工程阈值检查，不是完整不确定度分析。临时 .fem/.ans 29.81 MB 已哈希后清理。
 - **Maxwell 3D 2via 双层铜 coupon 真实求解（100 kHz）**：`is_solved=True`，原始 SolidLoss=1.208164e-03 W，峰值约定 R_ac=0.002416 Ω（R_ac/R_dc_naive=0.9624，仅尺度参考非验证）；总单元 179101、铜内四面体 31085，2 个自适应 pass 收敛；状态 `UNVERIFIED_LIVE`（单频、未做多档网格收敛/直流锚点，不能称生产级验证）。临时工程 40 文件/268.3 MB 已哈希后删除，无残留 AEDT 进程。
 - **FEMM AC 铜箔参数扫描（w=5/10/20 mm × t=0.1/0.35/0.5 mm × 100/400 kHz，18 组真实求解）**：状态 `VERIFIED_LIVE_AC`，100 kHz R_ac/R_dc=1.1720–2.1149，400 kHz=1.4592–4.1379；数据呈“越宽 R_ac/R_dc 越大”（更接近单面 Dowell，已如实修正预设方向）；无磁芯/邻近绕组/过孔/端接。临时 raw 49.22 MB 已哈希后清理。
-- **文献/公开数据集（均含 provenance，仅紧凑数据）**：数据集校验 status=VERIFIED，files=14、records=717、failures=0、warnings=79。新增 OpenAlex 元数据 108 条、Zotero 114 篇 PDF 的 496 条短片段、4 篇 OA 论文的 40 条短片段、MKF(MIT) 86 个 R_ac/R_dc 参考点+4 个 MAS(Apache)样例、41 条厂商 Steinmetz 参数（10 材料）、10 条人工回原页复核的基准点（`curated_benchmark_points_v014.jsonl`）；均为元数据/未整理片段或外部参考，不作为已验证设计数据。`docs/research/` 另有 v013/v014 只读调研。
+- **文献/公开数据集（均含 provenance，仅紧凑数据）**：数据集校验 status=VERIFIED，files=25、records=902、failures=0、warnings=84。新增 OpenAlex 元数据 108 条、Zotero 114 篇 PDF 的 496 条短片段、4 篇 OA 论文的 40 条短片段、MKF(MIT) 86 个 R_ac/R_dc 参考点+4 个 MAS(Apache)样例、41 条厂商 Steinmetz 参数（10 材料）、10 条人工回原页复核的基准点（`curated_benchmark_points_v014.jsonl`）；均为元数据/未整理片段或外部参考，不作为已验证设计数据。`docs/research/` 另有 v013/v014 只读调研。
 - **核心损耗注册模块**：`analytical/core_materials.py` 读取 41 条 Steinmetz 记录，必须显式指定材料/温度；条件越界默认拒绝，仅 `allow_extrapolation=True` 时外推并给出警告；N87 反推 k、3C90 来源差异、3C98 重叠记录等均显式提示，无默认材料、不改数据集。
 - **空间清理**：V0.1.3 已清理 Maxwell 3D ~465 MB、FEMM 耦合 16.97+3.20 MB、FEMM AC 17.32 MB、OA PDF 17.25 MB；V0.1.4 追加清理 Maxwell–FEMM 交叉验证 29.81 MB、Maxwell 3D 过孔临时工程 268.26 MB、FEMM AC 参数扫描 49.22 MB，均记录大小与 SHA-256 后删除，仓库仅保留紧凑 JSON/MD/CSV；已跟踪的 V0.1/V0.1.2 原始 FEMM 证据未追溯删除。清理工具见 `scripts/compact_solver_artifacts.py` 与 `docs/workflows/artifact_retention.md`。
 
+### V0.1.5 新增真实求解、验证、数据与审计（紧凑留存）
+
+- **Maxwell 3D 2via 多频/多档网格验证（V0.1.5）**：status=`FAILED`，campaign_complete=True，executed/solved/failed=4/1/3。3 个必需 case（400 kHz coarse、100 kHz fine、400 kHz fine）在 AEDT `analyze` 阶段失败：`3dedy` 异常终止（2 例）及 `Memory allocation error`（1 例，日志明确；结合当时可用内存约 2.7–3.9 GB 推断与内存压力有关，非已证实 OS OOM）。可选 `100k_coarse_repro` 真实 SOLVED 并与 V0.1.4 精确复现：R_ac=2.416328 mΩ，relative_difference=0.000000，网格统计一致=True。网格/频率收敛无法评估，独立校验器总体仍 `FAILED`；临时工程 89 文件/268.63 MB 已哈希清理，无 AEDT 残留进程。
+- **Maxwell 3D via 独立校验器（V0.1.4 + V0.1.5）**：overall=`FAILED`，VERIFIED/UNVERIFIED_LIVE/FAILED=0/1/1；V0.1.4 单频/单网格判 `UNVERIFIED_LIVE`，V0.1.5 有真实求解器错误判 `FAILED`，不降低判据。
+- **FEMM 2-D AC 双铜箔邻近效应（VERIFIED_LIVE_AC_2D_TWO_FOIL）**：两片 5×0.5 mm、0.2 mm 间隙、反向 1 A 峰值，100/400 kHz 每片 R_ac/R_dc：100 kHz: FEMM 1.9250 vs Maxwell 1.8969（+1.48%）; 400 kHz: FEMM 4.0158 vs Maxwell 4.1829（-3.99%）；44 项校验通过，与 Maxwell 3-D 双箔每片值差 ≤10%（主要邻近效应可由 2-D 截面解释）。4 项网格/深度/空气盒/功率检查记录在 JSON；临时 raw 12 文件/28.18 MB 已哈希清理。
+- **FEMM AC 单箔铜网格收敛（VERIFIED_LIVE_AC）**：2 个 case × 4 档铜网格（节点/单元逐档严格增长），w10mm_t0p5mm_f400khz: 铜网格 0.03/0.02/0.012/0.008 mm，最细两档变化 0.260%；w5mm_t0p5mm_f400khz: 铜网格 0.03/0.02/0.012/0.008 mm，最细两档变化 0.150%；预注册阈值 1%，2/2 收敛；0.020 mm 档与 v014 完全一致。临时 raw 16 文件/42.10 MB 已哈希清理。仅铜网格/两 case，不覆盖空气网格或 100 kHz/薄箔。
+- **FEMM AC 4 层箔 block vs interleaved（VERIFIED_LIVE_AC）**：6/6 求解通过；100 kHz: block F_R=4.9784 vs interleaved 1.8812（降低 62.2%，Dowell 同向）；400 kHz: block F_R=11.1877 vs interleaved 4.0163（降低 64.1%，Dowell 同向）。FEMM 绝对 F_R 均低于 Dowell（无磁芯/开放窗口边界扩散，推断待场图验证）；两档网格噪声 ≤0.242%。临时 raw 最终 12 文件/56.41 MB，加先前失败尝试 1 次/56.41 MB 均哈希清理。
+- **FEMM AC 空气盒敏感性**：4 个代表 case × 3 种盒（30×20 / 60×40 / 80×50 mm）共 12/12 次求解通过；相对标准盒最大 |ΔR_ac|：60×40 = 0.771%，80×50 = 0.859%；宽度趋势在三种盒下均保持（`width_trend_robust_to_airbox=True`）。临时 raw 24 文件/58.47 MB 已哈希清理。
+- **跨求解器 AC 对比（FEMM/Maxwell/Dowell；status=`VERIFIED`）**：同几何匹配 4 点（5×0.5×20 mm 单箔 100/400 kHz；双箔 0.2 mm 间隙 100/400 kHz 每箔）FEMM vs Maxwell 最大 |rel|=4.105%，平均 2.488%；50 个不匹配配对全部 `comparable=False` 并排除统计。1-D 适用性见下条。
+- **Dowell/对称 1-D vs FEMM AC 18 组扫描（status=`COMPLETED`）**：相对对称双面 1-D 平均 +57.21%、最大 91.58%（全部低于 FEMM）；相对单面 Dowell m=1 平均 signed +3.70%、平均绝对 23.49%、范围 -29.83%…+58.36%；FEMM 落在两参考之间 10/18，高于两者 8/18。仅本固定网格 18 点经验观察，不是通用设计规则。
+- **v003 未见几何族 OOD 门禁真实 FEMM 检查（status=`VERIFIED_OOD_REJECTED`）**：r4_staggered（4×2 staggered 1.0×1.0 mm）真实 FEMM 得 K_geom=1.329260；特征域 in_domain=False（outside_z=1.462，越界特征=['n_rows']），原始参数域 in_domain=False；正确回退真实仿真，未发现门禁漏洞。硬预测仅观察（would_be_used=False）：K_pred=1.4302，偏差 +7.593%。临时 raw 3 文件/457145 B 已哈希清理。
+- **核心损耗计算示例与边界修复**：6 个真实数据集示例（in-domain 3、显式外推 2、拒绝 1），每条带来源/警告；独立审计后 `core_materials.py` 为 Ferroxcube 温度多项式施加实现方保守边界 [-40, 200]°C（非厂商声明，可被记录字段覆盖），并补充 3C98 重叠警告、3F36 1 Hz 缺口、单点延伸段与 3F4 下界推断说明；真实数据集未改，相关 71 项测试通过。
+- **人工复核文献基准 v015**：新增 10 条（每行均回原 PDF 页核对），与 v014 合计 20 条 / 16 来源，全部 `CURATED_NOT_REPRODUCED`；合并后实测/测量类 9/20、仿真 7/20、解析/工程计算 3/20、工程演示 1/20。可复现性评估：1 条可立即 L0 复算（Fineline 单孔热阻 193 K/W），1 条仅单位/体积 sanity，8 条缺几何/温度/波形等不能直接复现；详见 `docs/research/curated_benchmarks_v015.md`、`benchmark_reproducibility_v015.md`。
+- **OA 论文片段抽取 v015**：OpenAlex 9/9 查询成功，6 篇 OA 论文 / 48 条带页码短片段（`UNVERIFIED_SNIPPET_NOT_CURATED`，非人工基准）；3 个下载失败如实记录；9 个下载文件/响应体共 10.25 MB 已哈希删除。
+- **GitHub 公开平面 3D 参考数据 v015**：核对 25 个仓库，仅收录 MIT×3 + Apache-2.0×1 共 4 个许可兼容源、114 条 `UNVERIFIED_EXTERNAL_REFERENCE` 外部参考（含 FastHenry 螺旋、FBW ANSYS SolidLoss 扫频、litzgen 实测转述、PyETK 输入配置）；白名单许可下未找到过孔 3D FEM/实测过孔数据，GPL/无许可证/CC-BY 数据仅记录未复制。全部为二手/第三方参考，未复跑求解器，不混入 PM-DOS L2/L3 训练。
+- **PLECS 真实 RPC 传输与有界 LLC 仿真尝试**：端口可达，`plecs.get` 返回 HTTP 200 应用层 fault（故意查询不存在组件，证明服务在线）；`plecs.load`/`plecs.close` 对唯一临时副本成功，源模型 SHA-256 未变；两次 `plecs.simulate`（完整 0–0.475 s 窗口 75 s、5 ms 局部窗口 45 s）均收到服务端 fault `-34000: Simulation exceeded maximum runtime`，未返回波形（live_simulation_executed=False，simulation_status=`FAILED`）。临时副本 2×100,912 B 已哈希清理，未改注册表/首选项、未终止或操作用户模型。保持 `UNVERIFIED`/无物理验证。
+- **其他 V0.1.5 文档/审计**：独立进度审计 `docs/reviews/v014_progress_audit.md`（成熟度主观约 22–27%）；核心材料独立审计 `docs/reviews/core_materials_audit.md`；Maxwell 2via 解析复核 `docs/research/via_3d_result_review_v015.md`（改进 1-D 串并联参照 2.41788 mΩ vs R_ac 2.41633 mΩ，差 −0.06%，但非校准基准）；L4 低能量实验验证计划 `docs/workflows/l4_validation_plan_v015.md`（仅计划，未执行任何实验，样件仍 NOT_RELEASED）。
+- **空间清理（V0.1.5）**：Maxwell via validation 268.63 MB、FEMM 双箔 28.18 MB、FEMM 网格 42.10 MB、FEMM 多层 56.41 MB×2 次（含一次清理阶段 MemoryError 的已解算尝试）+ 空气盒 58.47 MB、OOD 0.46 MB、OA 下载 10.25 MB、PLECS 临时副本 0.20 MB，合计约 **521.1 MB**（另 GitHub 下载临时目录 0.29 MB 由主会话收尾清理），均先记录大小/SHA-256 再删除；仓库仅保留紧凑 JSON/MD/CSV。
+
 ## 11. 未实现、未验证与阻塞事项
 
-- Maxwell 3D：已获得真实求解数据——单铜板 4 频率、双铜箔 2 频率、2via 双层铜 coupon 100 kHz（SolidLoss=1.208e-3 W、R_ac=2.4163 mΩ、179,101 单元、2 pass 收敛，`UNVERIFIED_LIVE`）；单铜板/双铜箔的 1-D 超差已由同截面 FEMM 2-D AC 交叉验证解释为有限宽度 3-D 边缘效应（相差 +4.11%/+0.37%）。但尚无经过多档网格收敛、直流锚点与多频率验证的生产级 Maxwell AC 模型，也未完成完整绕组/磁芯模型。
-- PLECS 整机仿真：**UNVERIFIED/BLOCKED**（capability status=INSTALLED_UNVERIFIED_AUTOMATION，live_simulation_executed=False；RPC 端口 1080 未监听、未发起调用；已完成 LLC16K 只读结构/参数提取，但不是仿真结果）。
-- FEMM AC：已真实跑通单铜箔 2-D AC 磁学探针（`VERIFIED_LIVE_AC`，100/400 kHz）及 18 组 w/t/f 参数扫描；但只是单铜箔 2-D 有限宽探针，含边缘电流拥挤、不含端接/过孔/磁芯/邻近绕组，尚未接入生产数据工厂或代理模型；不可外推为完整变压器 AC 损耗。
+- Maxwell 3D：真实求解数据——单铜板 4 频率、双铜箔 2 频率、2via 双层铜 coupon 100 kHz（SolidLoss=1.208e-3 W、R_ac=2.4163 mΩ、179,101 单元、2 pass 收敛，`UNVERIFIED_LIVE`）；单铜板/双铜箔的 1-D 超差已由同截面 FEMM 2-D AC 交叉验证解释为有限宽度 3-D 边缘效应（相差 +4.11%/+0.37%）。V0.1.5 的 2via 多频/多档网格 campaign 真实执行但 3 个必需 case 失败（`3dedy` 异常终止 2 例 + `Memory allocation error` 1 例），仅可选 100 kHz 粗网格精确复现成功，总体 `FAILED`；仍无多档网格收敛/DC 锚点/多频率验证的生产级 Maxwell AC 模型，也未完成完整绕组/磁芯模型。
+- PLECS 整机仿真：capability status=INSTALLED_UNVERIFIED_AUTOMATION；V0.1.5 端口 1080 可达，RPC `plecs.get`/`load`/`close` 真实响应，但有界 `plecs.simulate` 两次均因服务端最大运行时限 fault 中止（75 s 完整窗口、45 s 局部 5 ms 窗口），未返回波形；`live_simulation_executed=False`，无物理验证，保持 **UNVERIFIED/FAILED(仿真超时)**。LLC16K 只读结构/参数提取不是仿真结果。
+- FEMM AC：真实跑通单铜箔 2-D AC 探针（`VERIFIED_LIVE_AC`）、18 组 w/t/f 扫描、双铜箔邻近效应（`VERIFIED_LIVE_AC_2D_TWO_FOIL`）、单箔 4 档铜网格收敛、4 层 block/interleaved 多层扫描与空气盒敏感性；后两者及各探针仍为 2-D 有限宽研究，缺少端接/过孔/磁芯/邻近绕组/3-D 与热，尚未接入生产数据工厂或代理模型；不可外推为完整变压器 AC 损耗。
 - 实验 L4：DB 中 L4 样本数 = 0；无测量、温升、阻抗曲线、制造偏差；无实验校准。
 - VERIFY2 验证集：DB 样本数 5，评估预测点数 5，与 TEST 共享几何族 ['r3_staggered']，与其它 split 物理重复组数 0（见 KI-02）。
 - DB 跨 split 物理重复设计：0 组（总重复组 0）；无。V0.1.2 数据重建后跨 split 物理重复组数为 0，KI-01 置为 CLOSED。
 - 损耗结论口径：旧固定 0 V 电极的 12 布局评估是保守上界（S 3.305–4.527，66.64 A/20°C 孔壁 0.793–1.086 W，0/12 满足 0.25 W）；耦合孔壁电阻模型已覆盖全部 12 个 N=20 布局，S=1.2145–1.5036、K_geom=1.1468–1.3287、0.291–0.361 W（0/12 满足 0.25 W，固定 S 的 N_min 24–29），排序不变但旧模型高估 K_geom 约 20–25%。耦合模型尚未覆盖 46 个模型 coupon，也未在耦合目标上重训代理模型；仅最佳布局做了两档耦合网格敏感性检查（变化 0.011–0.019%）。
-- 新增能力边界：`analytical/core_materials.py` 已接入 41 条厂商 Steinmetz 参数，但无默认材料、越界拒绝/显式外推且来源差异（3C90、N87 反推等）未消除，不能直接当设计放行库；`winding/synthesis.py` 仅拓扑；`geometry/spiral.py` 仅平角/45° 倒角；Maxwell 3D 已求解单铜板/双铜箔/2via coupon 但无生产级验证模型；PLECS 仅只读结构提取与端口探测（无实时仿真）；FEMM AC 仅为单铜箔 2-D 探针与参数扫描；文献基准 10 条仅人工核对未模型复现；无 L4 测量。所有硬件/制造结论保持 NOT_RELEASED。
+- 新增能力边界：`analytical/core_materials.py` 已接入 41 条厂商 Steinmetz 参数，V0.1.5 补充 Ferroxcube 温度多项式实现方边界 [-40, 200]°C（非厂商声明）与重叠/缺口/单点诊断，但无默认材料、越界拒绝/显式外推且来源差异（3C90、N87 反推等）未消除，不能直接当设计放行库；`winding/synthesis.py` 仅拓扑；`geometry/spiral.py` 仅平角/45° 倒角；Maxwell 3D 已求解单铜板/双铜箔/2via coupon，多频/多网格 2via campaign `FAILED`；PLECS 无可用实时波形（simulate 超时）；FEMM AC 为单箔/双箔/多层 2-D 研究探针；文献基准 20 条仅人工核对未模型复现（1 条 L0 热阻可复算、1 条部分 sanity、8 条不可直接复现）；L4 仅验证计划文档、无测量。所有硬件/制造结论保持 NOT_RELEASED。
 - v003 的适用域只含固定几何参数（d=0.3 mm 等）；恒定特征=['inlet_over_width']；模型不覆盖这些维度的外推（KI-05）。
 - KiCad 研究板 DRC：drc_clean=True，0 违规/0 未连接（DRC 通过），无制造 Gerber/钻孔发布包（KI-04）。
 - 800 V+ 高压/安规/绝缘/局部放电/热/磁饱和：未做；一律 NOT_RELEASED。
 
 ## 12. 动态验收检查与已知问题（自动生成）
 
-- 版本：`pyproject.toml`=0.1.4，`__init__.py`=0.1.4，一致=True。
+- 版本：`pyproject.toml`=0.1.5，`__init__.py`=0.1.5，一致=True。
 - 验收汇总：VERIFIED 19 项，FAILED 0 项，UNVERIFIED 1 项；总体（已执行范围）= `VERIFIED_FOR_EXECUTED_SCOPE_WITH_OPEN_ISSUES_AND_UNVERIFIED_ITEMS`；硬件/制造状态 = `NOT_RELEASED`。
 - 每项状态由实际文件/数据库/测试日志/模型评估记录动态计算；已知问题即使未修复也列在下方，不声称已修复。
 
 | ID | 状态 | 验收项 | 实测值（自动） | 证据 |
 |---|---|---|---|---|
 | V01-01 | VERIFIED | 本机工具/版本/接口与已有资源检查（只读） | sections_ok=True; femm=VERIFIED_LIVE_CURRENT_FLOW_DC_2D; maxwell=INTERFACE_AVAILABLE_NOT_EXECUTED; plecs=INSTALLED_UNVERIFIED_AUTOMATION; kicad=VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC | artifacts/capability/capability_report.json |
-| V01-02 | VERIFIED | 独立 Git 项目及基础目录（版本来源一致） | git=True; pyproject=0.1.4; __init__=0.1.4; consistent=True | .git; pyproject.toml; src/planarmag; src/planarmag/__init__.py |
+| V01-02 | VERIFIED | 独立 Git 项目及基础目录（版本来源一致） | git=True; pyproject=0.1.5; __init__=0.1.5; consistent=True | .git; pyproject.toml; src/planarmag; src/planarmag/__init__.py |
 | V01-03 | VERIFIED | 15 个统一协议对象 + JSON Schema | objects=19; missing=0; invalid=0; tests=VERIFIED | schemas/index.json; tests/test_protocol_models.py |
 | V01-04 | VERIFIED | L0 理论引擎（公式、单位、输入校验、温度耦合、反推） | barrel_area=0.02552544 mm2; R_single=1.080647 mOhm; N_min=20; tests=VERIFIED | artifacts/benchmark-001/reference_via_point.json; benchmark_001_summary.json; tests/test_analytical.py; tests/test_benchmark_artifacts.py |
 | V01-05 | VERIFIED | 绕组连接图检查（开路/短路环/极性/并联/标签/非法字段） | source=True; tests_defined=17; passed_in_log=17; tests=VERIFIED | src/planarmag/winding/graph.py; tests/test_winding_graph.py |
@@ -245,17 +265,17 @@ V0.1.3 后续已推进：完成真实 Maxwell 3D 单铜板/双铜箔求解（数
 | V01-07 | VERIFIED | 过孔扫描与多目标 L0 筛选（含约束淘汰、3 目标 Pareto） | candidates=81/81; feasible=73; pareto=10; objectives=3; tests=VERIFIED | artifacts/benchmark-001/via_optimization_candidates.csv; via_pareto_front.csv; optimization_result.json |
 | V01-08 | VERIFIED | Dowell 1-D 闭式 + 层解析（高 Δ 稳定、ρ 一致、谐波/扫描） | block F_R=1.3508; interleaved F_R=1.0178; lower=True; csv_rows=24; tests=VERIFIED | tests/test_dowell.py; artifacts/benchmark-001/dowell_sequence_screen.csv; benchmark_001_summary.json |
 | V01-09 | VERIFIED | 真实外部求解器：FEMM 2D DC 电流场（L2 运行、KCL 残差、收敛） | L2=58 (model=46, layout=12); passed=58; converged=58; maxKCL=8.26e-14; maxIin=0.00e+00; tests=VERIFIED | databases/simulation_factory.sqlite; artifacts/data_factory/; tests/test_femm_integration.py |
-| V01-10 | VERIFIED | Maxwell/PLECS/KiCad 接口检查与 KiCad 研究板 DRC 如实判定（不把接口存在当求解成功；drc_clean 必须为 True） | kicad_build_saved=True; drc_clean=True; violations=0; unconnected=0; drc_report_consistent=True; maxwell_live=False; plecs_live=False; tests=VERIFIED | artifacts/capability/capability_report.json; artifacts/capability/kicad_via_coupon_drc.json; tests/test_kicad_integration.py |
+| V01-10 | VERIFIED | Maxwell/PLECS/KiCad 接口检查与 KiCad 研究板 DRC 如实判定（不把接口存在当求解成功；drc_clean 必须为 True） | kicad_build_saved=True; drc_clean=True; violations=0; unconnected=0; drc_report_consistent=True; capability maxwell_live=False; capability plecs_live=False; V0.1.5 maxwell_via_validation=FAILED; V0.1.5 plecs_simulate=FAILED; tests=VERIFIED | artifacts/capability/capability_report.json; artifacts/capability/kicad_via_coupon_drc.json; tests/test_kicad_integration.py; artifacts/maxwell_via3d_validation/; artifacts/plecs_live/ |
 | V01-11 | VERIFIED | 文献检索/编目/知识蒸馏/复现工作流 | catalog_lines=104; extractions=10; knowledge=14; reproduction=REPRODUCED; comparisons_pass=True; tests=VERIFIED | databases/literature/catalog.jsonl; databases/knowledge/*.jsonl; artifacts/literature/reproduction_xie2026.json; literature_learning_summary.json |
 | V01-12 | VERIFIED | Simulation Data Factory + SQLite 结构化检索 | available=True; integrity=ok; samples=82; runs=82; summary_consistent=True; tests=VERIFIED | databases/simulation_factory.sqlite; artifacts/data_factory/data_factory_summary.json; tests/test_data_factory.py |
 | V01-13 | VERIFIED | 物理修正拟合、分组 TEST、未触碰 VERIFY2、域覆盖门禁、模型版本/回滚 | statuses={'v001': 'CANDIDATE', 'v002': 'CANDIDATE', 'v003': 'RELEASED_RESEARCH'}; target=v003; TEST n=4 R2=0.9986 MAPE=0.228% cov=1.00; VERIFY2 n=5 R2=0.9892 MAPE=0.595% cov=1.00; model_evidence=VERIFIED; leakage_ok=True; tests=VERIFIED | databases/simulation_factory.sqlite; artifacts/models/**/v003/evaluation.json; evaluation_verify2.json |
 | V01-14 | VERIFIED | 主动学习闭环 + 有意域扩展（真实 FEMM 入库→重训→独立验证） | rounds=2; AL=1; expansion=1; issues=[]; tests=VERIFIED | artifacts/data_factory/femm_active; femm_domain_expansion; data_factory_summary.json; databases/simulation_factory.sqlite (active_rounds) |
 | V01-15 | VERIFIED | FEMM 网格收敛研究与节点/单元统计 | levels=4; nodes=[4449, 5603, 7756, 12335]; rel_change(recomputed)=3.26916e-05 vs reported=3.26916e-05; tol=0.02; converged=True; db_mesh_complete=58/58; tests=VERIFIED | artifacts/data_factory/femm_mesh_convergence/mesh_convergence_summary.json; tests/test_femm_integration.py; tests/test_femm_studies.py |
 | V01-16 | VERIFIED | BENCHMARK-001 N=20 真实 FEMM DC 2D 排列/节距扫描 | candidates=12; passed=12; db_rows=12; maxKCL=4.17e-14; best=femm-layout20-r5c4-rect-p1.0(1.4628); leakage=[]; tests=VERIFIED | artifacts/data_factory/femm_layout_n20/n20_layout_scan_summary.json; n20_layout_scan.png; tests/test_femm_studies.py |
-| V01-17 | VERIFIED | 自动测试与验收证据（仅存在且 Ran/OK 格式完整时认作通过） | available=True; Ran=723; OK=True; complete_format=True; passed_lines=718; skipped=5; reason=none | artifacts/test_log.txt |
-| V01-18 | VERIFIED | 实际运行报告、验证记录与哈希自校验交付清单 | key_files=542; preexisting_missing=0; post-write SHA-256 verification recorded separately | artifacts/V0_1_RUN_REPORT.md; artifacts/validation/V0_1_validation.json; artifacts/DELIVERY_MANIFEST.json; artifacts/validation/delivery_manifest_verification.json |
-| V01-19 | VERIFIED | 20 个并行子代理完成 V0.1.2 优化/GitHub调研并由主会话复核整合（需可核验记录） | record=artifacts/validation/subagent_audit.json; launched=20; returned=20 | artifacts/validation/subagent_audit.json (expected if claimed); docs/architecture/status_matrix.md; report section 7 (narrative) |
-| V01-20 | UNVERIFIED | Maxwell 3D/涡流实跑、PLECS 实跑、L4 实验校准、AC 涡流损耗、制造放行 | maxwell_live=False; plecs_live=False; L4_samples=0; drc_clean=True; NOT_RELEASED | artifacts/capability/capability_report.json; databases/simulation_factory.sqlite; artifacts/capability/kicad_via_coupon_drc.json |
+| V01-17 | VERIFIED | 自动测试与验收证据（仅存在且 Ran/OK 格式完整时认作通过） | available=True; Ran=1090; OK=True; complete_format=True; passed_lines=1081; skipped=9; reason=none | artifacts/test_log.txt |
+| V01-18 | VERIFIED | 实际运行报告、验证记录与哈希自校验交付清单 | key_files=628; preexisting_missing=0; post-write SHA-256 verification recorded separately | artifacts/V0_1_RUN_REPORT.md; artifacts/validation/V0_1_validation.json; artifacts/DELIVERY_MANIFEST.json; artifacts/validation/delivery_manifest_verification.json |
+| V01-19 | VERIFIED | 每轮 20 个并行子代理推进真实求解/数据/审计并由主会话复核整合（需可核验机读记录） | record=artifacts/validation/subagent_audit_v015.json; launched=20; returned=20; followups=2 | artifacts/validation/subagent_audit_v015.json (machine-readable); docs/architecture/status_matrix.md; report section 7/10b |
+| V01-20 | UNVERIFIED | Maxwell 3D/涡流实跑、PLECS 实跑、L4 实验校准、AC 涡流损耗、制造放行 | capability maxwell_live=False; capability plecs_live=False; external maxwell via validation=FAILED; external PLECS simulate=FAILED; L4_samples=0; drc_clean=True; NOT_RELEASED (L4/manufacturing/full-production AC still out of executed scope) | artifacts/capability/capability_report.json; databases/simulation_factory.sqlite; artifacts/maxwell_via3d_validation/; artifacts/plecs_live/; artifacts/data_factory/femm_ac_probe/ |
 
 ### 已知问题（数据/范围限制；未声称已修复）
 

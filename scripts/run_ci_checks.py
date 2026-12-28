@@ -43,6 +43,10 @@ Included (offline, base dependencies only, portable paths):
   * tests.test_external_datasets    external MIT/Apache data manifest/hash checks
   * tests.test_core_loss_dataset    core-loss Steinmetz dataset schema/units checks
   * tests.test_summarize_new_data   new-data summary script on synthetic fixtures
+  * V0.1.3–V0.1.5 offline additions (see OFFLINE_TESTS below): Maxwell/FEMM compact
+    summary checks and offline runners, AC cross-comparisons, core-material registry/
+    examples, curated/external datasets, PLECS mock scripts and OA synthetic extractors.
+    Live solver tests remain opt-in and skip cleanly; no network/AEDT/FEMM/PLECS is used.
 
 Deliberately NOT run here (need local tools/data, optional ML stack or have
 Windows-only persisted paths):
@@ -61,6 +65,8 @@ Windows-only persisted paths):
   * tests.test_active_learning_policy  optional [ml] extra (scikit-learn + joblib)
   * tests.test_sharing_budget      tracked n20_layout_scan.csv stores Windows absolute
                                     artifact_dir paths, so it cannot resolve on Linux
+  * tests.test_ood_family_check    imports planarmag.experiments.models -> optional [ml]
+                                    extra (joblib + scikit-learn) to load the frozen GPR
 
 Local full verification remains `python -m unittest discover -s tests -v`
 (see scripts/run_all_checks.py); this script is only the CI-safe subset.
@@ -117,6 +123,21 @@ OFFLINE_TESTS: list[tuple[str, str]] = [
     ("test_femm_ac_foil_scan", "FEMM AC foil scan summary offline checks"),
     ("test_core_materials", "core-loss Steinmetz material registry (temp/synthetic)"),
     ("test_curated_benchmark_points", "curated literature benchmark points schema/provenance"),
+    # --- V0.1.5 offline additions (pure stdlib/base deps, no solver/network) ---
+    ("test_compare_ac_models", "FEMM/Maxwell/Dowell AC comparison summary (read-only/offline)"),
+    ("test_compare_dowell_femm_scan", "Dowell/1-D vs FEMM AC 18-case scan analysis (offline)"),
+    ("test_core_loss_examples", "core-loss dataset examples and rejection/extrapolation checks"),
+    ("test_curated_benchmark_points_v015", "V0.1.5 curated literature benchmark points schema/provenance"),
+    ("test_external_planar3d_data", "V0.1.5 permissive GitHub planar3d benchmark manifest/hash checks"),
+    ("test_femm_ac_airbox_sensitivity", "FEMM AC air-box sensitivity compact summary (live opt-in)"),
+    ("test_femm_ac_mesh_convergence", "FEMM AC mesh convergence compact summary (live opt-in)"),
+    ("test_femm_ac_multilayer", "FEMM AC multilayer block/interleaved summary (live opt-in)"),
+    ("test_femm_ac_two_foil", "FEMM AC two-foil proximity summary (live opt-in)"),
+    ("test_maxwell_planar3d_runner", "Maxwell 3D planar-winding dry-run/plan helpers (no AEDT)"),
+    ("test_maxwell_via_validation", "Maxwell 3D via result validator (synthetic/temp fixtures)"),
+    ("test_maxwell_via_validation_script", "Maxwell 3D via validation campaign runner offline tests"),
+    ("test_oa_benchmark_extraction_v015", "V0.1.5 OA PDF snippet extraction (synthetic PDFs, no network)"),
+    ("test_plecs_llc_sim_script", "PLECS LLC bounded-simulation script offline/mock tests"),
 ]
 
 # Listed only for transparency in the summary; these are NEVER executed here.
@@ -131,6 +152,7 @@ EXCLUDED_TESTS: dict[str, str] = {
     "test_femm_coupled": "includes live FEMM integration + Windows-path probe artifacts; not CI-stable",
     "test_active_learning_policy": "needs optional [ml] extra (scikit-learn/joblib) to fit/save models",
     "test_sharing_budget": "tracked n20_layout_scan.csv stores Windows absolute artifact_dir paths",
+    "test_ood_family_check": "imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
 }
 
 _RAN_RE = re.compile(r"^Ran (\d+) tests? in [\d.]+s$", re.MULTILINE)
