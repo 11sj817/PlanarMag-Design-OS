@@ -8,10 +8,10 @@
 | 4 | Dowell 快速损耗筛选 | 经典 Dowell + 层解析模型 + 24 条 L1 数据 | 8 层箔片示例 | 互校 <1e-9；谐波/扫描测试通过 | **已执行 (L1)** |
 | 5 | FEMM 2D 验证 | 真实 FEMM 4.2 电流场 DC coupon（46 模型数据 + 12 布局扫描）；4 档网格/圆弧细化；耦合孔壁电阻全部 12 个 N=20 布局 + 最佳布局两档网格敏感性；真实 FEMM 2-D AC 磁学单铜箔探针（0/100/400 kHz）；V0.1.5：18 组单箔扫描、双铜箔（+1.48%/−3.99% vs Maxwell）、4 档铜网格收敛（0.260%/0.150%）、4 层 block/interleaved（100 kHz F_R 4.978 vs 1.881）、空气盒敏感性（≤0.859%） | `FemmViaCoupon` / `coupled.py` / `ac_probe.py` / `run_femm_ac_*.py` | 58 次 DC 求解全部 PASSED；耦合 S=1.2145–1.5036、0.291–0.361 W（0/12 满足 0.25 W）；AC 探针及扩展均真实求解并各自校验；raw 分批按哈希清理 | **已执行 (DC 2D + 2D AC 研究探针)**；均非完整 AC 生产模型 |
 | 6 | 参数化 PCB 绕组/出线/过孔 | 过孔阵列、等宽/渐扩/铜颈/分支出线多边形、2D 图；矩形/45° 倒角平面螺旋几何 `geometry/spiral.py`；KiCad 研究板 | 几何参数 | 图形/JSON/CSV；几何规则检查；24 螺旋几何测试 | **已执行**（局部过孔/单层螺旋几何，无完整多层绕组版图/圆弧圆角/端接） |
-| 7 | Maxwell 3D 端接与绕组优化 | V0.1.3 真实单铜板/双铜箔求解；V0.1.4 同截面 FEMM 交叉验证（+4.11%/+0.37%）与真实 2via 100 kHz（R_ac=2.4163 mΩ，`UNVERIFIED_LIVE`）；V0.1.5 2via 多频/多网格 campaign：3 必需 case 在 `analyze` 失败（3dedy 异常终止 ×2 + Memory allocation error ×1），仅可选 100 kHz 粗网格精确复现成功（rel diff 0），整体 `FAILED`；`planar3d_runner.py` 仅 dry-run 计划 | `live_benchmark.py` / `run_maxwell_via_live.py` / `run_maxwell_via_validation.py` / `planar3d_runner.py` / `artifacts/maxwell_via3d_validation/` | 单铜板/双箔/2via 可复核；V0.1.5 无多频/多网格收敛，独立校验 overall FAILED；临时工程 ~465+268+268 MB 哈希清理 | **部分执行（仅研究 coupon）；V0.1.5 campaign FAILED**；无完整绕组/磁芯/生产级 AC 模型 |
-| 8 | PLECS 整机验证与工况反馈 | 只读结构提取 LLC16K.plecs（95 组件/70 连接/Lr/Lm/Cr 参数）；V0.1.5 端口 1080 可达，`plecs.get`/临时副本 `load`/`close` 真实响应，两次有界 `simulate`（75 s、45 s）均被服务端最大运行时限中止 | `extract_plecs_model_structure.py` / `run_plecs_live_probe.py` / `run_plecs_llc_sim.py` | 源模型哈希未变、临时副本清理、未改配置/进程；无波形/损耗；simulation_status=FAILED(timeout)、physical_verification=UNVERIFIED | **未取得仿真结果（有界尝试失败）**；需用户批准更长预算或复核模型求解设置 |
+| 7 | Maxwell 3D 端接与绕组优化 | V0.1.3 真实单铜板/双铜箔；V0.1.4 同截面 FEMM 交叉验证（+4.11%/+0.37%）与 2via 100 kHz（`UNVERIFIED_LIVE`）；V0.1.5 多频/多网格首轮失败（保留）；**V0.1.6 内存感知重试 + `--resume-from` 补齐 100/400 kHz 两档网格，简化 2via coupon 达到 `VERIFIED_LIVE_BENCHMARK`**（400 kHz coarse/fine 2.561313/2.561307 mΩ；网格变化 −0.0267%/−0.00026%；频率趋势 +6.000%/+6.028%；可选复现因预算跳过）；DC/低频锚点与端子功率平衡仅有 dry-run 计划 | `live_benchmark.py` / `run_maxwell_via_live.py` / `run_maxwell_via_validation.py` / `via_anchor_plan.py` / `artifacts/maxwell_via3d_validation_v016_complete/` | 完整 campaign 独立校验 VERIFIED；临时 raw 实际删除 1,178,152,129 B（首轮+续跑不重复计数），无残留；仍非完整变压器模型，未做端子功率平衡/DC 锚点实跑 | **部分执行（简化 coupon 基准已验证；完整模型未做）** |
+| 8 | PLECS 整机验证与工况反馈 | 只读结构提取 LLC16K.plecs；V0.1.5 端口可达、load/close 成功、两次 simulate（75/45 s）超时；V0.1.6 用户授权唯一一次 600 s 长预算 simulate 仍 601.128 s 服务端超时，无波形；新增离线波形分析模块（63 测试，仅合成） | `run_plecs_live_probe.py` / `run_plecs_llc_sim.py` / `waveform_analysis.py` / `artifacts/plecs_live/llc_sim_run_long_v016.json` | 源模型哈希未变、临时 243,541 B 清理、未改配置/进程、无波形/损耗；status FAILED(timeout)、physical_verification UNVERIFIED | **未取得仿真结果（75/45/600 s 尝试均失败）**；需排查 CScript/MaxStep 或有界 TimeSpan 并重新授权 |
 | 9 | EDA 工程生成与制造审查 | KiCad 10.0.3 无界面生成研究板并回读 + DRC | 20 孔 coupon | 读回成功；修正同网络走线/入口焊盘/板框/丝印后 **DRC 0 违规 / 0 未连接**（仍为 NOT FOR FABRICATION 研究板） | **能力已执行**；无制造放行 |
-| 10 | 实物实验与模型校准 | 无 L4 数据；仅保留 `MeasurementResult` 协议 | — | — | **未执行** |
+| 10 | 实物实验与模型校准 | 无 L4 数据；保留 `MeasurementResult` 协议；V0.1.5 低能量验证计划文档；V0.1.6 L4 导入/校验模块（69 测试，仅合成示例）；V0.1.6 热阻/损耗/LLC FHA 为 L0 解析模块，非实测 | — | 合成示例显式标记非实测；真实 L4=0；硬件 NOT_RELEASED | **未执行（仅计划/导入校验工具）** |
 
 ## 阶段跳过规则
 
@@ -29,10 +29,10 @@ scripts/run_simulation_factory.py   -> 先归档旧状态到 artifacts/archive/<
 scripts/assess_n20_loss_budget.py   -> artifacts/benchmark-001/n20_loss_budget_assessment.json（固定 0 V 上界）
 scripts/assess_n20_coupled_loss.py  -> artifacts/benchmark-001/n20_coupled_loss_summary.json（耦合探针后处理）
 scripts/export_schemas.py           -> schemas/*
-python -m unittest discover -s tests -v -> artifacts/test_log.txt（V0.1.5：1090 项，9 项 opt-in live FEMM 按设计跳过）
-scripts/build_report.py             -> 动态 V01/KI、报告、validation、全量交付清单 SHA-256（V0.1.5 重新生成）
+python -m unittest discover -s tests -v -> artifacts/test_log.txt（V0.1.6：1635 项，13 项 opt-in live FEMM 按设计跳过）
+scripts/build_report.py             -> 动态 V01/KI（含 KI-14 域门禁漏洞）、报告、validation、全量交付清单 SHA-256（V0.1.6 重新生成）
 scripts/audit_delivery.py           -> artifacts/validation/independent_audit.json（独立只读复算）
-scripts/run_ci_checks.py            -> 离线 CI 子集（V0.1.5：52 模块 998 测试，GitHub Actions 同脚本）
+scripts/run_ci_checks.py            -> 离线 CI 子集（V0.1.6：67 模块 1526 测试，GitHub Actions 同脚本）
 scripts/run_all_checks.py           -> 全流程串联（遇失败即停止，不掩盖）
 
 # V0.1.3 数据/求解与清理（多为手动或独立运行，避免每次全量重跑）

@@ -1,0 +1,3094 @@
+{
+  "schema_version": "maxwell_via3d_validation_v1",
+  "run_id": "v016_20261228_mem2",
+  "status": "UNVERIFIED_LIVE",
+  "status_reason": "Real solve result(s) exist, but required validation criteria did not all pass: failed cases: 400k_fine:FAILED; required_cases_all_solved=required=['400k_coarse', '100k_fine', '400k_fine'], missing=[], unsolved=['400k_fine']; required_case_postchecks_passed=failed required postchecks: {'400k_fine': ['solve_completed', 'normal_completion_message', 'adaptive_mesh_converged', 'mesh_statistics_captured', 'raw_loss_points_complete', 'r_ac_finite_positive', 'geometry_mesh_settings_recorded', 'energy_posterior']}; energy_posterior_all_passed=final-pass Energy Error/Delta Energy <= PercentError for all required cases: {'400k_coarse': {'passed': True, 'energy_error_pct': 0.045006, 'delta_energy_pct': 0.10474, 'criterion': 'final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1', 'problems': []}, '100k_fine': {'passed': True, 'energy_error_pct': 0.018533, 'delta_energy_pct': 0.094785, 'criterion': 'final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1', 'problems': []}, '400k_fine': {'passed': False, 'energy_error_pct': None, 'delta_energy_pct': None, 'criterion': 'final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1', 'problems': ['no final adaptive pass row']}}; mesh_refinement_real={'100k': {'coarse_total': 179101, 'coarse_tets': 31085, 'fine_total': 303938, 'fine_tets': 52799, 'coarse_max_len_mm': 0.2, 'fine_max_len_mm': 0.15}, '400k': {'coarse_total': 179100, 'coarse_tets': 32172, 'fine_total': None, 'fine_tets': None, 'coarse_max_len_mm': 0.2, 'fine_max_len_mm': 0.15}}; mesh_convergence_400k={'abs_relative_change': None, 'tolerance': 0.05, 'problems': ['coarse or fine solve invalid/missing', 'relative change unavailable', 'mesh elements/tets did not increase from coarse to fine']}; frequency_trend_positive={'coarse_ratio_400k_over_100k': 1.0600023224163604, 'fine_ratio_400k_over_100k': None, 'criterion': 'R_ac(400 kHz) > R_ac(100 kHz) for both coarse and fine mesh (positive skin/proximity trend)'}",
+  "verified_live_benchmark": false,
+  "verified_live": false,
+  "is_solver_result": true,
+  "has_live_loss_result": true,
+  "campaign_complete": true,
+  "hardware_release_status": "NOT_RELEASED",
+  "source_tier": "L3_MAXWELL_3D_LIVE",
+  "solver": "Ansys Maxwell 3D EddyCurrent (PyAEDT) live validation campaign",
+  "generated_at_utc": "2026-12-28T13:37:59.428076+00:00",
+  "started_at_utc": "2026-12-28T13:25:04.753453+00:00",
+  "finished_at_utc": "2026-12-28T13:37:59.427608+00:00",
+  "elapsed_s": 774.67,
+  "campaign": {
+    "total_budget_s": 900.0,
+    "per_case_timebox_s": 600.0,
+    "min_case_budget_s": 90.0,
+    "optional_min_budget_s": 300.0,
+    "cleanup_reserve_s": 15.0,
+    "fine_mesh_mm": 0.15,
+    "coarse_mesh_mm": 0.2,
+    "fine_max_elements": 300000,
+    "coarse_max_elements": 150000,
+    "aedt_version": "2026.1",
+    "maximum_passes": 12,
+    "minimum_passes": 1,
+    "percent_error": 1.0,
+    "cores": 2,
+    "current_a": 1.0,
+    "mesh_tolerance_rel": 0.05,
+    "repro_tolerance_rel": 0.01,
+    "required_case_ids": [
+      "400k_coarse",
+      "100k_fine",
+      "400k_fine"
+    ],
+    "optional_case_ids": [
+      "100k_coarse_repro"
+    ],
+    "campaign_label": "V0.1.6",
+    "memory_gate_gb": 5.0,
+    "stop_after_first_memory_failure": true,
+    "executed_case_count": 3,
+    "solved_case_count": 2,
+    "failed_case_count": 1,
+    "skipped_case_count": 1,
+    "skipped_budget_count": 1,
+    "not_run_count": 0,
+    "budget_exhausted": true
+  },
+  "checkpoint_meta": {
+    "provisional": false,
+    "completed_case_ids": [
+      "100k_coarse_repro",
+      "100k_fine",
+      "400k_coarse",
+      "400k_fine"
+    ]
+  },
+  "reference_v014": {
+    "available": true,
+    "valid": true,
+    "real_solved": true,
+    "source_path": "artifacts/maxwell_via3d/via3d_live_summary.json",
+    "source_sha256": "b10695c68e8b38a85c2ecf093f69d45db03688fe61a7e660ac3ab16db0d155b0",
+    "note": "V0.1.4 100 kHz coarse result reused read-only; never rewritten by the validation campaign.",
+    "status": "UNVERIFIED_LIVE",
+    "run_id": "20261228T051542Z_56228",
+    "generated_at_utc": "2026-12-28T05:18:43.329422+00:00",
+    "frequency_hz": 100000.0,
+    "mesh_max_length_mm": 0.2,
+    "mesh_max_elements": 150000,
+    "maximum_passes": 12,
+    "minimum_passes": 1,
+    "percent_error": 1.0,
+    "current_a": 1.0,
+    "analyze_returned": true,
+    "is_solved": true,
+    "solve_completed": true,
+    "solve_s": 131.82,
+    "adaptive_passes": [
+      {
+        "pass": 1,
+        "tetrahedra": 137227
+      },
+      {
+        "pass": 2,
+        "tetrahedra": 179101
+      }
+    ],
+    "total_mesh_elements": 179101,
+    "top_copper_tets": 31085,
+    "top_copper_stats": {
+      "num_tets": 31085,
+      "min_edge_length": 0.0430116,
+      "max_edge_length": 0.253156,
+      "rms_edge_length": 0.158448,
+      "min_tet_vol": 8.05054e-07,
+      "max_tet_vol": 0.000245914,
+      "mean_tet_vol": 8.32374e-05
+    },
+    "convergence": {
+      "available": true,
+      "completed_passes": 2,
+      "max_passes": 12,
+      "min_passes": 1,
+      "criterion": "Energy Error/Delta Energy (%)",
+      "target": [
+        1.0,
+        1.0
+      ],
+      "current": [
+        0.029817,
+        0.10037
+      ],
+      "passes": [
+        {
+          "pass": 1,
+          "tetrahedra": 137227,
+          "total_energy_j": 6.6211e-10,
+          "energy_error_pct": 0.18557,
+          "delta_energy_pct": null
+        },
+        {
+          "pass": 2,
+          "tetrahedra": 179101,
+          "total_energy_j": 6.6144e-10,
+          "energy_error_pct": 0.029817,
+          "delta_energy_pct": 0.10037
+        }
+      ],
+      "last_pass": {
+        "pass": 2,
+        "tetrahedra": 179101,
+        "total_energy_j": 6.6144e-10,
+        "energy_error_pct": 0.029817,
+        "delta_energy_pct": 0.10037
+      },
+      "problems": []
+    },
+    "energy_error_pct": 0.029817,
+    "delta_energy_pct": 0.10037,
+    "energy_posterior": {
+      "passed": true,
+      "criterion": "final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1",
+      "target_percent": 1.0,
+      "last_pass": {
+        "pass": 2,
+        "tetrahedra": 179101,
+        "total_energy_j": 6.6144e-10,
+        "energy_error_pct": 0.029817,
+        "delta_energy_pct": 0.10037
+      },
+      "completed_passes": 2,
+      "max_passes": 12,
+      "energy_error_pct": 0.029817,
+      "delta_energy_pct": 0.10037,
+      "total_energy_j": 6.6144e-10,
+      "problems": []
+    },
+    "raw_solid_loss_w": 0.001208164069,
+    "r_ac_equivalent_ohm": 0.002416328138,
+    "r_ac_mohm": 2.416328138,
+    "r_ac_over_r_dc_naive": 0.9623698657770909,
+    "pyaedt_sd_consistent": true,
+    "aedt_messages_tail": [
+      "Project: pmdos_via3d_coupon, Design: via3d_coupon_EC (AC Magnetic), [info]  Verify conduction path: Conduction path validate success. (01:16:17 PM  Dec 28, 2026)",
+      "Project: pmdos_via3d_coupon, Design: via3d_coupon_EC (AC Magnetic), [info]  Normal completion of simulation on server: Local Machine. (01:18:25 PM  Dec 28, 2026)"
+    ],
+    "geometry_signature_sha256": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+    "geometry_config_present": true,
+    "config_digest": {
+      "top_copper_thickness_m": 3.5e-05,
+      "top_copper_width_m": 0.003,
+      "top_copper_length_m": 0.012,
+      "bottom_copper_thickness_m": 3.5e-05,
+      "bottom_copper_width_m": 0.003,
+      "bottom_copper_length_m": 0.012,
+      "via_finished_diameter_m": 0.0003,
+      "via_plating_thickness_m": 2.5e-05,
+      "via_barrel_length_m": 0.0016,
+      "via_layout": "2via",
+      "via_pitch_m": 0.001,
+      "copper_material_name": "copper_via3d",
+      "copper_conductivity_s_per_m": 58000000.0,
+      "current_rms_a": 1.0
+    }
+  },
+  "geometry": {
+    "model_scope": "TWO_LAYER_COPPER_STRIPS_WITH_VERTICAL_PLATED_VIA_BARRELS_COUPON_NOT_A_TRANSFORMER_NO_CAPTURE_PADS",
+    "description": "Simplified two-layer copper strip + two plated via barrel coupon (NOT a transformer, no capture pads/antipads/core/dielectric loss). Current enters the top strip x-min face and leaves the bottom strip x-min face; both x-min faces border the Region x=0 boundary.",
+    "stackup_mm": {
+      "bottom_copper_z_min_mm": 0.0,
+      "bottom_copper_z_max_mm": 0.035,
+      "dielectric_gap_mm": 1.53,
+      "top_copper_z_min_mm": 1.565,
+      "top_copper_z_max_mm": 1.6,
+      "via_barrel_z_min_mm": 0.0,
+      "via_barrel_z_max_mm": 1.6,
+      "top_copper_length_mm": 12.0,
+      "top_copper_width_mm": 3.0,
+      "top_copper_thickness_mm": 0.035,
+      "bottom_copper_length_mm": 12.0,
+      "bottom_copper_width_mm": 3.0,
+      "bottom_copper_thickness_mm": 0.035
+    },
+    "via_array": {
+      "layout": "2via",
+      "via_count": 2,
+      "positions_source": "auto_from_pitch",
+      "pitch_x_mm": 1.0,
+      "pitch_y_mm": null,
+      "finished_inner_diameter_mm": 0.3,
+      "plating_thickness_mm": 0.025,
+      "outer_diameter_mm": 0.35,
+      "inner_radius_mm": 0.15,
+      "outer_radius_mm": 0.175,
+      "barrel_length_mm": 1.6,
+      "centers_xy_mm": [
+        [
+          5.5,
+          0.0
+        ],
+        [
+          6.5,
+          0.0
+        ]
+      ],
+      "capture_pads_modeled": false,
+      "antipads_modeled": false,
+      "centers_order_note": "2via: [-x, +x]; 3x3: rows y=-pitch,0,+pitch, columns x=-pitch,0,+pitch"
+    },
+    "material": {
+      "name": "copper_via3d",
+      "conductivity_s_per_m": 58000000.0,
+      "relative_permeability_note": "non-magnetic copper assumption; relative permeability not modified by the runner"
+    },
+    "excitation": {
+      "current_field_name": "current_rms_a",
+      "amplitude_a": 1.0,
+      "applied_amplitude_convention": "peak_phasor_AEDT_assign_current_numeric",
+      "r_ac_formula": "R_ac = 2*P_solid/I_peak^2 (time-average loss, peak phasor)"
+    },
+    "live_region_pad_mm": [
+      0.0,
+      0.0,
+      6.0,
+      6.0,
+      6.0,
+      6.0
+    ],
+    "geometry_signature_sha256": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+    "reference_v014_geometry_signature_sha256": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+    "matches_reference_v014": true
+  },
+  "r_dc_naive_reference": {
+    "kind": "naive_1d_series_parallel_segments_not_a_validated_via_model",
+    "mean_via_x_from_terminal_m": 0.006,
+    "strip_one_way_ohm": 0.0009852216748768474,
+    "strips_two_way_ohm": 0.001970443349753695,
+    "barrel_single_ohm": 0.001080733831074939,
+    "barrels_parallel_ohm": 0.0005403669155374695,
+    "r_dc_naive_total_ohm": 0.0025108102652911645,
+    "formula": "R_dc_naive = 2*R_strip(mean_via_x) + R_barrel_perforation/n_vias; R_strip=L/(sigma*w*t); R_barrel=hbarrel/(sigma*pi*(r_out^2-r_in^2)). Ignores current spreading/crowding around vias and dead-end stubs, so it is a scale reference only.",
+    "skin_depth": [
+      {
+        "frequency_hz": 100000.0,
+        "skin_depth_m": 0.00020898067849388921,
+        "strip_thickness_over_skin_depth": 0.16747959788552141
+      },
+      {
+        "frequency_hz": 400000.0,
+        "skin_depth_m": 0.00010449033924694461,
+        "strip_thickness_over_skin_depth": 0.33495919577104283
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "400k_coarse",
+      "frequency_hz": 400000.0,
+      "frequency_khz": 400.0,
+      "mesh_level": "coarse",
+      "required": true,
+      "purpose": "first required 400 kHz solve on the V0.1.4 coarse mesh",
+      "mesh_max_length_mm": 0.2,
+      "mesh_max_elements": 150000,
+      "case_status": "SOLVED",
+      "solved": true,
+      "explicit_solver_error": false,
+      "memory_failure": null,
+      "geometry_signature_matches_reference_v014": true,
+      "postchecks_passed": true,
+      "failed_postchecks": [],
+      "failure_reason": null,
+      "started_at_utc": "2026-12-28T13:25:05.131819+00:00",
+      "finished_at_utc": "2026-12-28T13:28:30.472900+00:00",
+      "elapsed_s": 205.34,
+      "geometry_mesh_settings": {
+        "project_name": "pmdos_via3d_coupon",
+        "design_name": "via3d_coupon_EC",
+        "setup_name": "Setup_EC_via3d",
+        "aedt_version_requested": "2026.1",
+        "non_graphical": true,
+        "frequency_hz": 400000.0,
+        "frequency_aedt_string": "400kHz",
+        "current_amplitude_a": 1.0,
+        "current_field_name": "current_rms_a",
+        "current_applied_convention": "peak_phasor_AEDT_assign_current_numeric",
+        "mesh_max_length_m": 0.0002,
+        "mesh_max_length_mm": 0.2,
+        "mesh_max_elements": 150000,
+        "mesh_operation": {
+          "name": "Length_Copper",
+          "assignment": [
+            "top_copper"
+          ],
+          "inside_selection": true,
+          "maximum_length": "0.2mm",
+          "maximum_elements": 150000
+        },
+        "maximum_passes": 12,
+        "minimum_passes": 1,
+        "percent_error": 1.0,
+        "region_padding_percent": 100.0,
+        "live_region_pad_mm": [
+          0.0,
+          0.0,
+          6.0,
+          6.0,
+          6.0,
+          6.0
+        ],
+        "cores": 2,
+        "model_units_readback": "mm",
+        "material_conductivity_readback_s_per_m": 58000000.0,
+        "region": {
+          "name": "Region",
+          "pad_type": "Absolute Offset",
+          "pad_value_mm": [
+            "0.0mm",
+            "0.0mm",
+            "6.0mm",
+            "6.0mm",
+            "6.0mm",
+            "6.0mm"
+          ],
+          "bounding_box_mm": [
+            0.0,
+            -7.5,
+            -6.0,
+            12.0,
+            7.5,
+            7.6
+          ],
+          "bounding_box_error": null
+        },
+        "united_copper_object": "top_copper",
+        "object_names_after_region": [
+          "top_copper",
+          "Region"
+        ],
+        "terminal_face_ids": {
+          "top_in": 10,
+          "bottom_out": 38
+        },
+        "terminal_props": {
+          "I_in": {
+            "Faces": [
+              10
+            ],
+            "Current": "1.0A",
+            "Phase": "0deg",
+            "IsSolid": true,
+            "Point out of terminal": false
+          },
+          "I_out": {
+            "Faces": [
+              38
+            ],
+            "Current": "1.0A",
+            "Phase": "0deg",
+            "IsSolid": true,
+            "Point out of terminal": true
+          }
+        },
+        "setup_props_requested": {
+          "Frequency": "400kHz",
+          "MaximumPasses": 12,
+          "MinimumPasses": 1,
+          "PercentError": 1.0
+        },
+        "setup_props_readback": {
+          "Frequency": "400kHz",
+          "MaximumPasses": 12,
+          "MinimumPasses": 1,
+          "PercentError": 1.0
+        },
+        "geometry_signature_sha256": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+        "geometry_signature_matches_reference_v014": true,
+        "nodes_note": "AEDT export_mesh_stats reports tetrahedra and edge lengths; node count is not separately exported."
+      },
+      "solve": {
+        "attempted": true,
+        "analyze_called": true,
+        "analyze_calls": 1,
+        "analyze_returned": true,
+        "is_solved": true,
+        "solve_completed": true,
+        "runner_status": "UNVERIFIED_LIVE",
+        "solve_s": 144.77,
+        "aedt_messages_tail": [
+          "Project: pmdos_via3d_coupon, Design: via3d_coupon_EC (AC Magnetic), [info]  Verify conduction path: Conduction path validate success. (09:25:42 PM  Dec 28, 2026)",
+          "Project: pmdos_via3d_coupon, Design: via3d_coupon_EC (AC Magnetic), [info]  Normal completion of simulation on server: Local Machine. (09:28:04 PM  Dec 28, 2026)"
+        ],
+        "aedt_message_count": 2,
+        "messages_error": null,
+        "profile_entries": [
+          {
+            "key": "Setup_EC_via3d",
+            "status": "Normal Completion"
+          }
+        ],
+        "profile_error": null,
+        "runner_error": null,
+        "runner_error_stage": null,
+        "api_call_count": 30,
+        "api_call_sequence": [
+          "ansys.aedt.core.Maxwell3d",
+          "m3d.modeler.model_units",
+          "m3d.materials.add_material",
+          "material.conductivity",
+          "material.update",
+          "m3d.modeler.create_box",
+          "m3d.modeler.create_box",
+          "m3d.modeler.create_cylinder",
+          "m3d.modeler.create_cylinder",
+          "m3d.modeler.subtract",
+          "m3d.modeler.create_cylinder",
+          "m3d.modeler.subtract",
+          "m3d.modeler.create_cylinder",
+          "m3d.modeler.create_cylinder",
+          "m3d.modeler.subtract",
+          "m3d.modeler.create_cylinder",
+          "m3d.modeler.subtract",
+          "m3d.modeler.unite",
+          "m3d.modeler.create_region",
+          "m3d.eddy_effects_on",
+          "m3d.assign_current",
+          "m3d.assign_current",
+          "m3d.mesh.assign_length_mesh",
+          "m3d.create_setup",
+          "setup.props",
+          "setup.update",
+          "m3d.save_project",
+          "m3d.analyze",
+          "m3d.save_project",
+          "m3d.release_desktop"
+        ]
+      },
+      "mesh_and_convergence": {
+        "statistics": {
+          "total_mesh_elements": 179100,
+          "objects": {
+            "top_copper": {
+              "num_tets": 32172,
+              "min_edge_length": 0.0491314,
+              "max_edge_length": 0.253156,
+              "rms_edge_length": 0.15699,
+              "min_tet_vol": 8.05054e-07,
+              "max_tet_vol": 0.000245914,
+              "mean_tet_vol": 8.04251e-05
+            },
+            "Region": {
+              "num_tets": 146928,
+              "min_edge_length": 0.0610787,
+              "max_edge_length": 5.4375,
+              "rms_edge_length": 0.521307,
+              "min_tet_vol": 1.58906e-06,
+              "max_tet_vol": 7.32534,
+              "mean_tet_vol": 0.0166436
+            }
+          }
+        },
+        "statistics_raw_text": "Maxwell 3D Mesh Statistics\n  Project:           pmdos_via3d_coupon\n  Design:            via3d_coupon_EC\n  Solution setup:    Setup_EC_via3d\n\nTotal number of mesh elements: 179100\n           |     Num Tets  | Min edge length  | Max edge length  | RMS edge length  |     Min tet vol  |     Max tet vol  |    Mean tet vol  |  Std Devn (vol)  |\ntop_copper |        32172  |       0.0491314  |        0.253156  |         0.15699  |     8.05054e-07  |     0.000245914  |     8.04251e-05  |     3.84995e-05  |\n    Region |       146928  |       0.0610787  |          5.4375  |        0.521307  |     1.58906e-06  |         7.32534  |       0.0166436  |          0.1159  |\n\n |\n",
+        "profile_file": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0.profile",
+        "profile_files": [
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0.profile"
+        ],
+        "adaptive_passes": [
+          {
+            "pass": 1,
+            "tetrahedra": 137227
+          },
+          {
+            "pass": 2,
+            "tetrahedra": 179100
+          }
+        ],
+        "profile_converged_footnote": true,
+        "adaptive_converged_warning_present": false,
+        "convergence": {
+          "available": true,
+          "completed_passes": 2,
+          "max_passes": 12,
+          "min_passes": 1,
+          "criterion": "Energy Error/Delta Energy (%)",
+          "target": [
+            1.0,
+            1.0
+          ],
+          "current": [
+            0.045006,
+            0.10474
+          ],
+          "passes": [
+            {
+              "pass": 1,
+              "tetrahedra": 137227,
+              "total_energy_j": 6.4465e-10,
+              "energy_error_pct": 0.21506,
+              "delta_energy_pct": null
+            },
+            {
+              "pass": 2,
+              "tetrahedra": 179100,
+              "total_energy_j": 6.4398e-10,
+              "energy_error_pct": 0.045006,
+              "delta_energy_pct": 0.10474
+            }
+          ],
+          "last_pass": {
+            "pass": 2,
+            "tetrahedra": 179100,
+            "total_energy_j": 6.4398e-10,
+            "energy_error_pct": 0.045006,
+            "delta_energy_pct": 0.10474
+          },
+          "problems": []
+        },
+        "convergence_text_tail": "Setup : Setup_EC_via3d\n\n==================\nNumber of Passes\nCompleted : 2\nMaximum   : 12\nMinimum   : 1\n==================\nCriterion : Energy Error/Delta Energy (%)\nTarget    : (1, 1)\nCurrent   : (0.045006, 0.10474)\n==================\nPass|# Tetrahedra|Total Energy (J)|Energy Error (%)|Delta Energy (%)|\n   1|      137227|      6.4465e-10|         0.21506|             N/A|\n   2|      179100|      6.4398e-10|        0.045006|         0.10474|\n\n",
+        "mesh_convergence_study_role": "per-case mesh; campaign mesh convergence computed in summary.mesh_convergence"
+      },
+      "postprocess": {
+        "attempted": true,
+        "ok": true,
+        "active_category": "AC Magnetic",
+        "categories": {
+          "AC Magnetic": {
+            "quantities": [
+              "CoreLoss",
+              "SolidLoss",
+              "StrandedLoss",
+              "StrandedLossAC",
+              "StrandedLossR"
+            ]
+          },
+          "EddyCurrent": {
+            "quantities": [
+              "CoreLoss",
+              "SolidLoss",
+              "StrandedLoss",
+              "StrandedLossAC",
+              "StrandedLossR"
+            ]
+          }
+        },
+        "available_quantities": [
+          "CoreLoss",
+          "SolidLoss",
+          "StrandedLoss",
+          "StrandedLossAC",
+          "StrandedLossR"
+        ],
+        "loss_expression_candidates": [
+          "CoreLoss",
+          "SolidLoss",
+          "StrandedLoss",
+          "StrandedLossAC",
+          "StrandedLossR"
+        ],
+        "extracted": {
+          "CoreLoss": {
+            "x_as_returned": [
+              400000.0
+            ],
+            "value_as_returned": [
+              0.0
+            ]
+          },
+          "SolidLoss": {
+            "x_as_returned": [
+              400000.0
+            ],
+            "value_as_returned": [
+              0.001280656719
+            ]
+          },
+          "StrandedLoss": {
+            "x_as_returned": [
+              400000.0
+            ],
+            "value_as_returned": [
+              0.0
+            ]
+          },
+          "StrandedLossAC": {
+            "x_as_returned": [
+              400000.0
+            ],
+            "value_as_returned": [
+              0.0
+            ]
+          },
+          "StrandedLossR": {
+            "x_as_returned": [
+              400000.0
+            ],
+            "value_as_returned": [
+              0.0
+            ]
+          }
+        },
+        "errors": []
+      },
+      "raw_extraction": {
+        "authoritative_source": "solver raw *.sd SolidLoss SL(<watts>); SI time-average watts",
+        "results_root_exists": true,
+        "sd_files": [
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL19_PD0_V0.sd",
+            "size_bytes": 295,
+            "sha256": "ccb3460ff82ba8b00145e29aeaede287d7b134eb53a34c9d20b0d25769970c9c"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_PD0_V0.sd",
+            "size_bytes": 148,
+            "sha256": "a9796c0afb3571dad5e5a3a7327c09ead5bcff3b2975aaf7e8d4c3881e554c5f"
+          }
+        ],
+        "raw_points": [
+          {
+            "frequency_hz": 400000.0,
+            "solid_loss_w": 0.001280656719,
+            "duplicate_count": 1,
+            "consistent": true,
+            "sources": [
+              "via3d_coupon_EC.results/DV57_SOL20_PD0_V0.sd"
+            ]
+          }
+        ],
+        "indexed_loss_table_entries": [
+          {
+            "frequency_hz": 1.0,
+            "solid_loss_w": 0.001280449044,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0,
+            "source_file": "via3d_coupon_EC.results/DV57_SOL19_PD0_V0.sd"
+          },
+          {
+            "frequency_hz": 2.0,
+            "solid_loss_w": 0.001280656719,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0,
+            "source_file": "via3d_coupon_EC.results/DV57_SOL19_PD0_V0.sd"
+          }
+        ],
+        "notes": [
+          "ignored .sd SolidLoss entry at unrequested frequency 1.0 Hz",
+          "ignored .sd SolidLoss entry at unrequested frequency 2.0 Hz"
+        ],
+        "pyaedt_vs_raw_unit_crosscheck": {
+          "available": true,
+          "pyaedt_value": 0.001280656719,
+          "raw_w": 0.001280656719,
+          "raw_over_pyaedt_ratio": 1.0,
+          "relative_difference": 0.0,
+          "consistent": true,
+          "note": "PyAEDT value requested via get_expression_data(convert_to_SI=True); raw .sd SL(<W>) is authoritative. Ratio ~1 means PyAEDT cross-check agrees in W; ratio ~0.001 indicates a mW display value."
+        }
+      },
+      "results": [
+        {
+          "frequency_hz": 400000.0,
+          "raw_solid_loss_w": 0.001280656719,
+          "source": [
+            "via3d_coupon_EC.results/DV57_SOL20_PD0_V0.sd"
+          ],
+          "amplitude_a": 1.0,
+          "amplitude_convention": "peak_phasor_AEDT_assign_current_numeric",
+          "loss_convention": "R_ac = 2*P_solid_w/I_peak^2 (time-average loss, peak phasor)",
+          "r_ac_equivalent_ohm": 0.002561313438,
+          "r_ac_mohm": 2.561313438,
+          "r_dc_naive_segments_ohm": 0.0025108102652911645,
+          "r_ac_over_r_dc_naive": 1.0201142927472375
+        }
+      ],
+      "r_dc_naive_reference_ohm": 0.0025108102652911645,
+      "postchecks": {
+        "solve_completed": {
+          "passed": true,
+          "required": true,
+          "detail": "analyze_returned=True, setup.is_solved=True, solve_completed=True"
+        },
+        "normal_completion_message": {
+          "passed": true,
+          "required": true,
+          "detail": "AEDT messages contain 'Normal completion of simulation' with no [error]/execution-error entries",
+          "normal_completion_found": true,
+          "error_message_count": 0,
+          "messages_error": null
+        },
+        "adaptive_mesh_converged": {
+          "passed": true,
+          "required": true,
+          "detail": "No 'Adaptive Passes did not converge' warning; profile has 'Adaptive Passes converged' and >=1 pass",
+          "adaptive_passes_recorded": 2,
+          "non_convergence_warning_present": false,
+          "profile_converged_footnote": true
+        },
+        "mesh_statistics_captured": {
+          "passed": true,
+          "required": true,
+          "detail": "export_mesh_stats parsed total element count and top_copper tetrahedra",
+          "total_mesh_elements": 179100,
+          "top_copper_tets": 32172
+        },
+        "raw_loss_points_complete": {
+          "passed": true,
+          "required": true,
+          "detail": "Raw solver .sd SolidLoss SL(<W>) present, consistent and positive for the requested frequency",
+          "requested_frequencies_hz": [
+            400000.0
+          ],
+          "raw_points": [
+            400000.0
+          ]
+        },
+        "r_ac_finite_positive": {
+          "passed": true,
+          "required": true,
+          "detail": "Derived R_ac = 2*SolidLoss/I_peak^2 finite and positive",
+          "r_ac_equivalent_ohm": [
+            0.002561313438
+          ]
+        },
+        "geometry_mesh_settings_recorded": {
+          "passed": true,
+          "required": true,
+          "detail": "SI geometry/mesh settings recorded, model_units=mm and setup readback matches requested frequency/passes/PercentError",
+          "setup_props_readback": {
+            "Frequency": "400kHz",
+            "MaximumPasses": 12,
+            "MinimumPasses": 1,
+            "PercentError": 1.0
+          },
+          "setup_props_requested": {
+            "Frequency": "400kHz",
+            "MaximumPasses": 12,
+            "MinimumPasses": 1,
+            "PercentError": 1.0
+          },
+          "mesh_max_length_m": 0.0002,
+          "mesh_max_elements": 150000,
+          "model_units_readback": "mm",
+          "problems": []
+        },
+        "energy_posterior": {
+          "passed": true,
+          "required": true,
+          "detail": {
+            "passed": true,
+            "criterion": "final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1",
+            "target_percent": 1.0,
+            "last_pass": {
+              "pass": 2,
+              "tetrahedra": 179100,
+              "total_energy_j": 6.4398e-10,
+              "energy_error_pct": 0.045006,
+              "delta_energy_pct": 0.10474
+            },
+            "completed_passes": 2,
+            "max_passes": 12,
+            "energy_error_pct": 0.045006,
+            "delta_energy_pct": 0.10474,
+            "total_energy_j": 6.4398e-10,
+            "problems": []
+          },
+          "criterion": "final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1",
+          "energy_error_pct": 0.045006,
+          "delta_energy_pct": 0.10474,
+          "total_energy_j": 6.4398e-10,
+          "completed_passes": 2,
+          "max_passes": 12,
+          "problems": []
+        },
+        "pyaedt_sd_unit_crosscheck": {
+          "passed": true,
+          "required": false,
+          "detail": {
+            "available": true,
+            "pyaedt_value": 0.001280656719,
+            "raw_w": 0.001280656719,
+            "raw_over_pyaedt_ratio": 1.0,
+            "relative_difference": 0.0,
+            "consistent": true,
+            "note": "PyAEDT value requested via get_expression_data(convert_to_SI=True); raw .sd SL(<W>) is authoritative. Ratio ~1 means PyAEDT cross-check agrees in W; ratio ~0.001 indicates a mW display value."
+          }
+        },
+        "r_ac_sanity_vs_naive_dc": {
+          "passed": true,
+          "required": false,
+          "detail": "Wide sanity band 0.5 <= R_ac/R_dc_naive <= 5; scale check only, NOT model validation",
+          "r_ac_over_r_dc_naive": [
+            1.0201142927472375
+          ]
+        }
+      },
+      "checkpoints": [
+        {
+          "stage": "runner:geometry_via_0_done",
+          "status": null,
+          "at_utc": "2026-12-28T13:25:37.638033+00:00",
+          "elapsed_s": 31.899
+        },
+        {
+          "stage": "runner:geometry_via_1_done",
+          "status": null,
+          "at_utc": "2026-12-28T13:25:37.933180+00:00",
+          "elapsed_s": 32.194
+        },
+        {
+          "stage": "runner:geometry_united",
+          "status": null,
+          "at_utc": "2026-12-28T13:25:38.081321+00:00",
+          "elapsed_s": 32.342
+        },
+        {
+          "stage": "runner:region_created",
+          "status": null,
+          "at_utc": "2026-12-28T13:25:38.792349+00:00",
+          "elapsed_s": 33.053
+        },
+        {
+          "stage": "runner:eddy_effects_set",
+          "status": null,
+          "at_utc": "2026-12-28T13:25:38.968294+00:00",
+          "elapsed_s": 33.229
+        },
+        {
+          "stage": "runner:terminals_assigned",
+          "status": null,
+          "at_utc": "2026-12-28T13:25:39.783460+00:00",
+          "elapsed_s": 34.044
+        },
+        {
+          "stage": "runner:mesh_assigned",
+          "status": null,
+          "at_utc": "2026-12-28T13:25:39.873960+00:00",
+          "elapsed_s": 34.135
+        },
+        {
+          "stage": "runner:setup_updated",
+          "status": null,
+          "at_utc": "2026-12-28T13:25:40.050138+00:00",
+          "elapsed_s": 34.311
+        },
+        {
+          "stage": "runner:saved_before_solve",
+          "status": null,
+          "at_utc": "2026-12-28T13:25:40.254140+00:00",
+          "elapsed_s": 34.515
+        },
+        {
+          "stage": "runner:analyze_started",
+          "status": null,
+          "at_utc": "2026-12-28T13:25:40.255889+00:00",
+          "elapsed_s": 34.517
+        },
+        {
+          "stage": "runner:analyze_returned",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:04.283261+00:00",
+          "elapsed_s": 178.544
+        },
+        {
+          "stage": "runner:solve_confirmed",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:05.025392+00:00",
+          "elapsed_s": 179.286
+        },
+        {
+          "stage": "runner:postprocess_done",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:06.238510+00:00",
+          "elapsed_s": 180.499
+        },
+        {
+          "stage": "runner:releasing_desktop",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:06.239862+00:00",
+          "elapsed_s": 180.501
+        },
+        {
+          "stage": "runner:desktop_released",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:23.185879+00:00",
+          "elapsed_s": 197.447
+        },
+        {
+          "stage": "child:runner_returned",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:23.190202+00:00",
+          "elapsed_s": 197.451
+        }
+      ],
+      "child_log_tail": [
+        "PyAEDT INFO: aedt file load time 0.05828714370727539",
+        "PyAEDT INFO: PostProcessor class has been initialized! Elapsed time: 0m 0sec",
+        "PyAEDT INFO: PostProcessor class has been initialized! Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Post class has been initialized! Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly loaded. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly parsed. Elapsed time: 0m 0sec",
+        "[checkpoint  179.29s] runner:solve_confirmed (RUNNING)",
+        "PyAEDT INFO: Export Convergence to  <TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_400k_coarse\\convergence.prop",
+        "PyAEDT INFO: Project pmdos_via3d_coupon Saved correctly",
+        "PyAEDT WARNING: Change the report category to AC Magnetic.",
+        "PyAEDT INFO: Solution Correctly loaded. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly parsed. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly loaded. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly parsed. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly loaded. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly parsed. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly loaded. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly parsed. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly loaded. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly parsed. Elapsed time: 0m 0sec",
+        "[checkpoint  180.50s] runner:postprocess_done (RUNNING)",
+        "[checkpoint  180.50s] runner:releasing_desktop (RUNNING)",
+        "PyAEDT INFO: Desktop has been released and closed.",
+        "[checkpoint  197.45s] runner:desktop_released (RUNNING)",
+        "[checkpoint  197.45s] child:runner_returned (UNVERIFIED_LIVE)"
+      ],
+      "harness": {
+        "python_version": "3.13.13",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "pyaedt_version": "1.9.0",
+        "aedt_version_requested": "2026.1",
+        "aedt_version_id_runtime": "2026.1",
+        "solution_type_requested": "EddyCurrent",
+        "solution_type_runtime": "AC Magnetic",
+        "non_graphical": true,
+        "child_exit_code": 0,
+        "child_status": {
+          "ok": true,
+          "case_id": "400k_coarse",
+          "runner_status": "UNVERIFIED_LIVE",
+          "error": null,
+          "error_stage": null,
+          "finished_at_utc": "2026-12-28T13:28:23.191929+00:00"
+        },
+        "timebox_s": 600.0,
+        "configured_case_timebox_s": 600.0,
+        "timebox_limited_by_total_budget": false,
+        "timed_out": false,
+        "timeout_last_stage": null,
+        "last_checkpoint_stage": "child:runner_returned",
+        "pids_before": {
+          "ansysedt.exe": [],
+          "MAXWELLCOMENGINE.exe": []
+        },
+        "pids_after": {
+          "ansysedt.exe": [],
+          "MAXWELLCOMENGINE.exe": []
+        },
+        "killed_pids": [],
+        "leftover_pids": {},
+        "process_cleanup_ok": true,
+        "owned_aedt_process_id": 25972,
+        "desktop_released": true,
+        "release_error": null,
+        "memory_before": {
+          "available_physical_gb": 4.222,
+          "total_physical_gb": 15.788,
+          "source": "GlobalMemoryStatusEx",
+          "error": null
+        },
+        "memory_after": {
+          "available_physical_gb": 5.078,
+          "total_physical_gb": 15.788,
+          "source": "GlobalMemoryStatusEx",
+          "error": null
+        }
+      },
+      "child_argv_summary": [
+        "python",
+        "-u",
+        "scripts/run_maxwell_via_validation.py",
+        "--execute",
+        "--_case-child",
+        "--workdir",
+        "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_400k_coarse",
+        "--run-id",
+        "v016_20261228_mem2_400k_coarse",
+        "--case-spec",
+        "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_400k_coarse\\case_spec.json",
+        "--timebox-s",
+        "600.0",
+        "--temp-root",
+        "<TEMP>"
+      ],
+      "raw_cleanup": {
+        "workdir": "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_400k_coarse",
+        "allowed_root": "<TEMP>",
+        "existed_before_cleanup": true,
+        "removed": true,
+        "deleted_file_count": 41,
+        "total_bytes_deleted": 268752471,
+        "deleted_files": [
+          {
+            "relative_path": "case_spec.json",
+            "size_bytes": 384,
+            "sha256": "f4ab341be3d1d1cadc538e486ec89b1203dff42de0faee8bce1ee5367893b637"
+          },
+          {
+            "relative_path": "checkpoint.json",
+            "size_bytes": 3192,
+            "sha256": "6d85992539f19d190a260fbe09bc9f40aa5067f8a0126884f9dd8de17ab8a02d"
+          },
+          {
+            "relative_path": "convergence.prop",
+            "size_bytes": 461,
+            "sha256": "372b43e814645f531339c18c0b41e5b9d48ce752b90b3230f67ddd04a5876a14"
+          },
+          {
+            "relative_path": "live_child.log",
+            "size_bytes": 5750,
+            "sha256": "840dafad3ba0640770aae3a9ed40ced3cfdd7f29223394dc78b69c330d86fc47"
+          },
+          {
+            "relative_path": "live_child_status.json",
+            "size_bytes": 188,
+            "sha256": "d331e0158d04f750bef564f1e111ddc30a3c521aff2ec7678bb846415ba9ff71"
+          },
+          {
+            "relative_path": "maxwell_via3d_plan.json",
+            "size_bytes": 18332,
+            "sha256": "a765b5aa45e85a94df83ebd3468b5be1a497983d0c7b26c9105c98e1d6458676"
+          },
+          {
+            "relative_path": "maxwell_via3d_result.json",
+            "size_bytes": 16475,
+            "sha256": "64b8ffe260e3b035a28e43be1a570d562ba9fad5c3ad6e297d37dc0e5c9d8749"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedt",
+            "size_bytes": 67105,
+            "sha256": "0a5a8e55f49c5321df805aa1db23ad74abfd5afe86071a2249856bd2faa1a839"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/ManagedFiles_Design0.asol",
+            "size_bytes": 135,
+            "sha256": "32b8a8133d5fbc4ee7890b734d00150fafa484540a048fb7c88ea690e73eca16"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/GeometryCache/BodyCache/0000006.x_b",
+            "size_bytes": 14454,
+            "sha256": "a76f6082056012c0d8510a17ba5d52e02ee71b2ab60dc303e1e0c7ccf264c859"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/GeometryCache/CacheDataVersion.tmp",
+            "size_bytes": 111,
+            "sha256": "07bbd9436e80a846c1d6eb915656deaf98d476c77e729fda51d446c5872271d5"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/GeometryCache/InterrogationCache.tmp",
+            "size_bytes": 572,
+            "sha256": "6ff1b3cfdcefe49f8b585bca8eff9cf12996724bab7782500478e1a2c000aef4"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/GeometryCache/OperationDataCache.tmp",
+            "size_bytes": 12,
+            "sha256": "09f4493a7016a764f6190b5e84a16d72f8d5f85c3119f6b4d79f2785b628881c"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/svcache/HDR4AED2597217984643406.tmp",
+            "size_bytes": 932,
+            "sha256": "b34a9d207d69550441611889aba61dc1f9ea5b599cd77d3edfc751759f0c3bb5"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/svcache/min4CC725972179846448511.tmp",
+            "size_bytes": 46,
+            "sha256": "aaec86cc8577dadcd1bfa1e56417cfa7c195d3e4daff84b95f59eda7192aa08b"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/ValidationCache",
+            "size_bytes": 48,
+            "sha256": "17ee84cfab1c5d89ecc02b79a8397ce534dc35c5c18cced9e58515d7843ccfa4"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.asol",
+            "size_bytes": 4005,
+            "sha256": "f266d9c63d61ebd9c1cd815d1374c7275344734caf6c4f221ea4030f55eaac21"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_MI0_V14.sd/initial.stats",
+            "size_bytes": 532,
+            "sha256": "ce9939a2d6897097d7d4d58790e2fcd1e5a44a741a4ffc225341f014332acb9a"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_MI0_V0.sd/current.stats",
+            "size_bytes": 689,
+            "sha256": "5adec2b26e1874adec480cf280c0703b02161e563dd33217e70dfde088896974"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0.cmesh60/current.ngmesh",
+            "size_bytes": 8145612,
+            "sha256": "2e12921ed5ac8d027e7fc3814ef71182862f849b699be25c43f400cf6476ce46"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0.profile",
+            "size_bytes": 4227,
+            "sha256": "29e843c934c899d670d90a4db5d04f2da598234a26367726a70c0d6788178e74"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0_P1.adp",
+            "size_bytes": 430017,
+            "sha256": "8ebf9a0554da29034a18e17b66d90b3f43c3b46930ea3222d68f4e9d6865d4be"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0_P2.adp",
+            "size_bytes": 578573,
+            "sha256": "25c81e5581dee3c654cea6e6233cc35e322ba0c92b98a40dad624b9fc43f644c"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL19_NFSP10_V0.sd",
+            "size_bytes": 95,
+            "sha256": "06a108afa934da071f8f9b14421fa967370408e68554e0ccc4a43c0314c69ceb"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL19_PD0_V0.sd",
+            "size_bytes": 295,
+            "sha256": "ccb3460ff82ba8b00145e29aeaede287d7b134eb53a34c9d20b0d25769970c9c"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_NFSP10_V21.sd",
+            "size_bytes": 48,
+            "sha256": "263602d93ffaeddf891405ab0683cf129a052576f85a9a6cbbf707ef3635feba"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_PD0_V0.sd",
+            "size_bytes": 148,
+            "sha256": "a9796c0afb3571dad5e5a3a7327c09ead5bcff3b2975aaf7e8d4c3881e554c5f"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/FieldData",
+            "size_bytes": 125989057,
+            "sha256": "b7b327a3a0232bc6b9dd30a4bfc93502cd4e44e8a8c2bdb9ab16ce8b41a60661"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.blo",
+            "size_bytes": 35103620,
+            "sha256": "8f9ca2fe7136e982c8ffbe1b608c5f31b8fc0505905c9fefcb1333c1deccb32a"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.hdr",
+            "size_bytes": 166,
+            "sha256": "4b7c41aa889e722e5ae69d35fc34d25f9b7806be67abd22a52a83a73322c6068"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.hlo",
+            "size_bytes": 35103620,
+            "sha256": "2f55f942efb39590470689282e69dbc2bb3a9e6e8d1c573328f6ffbf621fac35"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.sat",
+            "size_bytes": 3288,
+            "sha256": "e800ccb7b34b81e6515e66742b6e0765e9afdf78570fdef6eb03d835b1fd3e84"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.sls",
+            "size_bytes": 4,
+            "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.sstr",
+            "size_bytes": 3379437,
+            "sha256": "e91ca068f7048ef0cc80c142a3f9a9b23ee7ffd83255842514230cd713f1b252"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.sstr_ac",
+            "size_bytes": 6479037,
+            "sha256": "1ef2f676727cbaed19961ddb637cf5b9abefc4cce80732d660bb555b326dd9c3"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.str",
+            "size_bytes": 17910012,
+            "sha256": "359b6de7c26c2636c94a95e38ec8b7a0ecf6392c51a26cea4469dba7b4b1a04b"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.str_ac",
+            "size_bytes": 35103612,
+            "sha256": "2b3b3d93b48da18b126dba601d1a6d8a97278d9be83dbd044c304515bd7769e7"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.stt",
+            "size_bytes": 403,
+            "sha256": "0cf0769d514f1dc074e3c7671dcfb2e2387c28d51cb92ef1c8714e37bf42d941"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_V14.imesh/initial.ngmesh",
+            "size_bytes": 386100,
+            "sha256": "de8a6fbff44614826d6c36a06c25490bdb3aed17ba720cbef25c0ebfe3d0cb30"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.pyaedt/via3d_coupon_EC/pyaedt_config.acf",
+            "size_bytes": 1000,
+            "sha256": "73463e53d55b956ced4c6a9bf23f1ab6a7b78846dbb19f47bda8f07e7cc6103f"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon_meshstats.ms",
+            "size_bytes": 677,
+            "sha256": "0350fae4fe85dedce6cba0d30f89e7b6f6b9b301a9b8deb2eb76e3bf5df9ca8a"
+          }
+        ],
+        "deleted_dirs": [
+          "pmdos_via3d_coupon.aedtresults",
+          "pmdos_via3d_coupon.aedtresults/mf_0",
+          "pmdos_via3d_coupon.aedtresults/mf_0/GeometryCache",
+          "pmdos_via3d_coupon.aedtresults/mf_0/GeometryCache/BodyCache",
+          "pmdos_via3d_coupon.aedtresults/mf_0/svcache",
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results",
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_MI0_V14.sd",
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_MI0_V0.sd",
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0.cmesh60",
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62",
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_V14.imesh",
+          "pmdos_via3d_coupon.pyaedt",
+          "pmdos_via3d_coupon.pyaedt/via3d_coupon_EC"
+        ],
+        "error": null,
+        "status": "deleted_after_hash_manifest",
+        "workdir_name": "maxwell_via_validation_tmp_v016_20261228_mem2_400k_coarse"
+      }
+    },
+    {
+      "case_id": "100k_fine",
+      "frequency_hz": 100000.0,
+      "frequency_khz": 100.0,
+      "mesh_level": "fine",
+      "required": true,
+      "purpose": "100 kHz finer-mesh solve to pair with read-only V0.1.4 100 kHz coarse result",
+      "mesh_max_length_mm": 0.15,
+      "mesh_max_elements": 300000,
+      "case_status": "SOLVED",
+      "solved": true,
+      "explicit_solver_error": false,
+      "memory_failure": null,
+      "geometry_signature_matches_reference_v014": true,
+      "postchecks_passed": true,
+      "failed_postchecks": [],
+      "failure_reason": null,
+      "started_at_utc": "2026-12-28T13:28:31.612913+00:00",
+      "finished_at_utc": "2026-12-28T13:35:23.180863+00:00",
+      "elapsed_s": 411.57,
+      "geometry_mesh_settings": {
+        "project_name": "pmdos_via3d_coupon",
+        "design_name": "via3d_coupon_EC",
+        "setup_name": "Setup_EC_via3d",
+        "aedt_version_requested": "2026.1",
+        "non_graphical": true,
+        "frequency_hz": 100000.0,
+        "frequency_aedt_string": "100kHz",
+        "current_amplitude_a": 1.0,
+        "current_field_name": "current_rms_a",
+        "current_applied_convention": "peak_phasor_AEDT_assign_current_numeric",
+        "mesh_max_length_m": 0.00015,
+        "mesh_max_length_mm": 0.15,
+        "mesh_max_elements": 300000,
+        "mesh_operation": {
+          "name": "Length_Copper",
+          "assignment": [
+            "top_copper"
+          ],
+          "inside_selection": true,
+          "maximum_length": "0.15mm",
+          "maximum_elements": 300000
+        },
+        "maximum_passes": 12,
+        "minimum_passes": 1,
+        "percent_error": 1.0,
+        "region_padding_percent": 100.0,
+        "live_region_pad_mm": [
+          0.0,
+          0.0,
+          6.0,
+          6.0,
+          6.0,
+          6.0
+        ],
+        "cores": 2,
+        "model_units_readback": "mm",
+        "material_conductivity_readback_s_per_m": 58000000.0,
+        "region": {
+          "name": "Region",
+          "pad_type": "Absolute Offset",
+          "pad_value_mm": [
+            "0.0mm",
+            "0.0mm",
+            "6.0mm",
+            "6.0mm",
+            "6.0mm",
+            "6.0mm"
+          ],
+          "bounding_box_mm": [
+            0.0,
+            -7.5,
+            -6.0,
+            12.0,
+            7.5,
+            7.6
+          ],
+          "bounding_box_error": null
+        },
+        "united_copper_object": "top_copper",
+        "object_names_after_region": [
+          "top_copper",
+          "Region"
+        ],
+        "terminal_face_ids": {
+          "top_in": 10,
+          "bottom_out": 38
+        },
+        "terminal_props": {
+          "I_in": {
+            "Faces": [
+              10
+            ],
+            "Current": "1.0A",
+            "Phase": "0deg",
+            "IsSolid": true,
+            "Point out of terminal": false
+          },
+          "I_out": {
+            "Faces": [
+              38
+            ],
+            "Current": "1.0A",
+            "Phase": "0deg",
+            "IsSolid": true,
+            "Point out of terminal": true
+          }
+        },
+        "setup_props_requested": {
+          "Frequency": "100kHz",
+          "MaximumPasses": 12,
+          "MinimumPasses": 1,
+          "PercentError": 1.0
+        },
+        "setup_props_readback": {
+          "Frequency": "100kHz",
+          "MaximumPasses": 12,
+          "MinimumPasses": 1,
+          "PercentError": 1.0
+        },
+        "geometry_signature_sha256": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+        "geometry_signature_matches_reference_v014": true,
+        "nodes_note": "AEDT export_mesh_stats reports tetrahedra and edge lengths; node count is not separately exported."
+      },
+      "solve": {
+        "attempted": true,
+        "analyze_called": true,
+        "analyze_calls": 1,
+        "analyze_returned": true,
+        "is_solved": true,
+        "solve_completed": true,
+        "runner_status": "UNVERIFIED_LIVE",
+        "solve_s": 370.42,
+        "aedt_messages_tail": [
+          "Project: pmdos_via3d_coupon, Design: via3d_coupon_EC (AC Magnetic), [info]  Verify conduction path: Conduction path validate success. (09:28:56 PM  Dec 28, 2026)",
+          "Project: pmdos_via3d_coupon, Design: via3d_coupon_EC (AC Magnetic), [info]  Normal completion of simulation on server: Local Machine. (09:35:02 PM  Dec 28, 2026)"
+        ],
+        "aedt_message_count": 2,
+        "messages_error": null,
+        "profile_entries": [
+          {
+            "key": "Setup_EC_via3d",
+            "status": "Normal Completion"
+          }
+        ],
+        "profile_error": null,
+        "runner_error": null,
+        "runner_error_stage": null,
+        "api_call_count": 30,
+        "api_call_sequence": [
+          "ansys.aedt.core.Maxwell3d",
+          "m3d.modeler.model_units",
+          "m3d.materials.add_material",
+          "material.conductivity",
+          "material.update",
+          "m3d.modeler.create_box",
+          "m3d.modeler.create_box",
+          "m3d.modeler.create_cylinder",
+          "m3d.modeler.create_cylinder",
+          "m3d.modeler.subtract",
+          "m3d.modeler.create_cylinder",
+          "m3d.modeler.subtract",
+          "m3d.modeler.create_cylinder",
+          "m3d.modeler.create_cylinder",
+          "m3d.modeler.subtract",
+          "m3d.modeler.create_cylinder",
+          "m3d.modeler.subtract",
+          "m3d.modeler.unite",
+          "m3d.modeler.create_region",
+          "m3d.eddy_effects_on",
+          "m3d.assign_current",
+          "m3d.assign_current",
+          "m3d.mesh.assign_length_mesh",
+          "m3d.create_setup",
+          "setup.props",
+          "setup.update",
+          "m3d.save_project",
+          "m3d.analyze",
+          "m3d.save_project",
+          "m3d.release_desktop"
+        ]
+      },
+      "mesh_and_convergence": {
+        "statistics": {
+          "total_mesh_elements": 303938,
+          "objects": {
+            "top_copper": {
+              "num_tets": 52799,
+              "min_edge_length": 0.0430116,
+              "max_edge_length": 0.174657,
+              "rms_edge_length": 0.120177,
+              "min_tet_vol": 1.26377e-06,
+              "max_tet_vol": 0.000148015,
+              "mean_tet_vol": 4.90054e-05
+            },
+            "Region": {
+              "num_tets": 251139,
+              "min_edge_length": 0.0503307,
+              "max_edge_length": 6.0,
+              "rms_edge_length": 0.423894,
+              "min_tet_vol": 4.29803e-06,
+              "max_tet_vol": 4.94992,
+              "mean_tet_vol": 0.00973729
+            }
+          }
+        },
+        "statistics_raw_text": "Maxwell 3D Mesh Statistics\n  Project:           pmdos_via3d_coupon\n  Design:            via3d_coupon_EC\n  Solution setup:    Setup_EC_via3d\n\nTotal number of mesh elements: 303938\n           |     Num Tets  | Min edge length  | Max edge length  | RMS edge length  |     Min tet vol  |     Max tet vol  |    Mean tet vol  |  Std Devn (vol)  |\ntop_copper |        52799  |       0.0430116  |        0.174657  |        0.120177  |     1.26377e-06  |     0.000148015  |     4.90054e-05  |      2.1142e-05  |\n    Region |       251139  |       0.0503307  |               6  |        0.423894  |     4.29803e-06  |         4.94992  |      0.00973729  |       0.0782413  |\n\n |\n",
+        "profile_file": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0.profile",
+        "profile_files": [
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0.profile"
+        ],
+        "adaptive_passes": [
+          {
+            "pass": 1,
+            "tetrahedra": 232884
+          },
+          {
+            "pass": 2,
+            "tetrahedra": 303938
+          }
+        ],
+        "profile_converged_footnote": true,
+        "adaptive_converged_warning_present": false,
+        "convergence": {
+          "available": true,
+          "completed_passes": 2,
+          "max_passes": 12,
+          "min_passes": 1,
+          "criterion": "Energy Error/Delta Energy (%)",
+          "target": [
+            1.0,
+            1.0
+          ],
+          "current": [
+            0.018533,
+            0.094785
+          ],
+          "passes": [
+            {
+              "pass": 1,
+              "tetrahedra": 232884,
+              "total_energy_j": 6.6198e-10,
+              "energy_error_pct": 0.16833,
+              "delta_energy_pct": null
+            },
+            {
+              "pass": 2,
+              "tetrahedra": 303938,
+              "total_energy_j": 6.6135e-10,
+              "energy_error_pct": 0.018533,
+              "delta_energy_pct": 0.094785
+            }
+          ],
+          "last_pass": {
+            "pass": 2,
+            "tetrahedra": 303938,
+            "total_energy_j": 6.6135e-10,
+            "energy_error_pct": 0.018533,
+            "delta_energy_pct": 0.094785
+          },
+          "problems": []
+        },
+        "convergence_text_tail": "Setup : Setup_EC_via3d\n\n==================\nNumber of Passes\nCompleted : 2\nMaximum   : 12\nMinimum   : 1\n==================\nCriterion : Energy Error/Delta Energy (%)\nTarget    : (1, 1)\nCurrent   : (0.018533, 0.094785)\n==================\nPass|# Tetrahedra|Total Energy (J)|Energy Error (%)|Delta Energy (%)|\n   1|      232884|      6.6198e-10|         0.16833|             N/A|\n   2|      303938|      6.6135e-10|        0.018533|        0.094785|\n\n",
+        "mesh_convergence_study_role": "per-case mesh; campaign mesh convergence computed in summary.mesh_convergence"
+      },
+      "postprocess": {
+        "attempted": true,
+        "ok": true,
+        "active_category": "AC Magnetic",
+        "categories": {
+          "AC Magnetic": {
+            "quantities": [
+              "CoreLoss",
+              "SolidLoss",
+              "StrandedLoss",
+              "StrandedLossAC",
+              "StrandedLossR"
+            ]
+          },
+          "EddyCurrent": {
+            "quantities": [
+              "CoreLoss",
+              "SolidLoss",
+              "StrandedLoss",
+              "StrandedLossAC",
+              "StrandedLossR"
+            ]
+          }
+        },
+        "available_quantities": [
+          "CoreLoss",
+          "SolidLoss",
+          "StrandedLoss",
+          "StrandedLossAC",
+          "StrandedLossR"
+        ],
+        "loss_expression_candidates": [
+          "CoreLoss",
+          "SolidLoss",
+          "StrandedLoss",
+          "StrandedLossAC",
+          "StrandedLossR"
+        ],
+        "extracted": {
+          "CoreLoss": {
+            "x_as_returned": [
+              100000.0
+            ],
+            "value_as_returned": [
+              0.0
+            ]
+          },
+          "SolidLoss": {
+            "x_as_returned": [
+              100000.0
+            ],
+            "value_as_returned": [
+              0.001207841947
+            ]
+          },
+          "StrandedLoss": {
+            "x_as_returned": [
+              100000.0
+            ],
+            "value_as_returned": [
+              0.0
+            ]
+          },
+          "StrandedLossAC": {
+            "x_as_returned": [
+              100000.0
+            ],
+            "value_as_returned": [
+              0.0
+            ]
+          },
+          "StrandedLossR": {
+            "x_as_returned": [
+              100000.0
+            ],
+            "value_as_returned": [
+              0.0
+            ]
+          }
+        },
+        "errors": []
+      },
+      "raw_extraction": {
+        "authoritative_source": "solver raw *.sd SolidLoss SL(<watts>); SI time-average watts",
+        "results_root_exists": true,
+        "sd_files": [
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL19_PD0_V0.sd",
+            "size_bytes": 295,
+            "sha256": "d06bbcca12fcdceae48f80b9b943938b16c0f57980ae4101c9bd5ce18a3ccc24"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_PD0_V0.sd",
+            "size_bytes": 148,
+            "sha256": "322ce462003a8d5c2d6efe1b30b10bfd62f7962a3f07730855da5b17a7545d46"
+          }
+        ],
+        "raw_points": [
+          {
+            "frequency_hz": 100000.0,
+            "solid_loss_w": 0.001207841947,
+            "duplicate_count": 1,
+            "consistent": true,
+            "sources": [
+              "via3d_coupon_EC.results/DV57_SOL20_PD0_V0.sd"
+            ]
+          }
+        ],
+        "indexed_loss_table_entries": [
+          {
+            "frequency_hz": 1.0,
+            "solid_loss_w": 0.001208088256,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0,
+            "source_file": "via3d_coupon_EC.results/DV57_SOL19_PD0_V0.sd"
+          },
+          {
+            "frequency_hz": 2.0,
+            "solid_loss_w": 0.001207841947,
+            "dielectric_loss_w": 0.0,
+            "core_loss_w": 0.0,
+            "source_file": "via3d_coupon_EC.results/DV57_SOL19_PD0_V0.sd"
+          }
+        ],
+        "notes": [
+          "ignored .sd SolidLoss entry at unrequested frequency 1.0 Hz",
+          "ignored .sd SolidLoss entry at unrequested frequency 2.0 Hz"
+        ],
+        "pyaedt_vs_raw_unit_crosscheck": {
+          "available": true,
+          "pyaedt_value": 0.001207841947,
+          "raw_w": 0.001207841947,
+          "raw_over_pyaedt_ratio": 1.0,
+          "relative_difference": 0.0,
+          "consistent": true,
+          "note": "PyAEDT value requested via get_expression_data(convert_to_SI=True); raw .sd SL(<W>) is authoritative. Ratio ~1 means PyAEDT cross-check agrees in W; ratio ~0.001 indicates a mW display value."
+        }
+      },
+      "results": [
+        {
+          "frequency_hz": 100000.0,
+          "raw_solid_loss_w": 0.001207841947,
+          "source": [
+            "via3d_coupon_EC.results/DV57_SOL20_PD0_V0.sd"
+          ],
+          "amplitude_a": 1.0,
+          "amplitude_convention": "peak_phasor_AEDT_assign_current_numeric",
+          "loss_convention": "R_ac = 2*P_solid_w/I_peak^2 (time-average loss, peak phasor)",
+          "r_ac_equivalent_ohm": 0.002415683894,
+          "r_ac_mohm": 2.415683894,
+          "r_dc_naive_segments_ohm": 0.0025108102652911645,
+          "r_ac_over_r_dc_naive": 0.9621132776912025
+        }
+      ],
+      "r_dc_naive_reference_ohm": 0.0025108102652911645,
+      "postchecks": {
+        "solve_completed": {
+          "passed": true,
+          "required": true,
+          "detail": "analyze_returned=True, setup.is_solved=True, solve_completed=True"
+        },
+        "normal_completion_message": {
+          "passed": true,
+          "required": true,
+          "detail": "AEDT messages contain 'Normal completion of simulation' with no [error]/execution-error entries",
+          "normal_completion_found": true,
+          "error_message_count": 0,
+          "messages_error": null
+        },
+        "adaptive_mesh_converged": {
+          "passed": true,
+          "required": true,
+          "detail": "No 'Adaptive Passes did not converge' warning; profile has 'Adaptive Passes converged' and >=1 pass",
+          "adaptive_passes_recorded": 2,
+          "non_convergence_warning_present": false,
+          "profile_converged_footnote": true
+        },
+        "mesh_statistics_captured": {
+          "passed": true,
+          "required": true,
+          "detail": "export_mesh_stats parsed total element count and top_copper tetrahedra",
+          "total_mesh_elements": 303938,
+          "top_copper_tets": 52799
+        },
+        "raw_loss_points_complete": {
+          "passed": true,
+          "required": true,
+          "detail": "Raw solver .sd SolidLoss SL(<W>) present, consistent and positive for the requested frequency",
+          "requested_frequencies_hz": [
+            100000.0
+          ],
+          "raw_points": [
+            100000.0
+          ]
+        },
+        "r_ac_finite_positive": {
+          "passed": true,
+          "required": true,
+          "detail": "Derived R_ac = 2*SolidLoss/I_peak^2 finite and positive",
+          "r_ac_equivalent_ohm": [
+            0.002415683894
+          ]
+        },
+        "geometry_mesh_settings_recorded": {
+          "passed": true,
+          "required": true,
+          "detail": "SI geometry/mesh settings recorded, model_units=mm and setup readback matches requested frequency/passes/PercentError",
+          "setup_props_readback": {
+            "Frequency": "100kHz",
+            "MaximumPasses": 12,
+            "MinimumPasses": 1,
+            "PercentError": 1.0
+          },
+          "setup_props_requested": {
+            "Frequency": "100kHz",
+            "MaximumPasses": 12,
+            "MinimumPasses": 1,
+            "PercentError": 1.0
+          },
+          "mesh_max_length_m": 0.00015,
+          "mesh_max_elements": 300000,
+          "model_units_readback": "mm",
+          "problems": []
+        },
+        "energy_posterior": {
+          "passed": true,
+          "required": true,
+          "detail": {
+            "passed": true,
+            "criterion": "final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1",
+            "target_percent": 1.0,
+            "last_pass": {
+              "pass": 2,
+              "tetrahedra": 303938,
+              "total_energy_j": 6.6135e-10,
+              "energy_error_pct": 0.018533,
+              "delta_energy_pct": 0.094785
+            },
+            "completed_passes": 2,
+            "max_passes": 12,
+            "energy_error_pct": 0.018533,
+            "delta_energy_pct": 0.094785,
+            "total_energy_j": 6.6135e-10,
+            "problems": []
+          },
+          "criterion": "final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1",
+          "energy_error_pct": 0.018533,
+          "delta_energy_pct": 0.094785,
+          "total_energy_j": 6.6135e-10,
+          "completed_passes": 2,
+          "max_passes": 12,
+          "problems": []
+        },
+        "pyaedt_sd_unit_crosscheck": {
+          "passed": true,
+          "required": false,
+          "detail": {
+            "available": true,
+            "pyaedt_value": 0.001207841947,
+            "raw_w": 0.001207841947,
+            "raw_over_pyaedt_ratio": 1.0,
+            "relative_difference": 0.0,
+            "consistent": true,
+            "note": "PyAEDT value requested via get_expression_data(convert_to_SI=True); raw .sd SL(<W>) is authoritative. Ratio ~1 means PyAEDT cross-check agrees in W; ratio ~0.001 indicates a mW display value."
+          }
+        },
+        "r_ac_sanity_vs_naive_dc": {
+          "passed": true,
+          "required": false,
+          "detail": "Wide sanity band 0.5 <= R_ac/R_dc_naive <= 5; scale check only, NOT model validation",
+          "r_ac_over_r_dc_naive": [
+            0.9621132776912025
+          ]
+        }
+      },
+      "checkpoints": [
+        {
+          "stage": "runner:geometry_via_0_done",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:51.854368+00:00",
+          "elapsed_s": 19.384
+        },
+        {
+          "stage": "runner:geometry_via_1_done",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:52.144394+00:00",
+          "elapsed_s": 19.674
+        },
+        {
+          "stage": "runner:geometry_united",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:52.299787+00:00",
+          "elapsed_s": 19.829
+        },
+        {
+          "stage": "runner:region_created",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:52.893893+00:00",
+          "elapsed_s": 20.424
+        },
+        {
+          "stage": "runner:eddy_effects_set",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:53.008211+00:00",
+          "elapsed_s": 20.538
+        },
+        {
+          "stage": "runner:terminals_assigned",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:53.698499+00:00",
+          "elapsed_s": 21.228
+        },
+        {
+          "stage": "runner:mesh_assigned",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:53.763726+00:00",
+          "elapsed_s": 21.293
+        },
+        {
+          "stage": "runner:setup_updated",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:53.872838+00:00",
+          "elapsed_s": 21.403
+        },
+        {
+          "stage": "runner:saved_before_solve",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:53.977657+00:00",
+          "elapsed_s": 21.507
+        },
+        {
+          "stage": "runner:analyze_started",
+          "status": null,
+          "at_utc": "2026-12-28T13:28:53.979002+00:00",
+          "elapsed_s": 21.509
+        },
+        {
+          "stage": "runner:analyze_returned",
+          "status": null,
+          "at_utc": "2026-12-28T13:35:02.879344+00:00",
+          "elapsed_s": 390.409
+        },
+        {
+          "stage": "runner:solve_confirmed",
+          "status": null,
+          "at_utc": "2026-12-28T13:35:04.394454+00:00",
+          "elapsed_s": 391.924
+        },
+        {
+          "stage": "runner:postprocess_done",
+          "status": null,
+          "at_utc": "2026-12-28T13:35:06.688425+00:00",
+          "elapsed_s": 394.218
+        },
+        {
+          "stage": "runner:releasing_desktop",
+          "status": null,
+          "at_utc": "2026-12-28T13:35:06.692583+00:00",
+          "elapsed_s": 394.222
+        },
+        {
+          "stage": "runner:desktop_released",
+          "status": null,
+          "at_utc": "2026-12-28T13:35:21.291633+00:00",
+          "elapsed_s": 408.821
+        },
+        {
+          "stage": "child:runner_returned",
+          "status": null,
+          "at_utc": "2026-12-28T13:35:21.298692+00:00",
+          "elapsed_s": 408.828
+        }
+      ],
+      "child_log_tail": [
+        "PyAEDT INFO: aedt file load time 0.08532953262329102",
+        "PyAEDT INFO: PostProcessor class has been initialized! Elapsed time: 0m 1sec",
+        "PyAEDT INFO: PostProcessor class has been initialized! Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Post class has been initialized! Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly loaded. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly parsed. Elapsed time: 0m 0sec",
+        "[checkpoint  391.92s] runner:solve_confirmed (RUNNING)",
+        "PyAEDT INFO: Export Convergence to  <TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_100k_fine\\convergence.prop",
+        "PyAEDT INFO: Project pmdos_via3d_coupon Saved correctly",
+        "PyAEDT WARNING: Change the report category to AC Magnetic.",
+        "PyAEDT INFO: Solution Correctly loaded. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly parsed. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly loaded. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly parsed. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly loaded. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly parsed. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly loaded. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly parsed. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly loaded. Elapsed time: 0m 0sec",
+        "PyAEDT INFO: Solution Correctly parsed. Elapsed time: 0m 0sec",
+        "[checkpoint  394.22s] runner:postprocess_done (RUNNING)",
+        "[checkpoint  394.22s] runner:releasing_desktop (RUNNING)",
+        "PyAEDT INFO: Desktop has been released and closed.",
+        "[checkpoint  408.82s] runner:desktop_released (RUNNING)",
+        "[checkpoint  408.83s] child:runner_returned (UNVERIFIED_LIVE)"
+      ],
+      "harness": {
+        "python_version": "3.13.13",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "pyaedt_version": "1.9.0",
+        "aedt_version_requested": "2026.1",
+        "aedt_version_id_runtime": "2026.1",
+        "solution_type_requested": "EddyCurrent",
+        "solution_type_runtime": "AC Magnetic",
+        "non_graphical": true,
+        "child_exit_code": 0,
+        "child_status": {
+          "ok": true,
+          "case_id": "100k_fine",
+          "runner_status": "UNVERIFIED_LIVE",
+          "error": null,
+          "error_stage": null,
+          "finished_at_utc": "2026-12-28T13:35:21.303987+00:00"
+        },
+        "timebox_s": 600.0,
+        "configured_case_timebox_s": 600.0,
+        "timebox_limited_by_total_budget": false,
+        "timed_out": false,
+        "timeout_last_stage": null,
+        "last_checkpoint_stage": "child:runner_returned",
+        "pids_before": {
+          "ansysedt.exe": [],
+          "MAXWELLCOMENGINE.exe": []
+        },
+        "pids_after": {
+          "ansysedt.exe": [],
+          "MAXWELLCOMENGINE.exe": []
+        },
+        "killed_pids": [],
+        "leftover_pids": {},
+        "process_cleanup_ok": true,
+        "owned_aedt_process_id": 8444,
+        "desktop_released": true,
+        "release_error": null,
+        "memory_before": {
+          "available_physical_gb": 5.096,
+          "total_physical_gb": 15.788,
+          "source": "GlobalMemoryStatusEx",
+          "error": null
+        },
+        "memory_after": {
+          "available_physical_gb": 5.861,
+          "total_physical_gb": 15.788,
+          "source": "GlobalMemoryStatusEx",
+          "error": null
+        }
+      },
+      "child_argv_summary": [
+        "python",
+        "-u",
+        "scripts/run_maxwell_via_validation.py",
+        "--execute",
+        "--_case-child",
+        "--workdir",
+        "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_100k_fine",
+        "--run-id",
+        "v016_20261228_mem2_100k_fine",
+        "--case-spec",
+        "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_100k_fine\\case_spec.json",
+        "--timebox-s",
+        "600.0",
+        "--temp-root",
+        "<TEMP>"
+      ],
+      "raw_cleanup": {
+        "workdir": "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_100k_fine",
+        "allowed_root": "<TEMP>",
+        "existed_before_cleanup": true,
+        "removed": true,
+        "deleted_file_count": 41,
+        "total_bytes_deleted": 454602006,
+        "deleted_files": [
+          {
+            "relative_path": "case_spec.json",
+            "size_bytes": 403,
+            "sha256": "dc879cbec0a0e3a9c8407e2a0b94fbd20c93c38b941b5a5f6dfb37cd5674033a"
+          },
+          {
+            "relative_path": "checkpoint.json",
+            "size_bytes": 3187,
+            "sha256": "0fc04426333e82039e0475e4cc06416dfe489bad2054e77c72cc2f776af15192"
+          },
+          {
+            "relative_path": "convergence.prop",
+            "size_bytes": 462,
+            "sha256": "597a78f9127df47c3cd53004c702442c3a928163d5b395324fb5ce08561978c1"
+          },
+          {
+            "relative_path": "live_child.log",
+            "size_bytes": 5741,
+            "sha256": "978ecc4122b34fb37474ad019041536bf01ea89028e481f4388fa145ee9de180"
+          },
+          {
+            "relative_path": "live_child_status.json",
+            "size_bytes": 186,
+            "sha256": "86bfc9905bab363c841aa172bda5f16689fffda478c13abdf7a351315be605a1"
+          },
+          {
+            "relative_path": "maxwell_via3d_plan.json",
+            "size_bytes": 18334,
+            "sha256": "7a5b9bd280af11b92ab8c5c2c78c75c4a54cb4472b461bf8f80873663f683f31"
+          },
+          {
+            "relative_path": "maxwell_via3d_result.json",
+            "size_bytes": 16459,
+            "sha256": "0cd5f64b6c572c4325886d711c5838c7027e066963002fc90cc16b7268adb602"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedt",
+            "size_bytes": 67104,
+            "sha256": "66f21e816c8bca293a3bd3753bd53f420b71487c98e4957095066aa174946c5a"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/ManagedFiles_Design0.asol",
+            "size_bytes": 133,
+            "sha256": "2783c939ef39cdafbfc44b8cdd92a90286ec8acb107b313327e4b43c14c0ba6f"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/GeometryCache/BodyCache/0000006.x_b",
+            "size_bytes": 14450,
+            "sha256": "eedf65e13e3fcd913cfd46e591e3ee22cf0a2021fc416addac67bffa8b055249"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/GeometryCache/CacheDataVersion.tmp",
+            "size_bytes": 111,
+            "sha256": "07bbd9436e80a846c1d6eb915656deaf98d476c77e729fda51d446c5872271d5"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/GeometryCache/InterrogationCache.tmp",
+            "size_bytes": 572,
+            "sha256": "6ff1b3cfdcefe49f8b585bca8eff9cf12996724bab7782500478e1a2c000aef4"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/GeometryCache/OperationDataCache.tmp",
+            "size_bytes": 12,
+            "sha256": "09f4493a7016a764f6190b5e84a16d72f8d5f85c3119f6b4d79f2785b628881c"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/svcache/HDR4D64844417984645336.tmp",
+            "size_bytes": 931,
+            "sha256": "a92e349c09450509aef3ec773e481b11cc415dda16a6c28a603a60ac4982a26b"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/svcache/min521F8444179846490411.tmp",
+            "size_bytes": 46,
+            "sha256": "91130d8bdddf8d476e197d4c4e6cc6e7b31de8326e4eb559b59087cd4dc83a90"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/mf_0/ValidationCache",
+            "size_bytes": 48,
+            "sha256": "17ee84cfab1c5d89ecc02b79a8397ce534dc35c5c18cced9e58515d7843ccfa4"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.asol",
+            "size_bytes": 4006,
+            "sha256": "122e9192735eeffbf5b00052668f1e1b8d20571a8747f7b982f99cf4d76591d5"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_MI0_V14.sd/initial.stats",
+            "size_bytes": 532,
+            "sha256": "ce9939a2d6897097d7d4d58790e2fcd1e5a44a741a4ffc225341f014332acb9a"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_MI0_V0.sd/current.stats",
+            "size_bytes": 689,
+            "sha256": "160a4ff3bc3d53aafeb41b28a888113534e6a786c6695cf9c113ad51f72a487c"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0.cmesh60/current.ngmesh",
+            "size_bytes": 13698328,
+            "sha256": "605ea6eba553894b276c03cacea9e4e94a7eb0ad82222d11305a2593c4a5bd66"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0.profile",
+            "size_bytes": 4232,
+            "sha256": "080a0c433d4b6723c22af17421570d7bc5400ba083fc8d644a3c812afe719bee"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0_P1.adp",
+            "size_bytes": 730281,
+            "sha256": "db5ea2180b0b8a3eca31f372e0adc8dd03818297d54c527e0b0bffae704c3125"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0_P2.adp",
+            "size_bytes": 1003274,
+            "sha256": "05c57bad44531c68213920a634930d55c4adfe88154c4b882d11cae937cccf7c"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL19_NFSP10_V0.sd",
+            "size_bytes": 95,
+            "sha256": "051e44930f775d2246a821c77af9e285bc8b5eb0bb4c3c788b858c8a77ac9045"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL19_PD0_V0.sd",
+            "size_bytes": 295,
+            "sha256": "d06bbcca12fcdceae48f80b9b943938b16c0f57980ae4101c9bd5ce18a3ccc24"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_NFSP10_V21.sd",
+            "size_bytes": 48,
+            "sha256": "94cd06ee38f86dfeeffd36d1871110c35cf0121024234ffda1e6490d8feb6cdd"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_PD0_V0.sd",
+            "size_bytes": 148,
+            "sha256": "322ce462003a8d5c2d6efe1b30b10bfd62f7962a3f07730855da5b17a7545d46"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/FieldData",
+            "size_bytes": 213545713,
+            "sha256": "d84a4c263866fe08b3e2fc31c451de53d3c0da82da3e87c7553985c0eab9f732"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.blo",
+            "size_bytes": 59571868,
+            "sha256": "d8924d4e42cc59b84472c835e611d2071ca78ff257695a7d50ab879694a6d520"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.hdr",
+            "size_bytes": 166,
+            "sha256": "4b7c41aa889e722e5ae69d35fc34d25f9b7806be67abd22a52a83a73322c6068"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.hlo",
+            "size_bytes": 59571868,
+            "sha256": "fcd51fcea47a58f344e8859bd2b6d3aec9d776d555732b6f0cec572f3c42e902"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.sat",
+            "size_bytes": 3288,
+            "sha256": "e800ccb7b34b81e6515e66742b6e0765e9afdf78570fdef6eb03d835b1fd3e84"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.sls",
+            "size_bytes": 4,
+            "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.sstr",
+            "size_bytes": 5479626,
+            "sha256": "33ecb9e2097eb7b79275a8bd842a843652066cfed3609569277febe63deb0e4c"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.sstr_ac",
+            "size_bytes": 10505514,
+            "sha256": "9781d6cca33d9af4bfb2d9a2eba59a1d32b70b7404a47da881e4aaf1fa4d835d"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.str",
+            "size_bytes": 30393812,
+            "sha256": "736180ca0c86c96b9868227fa4a33642c37286f754f2e3740465d66958c8b0e0"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.str_ac",
+            "size_bytes": 59571860,
+            "sha256": "31b5e330f24b04d7e0b6416feb1784e2bc1c010302507f3fdf17f3174cdf7ee2"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62/fields.stt",
+            "size_bytes": 403,
+            "sha256": "a4f6cceee15a685c8d77018d8b2e74896b126fdde69f8de1d825ead4dd1b0412"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_V14.imesh/initial.ngmesh",
+            "size_bytes": 386100,
+            "sha256": "646a0f1d44742adf7a3685f2d8d77648e84895fa0b0f6dd43b17bc6859160f59"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon.pyaedt/via3d_coupon_EC/pyaedt_config.acf",
+            "size_bytes": 1000,
+            "sha256": "73463e53d55b956ced4c6a9bf23f1ab6a7b78846dbb19f47bda8f07e7cc6103f"
+          },
+          {
+            "relative_path": "pmdos_via3d_coupon_meshstats.ms",
+            "size_bytes": 677,
+            "sha256": "bb44433c359c98b3d8f8d635729fab9c9ca104652f80c0cd59a5f5bfd6265ae8"
+          }
+        ],
+        "deleted_dirs": [
+          "pmdos_via3d_coupon.aedtresults",
+          "pmdos_via3d_coupon.aedtresults/mf_0",
+          "pmdos_via3d_coupon.aedtresults/mf_0/GeometryCache",
+          "pmdos_via3d_coupon.aedtresults/mf_0/GeometryCache/BodyCache",
+          "pmdos_via3d_coupon.aedtresults/mf_0/svcache",
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results",
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_MI0_V14.sd",
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_MI0_V0.sd",
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_S18_V0.cmesh60",
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_SOL20_V21.Field62",
+          "pmdos_via3d_coupon.aedtresults/via3d_coupon_EC.results/DV57_V14.imesh",
+          "pmdos_via3d_coupon.pyaedt",
+          "pmdos_via3d_coupon.pyaedt/via3d_coupon_EC"
+        ],
+        "error": null,
+        "status": "deleted_after_hash_manifest",
+        "workdir_name": "maxwell_via_validation_tmp_v016_20261228_mem2_100k_fine"
+      }
+    },
+    {
+      "case_id": "400k_fine",
+      "frequency_hz": 400000.0,
+      "frequency_khz": 400.0,
+      "mesh_level": "fine",
+      "required": true,
+      "purpose": "400 kHz solve on the same finer mesh (400 kHz mesh convergence pair)",
+      "mesh_max_length_mm": 0.15,
+      "mesh_max_elements": 300000,
+      "case_status": "FAILED",
+      "solved": false,
+      "explicit_solver_error": false,
+      "memory_failure": null,
+      "geometry_signature_matches_reference_v014": true,
+      "postchecks_passed": false,
+      "failed_postchecks": [
+        "solve_completed",
+        "normal_completion_message",
+        "adaptive_mesh_converged",
+        "mesh_statistics_captured",
+        "raw_loss_points_complete",
+        "r_ac_finite_positive",
+        "geometry_mesh_settings_recorded",
+        "energy_posterior"
+      ],
+      "failure_reason": "runner FAILED at stage 'construct': Exception: Failed to start new AEDT gRPC session on port 0 on machine 127.0.0.1.",
+      "started_at_utc": "2026-12-28T13:35:24.118480+00:00",
+      "finished_at_utc": "2026-12-28T13:37:58.304361+00:00",
+      "elapsed_s": 154.19,
+      "geometry_mesh_settings": {
+        "project_name": "pmdos_via3d_coupon",
+        "design_name": "via3d_coupon_EC",
+        "setup_name": "Setup_EC_via3d",
+        "aedt_version_requested": "2026.1",
+        "non_graphical": true,
+        "frequency_hz": 400000.0,
+        "frequency_aedt_string": "400kHz",
+        "current_amplitude_a": 1.0,
+        "current_field_name": "current_rms_a",
+        "current_applied_convention": "peak_phasor_AEDT_assign_current_numeric",
+        "mesh_max_length_m": 0.00015,
+        "mesh_max_length_mm": 0.15,
+        "mesh_max_elements": 300000,
+        "mesh_operation": {
+          "name": "Length_Copper",
+          "assignment": [
+            "top_copper"
+          ],
+          "inside_selection": true,
+          "maximum_length": "0.15mm",
+          "maximum_elements": 300000
+        },
+        "maximum_passes": 12,
+        "minimum_passes": 1,
+        "percent_error": 1.0,
+        "region_padding_percent": 100.0,
+        "live_region_pad_mm": [
+          0.0,
+          0.0,
+          6.0,
+          6.0,
+          6.0,
+          6.0
+        ],
+        "cores": 2,
+        "model_units_readback": null,
+        "material_conductivity_readback_s_per_m": null,
+        "region": null,
+        "united_copper_object": null,
+        "object_names_after_region": null,
+        "terminal_face_ids": {},
+        "terminal_props": {},
+        "setup_props_requested": {
+          "Frequency": "400kHz",
+          "MaximumPasses": 12,
+          "MinimumPasses": 1,
+          "PercentError": 1.0
+        },
+        "setup_props_readback": {},
+        "geometry_signature_sha256": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+        "geometry_signature_matches_reference_v014": true,
+        "nodes_note": "AEDT export_mesh_stats reports tetrahedra and edge lengths; node count is not separately exported."
+      },
+      "solve": {
+        "attempted": false,
+        "analyze_called": false,
+        "analyze_calls": 0,
+        "analyze_returned": null,
+        "is_solved": null,
+        "solve_completed": false,
+        "runner_status": "FAILED",
+        "solve_s": null,
+        "aedt_messages_tail": [],
+        "aedt_message_count": 0,
+        "messages_error": null,
+        "profile_entries": [],
+        "profile_error": null,
+        "runner_error": "Exception: Failed to start new AEDT gRPC session on port 0 on machine 127.0.0.1.",
+        "runner_error_stage": "construct",
+        "api_call_count": 0,
+        "api_call_sequence": []
+      },
+      "mesh_and_convergence": {
+        "statistics": {
+          "total_mesh_elements": null,
+          "objects": {}
+        },
+        "statistics_raw_text": "",
+        "profile_file": null,
+        "profile_files": [],
+        "adaptive_passes": [],
+        "profile_converged_footnote": null,
+        "adaptive_converged_warning_present": false,
+        "convergence": {
+          "available": false,
+          "completed_passes": null,
+          "max_passes": null,
+          "min_passes": null,
+          "criterion": null,
+          "target": null,
+          "current": null,
+          "passes": [],
+          "last_pass": null,
+          "problems": [
+            "convergence text missing"
+          ]
+        },
+        "convergence_text_tail": "",
+        "mesh_convergence_study_role": "per-case mesh; campaign mesh convergence computed in summary.mesh_convergence"
+      },
+      "postprocess": {
+        "attempted": false,
+        "ok": false,
+        "active_category": null,
+        "available_quantities": [],
+        "extracted": {},
+        "errors": []
+      },
+      "raw_extraction": {
+        "authoritative_source": "solver raw *.sd SolidLoss SL(<watts>); SI time-average watts",
+        "results_root_exists": false,
+        "sd_files": [],
+        "raw_points": [],
+        "indexed_loss_table_entries": [],
+        "notes": [],
+        "pyaedt_vs_raw_unit_crosscheck": {
+          "available": false,
+          "reason": "SolidLoss absent from PyAEDT postprocess output or raw .sd points",
+          "pyaedt_value": null,
+          "raw_w": null
+        }
+      },
+      "results": [],
+      "r_dc_naive_reference_ohm": 0.0025108102652911645,
+      "postchecks": {
+        "solve_completed": {
+          "passed": false,
+          "required": true,
+          "detail": "analyze_returned=None, setup.is_solved=None, solve_completed=False"
+        },
+        "normal_completion_message": {
+          "passed": false,
+          "required": true,
+          "detail": "AEDT messages contain 'Normal completion of simulation' with no [error]/execution-error entries",
+          "normal_completion_found": false,
+          "error_message_count": 0,
+          "messages_error": null
+        },
+        "adaptive_mesh_converged": {
+          "passed": false,
+          "required": true,
+          "detail": "No 'Adaptive Passes did not converge' warning; profile has 'Adaptive Passes converged' and >=1 pass",
+          "adaptive_passes_recorded": 0,
+          "non_convergence_warning_present": false,
+          "profile_converged_footnote": null
+        },
+        "mesh_statistics_captured": {
+          "passed": false,
+          "required": true,
+          "detail": "export_mesh_stats parsed total element count and top_copper tetrahedra",
+          "total_mesh_elements": null,
+          "top_copper_tets": null
+        },
+        "raw_loss_points_complete": {
+          "passed": false,
+          "required": true,
+          "detail": "Raw solver .sd SolidLoss SL(<W>) present, consistent and positive for the requested frequency",
+          "requested_frequencies_hz": [
+            400000.0
+          ],
+          "raw_points": []
+        },
+        "r_ac_finite_positive": {
+          "passed": false,
+          "required": true,
+          "detail": "Derived R_ac = 2*SolidLoss/I_peak^2 finite and positive",
+          "r_ac_equivalent_ohm": []
+        },
+        "geometry_mesh_settings_recorded": {
+          "passed": false,
+          "required": true,
+          "detail": "SI geometry/mesh settings recorded, model_units=mm and setup readback matches requested frequency/passes/PercentError",
+          "setup_props_readback": {},
+          "setup_props_requested": {
+            "Frequency": "400kHz",
+            "MaximumPasses": 12,
+            "MinimumPasses": 1,
+            "PercentError": 1.0
+          },
+          "mesh_max_length_m": 0.00015,
+          "mesh_max_elements": 300000,
+          "model_units_readback": null,
+          "problems": [
+            "setup_props_readback missing"
+          ]
+        },
+        "energy_posterior": {
+          "passed": false,
+          "required": true,
+          "detail": {
+            "passed": false,
+            "criterion": "final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1",
+            "target_percent": 1.0,
+            "last_pass": null,
+            "completed_passes": null,
+            "max_passes": null,
+            "energy_error_pct": null,
+            "delta_energy_pct": null,
+            "total_energy_j": null,
+            "problems": [
+              "no final adaptive pass row"
+            ]
+          },
+          "criterion": "final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1",
+          "energy_error_pct": null,
+          "delta_energy_pct": null,
+          "total_energy_j": null,
+          "completed_passes": null,
+          "max_passes": null,
+          "problems": [
+            "no final adaptive pass row"
+          ]
+        },
+        "pyaedt_sd_unit_crosscheck": {
+          "passed": false,
+          "required": false,
+          "detail": {
+            "available": false,
+            "reason": "SolidLoss absent from PyAEDT postprocess output or raw .sd points",
+            "pyaedt_value": null,
+            "raw_w": null
+          }
+        },
+        "r_ac_sanity_vs_naive_dc": {
+          "passed": false,
+          "required": false,
+          "detail": "Wide sanity band 0.5 <= R_ac/R_dc_naive <= 5; scale check only, NOT model validation",
+          "r_ac_over_r_dc_naive": []
+        }
+      },
+      "checkpoints": [
+        {
+          "stage": "parent:spawn_prepared",
+          "status": null,
+          "at_utc": "2026-12-28T13:35:24.621077+00:00",
+          "elapsed_s": 0.0
+        },
+        {
+          "stage": "child:runner_invoked",
+          "status": null,
+          "at_utc": "2026-12-28T13:35:24.849258+00:00",
+          "elapsed_s": 0.007
+        },
+        {
+          "stage": "runner:runner_exception",
+          "status": null,
+          "at_utc": "2026-12-28T13:37:57.067065+00:00",
+          "elapsed_s": 152.225
+        },
+        {
+          "stage": "child:runner_returned",
+          "status": null,
+          "at_utc": "2026-12-28T13:37:57.070205+00:00",
+          "elapsed_s": 152.228
+        }
+      ],
+      "child_log_tail": [
+        "PyAEDT ERROR: Method arguments: ",
+        "PyAEDT ERROR:     project = <TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_400k_fine\\pmdos_via3d_coupon.aedt ",
+        "PyAEDT ERROR:     design = via3d_coupon_EC ",
+        "PyAEDT ERROR:     solution_type = EddyCurrent ",
+        "PyAEDT ERROR:     version = 2026.1 ",
+        "PyAEDT ERROR:     non_graphical = True ",
+        "PyAEDT ERROR:     new_desktop = True ",
+        "PyAEDT ERROR:     close_on_exit = True ",
+        "PyAEDT ERROR: **************************************************************",
+        "[checkpoint  152.22s] runner:runner_exception (RUNNING)",
+        "[checkpoint  152.23s] child:runner_returned (FAILED)",
+        "PyAEDT ERROR: **************************************************************",
+        "PyAEDT ERROR:   File \"<HOST>\", line 2245, in __del__",
+        "PyAEDT ERROR:     self.__release_and_close_desktop(close_val, close_val)",
+        "PyAEDT ERROR:   File \"<HOST>\", line 2294, in __release_and_close_desktop",
+        "PyAEDT ERROR:     projects = self.project_list",
+        "PyAEDT ERROR:                ^^^^^^^^^^^^^^^^^",
+        "PyAEDT ERROR:   File \"<HOST>\", line 1852, in project_list",
+        "PyAEDT ERROR:     return list(self.odesktop.GetProjectList())",
+        "PyAEDT ERROR:                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "PyAEDT ERROR: 'nonetype' object has no attribute 'getprojectlist' on __release_and_close_desktop",
+        "PyAEDT ERROR: Method arguments: ",
+        "PyAEDT ERROR:     close_projects = True ",
+        "PyAEDT ERROR:     close_aedt_app = True ",
+        "PyAEDT ERROR: **************************************************************"
+      ],
+      "harness": {
+        "python_version": "3.13.13",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "pyaedt_version": "1.9.0",
+        "aedt_version_requested": "2026.1",
+        "aedt_version_id_runtime": null,
+        "solution_type_requested": "EddyCurrent",
+        "solution_type_runtime": null,
+        "non_graphical": true,
+        "child_exit_code": 0,
+        "child_status": {
+          "ok": true,
+          "case_id": "400k_fine",
+          "runner_status": "FAILED",
+          "error": "Exception: Failed to start new AEDT gRPC session on port 0 on machine 127.0.0.1.",
+          "error_stage": "construct",
+          "finished_at_utc": "2026-12-28T13:37:57.071141+00:00"
+        },
+        "timebox_s": 265.6371545000002,
+        "configured_case_timebox_s": 600.0,
+        "timebox_limited_by_total_budget": true,
+        "timed_out": false,
+        "timeout_last_stage": null,
+        "last_checkpoint_stage": "child:runner_returned",
+        "pids_before": {
+          "ansysedt.exe": [],
+          "MAXWELLCOMENGINE.exe": []
+        },
+        "pids_after": {
+          "ansysedt.exe": [],
+          "MAXWELLCOMENGINE.exe": []
+        },
+        "killed_pids": [],
+        "leftover_pids": {},
+        "process_cleanup_ok": true,
+        "owned_aedt_process_id": null,
+        "desktop_released": null,
+        "release_error": null,
+        "memory_before": {
+          "available_physical_gb": 5.862,
+          "total_physical_gb": 15.788,
+          "source": "GlobalMemoryStatusEx",
+          "error": null
+        },
+        "memory_after": {
+          "available_physical_gb": 5.109,
+          "total_physical_gb": 15.788,
+          "source": "GlobalMemoryStatusEx",
+          "error": null
+        }
+      },
+      "child_argv_summary": [
+        "python",
+        "-u",
+        "scripts/run_maxwell_via_validation.py",
+        "--execute",
+        "--_case-child",
+        "--workdir",
+        "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_400k_fine",
+        "--run-id",
+        "v016_20261228_mem2_400k_fine",
+        "--case-spec",
+        "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_400k_fine\\case_spec.json",
+        "--timebox-s",
+        "265.6371545000002",
+        "--temp-root",
+        "<TEMP>"
+      ],
+      "raw_cleanup": {
+        "workdir": "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_400k_fine",
+        "allowed_root": "<TEMP>",
+        "existed_before_cleanup": true,
+        "removed": true,
+        "deleted_file_count": 6,
+        "total_bytes_deleted": 29802,
+        "deleted_files": [
+          {
+            "relative_path": "case_spec.json",
+            "size_bytes": 395,
+            "sha256": "02a22eebad3e811c6749ce3929b8c1f831e66736a5abb86e5d922ab98f81c55f"
+          },
+          {
+            "relative_path": "checkpoint.json",
+            "size_bytes": 1042,
+            "sha256": "a2a8a83d4ea76aa7aa4a94cd83db4871ca9e0811e4aca69d0b6cdd643327d7d9"
+          },
+          {
+            "relative_path": "live_child.log",
+            "size_bytes": 6125,
+            "sha256": "512961030e9f08c2f6f214bf2747480454adab28ae279b031aa2cfa333cb5b38"
+          },
+          {
+            "relative_path": "live_child_status.json",
+            "size_bytes": 262,
+            "sha256": "850499712cc4cd4a755ba692d39630d8265c20b8f49f4d150ae34d079e1b0d60"
+          },
+          {
+            "relative_path": "maxwell_via3d_plan.json",
+            "size_bytes": 18334,
+            "sha256": "68caf45ed86bc87abe508f9422c9121212107196fc38331cb6d3ab49cb2d9f8c"
+          },
+          {
+            "relative_path": "maxwell_via3d_result.json",
+            "size_bytes": 3644,
+            "sha256": "b40177bd7b2bd8264ded26b492ff6fbaac378a5e1fe2a621aeea3524c28468a2"
+          }
+        ],
+        "deleted_dirs": [],
+        "error": null,
+        "status": "deleted_after_hash_manifest",
+        "workdir_name": "maxwell_via_validation_tmp_v016_20261228_mem2_400k_fine"
+      }
+    },
+    {
+      "case_id": "100k_coarse_repro",
+      "frequency_hz": 100000.0,
+      "frequency_khz": 100.0,
+      "mesh_level": "coarse",
+      "required": false,
+      "purpose": "optional exact V0.1.4 mesh/geometry 100 kHz reproduction if total budget remains",
+      "mesh_max_length_mm": 0.2,
+      "mesh_max_elements": 150000,
+      "case_status": "SKIPPED_BUDGET",
+      "solved": false,
+      "explicit_solver_error": false,
+      "postchecks_passed": false,
+      "failed_postchecks": [
+        "not_executed"
+      ],
+      "failure_reason": null,
+      "skipped_reason": "skipped: remaining budget 126.4 s - reserve 15 s = 111.4 s < gate 300 s",
+      "results": [],
+      "postchecks": {},
+      "raw_cleanup": null
+    }
+  ],
+  "mesh_convergence": {
+    "criterion": "abs(R_ac_fine - R_ac_coarse)/R_ac_coarse <= 0.05 at 100 kHz and 400 kHz, with real mesh refinement",
+    "tolerance_relative": 0.05,
+    "per_frequency": {
+      "100k": {
+        "frequency_hz": 100000.0,
+        "coarse": {
+          "source": "artifacts/maxwell_via3d/via3d_live_summary.json",
+          "case_id": "v014_100k_coarse",
+          "valid": true,
+          "r_ac_equivalent_ohm": 0.002416328138,
+          "r_ac_mohm": 2.416328138,
+          "total_mesh_elements": 179101,
+          "top_copper_tets": 31085,
+          "mesh_max_length_mm": 0.2
+        },
+        "fine": {
+          "source": "100k_fine",
+          "case_id": "100k_fine",
+          "valid": true,
+          "r_ac_equivalent_ohm": 0.002415683894,
+          "r_ac_mohm": 2.415683894,
+          "total_mesh_elements": 303938,
+          "top_copper_tets": 52799,
+          "mesh_max_length_mm": 0.15
+        },
+        "delta_r_ac_mohm": -0.0006442440000000577,
+        "signed_relative_change_pct": -0.026662107263846203,
+        "abs_relative_change": 0.000266621072638462,
+        "tolerance_relative": 0.05,
+        "mesh_element_increase": true,
+        "mesh_max_length_decreased": true,
+        "passed": true,
+        "problems": []
+      },
+      "400k": {
+        "frequency_hz": 400000.0,
+        "coarse": {
+          "source": "400k_coarse",
+          "case_id": "400k_coarse",
+          "valid": true,
+          "r_ac_equivalent_ohm": 0.002561313438,
+          "r_ac_mohm": 2.561313438,
+          "total_mesh_elements": 179100,
+          "top_copper_tets": 32172,
+          "mesh_max_length_mm": 0.2
+        },
+        "fine": {
+          "source": "400k_fine",
+          "case_id": "400k_fine",
+          "valid": false,
+          "r_ac_equivalent_ohm": null,
+          "r_ac_mohm": null,
+          "total_mesh_elements": null,
+          "top_copper_tets": null,
+          "mesh_max_length_mm": 0.15
+        },
+        "delta_r_ac_mohm": null,
+        "signed_relative_change_pct": null,
+        "abs_relative_change": null,
+        "tolerance_relative": 0.05,
+        "mesh_element_increase": false,
+        "mesh_max_length_decreased": true,
+        "passed": false,
+        "problems": [
+          "coarse or fine solve invalid/missing",
+          "relative change unavailable",
+          "mesh elements/tets did not increase from coarse to fine"
+        ]
+      }
+    },
+    "all_passed": false
+  },
+  "frequency_trend": {
+    "criterion": "R_ac(400 kHz) > R_ac(100 kHz) for both coarse and fine mesh (positive skin/proximity trend)",
+    "coarse": {
+      "r_ac_100k_mohm": 2.416328138,
+      "r_ac_400k_mohm": 2.561313438,
+      "ratio_400k_over_100k": 1.0600023224163604,
+      "relative_change_400k_vs_100k_pct": 6.000232241636039
+    },
+    "fine": {
+      "r_ac_100k_mohm": 2.415683894,
+      "r_ac_400k_mohm": null,
+      "ratio_400k_over_100k": null,
+      "relative_change_400k_vs_100k_pct": null
+    },
+    "direction": "not_confirmed_increasing",
+    "passed": false
+  },
+  "reproducibility": {
+    "case_id": "100k_coarse_repro",
+    "performed": false,
+    "required": false,
+    "passed": null,
+    "tolerance_relative": 0.01,
+    "note": "Optional same-geometry/same-mesh 100 kHz reproduction was not executed (budget); exact reproducibility vs V0.1.4 is therefore not confirmed. The 100 kHz fine vs V0.1.4 coarse difference is reported as the mesh-change comparison.",
+    "skipped_reason": "skipped: remaining budget 126.4 s - reserve 15 s = 111.4 s < gate 300 s"
+  },
+  "comparison_to_v014": {
+    "reference_r_ac_mohm": 2.416328138,
+    "reference_frequency_hz": 100000.0,
+    "reference_mesh_max_length_mm": 0.2,
+    "reference_mesh_max_elements": 150000,
+    "reference_total_mesh_elements": 179101,
+    "reference_top_copper_tets": 31085,
+    "cases": [
+      {
+        "case_id": "400k_coarse",
+        "frequency_hz": 400000.0,
+        "mesh_max_length_mm": 0.2,
+        "r_ac_mohm": 2.561313438,
+        "relative_difference_vs_v014": 0.06000232241636046,
+        "same_mesh_as_v014": true,
+        "note": "same coarse mesh as V0.1.4"
+      },
+      {
+        "case_id": "100k_fine",
+        "frequency_hz": 100000.0,
+        "mesh_max_length_mm": 0.15,
+        "r_ac_mohm": 2.415683894,
+        "relative_difference_vs_v014": -0.000266621072638462,
+        "same_mesh_as_v014": false,
+        "note": "mesh differs from V0.1.4 (mesh-convergence comparison, not exact reproducibility)"
+      }
+    ],
+    "explanation": "V0.1.4 100 kHz coarse result (R_ac=2.4163 mOhm scale) is reused read-only. 100k_fine differs from V0.1.4 by mesh refinement, so its R_ac difference is the 100 kHz mesh-convergence change. Exact same-mesh reproducibility is only checked by the optional 100k_coarse_repro case when executed."
+  },
+  "criteria": {
+    "thresholds": {
+      "mesh_convergence_max_abs_relative_change": 0.05,
+      "mesh_convergence_formula": "abs(R_ac_fine - R_ac_coarse) / R_ac_coarse",
+      "mesh_refinement_requires": "fine total elements > coarse total elements, fine top_copper tets > coarse tets, fine mesh_max_length_mm < coarse",
+      "energy_posterior": "final adaptive pass Energy Error (%) <= PercentError AND Delta Energy (%) <= PercentError",
+      "percent_error_target": 1.0,
+      "frequency_trend": "R_ac(400 kHz) > R_ac(100 kHz) for both coarse and fine mesh",
+      "reproducibility_100k_coarse_max_abs_relative_difference": 0.01,
+      "reproducibility_rule": "required only if the optional 100k_coarse_repro case is executed; must then match V0.1.4 geometry signature, mesh settings and R_ac within tolerance",
+      "required_new_cases": [
+        "400k_coarse",
+        "100k_fine",
+        "400k_fine"
+      ],
+      "optional_new_cases": [
+        "100k_coarse_repro"
+      ],
+      "reference_case": "V0.1.4 100 kHz coarse result reused read-only from artifacts/maxwell_via3d/via3d_live_summary.json"
+    },
+    "evaluations": {
+      "reference_v014_valid": {
+        "passed": true,
+        "required": true,
+        "detail": "V0.1.4 read-only 100 kHz coarse reference valid=True, R_ac=2.416328138 mOhm",
+        "reference_status": "UNVERIFIED_LIVE"
+      },
+      "no_explicit_solver_errors": {
+        "passed": true,
+        "required": true,
+        "detail": "cases with explicit solver error messages: []",
+        "cases": []
+      },
+      "required_cases_all_solved": {
+        "passed": false,
+        "required": true,
+        "detail": "required=['400k_coarse', '100k_fine', '400k_fine'], missing=[], unsolved=['400k_fine']",
+        "required_ids": [
+          "400k_coarse",
+          "100k_fine",
+          "400k_fine"
+        ],
+        "missing": [],
+        "unsolved": [
+          "400k_fine"
+        ]
+      },
+      "required_case_postchecks_passed": {
+        "passed": false,
+        "required": true,
+        "detail": "failed required postchecks: {'400k_fine': ['solve_completed', 'normal_completion_message', 'adaptive_mesh_converged', 'mesh_statistics_captured', 'raw_loss_points_complete', 'r_ac_finite_positive', 'geometry_mesh_settings_recorded', 'energy_posterior']}",
+        "failed_postchecks": {
+          "400k_fine": [
+            "solve_completed",
+            "normal_completion_message",
+            "adaptive_mesh_converged",
+            "mesh_statistics_captured",
+            "raw_loss_points_complete",
+            "r_ac_finite_positive",
+            "geometry_mesh_settings_recorded",
+            "energy_posterior"
+          ]
+        }
+      },
+      "energy_posterior_all_passed": {
+        "passed": false,
+        "required": true,
+        "detail": "final-pass Energy Error/Delta Energy <= PercentError for all required cases: {'400k_coarse': {'passed': True, 'energy_error_pct': 0.045006, 'delta_energy_pct': 0.10474, 'criterion': 'final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1', 'problems': []}, '100k_fine': {'passed': True, 'energy_error_pct': 0.018533, 'delta_energy_pct': 0.094785, 'criterion': 'final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1', 'problems': []}, '400k_fine': {'passed': False, 'energy_error_pct': None, 'delta_energy_pct': None, 'criterion': 'final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1', 'problems': ['no final adaptive pass row']}}",
+        "per_case": {
+          "400k_coarse": {
+            "passed": true,
+            "energy_error_pct": 0.045006,
+            "delta_energy_pct": 0.10474,
+            "criterion": "final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1",
+            "problems": []
+          },
+          "100k_fine": {
+            "passed": true,
+            "energy_error_pct": 0.018533,
+            "delta_energy_pct": 0.094785,
+            "criterion": "final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1",
+            "problems": []
+          },
+          "400k_fine": {
+            "passed": false,
+            "energy_error_pct": null,
+            "delta_energy_pct": null,
+            "criterion": "final adaptive pass Energy Error (%) <= 1 AND Delta Energy (%) <= 1",
+            "problems": [
+              "no final adaptive pass row"
+            ]
+          }
+        }
+      },
+      "mesh_refinement_real": {
+        "passed": false,
+        "required": true,
+        "detail": {
+          "100k": {
+            "coarse_total": 179101,
+            "coarse_tets": 31085,
+            "fine_total": 303938,
+            "fine_tets": 52799,
+            "coarse_max_len_mm": 0.2,
+            "fine_max_len_mm": 0.15
+          },
+          "400k": {
+            "coarse_total": 179100,
+            "coarse_tets": 32172,
+            "fine_total": null,
+            "fine_tets": null,
+            "coarse_max_len_mm": 0.2,
+            "fine_max_len_mm": 0.15
+          }
+        }
+      },
+      "mesh_convergence_100k": {
+        "passed": true,
+        "required": true,
+        "detail": {
+          "abs_relative_change": 0.000266621072638462,
+          "tolerance": 0.05,
+          "problems": []
+        }
+      },
+      "mesh_convergence_400k": {
+        "passed": false,
+        "required": true,
+        "detail": {
+          "abs_relative_change": null,
+          "tolerance": 0.05,
+          "problems": [
+            "coarse or fine solve invalid/missing",
+            "relative change unavailable",
+            "mesh elements/tets did not increase from coarse to fine"
+          ]
+        }
+      },
+      "frequency_trend_positive": {
+        "passed": false,
+        "required": true,
+        "detail": {
+          "coarse_ratio_400k_over_100k": 1.0600023224163604,
+          "fine_ratio_400k_over_100k": null,
+          "criterion": "R_ac(400 kHz) > R_ac(100 kHz) for both coarse and fine mesh (positive skin/proximity trend)"
+        }
+      },
+      "reproducibility_100k_coarse": {
+        "passed": true,
+        "required": false,
+        "detail": "optional 100k_coarse_repro not executed; not required for VERIFIED",
+        "performed": false
+      },
+      "process_and_temp_cleanup": {
+        "passed": true,
+        "required": true,
+        "detail": {
+          "problems": []
+        }
+      }
+    },
+    "all_passed": false,
+    "failed_criteria": [
+      "required_cases_all_solved",
+      "required_case_postchecks_passed",
+      "energy_posterior_all_passed",
+      "mesh_refinement_real",
+      "mesh_convergence_400k",
+      "frequency_trend_positive"
+    ],
+    "passed_criteria": [
+      "reference_v014_valid",
+      "no_explicit_solver_errors",
+      "mesh_convergence_100k",
+      "reproducibility_100k_coarse",
+      "process_and_temp_cleanup"
+    ]
+  },
+  "process_cleanup": {
+    "pids_before_campaign": {
+      "ansysedt.exe": [],
+      "MAXWELLCOMENGINE.exe": []
+    },
+    "pids_after_final": {
+      "ansysedt.exe": [],
+      "MAXWELLCOMENGINE.exe": []
+    },
+    "new_pids_before_kill": {},
+    "killed_pids": [],
+    "leftover_pids": {},
+    "cleanup_ok": true,
+    "temp_root": "<TEMP>",
+    "baseline_temp_dirs": [],
+    "temp_dirs_remaining_after": [],
+    "new_temp_dirs_remaining": [],
+    "temp_cleanup_ok": true
+  },
+  "raw_cleanup_total": {
+    "executed_cases_with_cleanup": 3,
+    "deleted_file_count": 88,
+    "total_bytes_deleted": 723384279,
+    "all_removed": true,
+    "per_case": [
+      {
+        "case_id": "400k_coarse",
+        "workdir": "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_400k_coarse",
+        "deleted_file_count": 41,
+        "total_bytes_deleted": 268752471,
+        "removed": true,
+        "status": "deleted_after_hash_manifest"
+      },
+      {
+        "case_id": "100k_fine",
+        "workdir": "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_100k_fine",
+        "deleted_file_count": 41,
+        "total_bytes_deleted": 454602006,
+        "removed": true,
+        "status": "deleted_after_hash_manifest"
+      },
+      {
+        "case_id": "400k_fine",
+        "workdir": "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_400k_fine",
+        "deleted_file_count": 6,
+        "total_bytes_deleted": 29802,
+        "removed": true,
+        "status": "deleted_after_hash_manifest"
+      }
+    ]
+  },
+  "memory": {
+    "gate_gb": 5.0,
+    "gate_enabled": true,
+    "stop_after_first_memory_failure": true,
+    "start": {
+      "available_physical_gb": 4.222,
+      "total_physical_gb": 15.788,
+      "source": "GlobalMemoryStatusEx",
+      "error": null
+    },
+    "before_cases": {
+      "400k_coarse": {
+        "available_physical_gb": 4.222,
+        "total_physical_gb": 15.788,
+        "source": "GlobalMemoryStatusEx",
+        "error": null
+      },
+      "100k_fine": {
+        "available_physical_gb": 5.096,
+        "total_physical_gb": 15.788,
+        "source": "GlobalMemoryStatusEx",
+        "error": null
+      },
+      "400k_fine": {
+        "available_physical_gb": 5.862,
+        "total_physical_gb": 15.788,
+        "source": "GlobalMemoryStatusEx",
+        "error": null
+      }
+    },
+    "after_cases": {
+      "400k_coarse": {
+        "available_physical_gb": 5.078,
+        "total_physical_gb": 15.788,
+        "source": "GlobalMemoryStatusEx",
+        "error": null
+      },
+      "100k_fine": {
+        "available_physical_gb": 5.861,
+        "total_physical_gb": 15.788,
+        "source": "GlobalMemoryStatusEx",
+        "error": null
+      },
+      "400k_fine": {
+        "available_physical_gb": 5.109,
+        "total_physical_gb": 15.788,
+        "source": "GlobalMemoryStatusEx",
+        "error": null
+      }
+    },
+    "gate_skips": [],
+    "early_stop": null,
+    "end": {
+      "available_physical_gb": 5.09,
+      "total_physical_gb": 15.788,
+      "source": "GlobalMemoryStatusEx",
+      "error": null
+    },
+    "note": "Physical memory snapshots in GiB; gate/short-circuit decisions are recorded here."
+  },
+  "limitations": [
+    "Simplified coupon only: two 12x3x0.035 mm copper strips + two plated via barrels; NOT a transformer, winding or PCB stackup.",
+    "No capture pads, antipads, solder mask, dielectric loss, core, temperature dependence or surface roughness.",
+    "Mesh convergence is checked with two mesh levels at 100 kHz and 400 kHz (coarse 0.20 mm + fine default 0.15 mm max edge inside copper), not a formal asymptotic multi-level grid study.",
+    "R_ac uses the peak-phasor convention R_ac = 2*P_solid/I_peak^2 inherited from the separately validated block benchmark; no DC/low-frequency anchor on the via coupon itself.",
+    "R_dc_naive is a 1-D series/parallel segment scale reference, not a validated via model.",
+    "Terminal current balance / power balance extraction and field exports are not performed; the energy posterior is the adaptive-pass Energy Error/Delta Energy from convergence.prop.",
+    "Raw .aedt/.aedtresults files are deleted after per-file SHA-256/size manifests; only compact key evidence is retained in the JSON/MD summary.",
+    "The optional exact-mesh 100 kHz reproduction is only run when the total budget allows; 100 kHz fine vs V0.1.4 coarse is a mesh-change comparison, not exact reproducibility.",
+    "Hardware remains NOT_RELEASED; no fabrication, insulation, thermal or energization claim is made."
+  ]
+}

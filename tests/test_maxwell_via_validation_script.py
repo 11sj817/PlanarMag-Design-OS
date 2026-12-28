@@ -319,11 +319,21 @@ def _make_case(
             }
         },
         "geometry_mesh_settings": {
+            "frequency_hz": freq_hz,
+            "aedt_version_requested": "2026.1",
+            "non_graphical": True,
+            "current_amplitude_a": amplitude,
+            "model_units_readback": "mm",
             "mesh_max_length_mm": max_len_mm,
             "mesh_max_elements": max_elements,
             "maximum_passes": 12,
             "minimum_passes": 1,
             "percent_error": 1.0,
+            "geometry_signature_sha256": (
+                "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815"
+                if geom_match
+                else "0" * 64
+            ),
             "geometry_signature_matches_reference_v014": geom_match,
         },
         "geometry_signature_matches_reference_v014": geom_match,
@@ -375,6 +385,7 @@ def _make_reference(
         "top_copper_tets": tets,
         "energy_error_pct": 0.029817,
         "delta_energy_pct": 0.10037,
+        "source_sha256": "b10695c68e8b38a85c2ecf093f69d45db03688fe61a7e660ac3ab16db0d155b0",
         "geometry_signature_sha256": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
     }
 
@@ -390,6 +401,23 @@ def _good_cases():
 
 def _specs():
     return val.build_case_specs(_args())
+
+
+def _resume_prior_cases():
+    cases = _good_cases()
+    cases[2] = _make_case(
+        "400k_fine",
+        freq_hz=400000.0,
+        mesh_level="fine",
+        required=True,
+        r_ac_ohm=None,
+        total=None,
+        tets=None,
+        status="FAILED",
+        solved=False,
+    )
+    cases[3] = val.skipped_case_record(_specs()[3], "SKIPPED_BUDGET", "prior budget skip")
+    return cases
 
 
 def _summary_for(cases=None, reference=None, *, process_cleanup_ok=True, temp_dirs_remaining=None, campaign_complete=True):
@@ -959,6 +987,36 @@ class TestCaseRecordAndSummarySchema(unittest.TestCase):
         self.assertEqual(val.validate_summary_schema(compact), [])
 
 
+def _fake_success_child(r_map, stats_map, calls):
+    """Build a fake non-AEDT managed child that writes valid synthetic case files."""
+    def fake_managed(cmd, workdir, timebox_s, *, pids_before=None, snapshot_fn=None):
+        workdir = Path(workdir)
+        spec = json.loads((workdir / "case_spec.json").read_text(encoding="utf-8"))
+        cid = spec["case_id"]
+        calls.append(cid)
+        if cid not in r_map:
+            raise AssertionError(f"unexpected case executed: {cid}")
+        total, tets = stats_map[cid]
+        loss = 0.5 * r_map[cid]
+        _write_raw_case(workdir, spec["frequency_hz"], loss, total=total, tets=tets)
+        rr = _runner_result(cid, spec["frequency_hz"], loss, total=total, tets=tets)
+        (workdir / RUNNER_RESULT_FILENAME).write_text(json.dumps(rr), encoding="utf-8")
+        (workdir / "live_child_status.json").write_text(json.dumps({"ok": True, "case_id": cid}), encoding="utf-8")
+        (workdir / "pmdos_via3d_coupon.aedt").write_text("dummy project", encoding="utf-8")
+        hist = _checkpoints(spec["frequency_hz"])
+        (workdir / "checkpoint.json").write_text(json.dumps({"stage": hist[-1]["stage"], "history": hist}), encoding="utf-8")
+        return {
+            "timed_out": False,
+            "child_exit_code": 0,
+            "elapsed_s": 2.0,
+            "pids_before": pids_before if pids_before is not None else _empty_snapshot(),
+            "process_info": _process_info(),
+            "child_log_tail": ["fake non-AEDT child ok"],
+        }
+
+    return fake_managed
+
+
 class TestParentOrchestrationOffline(unittest.TestCase):
     def test_parent_success_with_fake_non_aedt_child_and_budget_skip(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1161,6 +1219,518 @@ class TestParentOrchestrationOffline(unittest.TestCase):
             md = (outdir / val.SUMMARY_MD_NAME).read_text(encoding="utf-8")
             self.assertIn("失败 case 证据", md)
             self.assertIn("FAILED", md)
+
+
+    def test_stop_after_first_memory_failure_skips_remaining_and_records_memory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            temp_root = tmp / "temp_root"
+            outdir = tmp / "artifacts"
+            temp_root.mkdir()
+            args = val.build_parser().parse_args(
+                [
+                    "--execute",
+                    "--total-budget-s",
+                    "900",
+                    "--timebox-s",
+                    "600",
+                    "--cores",
+                    "2",
+                    "--memory-gate-gb",
+                    "5.0",
+                    "--stop-after-first-memory-failure",
+                    "--campaign-label",
+                    "V0.1.6",
+                    "--temp-root",
+                    str(temp_root),
+                    "--outdir",
+                    str(outdir),
+                    "--run-id",
+                    "offline_memory_stop",
+                ]
+            )
+            calls = []
+            mem_snap = {"available_physical_gb": 4.0, "total_physical_gb": 15.8, "source": "test_fake", "error": None}
+
+            def fake_memory_failure(cmd, workdir, timebox_s, *, pids_before=None, snapshot_fn=None):
+                workdir = Path(workdir)
+                spec = json.loads((workdir / "case_spec.json").read_text(encoding="utf-8"))
+                cid = spec["case_id"]
+                calls.append(cid)
+                rr = {
+                    "status": "FAILED",
+                    "analyze_called": True,
+                    "analyze_returned": False,
+                    "is_solved": None,
+                    "solve_completed": False,
+                    "error": "RuntimeError: m3d.analyze returned falsy (False)",
+                    "error_stage": "analyze",
+                    "aedt_messages": [
+                        "Project: pmdos_via3d_coupon, Design: via3d_coupon_EC (AC Magnetic), [info] Verify conduction path: Conduction path validate success.",
+                        "Project: pmdos_via3d_coupon, Design: via3d_coupon_EC (AC Magnetic), [error] Process '3dedy' terminated abnormally.  It may have run out of memory or could have been killed by the user.",
+                        "Project: pmdos_via3d_coupon, Design: via3d_coupon_EC (AC Magnetic), [error] Simulation completed with execution error on server: Local Machine.",
+                    ],
+                    "calls": [],
+                }
+                (workdir / RUNNER_RESULT_FILENAME).write_text(json.dumps(rr), encoding="utf-8")
+                (workdir / "live_child_status.json").write_text(json.dumps({"ok": True, "case_id": cid}), encoding="utf-8")
+                (workdir / "pmdos_via3d_coupon.aedt").write_text("dummy project", encoding="utf-8")
+                hist = _checkpoints(spec["frequency_hz"])
+                (workdir / "checkpoint.json").write_text(json.dumps({"stage": hist[-1]["stage"], "history": hist}), encoding="utf-8")
+                return {
+                    "timed_out": False,
+                    "child_exit_code": 0,
+                    "elapsed_s": 1.0,
+                    "pids_before": pids_before if pids_before is not None else _empty_snapshot(),
+                    "process_info": _process_info(),
+                    "child_log_tail": ["fake memory failure child ran"],
+                }
+
+            summary = val.run_validation_parent(
+                args,
+                allowed_root=temp_root,
+                snapshot_fn=_empty_snapshot,
+                run_managed_child_fn=fake_memory_failure,
+                memory_snapshot_fn=lambda: dict(mem_snap),
+            )
+            self.assertEqual(calls, ["400k_coarse"])
+            self.assertEqual(summary["status"], "FAILED")
+            self.assertFalse(summary["verified_live_benchmark"])
+            self.assertEqual(
+                [c["case_status"] for c in summary["cases"]],
+                ["FAILED", "NOT_RUN", "NOT_RUN", "NOT_RUN"],
+            )
+            self.assertEqual(summary["campaign"]["executed_case_count"], 1)
+            self.assertEqual(summary["campaign"]["failed_case_count"], 1)
+            self.assertEqual(summary["campaign"]["not_run_count"], 3)
+            self.assertEqual(summary["campaign"]["early_stop_case_id"], "400k_coarse")
+            for case in summary["cases"][1:]:
+                self.assertIn("stopped after explicit memory failure in 400k_coarse", case["skipped_reason"])
+                self.assertIsNone(case["raw_cleanup"])
+            c0 = summary["cases"][0]
+            self.assertEqual(c0["memory_failure"]["tokens"], ["process '3dedy' terminated abnormally"])
+            self.assertTrue(any("3dedy" in m for m in c0["solve"]["aedt_messages_tail"]))
+            self.assertEqual(c0["harness"]["memory_before"]["available_physical_gb"], 4.0)
+            self.assertEqual(c0["harness"]["memory_after"]["available_physical_gb"], 4.0)
+            self.assertEqual(c0["harness"]["memory_before"]["source"], "test_fake")
+            self.assertEqual(summary["memory"]["start"]["available_physical_gb"], 4.0)
+            self.assertEqual(summary["memory"]["end"]["available_physical_gb"], 4.0)
+            self.assertEqual(summary["memory"]["early_stop"]["case_id"], "400k_coarse")
+            self.assertEqual(val.validate_summary_schema(summary), [])
+            self.assertEqual(list(temp_root.iterdir()), [])
+            on_disk = json.loads((outdir / val.SUMMARY_JSON_NAME).read_text(encoding="utf-8"))
+            self.assertEqual(val.validate_summary_schema(on_disk), [])
+            md = (outdir / val.SUMMARY_MD_NAME).read_text(encoding="utf-8")
+            self.assertIn("V0.1.6", md)
+            self.assertIn("内存失败早停", md)
+            self.assertIn("3dedy", md)
+
+    def test_memory_gate_allows_required_after_first_solve_but_skips_optional(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            temp_root = tmp / "temp_root"
+            outdir = tmp / "artifacts"
+            temp_root.mkdir()
+            args = val.build_parser().parse_args(
+                [
+                    "--execute",
+                    "--total-budget-s",
+                    "1200",
+                    "--timebox-s",
+                    "600",
+                    "--cores",
+                    "2",
+                    "--memory-gate-gb",
+                    "5.0",
+                    "--stop-after-first-memory-failure",
+                    "--campaign-label",
+                    "V0.1.6",
+                    "--temp-root",
+                    str(temp_root),
+                    "--outdir",
+                    str(outdir),
+                    "--run-id",
+                    "offline_memory_gate_or",
+                ]
+            )
+            calls = []
+            r_map = {"400k_coarse": 2.80e-3, "100k_fine": 2.40e-3, "400k_fine": 2.78e-3}
+            stats_map = {"400k_coarse": (181000, 31200), "100k_fine": (420000, 74000), "400k_fine": (425000, 74500)}
+            mem_snap = {"available_physical_gb": 4.0, "total_physical_gb": 15.8, "source": "test_fake", "error": None}
+            summary = val.run_validation_parent(
+                args,
+                allowed_root=temp_root,
+                snapshot_fn=_empty_snapshot,
+                run_managed_child_fn=_fake_success_child(r_map, stats_map, calls),
+                memory_snapshot_fn=lambda: dict(mem_snap),
+            )
+            # 400k_coarse succeeded, so later required cases proceed even though free memory < 5 GB;
+            # the optional reproduction still requires available memory >= gate and is NOT_RUN.
+            self.assertEqual(calls, ["400k_coarse", "100k_fine", "400k_fine"])
+            self.assertEqual(
+                [c["case_status"] for c in summary["cases"]],
+                ["SOLVED", "SOLVED", "SOLVED", "NOT_RUN"],
+            )
+            self.assertEqual(summary["status"], "VERIFIED_LIVE_BENCHMARK", summary["status_reason"])
+            self.assertEqual(summary["campaign"]["executed_case_count"], 3)
+            self.assertEqual(summary["campaign"]["solved_case_count"], 3)
+            self.assertEqual(summary["campaign"]["not_run_count"], 1)
+            opt = summary["cases"][3]
+            self.assertIn("memory gate 5 GB not met", opt["skipped_reason"])
+            self.assertIn("optional", opt["skipped_reason"])
+            self.assertIsNone(opt["raw_cleanup"])
+            self.assertFalse(summary["reproducibility"]["performed"])
+            self.assertIn("memory gate", summary["reproducibility"]["skipped_reason"])
+            self.assertEqual(len(summary["memory"]["gate_skips"]), 1)
+            self.assertEqual(summary["memory"]["gate_skips"][0]["case_id"], "100k_coarse_repro")
+            self.assertIsNone(summary["memory"]["early_stop"])
+            self.assertEqual(val.validate_summary_schema(summary), [])
+            self.assertEqual(list(temp_root.iterdir()), [])
+
+    def test_memory_gate_blocks_later_required_when_first_fails_without_memory_token(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            temp_root = tmp / "temp_root"
+            outdir = tmp / "artifacts"
+            temp_root.mkdir()
+            args = val.build_parser().parse_args(
+                [
+                    "--execute",
+                    "--total-budget-s",
+                    "900",
+                    "--timebox-s",
+                    "600",
+                    "--cores",
+                    "2",
+                    "--memory-gate-gb",
+                    "5.0",
+                    "--stop-after-first-memory-failure",
+                    "--temp-root",
+                    str(temp_root),
+                    "--outdir",
+                    str(outdir),
+                    "--run-id",
+                    "offline_memory_gate_block",
+                ]
+            )
+            calls = []
+            mem_snap = {"available_physical_gb": 4.0, "total_physical_gb": 15.8, "source": "test_fake", "error": None}
+
+            def fake_nonmemory_failure(cmd, workdir, timebox_s, *, pids_before=None, snapshot_fn=None):
+                workdir = Path(workdir)
+                spec = json.loads((workdir / "case_spec.json").read_text(encoding="utf-8"))
+                cid = spec["case_id"]
+                calls.append(cid)
+                rr = {
+                    "status": "FAILED",
+                    "analyze_called": True,
+                    "analyze_returned": False,
+                    "is_solved": None,
+                    "solve_completed": False,
+                    "error": "RuntimeError: dummy non-memory failure",
+                    "error_stage": "analyze",
+                    "aedt_messages": [
+                        "Project: pmdos_via3d_coupon, Design: via3d_coupon_EC (AC Magnetic), [info] Verify conduction path: Conduction path validate success."
+                    ],
+                    "calls": [],
+                }
+                (workdir / RUNNER_RESULT_FILENAME).write_text(json.dumps(rr), encoding="utf-8")
+                (workdir / "live_child_status.json").write_text(json.dumps({"ok": True, "case_id": cid}), encoding="utf-8")
+                hist = _checkpoints(spec["frequency_hz"])
+                (workdir / "checkpoint.json").write_text(json.dumps({"stage": hist[-1]["stage"], "history": hist}), encoding="utf-8")
+                return {
+                    "timed_out": False,
+                    "child_exit_code": 0,
+                    "elapsed_s": 1.0,
+                    "pids_before": pids_before if pids_before is not None else _empty_snapshot(),
+                    "process_info": _process_info(),
+                    "child_log_tail": ["fake non-memory failure child ran"],
+                }
+
+            summary = val.run_validation_parent(
+                args,
+                allowed_root=temp_root,
+                snapshot_fn=_empty_snapshot,
+                run_managed_child_fn=fake_nonmemory_failure,
+                memory_snapshot_fn=lambda: dict(mem_snap),
+            )
+            self.assertEqual(calls, ["400k_coarse"])
+            self.assertEqual(summary["cases"][0]["case_status"], "FAILED")
+            self.assertIsNone(summary["cases"][0]["memory_failure"])
+            self.assertEqual(
+                [c["case_status"] for c in summary["cases"][1:]],
+                ["NOT_RUN", "NOT_RUN", "NOT_RUN"],
+            )
+            self.assertEqual(summary["status"], "FAILED")
+            self.assertIsNone(summary["memory"]["early_stop"])
+            self.assertEqual(
+                [g["case_id"] for g in summary["memory"]["gate_skips"]],
+                ["100k_fine", "400k_fine", "100k_coarse_repro"],
+            )
+            self.assertIn("required_after_first", summary["cases"][1]["skipped_reason"])
+            self.assertIn("optional", summary["cases"][3]["skipped_reason"])
+            self.assertEqual(val.validate_summary_schema(summary), [])
+            self.assertEqual(list(temp_root.iterdir()), [])
+
+    def test_memory_guard_flags_cli_validation_dry_run_and_detection(self):
+        default_args = _args()
+        self.assertEqual(default_args.memory_gate_gb, 0.0)
+        self.assertFalse(default_args.stop_after_first_memory_failure)
+        self.assertEqual(default_args.campaign_label, "V0.1.5")
+        default_payload = val.build_dry_run_payload(default_args, "dry", val.build_case_specs(default_args), val.load_reference_v014())
+        self.assertEqual(default_payload["memory_gate_gb"], 0.0)
+        self.assertFalse(default_payload["stop_after_first_memory_failure"])
+        self.assertEqual(default_payload["campaign_label"], "V0.1.5")
+        self.assertEqual(len(default_payload["cases_planned"]), 4)
+
+        guarded_args = _args(
+            "--cores",
+            "2",
+            "--memory-gate-gb",
+            "5.0",
+            "--stop-after-first-memory-failure",
+            "--campaign-label",
+            "V0.1.6",
+        )
+        guarded_payload = val.build_dry_run_payload(guarded_args, "dry", val.build_case_specs(guarded_args), val.load_reference_v014())
+        self.assertEqual(guarded_payload["cores"], 2)
+        self.assertEqual(guarded_payload["memory_gate_gb"], 5.0)
+        self.assertTrue(guarded_payload["stop_after_first_memory_failure"])
+        self.assertEqual(guarded_payload["campaign_label"], "V0.1.6")
+        json.dumps(guarded_payload, allow_nan=False)
+
+        with mock.patch("sys.stderr"):
+            for argv in (
+                ["--memory-gate-gb", "-0.1"],
+                ["--memory-gate-gb", "nan"],
+                ["--campaign-label", ""],
+                ["--campaign-label", "x" * 61],
+            ):
+                with self.subTest(argv=argv):
+                    with self.assertRaises(SystemExit) as ctx:
+                        val.main(argv)
+                    self.assertEqual(ctx.exception.code, 2)
+
+        self.assertIsNotNone(
+            val.detect_memory_failure(
+                {"failure_reason": None, "solve": {"aedt_messages_tail": ["[error] Memory allocation error."]}}
+            )
+        )
+        self.assertIsNotNone(
+            val.detect_memory_failure(
+                {
+                    "failure_reason": "Process '3dedy' terminated abnormally. It may have run out of memory",
+                    "solve": {"aedt_messages_tail": []},
+                }
+            )
+        )
+        self.assertIsNone(
+            val.detect_memory_failure(
+                {"failure_reason": "timebox exceeded", "solve": {"aedt_messages_tail": ["[error] Engine Detected Error"]}}
+            )
+        )
+        sanitized = val.sanitize_host_paths(
+            'PyAEDT ERROR:   File "D:\\DevTools\\Python313\\Lib\\site-packages\\ansys\\aedt\\core\\desktop.py", line 2245'
+        )
+        self.assertNotIn("D:\\DevTools", sanitized)
+        self.assertNotIn("C:\\Users", sanitized.replace("<HOST>", ""))
+        self.assertIn("<HOST>", sanitized)
+        self.assertIn("line 2245", sanitized)
+
+
+    def test_resume_reuses_solved_cases_and_runs_only_missing_400k_fine(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            prior_dir = tmp / "prior"
+            temp_root = tmp / "temp_root"
+            outdir = tmp / "artifacts_resumed"
+            temp_root.mkdir()
+            prior_summary = _summary_for(_resume_prior_cases())
+            self.assertEqual(prior_summary["status"], "UNVERIFIED_LIVE")
+            self.assertEqual(val.validate_summary_schema(prior_summary), [])
+            prior_json, prior_md = val.write_summary_artifacts(prior_summary, prior_dir)
+            prior_json_hash = hashlib.sha256(prior_json.read_bytes()).hexdigest()
+            prior_md_hash = hashlib.sha256(prior_md.read_bytes()).hexdigest()
+
+            args = val.build_parser().parse_args(
+                [
+                    "--execute",
+                    "--total-budget-s",
+                    "900",
+                    "--timebox-s",
+                    "600",
+                    "--cores",
+                    "2",
+                    "--memory-gate-gb",
+                    "5.0",
+                    "--stop-after-first-memory-failure",
+                    "--campaign-label",
+                    "V0.1.6",
+                    "--resume-from",
+                    str(prior_json),
+                    "--temp-root",
+                    str(temp_root),
+                    "--outdir",
+                    str(outdir),
+                    "--run-id",
+                    "offline_resume_400kfine",
+                ]
+            )
+            calls = []
+            mem_snap = {"available_physical_gb": 4.0, "total_physical_gb": 15.8, "source": "test_fake", "error": None}
+            summary = val.run_validation_parent(
+                args,
+                allowed_root=temp_root,
+                snapshot_fn=_empty_snapshot,
+                run_managed_child_fn=_fake_success_child(
+                    {"400k_fine": 2.78e-3}, {"400k_fine": (425000, 74500)}, calls
+                ),
+                memory_snapshot_fn=lambda: dict(mem_snap),
+            )
+            self.assertEqual(calls, ["400k_fine"])
+            self.assertEqual(
+                [c["case_status"] for c in summary["cases"]],
+                ["SOLVED", "SOLVED", "SOLVED", "NOT_RUN"],
+            )
+            self.assertEqual(summary["status"], "VERIFIED_LIVE_BENCHMARK", summary["status_reason"])
+            self.assertTrue(summary["verified_live_benchmark"])
+            self.assertEqual(summary["criteria"]["failed_criteria"], [])
+            self.assertTrue(summary["mesh_convergence"]["all_passed"])
+            self.assertTrue(summary["frequency_trend"]["passed"])
+            self.assertEqual(val.validate_summary_schema(summary), [])
+
+            by_id_new = {c["case_id"]: c for c in summary["cases"]}
+            by_id_old = {c["case_id"]: c for c in prior_summary["cases"]}
+            # reused SOLVED evidence and cleanup manifests stay byte-for-byte equivalent
+            for cid in ("400k_coarse", "100k_fine"):
+                self.assertEqual(by_id_new[cid], by_id_old[cid])
+                self.assertTrue(by_id_new[cid]["raw_cleanup"]["removed"])
+            self.assertAlmostEqual(by_id_new["400k_fine"]["results"][0]["r_ac_mohm"], 2.78, places=12)
+            self.assertEqual(by_id_new["400k_fine"]["raw_cleanup"]["deleted_file_count"], 7)
+            self.assertGreater(by_id_new["400k_fine"]["raw_cleanup"]["total_bytes_deleted"], 0)
+            self.assertIn(
+                "pmdos_via3d_coupon.aedt",
+                {f["relative_path"] for f in by_id_new["400k_fine"]["raw_cleanup"]["deleted_files"]},
+            )
+            opt = by_id_new["100k_coarse_repro"]
+            self.assertEqual(opt["case_status"], "NOT_RUN")
+            self.assertIn("memory gate 5 GB not met", opt["skipped_reason"])
+            self.assertIsNone(opt["raw_cleanup"])
+            self.assertFalse(summary["reproducibility"]["performed"])
+            self.assertIn("memory gate", summary["reproducibility"]["skipped_reason"])
+
+            resume_meta = summary["campaign"]["resume"]
+            self.assertEqual(resume_meta["resume_from"], val.SUMMARY_JSON_NAME)
+            self.assertEqual(resume_meta["resume_source_sha256"], prior_json_hash)
+            self.assertEqual(resume_meta["prior_run_id"], "test_run")
+            self.assertEqual(resume_meta["reused_case_ids"], ["400k_coarse", "100k_fine"])
+            self.assertEqual(resume_meta["pending_case_ids"], ["400k_fine", "100k_coarse_repro"])
+            self.assertEqual(
+                resume_meta["prior_raw_cleanup_total"]["total_bytes_deleted"],
+                prior_summary["raw_cleanup_total"]["total_bytes_deleted"],
+            )
+            self.assertGreaterEqual(resume_meta["cumulative_elapsed_s"], resume_meta["prior_elapsed_s"])
+            self.assertEqual(summary["checkpoint_meta"]["reused_case_ids"], ["100k_fine", "400k_coarse"])
+            self.assertEqual(summary["checkpoint_meta"]["new_case_ids"], ["400k_fine"])
+            self.assertTrue(summary["memory"]["gate_enabled"])
+
+            self.assertEqual(hashlib.sha256(prior_json.read_bytes()).hexdigest(), prior_json_hash)
+            self.assertEqual(hashlib.sha256(prior_md.read_bytes()).hexdigest(), prior_md_hash)
+            self.assertTrue((outdir / val.SUMMARY_JSON_NAME).is_file())
+            self.assertTrue((outdir / val.SUMMARY_MD_NAME).is_file())
+            md = (outdir / val.SUMMARY_MD_NAME).read_text(encoding="utf-8")
+            self.assertIn("续跑/合并（resume）", md)
+            self.assertIn("V0.1.6", md)
+            self.assertEqual(list(temp_root.iterdir()), [])
+
+    def test_resume_runs_optional_repro_when_budget_and_memory_allow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            prior_dir = tmp / "prior"
+            temp_root = tmp / "temp_root"
+            outdir = tmp / "artifacts_resumed_optional"
+            temp_root.mkdir()
+            prior_json, _ = val.write_summary_artifacts(_summary_for(_resume_prior_cases()), prior_dir)
+            args = val.build_parser().parse_args(
+                [
+                    "--execute",
+                    "--total-budget-s",
+                    "1200",
+                    "--timebox-s",
+                    "600",
+                    "--cores",
+                    "2",
+                    "--memory-gate-gb",
+                    "5.0",
+                    "--stop-after-first-memory-failure",
+                    "--campaign-label",
+                    "V0.1.6",
+                    "--resume-from",
+                    str(prior_json),
+                    "--temp-root",
+                    str(temp_root),
+                    "--outdir",
+                    str(outdir),
+                    "--run-id",
+                    "offline_resume_optional",
+                ]
+            )
+            calls = []
+            mem_snap = {"available_physical_gb": 6.0, "total_physical_gb": 15.8, "source": "test_fake", "error": None}
+            summary = val.run_validation_parent(
+                args,
+                allowed_root=temp_root,
+                snapshot_fn=_empty_snapshot,
+                run_managed_child_fn=_fake_success_child(
+                    {"400k_fine": 2.78e-3, "100k_coarse_repro": 2.4160e-3},
+                    {"400k_fine": (425000, 74500), "100k_coarse_repro": (179101, 31085)},
+                    calls,
+                ),
+                memory_snapshot_fn=lambda: dict(mem_snap),
+            )
+            self.assertEqual(calls, ["400k_fine", "100k_coarse_repro"])
+            self.assertEqual([c["case_status"] for c in summary["cases"]], ["SOLVED"] * 4)
+            self.assertEqual(summary["status"], "VERIFIED_LIVE_BENCHMARK", summary["status_reason"])
+            self.assertTrue(summary["reproducibility"]["performed"])
+            self.assertTrue(summary["reproducibility"]["passed"])
+            self.assertEqual(val.validate_summary_schema(summary), [])
+            self.assertEqual(list(temp_root.iterdir()), [])
+
+    def test_resume_cli_and_spec_safety_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            prior_dir = tmp / "prior"
+            prior_json, _ = val.write_summary_artifacts(_summary_for(_resume_prior_cases()), prior_dir)
+            prior_hash = hashlib.sha256(prior_json.read_bytes()).hexdigest()
+            outdir = tmp / "resumed_out"
+            with mock.patch("sys.stderr"):
+                for argv in (
+                    ["--resume-from", str(tmp / "missing.json"), "--outdir", str(outdir)],
+                    ["--resume-from", str(prior_json), "--outdir", str(prior_dir)],
+                ):
+                    with self.subTest(argv=argv):
+                        with self.assertRaises(SystemExit) as ctx:
+                            val.main(argv)
+                        self.assertEqual(ctx.exception.code, 2)
+            self.assertEqual(hashlib.sha256(prior_json.read_bytes()).hexdigest(), prior_hash)
+
+            mismatched_args = val.build_parser().parse_args(
+                ["--fine-mesh-mm", "0.14", "--resume-from", str(prior_json), "--outdir", str(outdir)]
+            )
+            mismatched_specs = val.build_case_specs(mismatched_args)
+            with self.assertRaises(ValueError) as ctx:
+                val.prepare_resume_records(prior_json, mismatched_specs, val.load_reference_v014())
+            self.assertIn("cannot reuse resume case", str(ctx.exception))
+            self.assertIn("mesh_max_length_mm mismatch", str(ctx.exception))
+
+            dry_args = val.build_parser().parse_args(
+                ["--resume-from", str(prior_json), "--outdir", str(outdir)]
+            )
+            dry_payload = val.build_dry_run_payload(
+                dry_args, "dry_resume", val.build_case_specs(dry_args), val.load_reference_v014()
+            )
+            self.assertEqual(dry_payload["resume_from"], val.SUMMARY_JSON_NAME)
+            self.assertFalse(outdir.exists())
 
 
 class TestCommittedValidationSummaryReadOnly(unittest.TestCase):

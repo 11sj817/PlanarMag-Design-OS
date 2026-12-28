@@ -1,0 +1,377 @@
+{
+  "schema_version": "0.1.0",
+  "artifact_type": "L4_MEASUREMENT_INTAKE_EXAMPLE_V016",
+  "artifact_status": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT",
+  "contains_real_measurements": false,
+  "notice": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT — 本文件是用于演示 V0.1.6 L4 测量导入/校验/观察性对比的合成示例，不是实测数据、不是任何仪器输出、不是模型结果，不得作为 L4 证据、训练/校准数据或设计输入。所有 ID、数值、哈希、人员与仪器名称均为虚构；原始哈希仅为占位标签字符串的 SHA-256，对应的原始文件不存在。",
+  "companion_document": "docs/workflows/l4_measurement_intake_v016.md",
+  "records": [
+    {
+      "schema_version": "0.1.0",
+      "record_type": "L4_MEASUREMENT_RECORD_V016",
+      "data_class": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT",
+      "measurement_id": "SYN-EX-L4-RDC-001",
+      "sample_id": "SYN-L4-FOIL-5x0.5-001",
+      "coupon": {
+        "sample_id": "SYN-L4-FOIL-5x0.5-001",
+        "coupon_class": "A_single_foil",
+        "geometry_id": "SYN-GEOM-FOIL-5x0.5-ASBUILT-001",
+        "geometry_version": "synthetic-as-built-001",
+        "geometry_basis": "as_built",
+        "material_id": "SYN-MAT-CU-C11000-001",
+        "material_version": "synthetic-batch-001",
+        "material_name": "C11000 copper foil 5x0.5x100 mm (SYNTHETIC EXAMPLE, not a real coupon)"
+      },
+      "target_quantity": "r_dc",
+      "value_si": 0.00069,
+      "unit": "ohm",
+      "reported_value": 0.69,
+      "reported_unit": "mohm",
+      "unit_conversion": {
+        "from_unit": "mohm",
+        "to_unit": "ohm",
+        "factor": 0.001,
+        "provenance": "SI prefix definition: 1 mohm = 1e-3 ohm (synthetic example)"
+      },
+      "uncertainty": {
+        "standard_k1_si": 8.0e-06,
+        "coverage_factor": 2.0,
+        "expanded_si": 1.6e-05,
+        "method": "GUM Type A+B (synthetic illustrative budget, not an evaluated budget)",
+        "budget_id": "SYN-UB-RDC-001"
+      },
+      "temperature_k": 296.15,
+      "conditions": {
+        "measurement_type": "dc_4wire",
+        "frequency_hz": 0.0,
+        "excitation": {
+          "kind": "current",
+          "level": 0.1,
+          "unit": "A_dc",
+          "convention": "dc",
+          "reversed": true
+        },
+        "sop_id": "SYN-L4-SOP-DC-001",
+        "humidity_rh": 45.0,
+        "repetitions": 5,
+        "fixture": "SYN-4WIRE-FIXTURE-A",
+        "notes": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT: illustrative forward/reverse 4-wire DC record only."
+      },
+      "measured_at": "2026-01-15T09:30:00Z",
+      "operator": "SYN-OPERATOR-A (fictional, not a real person)",
+      "instrument": {
+        "model": "SYNTHETIC-NANOVOLTMETER-MODEL",
+        "serial": "SYN-SN-0001",
+        "cal_due_utc": "2027-06-30",
+        "fixture": "SYN-4WIRE-FIXTURE-A"
+      },
+      "tier": "L4_EXPERIMENT",
+      "raw_files": [
+        {
+          "kind": "instrument_csv",
+          "path": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT/raw/foil_dc_4wire_sweep.csv",
+          "sha256": "761a3d46eee326a1617275e8857cc5bc75acffa5632bb522c99d5bff94386570",
+          "size_bytes": 1234,
+          "description": "Placeholder SHA-256 of a synthetic label string; no such raw file exists."
+        }
+      ],
+      "verification_status": "UNVERIFIED_L4_IMPORT",
+      "provenance": {
+        "source_ref": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT/README",
+        "version": "l4-intake-v016-example",
+        "note": "Synthetic example, not a measurement. Never cite as L4 evidence."
+      },
+      "notes": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT"
+    },
+    {
+      "schema_version": "0.1.0",
+      "record_type": "L4_MEASUREMENT_RECORD_V016",
+      "data_class": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT",
+      "measurement_id": "SYN-EX-L4-RAC-002",
+      "sample_id": "SYN-L4-FOIL-10x0.5-002",
+      "coupon": {
+        "sample_id": "SYN-L4-FOIL-10x0.5-002",
+        "coupon_class": "A_single_foil",
+        "geometry_id": "SYN-GEOM-FOIL-10x0.5-ASBUILT-002",
+        "geometry_version": "synthetic-as-built-002",
+        "geometry_basis": "as_built",
+        "material_id": "SYN-MAT-CU-C11000-001",
+        "material_version": "synthetic-batch-001",
+        "material_name": "C11000 copper foil 10x0.5x100 mm (SYNTHETIC EXAMPLE, not a real coupon)"
+      },
+      "target_quantity": "r_ac",
+      "value_si": 0.00066,
+      "unit": "ohm",
+      "reported_value": 0.66,
+      "reported_unit": "mohm",
+      "unit_conversion": {
+        "from_unit": "mohm",
+        "to_unit": "ohm",
+        "factor": 0.001,
+        "provenance": "SI prefix definition: 1 mohm = 1e-3 ohm (synthetic example)"
+      },
+      "uncertainty": {
+        "standard_k1_si": 1.0e-05,
+        "coverage_factor": 2.0,
+        "expanded_si": 2.0e-05,
+        "method": "GUM Type A+B (synthetic illustrative budget, not an evaluated budget)",
+        "budget_id": "SYN-UB-RAC-002"
+      },
+      "temperature_k": 296.15,
+      "conditions": {
+        "measurement_type": "ac_impedance",
+        "frequency_hz": 100000.0,
+        "excitation": {
+          "kind": "current",
+          "level": 0.01,
+          "unit": "A_rms",
+          "convention": "rms",
+          "reversed": false
+        },
+        "calibration": {
+          "open": true,
+          "short": true,
+          "load": false,
+          "reference_check": "pass",
+          "notes": "Synthetic calibration status; not a real calibration record."
+        },
+        "sop_id": "SYN-L4-SOP-AC-001",
+        "humidity_rh": 45.0,
+        "repetitions": 5,
+        "fixture": "SYN-4TP-FIXTURE-B",
+        "notes": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT: illustrative 4TP series-equivalent R_s record only."
+      },
+      "measured_at": "2026-01-15T11:10:00Z",
+      "operator": "SYN-OPERATOR-B (fictional, not a real person)",
+      "instrument": {
+        "model": "SYNTHETIC-IMPEDANCE-ANALYZER-MODEL",
+        "serial": "SYN-SN-0002",
+        "cal_due_utc": "2027-03-31",
+        "fixture": "SYN-4TP-FIXTURE-B"
+      },
+      "tier": "L4_EXPERIMENT",
+      "raw_files": [
+        {
+          "kind": "instrument_csv",
+          "path": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT/raw/foil_ac_100k_sweep.csv",
+          "sha256": "60bafd7922acb460bdd84b48ae7f70573d19a2d6047a661379117eb9742a702c",
+          "size_bytes": 2345,
+          "description": "Placeholder SHA-256 of a synthetic label string; no such raw file exists."
+        }
+      ],
+      "verification_status": "UNVERIFIED_L4_IMPORT",
+      "provenance": {
+        "source_ref": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT/README",
+        "version": "l4-intake-v016-example",
+        "note": "Synthetic example, not a measurement. Never cite as L4 evidence."
+      },
+      "notes": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT"
+    },
+    {
+      "schema_version": "0.1.0",
+      "record_type": "L4_MEASUREMENT_RECORD_V016",
+      "data_class": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT",
+      "measurement_id": "SYN-EX-L4-LLEAK-003",
+      "sample_id": "SYN-L4-XFMR-10W-003",
+      "coupon": {
+        "sample_id": "SYN-L4-XFMR-10W-003",
+        "coupon_class": "D_transformer",
+        "geometry_id": "SYN-GEOM-XFMR-10W-ASBUILT-003",
+        "geometry_version": "synthetic-as-built-003",
+        "geometry_basis": "as_built",
+        "material_id": "SYN-MAT-CU-C11000-001",
+        "material_version": "synthetic-batch-001",
+        "material_name": "C11000 copper foil plus ferrite core (SYNTHETIC EXAMPLE, not a real transformer)"
+      },
+      "target_quantity": "leakage_inductance",
+      "value_si": 1.5e-06,
+      "unit": "H",
+      "reported_value": 1.5,
+      "reported_unit": "uH",
+      "unit_conversion": {
+        "from_unit": "uH",
+        "to_unit": "H",
+        "factor": 1e-06,
+        "provenance": "SI prefix definition: 1 uH = 1e-6 H (synthetic example)"
+      },
+      "uncertainty": {
+        "standard_k1_si": 3.0e-08,
+        "coverage_factor": 2.0,
+        "expanded_si": 6.0e-08,
+        "method": "GUM Type A+B (synthetic illustrative budget, not an evaluated budget)",
+        "budget_id": "SYN-UB-LLEAK-003"
+      },
+      "temperature_k": 296.15,
+      "conditions": {
+        "measurement_type": "short_circuit_lcr",
+        "frequency_hz": 100000.0,
+        "excitation": {
+          "kind": "voltage",
+          "level": 0.5,
+          "unit": "V_rms",
+          "convention": "rms",
+          "reversed": false
+        },
+        "calibration": {
+          "open": true,
+          "short": true,
+          "load": false,
+          "reference_check": "pass",
+          "notes": "Synthetic calibration status; not a real calibration record."
+        },
+        "sop_id": "SYN-L4-SOP-LEAK-001",
+        "humidity_rh": 45.0,
+        "repetitions": 3,
+        "fixture": "SYN-4TP-FIXTURE-C",
+        "notes": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT: illustrative primary-referred short-circuit LCR record only."
+      },
+      "measured_at": "2026-01-16T10:00:00Z",
+      "operator": "SYN-OPERATOR-A (fictional, not a real person)",
+      "instrument": {
+        "model": "SYNTHETIC-IMPEDANCE-ANALYZER-MODEL",
+        "serial": "SYN-SN-0002",
+        "cal_due_utc": "2027-03-31",
+        "fixture": "SYN-4TP-FIXTURE-C"
+      },
+      "tier": "L4_EXPERIMENT",
+      "raw_files": [
+        {
+          "kind": "instrument_csv",
+          "path": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT/raw/xfmr_lleak_100k.csv",
+          "sha256": "9022053d4b47c0479fd0efe4cb6e5e0c7f1711591d4a055a16802a1d52ed2f30",
+          "size_bytes": 3456,
+          "description": "Placeholder SHA-256 of a synthetic label string; no such raw file exists."
+        }
+      ],
+      "verification_status": "UNVERIFIED_L4_IMPORT",
+      "provenance": {
+        "source_ref": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT/README",
+        "version": "l4-intake-v016-example",
+        "note": "Synthetic example, not a measurement. Never cite as L4 evidence."
+      },
+      "notes": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT"
+    },
+    {
+      "schema_version": "0.1.0",
+      "record_type": "L4_MEASUREMENT_RECORD_V016",
+      "data_class": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT",
+      "measurement_id": "SYN-EX-L4-TRISE-004",
+      "sample_id": "SYN-L4-VIA-2X2-004",
+      "coupon": {
+        "sample_id": "SYN-L4-VIA-2X2-004",
+        "coupon_class": "C_via",
+        "geometry_id": "SYN-GEOM-VIA-2X2-ASBUILT-004",
+        "geometry_version": "synthetic-as-built-004",
+        "geometry_basis": "as_built",
+        "material_id": "SYN-MAT-CU-C11000-001",
+        "material_version": "synthetic-batch-001",
+        "material_name": "FR4 with copper via barrel (SYNTHETIC EXAMPLE, not a real board)"
+      },
+      "target_quantity": "temperature_rise",
+      "value_si": 12.5,
+      "unit": "K",
+      "reported_value": 12.5,
+      "reported_unit": "degC",
+      "unit_conversion": {
+        "from_unit": "degC",
+        "to_unit": "K",
+        "factor": 1.0,
+        "provenance": "temperature difference: 1 degC delta = 1 K delta (offset-free delta, synthetic example)"
+      },
+      "uncertainty": {
+        "standard_k1_si": 0.8,
+        "coverage_factor": 2.0,
+        "expanded_si": 1.6,
+        "method": "GUM Type A+B (synthetic illustrative budget, not an evaluated budget)",
+        "budget_id": "SYN-UB-TRISE-004"
+      },
+      "temperature_k": 296.15,
+      "conditions": {
+        "measurement_type": "temperature_rise",
+        "frequency_hz": 0.0,
+        "excitation": {
+          "kind": "current",
+          "level": 1.0,
+          "unit": "A_dc",
+          "convention": "dc",
+          "reversed": false
+        },
+        "sop_id": "SYN-L4-SOP-THERM-001",
+        "humidity_rh": 45.0,
+        "ambient_temperature_k": 296.15,
+        "repetitions": 3,
+        "fixture": "SYN-THERMAL-FIXTURE-D",
+        "notes": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT: illustrative steady-state temperature-rise record only."
+      },
+      "measured_at": "2026-01-16T14:05:00Z",
+      "operator": "SYN-OPERATOR-C (fictional, not a real person)",
+      "instrument": {
+        "model": "SYNTHETIC-THERMOCOUPLE-DAQ-MODEL",
+        "serial": "SYN-SN-0003",
+        "cal_due_utc": "2026-12-31",
+        "fixture": "SYN-THERMAL-FIXTURE-D"
+      },
+      "tier": "L4_EXPERIMENT",
+      "raw_files": [
+        {
+          "kind": "test_log",
+          "path": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT/raw/via_temp_rise_log.csv",
+          "sha256": "e6464d58a00d3f323ea9a228fc8cb991a85d823dd5cc2058e256bc05cb72bf35",
+          "size_bytes": 4567,
+          "description": "Placeholder SHA-256 of a synthetic label string; no such raw file exists."
+        }
+      ],
+      "verification_status": "UNVERIFIED_L4_IMPORT",
+      "provenance": {
+        "source_ref": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT/README",
+        "version": "l4-intake-v016-example",
+        "note": "Synthetic example, not a measurement. Never cite as L4 evidence."
+      },
+      "notes": "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT"
+    }
+  ],
+  "example_reference_values": [
+    {
+      "measurement_id": "SYN-EX-L4-RDC-001",
+      "target_quantity": "r_dc",
+      "unit": "ohm",
+      "model_value_si": 0.0007,
+      "model_id": "SYNTHETIC_REFERENCE_NOT_A_MODEL_OUTPUT",
+      "model_version": "example-only",
+      "note": "Illustrative reference only; not a PM-DOS model result."
+    },
+    {
+      "measurement_id": "SYN-EX-L4-RAC-002",
+      "target_quantity": "r_ac",
+      "unit": "ohm",
+      "model_value_si": 0.00063,
+      "model_id": "SYNTHETIC_REFERENCE_NOT_A_MODEL_OUTPUT",
+      "model_version": "example-only",
+      "note": "Illustrative reference only; not a PM-DOS model result."
+    },
+    {
+      "measurement_id": "SYN-EX-L4-LLEAK-003",
+      "target_quantity": "leakage_inductance",
+      "unit": "H",
+      "model_value_si": 1.45e-06,
+      "model_id": "SYNTHETIC_REFERENCE_NOT_A_MODEL_OUTPUT",
+      "model_version": "example-only",
+      "note": "Illustrative reference only; not a PM-DOS model result."
+    },
+    {
+      "measurement_id": "SYN-EX-L4-TRISE-004",
+      "target_quantity": "temperature_rise",
+      "unit": "K",
+      "model_value_si": 11.0,
+      "model_id": "SYNTHETIC_REFERENCE_NOT_A_MODEL_OUTPUT",
+      "model_version": "example-only",
+      "note": "Illustrative reference only; not a PM-DOS model result."
+    }
+  ],
+  "limitations": [
+    "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT: no real L4 measurement exists in this repository.",
+    "Intake path load_l4_records() rejects this file; only validate_l4_example_artifact() accepts it as an example.",
+    "Example reference values are invented for demonstration of the observation-only comparison output.",
+    "Hardware, samples and models remain NOT_RELEASED / UNVERIFIED."
+  ]
+}

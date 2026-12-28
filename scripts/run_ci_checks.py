@@ -67,6 +67,8 @@ Windows-only persisted paths):
                                     artifact_dir paths, so it cannot resolve on Linux
   * tests.test_ood_family_check    imports planarmag.experiments.models -> optional [ml]
                                     extra (joblib + scikit-learn) to load the frozen GPR
+  * tests.test_independent_family_check_v016  same optional [ml] dependency for frozen v003
+                                    GPR loading; its real FEMM check supports --execute opt-in
 
 Local full verification remains `python -m unittest discover -s tests -v`
 (see scripts/run_all_checks.py); this script is only the CI-safe subset.
@@ -138,6 +140,22 @@ OFFLINE_TESTS: list[tuple[str, str]] = [
     ("test_maxwell_via_validation_script", "Maxwell 3D via validation campaign runner offline tests"),
     ("test_oa_benchmark_extraction_v015", "V0.1.5 OA PDF snippet extraction (synthetic PDFs, no network)"),
     ("test_plecs_llc_sim_script", "PLECS LLC bounded-simulation script offline/mock tests"),
+    # --- V0.1.6 offline additions (pure stdlib/base deps, no solver/network) ---
+    ("test_analyze_external_benchmarks_v016", "V0.1.6 external benchmark usability analysis (offline)"),
+    ("test_compare_multilayer_dowell_v016", "V0.1.6 Dowell vs FEMM multilayer comparison (read-only)"),
+    ("test_curated_benchmark_points_v016", "V0.1.6 curated literature benchmark points schema/provenance"),
+    ("test_femm_ac_1mhz_probe_v016", "FEMM AC 1 MHz single-foil probe summary (live opt-in)"),
+    ("test_femm_ac_multilayer_mesh_v016", "FEMM AC multilayer mesh convergence summary (live opt-in)"),
+    ("test_femm_ac_two_foil_convergence_v016", "FEMM AC two-foil convergence summary (live opt-in)"),
+    ("test_femm_ac_temperature_v016", "FEMM AC temperature/frequency sweep summary (live opt-in)"),
+    ("test_l4_measurements", "V0.1.6 L4 measurement intake/validation (synthetic examples only)"),
+    ("test_llc_analytical", "V0.1.6 ideal LLC FHA analytical module (offline)"),
+    ("test_loss_budget", "V0.1.6 L0/L1 loss budget aggregation (offline)"),
+    ("test_maxwell_via_anchor_plan", "V0.1.6 Maxwell via DC/low-frequency anchor dry-run plan"),
+    ("test_plecs_llc_long_v016", "V0.1.6 PLECS long-timeout attempt offline/read-only tests"),
+    ("test_plecs_waveform_analysis", "V0.1.6 PLECS waveform analysis module (synthetic only)"),
+    ("test_reproduce_curated_benchmarks_v016", "V0.1.6 curated benchmark L0 reproduction records"),
+    ("test_thermal", "V0.1.6 L0 thermal resistance / 1-D network module (offline)"),
 ]
 
 # Listed only for transparency in the summary; these are NEVER executed here.
@@ -153,6 +171,7 @@ EXCLUDED_TESTS: dict[str, str] = {
     "test_active_learning_policy": "needs optional [ml] extra (scikit-learn/joblib) to fit/save models",
     "test_sharing_budget": "tracked n20_layout_scan.csv stores Windows absolute artifact_dir paths",
     "test_ood_family_check": "imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
+    "test_independent_family_check_v016": "imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
 }
 
 _RAN_RE = re.compile(r"^Ran (\d+) tests? in [\d.]+s$", re.MULTILINE)

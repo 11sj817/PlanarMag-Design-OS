@@ -1,0 +1,547 @@
+{
+  "schema_version": "plecs_waveform_analysis_contract_v016",
+  "contract_version": "0.1.6",
+  "module": "planarmag.solvers.plecs.waveform_analysis",
+  "module_schema_version": "plecs_waveform_analysis_v016",
+  "simulation_evidence": false,
+  "live_simulation_executed": false,
+  "scope": "Offline contract for parsing, statistics, harmonics/THD estimation and trapezoidal v*i energy checks of waveform arrays/artifacts prepared for future PLECS LLC results. No PLECS RPC, process launch, model access, solver call or convergence/accuracy check is part of this module or artifact.",
+  "non_claims": [
+    "The example below is synthetic (math.sin) and labelled SYNTHETIC_EXAMPLE_NOT_SIMULATION; it is NOT a PLECS waveform and NOT an LLC simulation result.",
+    "No PLECS simulation has produced a waveform for this module yet; the module is an offline analysis contract only.",
+    "Passing any check here does not prove solver convergence, numerical accuracy, loss/efficiency or hardware readiness (NOT_RELEASED).",
+    "Parsed PLECS artifacts are reported as PARSED_UNVERIFIED regardless of any verification_status field in the source summary JSON."
+  ],
+  "statuses": {
+    "SYNTHETIC_ONLY": "SYNTHETIC_ONLY: statistics were computed from caller-supplied in-memory arrays with no simulation provenance; this is not a PLECS simulation result.",
+    "PARSED_UNVERIFIED": "PARSED_UNVERIFIED: data were parsed from a PLECS result artifact (CSV/JSON); parsing proves only structural readability, not solver convergence, accuracy or hardware validity."
+  },
+  "input_schema": {
+    "time": {
+      "type": "1-D numeric sequence (SI seconds), finite, strictly increasing",
+      "constraints": "2 <= len(time) <= max_samples (default 200000, hard limit 2000000); empty/NaN/Inf/duplicate/decreasing time is rejected"
+    },
+    "signals": {
+      "type": "single 1-D numeric sequence (named signal_name) or mapping {name: 1-D numeric sequence}",
+      "constraints": "non-empty, finite, each length == len(time), signal count <= max_signals (default 64, hard limit 1024)"
+    },
+    "analysis_options": {
+      "steady_state_window_s": "(start_s, end_s) inside the data time range; sample-aligned selection (samples with start_s <= t <= end_s), no resampling; mutually exclusive with drop_initial_fraction > 0",
+      "drop_initial_fraction": "0 <= fraction < 1; drops samples with t < t_start + fraction*(t_end - t_start)",
+      "harmonics": "bool, default true; enables per-signal harmonic/THD estimation",
+      "fundamental_hz": "optional finite > 0; negative/zero rejected; if omitted, auto spectral-peak search + golden-section refinement is used",
+      "max_harmonic": "integer 2..1000 (default 20); THD includes harmonics 2..min(max_harmonic, harmonics strictly below Nyquist)",
+      "coherence_tol": ">= 0 cycles (default 0.01); non-integer period windows are flagged as leakage risk",
+      "uniformity_rel_tol": "> 0 (default 1e-3); max |dt - dt_mean| / dt_mean allowed for uniform-grid harmonic analysis",
+      "power_pair": "(voltage_signal, current_signal) names present in signals; enables trapezoidal v*i integration",
+      "period_hz": "optional finite > 0, only with power_pair; energy_per_cycle_j = average_power_w / period_hz",
+      "reference_power": "optional 1-D trace aligned with time, or signal name, only with power_pair; enables numerical integral consistency check",
+      "power_rel_tol": "> 0 (default 1e-6); tolerance for reference-power integral agreement"
+    }
+  },
+  "output_schema": {
+    "top_level_fields": {
+      "schema_version": "module schema string (plecs_waveform_analysis_v016)",
+      "status": "SYNTHETIC_ONLY or PARSED_UNVERIFIED",
+      "status_note": "human-readable meaning of status",
+      "analysis_kind": "constant analysis identifier",
+      "waveform_parsed": "true when arrays/CSV waveform samples were analyzed; false for metadata-only summary JSON",
+      "time": "time grid statistics: sample_count, interval_count, t_start_s, t_end_s, duration_s, dt_mean/min/max/std_s, dt_rel_deviation_max, is_uniform, uniformity_rel_tol, mean_sample_rate_hz, mean_nyquist_hz",
+      "analysis_window": "mode (full/drop_initial_fraction/steady_state_window_s), requested bounds, selection=sample_aligned_no_resampling, dropped_initial_fraction, dropped_sample_count, retained_sample_count, t_start_s, t_end_s, duration_s",
+      "signals": "{name: {sample_count, mean, dc_offset, rms, min, max, peak_to_peak, first, last, harmonics}} over the analysis window",
+      "power": "null or {voltage_signal, current_signal, sample_count, duration_s, energy_j, average_power_w, rms_voltage, rms_current, apparent_power_va, power_factor, instantaneous_power_min_w, instantaneous_power_max_w, period_hz, periods_in_window, energy_per_cycle_j, integration_method, consistency_check, warnings}",
+      "source": "provenance block: in_memory_arrays or parser/format/path/sha256/size/row metadata and summary provenance",
+      "summary": "null or selected metadata from a compact plecs_llc_sim_result_v015 JSON (writer-reported, not re-verified)",
+      "consistency": "null or summary-vs-CSV metadata cross-checks (csv_rows, signal_count, column_count, time_first/last, csv_sha256); mismatches are warnings only",
+      "validation": "input_contract_passed, checks_passed list, max_samples, max_signals",
+      "limits": "constant list of non-claims (no convergence/accuracy/energy-balance verification)",
+      "warnings": "status note + triggered warnings + limits"
+    },
+    "signal_stats_fields": [
+      "sample_count",
+      "mean",
+      "dc_offset",
+      "rms",
+      "min",
+      "max",
+      "peak_to_peak",
+      "first",
+      "last",
+      "harmonics"
+    ],
+    "weighting": "trapezoidal time-weighted integration over the analysis window; rms = sqrt(trapz(y^2 dt)/duration); mean = trapz(y dt)/duration; peak_to_peak = max - min (samples)",
+    "harmonics_fields": {
+      "available": "bool; false when grid/sampling/fundamental constraints fail",
+      "thd": "fraction or null; thd_percent = 100*thd or null; definition: sqrt(sum_{k=2..K} A_k^2) / A_1 using peak harmonic amplitudes A_k from trapezoidal Fourier projection over the analysis window, with K = min(max_harmonic, harmonics strictly below Nyquist)",
+      "thd_percent": "100 * thd or null",
+      "thd_definition": "text definition of the THD formula and bandwidth",
+      "fundamental_hz": "user or auto-estimated fundamental or null",
+      "fundamental_source": "user | auto_fft_peak | null",
+      "fundamental_estimation": "method description",
+      "fundamental_amplitude": "peak amplitude A_1 (same unit as signal) or null",
+      "fundamental_amplitude_rms": "A_1 / sqrt(2) or null",
+      "dc_component": "trapezoidal mean subtracted before Fourier projection or null",
+      "harmonics": "list of {order, frequency_hz, amplitude, amplitude_rms, relative_to_fundamental, phase_rad} for orders 2..K",
+      "harmonics_requested_max_order": "caller max_harmonic",
+      "harmonics_evaluated_max_order": "K actually evaluated or null",
+      "thd_bandwidth_hz": "K * fundamental_hz or null",
+      "nyquist_hz": "sample_rate/2 from mean dt or null",
+      "sample_rate_hz": "1/dt_mean or null",
+      "duration_s": "analysis window duration or null",
+      "periods_in_window": "duration * fundamental_hz or null",
+      "coherent_sampling": "bool (integer cycles within coherence_tol) or null",
+      "coherence_tolerance_cycles": "caller coherence_tol",
+      "uniformity_rel_tol": "caller uniformity_rel_tol",
+      "phase_reference": "start of analysis window",
+      "phase_convention": "y_k(t) ~ A_k*cos(2*pi*k*f0*(t - t_start) - phase_rad)",
+      "reason": "null or code: non_uniform_time_grid, too_few_samples, no_ac_component, fundamental_not_below_nyquist, fewer_than_one_period, nyquist_below_second_harmonic, fundamental_amplitude_near_zero, non_integer_periods",
+      "warnings": "list of sampling/coherence/band-limit warnings"
+    },
+    "power_consistency_fields": {
+      "check": "trapezoidal_integral_agreement_v_times_i_vs_reference_power",
+      "reference_power_signal": "signal name or reference_power",
+      "reference_power_energy_j": "trapz(reference_power dt) over the same window",
+      "reference_average_power_w": "reference energy / duration",
+      "energy_difference_j": "energy_j - reference_power_energy_j",
+      "relative_difference": "|difference| / max(|energy_j|, |reference_power_energy_j|), 0.0 if both zero",
+      "rel_tol": "caller tolerance",
+      "within_tolerance": "bool numerical agreement only, NOT physical energy balance",
+      "note": "explicit non-physical-verification note"
+    }
+  },
+  "plecs_artifact_formats_supported": {
+    "compact_waveform_csv": {
+      "producer": "scripts/run_plecs_llc_sim.py compact_simulate_result (V0.1.5)",
+      "header": "time_s,signal_1,...,signal_N",
+      "rows": "one sample per row; time and values formatted with .9g; at most 2000 rows by uniform decimation (final interval may be shorter)",
+      "parser": "parse_plecs_waveform_csv_text / load_plecs_waveform_csv -> status PARSED_UNVERIFIED; non-uniform time disables harmonics and adds a warning"
+    },
+    "raw_simulate_result_json": {
+      "shape": "{'Time': [t...], 'Values': [[row-major]] | [[column-major when cols == len(Time) and rows != len(Time)]] | [flat single signal]}",
+      "wrapper": "temporary raw file {'captured_at', 'run_id', 'result': {'Time', 'Values'}}",
+      "parser": "parse_plecs_result_json / load_plecs_result_json -> status PARSED_UNVERIFIED; signals named signal_1..signal_N"
+    },
+    "compact_result_summary_json_v015": {
+      "shape": "{'schema_version': 'plecs_llc_sim_result_v015', 'run_id', 'model_name', 'source_model_sha256', 'simulation_window', 'verification_status', 'result_shape', 'per_signal_stats', 'raw_result', 'waveform_csv', ...}; no embedded Time/Values",
+      "parser": "parse_plecs_result_json resolves waveform_csv.path (or base_dir-relative path) and cross-checks csv_rows, signal_count, columns, time_first_s, time_last_s and csv sha256; if unresolved returns waveform_parsed=false metadata-only document with warning"
+    }
+  },
+  "implemented_checks": {
+    "input_validation": [
+      "non-empty time and signals",
+      "at least 2 samples (time) / at least 4 samples for harmonics",
+      "all time and signal values finite real numbers (bool/str/nested rejected)",
+      "time strictly increasing (duplicate and decreasing rejected)",
+      "signal lengths equal time length",
+      "sample and signal count limits enforced",
+      "drop_initial_fraction in [0, 1); steady_state_window_s inside data range with start < end; not both",
+      "fundamental_hz and period_hz finite and > 0 (negative/zero rejected)",
+      "max_harmonic integer in 2..1000; tolerances finite with valid sign",
+      "power_pair references existing signals; reference_power length matches time and requires power_pair"
+    ],
+    "harmonic_quality": [
+      "uniform-grid check on analysis window (max relative dt deviation <= uniformity_rel_tol)",
+      "fundamental strictly below Nyquist; otherwise THD None with reason fundamental_not_below_nyquist",
+      "at least one full fundamental period in the window; otherwise unavailable with reason fewer_than_one_period",
+      "harmonics limited to orders strictly below Nyquist and <= max_harmonic; warning when Nyquist truncates the band and when the band exceeds Nyquist/2 (fewer than 4 samples per period at the highest harmonic)",
+      "non-integer period count flagged: coherent_sampling=false, harmonic amplitudes retained with leakage warning, THD set to None with reason non_integer_periods",
+      "negligible fundamental amplitude -> THD None with reason fundamental_amplitude_near_zero"
+    ],
+    "parsing": [
+      "CSV header exactly time_s + unique non-empty signal columns; rectangular finite numeric rows; UTF-8/BOM/CRLF tolerated; blank trailing lines ignored",
+      "JSON strict number parsing (NaN/Infinity tokens rejected); Time length >= 2; Values row-major, transposed or flat with matching shape; ragged/mismatched rejected",
+      "compact summary JSON metadata cross-checks reported as warnings, never as verification"
+    ],
+    "energy_and_power": [
+      "trapezoidal instantaneous power v*i integration: energy_j and average_power_w",
+      "apparent_power_va = rms_voltage * rms_current; power_factor = average_power_w / apparent_power_va (null if zero)",
+      "optional energy_per_cycle_j = average_power_w / period_hz",
+      "optional numerical agreement check against reference_power trace with rel_tol; not a physical energy-balance claim"
+    ]
+  },
+  "rejected_inputs": [
+    "empty time/signal arrays",
+    "single-sample time arrays",
+    "NaN, +Inf, -Inf, bool or non-numeric values",
+    "duplicate or decreasing timestamps",
+    "signal/time length mismatch",
+    "arrays longer than max_samples or more signals than max_signals",
+    "negative, zero, NaN or infinite fundamental_hz / period_hz",
+    "max_harmonic outside 2..1000",
+    "drop_initial_fraction outside [0, 1), inverted/out-of-range window, or both window and drop fraction > 0",
+    "CSV missing time_s column, duplicate/empty headers, ragged rows, non-finite tokens, no data rows",
+    "JSON with NaN/Infinity constants, ragged Values, incompatible Time/Values shapes, or unsupported structure"
+  ],
+  "harmonic_method": {
+    "grid": "uniform time grid only (after sample-aligned window selection)",
+    "user_fundamental": "given fundamental_hz > 0 and < Nyquist; projection uses trapezoidal Fourier sums over the window after subtracting the trapezoidal mean",
+    "auto_fundamental": "Hann-windowed zero-padded radix-2 FFT magnitude peak on the mean-removed window, then golden-section maximisation of the Hann-windowed single-frequency DFT magnitude within +/-2/(N*dt) of the peak",
+    "amplitude": "peak amplitude A_k = hypot(a_k, b_k); RMS amplitude = A_k / sqrt(2); relative_to_fundamental = A_k / A_1",
+    "thd": "sqrt(sum_{k=2..K} A_k^2) / A_1 using peak harmonic amplitudes A_k from trapezoidal Fourier projection over the analysis window, with K = min(max_harmonic, harmonics strictly below Nyquist)",
+    "bandwidth_caveat": "THD is band-limited to K*max_harmonic or Nyquist, whichever is lower; compare only with the same max_harmonic and sampling rate"
+  },
+  "power_energy_method": {
+    "instantaneous_power": "p[n] = v[n] * i[n]",
+    "energy": "energy_j = sum_n 0.5*(p[n]+p[n+1])*(t[n+1]-t[n]) over the sample-aligned analysis window",
+    "average_power": "energy_j / (t_end - t_start)",
+    "reference_check": "same trapezoidal integral on reference_power trace; relative_difference = |E_vi - E_ref| / max(|E_vi|, |E_ref|) compared with rel_tol"
+  },
+  "example": {
+    "label": "SYNTHETIC_EXAMPLE_NOT_SIMULATION",
+    "is_real_plecs_waveform": false,
+    "simulation_evidence": false,
+    "not_simulation_evidence": true,
+    "warning": "SYNTHETIC_EXAMPLE_NOT_SIMULATION: generated with math.sin for contract demonstration only; NOT a PLECS simulation result and NOT an LLC waveform.",
+    "description": "Pure synthetic 100 kHz sine voltage (DC 5 V + 100 V peak) and current (DC 0.5 A + 10 A peak, lagging 30 deg) over 10 periods, 1001 uniform samples; expected average power = 0.5*100*10*cos(30 deg) + 5*0.5 = 435.5127 W and THD ~ 0.",
+    "input_spec": {
+      "n_samples": 1001,
+      "duration_s": 0.0001,
+      "fundamental_hz": 100000.0,
+      "time_generator": "t[k] = duration_s * k / (n_samples - 1), k = 0..n_samples-1",
+      "v_synth": "5 + 100*sin(2*pi*100000*t)  [V]",
+      "i_synth": "0.5 + 10*sin(2*pi*100000*t - pi/6)  [A]",
+      "analyze_waveform_kwargs": {
+        "fundamental_hz": 100000.0,
+        "max_harmonic": 10,
+        "power_pair": [
+          "v_synth",
+          "i_synth"
+        ],
+        "period_hz": 100000.0
+      },
+      "data_source": "in_memory_synthetic_math_sin_not_pl_ecs"
+    },
+    "output": {
+      "schema_version": "plecs_waveform_analysis_v016",
+      "status": "SYNTHETIC_ONLY",
+      "status_note": "SYNTHETIC_ONLY: statistics were computed from caller-supplied in-memory arrays with no simulation provenance; this is not a PLECS simulation result.",
+      "analysis_kind": "offline_waveform_statistics_harmonics_and_trapezoidal_energy_check",
+      "waveform_parsed": true,
+      "time": {
+        "sample_count": 1001,
+        "interval_count": 1000,
+        "t_start_s": 0.0,
+        "t_end_s": 0.0001,
+        "duration_s": 0.0001,
+        "dt_mean_s": 1.0000000000000001e-07,
+        "dt_min_s": 9.999999999998888e-08,
+        "dt_max_s": 1.0000000000001598e-07,
+        "dt_std_s": 4.297967120318827e-21,
+        "dt_rel_deviation_max": 1.5974511989624068e-13,
+        "is_uniform": true,
+        "uniformity_rel_tol": 0.001,
+        "mean_sample_rate_hz": 10000000.0,
+        "mean_nyquist_hz": 5000000.0
+      },
+      "analysis_window": {
+        "mode": "full",
+        "requested": null,
+        "selection": "sample_aligned_no_resampling",
+        "dropped_initial_fraction": 0.0,
+        "dropped_sample_count": 0,
+        "retained_sample_count": 1001,
+        "t_start_s": 0.0,
+        "t_end_s": 0.0001,
+        "duration_s": 0.0001
+      },
+      "signals": {
+        "v_synth": {
+          "sample_count": 1001,
+          "mean": 4.99999999999999,
+          "dc_offset": 4.99999999999999,
+          "rms": 70.88723439378902,
+          "min": -95.0,
+          "max": 105.0,
+          "peak_to_peak": 200.0,
+          "first": 5.0,
+          "last": 4.999999999999755,
+          "harmonics": {
+            "available": true,
+            "thd": 2.3831071417598622e-15,
+            "thd_percent": 2.3831071417598624e-13,
+            "thd_definition": "sqrt(sum_{k=2..K} A_k^2) / A_1 using peak harmonic amplitudes A_k from trapezoidal Fourier projection over the analysis window, with K = min(max_harmonic, harmonics strictly below Nyquist)",
+            "fundamental_hz": 100000.0,
+            "fundamental_source": "user",
+            "fundamental_estimation": "caller-supplied fundamental frequency",
+            "fundamental_amplitude": 99.99999999999993,
+            "fundamental_amplitude_rms": 70.7106781186547,
+            "dc_component": 4.99999999999999,
+            "harmonics": [
+              {
+                "order": 2,
+                "frequency_hz": 200000.0,
+                "amplitude": 1.8478425413045118e-14,
+                "amplitude_rms": 1.3066219915214033e-14,
+                "relative_to_fundamental": 1.847842541304513e-16,
+                "phase_rad": -0.6758838224609985
+              },
+              {
+                "order": 3,
+                "frequency_hz": 300000.0,
+                "amplitude": 2.5637942498276396e-14,
+                "amplitude_rms": 1.8128762996202013e-14,
+                "relative_to_fundamental": 2.563794249827641e-16,
+                "phase_rad": 2.6576479833998214
+              },
+              {
+                "order": 4,
+                "frequency_hz": 400000.0,
+                "amplitude": 8.200150286757962e-14,
+                "amplitude_rms": 5.798381874515366e-14,
+                "relative_to_fundamental": 8.200150286757968e-16,
+                "phase_rad": 2.2977471911763856
+              },
+              {
+                "order": 5,
+                "frequency_hz": 500000.0,
+                "amplitude": 3.949781026357875e-14,
+                "amplitude_rms": 2.7929169479396148e-14,
+                "relative_to_fundamental": 3.9497810263578777e-16,
+                "phase_rad": 0.3514039768871277
+              },
+              {
+                "order": 6,
+                "frequency_hz": 600000.0,
+                "amplitude": 9.004266848392835e-14,
+                "amplitude_rms": 6.366978148111796e-14,
+                "relative_to_fundamental": 9.004266848392841e-16,
+                "phase_rad": -0.3724321833862724
+              },
+              {
+                "order": 7,
+                "frequency_hz": 700000.0,
+                "amplitude": 7.663811234606612e-14,
+                "amplitude_rms": 5.4191328937239824e-14,
+                "relative_to_fundamental": 7.663811234606618e-16,
+                "phase_rad": -1.8739943798189729
+              },
+              {
+                "order": 8,
+                "frequency_hz": 800000.0,
+                "amplitude": 4.9102544295386274e-14,
+                "amplitude_rms": 3.4720742044780454e-14,
+                "relative_to_fundamental": 4.910254429538631e-16,
+                "phase_rad": 1.8556330421272276
+              },
+              {
+                "order": 9,
+                "frequency_hz": 900000.0,
+                "amplitude": 1.5319276021373916e-13,
+                "amplitude_rms": 1.083236395758197e-13,
+                "relative_to_fundamental": 1.5319276021373927e-15,
+                "phase_rad": 2.392320280313021
+              },
+              {
+                "order": 10,
+                "frequency_hz": 1000000.0,
+                "amplitude": 8.74571475167087e-14,
+                "amplitude_rms": 6.184154207229695e-14,
+                "relative_to_fundamental": 8.745714751670877e-16,
+                "phase_rad": 0.17045291901950696
+              }
+            ],
+            "harmonics_requested_max_order": 10,
+            "harmonics_evaluated_max_order": 10,
+            "thd_bandwidth_hz": 1000000.0,
+            "nyquist_hz": 5000000.0,
+            "sample_rate_hz": 10000000.0,
+            "duration_s": 0.0001,
+            "periods_in_window": 10.0,
+            "coherent_sampling": true,
+            "coherence_tolerance_cycles": 0.01,
+            "uniformity_rel_tol": 0.001,
+            "phase_reference": "start of analysis window",
+            "phase_convention": "y_k(t) ~ A_k * cos(2*pi*k*f0*(t - t_start) - phase_rad); phase_rad = atan2(b_k, a_k)",
+            "reason": null,
+            "warnings": []
+          }
+        },
+        "i_synth": {
+          "sample_count": 1001,
+          "mean": 0.500000000000001,
+          "dc_offset": 0.500000000000001,
+          "rms": 7.0887234393789145,
+          "min": -9.497806834748456,
+          "max": 10.497806834748456,
+          "peak_to_peak": 19.99561366949691,
+          "first": -4.499999999999999,
+          "last": -4.500000000000046,
+          "harmonics": {
+            "available": true,
+            "thd": 2.4539369005862293e-15,
+            "thd_percent": 2.4539369005862295e-13,
+            "thd_definition": "sqrt(sum_{k=2..K} A_k^2) / A_1 using peak harmonic amplitudes A_k from trapezoidal Fourier projection over the analysis window, with K = min(max_harmonic, harmonics strictly below Nyquist)",
+            "fundamental_hz": 100000.0,
+            "fundamental_source": "user",
+            "fundamental_estimation": "caller-supplied fundamental frequency",
+            "fundamental_amplitude": 10.000000000000005,
+            "fundamental_amplitude_rms": 7.071067811865478,
+            "dc_component": 0.500000000000001,
+            "harmonics": [
+              {
+                "order": 2,
+                "frequency_hz": 200000.0,
+                "amplitude": 2.1230351485674404e-15,
+                "amplitude_rms": 1.5012125502494263e-15,
+                "relative_to_fundamental": 2.1230351485674392e-16,
+                "phase_rad": -0.4133632329437884
+              },
+              {
+                "order": 3,
+                "frequency_hz": 300000.0,
+                "amplitude": 1.9308754873631563e-15,
+                "amplitude_rms": 1.3653351507413676e-15,
+                "relative_to_fundamental": 1.9308754873631553e-16,
+                "phase_rad": 2.3482694772923987
+              },
+              {
+                "order": 4,
+                "frequency_hz": 400000.0,
+                "amplitude": 7.098323433056297e-15,
+                "amplitude_rms": 5.019272634569482e-15,
+                "relative_to_fundamental": 7.098323433056293e-16,
+                "phase_rad": 1.986713349834707
+              },
+              {
+                "order": 5,
+                "frequency_hz": 500000.0,
+                "amplitude": 4.809921784021595e-15,
+                "amplitude_rms": 3.401128310458566e-15,
+                "relative_to_fundamental": 4.809921784021592e-16,
+                "phase_rad": -0.12535057505460195
+              },
+              {
+                "order": 6,
+                "frequency_hz": 600000.0,
+                "amplitude": 7.96703256750917e-15,
+                "amplitude_rms": 5.633542754419804e-15,
+                "relative_to_fundamental": 7.967032567509165e-16,
+                "phase_rad": -0.015526705887632148
+              },
+              {
+                "order": 7,
+                "frequency_hz": 700000.0,
+                "amplitude": 1.0325998710147935e-14,
+                "amplitude_rms": 7.301583710469147e-15,
+                "relative_to_fundamental": 1.032599871014793e-15,
+                "phase_rad": -1.7680994138134767
+              },
+              {
+                "order": 8,
+                "frequency_hz": 800000.0,
+                "amplitude": 3.634725015542888e-15,
+                "amplitude_rms": 2.5701387062387552e-15,
+                "relative_to_fundamental": 3.6347250155428856e-16,
+                "phase_rad": 1.6940206011437156
+              },
+              {
+                "order": 9,
+                "frequency_hz": 900000.0,
+                "amplitude": 1.6500758579796914e-14,
+                "amplitude_rms": 1.1667798286496503e-14,
+                "relative_to_fundamental": 1.6500758579796905e-15,
+                "phase_rad": 2.6767609606743417
+              },
+              {
+                "order": 10,
+                "frequency_hz": 1000000.0,
+                "amplitude": 8.052168201568936e-15,
+                "amplitude_rms": 5.693742738584081e-15,
+                "relative_to_fundamental": 8.052168201568932e-16,
+                "phase_rad": 0.33059816608715153
+              }
+            ],
+            "harmonics_requested_max_order": 10,
+            "harmonics_evaluated_max_order": 10,
+            "thd_bandwidth_hz": 1000000.0,
+            "nyquist_hz": 5000000.0,
+            "sample_rate_hz": 10000000.0,
+            "duration_s": 0.0001,
+            "periods_in_window": 10.0,
+            "coherent_sampling": true,
+            "coherence_tolerance_cycles": 0.01,
+            "uniformity_rel_tol": 0.001,
+            "phase_reference": "start of analysis window",
+            "phase_convention": "y_k(t) ~ A_k * cos(2*pi*k*f0*(t - t_start) - phase_rad); phase_rad = atan2(b_k, a_k)",
+            "reason": null,
+            "warnings": []
+          }
+        }
+      },
+      "power": {
+        "voltage_signal": "v_synth",
+        "current_signal": "i_synth",
+        "sample_count": 1001,
+        "duration_s": 0.0001,
+        "t_start_s": 0.0,
+        "t_end_s": 0.0001,
+        "energy_j": 0.04355127018922191,
+        "average_power_w": 435.5127018922191,
+        "rms_voltage": 70.88723439378902,
+        "rms_current": 7.0887234393789145,
+        "apparent_power_va": 502.4999999999993,
+        "power_factor": 0.8666919440641189,
+        "instantaneous_power_min_w": -66.80351096977759,
+        "instantaneous_power_max_w": 1031.9903300259566,
+        "period_hz": 100000.0,
+        "periods_in_window": 10.0,
+        "energy_per_cycle_j": 0.004355127018922191,
+        "integration_method": "trapezoidal_time_weighted",
+        "consistency_check": null,
+        "warnings": []
+      },
+      "source": {
+        "format": "in_memory_arrays",
+        "provenance": "caller_supplied_no_simulation_provenance"
+      },
+      "summary": null,
+      "consistency": null,
+      "validation": {
+        "input_contract_passed": true,
+        "checks_passed": [
+          "time_non_empty",
+          "time_at_least_two_samples",
+          "time_finite",
+          "time_strictly_increasing",
+          "signals_non_empty",
+          "signals_finite",
+          "signal_lengths_match_time",
+          "sample_count_within_limit",
+          "signal_count_within_limit",
+          "analysis_window_valid",
+          "harmonics_uniform_grid_and_nyquist_checked",
+          "power_pair_energy_and_reference_check"
+        ],
+        "max_samples": 200000,
+        "max_signals": 64
+      },
+      "limits": [
+        "NO_CONVERGENCE_CHECK: waveform statistics do not verify PLECS solver convergence, solver tolerances, timestep adequacy or model validity.",
+        "NO_ACCURACY_CHECK: statistics are not compared against theory, another solver or hardware measurements; physical verification stays UNVERIFIED and hardware remains NOT_RELEASED.",
+        "NO_PHYSICAL_ENERGY_BALANCE: trapezoidal v*i integration and the optional reference-power comparison are numerical trace checks only, not a loss, efficiency or energy-balance proof.",
+        "TRAPEZOIDAL_WEIGHTING: mean/RMS/power/energy use trapezoidal time weighting and linear interpolation between samples; harmonic/THD estimation requires a uniform time grid.",
+        "PARSED_ARTIFACTS_UNVERIFIED: parsing a PLECS CSV/JSON artifact proves only that the file was structurally readable; it never promotes simulation results to VERIFIED."
+      ],
+      "warnings": [
+        "SYNTHETIC_ONLY: statistics were computed from caller-supplied in-memory arrays with no simulation provenance; this is not a PLECS simulation result.",
+        "NO_CONVERGENCE_CHECK: waveform statistics do not verify PLECS solver convergence, solver tolerances, timestep adequacy or model validity.",
+        "NO_ACCURACY_CHECK: statistics are not compared against theory, another solver or hardware measurements; physical verification stays UNVERIFIED and hardware remains NOT_RELEASED.",
+        "NO_PHYSICAL_ENERGY_BALANCE: trapezoidal v*i integration and the optional reference-power comparison are numerical trace checks only, not a loss, efficiency or energy-balance proof.",
+        "TRAPEZOIDAL_WEIGHTING: mean/RMS/power/energy use trapezoidal time weighting and linear interpolation between samples; harmonic/THD estimation requires a uniform time grid.",
+        "PARSED_ARTIFACTS_UNVERIFIED: parsing a PLECS CSV/JSON artifact proves only that the file was structurally readable; it never promotes simulation results to VERIFIED."
+      ]
+    }
+  },
+  "limits": [
+    "NO_CONVERGENCE_CHECK: waveform statistics do not verify PLECS solver convergence, solver tolerances, timestep adequacy or model validity.",
+    "NO_ACCURACY_CHECK: statistics are not compared against theory, another solver or hardware measurements; physical verification stays UNVERIFIED and hardware remains NOT_RELEASED.",
+    "NO_PHYSICAL_ENERGY_BALANCE: trapezoidal v*i integration and the optional reference-power comparison are numerical trace checks only, not a loss, efficiency or energy-balance proof.",
+    "TRAPEZOIDAL_WEIGHTING: mean/RMS/power/energy use trapezoidal time weighting and linear interpolation between samples; harmonic/THD estimation requires a uniform time grid.",
+    "PARSED_ARTIFACTS_UNVERIFIED: parsing a PLECS CSV/JSON artifact proves only that the file was structurally readable; it never promotes simulation results to VERIFIED.",
+    "Pure offline analysis: no PLECS RPC, no network, no process launch, no model or preference access.",
+    "Harmonic/THD estimation is disabled (None + reason) on non-uniform grids, fewer than 4 samples, fewer than one fundamental period, fundamental at/above Nyquist, fewer than two harmonics below Nyquist, non-integer period windows (THD only; amplitudes retained with warning) or negligible fundamental amplitude.",
+    "CSV .9g rounding and uniform decimation by the writer are not reversed; decimated CSV may have a shorter final interval and therefore become non-uniform (THD disabled).",
+    "Auto fundamental search is a spectral peak heuristic; strongly multi-harmonic, sub-cycle or non-stationary records may yield an unusable estimate that is then flagged by coherence/period checks.",
+    "Compact summary JSON contains no Time/Values; without a resolvable waveform_csv the parser returns waveform_parsed=false metadata only."
+  ]
+}

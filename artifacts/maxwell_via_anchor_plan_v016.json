@@ -1,0 +1,3059 @@
+{
+  "schema_version": "maxwell_via_anchor_plan_artifact_v1",
+  "plan_schema_version": "maxwell_via_anchor_plan_v1",
+  "artifact_kind": "offline_dry_run_plan_only",
+  "artifact_filename": "maxwell_via_anchor_plan_v016.json",
+  "artifact_size_limit_bytes": 153600,
+  "status": "UNVERIFIED_DRY_RUN_NOT_EXECUTED",
+  "plan_only": true,
+  "executed": false,
+  "solve_included_in_plan": false,
+  "solve_executed": false,
+  "verified_live": false,
+  "is_solver_result": false,
+  "is_rdc_result": false,
+  "is_validation_result": false,
+  "hardware_release_status": "NOT_RELEASED",
+  "solver_context": "Ansys Maxwell 3D on AEDT 2026 R1 / PyAEDT 1.9.0 (future live execution; NOT run by this module)",
+  "api_baseline_note": "Geometry, region, solid current terminal, length-mesh and EddyCurrent setup calls follow the repository PyAEDT 1.9.0 / via3d_runner patterns used by the real V0.1.4 run. DC Conduction solution/setup/report names, multi-point sweep behavior and fields-calculator expressions are candidates that MUST be confirmed by runtime enumeration before any live attempt.",
+  "generated_at_utc": "2026-12-28T15:45:38.070093+00:00",
+  "config": {
+    "project_name": "pmdos_via_anchor_v016",
+    "dc_design_name": "via3d_dc_anchor",
+    "lowfreq_design_name": "via3d_lowfreq_anchor",
+    "balance_design_name": "via3d_balance_100k",
+    "dc_setup_name": "Setup_DC_anchor",
+    "lowfreq_setup_name": "Setup_EC_lowfreq",
+    "balance_setup_name": "Setup_EC_balance",
+    "aedt_version": null,
+    "non_graphical": true,
+    "top_copper_thickness_m": 3.5e-05,
+    "top_copper_width_m": 0.003,
+    "top_copper_length_m": 0.012,
+    "bottom_copper_thickness_m": 3.5e-05,
+    "bottom_copper_width_m": 0.003,
+    "bottom_copper_length_m": 0.012,
+    "via_finished_diameter_m": 0.0003,
+    "via_plating_thickness_m": 2.5e-05,
+    "via_barrel_length_m": 0.0016,
+    "via_layout": "2via",
+    "via_pitch_m": 0.001,
+    "via_pitch_y_m": null,
+    "via_centers_m": null,
+    "copper_material_name": "copper_via3d",
+    "copper_conductivity_s_per_m": 58000000.0,
+    "current_a": 1.0,
+    "lowfreq_frequencies_hz": [
+      100.0,
+      1000.0
+    ],
+    "balance_frequency_hz": 100000.0,
+    "maximum_passes": 12,
+    "minimum_passes": 1,
+    "percent_error": 1.0,
+    "region_padding_percent": 100.0,
+    "mesh_max_length_m": 0.0002,
+    "mesh_max_elements": 150000,
+    "cores": 4
+  },
+  "geometry_summary": {
+    "source": "Via3DConfig.to_geometry_plan() from via3d_runner.py (strict geometry validation reused; primitives copied verbatim, nothing executed)",
+    "model_scope": "TWO_LAYER_COPPER_STRIPS_WITH_VERTICAL_PLATED_VIA_BARRELS_COUPON_NOT_A_TRANSFORMER_NO_CAPTURE_PADS",
+    "units": {
+      "config": "SI (m, S/m, Hz, A)",
+      "geometry_plan": "mm (explicit _mm suffixes; AEDT model_units set to 'mm')",
+      "frequency_api_strings": "AEDT unit strings such as '100kHz' / '1MHz'"
+    },
+    "stackup_mm": {
+      "bottom_copper_z_min_mm": 0.0,
+      "bottom_copper_z_max_mm": 0.035,
+      "dielectric_gap_mm": 1.53,
+      "top_copper_z_min_mm": 1.565,
+      "top_copper_z_max_mm": 1.6,
+      "via_barrel_z_min_mm": 0.0,
+      "via_barrel_z_max_mm": 1.6,
+      "top_copper_length_mm": 12.0,
+      "top_copper_width_mm": 3.0,
+      "top_copper_thickness_mm": 0.035,
+      "bottom_copper_length_mm": 12.0,
+      "bottom_copper_width_mm": 3.0,
+      "bottom_copper_thickness_mm": 0.035
+    },
+    "via_array": {
+      "layout": "2via",
+      "via_count": 2,
+      "positions_source": "auto_from_pitch",
+      "pitch_x_mm": 1.0,
+      "pitch_y_mm": null,
+      "finished_inner_diameter_mm": 0.3,
+      "plating_thickness_mm": 0.025,
+      "outer_diameter_mm": 0.35,
+      "inner_radius_mm": 0.15,
+      "outer_radius_mm": 0.175,
+      "barrel_length_mm": 1.6,
+      "centers_xy_mm": [
+        [
+          5.5,
+          0.0
+        ],
+        [
+          6.5,
+          0.0
+        ]
+      ],
+      "capture_pads_modeled": false,
+      "antipads_modeled": false,
+      "centers_order_note": "2via: [-x, +x]; 3x3: rows y=-pitch,0,+pitch, columns x=-pitch,0,+pitch"
+    },
+    "material": {
+      "name": "copper_via3d",
+      "conductivity_s_per_m": 58000000.0,
+      "rho_ohm_m": 1.724137931034483e-08,
+      "relative_permeability": "not modified by runner (non-magnetic copper assumption; verify in AEDT)"
+    },
+    "region": {
+      "name": "Region",
+      "material": "vacuum",
+      "live_pad_type": "Absolute Offset",
+      "live_pad_value_mm": [
+        0.0,
+        0.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "live_note": "Live override: +/-X padding is zero so x-min terminal faces border the Region (AEDT external terminal requirement); +/-Y/+-Z padding is Absolute Offset."
+    },
+    "terminals": [
+      {
+        "name": "I_in",
+        "object_after_unite": "top_copper",
+        "face_rule": "planar face of united copper body whose centre is nearest the expected point",
+        "expected_face_center_mm": [
+          0.0,
+          0.0,
+          1.5825
+        ],
+        "swap_direction": false,
+        "role": "current enters top strip at x-min face"
+      },
+      {
+        "name": "I_out",
+        "object_after_unite": "top_copper",
+        "face_rule": "planar face of united copper body whose centre is nearest the expected point",
+        "expected_face_center_mm": [
+          0.0,
+          0.0,
+          0.0175
+        ],
+        "swap_direction": true,
+        "role": "current leaves bottom strip at x-min face"
+      }
+    ],
+    "object_operation_counts": {
+      "box": 2,
+      "cylinder": 6,
+      "subtract": 4,
+      "unite": 1,
+      "region": 1
+    },
+    "geometry_operation_count_excluding_region": 13,
+    "united_copper_object": "top_copper",
+    "capture_pads_modeled": false,
+    "antipads_modeled": false,
+    "operation_mapping_note": "box origin_mm/size_mm -> m3d.modeler.create_box(origin=..., sizes=..., name=..., material=...); cylinder base_center_mm/radius_mm/height_mm -> m3d.modeler.create_cylinder(orientation='Z', origin=..., radius=..., height=..., num_sides=0, name=..., material=...); subtract/unite arguments are listed verbatim in geometry_operations. Lengths are mm because modeler.model_units='mm'."
+  },
+  "geometry_operations": [
+    {
+      "order": 1,
+      "op": "box",
+      "name": "top_copper",
+      "material": "copper_via3d",
+      "origin_mm": [
+        0.0,
+        -1.5,
+        1.565
+      ],
+      "size_mm": [
+        12.0,
+        3.0,
+        0.035
+      ],
+      "role": "top copper strip; current inlet terminal on its x-min (x=0) face",
+      "api_target": "m3d.modeler.create_box",
+      "executed": false,
+      "source": "via3d_runner.Via3DConfig.to_geometry_plan().objects (copied; region handled per plan)"
+    },
+    {
+      "order": 2,
+      "op": "box",
+      "name": "bottom_copper",
+      "material": "copper_via3d",
+      "origin_mm": [
+        0.0,
+        -1.5,
+        0.0
+      ],
+      "size_mm": [
+        12.0,
+        3.0,
+        0.035
+      ],
+      "role": "bottom copper strip; current outlet terminal on its x-min (x=0) face",
+      "api_target": "m3d.modeler.create_box",
+      "executed": false,
+      "source": "via3d_runner.Via3DConfig.to_geometry_plan().objects (copied; region handled per plan)"
+    },
+    {
+      "order": 3,
+      "op": "cylinder",
+      "name": "via_0_barrel_outer",
+      "material": "copper_via3d",
+      "orientation": "Z",
+      "base_center_mm": [
+        5.5,
+        0.0,
+        0.0
+      ],
+      "radius_mm": 0.175,
+      "height_mm": 1.6,
+      "num_sides": 0,
+      "role": "via 0 outer copper barrel blank (full stack height)",
+      "api_target": "m3d.modeler.create_cylinder",
+      "executed": false,
+      "source": "via3d_runner.Via3DConfig.to_geometry_plan().objects (copied; region handled per plan)"
+    },
+    {
+      "order": 4,
+      "op": "cylinder",
+      "name": "via_0_hole",
+      "material": "vacuum",
+      "orientation": "Z",
+      "base_center_mm": [
+        5.5,
+        0.0,
+        0.0
+      ],
+      "radius_mm": 0.15,
+      "height_mm": 1.6,
+      "num_sides": 0,
+      "role": "via 0 finished-hole subtraction tool (inner radius)",
+      "api_target": "m3d.modeler.create_cylinder",
+      "executed": false,
+      "source": "via3d_runner.Via3DConfig.to_geometry_plan().objects (copied; region handled per plan)"
+    },
+    {
+      "order": 5,
+      "op": "subtract",
+      "blank": [
+        "via_0_barrel_outer"
+      ],
+      "tool": [
+        "via_0_hole"
+      ],
+      "keep_originals": false,
+      "result": "via_0_barrel_outer becomes annular plated barrel (r_in=0.15 mm, r_out=0.175 mm)",
+      "api_target": "m3d.modeler.subtract",
+      "executed": false,
+      "source": "via3d_runner.Via3DConfig.to_geometry_plan().objects (copied; region handled per plan)"
+    },
+    {
+      "order": 6,
+      "op": "cylinder",
+      "name": "via_0_plate_cutout",
+      "material": "vacuum",
+      "orientation": "Z",
+      "base_center_mm": [
+        5.5,
+        0.0,
+        0.0
+      ],
+      "radius_mm": 0.175,
+      "height_mm": 1.6,
+      "num_sides": 0,
+      "role": "via 0 clearance-hole tool for top and bottom strips (radius = barrel outer radius)",
+      "api_target": "m3d.modeler.create_cylinder",
+      "executed": false,
+      "source": "via3d_runner.Via3DConfig.to_geometry_plan().objects (copied; region handled per plan)"
+    },
+    {
+      "order": 7,
+      "op": "subtract",
+      "blank": [
+        "top_copper",
+        "bottom_copper"
+      ],
+      "tool": [
+        "via_0_plate_cutout"
+      ],
+      "keep_originals": false,
+      "result": "top and bottom strips opened to barrel outer radius at via 0; through-hole stays clear after unite",
+      "api_target": "m3d.modeler.subtract",
+      "executed": false,
+      "source": "via3d_runner.Via3DConfig.to_geometry_plan().objects (copied; region handled per plan)"
+    },
+    {
+      "order": 8,
+      "op": "cylinder",
+      "name": "via_1_barrel_outer",
+      "material": "copper_via3d",
+      "orientation": "Z",
+      "base_center_mm": [
+        6.5,
+        0.0,
+        0.0
+      ],
+      "radius_mm": 0.175,
+      "height_mm": 1.6,
+      "num_sides": 0,
+      "role": "via 1 outer copper barrel blank (full stack height)",
+      "api_target": "m3d.modeler.create_cylinder",
+      "executed": false,
+      "source": "via3d_runner.Via3DConfig.to_geometry_plan().objects (copied; region handled per plan)"
+    },
+    {
+      "order": 9,
+      "op": "cylinder",
+      "name": "via_1_hole",
+      "material": "vacuum",
+      "orientation": "Z",
+      "base_center_mm": [
+        6.5,
+        0.0,
+        0.0
+      ],
+      "radius_mm": 0.15,
+      "height_mm": 1.6,
+      "num_sides": 0,
+      "role": "via 1 finished-hole subtraction tool (inner radius)",
+      "api_target": "m3d.modeler.create_cylinder",
+      "executed": false,
+      "source": "via3d_runner.Via3DConfig.to_geometry_plan().objects (copied; region handled per plan)"
+    },
+    {
+      "order": 10,
+      "op": "subtract",
+      "blank": [
+        "via_1_barrel_outer"
+      ],
+      "tool": [
+        "via_1_hole"
+      ],
+      "keep_originals": false,
+      "result": "via_1_barrel_outer becomes annular plated barrel (r_in=0.15 mm, r_out=0.175 mm)",
+      "api_target": "m3d.modeler.subtract",
+      "executed": false,
+      "source": "via3d_runner.Via3DConfig.to_geometry_plan().objects (copied; region handled per plan)"
+    },
+    {
+      "order": 11,
+      "op": "cylinder",
+      "name": "via_1_plate_cutout",
+      "material": "vacuum",
+      "orientation": "Z",
+      "base_center_mm": [
+        6.5,
+        0.0,
+        0.0
+      ],
+      "radius_mm": 0.175,
+      "height_mm": 1.6,
+      "num_sides": 0,
+      "role": "via 1 clearance-hole tool for top and bottom strips (radius = barrel outer radius)",
+      "api_target": "m3d.modeler.create_cylinder",
+      "executed": false,
+      "source": "via3d_runner.Via3DConfig.to_geometry_plan().objects (copied; region handled per plan)"
+    },
+    {
+      "order": 12,
+      "op": "subtract",
+      "blank": [
+        "top_copper",
+        "bottom_copper"
+      ],
+      "tool": [
+        "via_1_plate_cutout"
+      ],
+      "keep_originals": false,
+      "result": "top and bottom strips opened to barrel outer radius at via 1; through-hole stays clear after unite",
+      "api_target": "m3d.modeler.subtract",
+      "executed": false,
+      "source": "via3d_runner.Via3DConfig.to_geometry_plan().objects (copied; region handled per plan)"
+    },
+    {
+      "order": 13,
+      "op": "unite",
+      "assignment": [
+        "top_copper",
+        "bottom_copper",
+        "via_0_barrel_outer",
+        "via_1_barrel_outer"
+      ],
+      "purge": false,
+      "keep_originals": false,
+      "result_name": "top_copper",
+      "role": "merge strips and annular barrels into one conducting copper body",
+      "api_target": "m3d.modeler.unite",
+      "executed": false,
+      "source": "via3d_runner.Via3DConfig.to_geometry_plan().objects (copied; region handled per plan)"
+    }
+  ],
+  "dc_anchor_plan": {
+    "plan_id": "dc_conduction_anchor",
+    "plan_kind": "dc_conduction_anchor",
+    "status": "UNVERIFIED_DRY_RUN_NOT_EXECUTED",
+    "executed": false,
+    "solve_executed": false,
+    "is_solver_result": false,
+    "purpose": "Real 3D DC resistance anchor R_dc on the same 2via coupon geometry: the missing benchmark identified by the V0.1.5 analytical review.",
+    "solver_context": {
+      "tool": "Ansys Maxwell 3D",
+      "solution_type": "DCConduction",
+      "solution_type_candidates": [
+        "DCConduction",
+        "DC Conduction"
+      ],
+      "solution_type_status": "candidate strings; enumerate valid Maxwell 3D solution types on the installed PyAEDT/AEDT at runtime before any live attempt",
+      "project_name": "pmdos_via_anchor_v016",
+      "design_name": "via3d_dc_anchor",
+      "setup_name": "Setup_DC_anchor",
+      "aedt_version": null,
+      "non_graphical": true
+    },
+    "workdir_placeholder": "<TEMP>/<run>_tmp/dc_conduction_anchor",
+    "operating_point": {
+      "mode": "DC",
+      "frequency_hz": 0.0,
+      "current_a": 1.0,
+      "current_meaning": "DC current in amperes (not a phasor; no peak/RMS ambiguity)",
+      "loss_law": "P_dc = I_dc**2 * R_dc; R_dc = P_dc / I_dc**2 (NO peak-phasor factor 2)"
+    },
+    "geometry_reference": {
+      "shared_operations": "geometry_operations",
+      "geometry_operation_count_excluding_region": 13,
+      "same_coupon_as_v014": "same geometry parameters as configured; see relation_to_existing_v014_v015"
+    },
+    "mesh": {
+      "target": "m3d.mesh.assign_length_mesh",
+      "assignment": [
+        "top_copper"
+      ],
+      "inside_selection": true,
+      "operation_name": "Length_Copper",
+      "mesh_max_length_m": 0.0002,
+      "mesh_max_length_mm": 0.2,
+      "mesh_max_elements": 150000,
+      "length_mesh_configured": true,
+      "matches_v014_coarse_settings": true,
+      "v014_observed_mesh_note": "V0.1.4 requested Length_Copper maximum_length=0.2 mm (maximum_elements=150000); meshstats reported copper max edge 0.253156 mm, RMS 0.158448 mm, 31085 copper tets. The length control semantics vs observed edge length remain an open mesh check item.",
+      "note": "Plan input only; no mesh is created and no convergence is claimed."
+    },
+    "boundary": {
+      "region": {
+        "name": "Region",
+        "material": "vacuum",
+        "target": "m3d.modeler.create_region",
+        "kwargs": {
+          "pad_value": [
+            0.0,
+            0.0,
+            6.0,
+            6.0,
+            6.0,
+            6.0
+          ],
+          "pad_type": "Absolute Offset",
+          "name": "Region"
+        },
+        "live_pad_mm": [
+          0.0,
+          0.0,
+          6.0,
+          6.0,
+          6.0,
+          6.0
+        ],
+        "api_baseline_status": "v014_live_runner_pattern",
+        "note": "Zero +/-X padding so both x-min current terminal faces border the Region; +/-Y and +/-Z use Absolute Offset; same region pattern as the successful V0.1.4 live run."
+      },
+      "eddy_effects": {
+        "applicable": false,
+        "enable_eddy_effects": null,
+        "reason": "DC conduction: no induced eddy currents; eddy_effects_on is not part of this plan"
+      },
+      "other_boundaries": "Only the two solid Current terminals on the x-min faces; remaining copper surfaces are natural insulating boundaries. Confirm DC Conduction terminal/insulation defaults at runtime."
+    },
+    "excitation": {
+      "type": "conduction_current_terminal_faces",
+      "current_a": 1.0,
+      "current_meaning": "DC current in amperes (not a phasor)",
+      "phase": "0deg",
+      "solid": true,
+      "terminals": [
+        {
+          "name": "I_in",
+          "object_after_unite": "top_copper",
+          "face_rule": "planar face of united copper body whose centre is nearest the expected point",
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            1.5825
+          ],
+          "swap_direction": false,
+          "role": "current enters top strip at x-min face"
+        },
+        {
+          "name": "I_out",
+          "object_after_unite": "top_copper",
+          "face_rule": "planar face of united copper body whose centre is nearest the expected point",
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            0.0175
+          ],
+          "swap_direction": true,
+          "role": "current leaves bottom strip at x-min face"
+        }
+      ],
+      "face_resolution_rule": "Resolve the planar face of the united copper body nearest expected_face_center_mm at runtime; face ids are never assumed. V0.1.4 observed face ids 10 (top inlet) and 38 (bottom outlet) are quoted reference only.",
+      "api_calls": [
+        {
+          "target": "m3d.assign_current",
+          "kwargs": {
+            "assignment": [
+              "<runtime-resolved planar face id nearest expected_face_center_mm>"
+            ],
+            "expected_face_center_mm": [
+              0.0,
+              0.0,
+              1.5825
+            ],
+            "amplitude": 1.0,
+            "phase": "0deg",
+            "solid": true,
+            "swap_direction": false,
+            "name": "I_in"
+          },
+          "terminal": "I_in",
+          "role": "current enters top strip at x-min face",
+          "face_id_resolved": false
+        },
+        {
+          "target": "m3d.assign_current",
+          "kwargs": {
+            "assignment": [
+              "<runtime-resolved planar face id nearest expected_face_center_mm>"
+            ],
+            "expected_face_center_mm": [
+              0.0,
+              0.0,
+              0.0175
+            ],
+            "amplitude": 1.0,
+            "phase": "0deg",
+            "solid": true,
+            "swap_direction": true,
+            "name": "I_out"
+          },
+          "terminal": "I_out",
+          "role": "current leaves bottom strip at x-min face",
+          "face_id_resolved": false
+        }
+      ],
+      "swap_direction_note": "I_in uses swap_direction=False at the top x-min face; I_out uses swap_direction=True at the bottom x-min face (V0.1.4 live pattern); verify current direction signs from extracted quantities."
+    },
+    "setup": {
+      "create_setup_kwargs_candidates": [
+        {
+          "name": "Setup_DC_anchor",
+          "setup_type": "DCConduction"
+        },
+        {
+          "name": "Setup_DC_anchor",
+          "setup_type": "DC Conduction"
+        }
+      ],
+      "props_after_create_candidates": {
+        "MaximumPasses": 12,
+        "MinimumPasses": 1,
+        "PercentError": 1.0
+      },
+      "props_status": "property names for DC Conduction setup are candidates; confirm at runtime",
+      "then": [
+        "setup.update()",
+        "read back setup.props and fail on mismatch"
+      ],
+      "frequency_string": null,
+      "sweep": null,
+      "cores": 4
+    },
+    "report_quantity_candidates": [
+      {
+        "name": "ohmic_loss_total_w",
+        "category_candidates": [
+          "DC Conduction",
+          "Electric",
+          "DCConduction"
+        ],
+        "expression_candidates": [
+          "OhmicLoss",
+          "Ohmic_Loss",
+          "SolidLoss"
+        ],
+        "unit": "W",
+        "meaning": "Total ohmic loss in the united copper body for the DC current excitation.",
+        "status": "candidate_category_and_expression_names_not_verified"
+      },
+      {
+        "name": "terminal_voltage_drop_v",
+        "category_candidates": [
+          "DC Conduction",
+          "Electric",
+          "DCConduction"
+        ],
+        "method_candidates": [
+          "fields calculator line integral of E between the two terminal faces (DC: conservative field, path-independent)",
+          "electrostatic potential difference between terminal faces if exposed as a report quantity"
+        ],
+        "unit": "V",
+        "meaning": "DC potential drop between top inlet and bottom outlet along the current path.",
+        "status": "candidate_method_not_verified"
+      }
+    ],
+    "report_enumeration_call": {
+      "target": "m3d.post.available_report_quantities",
+      "kwargs": {
+        "report_category": "<category candidate>",
+        "display_type": "Data Table"
+      },
+      "executed": false,
+      "note": "Enumerate categories/quantities at runtime; do not assume expression names."
+    },
+    "report_extraction_call": {
+      "target": "m3d.post.get_solution_data",
+      "kwargs": {
+        "expressions": "<enumerated expression>",
+        "report_category": "<active category>"
+      },
+      "then": "get_expression_data(expression=..., formula='real', convert_to_SI=True)",
+      "executed": false
+    },
+    "derived_quantities": [
+      {
+        "name": "R_dc_from_loss_ohm",
+        "formula": "P_dc_w / current_a**2",
+        "computed_by_this_plan": false,
+        "preconditions": [
+          "loss integrated over the whole united copper body",
+          "DC current convention confirmed (no factor 2)",
+          "convergence and KCL checks passed"
+        ]
+      },
+      {
+        "name": "R_dc_from_voltage_ohm",
+        "formula": "abs(V_in - V_out) / current_a",
+        "computed_by_this_plan": false,
+        "preconditions": [
+          "terminal voltage defined unambiguously in DC Conduction"
+        ]
+      },
+      {
+        "name": "R_dc_loss_vs_voltage_relative_diff",
+        "formula": "abs(R_dc_from_loss_ohm - R_dc_from_voltage_ohm) / R_dc_from_loss_ohm",
+        "computed_by_this_plan": false
+      }
+    ],
+    "acceptance_criterion_ids": [
+      "KCL-01",
+      "DC-01",
+      "CONV-01",
+      "PROV-01"
+    ],
+    "api_uncertainty_notes": [
+      "Solution-type string ('DCConduction' vs 'DC Conduction') must be enumerated at runtime.",
+      "Setup type and setup property names for DC Conduction are candidates.",
+      "Report category/quantity names (OhmicLoss/Ohmic_Loss/SolidLoss) and voltage extraction method are candidates.",
+      "No DC Conduction call in this module has been executed or checked against a live AEDT session."
+    ],
+    "fallback_if_dc_api_unavailable": "If the DC Conduction API cannot be confirmed, the 100 Hz low-frequency EddyCurrent anchor remains the quasi-DC fallback; record the missing DC Conduction solve as a gap instead of labelling R_ac(100 Hz) as a DC Conduction result.",
+    "operations": [
+      {
+        "order": 1,
+        "executed": false,
+        "op": "construct",
+        "target": "ansys.aedt.core.Maxwell3d",
+        "kwargs": {
+          "project": "<workdir>/pmdos_via_anchor_v016.aedt",
+          "design": "via3d_dc_anchor",
+          "solution_type": "DCConduction",
+          "version": null,
+          "non_graphical": true,
+          "new_desktop": true,
+          "close_on_exit": true
+        },
+        "api_baseline_status": "candidate_requires_runtime_validation",
+        "kwargs_candidates": [
+          {
+            "project": "<workdir>/pmdos_via_anchor_v016.aedt",
+            "design": "via3d_dc_anchor",
+            "solution_type": "DCConduction",
+            "version": null,
+            "non_graphical": true,
+            "new_desktop": true,
+            "close_on_exit": true
+          },
+          {
+            "project": "<workdir>/pmdos_via_anchor_v016.aedt",
+            "design": "via3d_dc_anchor",
+            "solution_type": "DC Conduction",
+            "version": null,
+            "non_graphical": true,
+            "new_desktop": true,
+            "close_on_exit": true
+          }
+        ]
+      },
+      {
+        "order": 2,
+        "executed": false,
+        "op": "set_attribute",
+        "target": "m3d.modeler.model_units",
+        "value": "mm",
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 3,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.materials.add_material",
+        "kwargs": {
+          "name": "copper_via3d"
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 4,
+        "executed": false,
+        "op": "set_attribute",
+        "target": "material.conductivity",
+        "value": 58000000.0,
+        "unit": "S/m",
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 5,
+        "executed": false,
+        "op": "call",
+        "target": "material.update",
+        "kwargs": {},
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 6,
+        "executed": false,
+        "op": "reuse",
+        "target": "geometry_operations",
+        "note": "Replay geometry_operations (box/cylinder/subtract/unite entries, all executed=False) in listed order to build the united copper body top_copper; then create the Region below."
+      },
+      {
+        "order": 7,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.modeler.create_region",
+        "kwargs": {
+          "pad_value": [
+            0.0,
+            0.0,
+            6.0,
+            6.0,
+            6.0,
+            6.0
+          ],
+          "pad_type": "Absolute Offset",
+          "name": "Region"
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 8,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.assign_current",
+        "terminal": "I_in",
+        "kwargs": {
+          "assignment": [
+            "<runtime-resolved planar face id nearest expected_face_center_mm>"
+          ],
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            1.5825
+          ],
+          "amplitude": 1.0,
+          "phase": "0deg",
+          "solid": true,
+          "swap_direction": false,
+          "name": "I_in"
+        },
+        "face_id_resolved": false,
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 9,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.assign_current",
+        "terminal": "I_out",
+        "kwargs": {
+          "assignment": [
+            "<runtime-resolved planar face id nearest expected_face_center_mm>"
+          ],
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            0.0175
+          ],
+          "amplitude": 1.0,
+          "phase": "0deg",
+          "solid": true,
+          "swap_direction": true,
+          "name": "I_out"
+        },
+        "face_id_resolved": false,
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 10,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.mesh.assign_length_mesh",
+        "kwargs": {
+          "assignment": [
+            "top_copper"
+          ],
+          "inside_selection": true,
+          "maximum_length": "0.2mm",
+          "maximum_elements": 150000,
+          "name": "Length_Copper"
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 11,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.create_setup",
+        "kwargs": {
+          "name": "Setup_DC_anchor",
+          "setup_type": "DCConduction"
+        },
+        "kwargs_candidates": [
+          {
+            "name": "Setup_DC_anchor",
+            "setup_type": "DCConduction"
+          },
+          {
+            "name": "Setup_DC_anchor",
+            "setup_type": "DC Conduction"
+          }
+        ],
+        "api_baseline_status": "candidate_requires_runtime_validation"
+      },
+      {
+        "order": 12,
+        "executed": false,
+        "op": "set_attributes",
+        "target": "setup.props",
+        "values": {
+          "MaximumPasses": 12,
+          "MinimumPasses": 1,
+          "PercentError": 1.0
+        },
+        "note": "DC Conduction setup property names are candidates; confirm on runtime enumeration",
+        "api_baseline_status": "candidate_requires_runtime_validation"
+      },
+      {
+        "order": 13,
+        "executed": false,
+        "op": "call",
+        "target": "setup.update",
+        "kwargs": {},
+        "api_baseline_status": "candidate_requires_runtime_validation"
+      },
+      {
+        "order": 14,
+        "executed": false,
+        "op": "readback",
+        "target": "setup.props + solver status",
+        "note": "After setup.update, read back props and fail on mismatch; confirm the solver status flag for DC Conduction before accepting any value.",
+        "api_baseline_status": "candidate_requires_runtime_validation"
+      },
+      {
+        "order": 15,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.save_project",
+        "kwargs": {
+          "file_name": "<workdir>/pmdos_via_anchor_v016.aedt",
+          "overwrite": true
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 16,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.release_desktop",
+        "kwargs": {
+          "close_projects": true,
+          "close_desktop": true
+        },
+        "always_in_finally": true,
+        "api_baseline_status": "v014_live_runner_pattern"
+      }
+    ]
+  },
+  "lowfreq_anchor_plan": {
+    "plan_id": "lowfreq_eddy_current_anchor",
+    "plan_kind": "lowfreq_eddy_current_anchor",
+    "status": "UNVERIFIED_DRY_RUN_NOT_EXECUTED",
+    "executed": false,
+    "solve_executed": false,
+    "is_solver_result": false,
+    "purpose": "Low-frequency linear-band EddyCurrent anchor points (default 100 Hz and 1 kHz) where SolidLoss -> R_ac(f) should approach the same-geometry R_dc and confirm the amplitude convention.",
+    "solver_context": {
+      "tool": "Ansys Maxwell 3D",
+      "solution_type": "EddyCurrent",
+      "solution_type_candidates": [
+        "EddyCurrent"
+      ],
+      "solution_type_status": "same solution type as the successful V0.1.4 run (requested 'EddyCurrent', runtime 'AC Magnetic')",
+      "project_name": "pmdos_via_anchor_v016",
+      "design_name": "via3d_lowfreq_anchor",
+      "setup_name": "Setup_EC_lowfreq",
+      "aedt_version": null,
+      "non_graphical": true
+    },
+    "workdir_placeholder": "<TEMP>/<run>_tmp/lowfreq_eddy_current_anchor",
+    "operating_point": {
+      "mode": "EddyCurrent",
+      "frequencies_hz": [
+        100.0,
+        1000.0
+      ],
+      "frequencies_khz": [
+        0.1,
+        1.0
+      ],
+      "lowfreq_step_hz": 900.0,
+      "current_a": 1.0,
+      "current_meaning": "numeric assign_current amplitude; V0.1.4 convention is peak phasor (to be confirmed by comparing this low-frequency anchor with the DC Conduction R_dc)",
+      "loss_convention": "SolidLoss is time-average power; R_ac(f) = 2 * P_solid(f) / I_peak**2",
+      "r_ac_formula": "R_ac(f) = 2 * P_solid(f) / I_peak**2",
+      "r_dc_comparison_formula": "R_ac(f_low) / R_dc -> expected ~1 in the electrically thin band"
+    },
+    "geometry_reference": {
+      "shared_operations": "geometry_operations",
+      "geometry_operation_count_excluding_region": 13
+    },
+    "mesh": {
+      "target": "m3d.mesh.assign_length_mesh",
+      "assignment": [
+        "top_copper"
+      ],
+      "inside_selection": true,
+      "operation_name": "Length_Copper",
+      "mesh_max_length_m": 0.0002,
+      "mesh_max_length_mm": 0.2,
+      "mesh_max_elements": 150000,
+      "length_mesh_configured": true,
+      "matches_v014_coarse_settings": true,
+      "v014_observed_mesh_note": "V0.1.4 requested Length_Copper maximum_length=0.2 mm (maximum_elements=150000); meshstats reported copper max edge 0.253156 mm, RMS 0.158448 mm, 31085 copper tets. The length control semantics vs observed edge length remain an open mesh check item.",
+      "note": "Plan input only; no mesh is created and no convergence is claimed."
+    },
+    "boundary": {
+      "region": {
+        "name": "Region",
+        "material": "vacuum",
+        "target": "m3d.modeler.create_region",
+        "kwargs": {
+          "pad_value": [
+            0.0,
+            0.0,
+            6.0,
+            6.0,
+            6.0,
+            6.0
+          ],
+          "pad_type": "Absolute Offset",
+          "name": "Region"
+        },
+        "live_pad_mm": [
+          0.0,
+          0.0,
+          6.0,
+          6.0,
+          6.0,
+          6.0
+        ],
+        "api_baseline_status": "v014_live_runner_pattern",
+        "note": "Zero +/-X padding so both x-min current terminal faces border the Region; +/-Y and +/-Z use Absolute Offset; same region pattern as the successful V0.1.4 live run."
+      },
+      "eddy_effects": {
+        "applicable": true,
+        "target": "m3d.eddy_effects_on",
+        "kwargs": {
+          "assignment": [
+            "top_copper"
+          ],
+          "enable_eddy_effects": true,
+          "enable_displacement_current": false
+        },
+        "api_baseline_status": "v014_live_runner_pattern",
+        "note": "united copper conductor with eddy effects on and displacement current off"
+      },
+      "other_boundaries": "natural boundaries (no symmetry/PMC); terminals border the Region at x=0"
+    },
+    "excitation": {
+      "type": "conduction_current_terminal_faces",
+      "current_a": 1.0,
+      "current_meaning": "numeric assign_current amplitude; peak phasor per V0.1.4 convention (to be confirmed)",
+      "phase": "0deg",
+      "solid": true,
+      "terminals": [
+        {
+          "name": "I_in",
+          "object_after_unite": "top_copper",
+          "face_rule": "planar face of united copper body whose centre is nearest the expected point",
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            1.5825
+          ],
+          "swap_direction": false,
+          "role": "current enters top strip at x-min face"
+        },
+        {
+          "name": "I_out",
+          "object_after_unite": "top_copper",
+          "face_rule": "planar face of united copper body whose centre is nearest the expected point",
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            0.0175
+          ],
+          "swap_direction": true,
+          "role": "current leaves bottom strip at x-min face"
+        }
+      ],
+      "face_resolution_rule": "Resolve the planar face of the united copper body nearest expected_face_center_mm at runtime; face ids are never assumed. V0.1.4 observed face ids 10 (top inlet) and 38 (bottom outlet) are quoted reference only.",
+      "api_calls": [
+        {
+          "target": "m3d.assign_current",
+          "kwargs": {
+            "assignment": [
+              "<runtime-resolved planar face id nearest expected_face_center_mm>"
+            ],
+            "expected_face_center_mm": [
+              0.0,
+              0.0,
+              1.5825
+            ],
+            "amplitude": 1.0,
+            "phase": "0deg",
+            "solid": true,
+            "swap_direction": false,
+            "name": "I_in"
+          },
+          "terminal": "I_in",
+          "role": "current enters top strip at x-min face",
+          "face_id_resolved": false
+        },
+        {
+          "target": "m3d.assign_current",
+          "kwargs": {
+            "assignment": [
+              "<runtime-resolved planar face id nearest expected_face_center_mm>"
+            ],
+            "expected_face_center_mm": [
+              0.0,
+              0.0,
+              0.0175
+            ],
+            "amplitude": 1.0,
+            "phase": "0deg",
+            "solid": true,
+            "swap_direction": true,
+            "name": "I_out"
+          },
+          "terminal": "I_out",
+          "role": "current leaves bottom strip at x-min face",
+          "face_id_resolved": false
+        }
+      ],
+      "swap_direction_note": "I_in uses swap_direction=False at the top x-min face; I_out uses swap_direction=True at the bottom x-min face (V0.1.4 live pattern); verify current direction signs from extracted quantities."
+    },
+    "setup": {
+      "create_setup_kwargs": {
+        "name": "Setup_EC_lowfreq",
+        "setup_type": "EddyCurrent"
+      },
+      "props_after_create": {
+        "Frequency": "100Hz",
+        "MaximumPasses": 12,
+        "MinimumPasses": 1,
+        "PercentError": 1.0
+      },
+      "then": [
+        "setup.update()",
+        "read back setup.props and fail on mismatch"
+      ],
+      "sweep": {
+        "target": "setup.add_eddy_current_sweep",
+        "kwargs": {
+          "sweep_type": "LinearStep",
+          "start_frequency": 100.0,
+          "stop_frequency": 1000.0,
+          "step_size": 900.0,
+          "units": "Hz",
+          "clear": true,
+          "save_all_fields": false
+        },
+        "expected_points_hz": [
+          100.0,
+          1000.0
+        ],
+        "api_baseline_status": "pyaedt_1_9_runner_pattern_not_live_exercised_for_multi_point_sweep",
+        "fallback": "If add_eddy_current_sweep is rejected, create one single-frequency EddyCurrent setup per anchor frequency on the same geometry.",
+        "executed": false
+      },
+      "fallback_single_frequency_setups": [
+        "Setup_EC_100Hz",
+        "Setup_EC_1kHz"
+      ],
+      "frequency_points_hz": [
+        100.0,
+        1000.0
+      ],
+      "cores": 4
+    },
+    "lowfreq_band_checks": {
+      "band_limits_hz": [
+        1.0,
+        5000.0
+      ],
+      "max_thickness_over_skin_depth_allowed": 0.1,
+      "skin_depth_rows": [
+        {
+          "role": "lowfreq_anchor",
+          "frequency_hz": 100.0,
+          "frequency_khz": 0.1,
+          "skin_depth_m": 0.006608549310080563,
+          "skin_depth_mm": 6.60854931008,
+          "thickest_copper_m": 3.5e-05,
+          "thickest_copper_mm": 0.035,
+          "thickness_over_skin_depth": 0.005296169909273677
+        },
+        {
+          "role": "lowfreq_anchor",
+          "frequency_hz": 1000.0,
+          "frequency_khz": 1.0,
+          "skin_depth_m": 0.002089806784938892,
+          "skin_depth_mm": 2.08980678494,
+          "thickest_copper_m": 3.5e-05,
+          "thickest_copper_mm": 0.035,
+          "thickness_over_skin_depth": 0.01674795978855214
+        }
+      ],
+      "status": "L0 analytical check passed by config validation; not a solver result"
+    },
+    "report_quantity_candidates": [
+      {
+        "name": "solid_loss_total_w",
+        "category_candidates": [
+          "AC Magnetic",
+          "EddyCurrent"
+        ],
+        "expression_candidates": [
+          "SolidLoss"
+        ],
+        "unit": "W",
+        "meaning": "time-average solid (ohmic + eddy) loss over the united copper body at each anchor frequency",
+        "status": "expression observed in V0.1.4 live run; raw .sd SL(<W>) is authoritative"
+      },
+      {
+        "name": "core_loss_sanity_w",
+        "category_candidates": [
+          "AC Magnetic",
+          "EddyCurrent"
+        ],
+        "expression_candidates": [
+          "CoreLoss"
+        ],
+        "unit": "W",
+        "expected": "~0 for this copper-only non-magnetic coupon (V0.1.4 observed 0.0)"
+      },
+      {
+        "name": "stranded_loss_sanity_w",
+        "category_candidates": [
+          "AC Magnetic",
+          "EddyCurrent"
+        ],
+        "expression_candidates": [
+          "StrandedLoss",
+          "StrandedLossAC",
+          "StrandedLossR"
+        ],
+        "unit": "W",
+        "expected": "~0; excitation is solid, V0.1.4 observed 0.0 for all three"
+      }
+    ],
+    "report_enumeration_call": {
+      "target": "m3d.post.available_report_quantities",
+      "kwargs": {
+        "report_category": "<category candidate>",
+        "display_type": "Data Table"
+      },
+      "executed": false,
+      "note": "Enumerate categories/quantities at runtime; do not assume expression names."
+    },
+    "report_extraction_call": {
+      "target": "m3d.post.get_solution_data",
+      "kwargs": {
+        "expressions": "<enumerated expression>",
+        "report_category": "<active category>"
+      },
+      "then": "get_expression_data(expression=..., formula='real', convert_to_SI=True)",
+      "executed": false
+    },
+    "derived_quantities": [
+      {
+        "name": "R_ac_lowfreq_ohm",
+        "formula": "2 * P_solid_w(f) / current_a**2",
+        "per_frequency_hz": [
+          100.0,
+          1000.0
+        ],
+        "computed_by_this_plan": false
+      },
+      {
+        "name": "R_ac_lowfreq_over_R_dc",
+        "formula": "R_ac_lowfreq_ohm / R_dc_from_dc_conduction_ohm",
+        "computed_by_this_plan": false
+      },
+      {
+        "name": "lowfreq_loss_ratio_vs_dc",
+        "formula": "P_solid_w(f_low) / P_dc_w (expected ~0.5 under peak-phasor time-average convention)",
+        "computed_by_this_plan": false
+      }
+    ],
+    "acceptance_criterion_ids": [
+      "KCL-01",
+      "LF-01",
+      "PHYS-01",
+      "PHYS-02",
+      "CONV-01",
+      "PROV-01"
+    ],
+    "api_uncertainty_notes": [
+      "EddyCurrent setup/Frequency/props/SolidLoss extraction follow the V0.1.4 live pattern.",
+      "Multi-point add_eddy_current_sweep was NOT live-exercised by V0.1.4 (single frequency); fallback is separate single-frequency setups.",
+      "Low-frequency solver conditioning and achievable convergence at 100 Hz / 1 kHz are unverified for this coupon."
+    ],
+    "operations": [
+      {
+        "order": 1,
+        "executed": false,
+        "op": "construct",
+        "target": "ansys.aedt.core.Maxwell3d",
+        "kwargs": {
+          "project": "<workdir>/pmdos_via_anchor_v016.aedt",
+          "design": "via3d_lowfreq_anchor",
+          "solution_type": "EddyCurrent",
+          "version": null,
+          "non_graphical": true,
+          "new_desktop": true,
+          "close_on_exit": true
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 2,
+        "executed": false,
+        "op": "set_attribute",
+        "target": "m3d.modeler.model_units",
+        "value": "mm",
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 3,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.materials.add_material",
+        "kwargs": {
+          "name": "copper_via3d"
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 4,
+        "executed": false,
+        "op": "set_attribute",
+        "target": "material.conductivity",
+        "value": 58000000.0,
+        "unit": "S/m",
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 5,
+        "executed": false,
+        "op": "call",
+        "target": "material.update",
+        "kwargs": {},
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 6,
+        "executed": false,
+        "op": "reuse",
+        "target": "geometry_operations",
+        "note": "Replay geometry_operations (box/cylinder/subtract/unite entries, all executed=False) in listed order to build the united copper body top_copper; then create the Region below."
+      },
+      {
+        "order": 7,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.modeler.create_region",
+        "kwargs": {
+          "pad_value": [
+            0.0,
+            0.0,
+            6.0,
+            6.0,
+            6.0,
+            6.0
+          ],
+          "pad_type": "Absolute Offset",
+          "name": "Region"
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 8,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.eddy_effects_on",
+        "kwargs": {
+          "assignment": [
+            "top_copper"
+          ],
+          "enable_eddy_effects": true,
+          "enable_displacement_current": false
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 9,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.assign_current",
+        "terminal": "I_in",
+        "kwargs": {
+          "assignment": [
+            "<runtime-resolved planar face id nearest expected_face_center_mm>"
+          ],
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            1.5825
+          ],
+          "amplitude": 1.0,
+          "phase": "0deg",
+          "solid": true,
+          "swap_direction": false,
+          "name": "I_in"
+        },
+        "face_id_resolved": false,
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 10,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.assign_current",
+        "terminal": "I_out",
+        "kwargs": {
+          "assignment": [
+            "<runtime-resolved planar face id nearest expected_face_center_mm>"
+          ],
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            0.0175
+          ],
+          "amplitude": 1.0,
+          "phase": "0deg",
+          "solid": true,
+          "swap_direction": true,
+          "name": "I_out"
+        },
+        "face_id_resolved": false,
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 11,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.mesh.assign_length_mesh",
+        "kwargs": {
+          "assignment": [
+            "top_copper"
+          ],
+          "inside_selection": true,
+          "maximum_length": "0.2mm",
+          "maximum_elements": 150000,
+          "name": "Length_Copper"
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 12,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.create_setup",
+        "kwargs": {
+          "name": "Setup_EC_lowfreq",
+          "setup_type": "EddyCurrent"
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 13,
+        "executed": false,
+        "op": "set_attributes",
+        "target": "setup.props",
+        "values": {
+          "Frequency": "100Hz",
+          "MaximumPasses": 12,
+          "MinimumPasses": 1,
+          "PercentError": 1.0
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 14,
+        "executed": false,
+        "op": "call",
+        "target": "setup.update",
+        "kwargs": {},
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 15,
+        "executed": false,
+        "op": "call",
+        "target": "setup.add_eddy_current_sweep",
+        "kwargs": {
+          "sweep_type": "LinearStep",
+          "start_frequency": 100.0,
+          "stop_frequency": 1000.0,
+          "step_size": 900.0,
+          "units": "Hz",
+          "clear": true,
+          "save_all_fields": false
+        },
+        "expected_points_hz": [
+          100.0,
+          1000.0
+        ],
+        "api_baseline_status": "pyaedt_1_9_runner_pattern_not_live_exercised_for_multi_point_sweep"
+      },
+      {
+        "order": 16,
+        "executed": false,
+        "op": "readback",
+        "target": "setup.props + sweep + solver status",
+        "note": "After setup.update and optional sweep creation, read back setup.props/sweep points and fail on mismatch; solver status must be confirmed before accepting losses.",
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 17,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.save_project",
+        "kwargs": {
+          "file_name": "<workdir>/pmdos_via_anchor_v016.aedt",
+          "overwrite": true
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 18,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.release_desktop",
+        "kwargs": {
+          "close_projects": true,
+          "close_desktop": true
+        },
+        "always_in_finally": true,
+        "api_baseline_status": "v014_live_runner_pattern"
+      }
+    ]
+  },
+  "balance_100k_postprocess_plan": {
+    "plan_id": "balance_100k_postprocess",
+    "plan_kind": "balance_100k_postprocess",
+    "status": "UNVERIFIED_DRY_RUN_NOT_EXECUTED",
+    "executed": false,
+    "solve_executed": false,
+    "is_solver_result": false,
+    "purpose": "100 kHz terminal current-surface / via-share / voltage-drop / power-integration / energy-error postprocessing plan on the V0.1.4-equivalent coupon, closing the missing power-balance postcheck.",
+    "solver_context": {
+      "tool": "Ansys Maxwell 3D",
+      "solution_type": "EddyCurrent",
+      "solution_type_candidates": [
+        "EddyCurrent"
+      ],
+      "solution_type_status": "same solution type as the successful V0.1.4 run (requested 'EddyCurrent', runtime 'AC Magnetic')",
+      "project_name": "pmdos_via_anchor_v016",
+      "design_name": "via3d_balance_100k",
+      "setup_name": "Setup_EC_balance",
+      "aedt_version": null,
+      "non_graphical": true
+    },
+    "workdir_placeholder": "<TEMP>/<run>_tmp/balance_100k_postprocess",
+    "operating_point": {
+      "mode": "EddyCurrent",
+      "frequency_hz": 100000.0,
+      "frequency_khz": 100.0,
+      "current_a": 1.0,
+      "current_meaning": "numeric assign_current amplitude; V0.1.4 treated it as peak phasor and computed R_ac = 2*P_solid/I_peak**2 (to be confirmed by the DC/low-frequency anchor)",
+      "loss_convention": "SolidLoss is time-average power under the peak-phasor convention",
+      "r_ac_formula": "R_ac(100 kHz) = 2 * P_solid / I_peak**2"
+    },
+    "geometry_reference": {
+      "shared_operations": "geometry_operations",
+      "geometry_operation_count_excluding_region": 13
+    },
+    "mesh": {
+      "target": "m3d.mesh.assign_length_mesh",
+      "assignment": [
+        "top_copper"
+      ],
+      "inside_selection": true,
+      "operation_name": "Length_Copper",
+      "mesh_max_length_m": 0.0002,
+      "mesh_max_length_mm": 0.2,
+      "mesh_max_elements": 150000,
+      "length_mesh_configured": true,
+      "matches_v014_coarse_settings": true,
+      "v014_observed_mesh_note": "V0.1.4 requested Length_Copper maximum_length=0.2 mm (maximum_elements=150000); meshstats reported copper max edge 0.253156 mm, RMS 0.158448 mm, 31085 copper tets. The length control semantics vs observed edge length remain an open mesh check item.",
+      "note": "Plan input only; no mesh is created and no convergence is claimed."
+    },
+    "boundary": {
+      "region": {
+        "name": "Region",
+        "material": "vacuum",
+        "target": "m3d.modeler.create_region",
+        "kwargs": {
+          "pad_value": [
+            0.0,
+            0.0,
+            6.0,
+            6.0,
+            6.0,
+            6.0
+          ],
+          "pad_type": "Absolute Offset",
+          "name": "Region"
+        },
+        "live_pad_mm": [
+          0.0,
+          0.0,
+          6.0,
+          6.0,
+          6.0,
+          6.0
+        ],
+        "api_baseline_status": "v014_live_runner_pattern",
+        "note": "Zero +/-X padding so both x-min current terminal faces border the Region; +/-Y and +/-Z use Absolute Offset; same region pattern as the successful V0.1.4 live run."
+      },
+      "eddy_effects": {
+        "applicable": true,
+        "target": "m3d.eddy_effects_on",
+        "kwargs": {
+          "assignment": [
+            "top_copper"
+          ],
+          "enable_eddy_effects": true,
+          "enable_displacement_current": false
+        },
+        "api_baseline_status": "v014_live_runner_pattern",
+        "note": "united copper conductor with eddy effects on and displacement current off"
+      },
+      "other_boundaries": "natural boundaries (no symmetry/PMC); terminals border the Region at x=0"
+    },
+    "excitation": {
+      "type": "conduction_current_terminal_faces",
+      "current_a": 1.0,
+      "current_meaning": "numeric assign_current amplitude; peak phasor per V0.1.4 convention (to be confirmed)",
+      "phase": "0deg",
+      "solid": true,
+      "terminals": [
+        {
+          "name": "I_in",
+          "object_after_unite": "top_copper",
+          "face_rule": "planar face of united copper body whose centre is nearest the expected point",
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            1.5825
+          ],
+          "swap_direction": false,
+          "role": "current enters top strip at x-min face"
+        },
+        {
+          "name": "I_out",
+          "object_after_unite": "top_copper",
+          "face_rule": "planar face of united copper body whose centre is nearest the expected point",
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            0.0175
+          ],
+          "swap_direction": true,
+          "role": "current leaves bottom strip at x-min face"
+        }
+      ],
+      "face_resolution_rule": "Resolve the planar face of the united copper body nearest expected_face_center_mm at runtime; face ids are never assumed. V0.1.4 observed face ids 10 (top inlet) and 38 (bottom outlet) are quoted reference only.",
+      "api_calls": [
+        {
+          "target": "m3d.assign_current",
+          "kwargs": {
+            "assignment": [
+              "<runtime-resolved planar face id nearest expected_face_center_mm>"
+            ],
+            "expected_face_center_mm": [
+              0.0,
+              0.0,
+              1.5825
+            ],
+            "amplitude": 1.0,
+            "phase": "0deg",
+            "solid": true,
+            "swap_direction": false,
+            "name": "I_in"
+          },
+          "terminal": "I_in",
+          "role": "current enters top strip at x-min face",
+          "face_id_resolved": false
+        },
+        {
+          "target": "m3d.assign_current",
+          "kwargs": {
+            "assignment": [
+              "<runtime-resolved planar face id nearest expected_face_center_mm>"
+            ],
+            "expected_face_center_mm": [
+              0.0,
+              0.0,
+              0.0175
+            ],
+            "amplitude": 1.0,
+            "phase": "0deg",
+            "solid": true,
+            "swap_direction": true,
+            "name": "I_out"
+          },
+          "terminal": "I_out",
+          "role": "current leaves bottom strip at x-min face",
+          "face_id_resolved": false
+        }
+      ],
+      "swap_direction_note": "I_in uses swap_direction=False at the top x-min face; I_out uses swap_direction=True at the bottom x-min face (V0.1.4 live pattern); verify current direction signs from extracted quantities."
+    },
+    "setup": {
+      "create_setup_kwargs": {
+        "name": "Setup_EC_balance",
+        "setup_type": "EddyCurrent"
+      },
+      "props_after_create": {
+        "Frequency": "100kHz",
+        "MaximumPasses": 12,
+        "MinimumPasses": 1,
+        "PercentError": 1.0
+      },
+      "then": [
+        "setup.update()",
+        "read back setup.props and fail on mismatch"
+      ],
+      "sweep": null,
+      "frequency_points_hz": [
+        100000.0
+      ],
+      "cores": 4,
+      "reproducibility_note": "Single 100 kHz point; with the default coarse mesh (0.2 mm / 150000 elements) this is the same setup as V0.1.4 / V0.1.5 100k_coarse_repro, which reproduced V0.1.4 R_ac exactly (relative difference 0.0). It is a new run because V0.1.4 raw field data were deleted after cleanup; required for any new field-integral postprocessing."
+    },
+    "postprocess_prerequisites": [
+      "A real solved 100 kHz solution with solver status confirmed and field data retained long enough for extraction.",
+      "V0.1.4 raw .aedt/.aedtresults/field files were deleted after SHA-256 manifests; compact JSON alone cannot supply field integrals, so a new 100 kHz solve (or explicitly authorized regeneration) is required.",
+      "Report category/quantity names and fields-calculator syntax enumerated at runtime on installed PyAEDT/AEDT.",
+      "Amplitude/loss convention documented before computing R from P or V."
+    ],
+    "postprocess_steps": [
+      {
+        "step_id": "P0_enumerate_report_quantities",
+        "executed": false,
+        "target": "m3d.post.available_report_quantities",
+        "kwargs": {
+          "report_category": "<AC Magnetic|EddyCurrent>",
+          "display_type": "Data Table"
+        },
+        "expected_quantities_observed_v014": [
+          "CoreLoss",
+          "SolidLoss",
+          "StrandedLoss",
+          "StrandedLossAC",
+          "StrandedLossR"
+        ],
+        "note": "Enumerate categories/quantities at runtime; do not assume report names."
+      },
+      {
+        "step_id": "P1_extract_total_solid_loss",
+        "executed": false,
+        "target": "m3d.post.get_solution_data",
+        "kwargs": {
+          "expressions": "<enumerated SolidLoss>",
+          "report_category": "<active category>"
+        },
+        "then": "get_expression_data(expression=..., formula='real', convert_to_SI=True); cross-check raw .sd SL(<W>) (authoritative)",
+        "quantity": "SolidLoss",
+        "unit": "W",
+        "convention": "time-average power; R_from_P = 2*P_solid/I_peak**2",
+        "note": "V0.1.4: PyAEDT value 0.001208164069 W matched raw .sd SL(W) with ratio 1.0."
+      },
+      {
+        "step_id": "P2_current_surface_integral_kcl",
+        "executed": false,
+        "method": "surface integral of normal current density J over terminal faces and internal cut planes",
+        "integration_surfaces": [
+          {
+            "surface_id": "terminal_top_xmin",
+            "object": "top_copper",
+            "plane": "x",
+            "x_mm": 0.0,
+            "normal": [
+              -1,
+              0,
+              0
+            ],
+            "expected_outward_normal_current_a": -1.0,
+            "role": "top current inlet face (I_in)"
+          },
+          {
+            "surface_id": "terminal_bottom_xmin",
+            "object": "top_copper",
+            "plane": "x",
+            "x_mm": 0.0,
+            "normal": [
+              -1,
+              0,
+              0
+            ],
+            "expected_outward_normal_current_a": 1.0,
+            "role": "bottom current outlet face (I_out)"
+          },
+          {
+            "surface_id": "cut_top_before_via",
+            "object": "top_copper",
+            "plane": "x",
+            "x_mm": 2.75,
+            "normal": [
+              1,
+              0,
+              0
+            ],
+            "expected_outward_normal_current_a": 1.0,
+            "role": "top strip cross-section between terminal and first via"
+          },
+          {
+            "surface_id": "cut_bottom_before_via",
+            "object": "top_copper",
+            "plane": "x",
+            "x_mm": 2.75,
+            "normal": [
+              1,
+              0,
+              0
+            ],
+            "expected_outward_normal_current_a": -1.0,
+            "role": "bottom strip cross-section between terminal and first via"
+          },
+          {
+            "surface_id": "cut_dead_end_stub",
+            "object": "top_copper",
+            "plane": "x",
+            "x_mm": 9.3375,
+            "normal": [
+              1,
+              0,
+              0
+            ],
+            "expected_outward_normal_current_a": 0.0,
+            "role": "dead-end stub cross-section beyond the last via; net current must vanish"
+          }
+        ],
+        "sign_convention_note": "Signs assume the V0.1.4 terminal polarity: current enters the top x-min face (+x inside top strip), flows down the vias and returns along the bottom strip to the bottom x-min face. Verify all signs from extracted quantities; compare magnitudes for KCL gates.",
+        "outputs": [
+          "I_terminal_top_outward_a",
+          "I_terminal_bottom_outward_a",
+          "I_cut_top_a",
+          "I_cut_bottom_a",
+          "I_cut_stub_net_a",
+          "kcl_relative_imbalance"
+        ],
+        "expression_status": "fields-calculator / report expression syntax is a candidate; confirm exact J normal surface-integral syntax at runtime"
+      },
+      {
+        "step_id": "P3_via_current_split",
+        "executed": false,
+        "method": "surface integral of normal J over each annular barrel cross-section at mid-height",
+        "via_midplane_sections": [
+          {
+            "via_index": 0,
+            "plane": "z",
+            "z_mm": 0.8,
+            "center_xy_mm": [
+              5.5,
+              0.0
+            ],
+            "annulus_inner_radius_mm": 0.15,
+            "annulus_outer_radius_mm": 0.175,
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "expected_sign": "negative for +z normal (current flows top to bottom)",
+            "expected_abs_current_a_1d_ladder_reference": 0.5659485395549907,
+            "reference_only": true
+          },
+          {
+            "via_index": 1,
+            "plane": "z",
+            "z_mm": 0.8,
+            "center_xy_mm": [
+              6.5,
+              0.0
+            ],
+            "annulus_inner_radius_mm": 0.15,
+            "annulus_outer_radius_mm": 0.175,
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "expected_sign": "negative for +z normal (current flows top to bottom)",
+            "expected_abs_current_a_1d_ladder_reference": 0.4340514604450093,
+            "reference_only": true
+          }
+        ],
+        "outputs": [
+          "I_via_0_a",
+          "I_via_1_a",
+          "via_share_sum_a"
+        ],
+        "reference_note": "1-D ladder reference shares are plausibility references only (not an acceptance gate); 3-D crowding can change the split."
+      },
+      {
+        "step_id": "P4_voltage_drop",
+        "executed": false,
+        "method_candidates": [
+          "fields calculator line integral of E along an explicitly recorded conductor path between inlet and outlet terminal faces",
+          "alternative potential/terminal-voltage extraction exposed by the solver, confirmed at runtime"
+        ],
+        "outputs": [
+          "V_drop_complex_v",
+          "R_from_V_ohm = Re(V_drop / I_peak)",
+          "X_from_V_ohm = Im(V_drop / I_peak)"
+        ],
+        "caveat": "In EddyCurrent the line integral of E is path-dependent because of induced EMF; the path waypoints/object must be recorded and lie inside the copper. If a reliable path cannot be extracted, record the gap honestly and rely on the DC voltage check plus loss/KCL criteria; do not fabricate a terminal voltage."
+      },
+      {
+        "step_id": "P5_terminal_and_poynting_power_balance",
+        "executed": false,
+        "method": "terminal complex power S = 0.5 * V_drop * conj(I_peak) (peak phasor); compare Re(S) with total SolidLoss",
+        "optional_independent_check": "closed-surface integral of time-average Poynting flux (E x H).n over a vacuum box enclosing the copper body; compare with P_solid (candidate, requires fields calculator)",
+        "outputs": [
+          "P_terminal_w",
+          "S_terminal_va",
+          "P_solid_w",
+          "power_relative_difference = abs(P_terminal_w - P_solid_w) / P_solid_w",
+          "power_phase_deg"
+        ],
+        "note": "If both terminal and Poynting routes are available, report both; neither is assumed."
+      },
+      {
+        "step_id": "P6_loss_decomposition_optional",
+        "executed": false,
+        "method": "volume integral of loss density over geometric sub-regions: top strip, bottom strip, via barrel annuli, dead-end stub",
+        "outputs": [
+          "P_top_strip_w",
+          "P_bottom_strip_w",
+          "P_via_barrels_w",
+          "P_dead_end_stub_w"
+        ],
+        "status": "optional diagnostic candidate; exact expression names and sub-region selection must be confirmed at runtime"
+      },
+      {
+        "step_id": "P7_energy_error_and_convergence",
+        "executed": false,
+        "method": "export convergence profile after solve; verify final pass Energy Error (%) and Delta Energy (%) against PercentError; record adaptive passes",
+        "target": "m3d.export_convergence",
+        "api_baseline_status": "v014_live_runner_pattern (v014 captured convergence.prop: 2 passes, Energy Error 0.029817%, Delta Energy 0.10037%)",
+        "criterion_ids": [
+          "CONV-01"
+        ]
+      }
+    ],
+    "integration_surfaces": {
+      "sign_convention_note": "Signs assume the V0.1.4 terminal polarity: current enters the top x-min face (+x inside top strip), flows down the vias and returns along the bottom strip to the bottom x-min face. Verify all signs from extracted quantities; compare magnitudes for KCL gates.",
+      "surfaces": [
+        {
+          "surface_id": "terminal_top_xmin",
+          "object": "top_copper",
+          "plane": "x",
+          "x_mm": 0.0,
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "expected_outward_normal_current_a": -1.0,
+          "role": "top current inlet face (I_in)"
+        },
+        {
+          "surface_id": "terminal_bottom_xmin",
+          "object": "top_copper",
+          "plane": "x",
+          "x_mm": 0.0,
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "expected_outward_normal_current_a": 1.0,
+          "role": "bottom current outlet face (I_out)"
+        },
+        {
+          "surface_id": "cut_top_before_via",
+          "object": "top_copper",
+          "plane": "x",
+          "x_mm": 2.75,
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "expected_outward_normal_current_a": 1.0,
+          "role": "top strip cross-section between terminal and first via"
+        },
+        {
+          "surface_id": "cut_bottom_before_via",
+          "object": "top_copper",
+          "plane": "x",
+          "x_mm": 2.75,
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "expected_outward_normal_current_a": -1.0,
+          "role": "bottom strip cross-section between terminal and first via"
+        },
+        {
+          "surface_id": "cut_dead_end_stub",
+          "object": "top_copper",
+          "plane": "x",
+          "x_mm": 9.3375,
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "expected_outward_normal_current_a": 0.0,
+          "role": "dead-end stub cross-section beyond the last via; net current must vanish"
+        }
+      ],
+      "via_midplane_sections": [
+        {
+          "via_index": 0,
+          "plane": "z",
+          "z_mm": 0.8,
+          "center_xy_mm": [
+            5.5,
+            0.0
+          ],
+          "annulus_inner_radius_mm": 0.15,
+          "annulus_outer_radius_mm": 0.175,
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "expected_sign": "negative for +z normal (current flows top to bottom)",
+          "expected_abs_current_a_1d_ladder_reference": 0.5659485395549907,
+          "reference_only": true
+        },
+        {
+          "via_index": 1,
+          "plane": "z",
+          "z_mm": 0.8,
+          "center_xy_mm": [
+            6.5,
+            0.0
+          ],
+          "annulus_inner_radius_mm": 0.15,
+          "annulus_outer_radius_mm": 0.175,
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "expected_sign": "negative for +z normal (current flows top to bottom)",
+          "expected_abs_current_a_1d_ladder_reference": 0.4340514604450093,
+          "reference_only": true
+        }
+      ],
+      "derivation_note": "x_cut = 0.5*min(via_x); x_stub = 0.5*((max(via_x)+r_out)+min(strip_lengths)); via mid-plane z = barrel_length/2. All positions are derived from the configured geometry and are mm."
+    },
+    "report_quantity_candidates": [
+      {
+        "name": "solid_loss_total_w",
+        "category_candidates": [
+          "AC Magnetic",
+          "EddyCurrent"
+        ],
+        "expression_candidates": [
+          "SolidLoss"
+        ],
+        "unit": "W",
+        "meaning": "time-average solid (ohmic + eddy) loss over the united copper body",
+        "status": "expression observed in V0.1.4 live run; raw .sd SL(<W>) is authoritative"
+      },
+      {
+        "name": "sanity_zero_loss_quantities_w",
+        "category_candidates": [
+          "AC Magnetic",
+          "EddyCurrent"
+        ],
+        "expression_candidates": [
+          "CoreLoss",
+          "StrandedLoss",
+          "StrandedLossAC",
+          "StrandedLossR"
+        ],
+        "unit": "W",
+        "expected": "~0 for copper-only solid-excitation coupon (V0.1.4 observed 0.0)"
+      },
+      {
+        "name": "terminal_current_surface_integrals_a",
+        "method": "surface integral of normal J over surfaces listed in integration_surfaces",
+        "unit": "A",
+        "status": "candidate_fields_calculator_method_not_verified"
+      },
+      {
+        "name": "voltage_drop_complex_v",
+        "method": "fields calculator line integral of E along a recorded conductor path (AC path-dependent; record path) or alternative solver voltage extraction",
+        "unit": "V (complex phasor)",
+        "status": "candidate_method_not_verified"
+      },
+      {
+        "name": "poynting_flux_power_w",
+        "method": "closed-surface integral of time-average Poynting flux over a vacuum box enclosing the copper (optional independent check)",
+        "unit": "W",
+        "status": "candidate_method_not_verified"
+      },
+      {
+        "name": "loss_decomposition_w",
+        "method": "volume integral of loss density over top strip, bottom strip, via barrel annuli and dead-end stub",
+        "unit": "W",
+        "status": "optional_candidate_method_not_verified"
+      }
+    ],
+    "report_enumeration_call": {
+      "target": "m3d.post.available_report_quantities",
+      "kwargs": {
+        "report_category": "<category candidate>",
+        "display_type": "Data Table"
+      },
+      "executed": false,
+      "note": "Enumerate categories/quantities at runtime; do not assume expression names."
+    },
+    "report_extraction_call": {
+      "target": "m3d.post.get_solution_data",
+      "kwargs": {
+        "expressions": "<enumerated expression>",
+        "report_category": "<active category>"
+      },
+      "then": "get_expression_data(expression=..., formula='real', convert_to_SI=True)",
+      "executed": false
+    },
+    "derived_quantities": [
+      {
+        "name": "R_ac_from_loss_ohm",
+        "formula": "2 * P_solid_w / current_a**2",
+        "computed_by_this_plan": false
+      },
+      {
+        "name": "R_from_V_ohm",
+        "formula": "Re(V_drop / (current_a * exp(j*0))) = Re(V_drop)/current_a under the peak-phasor convention",
+        "computed_by_this_plan": false
+      },
+      {
+        "name": "terminal_power_relative_difference",
+        "formula": "abs(P_terminal_w - P_solid_w) / P_solid_w",
+        "computed_by_this_plan": false
+      },
+      {
+        "name": "kcl_relative_imbalance",
+        "formula": "abs(I_top_outward + I_bottom_outward) / current_a",
+        "computed_by_this_plan": false
+      }
+    ],
+    "acceptance_criterion_ids": [
+      "KCL-01",
+      "KCL-02",
+      "KCL-03",
+      "PWR-01",
+      "PWR-02",
+      "PHYS-01",
+      "CONV-01",
+      "MESH-01",
+      "PROV-01"
+    ],
+    "api_uncertainty_notes": [
+      "SolidLoss extraction and convergence export follow the V0.1.4 live pattern.",
+      "Current-surface integrals, via mid-plane integrals, E line integral, Poynting flux and loss decomposition are fields-calculator candidates; exact report/expression/API syntax is NOT verified.",
+      "AC voltage drop along a path is path-dependent because of induced EMF; record the path or record the gap."
+    ],
+    "operations": [
+      {
+        "order": 1,
+        "executed": false,
+        "op": "construct",
+        "target": "ansys.aedt.core.Maxwell3d",
+        "kwargs": {
+          "project": "<workdir>/pmdos_via_anchor_v016.aedt",
+          "design": "via3d_balance_100k",
+          "solution_type": "EddyCurrent",
+          "version": null,
+          "non_graphical": true,
+          "new_desktop": true,
+          "close_on_exit": true
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 2,
+        "executed": false,
+        "op": "set_attribute",
+        "target": "m3d.modeler.model_units",
+        "value": "mm",
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 3,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.materials.add_material",
+        "kwargs": {
+          "name": "copper_via3d"
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 4,
+        "executed": false,
+        "op": "set_attribute",
+        "target": "material.conductivity",
+        "value": 58000000.0,
+        "unit": "S/m",
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 5,
+        "executed": false,
+        "op": "call",
+        "target": "material.update",
+        "kwargs": {},
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 6,
+        "executed": false,
+        "op": "reuse",
+        "target": "geometry_operations",
+        "note": "Replay geometry_operations (box/cylinder/subtract/unite entries, all executed=False) in listed order to build the united copper body top_copper; then create the Region below."
+      },
+      {
+        "order": 7,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.modeler.create_region",
+        "kwargs": {
+          "pad_value": [
+            0.0,
+            0.0,
+            6.0,
+            6.0,
+            6.0,
+            6.0
+          ],
+          "pad_type": "Absolute Offset",
+          "name": "Region"
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 8,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.eddy_effects_on",
+        "kwargs": {
+          "assignment": [
+            "top_copper"
+          ],
+          "enable_eddy_effects": true,
+          "enable_displacement_current": false
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 9,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.assign_current",
+        "terminal": "I_in",
+        "kwargs": {
+          "assignment": [
+            "<runtime-resolved planar face id nearest expected_face_center_mm>"
+          ],
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            1.5825
+          ],
+          "amplitude": 1.0,
+          "phase": "0deg",
+          "solid": true,
+          "swap_direction": false,
+          "name": "I_in"
+        },
+        "face_id_resolved": false,
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 10,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.assign_current",
+        "terminal": "I_out",
+        "kwargs": {
+          "assignment": [
+            "<runtime-resolved planar face id nearest expected_face_center_mm>"
+          ],
+          "expected_face_center_mm": [
+            0.0,
+            0.0,
+            0.0175
+          ],
+          "amplitude": 1.0,
+          "phase": "0deg",
+          "solid": true,
+          "swap_direction": true,
+          "name": "I_out"
+        },
+        "face_id_resolved": false,
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 11,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.mesh.assign_length_mesh",
+        "kwargs": {
+          "assignment": [
+            "top_copper"
+          ],
+          "inside_selection": true,
+          "maximum_length": "0.2mm",
+          "maximum_elements": 150000,
+          "name": "Length_Copper"
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 12,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.create_setup",
+        "kwargs": {
+          "name": "Setup_EC_balance",
+          "setup_type": "EddyCurrent"
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 13,
+        "executed": false,
+        "op": "set_attributes",
+        "target": "setup.props",
+        "values": {
+          "Frequency": "100kHz",
+          "MaximumPasses": 12,
+          "MinimumPasses": 1,
+          "PercentError": 1.0
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 14,
+        "executed": false,
+        "op": "call",
+        "target": "setup.update",
+        "kwargs": {},
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 15,
+        "executed": false,
+        "op": "readback",
+        "target": "setup.props + solver status",
+        "note": "After setup.update, read back setup.props and fail on mismatch; confirm solver status before any postprocessing value is accepted.",
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 16,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.save_project",
+        "kwargs": {
+          "file_name": "<workdir>/pmdos_via_anchor_v016.aedt",
+          "overwrite": true
+        },
+        "api_baseline_status": "v014_live_runner_pattern"
+      },
+      {
+        "order": 17,
+        "executed": false,
+        "op": "call",
+        "target": "m3d.release_desktop",
+        "kwargs": {
+          "close_projects": true,
+          "close_desktop": true
+        },
+        "always_in_finally": true,
+        "api_baseline_status": "v014_live_runner_pattern"
+      }
+    ]
+  },
+  "mesh_refinement_plan": {
+    "status": "proposed_candidates_not_executed",
+    "executed": false,
+    "baseline_v014_coarse": {
+      "mesh_max_length_m": 0.0002,
+      "mesh_max_length_mm": 0.2,
+      "mesh_max_elements": 150000,
+      "cores": 4,
+      "source": "artifacts/maxwell_via3d/via3d_live_summary.json",
+      "notes": "V0.1.4 coarse run: 2 adaptive passes, 179101 tets total, 31085 tets in top_copper, copper max edge 0.253156 mm and RMS 0.158448 mm vs requested maximum_length 0.2 mm."
+    },
+    "levels": [
+      {
+        "level_id": "coarse",
+        "mesh_max_length_m": 0.0002,
+        "mesh_max_length_mm": 0.2,
+        "mesh_max_elements": 150000,
+        "status": "reference_baseline_matching_v014"
+      },
+      {
+        "level_id": "fine",
+        "mesh_max_length_m": 0.00015,
+        "mesh_max_length_mm": 0.15,
+        "mesh_max_elements": 300000,
+        "status": "candidate_not_run",
+        "risk_note": "V0.1.5 fine cases failed in the solver stage (solver error / memory); resource risk must be assessed before any live attempt."
+      },
+      {
+        "level_id": "finer",
+        "mesh_max_length_m": 0.0001,
+        "mesh_max_length_mm": 0.1,
+        "mesh_max_elements": 600000,
+        "status": "candidate_not_run",
+        "risk_note": "higher element count; only if coarse/fine pass and budget allows."
+      }
+    ],
+    "local_refinement_candidate": "Add local length mesh around via barrel walls, via entrances and the via-to-strip junction; the exact PyAEDT local-mesh call and face/object selection must be verified at runtime.",
+    "open_issue": "Length_Copper maximum_length=0.2 mm did not bound observed copper max edge (0.253156 mm); verify mesh-control semantics and SolidLoss/R convergence, not only adaptive energy error.",
+    "proposed_gate": {
+      "mesh_convergence_rel_change_max": 0.03,
+      "note": "proposed from the V0.1.5 review suggestion (<=2-3%); not yet evaluated"
+    },
+    "recommended_sequence": [
+      "coarse baseline with all anchor points (DC, low-frequency points, 100 kHz balance)",
+      "fine level at least for DC, 1 kHz and 100 kHz if budget and memory allow",
+      "finer or local via refinement only after coarse/fine results and budget review"
+    ],
+    "note": "No mesh refinement is executed or claimed by this plan."
+  },
+  "report_quantity_candidates": {
+    "enumeration_call": {
+      "target": "m3d.post.available_report_quantities",
+      "kwargs": {
+        "report_category": "<category candidate>",
+        "display_type": "Data Table"
+      },
+      "executed": false,
+      "note": "Enumerate categories/quantities at runtime; do not assume expression names."
+    },
+    "extraction_call": {
+      "target": "m3d.post.get_solution_data",
+      "kwargs": {
+        "expressions": "<enumerated expression>",
+        "report_category": "<active category>"
+      },
+      "then": "get_expression_data(expression=..., formula='real', convert_to_SI=True)",
+      "executed": false
+    },
+    "ac_eddy_current": [
+      {
+        "name": "solid_loss_total_w",
+        "expression_candidates": [
+          "SolidLoss"
+        ],
+        "category_candidates": [
+          "AC Magnetic",
+          "EddyCurrent"
+        ],
+        "unit": "W",
+        "meaning": "time-average solid (ohmic + eddy) loss over the united copper body",
+        "status": "expression observed in V0.1.4 live run; raw .sd SL(<W>) authoritative"
+      },
+      {
+        "name": "zero_loss_sanity_w",
+        "expression_candidates": [
+          "CoreLoss",
+          "StrandedLoss",
+          "StrandedLossAC",
+          "StrandedLossR"
+        ],
+        "category_candidates": [
+          "AC Magnetic",
+          "EddyCurrent"
+        ],
+        "unit": "W",
+        "expected": "~0 for copper-only solid-excitation coupon (V0.1.4 observed 0.0)"
+      }
+    ],
+    "dc_conduction": [
+      {
+        "name": "ohmic_loss_total_w",
+        "expression_candidates": [
+          "OhmicLoss",
+          "Ohmic_Loss",
+          "SolidLoss"
+        ],
+        "category_candidates": [
+          "DC Conduction",
+          "Electric",
+          "DCConduction"
+        ],
+        "unit": "W",
+        "status": "candidate_names_not_verified"
+      },
+      {
+        "name": "terminal_voltage_drop_v",
+        "method_candidates": [
+          "fields calculator line integral of E between terminal faces (DC: conservative field)",
+          "electrostatic potential difference between terminal faces"
+        ],
+        "unit": "V",
+        "status": "candidate_method_not_verified"
+      }
+    ],
+    "field_calculator_candidates_100k": [
+      {
+        "name": "terminal_and_cutplane_currents_a",
+        "method": "surface integral of normal J over terminal faces and internal cut planes",
+        "unit": "A",
+        "status": "candidate_method_not_verified"
+      },
+      {
+        "name": "via_current_split_a",
+        "method": "surface integral of normal J over annular barrel cross-section at barrel mid-height",
+        "unit": "A",
+        "status": "candidate_method_not_verified"
+      },
+      {
+        "name": "voltage_drop_100k_v",
+        "method": "line integral of E along an explicitly recorded conductor path between terminal faces (AC path-dependent) or alternative solver voltage extraction",
+        "unit": "V (complex phasor)",
+        "status": "candidate_method_not_verified"
+      },
+      {
+        "name": "poynting_flux_power_w",
+        "method": "closed-surface integral of time-average Poynting flux over a vacuum box enclosing the copper body (optional independent check)",
+        "unit": "W",
+        "status": "candidate_method_not_verified"
+      },
+      {
+        "name": "loss_decomposition_w",
+        "method": "volume integral of loss density over top strip, bottom strip, via barrel annuli and dead-end stub",
+        "unit": "W",
+        "status": "optional_candidate_method_not_verified"
+      }
+    ],
+    "do_not_assume": [
+      "exact DC Conduction solution-type / setup / report-category strings on AEDT 2026 R1",
+      "exact fields-calculator expression syntax or PyAEDT post API for surface/line/volume integrals",
+      "that a line integral of E between terminals is path-independent in EddyCurrent",
+      "that any report quantity here has been extracted or checked by this plan"
+    ]
+  },
+  "terminal_power_balance_acceptance": {
+    "status": "PROPOSED_PLAN_CRITERIA_NOT_YET_EVALUATED",
+    "evaluated": false,
+    "evaluated_by_this_plan": false,
+    "thresholds": {
+      "kcl_relative_imbalance_max": 0.01,
+      "stub_cut_net_current_abs_max_a": 0.01,
+      "via_split_sum_relative_imbalance_max": 0.01,
+      "terminal_power_vs_solid_loss_relative_diff_max": 0.02,
+      "terminal_power_target_relative_diff": 0.01,
+      "r_from_voltage_vs_r_from_loss_relative_diff_max": 0.01,
+      "dc_r_loss_vs_r_voltage_relative_diff_max": 0.01,
+      "dc_vs_lowfreq_r_relative_diff_max": 0.01,
+      "lowfreq_r_variation_relative_max": 0.01,
+      "lowfreq_peak_phasor_loss_ratio_target": 0.5,
+      "lowfreq_peak_phasor_loss_ratio_relative_diff_max": 0.01,
+      "energy_error_pct_max": 1.0,
+      "delta_energy_pct_max": 1.0,
+      "mesh_convergence_rel_change_max": 0.03
+    },
+    "criteria": [
+      {
+        "id": "KCL-01",
+        "applies_to": [
+          "dc_conduction_anchor",
+          "lowfreq_eddy_current_anchor",
+          "balance_100k_postprocess"
+        ],
+        "rule": "Terminal current balance: abs(I_top_outward + I_bottom_outward) / I_ref <= kcl_relative_imbalance_max and each terminal current magnitude within 1% of I_ref.",
+        "thresholds": {
+          "kcl_relative_imbalance_max": 0.01
+        },
+        "status": "not_evaluated_plan_only"
+      },
+      {
+        "id": "KCL-02",
+        "applies_to": [
+          "balance_100k_postprocess"
+        ],
+        "rule": "Internal cut planes before the first via carry full current in both strips with opposite signs (each within 1%); dead-end stub cut net current <= stub_cut_net_current_abs_max_a.",
+        "thresholds": {
+          "internal_cut_relative_tolerance": 0.01,
+          "stub_cut_net_current_abs_max_a": 0.01
+        },
+        "status": "not_evaluated_plan_only"
+      },
+      {
+        "id": "KCL-03",
+        "applies_to": [
+          "balance_100k_postprocess"
+        ],
+        "rule": "Via mid-plane current shares are both positive and sum to I_ref within via_split_sum_relative_imbalance_max; the 1-D ladder shares are reported as reference only, not a gate.",
+        "thresholds": {
+          "via_split_sum_relative_imbalance_max": 0.01
+        },
+        "status": "not_evaluated_plan_only"
+      },
+      {
+        "id": "PWR-01",
+        "applies_to": [
+          "balance_100k_postprocess"
+        ],
+        "rule": "Terminal active power vs total SolidLoss: abs(P_terminal - P_solid) / P_solid <= terminal_power_vs_solid_loss_relative_diff_max (target <= terminal_power_target_relative_diff). If an independent Poynting-flux power is extracted, apply the same gate.",
+        "thresholds": {
+          "terminal_power_vs_solid_loss_relative_diff_max": 0.02,
+          "terminal_power_target_relative_diff": 0.01
+        },
+        "status": "not_evaluated_plan_only"
+      },
+      {
+        "id": "PWR-02",
+        "applies_to": [
+          "balance_100k_postprocess"
+        ],
+        "rule": "R from voltage drop vs R from loss agree: abs(Re(V_drop/I) - 2*P_solid/I**2) / (2*P_solid/I**2) <= r_from_voltage_vs_r_from_loss_relative_diff_max; reactance X is recorded, not gated here.",
+        "thresholds": {
+          "r_from_voltage_vs_r_from_loss_relative_diff_max": 0.01
+        },
+        "status": "not_evaluated_plan_only"
+      },
+      {
+        "id": "DC-01",
+        "applies_to": [
+          "dc_conduction_anchor"
+        ],
+        "rule": "DC R_dc from P_dc/I_dc**2 and from abs(V_in - V_out)/I_dc are finite, positive and agree within dc_r_loss_vs_r_voltage_relative_diff_max (DC current, no factor 2); KCL-01 must also hold.",
+        "thresholds": {
+          "dc_r_loss_vs_r_voltage_relative_diff_max": 0.01
+        },
+        "status": "not_evaluated_plan_only"
+      },
+      {
+        "id": "LF-01",
+        "applies_to": [
+          "lowfreq_eddy_current_anchor"
+        ],
+        "rule": "For every low-frequency anchor point: abs(R_ac(f_low) - R_dc) / R_dc <= dc_vs_lowfreq_r_relative_diff_max and variation across low-frequency points <= lowfreq_r_variation_relative_max, with R_ac(f) = 2*P_solid/I_peak**2.",
+        "thresholds": {
+          "dc_vs_lowfreq_r_relative_diff_max": 0.01,
+          "lowfreq_r_variation_relative_max": 0.01
+        },
+        "status": "not_evaluated_plan_only"
+      },
+      {
+        "id": "PHYS-01",
+        "applies_to": [
+          "dc_conduction_anchor",
+          "lowfreq_eddy_current_anchor",
+          "balance_100k_postprocess"
+        ],
+        "rule": "Linear passive consistency, no relaxation: R_ac(100 kHz) >= R_dc for the same geometry; R_ac(f) must not decrease from the low-frequency band to 100 kHz (a decrease > 0.5% is flagged as an anomaly). A violation of R_ac(100 kHz) >= R_dc must be investigated as a convention/geometry/mesh failure, not tuned away.",
+        "thresholds": {
+          "monotonic_flag_decrease_relative": 0.005
+        },
+        "status": "not_evaluated_plan_only"
+      },
+      {
+        "id": "PHYS-02",
+        "applies_to": [
+          "dc_conduction_anchor",
+          "lowfreq_eddy_current_anchor"
+        ],
+        "rule": "Peak-phasor convention consistency: at the same numeric current, low-frequency time-average P_solid should equal 0.5 * P_dc within relative tolerance (0.5 target); treating the EddyCurrent amplitude as RMS would give R = P/I**2 ~ 0.5*R_dc and violate PHYS-01.",
+        "thresholds": {
+          "lowfreq_peak_phasor_loss_ratio_target": 0.5,
+          "lowfreq_peak_phasor_loss_ratio_relative_diff_max": 0.01
+        },
+        "status": "not_evaluated_plan_only"
+      },
+      {
+        "id": "CONV-01",
+        "applies_to": [
+          "dc_conduction_anchor",
+          "lowfreq_eddy_current_anchor",
+          "balance_100k_postprocess"
+        ],
+        "rule": "Final adaptive pass Energy Error (%) <= energy_error_pct_max and Delta Energy (%) <= delta_energy_pct_max; adaptive pass count and convergence log archived.",
+        "thresholds": {
+          "energy_error_pct_max": 1.0,
+          "delta_energy_pct_max": 1.0
+        },
+        "status": "not_evaluated_plan_only"
+      },
+      {
+        "id": "MESH-01",
+        "applies_to": [
+          "dc_conduction_anchor",
+          "lowfreq_eddy_current_anchor",
+          "balance_100k_postprocess"
+        ],
+        "rule": "At least two (target three) copper mesh refinement levels: abs(R_fine - R_coarse) / R_coarse <= mesh_convergence_rel_change_max at the anchor frequencies, and SolidLoss trend is reported. V0.1.4/V0.1.5 did not achieve this.",
+        "thresholds": {
+          "mesh_convergence_rel_change_max": 0.03
+        },
+        "status": "not_evaluated_plan_only"
+      },
+      {
+        "id": "PROV-01",
+        "applies_to": [
+          "dc_conduction_anchor",
+          "lowfreq_eddy_current_anchor",
+          "balance_100k_postprocess"
+        ],
+        "rule": "Before any status upgrade: record solver version, geometry/material/operating-point identity, settings snapshot, raw outputs with SHA-256 + timestamps, convergence/status logs and cleanup manifest; independent review required.",
+        "thresholds": {},
+        "status": "not_evaluated_plan_only"
+      }
+    ],
+    "overall_gate": [
+      "All mandatory criteria (KCL-*, PWR-*, DC-01, LF-01, PHYS-*, CONV-01, MESH-01, PROV-01) must pass on real solved data.",
+      "V0.1.4 status UNVERIFIED_LIVE and V0.1.5 status FAILED remain unchanged until a future live campaign and independent validator say otherwise.",
+      "Even a full pass would remain L3 research evidence; hardware stays NOT_RELEASED."
+    ],
+    "note": "These thresholds are proposed plan gates derived from docs/research/via_3d_result_review_v015.md recommendations (KCL <= 0.5-1%, power relative difference <= 1-2%, mesh change <= 2-3%). They have NOT been applied to any solve and are not validation results."
+  },
+  "analytical_l0_references": {
+    "kind": "L0_analytical_references_not_solver_results",
+    "conductivity_s_per_m": 58000000.0,
+    "rho_ohm_m": 1.724137931034483e-08,
+    "naive_v014_style": {
+      "kind": "L0_naive_1d_segment_reference_not_a_solver_result",
+      "model": "R_dc_naive = R_strip_top(x_mean) + R_strip_bottom(x_mean) + R_barrel_single / n_vias",
+      "mean_via_x_m": 0.006,
+      "mean_via_x_mm": 6.0,
+      "strip_top_ohm": 0.0009852216748768474,
+      "strip_bottom_ohm": 0.0009852216748768474,
+      "strips_two_way_ohm": 0.001970443349753695,
+      "barrel_single_ohm": 0.001080733831074939,
+      "barrels_parallel_ohm": 0.0005403669155374695,
+      "r_dc_naive_total_ohm": 0.0025108102652911645,
+      "r_dc_naive_total_mohm": 2.51081026529,
+      "matches_v014_naive_definition": true,
+      "note": "Same 1-D series/parallel segment estimate as V0.1.4 r_dc_naive_reference; it charges the full current along the mean via x in both strips and assumes equal barrel sharing. It is a scale reference only, NOT a validated via R_dc and NOT an acceptance anchor."
+    },
+    "ladder_1d_series_parallel": {
+      "kind": "L0_1d_series_parallel_reference_not_a_solver_result",
+      "applicable": true,
+      "formula_optimised": "R(u) = r2*x0 + r2*(x1-x0)*(1-u)^2 + R_barrel*(u^2+(1-u)^2); u* = (R_barrel + r2*(x1-x0)) / (r2*(x1-x0) + 2*R_barrel); r2 = rho/(w_top*t_top) + rho/(w_bot*t_bot)",
+      "formula_forced_equal_split": "R = r2*x0 + 0.25*r2*(x1-x0) + 0.5*R_barrel",
+      "formula_optimistic_lower_bound": "R = r2*(x0 - r_out) + 0.5*R_barrel",
+      "via_x_sorted_m": [
+        0.0055,
+        0.006500000000000001
+      ],
+      "via_x_sorted_mm": [
+        5.5,
+        6.5
+      ],
+      "r_per_length_loop_ohm_per_m": 0.32840722495894914,
+      "r_barrel_single_ohm": 0.001080733831074939,
+      "via0_share_opt": 0.5659485395549907,
+      "via1_share_opt": 0.4340514604450093,
+      "via_shares_by_index_opt": {
+        "via_0": 0.5659485395549907,
+        "via_1": 0.4340514604450093
+      },
+      "r_dc_ladder_opt_ohm": 0.002417879470618752,
+      "r_dc_ladder_opt_mohm": 2.41787947062,
+      "forced_equal_split_ohm": 0.002428708459051427,
+      "forced_equal_split_mohm": 2.42870845905,
+      "optimistic_lower_bound_ohm": 0.0022891353884438737,
+      "optimistic_lower_bound_mohm": 2.28913538844,
+      "note": "1-D ladder reference from docs/research/via_3d_result_review_v015.md (recomputed from geometry). Ignores 3-D spreading/constriction, via-entry crowding, finite width, dead-end stub fields and pads. It is an L0 plausibility reference only, NOT a substitute for the DC Conduction anchor and NOT an acceptance gate."
+    },
+    "skin_depth_checks": [
+      {
+        "role": "lowfreq_anchor",
+        "frequency_hz": 100.0,
+        "frequency_khz": 0.1,
+        "skin_depth_m": 0.006608549310080563,
+        "skin_depth_mm": 6.60854931008,
+        "thickest_copper_m": 3.5e-05,
+        "thickest_copper_mm": 0.035,
+        "thickness_over_skin_depth": 0.005296169909273677
+      },
+      {
+        "role": "lowfreq_anchor",
+        "frequency_hz": 1000.0,
+        "frequency_khz": 1.0,
+        "skin_depth_m": 0.002089806784938892,
+        "skin_depth_mm": 2.08980678494,
+        "thickest_copper_m": 3.5e-05,
+        "thickest_copper_mm": 0.035,
+        "thickness_over_skin_depth": 0.01674795978855214
+      },
+      {
+        "role": "balance_100k",
+        "frequency_hz": 100000.0,
+        "frequency_khz": 100.0,
+        "skin_depth_m": 0.00020898067849388921,
+        "skin_depth_mm": 0.208980678494,
+        "thickest_copper_m": 3.5e-05,
+        "thickest_copper_mm": 0.035,
+        "thickness_over_skin_depth": 0.16747959788552141
+      }
+    ],
+    "review_screening_band_mohm": {
+      "band": [
+        2.3,
+        2.9
+      ],
+      "wide_band": [
+        2.0,
+        3.2
+      ],
+      "source": "docs/research/via_3d_result_review_v015.md (engineering screening band)",
+      "status": "engineering_screening_only_not_acceptance_gate"
+    },
+    "usage_note": "Use these L0 numbers only to judge plausibility/scale after a real solve. A real 3-D R_dc may exceed the 1-D ladder reference because of spreading/constriction around vias; no value in this section is a measured or solved R_dc."
+  },
+  "relation_to_existing_v014_v015": {
+    "evidence_policy": "read-only summary quotes from compact repository artifacts; source files are untouched and only relative repository paths are recorded",
+    "v014_100k_live": {
+      "available": true,
+      "relpath": "artifacts/maxwell_via3d/via3d_live_summary.json",
+      "sha256": "2d3e225cab5c6a17745b1f77f196001bba8cc324dc314cfb7b5ffee2d352c496",
+      "size_bytes": 38353,
+      "quoted_read_only": true,
+      "status": "UNVERIFIED_LIVE",
+      "run_id": "20261228T051542Z_56228",
+      "source_tier": "L3_MAXWELL_3D_LIVE",
+      "verified_live": false,
+      "is_solver_result": false,
+      "has_live_loss_result": true,
+      "hardware_release_status": "NOT_RELEASED",
+      "frequency_hz": 100000.0,
+      "frequency_khz": 100.0,
+      "r_ac_equivalent_ohm": 0.002416328138,
+      "r_ac_mohm": 2.416328138,
+      "raw_solid_loss_w": 0.001208164069,
+      "amplitude_convention": "peak_phasor_AEDT_assign_current_numeric",
+      "loss_convention": "R_ac = 2*P_solid_w/I_peak^2 (time-average loss, peak phasor)",
+      "naive_r_dc_reference_ohm": 0.0025108102652911645,
+      "naive_r_dc_reference_mohm": 2.51081026529,
+      "r_ac_over_r_dc_naive": 0.9623698657770909,
+      "observed_terminal_face_ids": {
+        "top_in": 10,
+        "bottom_out": 38
+      },
+      "mesh": {
+        "mesh_max_length_mm": 0.2,
+        "mesh_max_elements": 150000,
+        "started_from_config_max_length_m": 0.0002,
+        "total_mesh_elements": 179101,
+        "top_copper_tets": 31085,
+        "top_copper_max_edge_length_mm_reported": 0.253156,
+        "adaptive_passes": [
+          {
+            "pass": 1,
+            "tetrahedra": 137227
+          },
+          {
+            "pass": 2,
+            "tetrahedra": 179101
+          }
+        ],
+        "mesh_convergence_study_performed": false
+      },
+      "setup_props_readback": {
+        "Frequency": "100kHz",
+        "MaximumPasses": 12,
+        "MinimumPasses": 1,
+        "PercentError": 1.0
+      },
+      "postchecks_not_performed": [
+        "multi-level mesh convergence (>=2 refinement levels)",
+        "terminal current balance / power balance extraction",
+        "via-model low-frequency or DC point to re-confirm peak-vs-RMS amplitude convention"
+      ],
+      "geometry_match": {
+        "matches": true,
+        "mismatches": [],
+        "compared_fields": [
+          "top_copper_thickness_m",
+          "top_copper_width_m",
+          "top_copper_length_m",
+          "bottom_copper_thickness_m",
+          "bottom_copper_width_m",
+          "bottom_copper_length_m",
+          "via_finished_diameter_m",
+          "via_plating_thickness_m",
+          "via_barrel_length_m",
+          "via_layout",
+          "via_pitch_m",
+          "via_pitch_y_m",
+          "via_centers_m",
+          "copper_material_name",
+          "copper_conductivity_s_per_m"
+        ],
+        "stackup_mm_matches_plan": true,
+        "via_array_matches_plan": true
+      },
+      "operating_point_match": {
+        "matches": true,
+        "mismatches": []
+      },
+      "note": "Quoted from V0.1.4 summary for traceability only; V0.1.4 remains UNVERIFIED_LIVE and is not upgraded by this plan."
+    },
+    "v015_validation_campaign": {
+      "available": true,
+      "relpath": "artifacts/maxwell_via3d_validation/via3d_validation_summary.json",
+      "sha256": "ff850b7ad02e4730b177e1b6010755b30dbee7ed0b271e36702dde2c8e148fdd",
+      "size_bytes": 130496,
+      "quoted_read_only": true,
+      "status": "FAILED",
+      "status_reason": "Explicit solver error text recorded in cases: 400k_coarse, 100k_fine, 400k_fine",
+      "run_id": "v015_20261228",
+      "source_tier": "L3_MAXWELL_3D_LIVE",
+      "verified_live": false,
+      "verified_live_benchmark": false,
+      "is_solver_result": true,
+      "has_live_loss_result": true,
+      "hardware_release_status": "NOT_RELEASED",
+      "campaign": {
+        "executed_case_count": 4,
+        "solved_case_count": 1,
+        "failed_case_count": 3,
+        "skipped_case_count": 0,
+        "required_case_ids": [
+          "400k_coarse",
+          "100k_fine",
+          "400k_fine"
+        ],
+        "optional_case_ids": [
+          "100k_coarse_repro"
+        ]
+      },
+      "cases": [
+        {
+          "case_id": "400k_coarse",
+          "case_status": "FAILED",
+          "solved": false,
+          "required": true,
+          "frequency_hz": 400000.0,
+          "mesh_max_length_mm": 0.2,
+          "mesh_max_elements": 150000,
+          "r_ac_equivalent_ohm": null,
+          "r_ac_mohm": null,
+          "explicit_solver_error": true,
+          "postchecks_passed": false
+        },
+        {
+          "case_id": "100k_fine",
+          "case_status": "FAILED",
+          "solved": false,
+          "required": true,
+          "frequency_hz": 100000.0,
+          "mesh_max_length_mm": 0.15,
+          "mesh_max_elements": 300000,
+          "r_ac_equivalent_ohm": null,
+          "r_ac_mohm": null,
+          "explicit_solver_error": true,
+          "postchecks_passed": false
+        },
+        {
+          "case_id": "400k_fine",
+          "case_status": "FAILED",
+          "solved": false,
+          "required": true,
+          "frequency_hz": 400000.0,
+          "mesh_max_length_mm": 0.15,
+          "mesh_max_elements": 300000,
+          "r_ac_equivalent_ohm": null,
+          "r_ac_mohm": null,
+          "explicit_solver_error": true,
+          "postchecks_passed": false
+        },
+        {
+          "case_id": "100k_coarse_repro",
+          "case_status": "SOLVED",
+          "solved": true,
+          "required": false,
+          "frequency_hz": 100000.0,
+          "mesh_max_length_mm": 0.2,
+          "mesh_max_elements": 150000,
+          "r_ac_equivalent_ohm": 0.002416328138,
+          "r_ac_mohm": 2.416328138,
+          "explicit_solver_error": false,
+          "postchecks_passed": true
+        }
+      ],
+      "solved_case_ids": [
+        "100k_coarse_repro"
+      ],
+      "failed_case_ids": [
+        "400k_coarse",
+        "100k_fine",
+        "400k_fine"
+      ],
+      "reproducibility": {
+        "case_id": "100k_coarse_repro",
+        "performed": true,
+        "passed": true,
+        "tolerance_relative": 0.01,
+        "reference_r_ac_mohm": 2.416328138,
+        "repro_r_ac_mohm": 2.416328138,
+        "relative_difference": 0.0,
+        "same_geometry_signature": true,
+        "same_mesh_settings": true
+      },
+      "frequency_trend": {
+        "direction": "not_confirmed_increasing",
+        "passed": false
+      },
+      "mesh_convergence_passed": false,
+      "criteria_all_passed": false,
+      "failed_criteria": [
+        "no_explicit_solver_errors",
+        "required_cases_all_solved",
+        "required_case_postchecks_passed",
+        "energy_posterior_all_passed",
+        "mesh_refinement_real",
+        "mesh_convergence_100k",
+        "mesh_convergence_400k",
+        "frequency_trend_positive"
+      ],
+      "failure_note": "Failed cases ended with an explicit solver error; raw error text is not copied here (see the source artifact). No convergence claim follows from this plan.",
+      "note": "Quoted from the V0.1.5 validation summary for traceability only; V0.1.5 remains FAILED and is not re-judged by this plan."
+    },
+    "v015_review_document": {
+      "available": true,
+      "relpath": "docs/research/via_3d_result_review_v015.md",
+      "sha256": "849c248351b4cb715c8e3ff5a9f98af45124cbd62ce5ce1447fadce5ef9fbdfb",
+      "size_bytes": 21772,
+      "role": "Independent L0 analytical review identifying the missing DC/low-frequency anchor, terminal current/power balance and multi-point frequency evidence."
+    },
+    "gaps_addressed_by_this_plan": [
+      "No DC anchor: dc_conduction_anchor defines a Maxwell 3D DC Conduction plan for a real 3-D R_dc on the same coupon geometry.",
+      "Only 100 kHz: lowfreq_eddy_current_anchor adds low-frequency linear-band EddyCurrent points (default 100 Hz, 1 kHz) where SolidLoss -> R_ac(f) ~ R_dc.",
+      "No terminal current/power postprocess: balance_100k_postprocess_plan defines current-surface integrals (KCL, cut planes, via shares), voltage drop, terminal/Poynting power balance, loss decomposition and energy-error checks.",
+      "Amplitude convention inherited only: DC R_dc vs low-frequency R_ac(f) + the 0.5 loss-ratio check provide a direct way to re-confirm the peak-phasor convention on the via coupon."
+    ],
+    "gaps_not_closed_by_this_plan": [
+      "Nothing is executed: no DC, low-frequency or 100 kHz value is produced here.",
+      "Multi-level mesh convergence is only listed as candidate levels, not solved.",
+      "Region/boundary sensitivity, pad/antipad geometry, 400 kHz-1 MHz frequency trend and L4 experiment remain outside this plan.",
+      "All acceptance criteria remain unevaluated."
+    ],
+    "status_unchanged": {
+      "v014_100k_live": "UNVERIFIED_LIVE (quoted; not re-judged)",
+      "v015_validation_campaign": "FAILED (quoted; not re-judged)",
+      "hardware_release_status": "NOT_RELEASED"
+    }
+  },
+  "limitations": [
+    "PLAN ONLY: every operation/step has executed=False; no Ansys/AEDT session was started, no ansys/pyaedt import occurred, no model was built, no mesh/setup was applied and no solve was run.",
+    "This artifact is NOT an R_dc value, NOT a low-frequency anchor result, NOT a terminal/power-balance validation and NOT a solver output; it cannot be cited as evidence that R_dc, R_ac or any acceptance gate has been validated.",
+    "Existing statuses are quoted read-only and unchanged: V0.1.4 2via 100 kHz result remains UNVERIFIED_LIVE; V0.1.5 validation campaign remains FAILED; hardware remains NOT_RELEASED.",
+    "DC Conduction solution-type/setup-property/report names, multi-point add_eddy_current_sweep behavior and fields-calculator expressions are candidates that must be enumerated on installed PyAEDT 1.9.0 / AEDT 2026 R1 before any live attempt.",
+    "V0.1.4 raw .aedt/.aedtresults/field data were deleted after SHA-256 manifests; the 100 kHz terminal/power integrals require a new solved 100 kHz case with field data retained for extraction (or explicitly authorized regeneration). Compact JSON alone cannot supply field integrals.",
+    "AC voltage drop from a line integral of E is path-dependent because of induced EMF; the path must be recorded and lies inside copper, otherwise the gap must be recorded honestly. DC Conduction voltage drop is unambiguous.",
+    "L0 1-D naive/ladder/optimistic values are plausibility references only; they ignore 3-D spreading/constriction, via-entry crowding, finite width, dead-end stub fields and pads; they are not a validated R_dc and not an acceptance gate.",
+    "Proposed acceptance thresholds and mesh ladder are plan gates, not validated criteria; V0.1.5 fine-mesh cases already failed in the solver stage, so memory/runtime risk is real.",
+    "Coupon scope only: two 12 x 3 x 0.035 mm copper strips + two plated via barrels (d=0.3 mm, 25 um plating, 1.6 mm barrel by default); no capture pads/antipads, no core, no dielectric loss, no roughness, fixed conductivity, no temperature dependence; NOT a transformer or PCB stackup.",
+    "No absolute host paths are stored in the plan/artifact; future live work must use a dedicated temp workdir under the approved temp root and clean raw files with SHA-256 manifests per the V0.1.3 policy.",
+    "Proposed acceptance thresholds and plan content were authored offline and have not been reviewed or executed against a solver."
+  ],
+  "plan_summary": {
+    "dc_plan_id": "dc_conduction_anchor",
+    "lowfreq_plan_id": "lowfreq_eddy_current_anchor",
+    "balance_plan_id": "balance_100k_postprocess",
+    "lowfreq_frequencies_hz": [
+      100.0,
+      1000.0
+    ],
+    "balance_frequency_hz": 100000.0,
+    "balance_frequency_khz": 100.0,
+    "current_a": 1.0,
+    "all_operations_executed_false": true,
+    "solve_call_included": false,
+    "evaluated_acceptance_criteria": 0,
+    "proposed_acceptance_criteria": 12
+  }
+}

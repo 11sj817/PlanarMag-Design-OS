@@ -60,3 +60,17 @@
 | `docs/reviews/v014_progress_audit.md`、`docs/reviews/core_materials_audit.md` | 独立 V0.1.4 进度审计（主观成熟度约 22–27%）与核心材料注册边界审计 | 只读审计；材料审计发现已修复（Ferroxcube 实现方温度界、3C98/3F36/单点/3F4 下界诊断） |
 | `docs/workflows/l4_validation_plan_v015.md` | L4 低能量实验验证计划（单箔/叠层/via/小功率样件、四线 DC、4TP AC、温升、漏感、不确定度、`MeasurementResult` 闭环） | 仅计划文档，未执行任何实验；样件均 `NOT_RELEASED`，启动前需用户/工程/EHS 批准 |
 | V0.1.5 仿真/对比/清理摘要 | `maxwell_via3d_validation/`（真实 campaign FAILED：3 必需 case 求解器失败，可选 100 kHz 粗网格精确复现）、FEMM AC 双箔/多层/网格/空气盒、`ac_model_comparison_v015.json`、`dowell_vs_femm_ac_scan_v015.json`、`artifacts/analytical/core_loss_examples_v015.json`、`artifacts/plecs_live/*_v015.json` | 详见 `artifacts/V0_1_RUN_REPORT.md` §10；V0.1.5 raw/下载清理约 521 MB；所有探针为研究级，不是生产 AC 模型或硬件放行 |
+
+## V0.1.6 新增（2026-12-28）
+
+| 文档 / 数据 | 内容 | 状态与限制 |
+|---|---|---|
+| `docs/research/curated_benchmarks_v016.md` + `datasets/literature/curated_benchmark_points_v016.jsonl` | 新增 10 条回原页核对基准（7 篇新来源 + 1 条同源独立量；与 v014/v015 合计 30 条/23 来源） | 全部 `CURATED_NOT_REPRODUCED`；仅 1 条过孔 DC 电阻可直接 L0 复算 |
+| `artifacts/validation/curated_benchmark_reproduction_v016.json/.md` | 对 30 条基准的复现记录：2 条 `REPRODUCED_L0`（Fineline 193 K/W、TI AN-2020 261 K/W），Dixon 3F35 仅 unit/volume sanity，17 条分类不可直接复现 | L0 单孔热阻仅理想一维解析，非板级/实验验证；Dixon 3F35 材料库无该牌号 |
+| `docs/reviews/v015_progress_audit.md` | V0.1.5（0bcb794）独立进度审计 | 成熟度主观约 25–30%；证据基础设施 68–74%，物理/多物理闭环 13–18% |
+| `docs/reviews/datasets_audit_v016.md` | 数据集/许可证独立审计（curated v014–v016、OA v015、planar3d v015） | 26 文件/912 记录/0 failures/84 warnings；OA 片段缺逐行 license_note（Low–Medium）；未回读原始 PDF/网页字节 |
+| `docs/research/independent_family_check_v016.md` + `artifacts/models/via-coupon-kgeom-dc/independent_family_check_v016.json` | v003 独立未见族真实 FEMM DC 检查：r1_staggered 被域内放行但误差 +4.44%/+4.73% | **`FAILED` / KI-14 OPEN/HIGH**；仅退化族 3 点/2-D DC 单网格；未改 DB/模型 |
+| `docs/research/plecs_llc_long_attempt_v016.md` + `artifacts/plecs_live/llc_sim_run_long_v016.json` | 用户授权唯一一次 600 s 长预算 LLC 仿真尝试 | 601.128 s 服务端超时 fault -34000，无波形，状态 FAILED/UNVERIFIED；源模型未变，临时 243,541 B 清理 |
+| `docs/workflows/l4_measurement_intake_v016.md` + `artifacts/workflows/l4_measurement_intake_example_v016.json` | L4 测量导入/校验/观察性对比模块与明确合成示例 | 真实 L4=0；示例 `SYNTHETIC_EXAMPLE_NOT_MEASUREMENT`；不自动校准/不放行 |
+| `artifacts/validation/external_benchmark_usability_v016.json/.md` | 对 114 条 V0.1.5 外部参考的可用性评估：3 L0 精确、17 近似 R_dc、91 不可计算、3 仅输入 | 外部数据仍 `UNVERIFIED_EXTERNAL_REFERENCE`；FBW 仅趋势参考，PyETK 仅输入模板 |
+| V0.1.6 仿真/模块摘要 | Maxwell 2via 多频/两档网格 `VERIFIED_LIVE_BENCHMARK`（含 partial 历史）；FEMM 4 层网格/双箔收敛/1 MHz/温度扫描；Dowell 多层对照；thermal/llc/loss_budget/waveform_analysis 模块 | 详见 `artifacts/V0_1_RUN_REPORT.md` §10b；V0.1.6 清理 1,628,296,671 B（约 1.63 GB）；所有物理结论研究级，硬件 NOT_RELEASED |

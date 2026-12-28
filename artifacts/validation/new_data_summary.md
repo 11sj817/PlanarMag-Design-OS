@@ -1,42 +1,75 @@
 # 新产出数据汇总 (new_data_summary)
 
-- 生成时间 (UTC): `2026-12-28T05:39:07+00:00`
-- 统计: 共 38 项；VERIFIED 12；UNVERIFIED 24；NOT_FOUND 2（文件存在 36 项）
-- 状态说明: `VERIFIED` 仅表示文件存在且其自身记录的真实求解/通过校验证据满足脚本核对规则；`UNVERIFIED` 表示存在但未求解/未通过校验/仅元数据/仅存在性；`NOT_FOUND` 表示缺失。任何阶段均为 `NOT_RELEASED`，不构成物理放行。
+- 生成时间 (UTC): `2026-12-28T15:55:24+00:00`
+- 统计: 共 76 项；VERIFIED 29；UNVERIFIED 45；NOT_FOUND 2（文件存在 74 项）
+- 状态说明: `VERIFIED` 仅表示文件存在且其自身记录的真实求解/通过校验证据满足脚本核对规则；`UNVERIFIED` 表示存在但未求解/未通过校验/仅元数据/仅存在性；`NOT_FOUND` 表示缺失（`availability=NOT_AVAILABLE`）。任何阶段均为 `NOT_RELEASED`，不构成物理放行。
+- 清理记录（artifact 自报，详见 §8）: 21 项；合计 674 文件 / 2638.120 MB（2638120066 B）；先前失败尝试另计 34 文件 / 198762617 B；all_records_ok=True
 
 ## 1. Maxwell 真实求解结果 (L3)
 
 | 路径 | 状态 | 模型 | 频率 | R_ac | R_dc | 解析对比 | 真实求解/校验 | 清理 | 备注 |
 |---|---|---|---|---|---|---|---|---|---|
-| `artifacts/maxwell_v012/ac_crosscheck_femm2d.json` | UNVERIFIED | FEMM 2-D planar 10x0.5 mm isolated foil (depth 1 m, rho 1.724e-8 ohm*m, ac_probe default spec) | 0 Hz, 100 kHz, 400 kHz | 0.2431 mΩ | 0.1379 mΩ | r_dc_analytic_ohm=0.00013793; r_dc_analytic_ohm=0.0068966 | 求解未记录; 未通过/未验证 | 正常 | 缺少明确 solved/is_solved=true 证据; FEMM 2-D planar extrusion has no 3-D end faces, terminals or lead effects; the… |
+| `artifacts/maxwell_v012/ac_crosscheck_femm2d.json` | UNVERIFIED | FEMM 2-D planar 10x0.5 mm isolated foil (depth 1 m, rho 1.724e-8 ohm*m, ac_probe default spec) | 0 Hz, 100 kHz, 400 kHz | 0.2431 mΩ | 0.1379 mΩ | r_dc_analytic_ohm=0.00013793; r_dc_analytic_ohm=0.0068966 | 求解未记录; 未通过/未验证 | 正常 | auxiliary_crosscheck_comparison (CROSSCHECK_COMPLETE): 辅助交叉核对记录，不改变 Maxwell 主记录或校验判定；无 solved 标志故保持 UNVERIFIED; 缺少明确 solved/is_solved=true 证据; FEMM 2-D planar extrusion has no 3-D end faces, terminal… |
 | `artifacts/maxwell_v012/exploratory_failures.json` | UNVERIFIED | — | — | — | — | — | 求解未记录; 未通过/未验证 | 未记录 | 缺少明确 solved/is_solved=true 证据; 失败/错误字段: failures 非空(2); 缺少有效 R_ac; 未记录清理信息 |
-| `artifacts/maxwell_v012/maxwell_3d_block_eddy.json` | UNVERIFIED | model_A_single_copper_block | 1 kHz, 10 kHz, 100 kHz, 400 kHz | 1 kHz: 0.1381 mΩ; 10 kHz: 0.148 mΩ; 100 kHz: 0.2336 mΩ; 400 kHz: 0.4603 mΩ | 0.1379 mΩ | max_err=44.859%; err 0.09646%@1 kHz~44.86%@100 kHz | 已求解; 未通过/未验证 | 正常 | 状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency… |
-| `artifacts/maxwell_v012/maxwell_3d_block_eddy_coarse_100khz.json` | UNVERIFIED | model_A_single_copper_block | 1 Hz, 2 Hz, 3 Hz, 4 Hz, 5 Hz, 6 Hz, …+3 | 0.1545 mΩ | 0.1379 mΩ | analytic_isolated_ratio_error_pct=-4.1612; analytic_single_sided_ratio_error_pct=-52.434 | 已求解; 未通过/未验证 | 正常 | 状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; Real 100 kHz solve completed with is_solved=True, … |
-| `artifacts/maxwell_v012/maxwell_3d_block_length40_control_100khz.json` | UNVERIFIED | model_A_single_copper_block | 100 kHz | 0.4624 mΩ | 0.2759 mΩ | max_err=43.391%; err 43.39%@100 kHz~43.39%@100 kHz | 已求解; 未通过/未验证 | 正常 | 状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency… |
-| `artifacts/maxwell_v012/maxwell_3d_block_thin_control_1p6mhz.json` | UNVERIFIED | model_A_single_copper_block | 1.6 MHz | 1.168 mΩ | 0.6897 mΩ | max_err=57.911%; err 57.91%@1.6 MHz~57.91%@1.6 MHz | 已求解; 未通过/未验证 | 正常 | 状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency… |
-| `artifacts/maxwell_v012/maxwell_3d_two_foils.json` | VERIFIED | model_B_two_parallel_foils | 100 kHz, 400 kHz | 100 kHz: 0.5233 mΩ; 400 kHz: 1.154 mΩ | 0.1379 mΩ | max_err=-12.571%; err -19.46%@100 kHz~-12.57%@400 kHz | 已求解; 校验通过 | 正常 | Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.; H… |
+| `artifacts/maxwell_v012/maxwell_3d_block_eddy.json` | UNVERIFIED | model_A_single_copper_block | 1 kHz, 10 kHz, 100 kHz, 400 kHz | 1 kHz: 0.1381 mΩ; 10 kHz: 0.148 mΩ; 100 kHz: 0.2336 mΩ; 400 kHz: 0.4603 mΩ | 0.1379 mΩ | max_err=44.859%; err 0.09646%@1 kHz~44.86%@100 kHz | 已求解; 未通过/未验证 | 正常 | 状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic; Research benchmark coupon only; NOT a PCB winding, via barrel, … |
+| `artifacts/maxwell_v012/maxwell_3d_block_eddy_coarse_100khz.json` | UNVERIFIED | model_A_single_copper_block | 1 Hz, 2 Hz, 3 Hz, 4 Hz, 5 Hz, 6 Hz, …+3 | 0.1545 mΩ | 0.1379 mΩ | analytic_isolated_ratio_error_pct=-4.1612; analytic_single_sided_ratio_error_pct=-52.434 | 已求解; 未通过/未验证 | 正常 | 状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; Real 100 kHz solve completed with is_solved=True, but adaptive passes did NOT converge (8 passes, 306 tets total, 44 tets in copper) and onl… |
+| `artifacts/maxwell_v012/maxwell_3d_block_length40_control_100khz.json` | UNVERIFIED | model_A_single_copper_block | 100 kHz | 0.4624 mΩ | 0.2759 mΩ | max_err=43.391%; err 43.39%@100 kHz~43.39%@100 kHz | 已求解; 未通过/未验证 | 正常 | 状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic; Research benchmark coupon only; NOT a PCB winding, via barrel, … |
+| `artifacts/maxwell_v012/maxwell_3d_block_thin_control_1p6mhz.json` | UNVERIFIED | model_A_single_copper_block | 1.6 MHz | 1.168 mΩ | 0.6897 mΩ | max_err=57.911%; err 57.91%@1.6 MHz~57.91%@1.6 MHz | 已求解; 未通过/未验证 | 正常 | 状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic; Research benchmark coupon only; NOT a PCB winding, via barrel, … |
+| `artifacts/maxwell_v012/maxwell_3d_two_foils.json` | VERIFIED | model_B_two_parallel_foils | 100 kHz, 400 kHz | 100 kHz: 0.5233 mΩ; 400 kHz: 1.154 mΩ | 0.1379 mΩ | max_err=-12.571%; err -19.46%@100 kHz~-12.57%@400 kHz | 已求解; 校验通过 | 正常 | Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.; Hardware remains NOT_RELEASED; no design release, fabrication or energization is implied. |
 | `artifacts/maxwell_v012/session_cleanup_manifest.json` | UNVERIFIED | — | — | — | — | — | 求解未记录; 未通过/未验证 | 未记录 | 缺少明确 solved/is_solved=true 证据; 缺少有效 R_ac; 未记录清理信息 |
 | `artifacts/validation/maxwell_validation_summary.json` | UNVERIFIED | — | 0.5 Hz, 1 kHz, 10 kHz, 100 kHz, 400 kHz, 1.6 MHz | 20 mΩ | 0.1379 mΩ | rho_ohm_m=1.7241e-08; mu_r=1 | 求解未记录; 未通过/未验证 | 未记录 | 缺少明确 solved/is_solved=true 证据; 未记录清理信息 |
+
+## 1b. Maxwell 3D 2via 过孔（V0.1.4 单次求解 / V0.1.5 验证 campaign / 独立校验器）
+
+| 路径 | 状态 | 声明状态 | 频率/网格 | 关键数值 | 清理/失败原因 | 备注 |
+|---|---|---|---|---|---|---|
+| `artifacts/maxwell_via3d/via3d_live_summary.json` | UNVERIFIED | UNVERIFIED_LIVE | 100 kHz | R_ac=2.416 mΩ; SolidLoss=0.00120816 W; R_ac/R_dc_naive=0.9624; elements=179101 (copper tets 31085), passes=2, mesh_conv_study=False | 40 文件 / 268.257 MB (ok=True); 进程清理 ok=True | 状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 未完成后验: multi-level mesh convergence (>=2 refinement levels); terminal current balance / power balance extraction; via-model low-frequency or… |
+| `artifacts/maxwell_via3d_validation/via3d_validation_summary.json` | UNVERIFIED | FAILED | 100/400 kHz coarse/fine | executed=4 / solved=1 / failed=3 / skipped=0; 100k_coarse_repro=SOLVED: R_ac=2.416328138 mΩ, Δrel=0.0, same_mesh=True; mesh_convergence.all_passed=False; freq_trend=not_confirmed_increasing (passed=F… | 89 文件 / 268.630 MB (ok=True); 失败: 400k_coarse: Process '3dedy' terminated …; 100k_fine: Process '3dedy' terminated …; 400k_fine: Memory allocation error. (0… | 状态为失败/未验证: FAILED; verified_live 非 true; 存在失败/未求解 case: 3/4; mesh_convergence.all_passed 非 true（无网格收敛）; frequency_trend 未通过 (not_confirmed_increasing); 已执行 4 例仅 1 例求解; 失败/未求解 case: 400k_coarse (40000… |
+| `artifacts/maxwell_via3d_validation_v016/via3d_validation_summary.json` | UNVERIFIED | UNVERIFIED_LIVE | 100/400 kHz coarse/fine | executed=3 / solved=2 / failed=1 / skipped=1; mesh_convergence.all_passed=False; freq_trend=not_confirmed_increasing (passed=False) | 88 文件 / 723.384 MB (ok=True); 失败: 400k_fine: runner FAILED at stage 'con… | 状态为失败/未验证: UNVERIFIED_LIVE; verified_live 非 true; 存在失败/未求解 case: 1/4; mesh_convergence.all_passed 非 true（无网格收敛）; frequency_trend 未通过 (not_confirmed_increasing); 已执行 3 例仅 2 例求解; 失败/未求解 case: 400k_fine… |
+| `artifacts/maxwell_via3d_validation_v016_complete/via3d_validation_summary.json` | VERIFIED | VERIFIED_LIVE_BENCHMARK | 100/400 kHz coarse/fine | executed=3 / solved=3 / failed=0 / skipped=1; mesh_convergence.all_passed=True; freq_trend=increasing (passed=True) | 123 文件 / 1178.122 MB (ok=True) | 可选 case 按预算跳过（允许）: 100k_coarse_repro (SKIPPED_BUDGET); 可选 100k_coarse_repro: status=None; R_ac=None mΩ; relative_difference=None; 清理: 123 文件 / 1178122327 B (all_removed=True)；进程清理 ok=True，无残留进程=True;… |
+| `artifacts/validation/maxwell_via_validation_summary.json` | UNVERIFIED | FAILED | 独立校验器 | VERIFIED=0 / UNVERIFIED_LIVE=1 / FAILED=1 / total=2; problems=6; via3d_live_summary.json: UNVERIFIED_LIVE (points=1); via3d_validation_summary.json: FAILED (points=1) | via3d_live_summary.json: frequency_coverage UNVERIFIED: missing required frequency point(s) [400000.0] Hz for multi-frequency validation (observed: [100000.0] Hz; required: [100000.0, 400000.0] Hz); … | 独立校验器总体状态 FAILED（VERIFIED 0 / UNVERIFIED_LIVE 1 / FAILED 1 / total 2）; problems 非空(6): via3d_live_summary.json: frequency_coverage UNVERIFIED: missing required frequency point(s) [400000.0] Hz for mu… |
+| `artifacts/validation/maxwell_via_validation_v016_summary.json` | VERIFIED | VERIFIED | 独立校验器 | VERIFIED=1 / UNVERIFIED_LIVE=0 / FAILED=0 / total=1; problems=0; via3d_validation_summary.json: VERIFIED (points=3) | — | via3d_validation_summary.json: VERIFIED (points=3) |
 
 ## 2. FEMM 耦合全布局 / 网格敏感度
 
 | 类别 | 路径 | 状态 | 数量 | 关键指标 | 备注 |
 |---|---|---|---|---|---|
-| 耦合全布局 | `artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json` | VERIFIED | layouts=12 (12/12 verified) | S 1.2145–1.5036; K_geom,total 1.1468–1.3287; R_total 0.3227 mΩ–0.3739 mΩ | DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss.; 2-D planar sheet only: no 3-D barr… |
-| 网格敏感度 | `artifacts/data_factory/femm_coupled_probe/n20_mesh_sensitivity.json` | VERIFIED | levels=2 | mesh_converged=是; refinement_effective=是; max_rel_change=0.00021572; tol=0.02; K_geom,total 1.1468–1.147 | DC conduction only (0 Hz), 2-D planar, single copper layer, isothermal; no skin/proximity/eddy-current AC cop… |
+| 耦合全布局 | `artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json` | VERIFIED | layouts=12 (12/12 verified) | S 1.2145–1.5036; K_geom,total 1.1468–1.3287; R_total 0.3227 mΩ–0.3739 mΩ | DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss.; 2-D planar sheet only: no 3-D barrel geometry, pad/antipad capacitance, dielectric loss, magnetic/core effects.; 限制: DC cond… |
+| 网格敏感度 | `artifacts/data_factory/femm_coupled_probe/n20_mesh_sensitivity.json` | VERIFIED | levels=2 | mesh_converged=是; refinement_effective=是; max_rel_change=0.00021572; tol=0.02; K_geom,total 1.1468–1.147 | DC conduction only (0 Hz), 2-D planar, single copper layer, isothermal; no skin/proximity/eddy-current AC copper loss.; 2-D planar sheet only: no 3-D barrel geometry, pad/antipad capacitance, dielect… |
 
 ## 3. FEMM AC 探针
 
 | 路径 | 状态 | 频率 | R_ac | R_dc | R_ac/R_dc | 解析对比 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json` | VERIFIED | 100 kHz, 400 kHz | 100 kHz: 6.622 mΩ; 400 kHz: 12.78 mΩ | 3.448 mΩ | 1.9205 | 100khz rel_diff_femm_vs_dowell_m1=-0.18462; 400khz rel_diff_femm_vs_dowell_m1=-0.22532 | 2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads or … |
-| `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | VERIFIED | 100 kHz, 400 kHz | 100 kHz: 40.41 mΩ; 400 kHz: 50.31 mΩ | 34.48 mΩ | 1.172 | baseline_width_mm=10 | — |
+| `artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json` | VERIFIED | 100 kHz, 400 kHz | 100 kHz: 6.622 mΩ; 400 kHz: 12.78 mΩ | 3.448 mΩ | 1.9205 | 100khz rel_diff_femm_vs_dowell_m1=-0.18462; 400khz rel_diff_femm_vs_dowell_m1=-0.22532 | 2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads or end effects.; No magnetic core, no neighbouring turns/layers, no explicit return conductor… |
+
+### 3b. V0.1.4 / V0.1.5 / V0.1.6 FEMM AC 专项研究（补充）
+
+| 路径 | 状态 | 研究 | 关键结果 | 校验/清理 | 备注 |
+|---|---|---|---|---|---|
+| `artifacts/data_factory/femm_ac_probe/airbox_sensitivity_v015.json` | VERIFIED | V0.1.5 空气盒敏感性 | 12/12 solves; 最大\|ΔR_ac\| 60×40=0.771%, 80×50=0.859%; width_trend_robust=True; standard_vs_v014_max_diff=0.0 | 清理 24 文件 / 58.469 MB (ok=True) | 清理: 24 文件 / 58469068 B; 2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads or end effects. |
+| `artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json` | VERIFIED | V0.1.6 1 MHz 探针 | runs solved 12/12 (recorded 12); mesh_noise_gating_ok=True; freq_monotonic_all_ok=True | 清理 24 文件 / 70.848 MB (ok=True) | 2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads, core or end effects.; No magnetic core, no neighbouring turns/layers and no explicit return … |
+| `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | VERIFIED | V0.1.4 单箔 18 组扫描 | 18/18 solved; R_ac/R_dc 100 kHz 1.172–2.115, 400 kHz 1.459–4.138; 宽箔更高 12/12（预注册窄箔更高 0/12）; 频率单调 9/9 | 清理 36 文件 / 49.219 MB (ok=True) | — |
+| `artifacts/data_factory/femm_ac_probe/mesh_convergence_v015.json` | VERIFIED | V0.1.5 铜网格收敛 | 2/2 cases converged (4 档铜网格); 最细两档 \|ΔR_ac\|: w10mm_t0p5mm_f400khz=0.260%, w5mm_t0p5mm_f400khz=0.150% (阈 1.0%) | 清理 16 文件 / 42.097 MB (ok=True) | 铜网格收敛: 2 case × 4 档；最细两档 \|ΔR_ac\|: w10mm_t0p5mm_f400khz=0.260%, w5mm_t0p5mm_f400khz=0.150%；阈值 0.01; 清理: 16 文件 / 42096862 B; 2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; n… |
+| `artifacts/data_factory/femm_ac_probe/multilayer_mesh_v016.json` | VERIFIED | V0.1.6 多层铜/空气网格收敛 | cases solved 8/8 (checks passed 8) | 清理 16 文件 / 145.614 MB (ok=True); 先前失败尝试 16 文件 / 142.326 MB | — |
+| `artifacts/data_factory/femm_ac_probe/multilayer_scan_v015.json` | VERIFIED | V0.1.5 4 层 block vs interleaved | 6/6 solved; 100 kHz block F_R=4.978 vs interleaved 1.881 (Dowell 7.101/2.355); 400 kHz block F_R=11.19 vs interleaved 4.016 (Dowell 14.5/4.785); 两档网格噪声 ≤0.242% | 清理 12 文件 / 56.407 MB (ok=True); 先前失败尝试 12 文件 / 56.407 MB | 另有 1 次先前已解算尝试在清单收集阶段 MemoryError，已哈希清理 12 文件 / 56406826 B（不影响本次 6 求解；见 raw_cleanup.prior_failed_attempts）; 100 kHz: block F_R=4.978 vs interleaved 1.881 (FEMM)；Dowell block 7.101 vs interleaved 2.355… |
+| `artifacts/data_factory/femm_ac_probe/temperature_sweep_v016.json` | VERIFIED | V0.1.6 温度扫描探针 | cases solved 14/14 (checks passed 14) | 清理 28 文件 / 31.629 MB (ok=True) | 2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads or end effects.; No magnetic core, no neighbouring turns/layers and no explicit return conduc… |
+| `artifacts/data_factory/femm_ac_probe/two_foil_convergence_v016.json` | VERIFIED | V0.1.6 双箔网格/空气盒收敛 | runs solved 9/9; checks 20 failed=0; air_mesh Δ=0.035% passed=True; wide_box Δ=0.415% passed=True; repro_v015=True; maxwell max\|rel\|=4.06% within10pct=True | 清理 18 文件 / 58.314 MB (ok=True); checks=20 failed=None | L2 FEMM 2-D planar time-harmonic research probe of two 5 x 0.5 mm foils (depth 0.02 m); no 3-D end faces, terminals, leads, vias, magnetic core or thermal model. Not a production …; Copper-mesh conve… |
+| `artifacts/data_factory/femm_ac_probe/two_foil_proximity_v015.json` | VERIFIED | V0.1.5 双箔邻近 vs Maxwell 3-D | 6 cases; 100 kHz: FEMM 1.925 vs Maxwell 1.897 (+1.48%); 400 kHz: FEMM 4.016 vs Maxwell 4.183 (-3.99%); checks 44 项通过, 失败=None | 清理 12 文件 / 28.182 MB (ok=True) | 校验 44/44 通过（门控失败 0）; 100 kHz: FEMM 每片 R_ac/R_dc=1.925 vs Maxwell 3-D 1.897 (+1.48%); 400 kHz: FEMM 每片 R_ac/R_dc=4.016 vs Maxwell 3-D 4.183 (-3.99%); 清理: 12 文件 / 28181610 B; 2-D planar extrusion of tw… |
 
 ## 4. PLECS 实时仿真与模型结构
 
 | 路径 | 状态 | 类型 | 执行/校验 | 模型/版本 | 说明 |
 |---|---|---|---|---|---|
-| `artifacts/plecs_live/probe_summary.json` | UNVERIFIED | 实时仿真 | exec=否 / verified=否/未全通过 | — | 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED, TIMEOUT, enabled; 执行标志为 fals… |
+| `artifacts/plecs_live/llc_sim_dryrun_v015_pre_exec.json` | UNVERIFIED | 实时仿真 | exec=否 | LLC16K | 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: BLOCKED, LISTENING; 执行标志为 false: live_simulation_executed |
+| `artifacts/plecs_live/llc_sim_plan_v015.json` | UNVERIFIED | 实时仿真 | exec=否 | LLC16K | 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: BLOCKED, LISTENING; 执行标志为 false: live_simulation_executed |
+| `artifacts/plecs_live/llc_sim_run_long_v016.json` | UNVERIFIED | 实时仿真 | exec=否 | LLC16K | stop=0.475 s, elapsed_s=0.517; 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: FAILED, LISTENING; 执行标志为 false: live_simulation_executed; 失败/错误字段: execution.error=plecs.simulate f… |
+| `artifacts/plecs_live/llc_sim_run_partial_v015.json` | UNVERIFIED | 实时仿真 | exec=否 | LLC16K | stop=0.005 s, elapsed_s=0.404; 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: FAILED, LISTENING; 执行标志为 false: live_simulation_executed; 失败/错误字段: execution.error=plecs.simulate f… |
+| `artifacts/plecs_live/llc_sim_run_v015.json` | UNVERIFIED | 实时仿真 | exec=否 | LLC16K | elapsed_s=0.984; 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: FAILED, LISTENING; 执行标志为 false: live_simulation_executed; 失败/错误字段: execution.error=plecs.simulate failed: XML-RPC… |
+| `artifacts/plecs_live/probe_summary.json` | UNVERIFIED | 实时仿真 | exec=否 / verified=否/未全通过 | — | 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED, TIMEOUT, enabled; 执行标志为 false: live_simulation_executed; verified 标志为 false: verified_live; 失败/错误字段: port_check.error=… |
+| `artifacts/plecs_live/rpc_transport_probe_v015.json` | UNVERIFIED | 实时仿真 | exec=否 / verified=否/未全通过 | — | 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED, LISTENING, enabled; 执行标志为 false: live_simulation_executed; verified 标志为 false: verified_live |
+| `artifacts/plecs_live/waveform_analysis_contract_v016.json` | UNVERIFIED | 实时仿真 | exec=否 | SYNTHETIC_EXAMPLE_NOT_SIMULATION | stop=0.0001 s, duration_s=0.0001; 未发现 live_simulation_executed/simulation_executed=true 证据; 执行标志为 false: live_simulation_executed; Offline contract for parsing, statistics, harmonics/THD estimation a… |
+| `artifacts/plecs_live/llc_sim_live_attempt_summary_v015.json` | UNVERIFIED | 实时仿真尝试汇总（V0.1.5） | exec=否 / 结果=否 / FAILED | LLC16K | 失败原因: plecs.simulate fault -34000: Simulation exceeded maximum runtime of 75 seconds (full 0.475 s header window). \| plecs.simulate fault -34000: Simulation exceeded maximum runtime of 45 seconds (5… |
 | `artifacts/plecs_llc16k_structure.json` | UNVERIFIED | 模型结构 | 非仿真结果 | LLC16K | PLECS 模型结构/只读解析信息，非实时仿真求解结果（不作为求解成功证据） |
 
 ## 5. 数据集 / 文献 / 其它文档
@@ -45,6 +78,9 @@
 |---|---|---|---|---|---|
 | 数据集 JSONL | `datasets/core_loss/steinmetz_parameters_v013.jsonl` | VERIFIED | records=41, nonempty=41 | provenance 41/41 (100.0%); fields=retrieved_at,source_type,source_url | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
 | 数据集 JSONL | `datasets/literature/curated_benchmark_points_v014.jsonl` | VERIFIED | records=10, nonempty=10 | provenance 10/10 (100.0%); fields=attachment_key,doi,pdf_sha256,retrieved_at,solver | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
+| 数据集 JSONL | `datasets/literature/curated_benchmark_points_v015.jsonl` | VERIFIED | records=10, nonempty=10 | provenance 10/10 (100.0%); fields=attachment_key,doi,pdf_sha256,provenance,retrieved_at | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
+| 数据集 JSONL | `datasets/literature/curated_benchmark_points_v016.jsonl` | VERIFIED | records=10, nonempty=10 | provenance 10/10 (100.0%); fields=attachment_key,doi,pdf_sha256,provenance,retrieved_at | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
+| 数据集 JSONL | `datasets/literature/oa_benchmark_extracts_v015.jsonl` | VERIFIED | records=48, nonempty=48 | provenance 48/48 (100.0%); fields=doi,openalex_id,pdf_sha256,retrieved_at,source_type | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
 | 数据集 JSONL | `datasets/literature/oa_case_extracts_v013.jsonl` | VERIFIED | records=40, nonempty=40 | provenance 40/40 (100.0%); fields=doi,pdf_sha256,retrieved_at,source_type | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
 | 数据集 JSONL | `datasets/literature/openalex_planar_records_v013.jsonl` | VERIFIED | records=108, nonempty=108 | provenance 108/108 (100.0%); fields=doi,openalex_id,retrieved_at,source_api | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
 | 数据集 JSONL | `datasets/literature/zotero_numeric_extracts_v013.jsonl` | VERIFIED | records=496, nonempty=496 | provenance 496/496 (100.0%); fields=attachment_key,doi,pdf_sha256,retrieved_at,source_type | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
@@ -53,25 +89,43 @@
 | 数据集 JSON | `datasets/external/mas_examples/planar_wire_schema.json` | UNVERIFIED | records=1, nonempty=1 | provenance 0/1 (0.0%) | 缺少 provenance 字段的记录 1/1 |
 | 数据集 JSON | `datasets/external/mas_examples/rectangular_0.0014_0.004.json` | UNVERIFIED | records=1, nonempty=1 | provenance 0/1 (0.0%) | 缺少 provenance 字段的记录 1/1 |
 | 数据集 JSON | `datasets/external/mkf_winding_loss_reference_v013.json` | VERIFIED | records=1, nonempty=1 | provenance 1/1 (100.0%); fields=generated_by,provenance,retrieved_at,source,source_type | JSON 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
+| 数据集 JSON | `datasets/external/planar3d/sources/ansys-pyetk/EI_planar_rectangular.json` | UNVERIFIED | records=1, nonempty=1 | provenance 0/1 (0.0%) | 缺少 provenance 字段的记录 1/1 |
+| 数据集 JSON | `datasets/external/planar3d/sources/ansys-pyetk/EP_planar_rectangular.json` | UNVERIFIED | records=1, nonempty=1 | provenance 0/1 (0.0%) | 缺少 provenance 字段的记录 1/1 |
+| 数据集 JSON | `datasets/external/planar3d/sources/ansys-pyetk/RM_planar_rectangular.json` | UNVERIFIED | records=1, nonempty=1 | provenance 0/1 (0.0%) | 缺少 provenance 字段的记录 1/1 |
+| 数据集 JSON | `datasets/external/planar3d/sources/kicad-pcb-magnetics/jlcpcb_8l_fasthenry_cases.json` | VERIFIED | records=1, nonempty=1 | provenance 1/1 (100.0%); fields=origin | JSON 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
+| 数据集 JSON | `datasets/external/planar3d/sources/kicad-pcb-magnetics/jlcpcb_8l_fasthenry_results.json` | UNVERIFIED | records=1, nonempty=1 | provenance 0/1 (0.0%) | 缺少 provenance 字段的记录 1/1 |
+| 数据集 JSON | `datasets/external/planar3d/sources/kicad-pcb-magnetics/p66_p70_mhz_validation_results.json` | UNVERIFIED | records=1, nonempty=1 | provenance 0/1 (0.0%) | 缺少 provenance 字段的记录 1/1 |
+| 数据集 JSON | `datasets/external/planar3d/sources/litzgen/paper_coil.json` | UNVERIFIED | records=1, nonempty=1 | provenance 0/1 (0.0%) | 缺少 provenance 字段的记录 1/1 |
+| 数据集 JSON | `datasets/external/planar3d_benchmarks_v015.json` | VERIFIED | records=1, nonempty=1 | provenance 1/1 (100.0%); fields=provenance,retrieved_at,solver,source,source_type | JSON 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
 | 数据集 JSON | `datasets/literature/openalex_planar_summary_v013.json` | VERIFIED | records=1, nonempty=1 | provenance 1/1 (100.0%); fields=doi,openalex_id,source_api | JSON 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
 | 数据集 README | `datasets/README*` | NOT_FOUND | — | — | 未发现 README* |
 | 数据集 manifest | `datasets/external/manifest_v013.json` | UNVERIFIED | — | keys=schema_version,manifest_id,generated_at,retrieved_at,internal,source_type | 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证 |
+| 数据集 manifest | `datasets/literature/oa_benchmark_manifest_v015.json` | UNVERIFIED | — | keys=schema_version,status,generated_at,retrieved_at,source_api,source_type | 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证 |
 | 数据集 manifest | `datasets/literature/oa_case_manifest_v013.json` | UNVERIFIED | — | keys=schema_version,status,generated_at,retrieved_at,source_api,source_type | 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证 |
 | 数据集 manifest | `datasets/literature/zotero_numeric_manifest_v013.json` | UNVERIFIED | — | keys=schema_version,artifact,generated_at,retrieved_at,tool,source | 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证 |
-| 研究文档 v013 | `docs/research/core_loss_materials_v013.md` | UNVERIFIED | 软磁铁氧体 Steinmetz 参数核验报告（v013，2026-12-28） | 本报告记录为 `analytical/core_loss.py` 后续接入而收集、核验公开 Steinmetz 参数的过程、结果与边界。 配套产物： - 数据集：`datasets/core_loss/steinmet… | 仅统计存在与标题/摘要，未逐条核验内容 |
-| 研究文档 v013 | `docs/research/github_maxwell3d_examples_v013.md` | UNVERIFIED | GitHub 上 PyAEDT 做 Maxwell 3D EddyCurrent 的实际脚本核对（v0.1.3） | - **调研日期**：2026-12-28（GitHub 元数据/文件为当日 UTC 快照；在线文档为当日读取） - **目标**：为 PM-DOS `M08_Maxwell3D` 的 Maxwell 实跑寻找并核对可… | 仅统计存在与标题/摘要，未逐条核验内容 |
-| 研究文档 v013 | `docs/research/literature_maxwell_benchmarks_v013.md` | UNVERIFIED | 公开文献检索：Maxwell 3D 涡流 / 平面变压器 AC 电阻 / 平面磁件端接损耗 / 过孔电流拥挤（v013） | - **调研日期**：2026-12-28（元数据与摘要快照为 UTC；主批 `2026-12-28T03:40:20Z`，补充批 `2026-12-28T03:44:42Z`，DOI 回查 `2026-12-28T0… | 仅统计存在与标题/摘要，未逐条核验内容 |
-| 研究文档 v013 | `docs/research/literature_oa_cases_v013.md` | UNVERIFIED | 开放获取文献数值片段摘录 V0.1.3（OA case extracts v013） | - **运行标识**：`retrieved_at = 2026-12-28T03:46:43+00:00`，`generated_at = 2026-12-28T03:47:24+00:00`（UTC，manifest… | 仅统计存在与标题/摘要，未逐条核验内容 |
-| 研究文档 v013 | `docs/research/literature_openalex_v013.md` | UNVERIFIED | OpenAlex 平面变压器 / 平面磁件文献元数据采集（v013） | - **采集时间**：2026-12-28T03:42:14+00:00（UTC，`openalex_planar_summary_v013.json` 的 `generated_at`） - **数据源**：Open… | 仅统计存在与标题/摘要，未逐条核验内容 |
-| 研究文档 v013 | `docs/research/literature_zotero_data_v013.md` | UNVERIFIED | Zotero 本地 PDF 数值片段定向采集（v0.1.3） | - **日期 / 数据时间戳（UTC）**：2026-12-28，`2026-12-28T03:54:38Z` - **采集脚本**：`scripts/mine_zotero_numeric_data.py` - **… | 仅统计存在与标题/摘要，未逐条核验内容 |
-| 研究文档 v013 | `docs/research/plecs_llc16k_structure_v013.md` | UNVERIFIED | LLC16K.plecs 只读结构/参数提取（v013） | 日期：2026-12-28　schema：`plecs_llc16k_structure_v013` ／ 项 ／ 值 ／ ／---／---／ ／ 模型（只读，仓库外） ／ `C:\Users\19863\Desktop… | 仅统计存在与标题/摘要，未逐条核验内容 |
+| 研究文档 v013 | `docs/research/core_loss_materials_v013.md` | UNVERIFIED | 软磁铁氧体 Steinmetz 参数核验报告（v013，2026-12-28） | 本报告记录为 `analytical/core_loss.py` 后续接入而收集、核验公开 Steinmetz 参数的过程、结果与边界。 配套产物： - 数据集：`datasets/core_loss/steinmetz_parameters_v013.jsonl`（41 条记录） - 数据说明：`datasets/core_loss/README.md` - 可复现采集脚本：`scripts/… | 仅统计存在与标题/摘要，未逐条核验内容 |
+| 研究文档 v013 | `docs/research/github_maxwell3d_examples_v013.md` | UNVERIFIED | GitHub 上 PyAEDT 做 Maxwell 3D EddyCurrent 的实际脚本核对（v0.1.3） | - **调研日期**：2026-12-28（GitHub 元数据/文件为当日 UTC 快照；在线文档为当日读取） - **目标**：为 PM-DOS `M08_Maxwell3D` 的 Maxwell 实跑寻找并核对可验证的公开 API 参考，重点是 **PyAEDT / `ansys.aedt.core` 1.9.0 + AEDT 2026 R1 + Maxwell 3D EddyCurren… | 仅统计存在与标题/摘要，未逐条核验内容 |
+| 研究文档 v013 | `docs/research/literature_maxwell_benchmarks_v013.md` | UNVERIFIED | 公开文献检索：Maxwell 3D 涡流 / 平面变压器 AC 电阻 / 平面磁件端接损耗 / 过孔电流拥挤（v013） | - **调研日期**：2026-12-28（元数据与摘要快照为 UTC；主批 `2026-12-28T03:40:20Z`，补充批 `2026-12-28T03:44:42Z`，DOI 回查 `2026-12-28T03:47:11Z`） - **用途**：为后续验证与文献数据采集提供公开研究基准/测量案例候选清单；不替代全文精读，不构成任何设计规则。 - **任务边界**：只通过 OpenAl… | 仅统计存在与标题/摘要，未逐条核验内容 |
+| 研究文档 v013 | `docs/research/literature_oa_cases_v013.md` | UNVERIFIED | 开放获取文献数值片段摘录 V0.1.3（OA case extracts v013） | - **运行标识**：`retrieved_at = 2026-12-28T03:46:43+00:00`，`generated_at = 2026-12-28T03:47:24+00:00`（UTC，manifest 记录） - **结果摘要**：OpenAlex 6/6 个查询成功；去重后 42 个候选（均满足 `is_oa=true` 且有 OA `pdf_url`）；实际下载尝试 8 次… | 仅统计存在与标题/摘要，未逐条核验内容 |
+| 研究文档 v013 | `docs/research/literature_openalex_v013.md` | UNVERIFIED | OpenAlex 平面变压器 / 平面磁件文献元数据采集（v013） | - **采集时间**：2026-12-28T03:42:14+00:00（UTC，`openalex_planar_summary_v013.json` 的 `generated_at`） - **数据源**：OpenAlex Works API（`https://api.openalex.org/works`），只采集元数据与开放获取链接；**未下载、未保存任何全文 PDF**。 - **产物… | 仅统计存在与标题/摘要，未逐条核验内容 |
+| 研究文档 v013 | `docs/research/literature_zotero_data_v013.md` | UNVERIFIED | Zotero 本地 PDF 数值片段定向采集（v0.1.3） | - **日期 / 数据时间戳（UTC）**：2026-12-28，`2026-12-28T03:54:38Z` - **采集脚本**：`scripts/mine_zotero_numeric_data.py` - **数据输出**：`datasets/literature/zotero_numeric_extracts_v013.jsonl`（496 行，310,567 字节，SHA-256 `… | 仅统计存在与标题/摘要，未逐条核验内容 |
+| 研究文档 v013 | `docs/research/plecs_llc16k_structure_v013.md` | UNVERIFIED | LLC16K.plecs 只读结构/参数提取（v013） | 日期：2026-12-28　schema：`plecs_llc16k_structure_v013` ／ 项 ／ 值 ／ ／---／---／ ／ 模型（只读，仓库外） ／ `C:\Users\19863\Desktop\AHB\100W半桥同步整流LLC\V1.6_样机验证\R1.6K_四层同板评审\04_PLECS\LLC16K.plecs` ／ ／ 模型大小 / SHA-256 ／ 100,… | 仅统计存在与标题/摘要，未逐条核验内容 |
 | 其它产物 | `artifacts/pelec*` | NOT_FOUND | — | — | 未发现额外的 pelec*/plecs* 产物（artifacts/plecs_live 与 artifacts/plecs_llc16k_structure.json 已单独扫描） |
+
+## 5b. V0.1.4 / V0.1.5 跨模型对比 / 模型域门禁 / 核心损耗示例
+
+| 类别 | 路径 | 状态 | 数量/标识 | 关键结果 | 清理/运行性质 | 备注 |
+|---|---|---|---|---|---|---|
+| V0.1.5 跨模型 AC 对比（辅助） | `artifacts/validation/ac_model_comparison_v015.json` | VERIFIED | matched=4; unmatched=50 | FEMM 2-D vs Maxwell 3-D 最大\|rel\|=4.11%, 平均=2.49%; checks 17（gating 12）failed=None | 本记录无清理清单 | 辅助跨模型对比（record_type=auxiliary_cross_model_comparison；非新求解运行）: 匹配 4 点，FEMM 2-D vs Maxwell 3-D R_ac/R_dc 最大 \|rel\|=4.11%，平均 2.49%；50 个不匹配配对全部排除统计; 校验 12/12 门控通过（17 项检查，失败 0）；1-D 适用性: 18 点中 10 点在两 1-D … |
+| V0.1.5 Dowell vs FEMM 离线对照 | `artifacts/validation/dowell_vs_femm_ac_scan_v015.json` | UNVERIFIED | cases=18; status=COMPLETED | FEMM vs 双面 1-D 平均 signed 57.21% (最大 \|91.58%\|); vs Dowell m=1 平均 signed 3.70%, 平均绝对 23.49%, 范围 -29.83%…58.36%; 落在 1-D 括号间 10/18, 高于两者 8 | 离线对照，无新求解/无清理清单 | 离线确定性对照（status=COMPLETED；无新求解器运行），本汇总保守保持 UNVERIFIED，不作为独立求解验证; 相对对称双面 1-D 平均 +57.21%、最大 +91.58%（全部高于双面 1-D）；相对单面 Dowell m=1 平均 signed +3.70%、平均绝对 23.49%、范围 -29.83%…+58.36%；落在两 1-D 参考之间 10/18，高于两者 8;… |
+| V0.1.5 v003 OOD 门禁检查 | `artifacts/models/via-coupon-kgeom-dc/ood_family_check_v015.json` | VERIFIED | r4_staggered; decision=OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION | K_geom FEMM=1.329260051728726; feature in_domain=False (outside_z=1.4621173196318522); raw in_domain=False; fallback=True; 硬预测 1.4301959809733744 (7.593%) 仅观察 | 清理 3 文件 / 0.457 MB (ok=True) | v003 适用域门禁正确拒绝未见几何族 r4_staggered 并回退真实 FEMM（feature in_domain=False, outside_z=1.4621173196318522; raw in_domain=False, outside=['n_rows']）；FEMM K_geom=1.32926, KCL 残差=4.33e-15; 硬预测 K_pred=1.4302（wou… |
+| V0.1.5 核心损耗示例 (L0) | `artifacts/analytical/core_loss_examples_v015.json` | UNVERIFIED | examples=6; dataset records=41 | in-domain 3 / 外推 2 / 拒绝 1; all_outcomes_match_expectations=True; 非验证设计输入 | 无数值求解/无清理清单 | L0 研究示例（非求解器新运行；使用 v013 厂商提取数据集，非验证设计输入、非材料数据验证、非设计放行）; 示例 6: in-domain 3 / 显式外推 2 / 拒绝 1；all_outcomes_match_expectations=True; Research-only L0 illustrations of classical sinusoidal Steinmetz evalua… |
 
 ## 6. 未验证 / 缺失清单
 
-### UNVERIFIED (24)
+### UNVERIFIED (45)
 
-- `artifacts/maxwell_v012/ac_crosscheck_femm2d.json` — 缺少明确 solved/is_solved=true 证据; FEMM 2-D planar extrusion has no 3-D end faces, terminals or lead effects; the Maxwell 3-D block has 1 A current terminals on both 20 mm end faces, so an exact match is not expect…; FEMM air box is 30 x 20 mm with A=0 outer boundary; Maxwell air region pads are 6 mm i…
+- `artifacts/maxwell_v012/ac_crosscheck_femm2d.json` — auxiliary_crosscheck_comparison (CROSSCHECK_COMPLETE): 辅助交叉核对记录，不改变 Maxwell 主记录或校验判定；无 solved 标志故保持 UNVERIFIED; 缺少明确 solved/is_solved=true 证据; FEMM 2-D planar extrusion has no 3-D end faces, terminals or lead effects; the Maxwell 3-D block has 1 A current terminals on both 20 mm end faces, so an ex…
 - `artifacts/maxwell_v012/exploratory_failures.json` — 缺少明确 solved/is_solved=true 证据; 失败/错误字段: failures 非空(2); 缺少有效 R_ac; 未记录清理信息
 - `artifacts/maxwell_v012/maxwell_3d_block_eddy.json` — 状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic; Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.; Hardware remains NOT_RELEASED; no design release, fabri…
 - `artifacts/maxwell_v012/maxwell_3d_block_eddy_coarse_100khz.json` — 状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; Real 100 kHz solve completed with is_solved=True, but adaptive passes did NOT converge (8 passes, 306 tets total, 44 tets in copper) and only one frequency was solved without a sk…
@@ -79,13 +133,34 @@
 - `artifacts/maxwell_v012/maxwell_3d_block_thin_control_1p6mhz.json` — 状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 失败/错误字段: failed_postchecks 非空(1) highest_frequency_within_20pct_of_analytic; Research benchmark coupon only; NOT a PCB winding, via barrel, thermal, insulation or manufacturing model.; Hardware remains NOT_RELEASED; no design release, fabri…
 - `artifacts/maxwell_v012/session_cleanup_manifest.json` — 缺少明确 solved/is_solved=true 证据; 缺少有效 R_ac; 未记录清理信息
 - `artifacts/validation/maxwell_validation_summary.json` — 缺少明确 solved/is_solved=true 证据; 未记录清理信息
+- `artifacts/maxwell_via3d/via3d_live_summary.json` — 状态未通过: UNVERIFIED_LIVE; verified 标志为 false: verified_live; 未完成后验: multi-level mesh convergence (>=2 refinement levels); terminal current balance / power balance extraction; via-model low-frequency or DC point to re-confirm peak-vs-RMS amplitude convention; is_solver_result 非 true; 缺少 VERIFIED/VERIF…
+- `artifacts/maxwell_via3d_validation/via3d_validation_summary.json` — 状态为失败/未验证: FAILED; verified_live 非 true; 存在失败/未求解 case: 3/4; mesh_convergence.all_passed 非 true（无网格收敛）; frequency_trend 未通过 (not_confirmed_increasing); 已执行 4 例仅 1 例求解; 失败/未求解 case: 400k_coarse (400000.0 Hz): Process '3dedy' terminated abnormally. It may have run out of memory or could have been kil…
+- `artifacts/maxwell_via3d_validation_v016/via3d_validation_summary.json` — 状态为失败/未验证: UNVERIFIED_LIVE; verified_live 非 true; 存在失败/未求解 case: 1/4; mesh_convergence.all_passed 非 true（无网格收敛）; frequency_trend 未通过 (not_confirmed_increasing); 已执行 3 例仅 2 例求解; 失败/未求解 case: 400k_fine (400000.0 Hz): runner FAILED at stage 'construct': Exception: Failed to start new AEDT gRPC session…
+- `artifacts/plecs_live/llc_sim_dryrun_v015_pre_exec.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: BLOCKED, LISTENING; 执行标志为 false: live_simulation_executed
+- `artifacts/plecs_live/llc_sim_live_attempt_summary_v015.json` — overall.live_simulation_executed=false（未产生实时仿真执行）; overall.simulation_result_received=false（无波形/结果返回）; 状态为 FAILED/UNVERIFIED: FAILED, FAILED, FAILED; 失败原因: plecs.simulate fault -34000: Simulation exceeded maximum runtime of 75 seconds (full 0.475 s header window).; plecs.simulate fault -34000: Simu…
+- `artifacts/plecs_live/llc_sim_plan_v015.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: BLOCKED, LISTENING; 执行标志为 false: live_simulation_executed
+- `artifacts/plecs_live/llc_sim_run_long_v016.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: FAILED, LISTENING; 执行标志为 false: live_simulation_executed; 失败/错误字段: execution.error=plecs.simulate failed: XML-RPC fault -34000: Simulation error: Simulation excee…
+- `artifacts/plecs_live/llc_sim_run_partial_v015.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: FAILED, LISTENING; 执行标志为 false: live_simulation_executed; 失败/错误字段: execution.error=plecs.simulate failed: XML-RPC fault -34000: Simulation error: Simulation excee…
+- `artifacts/plecs_live/llc_sim_run_v015.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: FAILED, LISTENING; 执行标志为 false: live_simulation_executed; 失败/错误字段: execution.error=plecs.simulate failed: XML-RPC fault -34000: Simulation error: Simulation excee…
 - `artifacts/plecs_live/probe_summary.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED, TIMEOUT, enabled; 执行标志为 false: live_simulation_executed; verified 标志为 false: verified_live; 失败/错误字段: port_check.error=TimeoutError: timed out
+- `artifacts/plecs_live/rpc_transport_probe_v015.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED, LISTENING, enabled; 执行标志为 false: live_simulation_executed; verified 标志为 false: verified_live
+- `artifacts/plecs_live/waveform_analysis_contract_v016.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; 执行标志为 false: live_simulation_executed; Offline contract for parsing, statistics, harmonics/THD estimation and trapezoidal v*i energy checks of waveform arrays/artifacts prepared for future PLECS LLC results. No PLECS R…
 - `artifacts/plecs_llc16k_structure.json` — PLECS 模型结构/只读解析信息，非实时仿真求解结果（不作为求解成功证据）
+- `artifacts/validation/maxwell_via_validation_summary.json` — 独立校验器总体状态 FAILED（VERIFIED 0 / UNVERIFIED_LIVE 1 / FAILED 1 / total 2）; problems 非空(6): via3d_live_summary.json: frequency_coverage UNVERIFIED: missing required frequency point(s) [400000.0] Hz for multi-frequency validation (observed: [100000.0] Hz; required: [100000.0, 400000.0] Hz); via3d_live_su…
+- `artifacts/validation/dowell_vs_femm_ac_scan_v015.json` — 离线确定性对照（status=COMPLETED；无新求解器运行），本汇总保守保持 UNVERIFIED，不作为独立求解验证; 相对对称双面 1-D 平均 +57.21%、最大 +91.58%（全部高于双面 1-D）；相对单面 Dowell m=1 平均 signed +3.70%、平均绝对 23.49%、范围 -29.83%…+58.36%；落在两 1-D 参考之间 10/18，高于两者 8; 宽度趋势: 相邻宽度对 12 对中 F_R 递增 12/12；固定网格 18 点经验观察，不是通用设计规则; 1-D references (symmetric double-sided and D…
+- `artifacts/analytical/core_loss_examples_v015.json` — L0 研究示例（非求解器新运行；使用 v013 厂商提取数据集，非验证设计输入、非材料数据验证、非设计放行）; 示例 6: in-domain 3 / 显式外推 2 / 拒绝 1；all_outcomes_match_expectations=True; Research-only L0 illustrations of classical sinusoidal Steinmetz evaluation from the v013 vendor dataset; they are not validated design inputs, not an accuracy claim and n…
 - `datasets/external/mas_examples/copper_wire_material.json` — 缺少 provenance 字段的记录 1/1
 - `datasets/external/mas_examples/foil_0.02_0.0001.json` — 缺少 provenance 字段的记录 1/1
 - `datasets/external/mas_examples/planar_wire_schema.json` — 缺少 provenance 字段的记录 1/1
 - `datasets/external/mas_examples/rectangular_0.0014_0.004.json` — 缺少 provenance 字段的记录 1/1
+- `datasets/external/planar3d/sources/ansys-pyetk/EI_planar_rectangular.json` — 缺少 provenance 字段的记录 1/1
+- `datasets/external/planar3d/sources/ansys-pyetk/EP_planar_rectangular.json` — 缺少 provenance 字段的记录 1/1
+- `datasets/external/planar3d/sources/ansys-pyetk/RM_planar_rectangular.json` — 缺少 provenance 字段的记录 1/1
+- `datasets/external/planar3d/sources/kicad-pcb-magnetics/jlcpcb_8l_fasthenry_results.json` — 缺少 provenance 字段的记录 1/1
+- `datasets/external/planar3d/sources/kicad-pcb-magnetics/p66_p70_mhz_validation_results.json` — 缺少 provenance 字段的记录 1/1
+- `datasets/external/planar3d/sources/litzgen/paper_coil.json` — 缺少 provenance 字段的记录 1/1
 - `datasets/external/manifest_v013.json` — 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证
+- `datasets/literature/oa_benchmark_manifest_v015.json` — 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证
 - `datasets/literature/oa_case_manifest_v013.json` — 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证
 - `datasets/literature/zotero_numeric_manifest_v013.json` — 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证
 - `docs/research/core_loss_materials_v013.md` — 仅统计存在与标题/摘要，未逐条核验内容
@@ -133,12 +208,83 @@
 | `artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json` | fine_nodes | 32734 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
 | `artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json` | fine_elements | 65219 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
 | `artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json` | coarse_nodes | 15781 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json` | subkind | ac_magnetics_probe | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/airbox_sensitivity_v015.json` | frequencies_hz | 100 kHz, 400 kHz | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/airbox_sensitivity_v015.json` | subkind | airbox_sensitivity_v015 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/airbox_sensitivity_v015.json` | solves_solved | 12 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/airbox_sensitivity_v015.json` | expanded_60x40_max_abs_rel_change_r_ac | 0.0077139 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/airbox_sensitivity_v015.json` | extra_large_80x50_max_abs_rel_change_r_ac | 0.0085921 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/airbox_sensitivity_v015.json` | width_trend_robust_to_airbox | true | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json` | frequencies_hz | 100 kHz, 400 kHz, 1 MHz | status=VERIFIED_LIVE_AC_1MHZ; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json` | r_ac_ohm | 73.75 mΩ | status=VERIFIED_LIVE_AC_1MHZ; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json` | r_dc_ohm | 68.41 mΩ | status=VERIFIED_LIVE_AC_1MHZ; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json` | r_ac_over_r_dc | 1.5005 | status=VERIFIED_LIVE_AC_1MHZ; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json` | r_ac_ohm@100 kHz | 0.073751 | status=VERIFIED_LIVE_AC_1MHZ; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json` | r_ac_ohm@1 MHz | 0.10396 | status=VERIFIED_LIVE_AC_1MHZ; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json` | r_ac_ohm@400 kHz | 0.089111 | status=VERIFIED_LIVE_AC_1MHZ; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json` | fine_nodes | 16083 | status=VERIFIED_LIVE_AC_1MHZ; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json` | fine_elements | 31919 | status=VERIFIED_LIVE_AC_1MHZ; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json` | coarse_nodes | 9487 | status=VERIFIED_LIVE_AC_1MHZ; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json` | subkind | foil_1mhz_v016 | status=VERIFIED_LIVE_AC_1MHZ; validation_checks_failed=None |
 | `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | frequencies_hz | 100 kHz, 400 kHz | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
 | `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | r_ac_ohm | 40.41 mΩ | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
 | `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | r_dc_ohm | 34.48 mΩ | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
 | `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | r_ac_over_r_dc | 1.172 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
 | `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | r_ac_ohm@100 kHz | 0.040412 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
 | `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | r_ac_ohm@400 kHz | 0.050312 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | subkind | foil_scan_v014 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | cases_solved | 18 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | r_ac_over_r_dc_range_100khz | [1.172, 2.1149] | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | r_ac_over_r_dc_range_400khz | [1.4592, 4.1379] | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | width_trend | {'pairs_checked': 12, 'narrower_higher_pairs': 0, 'wider_higher_pairs': 12, 'preregistered_hypothesis_all_ok': False, 'preregistered_hypothesis': 'narrower foil -> larger or equal edge crowding (R_ac… | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | frequency_monotonic | {'pairs_checked': 9, 'pairs_satisfied': 9, 'all_ok': True} | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/mesh_convergence_v015.json` | frequencies_hz | 400 kHz | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/mesh_convergence_v015.json` | subkind | mesh_convergence_v015 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/mesh_convergence_v015.json` | cases_converged | 2 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/mesh_convergence_v015.json` | max_finest_two_abs_rel_change | 0.0026009 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/mesh_convergence_v015.json` | convergence_threshold_rel | 0.01 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/mesh_convergence_v015.json` | by_case | [{'case_id': 'w10mm_t0p5mm_f400khz', 'levels_planned': 4, 'levels_recorded': 4, 'levels_solved': 4, 'levels_valid': 4, 'mesh_copper_levels_mm': '<list len=4>', 'nodes': '<list len=4>', 'elements': '<… | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/multilayer_mesh_v016.json` | frequencies_hz | 100 kHz, 400 kHz | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/multilayer_mesh_v016.json` | r_ac_ohm | 20 mΩ | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/multilayer_mesh_v016.json` | r_dc_ohm | 3.448 mΩ | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/multilayer_mesh_v016.json` | r_ac_over_r_dc | 5.8005 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/multilayer_mesh_v016.json` | subkind | multilayer_mesh_v016 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/multilayer_scan_v015.json` | frequencies_hz | 100 kHz, 400 kHz | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/multilayer_scan_v015.json` | subkind | multilayer_scan_v015 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/multilayer_scan_v015.json` | cases_solved | 6 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/multilayer_scan_v015.json` | f_r_by_frequency_khz | {'100': {'femm_block_f_r': 4.978352440603433, 'femm_interleaved_f_r': 1.8811764063250054, 'dowell_block_f_r': 7.100829831783679, 'dowell_interleaved_f_r': 2.3553389420275654, 'femm_interleaved_reduct… | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/multilayer_scan_v015.json` | mesh_check | {'tolerance': 0.03, 'all_within_limit': True, 'max_abs_rel_diff_per_layer_r_ac': 0.002421061942086807, 'max_rel_diff_r_ac_total_coarse_vs_fine': 0.002215293985575898} | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/temperature_sweep_v016.json` | frequencies_hz | 100 kHz, 400 kHz | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/temperature_sweep_v016.json` | r_ac_ohm | 6.633 mΩ | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/temperature_sweep_v016.json` | r_dc_ohm | 3.448 mΩ | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/temperature_sweep_v016.json` | r_ac_over_r_dc | 1.9238 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/temperature_sweep_v016.json` | r_ac_ohm@100 kHz | 0.0066332 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/temperature_sweep_v016.json` | r_ac_ohm@400 kHz | 0.012832 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/temperature_sweep_v016.json` | subkind | temperature_sweep_v016 | status=VERIFIED_LIVE_AC; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/two_foil_convergence_v016.json` | frequencies_hz | 100 kHz, 400 kHz, 100 MHz, 400 MHz | status=VERIFIED_LIVE_AC_2D_TWO_FOIL_CONVERGENCE; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/two_foil_convergence_v016.json` | r_ac_ohm | 0.5581 mΩ | status=VERIFIED_LIVE_AC_2D_TWO_FOIL_CONVERGENCE; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/two_foil_convergence_v016.json` | r_dc_ohm | 0.1379 mΩ | status=VERIFIED_LIVE_AC_2D_TWO_FOIL_CONVERGENCE; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/two_foil_convergence_v016.json` | r_ac_over_r_dc | 4.0465 | status=VERIFIED_LIVE_AC_2D_TWO_FOIL_CONVERGENCE; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/two_foil_convergence_v016.json` | subkind | two_foil_convergence_v016 | status=VERIFIED_LIVE_AC_2D_TWO_FOIL_CONVERGENCE; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/two_foil_proximity_v015.json` | frequencies_hz | 100 kHz, 400 kHz | status=VERIFIED_LIVE_AC_2D_TWO_FOIL; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/two_foil_proximity_v015.json` | subkind | two_foil_proximity_v015 | status=VERIFIED_LIVE_AC_2D_TWO_FOIL; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/two_foil_proximity_v015.json` | maxwell_comparison | [{'frequency_hz': 100000.0, 'femm_case_id': 'ac_100khz_fine', 'femm_r_ac_over_r_dc': 1.9250285743759141, 'maxwell_r_ac_over_r_dc': 1.8968865207249999, 'r_ac_over_r_dc_rel_diff': 0.014835918408107105,… | status=VERIFIED_LIVE_AC_2D_TWO_FOIL; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/two_foil_proximity_v015.json` | validation_checks_total | 44 | status=VERIFIED_LIVE_AC_2D_TWO_FOIL; validation_checks_failed=None |
+| `artifacts/data_factory/femm_ac_probe/two_foil_proximity_v015.json` | max_abs_rel_diff_femm_vs_maxwell_r_ac_over_r_dc | 0.039949 | status=VERIFIED_LIVE_AC_2D_TWO_FOIL; validation_checks_failed=None |
+| `artifacts/validation/ac_model_comparison_v015.json` | matched_count | 4 | status=VERIFIED; checks_failed=None; gating_total=12 |
+| `artifacts/validation/ac_model_comparison_v015.json` | max_relative_difference | 0.041052 | status=VERIFIED; checks_failed=None; gating_total=12 |
+| `artifacts/validation/ac_model_comparison_v015.json` | mean_absolute_relative_difference | 0.024876 | status=VERIFIED; checks_failed=None; gating_total=12 |
+| `artifacts/validation/ac_model_comparison_v015.json` | checks_total | 17 | status=VERIFIED; checks_failed=None; gating_total=12 |
+| `artifacts/validation/ac_model_comparison_v015.json` | checks_gating_total | 12 | status=VERIFIED; checks_failed=None; gating_total=12 |
+| `artifacts/validation/ac_model_comparison_v015.json` | matched_comparisons | [{'pair_family': 'single_foil_vs_maxwell_single_block', 'frequency_hz': 100000.0, 'frequency_label': '100 kHz', 'femm_source': 'ac_crosscheck_femm2d', 'femm_case_id': 'w5_d20_ac_100khz_fine', 'maxwel… | status=VERIFIED; checks_failed=None; gating_total=12 |
+| `artifacts/validation/ac_model_comparison_v015.json` | one_d_applicability | {'n_points': 18, 'vs_two_sided_symmetric': {'min': 0.1716963599112143, 'max': 0.9157969810069928, 'mean_abs': 0.5721020824035631, 'max_abs': 0.9157969810069928, 'min_case': 'w5mm_t0p1mm_f100khz', 'ma… | status=VERIFIED; checks_failed=None; gating_total=12 |
+| `artifacts/models/via-coupon-kgeom-dc/ood_family_check_v015.json` | ood_family | r4_staggered | status=VERIFIED_OOD_REJECTED; decision=OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION; fallback=True |
+| `artifacts/models/via-coupon-kgeom-dc/ood_family_check_v015.json` | k_geom_target_femm | 1.3293 | status=VERIFIED_OOD_REJECTED; decision=OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION; fallback=True |
+| `artifacts/models/via-coupon-kgeom-dc/ood_family_check_v015.json` | k_geom_pred_observation_only | 1.4302 | status=VERIFIED_OOD_REJECTED; decision=OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION; fallback=True |
+| `artifacts/models/via-coupon-kgeom-dc/ood_family_check_v015.json` | hard_prediction_rel_error_pct | 7.5934 | status=VERIFIED_OOD_REJECTED; decision=OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION; fallback=True |
+| `artifacts/models/via-coupon-kgeom-dc/ood_family_check_v015.json` | fallback_to_real_simulation | true | status=VERIFIED_OOD_REJECTED; decision=OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION; fallback=True |
+| `artifacts/models/via-coupon-kgeom-dc/ood_family_check_v015.json` | feature_domain | {'in_domain': False, 'outside_z': 1.4621173196318522, 'outside_z_limit': 1.0, 'outside_features': ['n_rows'], 'n_training_samples_used': 32} | status=VERIFIED_OOD_REJECTED; decision=OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION; fallback=True |
+| `artifacts/models/via-coupon-kgeom-dc/ood_family_check_v015.json` | raw_param_domain | {'in_domain': False, 'outside': ['n_rows'], 'n_outside': 1} | status=VERIFIED_OOD_REJECTED; decision=OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION; fallback=True |
 | `datasets/core_loss/steinmetz_parameters_v013.jsonl` | record_count | 41 | records=41; nonempty=41; provenance=41 |
 | `datasets/core_loss/steinmetz_parameters_v013.jsonl` | nonempty_records | 41 | records=41; nonempty=41; provenance=41 |
 | `datasets/core_loss/steinmetz_parameters_v013.jsonl` | provenance_records | 41 | records=41; nonempty=41; provenance=41 |
@@ -147,6 +293,18 @@
 | `datasets/literature/curated_benchmark_points_v014.jsonl` | nonempty_records | 10 | records=10; nonempty=10; provenance=10 |
 | `datasets/literature/curated_benchmark_points_v014.jsonl` | provenance_records | 10 | records=10; nonempty=10; provenance=10 |
 | `datasets/literature/curated_benchmark_points_v014.jsonl` | provenance_ratio | 1 | records=10; nonempty=10; provenance=10 |
+| `datasets/literature/curated_benchmark_points_v015.jsonl` | record_count | 10 | records=10; nonempty=10; provenance=10 |
+| `datasets/literature/curated_benchmark_points_v015.jsonl` | nonempty_records | 10 | records=10; nonempty=10; provenance=10 |
+| `datasets/literature/curated_benchmark_points_v015.jsonl` | provenance_records | 10 | records=10; nonempty=10; provenance=10 |
+| `datasets/literature/curated_benchmark_points_v015.jsonl` | provenance_ratio | 1 | records=10; nonempty=10; provenance=10 |
+| `datasets/literature/curated_benchmark_points_v016.jsonl` | record_count | 10 | records=10; nonempty=10; provenance=10 |
+| `datasets/literature/curated_benchmark_points_v016.jsonl` | nonempty_records | 10 | records=10; nonempty=10; provenance=10 |
+| `datasets/literature/curated_benchmark_points_v016.jsonl` | provenance_records | 10 | records=10; nonempty=10; provenance=10 |
+| `datasets/literature/curated_benchmark_points_v016.jsonl` | provenance_ratio | 1 | records=10; nonempty=10; provenance=10 |
+| `datasets/literature/oa_benchmark_extracts_v015.jsonl` | record_count | 48 | records=48; nonempty=48; provenance=48 |
+| `datasets/literature/oa_benchmark_extracts_v015.jsonl` | nonempty_records | 48 | records=48; nonempty=48; provenance=48 |
+| `datasets/literature/oa_benchmark_extracts_v015.jsonl` | provenance_records | 48 | records=48; nonempty=48; provenance=48 |
+| `datasets/literature/oa_benchmark_extracts_v015.jsonl` | provenance_ratio | 1 | records=48; nonempty=48; provenance=48 |
 | `datasets/literature/oa_case_extracts_v013.jsonl` | record_count | 40 | records=40; nonempty=40; provenance=40 |
 | `datasets/literature/oa_case_extracts_v013.jsonl` | nonempty_records | 40 | records=40; nonempty=40; provenance=40 |
 | `datasets/literature/oa_case_extracts_v013.jsonl` | provenance_records | 40 | records=40; nonempty=40; provenance=40 |
@@ -163,7 +321,56 @@
 | `datasets/external/mkf_winding_loss_reference_v013.json` | nonempty_records | 1 | records=1; nonempty=1; provenance=1 |
 | `datasets/external/mkf_winding_loss_reference_v013.json` | provenance_records | 1 | records=1; nonempty=1; provenance=1 |
 | `datasets/external/mkf_winding_loss_reference_v013.json` | provenance_ratio | 1 | records=1; nonempty=1; provenance=1 |
+| `datasets/external/planar3d/sources/kicad-pcb-magnetics/jlcpcb_8l_fasthenry_cases.json` | record_count | 1 | records=1; nonempty=1; provenance=1 |
+| `datasets/external/planar3d/sources/kicad-pcb-magnetics/jlcpcb_8l_fasthenry_cases.json` | nonempty_records | 1 | records=1; nonempty=1; provenance=1 |
+| `datasets/external/planar3d/sources/kicad-pcb-magnetics/jlcpcb_8l_fasthenry_cases.json` | provenance_records | 1 | records=1; nonempty=1; provenance=1 |
+| `datasets/external/planar3d/sources/kicad-pcb-magnetics/jlcpcb_8l_fasthenry_cases.json` | provenance_ratio | 1 | records=1; nonempty=1; provenance=1 |
+| `datasets/external/planar3d_benchmarks_v015.json` | record_count | 1 | records=1; nonempty=1; provenance=1 |
+| `datasets/external/planar3d_benchmarks_v015.json` | nonempty_records | 1 | records=1; nonempty=1; provenance=1 |
+| `datasets/external/planar3d_benchmarks_v015.json` | provenance_records | 1 | records=1; nonempty=1; provenance=1 |
+| `datasets/external/planar3d_benchmarks_v015.json` | provenance_ratio | 1 | records=1; nonempty=1; provenance=1 |
 | `datasets/literature/openalex_planar_summary_v013.json` | record_count | 1 | records=1; nonempty=1; provenance=1 |
 | `datasets/literature/openalex_planar_summary_v013.json` | nonempty_records | 1 | records=1; nonempty=1; provenance=1 |
 | `datasets/literature/openalex_planar_summary_v013.json` | provenance_records | 1 | records=1; nonempty=1; provenance=1 |
 | `datasets/literature/openalex_planar_summary_v013.json` | provenance_ratio | 1 | records=1; nonempty=1; provenance=1 |
+
+## 8. 清理汇总（artifact 自报）与限制
+
+- 清理清单记录: 21 项；合计 674 文件 / 2638120066 B（2638.120 MB）；先前失败尝试单列 34 文件 / 198762617 B（含先前尝试合计 2836.883 MB）；all_records_ok=True
+
+| 路径 | 类别 | 状态 | 文件数 | 字节数 | 清理状态 | 备注 |
+|---|---|---|---:|---:|---|---|
+| `artifacts/maxwell_v012/ac_crosscheck_femm2d.json` | maxwell_result | UNVERIFIED | 18 | 29810157 | ok=True; deleted_after_hash_manifest | — |
+| `artifacts/maxwell_v012/maxwell_3d_block_eddy.json` | maxwell_result | UNVERIFIED | 37 | 63088586 | ok=True; deleted_after_hash_manifest | — |
+| `artifacts/maxwell_v012/maxwell_3d_block_eddy_coarse_100khz.json` | maxwell_result | UNVERIFIED | 57 | 656664 | ok=True; deleted_after_hash_manifest | — |
+| `artifacts/maxwell_v012/maxwell_3d_block_length40_control_100khz.json` | maxwell_result | UNVERIFIED | 36 | 99163706 | ok=True; deleted_after_hash_manifest | — |
+| `artifacts/maxwell_v012/maxwell_3d_block_thin_control_1p6mhz.json` | maxwell_result | UNVERIFIED | 38 | 40871795 | ok=True; deleted_after_hash_manifest | — |
+| `artifacts/maxwell_v012/maxwell_3d_two_foils.json` | maxwell_result | VERIFIED | 37 | 130762807 | ok=True; deleted_after_hash_manifest | — |
+| `artifacts/maxwell_via3d/via3d_live_summary.json` | maxwell_via3d_live | UNVERIFIED | 40 | 268257419 | ok=True; deleted_after_hash_manifest | — |
+| `artifacts/maxwell_via3d_validation/via3d_validation_summary.json` | maxwell_via3d_validation | UNVERIFIED | 89 | 268629673 | ok=True | — |
+| `artifacts/maxwell_via3d_validation_v016_complete/via3d_validation_summary.json` | maxwell_via3d_validation | VERIFIED | 123 | 1178122327 | ok=True | 另含先前失败尝试 6 文件 / 29802 B |
+| `artifacts/data_factory/femm_ac_probe/ac_magnetics_probe.json` | femm_ac_probe | VERIFIED | 8 | 17319036 | ok=True | — |
+| `artifacts/data_factory/femm_ac_probe/airbox_sensitivity_v015.json` | femm_ac_probe | VERIFIED | 24 | 58469068 | ok=True | — |
+| `artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json` | femm_ac_probe | VERIFIED | 24 | 70848300 | ok=True | — |
+| `artifacts/data_factory/femm_ac_probe/foil_scan_v014.json` | femm_ac_probe | VERIFIED | 36 | 49219197 | ok=True | — |
+| `artifacts/data_factory/femm_ac_probe/mesh_convergence_v015.json` | femm_ac_probe | VERIFIED | 16 | 42096862 | ok=True | — |
+| `artifacts/data_factory/femm_ac_probe/multilayer_mesh_v016.json` | femm_ac_probe | VERIFIED | 16 | 145614279 | ok=True | 另含先前失败尝试 16 文件 / 142325989 B; attempt_2_after_script_finalization |
+| `artifacts/data_factory/femm_ac_probe/multilayer_scan_v015.json` | femm_ac_probe | VERIFIED | 12 | 56406826 | ok=True | 另含先前失败尝试 12 文件 / 56406826 B; second full run (script update with interpretation text); failed after all 6 cases solved during manifest collection wit |
+| `artifacts/data_factory/femm_ac_probe/temperature_sweep_v016.json` | femm_ac_probe | VERIFIED | 28 | 31629183 | ok=True | — |
+| `artifacts/data_factory/femm_ac_probe/two_foil_convergence_v016.json` | femm_ac_probe | VERIFIED | 18 | 58313602 | ok=True; deleted_after_hash_manifest | — |
+| `artifacts/data_factory/femm_ac_probe/two_foil_proximity_v015.json` | femm_ac_probe | VERIFIED | 12 | 28181610 | ok=True; deleted_after_hash_manifest | — |
+| `artifacts/plecs_live/llc_sim_live_attempt_summary_v015.json` | plecs_live_attempt_summary | UNVERIFIED | 2 | 201824 | ok=True; deleted_after_hash_manifest | — |
+| `artifacts/models/via-coupon-kgeom-dc/ood_family_check_v015.json` | ood_family_check | VERIFIED | 3 | 457145 | ok=True | — |
+
+- 字节/文件数来自各 artifact 自身记录的清理清单（原始文件已哈希后删除，无法从本汇总重新读取或复算哈希）。
+- 每个 scanned item 仅计一次；prior_failed_attempts 单列（如 multilayer_scan_v015 先前已解算尝试 MemoryError 清理）。
+- PLECS attempt summary 聚合其 runs 的临时副本清理，底层 run JSON 不重复计入。
+- 仅覆盖本汇总扫描到的 item；数据集下载/OA PDF/GitHub 临时目录等其它清理不在本表。
+
+### 口径与限制
+
+- 本汇总只读解析紧凑 JSON/JSONL/Markdown 摘要，不重跑任何 FEMM/Maxwell/PLECS 求解器，不修改任何源文件，也不覆盖除 `new_data_summary.json/.md` 之外的产物。
+- `VERIFIED_LIVE`/`VERIFIED_LIVE_AC` 等源声明只按其自身证据与状态映射；`FAILED`/`UNVERIFIED_LIVE`/`UNVERIFIED`/仅离线对照不会被升级为 `VERIFIED`（例如 via3d 验证 campaign 为 `FAILED`，独立校验器总体 `FAILED`，PLECS 仿真 `FAILED`；V0.1.6 可选产物状态以各自 item 为准）。
+- 所有 FEMM AC 探针/扫描均为 2-D 有限宽研究 coupon（无 3-D 端接/过孔/磁芯/热/实验校准），Maxwell 3D 为 coupon 级；任何结果均不代表硬件放行，硬件保持 `NOT_RELEASED`。
+- 清理字节/文件数来自各 artifact 自报清单，原始文件已删除，无法在本汇总中重新哈希核实；`prior_failed_attempts` 与聚合来源按注释去重。
+- 缺失的可选 V0.1.5/V0.1.6 产物记录为 `NOT_FOUND` 且 `availability=NOT_AVAILABLE`（如 `artifacts/maxwell_via3d_validation_v016/*.json`、`artifacts/data_factory/femm_ac_probe/*_v016.json` 等），不导致脚本失败。

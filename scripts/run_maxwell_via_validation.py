@@ -40,6 +40,24 @@ Status vocabulary (strict):
 * ``FAILED`` - no real solve completed, or explicit solver error messages were
   recorded, or a harness failure occurred.
 
+Optional memory guard (backward compatible; defaults preserve V0.1.5 behaviour):
+
+* ``--stop-after-first-memory-failure`` stops the campaign after the first case
+  whose real AEDT messages contain ``Process '3dedy' terminated abnormally`` or
+  ``Memory allocation error``; remaining planned cases are recorded as
+  ``NOT_RUN`` with the stop reason instead of spending more AEDT budget.
+* ``--memory-gate-gb`` gates cases after the first required case using physical
+  available-memory snapshots.  The first required case is always attempted;
+  later required cases need either the first required case SOLVED or enough
+  available memory; optional cases need enough available memory.  Default 0
+  disables the gate.
+* ``--campaign-label`` only changes the presentation label (default ``V0.1.5``).
+* ``--resume-from PATH`` reuses SOLVED cases from an earlier schema-valid
+  summary (read-only, retaining their evidence/cleanup manifests) and attempts
+  only the missing/failed/skipped cases under the new budget.  The new merged
+  summary must be written to a different ``--outdir`` so the source campaign is
+  never overwritten in place.
+
 Hardware remains ``NOT_RELEASED``.  Exit codes: 0 dry-run or summary written with
 VERIFIED/UNVERIFIED status; 1 live campaign FAILED (summary still written);
 2 bad arguments / harness setup error.
@@ -139,8 +157,12 @@ CHECKPOINT_TRACKER = via_live.CheckpointTracker
 _RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 _CASE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 _NUMBER_RE = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
+_HOST_PATH_RE = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:[\\/][^\s\"'<>|`]+")
 
 ERROR_MESSAGE_TOKENS = ("[error]", "simulation completed with execution error", "engine detected error")
+MEMORY_FAILURE_TOKENS = ("process '3dedy' terminated abnormally", "memory allocation error")
+DEFAULT_MEMORY_GATE_GB = 0.0
+DEFAULT_CAMPAIGN_LABEL = "V0.1.5"
 
 GEOMETRY_SIGNATURE_FIELDS = (
     "project_name",
@@ -183,6 +205,71 @@ LIMITATIONS = [
 # ---------------------------------------------------------------------------
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def memory_snapshot() -> dict[str, Any]:
+    """Best-effort physical-memory snapshot in GiB; never raises."""
+    out: dict[str, Any] = {
+        "available_physical_gb": None,
+        "total_physical_gb": None,
+        "source": "unavailable",
+        "error": None,
+    }
+    try:
+        if os.name == "nt":
+            import ctypes
+            from ctypes import wintypes
+
+            class _MemoryStatusEx(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", wintypes.DWORD),
+                    ("dwMemoryLoad", wintypes.DWORD),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+
+            status = _MemoryStatusEx()
+            status.dwLength = ctypes.sizeof(_MemoryStatusEx)
+            if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                out["error"] = "GlobalMemoryStatusEx returned false"
+                return out
+            out["available_physical_gb"] = round(status.ullAvailPhys / float(1024**3), 3)
+            out["total_physical_gb"] = round(status.ullTotalPhys / float(1024**3), 3)
+            out["source"] = "GlobalMemoryStatusEx"
+            return out
+        page_size = int(os.sysconf("SC_PAGE_SIZE"))
+        out["available_physical_gb"] = round(
+            int(os.sysconf("SC_AVPHYS_PAGES")) * page_size / float(1024**3), 3
+        )
+        out["total_physical_gb"] = round(int(os.sysconf("SC_PHYS_PAGES")) * page_size / float(1024**3), 3)
+        out["source"] = "sysconf"
+        return out
+    except Exception as exc:
+        out["error"] = f"{type(exc).__name__}: {exc}"
+        return out
+
+
+def detect_memory_failure(record: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Return matched explicit memory-failure evidence from a case record, else None."""
+    if not isinstance(record, dict):
+        return None
+    solve = record.get("solve") if isinstance(record.get("solve"), dict) else {}
+    messages = [str(m) for m in (solve.get("aedt_messages_tail") or []) if m is not None]
+    texts = [*messages, str(record.get("failure_reason") or "")]
+    blob = "\n".join(texts).lower()
+    matched = [token for token in MEMORY_FAILURE_TOKENS if token in blob]
+    if not matched:
+        return None
+    return {
+        "tokens": matched,
+        "aedt_messages_tail": [str(m)[:500] for m in messages[-8:]],
+        "failure_reason": record.get("failure_reason"),
+    }
 
 
 def write_json_atomic(path: str | Path, payload: dict[str, Any]) -> None:
@@ -269,7 +356,7 @@ def sanitize_host_paths(
         for prefix in sorted({str(root), str(root).replace("\\", "/")}, key=len, reverse=True):
             if prefix:
                 text = text.replace(prefix, "<TEMP>")
-    return text
+    return _HOST_PATH_RE.sub("<HOST>", text)
 
 
 # ---------------------------------------------------------------------------
@@ -718,6 +805,8 @@ def build_case_record(
     started_at_utc: str,
     finished_at_utc: str,
     elapsed_s: float,
+    memory_before: dict[str, Any] | None = None,
+    memory_after: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     rr = runner_result if isinstance(runner_result, dict) else {}
     runner_present = bool(rr)
@@ -931,6 +1020,13 @@ def build_case_record(
     else:
         failure_reason = f"runner status {runner_status!r}; solve_completed={solve_completed_flag}, is_solved={is_solved!r}"
 
+    memory_failure = detect_memory_failure(
+        {
+            "failure_reason": failure_reason,
+            "solve": {"aedt_messages_tail": [sanitize_host_paths(m, workdir=workdir)[:500] for m in messages[-8:]]},
+        }
+    )
+
     geo_sig = geometry_signature(config)
     ref_sig = reference.get("geometry_signature_sha256") if isinstance(reference, dict) else None
     geometry_matches_reference = (geo_sig == ref_sig) if ref_sig else None
@@ -1017,6 +1113,8 @@ def build_case_record(
         "owned_aedt_process_id": rr.get("aedt_process_id"),
         "desktop_released": rr.get("desktop_released"),
         "release_error": rr.get("release_error"),
+        "memory_before": memory_before,
+        "memory_after": memory_after,
     }
 
     return {
@@ -1031,6 +1129,7 @@ def build_case_record(
         "case_status": case_status,
         "solved": solved,
         "explicit_solver_error": explicit_solver_error,
+        "memory_failure": memory_failure,
         "geometry_signature_matches_reference_v014": geometry_matches_reference,
         "postchecks_passed": postchecks_passed,
         "failed_postchecks": failed_postchecks,
@@ -1250,12 +1349,16 @@ def run_one_case(
     timebox_limited_by_budget: bool,
     snapshot_fn=PROCESS_SNAPSHOT,
     run_managed_child_fn=None,
+    memory_before: dict[str, Any] | None = None,
+    memory_after_fn=None,
 ) -> dict[str, Any]:
     run_managed_child_fn = run_managed_child_fn or RUN_MANAGED_CHILD
     workdir = resolve_validation_workdir(None, run_id, spec["case_id"], allowed_root=allowed_root)
     config = build_case_config(spec)
     started_at = utc_now()
     t0 = time.monotonic()
+    if memory_before is None:
+        memory_before = memory_snapshot()
     pids_before = snapshot_fn()
     workdir.mkdir(parents=True, exist_ok=True)
     write_json_atomic(workdir / "case_spec.json", spec)
@@ -1313,6 +1416,8 @@ def run_one_case(
         started_at_utc=started_at,
         finished_at_utc=finished_at,
         elapsed_s=elapsed,
+        memory_before=memory_before,
+        memory_after=None,
     )
     record["child_argv_summary"] = _sanitized_child_argv(cmd, allowed_root, workdir)
     cleanup = via_live.cleanup_workdir_with_manifest(workdir, allowed_root=allowed_root, prefix=WORKDIR_PREFIX)
@@ -1320,6 +1425,8 @@ def run_one_case(
     if managed.get("timed_out"):
         clean["timebox_note"] = "Raw dir cleaned after timeout kill."
     record["raw_cleanup"] = clean
+    memory_after = memory_after_fn() if callable(memory_after_fn) else memory_snapshot()
+    record["harness"]["memory_after"] = memory_after
     print(
         f"[via3d-validation] case={spec['case_id']} status={record['case_status']} "
         f"elapsed={record['elapsed_s']}s cleanup_removed={clean.get('removed')} "
@@ -1931,6 +2038,7 @@ def build_campaign_summary(
     started_at_utc: str | None,
     finished_at_utc: str | None,
     elapsed_s: float | None,
+    memory: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     base_config = build_case_config(specs[0])
     mesh_tol = float(campaign_meta.get("mesh_tolerance_rel", MESH_CONVERGENCE_TOL_REL))
@@ -1971,6 +2079,8 @@ def build_campaign_summary(
         "solved_case_count": len([c for c in cases if c.get("solved") is True]),
         "failed_case_count": len([c for c in cases if c.get("case_status") in ("FAILED", "TIMEOUT")]),
         "skipped_case_count": len([c for c in cases if c.get("case_status") in ("SKIPPED_BUDGET", "NOT_RUN")]),
+        "skipped_budget_count": len([c for c in cases if c.get("case_status") == "SKIPPED_BUDGET"]),
+        "not_run_count": len([c for c in cases if c.get("case_status") == "NOT_RUN"]),
         "budget_exhausted": any(c.get("case_status") == "SKIPPED_BUDGET" for c in cases),
     }
     summary: dict[str, Any] = {
@@ -2003,6 +2113,7 @@ def build_campaign_summary(
         "criteria": evaluation["criteria"],
         "process_cleanup": process_cleanup,
         "raw_cleanup_total": raw_cleanup_total,
+        "memory": memory if isinstance(memory, dict) else {"gate_enabled": False, "note": "memory snapshot not recorded"},
         "limitations": list(LIMITATIONS),
     }
     return summary
@@ -2302,6 +2413,8 @@ def validate_summary_schema(summary: dict[str, Any]) -> list[str]:
         expected_all_removed = bool(manifests) and all(m.get("removed") is True for m in manifests)
         if rt.get("all_removed") is not expected_all_removed:
             problems.append("raw_cleanup_total.all_removed inconsistent with per-case manifests")
+    if "memory" in summary and not isinstance(summary.get("memory"), dict):
+        problems.append("memory must be an object when present")
     return problems
 
 
@@ -2340,12 +2453,26 @@ def render_markdown(summary: dict[str, Any]) -> str:
     cmp = summary.get("comparison_to_v014") or {}
     cleanup = summary.get("process_cleanup") or {}
     cleanup_total = summary.get("raw_cleanup_total") or {}
+    memory = summary.get("memory") if isinstance(summary.get("memory"), dict) else {}
     cases = summary.get("cases") or []
+    campaign_label = str(campaign.get("campaign_label") or DEFAULT_CAMPAIGN_LABEL)
 
-    add("# Maxwell 3D 2via 双层铜 coupon 验证数据集（V0.1.5）")
+    add(f"# Maxwell 3D 2via 双层铜 coupon 验证数据集（{campaign_label}）")
     add("")
     add(f"- 生成时间（UTC）：{summary.get('generated_at_utc')}")
     add(f"- run_id：`{summary.get('run_id')}`；campaign_complete={_fmt(summary.get('campaign_complete'))}")
+    resume_meta = campaign.get("resume") if isinstance(campaign.get("resume"), dict) else None
+    if resume_meta:
+        add(
+            f"- 续跑/合并（resume）：source=`{resume_meta.get('resume_from')}` SHA-256 `{resume_meta.get('resume_source_sha256')}`；"
+            f"原 run_id=`{resume_meta.get('prior_run_id')}`；复用 case `{resume_meta.get('reused_case_ids')}`；"
+            f"本轮补跑 `{resume_meta.get('pending_case_ids')}`；原清理累计 {resume_meta.get('prior_raw_cleanup_total')}。"
+        )
+        if resume_meta.get("cumulative_elapsed_s") is not None:
+            add(
+                f"- 续跑耗时：本轮 {_fmt(resume_meta.get('resume_elapsed_s'))} s + 原始 "
+                f"{_fmt(resume_meta.get('prior_elapsed_s'))} s = 累计 {_fmt(resume_meta.get('cumulative_elapsed_s'))} s"
+            )
     add(f"- **状态：`{status}`** — {summary.get('status_reason')}")
     add(
         f"- `verified_live_benchmark = {_fmt(summary.get('verified_live_benchmark'))}`；"
@@ -2524,6 +2651,47 @@ def render_markdown(summary: dict[str, Any]) -> str:
         f"新增终止 PID `{cleanup.get('killed_pids')}`；遗留 `{cleanup.get('leftover_pids')}`；"
         f"cleanup_ok={_fmt(cleanup.get('cleanup_ok'))}，temp_cleanup_ok={_fmt(cleanup.get('temp_cleanup_ok'))}。"
     )
+
+    def _mem_txt(item: Any) -> str:
+        if not isinstance(item, dict):
+            return "—"
+        avail = _safe_float(item.get("available_physical_gb"))
+        total = _safe_float(item.get("total_physical_gb"))
+        if avail is not None and total is not None:
+            return f"可用 {avail:.3f} GB / 总 {total:.3f} GB"
+        if avail is not None:
+            return f"可用 {avail:.3f} GB"
+        return "不可用"
+
+    add(
+        f"- 内存快照（物理内存 GB）：start={_mem_txt(memory.get('start'))}；end={_mem_txt(memory.get('end'))}；"
+        f"memory_gate_gb={_fmt(memory.get('gate_gb'))}；"
+        f"stop_after_first_memory_failure={_fmt(memory.get('stop_after_first_memory_failure'))}。"
+    )
+    for case in cases:
+        harness = case.get("harness") if isinstance(case.get("harness"), dict) else {}
+        if harness.get("memory_before") or harness.get("memory_after"):
+            mf = case.get("memory_failure") if isinstance(case.get("memory_failure"), dict) else None
+            extra = f"；memory_failure_tokens={mf.get('tokens')}" if mf else ""
+            add(
+                f"  - `{case.get('case_id')}`：before={_mem_txt(harness.get('memory_before'))}；"
+                f"after={_mem_txt(harness.get('memory_after'))}{extra}"
+            )
+    early = memory.get("early_stop") if isinstance(memory.get("early_stop"), dict) else None
+    if early:
+        add(
+            f"- **内存失败早停**：case `{early.get('case_id')}` 命中显式内存错误 tokens={early.get('tokens')}；"
+            "后续 case 未启动（`--stop-after-first-memory-failure`），保留剩余预算。"
+        )
+    gate_skips = [g for g in (memory.get("gate_skips") or []) if isinstance(g, dict)]
+    if gate_skips:
+        add(
+            "- **内存门控跳过**："
+            + ", ".join(
+                f"`{g.get('case_id')}` (available={g.get('available_physical_gb')} GB, gate={g.get('gate_gb')} GB)"
+                for g in gate_skips
+            )
+        )
     add("")
 
     failed_cases = [c for c in cases if c.get("case_status") in ("FAILED", "TIMEOUT")]
@@ -2532,8 +2700,13 @@ def render_markdown(summary: dict[str, Any]) -> str:
         add("")
         for case in failed_cases:
             solve = case.get("solve") or {}
+            harness = case.get("harness") if isinstance(case.get("harness"), dict) else {}
             add(f"- `{case.get('case_id')}`：{case.get('case_status')} — {_fmt(case.get('failure_reason'))}")
-            add(f"  - runner_error=`{_fmt(solve.get('runner_error'))}` (stage `{_fmt(solve.get('runner_error_stage'))}`)，last_checkpoint=`{_fmt((case.get('harness') or {}).get('last_checkpoint_stage'))}`，timeout_last_stage=`{_fmt((case.get('harness') or {}).get('timeout_last_stage'))}`")
+            add(f"  - runner_error=`{_fmt(solve.get('runner_error'))}` (stage `{_fmt(solve.get('runner_error_stage'))}`)，last_checkpoint=`{_fmt(harness.get('last_checkpoint_stage'))}`，timeout_last_stage=`{_fmt(harness.get('timeout_last_stage'))}`")
+            add(
+                f"  - 内存快照：before={_mem_txt(harness.get('memory_before'))}；"
+                f"after={_mem_txt(harness.get('memory_after'))}"
+            )
             for msg in (solve.get("aedt_messages_tail") or [])[-3:]:
                 add(f"  - AEDT: `{str(msg)[:300].replace('`', '')}`")
         add("")
@@ -2544,6 +2717,149 @@ def render_markdown(summary: dict[str, Any]) -> str:
         add(f"- {item}")
     add("")
     return "\n".join(lines) + "\n"
+
+
+def _display_path_label(path: str | Path) -> str:
+    """Repo-relative POSIX path when possible; otherwise only the basename (no absolute host path)."""
+    resolved = Path(path).resolve()
+    try:
+        return resolved.relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return resolved.name
+
+
+def prepare_resume_records(
+    summary_path: str | Path,
+    specs: list[dict[str, Any]],
+    reference: dict[str, Any],
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+    """Load SOLVED cases from a prior schema-valid summary with strict spec/reference checks."""
+    path = Path(summary_path).resolve()
+    if not path.is_file():
+        raise ValueError(f"resume source summary not found: {path.name}")
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise ValueError(f"resume source is not valid JSON: {type(exc).__name__}: {exc}") from exc
+    problems = validate_summary_schema(raw)
+    if problems:
+        raise ValueError("resume source summary failed schema validation: " + "; ".join(problems[:5]))
+    old_ref = raw.get("reference_v014") if isinstance(raw.get("reference_v014"), dict) else {}
+    current_sha = reference.get("source_sha256") if isinstance(reference, dict) else None
+    old_sha = old_ref.get("source_sha256")
+    if old_ref.get("valid") is not True:
+        raise ValueError("resume source reference_v014 is not valid")
+    # The reference hash was recorded on the host that ran V0.1.4/V0.1.5
+    # (Windows git checkout has CRLF text); Linux git checkouts use LF.  Accept
+    # raw or equivalent LF/CRLF hashes of the same read-only JSON source so a
+    # resume summary remains portable across hosts.
+    ref_sha_variants: set[str] = set()
+    if REFERENCE_SUMMARY_PATH.is_file():
+        raw_ref = REFERENCE_SUMMARY_PATH.read_bytes()
+        lf_ref = raw_ref.replace(b"\r\n", b"\n")
+        crlf_ref = lf_ref.replace(b"\n", b"\r\n")
+        ref_sha_variants = {
+            hashlib.sha256(b).hexdigest() for b in (raw_ref, lf_ref, crlf_ref)
+        }
+    if current_sha:
+        ref_sha_variants.add(str(current_sha))
+    if not old_sha or not ref_sha_variants or str(old_sha) not in ref_sha_variants:
+        raise ValueError(
+            "resume source reference_v014 source_sha256 does not match the current read-only V0.1.4 reference"
+        )
+    ref_sig = reference.get("geometry_signature_sha256") if isinstance(reference, dict) else None
+    old_cases = {
+        str(c.get("case_id")): c
+        for c in (raw.get("cases") or [])
+        if isinstance(c, dict) and c.get("case_id")
+    }
+    reused: dict[str, dict[str, Any]] = {}
+    pending_reasons: dict[str, str] = {}
+    for spec in specs:
+        cid = spec["case_id"]
+        old = old_cases.get(cid)
+        if not isinstance(old, dict):
+            pending_reasons[cid] = "not present in resume source"
+            continue
+        if old.get("case_status") != "SOLVED" or old.get("solved") is not True:
+            pending_reasons[cid] = f"prior status {old.get('case_status')!r}"
+            continue
+        if old.get("failed_postchecks"):
+            pending_reasons[cid] = "prior SOLVED case had failed postchecks: " + ", ".join(
+                str(x) for x in old.get("failed_postchecks") or []
+            )
+            continue
+        param_problems: list[str] = []
+        if _safe_float(old.get("frequency_hz")) is None or not math.isclose(
+            float(old["frequency_hz"]), float(spec["frequency_hz"]), rel_tol=1e-12, abs_tol=1e-9
+        ):
+            param_problems.append("frequency_hz mismatch")
+        if old.get("mesh_level") != spec["mesh_level"]:
+            param_problems.append("mesh_level mismatch")
+        if bool(old.get("required")) != bool(spec.get("required")):
+            param_problems.append("required flag mismatch")
+        if _safe_float(old.get("mesh_max_length_mm")) is None or not math.isclose(
+            float(old["mesh_max_length_mm"]), float(spec["mesh_max_length_mm"]), rel_tol=1e-12, abs_tol=1e-12
+        ):
+            param_problems.append("mesh_max_length_mm mismatch")
+        if old.get("mesh_max_elements") != int(spec["mesh_max_elements"]):
+            param_problems.append("mesh_max_elements mismatch")
+        gms = old.get("geometry_mesh_settings") if isinstance(old.get("geometry_mesh_settings"), dict) else {}
+        if not gms:
+            param_problems.append("geometry_mesh_settings missing")
+        else:
+            if _safe_float(gms.get("frequency_hz")) is None or not math.isclose(
+                float(gms["frequency_hz"]), float(spec["frequency_hz"]), rel_tol=1e-12, abs_tol=1e-9
+            ):
+                param_problems.append("recorded frequency_hz mismatch")
+            if _safe_float(gms.get("mesh_max_length_mm")) is None or not math.isclose(
+                float(gms["mesh_max_length_mm"]), float(spec["mesh_max_length_mm"]), rel_tol=1e-12, abs_tol=1e-12
+            ):
+                param_problems.append("recorded mesh_max_length_mm mismatch")
+            if gms.get("mesh_max_elements") != int(spec["mesh_max_elements"]):
+                param_problems.append("recorded mesh_max_elements mismatch")
+            if gms.get("maximum_passes") != int(spec.get("maximum_passes", DEFAULT_MAX_PASSES)):
+                param_problems.append("maximum_passes mismatch")
+            if gms.get("minimum_passes") != int(spec.get("minimum_passes", DEFAULT_MIN_PASSES)):
+                param_problems.append("minimum_passes mismatch")
+            if _safe_float(gms.get("percent_error")) is None or not math.isclose(
+                float(gms["percent_error"]), float(spec.get("percent_error", DEFAULT_PERCENT_ERROR)), rel_tol=1e-12, abs_tol=1e-12
+            ):
+                param_problems.append("percent_error mismatch")
+            if gms.get("aedt_version_requested") != str(spec.get("aedt_version", DEFAULT_AEDT_VERSION)):
+                param_problems.append("aedt_version mismatch")
+            if _safe_float(gms.get("current_amplitude_a")) is None or not math.isclose(
+                float(gms["current_amplitude_a"]), float(spec.get("current_a", DEFAULT_CURRENT_A)), rel_tol=1e-12, abs_tol=1e-12
+            ):
+                param_problems.append("current amplitude mismatch")
+            if gms.get("model_units_readback") != "mm":
+                param_problems.append("model_units_readback is not 'mm'")
+            if ref_sig and gms.get("geometry_signature_sha256") != ref_sig:
+                param_problems.append("geometry signature does not match V0.1.4 reference")
+        if old.get("geometry_signature_matches_reference_v014") is not True:
+            param_problems.append("geometry_signature_matches_reference_v014 is not true")
+        if param_problems:
+            raise ValueError(
+                f"cannot reuse resume case {cid!r}: " + "; ".join(param_problems)
+            )
+        reused[cid] = json.loads(json.dumps(old))
+    prior_cleanup = raw.get("raw_cleanup_total") if isinstance(raw.get("raw_cleanup_total"), dict) else {}
+    meta = {
+        "resume_from": _display_path_label(path),
+        "resume_source_sha256": via_live.sha256_file(path),
+        "prior_run_id": raw.get("run_id"),
+        "prior_status": raw.get("status"),
+        "prior_elapsed_s": raw.get("elapsed_s"),
+        "prior_raw_cleanup_total": {
+            "deleted_file_count": prior_cleanup.get("deleted_file_count"),
+            "total_bytes_deleted": prior_cleanup.get("total_bytes_deleted"),
+            "all_removed": prior_cleanup.get("all_removed"),
+        },
+        "reused_case_ids": [s["case_id"] for s in specs if s["case_id"] in reused],
+        "pending_case_ids": [s["case_id"] for s in specs if s["case_id"] not in reused],
+        "pending_reasons": pending_reasons,
+    }
+    return reused, meta
 
 
 def write_summary_artifacts(summary: dict[str, Any], outdir: str | Path) -> tuple[Path, Path]:
@@ -2578,6 +2894,7 @@ def run_validation_parent(
     allowed_root: str | Path | None = None,
     snapshot_fn=PROCESS_SNAPSHOT,
     run_managed_child_fn=None,
+    memory_snapshot_fn=None,
 ) -> dict[str, Any]:
     """Run the timeboxed validation campaign, cleanup raw files, write compact artifacts."""
     allowed = Path(allowed_root).resolve() if allowed_root is not None else Path(args.temp_root).resolve()
@@ -2585,12 +2902,40 @@ def run_validation_parent(
     run_id = args.run_id or default_run_id()
     specs = build_case_specs(args)
     reference = load_reference_v014(REFERENCE_SUMMARY_PATH)
+    resumed_cases: dict[str, dict[str, Any]] = {}
+    resume_meta: dict[str, Any] | None = None
+    resume_from = getattr(args, "resume_from", None)
+    if resume_from:
+        resume_path = Path(resume_from).resolve()
+        if resume_path.parent == outdir:
+            raise ValueError("refusing in-place resume: --outdir must differ from the --resume-from source directory")
+        resumed_cases, resume_meta = prepare_resume_records(resume_path, specs, reference)
     started_at = utc_now()
     t0 = time.monotonic()
     deadline = t0 + float(args.total_budget_s)
     pids_before = snapshot_fn()
     baseline_temp_dirs = sorted(p.name for p in allowed.glob(f"{WORKDIR_PREFIX}*")) if allowed.exists() else []
-    records_by_id: dict[str, dict[str, Any]] = {}
+    records_by_id: dict[str, dict[str, Any]] = dict(resumed_cases)
+    reused_ids = set(resumed_cases)
+    planned_skips: dict[str, dict[str, Any]] = {}
+    if memory_snapshot_fn is None:
+        memory_snapshot_fn = memory_snapshot
+    memory_gate_gb = float(getattr(args, "memory_gate_gb", DEFAULT_MEMORY_GATE_GB))
+    stop_after_memory = bool(getattr(args, "stop_after_first_memory_failure", False))
+    first_required_id = next((s["case_id"] for s in specs if s.get("required")), None)
+    memory_log: dict[str, Any] = {
+        "gate_gb": memory_gate_gb,
+        "gate_enabled": memory_gate_gb > 0.0,
+        "stop_after_first_memory_failure": stop_after_memory,
+        "start": memory_snapshot_fn(),
+        "before_cases": {},
+        "after_cases": {},
+        "gate_skips": [],
+        "early_stop": None,
+        "end": None,
+        "note": "Physical memory snapshots in GiB; gate/short-circuit decisions are recorded here.",
+    }
+    early_stop: dict[str, Any] | None = None
 
     campaign_meta = {
         "total_budget_s": float(args.total_budget_s),
@@ -2612,12 +2957,29 @@ def run_validation_parent(
         "repro_tolerance_rel": float(REPRO_TOL_REL),
         "required_case_ids": [s["case_id"] for s in specs if s.get("required")],
         "optional_case_ids": [s["case_id"] for s in specs if not s.get("required")],
+        "campaign_label": str(getattr(args, "campaign_label", DEFAULT_CAMPAIGN_LABEL)),
+        "memory_gate_gb": memory_gate_gb,
+        "stop_after_first_memory_failure": stop_after_memory,
     }
+    if resume_meta is not None:
+        campaign_meta["resume"] = resume_meta
+
+    def _checkpoint_meta(*, provisional: bool) -> dict[str, Any]:
+        completed = sorted(records_by_id.keys())
+        return {
+            "provisional": provisional,
+            "completed_case_ids": completed,
+            "reused_case_ids": sorted(reused_ids),
+            "new_case_ids": sorted(set(completed) - reused_ids),
+        }
 
     def _aligned_cases(default_future_status: str, default_future_reason: str) -> list[dict[str, Any]]:
         out = []
         for spec in specs:
-            record = records_by_id.get(spec["case_id"])
+            case_id = spec["case_id"]
+            record = records_by_id.get(case_id)
+            if record is None:
+                record = planned_skips.get(case_id)
             if record is None:
                 out.append(skipped_case_record(spec, default_future_status, default_future_reason))
             else:
@@ -2632,7 +2994,7 @@ def run_validation_parent(
             specs=specs,
             cases=cases_so_far,
             campaign_meta=campaign_meta,
-            checkpoint_meta={"provisional": True, "completed_case_ids": sorted(records_by_id.keys())},
+            checkpoint_meta=_checkpoint_meta(provisional=True),
             process_cleanup={
                 "cleanup_ok": True,
                 "temp_cleanup_ok": True,
@@ -2644,6 +3006,7 @@ def run_validation_parent(
             started_at_utc=started_at,
             finished_at_utc=None,
             elapsed_s=time.monotonic() - t0,
+            memory={**memory_log, "provisional": True},
         )
         try:
             write_summary_artifacts(summary_partial, outdir)
@@ -2651,12 +3014,29 @@ def run_validation_parent(
         except Exception as exc:  # pragma: no cover - defensive
             print(f"[via3d-validation] WARNING: provisional summary write failed: {exc!r}", flush=True)
 
+    resume_print = ""
+    if resume_meta is not None:
+        resume_print = (
+            f" resume_from={resume_meta.get('resume_from')} reused={resume_meta.get('reused_case_ids')} "
+            f"pending={resume_meta.get('pending_case_ids')}"
+        )
     print(
         f"[via3d-validation] run_id={run_id} outdir={outdir} budget={args.total_budget_s:g}s case_timebox={args.timebox_s:g}s "
-        f"coarse={args.coarse_mesh_mm:g}mm fine={args.fine_mesh_mm:g}mm",
+        f"coarse={args.coarse_mesh_mm:g}mm fine={args.fine_mesh_mm:g}mm cores={args.cores} "
+        f"memory_gate_gb={memory_gate_gb:g} stop_after_first_memory_failure={stop_after_memory} "
+        f"start_memory={memory_log['start'].get('available_physical_gb')}GB{resume_print}",
         flush=True,
     )
-    for spec in specs:
+    for idx, spec in enumerate(specs):
+        case_id = spec["case_id"]
+        if case_id in reused_ids:
+            reused_case = records_by_id[case_id]
+            print(
+                f"[via3d-validation] case={case_id} REUSED from resume source: status={reused_case.get('case_status')} "
+                "(no AEDT launch)",
+                flush=True,
+            )
+            continue
         remaining = deadline - time.monotonic()
         gate = float(args.min_case_budget_s) if spec.get("required") else max(float(args.min_case_budget_s), float(args.optional_min_budget_s))
         available = remaining - CLEANUP_RESERVE_S
@@ -2665,9 +3045,44 @@ def run_validation_parent(
                 f"skipped: remaining budget {remaining:.1f} s - reserve {CLEANUP_RESERVE_S:g} s = {available:.1f} s "
                 f"< gate {gate:g} s"
             )
-            records_by_id[spec["case_id"]] = skipped_case_record(spec, "SKIPPED_BUDGET", reason)
-            print(f"[via3d-validation] case={spec['case_id']} {reason}", flush=True)
+            records_by_id[case_id] = skipped_case_record(spec, "SKIPPED_BUDGET", reason)
+            print(f"[via3d-validation] case={case_id} {reason}", flush=True)
             continue
+        memory_before = memory_snapshot_fn()
+        memory_log["before_cases"][case_id] = memory_before
+        if memory_gate_gb > 0.0 and case_id != first_required_id:
+            available_gb = _safe_float(memory_before.get("available_physical_gb"))
+            first_record = records_by_id.get(first_required_id) if first_required_id else None
+            first_required_solved = bool(
+                isinstance(first_record, dict)
+                and first_record.get("case_status") == "SOLVED"
+                and first_record.get("solved") is True
+            )
+            if spec.get("required"):
+                mem_ok = first_required_solved or (available_gb is not None and available_gb >= memory_gate_gb)
+                gate_rule = "required_after_first: first_required_solved OR available_physical_gb >= gate"
+            else:
+                mem_ok = available_gb is not None and available_gb >= memory_gate_gb
+                gate_rule = "optional: available_physical_gb >= gate"
+            if not mem_ok:
+                available_txt = f"{available_gb:.3f}" if available_gb is not None else "unknown"
+                reason = (
+                    f"skipped: memory gate {memory_gate_gb:g} GB not met "
+                    f"(available={available_txt} GB, first_required_solved={first_required_solved}, rule={gate_rule})"
+                )
+                planned_skips[case_id] = skipped_case_record(spec, "NOT_RUN", reason)
+                memory_log["gate_skips"].append(
+                    {
+                        "case_id": case_id,
+                        "required": bool(spec.get("required")),
+                        "available_physical_gb": available_gb,
+                        "gate_gb": memory_gate_gb,
+                        "first_required_solved": first_required_solved,
+                        "rule": gate_rule,
+                    }
+                )
+                print(f"[via3d-validation] case={case_id} {reason}", flush=True)
+                continue
         effective = min(float(args.timebox_s), float(available))
         limited = effective < float(args.timebox_s) - 1e-9
         try:
@@ -2681,16 +3096,45 @@ def run_validation_parent(
                 timebox_limited_by_budget=limited,
                 snapshot_fn=snapshot_fn,
                 run_managed_child_fn=run_managed_child_fn,
+                memory_before=memory_before,
+                memory_after_fn=memory_snapshot_fn,
             )
         except Exception as exc:  # pragma: no cover - defensive harness failure; keep completed cases
-            print(f"[via3d-validation] case={spec['case_id']} HARNESS ERROR: {type(exc).__name__}: {exc}", flush=True)
+            print(f"[via3d-validation] case={case_id} HARNESS ERROR: {type(exc).__name__}: {exc}", flush=True)
             traceback.print_exc()
             skipped = skipped_case_record(spec, "FAILED", f"harness error before/around child: {type(exc).__name__}: {exc}")
             skipped["solved"] = False
-            records_by_id[spec["case_id"]] = skipped
+            records_by_id[case_id] = skipped
+            memory_log["after_cases"][case_id] = memory_snapshot_fn()
         else:
-            records_by_id[spec["case_id"]] = record
+            records_by_id[case_id] = record
+            memory_log["after_cases"][case_id] = (record.get("harness") or {}).get("memory_after")
+            failure = record.get("memory_failure") if isinstance(record.get("memory_failure"), dict) else detect_memory_failure(record)
+            if failure is not None:
+                record["memory_failure"] = failure
+                if stop_after_memory and early_stop is None:
+                    early_stop = {
+                        "case_id": case_id,
+                        "detected_at_utc": utc_now(),
+                        "tokens": list(failure.get("tokens") or []),
+                        "aedt_messages_tail": list(failure.get("aedt_messages_tail") or []),
+                        "failure_reason": failure.get("failure_reason"),
+                    }
+                    memory_log["early_stop"] = early_stop
+                    campaign_meta["early_stop_case_id"] = case_id
+                    reason = (
+                        f"not attempted: stopped after explicit memory failure in {case_id} "
+                        "(--stop-after-first-memory-failure); remaining AEDT budget preserved"
+                    )
+                    for later in specs[idx + 1 :]:
+                        planned_skips[later["case_id"]] = skipped_case_record(later, "NOT_RUN", reason)
+                    print(
+                        f"[via3d-validation] STOP after explicit memory failure in case={case_id}: tokens={early_stop['tokens']}",
+                        flush=True,
+                    )
         _write_provisional()
+        if early_stop is not None:
+            break
 
     final_cases = _aligned_cases("SKIPPED_BUDGET", "not executed: campaign budget gate reached before this case")
     final_process = CLEANUP_NEW_AEDT_PROCESSES(
@@ -2699,6 +3143,7 @@ def run_validation_parent(
         kill_wait_s=10.0,
         snapshot_fn=snapshot_fn,
     )
+    memory_log["end"] = memory_snapshot_fn()
     remaining_dirs_all = sorted(p.name for p in allowed.glob(f"{WORKDIR_PREFIX}*")) if allowed.exists() else []
     new_remaining = [name for name in remaining_dirs_all if name not in baseline_temp_dirs]
     process_cleanup = {
@@ -2716,19 +3161,26 @@ def run_validation_parent(
     }
     finished_at = utc_now()
     elapsed = time.monotonic() - t0
+    if resume_meta is not None:
+        updated_resume = dict(resume_meta)
+        updated_resume["resume_elapsed_s"] = round(elapsed, 2)
+        if isinstance(resume_meta.get("prior_elapsed_s"), (int, float)):
+            updated_resume["cumulative_elapsed_s"] = round(float(resume_meta["prior_elapsed_s"]) + elapsed, 2)
+        campaign_meta["resume"] = updated_resume
     summary = build_campaign_summary(
         run_id=run_id,
         reference=reference,
         specs=specs,
         cases=final_cases,
         campaign_meta=campaign_meta,
-        checkpoint_meta={"provisional": False, "completed_case_ids": sorted(records_by_id.keys())},
+        checkpoint_meta=_checkpoint_meta(provisional=False),
         process_cleanup=process_cleanup,
         temp_dirs_remaining=new_remaining,
         campaign_complete=True,
         started_at_utc=started_at,
         finished_at_utc=finished_at,
         elapsed_s=elapsed,
+        memory=memory_log,
     )
     json_path, md_path = write_summary_artifacts(summary, outdir)
     print(
@@ -2790,6 +3242,11 @@ def build_dry_run_payload(
         "optional_min_budget_s": float(args.optional_min_budget_s),
         "coarse_mesh_mm": float(args.coarse_mesh_mm),
         "fine_mesh_mm": float(args.fine_mesh_mm),
+        "cores": int(args.cores),
+        "memory_gate_gb": float(getattr(args, "memory_gate_gb", DEFAULT_MEMORY_GATE_GB)),
+        "stop_after_first_memory_failure": bool(getattr(args, "stop_after_first_memory_failure", False)),
+        "campaign_label": str(getattr(args, "campaign_label", DEFAULT_CAMPAIGN_LABEL)),
+        "resume_from": _display_path_label(args.resume_from) if getattr(args, "resume_from", None) else None,
         "geometry_plan": coarse_cfg.to_geometry_plan(),
         "cases_planned": planned,
         "reference_v014": reference,
@@ -2814,6 +3271,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--temp-root", default=str(DEFAULT_TEMP_ROOT), help="Allowed temp root (default D:\\Temp\\19863\\opencode)")
     parser.add_argument("--outdir", default=str(DEFAULT_ARTIFACT_DIR), help="Compact artifact directory (default artifacts/maxwell_via3d_validation)")
     parser.add_argument("--run-id", default=None, help="Optional run id used in workdir names")
+    parser.add_argument(
+        "--resume-from",
+        default=None,
+        help=(
+            "Optional prior schema-valid validation summary JSON to resume/merge read-only: SOLVED cases are reused, "
+            "missing/failed/skipped cases are attempted under this run's budget. Output --outdir must differ from the source directory."
+        ),
+    )
     parser.add_argument("--aedt-version", default=DEFAULT_AEDT_VERSION, help="AEDT version string (default 2026.1)")
     parser.add_argument("--coarse-mesh-mm", type=float, default=DEFAULT_COARSE_MESH_MM, help="Coarse mesh max edge length inside copper in mm (default 0.2, same as V0.1.4)")
     parser.add_argument("--fine-mesh-mm", type=float, default=DEFAULT_FINE_MESH_MM, help="Fine mesh max edge length inside copper in mm (default 0.15, must be < coarse)")
@@ -2824,6 +3289,28 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--percent-error", type=float, default=DEFAULT_PERCENT_ERROR)
     parser.add_argument("--cores", type=int, default=DEFAULT_CORES)
     parser.add_argument("--current-a", type=float, default=DEFAULT_CURRENT_A, help="AEDT assign_current amplitude in A (peak phasor; default 1.0)")
+    parser.add_argument(
+        "--stop-after-first-memory-failure",
+        action="store_true",
+        help=(
+            "Stop after the first case whose AEDT messages contain Process '3dedy' terminated abnormally "
+            "or Memory allocation error; remaining cases are recorded NOT_RUN. Default: disabled."
+        ),
+    )
+    parser.add_argument(
+        "--memory-gate-gb",
+        type=float,
+        default=DEFAULT_MEMORY_GATE_GB,
+        help=(
+            "Available-physical-memory gate in GB (default 0 = disabled). The first required case is always attempted; "
+            "later required cases need the first required case SOLVED or available >= gate; optional cases need available >= gate."
+        ),
+    )
+    parser.add_argument(
+        "--campaign-label",
+        default=DEFAULT_CAMPAIGN_LABEL,
+        help="Campaign label used in the Markdown title and campaign metadata (default V0.1.5)",
+    )
     parser.add_argument("--_case-child", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--workdir", default=None, help=argparse.SUPPRESS)
     parser.add_argument("--case-spec", default=None, help=argparse.SUPPRESS)
@@ -2854,6 +3341,10 @@ def _validate_campaign_args(parser: argparse.ArgumentParser, args: argparse.Name
         parser.error("--percent-error must be in (0, 50]")
     if not (math.isfinite(float(args.current_a)) and float(args.current_a) > 0.0):
         parser.error("--current-a must be finite and > 0")
+    if not (math.isfinite(float(args.memory_gate_gb)) and float(args.memory_gate_gb) >= 0.0):
+        parser.error("--memory-gate-gb must be finite and >= 0")
+    if not isinstance(args.campaign_label, str) or not args.campaign_label.strip() or len(args.campaign_label) > 60:
+        parser.error("--campaign-label must be a non-empty string <= 60 chars")
     if not isinstance(args.aedt_version, str) or not re.fullmatch(r"\d{4}\.\d", args.aedt_version):
         parser.error("--aedt-version must look like '2026.1'")
     if args.run_id is not None and not _RUN_ID_RE.match(str(args.run_id)):
@@ -2863,6 +3354,16 @@ def _validate_campaign_args(parser: argparse.ArgumentParser, args: argparse.Name
         ensure_safe_outdir(args.outdir)
     except ValueError as exc:
         parser.error(str(exc))
+    if getattr(args, "resume_from", None):
+        try:
+            resume_path = Path(args.resume_from).resolve()
+            out_path = Path(args.outdir).resolve()
+        except OSError as exc:
+            parser.error(f"invalid --resume-from path: {exc}")
+        if not resume_path.is_file():
+            parser.error(f"--resume-from summary not found: {resume_path}")
+        if resume_path.parent == out_path:
+            parser.error("--resume-from source directory must differ from --outdir (refusing in-place overwrite)")
 
 
 def main(argv: list[str] | None = None) -> int:

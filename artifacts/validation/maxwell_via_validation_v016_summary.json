@@ -1,0 +1,741 @@
+{
+  "schema_version": "maxwell_via_validation_summary_v1",
+  "generated_at_utc": "2026-12-28T15:32:27+00:00",
+  "validator": "scripts/validate_maxwell_via_results.py",
+  "inputs": [
+    {
+      "file": "via3d_validation_summary.json",
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\maxwell_via3d_validation_v016_complete\\via3d_validation_summary.json",
+      "sha256": "47c023e6beee02a0c73149e57fa05d6f4477ce953162576f5b6045771cbef99e",
+      "bytes": 141585,
+      "kind": "via_summary",
+      "status": "VERIFIED"
+    }
+  ],
+  "input_dirs": [],
+  "output_path": "artifacts\\validation\\maxwell_via_validation_v016_summary.json",
+  "thresholds": {
+    "required_frequencies_hz": [
+      100000.0,
+      400000.0
+    ],
+    "mesh_relative_change_max": 0.05,
+    "min_distinct_mesh_levels": 2,
+    "frequency_match_rel_tol": 0.0001,
+    "r_ac_loss_relative_tol": 0.001,
+    "raw_loss_relative_tol": 0.001,
+    "required_amplitude_convention": "peak",
+    "duplicate_rac_consistency_tol": 0.001
+  },
+  "hardware_release_status": "NOT_RELEASED",
+  "overall_status": "VERIFIED",
+  "overall_reason": "1 via summary file(s) independently verified (multi-frequency 100/400 kHz + mesh convergence)",
+  "counts": {
+    "verified": 1,
+    "unverified_live": 0,
+    "failed": 0,
+    "auxiliary": 0,
+    "total": 1
+  },
+  "files": [
+    {
+      "file": "via3d_validation_summary.json",
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\maxwell_via3d_validation_v016_complete\\via3d_validation_summary.json",
+      "sha256": "47c023e6beee02a0c73149e57fa05d6f4477ce953162576f5b6045771cbef99e",
+      "bytes": 141585,
+      "kind": "via_summary",
+      "status": "VERIFIED",
+      "declared_status": "VERIFIED_LIVE_BENCHMARK",
+      "coverage": {
+        "frequencies": {
+          "frequencies_hz": [
+            100000.0,
+            400000.0
+          ],
+          "required_frequencies_hz": [
+            100000.0,
+            400000.0
+          ],
+          "present_frequencies": {
+            "100000": true,
+            "400000": true
+          },
+          "missing_frequencies_hz": [],
+          "multi_frequency_verified": true,
+          "status": "PASS",
+          "reason": null
+        },
+        "mesh": {
+          "n_distinct_mesh_levels": 3,
+          "mesh_levels": [
+            {
+              "mesh_key": "elements:179100",
+              "mesh_elements": 179100,
+              "mesh_max_length_m": null,
+              "mesh_label": null,
+              "n_points": 1,
+              "frequencies_hz": [
+                400000.0
+              ],
+              "r_ac_ohm": [
+                0.002561313438
+              ]
+            },
+            {
+              "mesh_key": "elements:303938",
+              "mesh_elements": 303938,
+              "mesh_max_length_m": null,
+              "mesh_label": null,
+              "n_points": 1,
+              "frequencies_hz": [
+                100000.0
+              ],
+              "r_ac_ohm": [
+                0.002415683894
+              ]
+            },
+            {
+              "mesh_key": "elements:303941",
+              "mesh_elements": 303941,
+              "mesh_max_length_m": null,
+              "mesh_label": null,
+              "n_points": 1,
+              "frequencies_hz": [
+                400000.0
+              ],
+              "r_ac_ohm": [
+                0.002561306864
+              ]
+            }
+          ],
+          "mesh_tolerance": 0.05,
+          "comparisons": [
+            {
+              "frequency_hz": 400000.0,
+              "coarse_mesh": "elements:179100",
+              "fine_mesh": "elements:303941",
+              "coarse_r_ac_ohm": 0.002561313438,
+              "fine_r_ac_ohm": 0.002561306864,
+              "relative_change": 2.57e-06,
+              "signed_relative_change": -2.57e-06
+            }
+          ],
+          "relative_change_formula": "abs(R_ac_fine - R_ac_coarse) / R_ac_coarse",
+          "max_relative_change": 2.57e-06,
+          "mesh_convergence_verified": true,
+          "status": "PASS",
+          "reason": null
+        }
+      },
+      "points": [
+        {
+          "index": 0,
+          "path": "cases/#0/results/#0",
+          "frequency_hz": 400000.0,
+          "r_ac_ohm": 0.002561313438,
+          "raw_solid_loss_w": 0.001280656719,
+          "amplitude_a": 1.0,
+          "mesh_elements": 179100,
+          "mesh_max_length_m": 0.0002,
+          "mesh_label": null,
+          "core_checks_passed": true
+        },
+        {
+          "index": 1,
+          "path": "cases/#1/results/#0",
+          "frequency_hz": 100000.0,
+          "r_ac_ohm": 0.002415683894,
+          "raw_solid_loss_w": 0.001207841947,
+          "amplitude_a": 1.0,
+          "mesh_elements": 303938,
+          "mesh_max_length_m": 0.00015,
+          "mesh_label": null,
+          "core_checks_passed": true
+        },
+        {
+          "index": 2,
+          "path": "cases/#2/results/#0",
+          "frequency_hz": 400000.0,
+          "r_ac_ohm": 0.002561306864,
+          "raw_solid_loss_w": 0.001280653432,
+          "amplitude_a": 1.0,
+          "mesh_elements": 303941,
+          "mesh_max_length_m": 0.00015,
+          "mesh_label": null,
+          "core_checks_passed": true
+        }
+      ],
+      "checks": [
+        {
+          "id": "json_parse",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "valid_json": true,
+            "is_object": true,
+            "schema_version": "maxwell_via3d_validation_v1"
+          },
+          "threshold": "valid UTF-8 JSON object"
+        },
+        {
+          "id": "result_points",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 3,
+            "paths": [
+              "cases/#0/results/#0",
+              "cases/#1/results/#0",
+              "cases/#2/results/#0"
+            ]
+          },
+          "threshold": ">=1 result point with R_ac / frequency / raw loss / solve evidence"
+        },
+        {
+          "id": "numeric_values",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 3,
+            "frequencies_hz": [
+              400000.0,
+              100000.0,
+              400000.0
+            ],
+            "all_frequencies_finite_positive": true,
+            "all_losses_finite_positive": true
+          },
+          "threshold": "frequency finite > 0; raw SolidLoss finite > 0 when recorded"
+        },
+        {
+          "id": "r_ac_finite_positive",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 3,
+            "r_ac_ohm": [
+              0.0025613134,
+              0.0024156839,
+              0.0025613069
+            ],
+            "all_finite_positive": true
+          },
+          "threshold": "R_ac present, numeric, finite and > 0"
+        },
+        {
+          "id": "solve_evidence",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 3,
+            "analyze_returned_all_true": true,
+            "is_solved_all_true": true
+          },
+          "threshold": "solve.analyze_returned is True and solve.is_solved is True (solve_completed/analyze_called True when recorded)"
+        },
+        {
+          "id": "normal_completion",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 3,
+            "normal_completion_verified": true,
+            "sources": [
+              "aedt_messages"
+            ]
+          },
+          "threshold": "'Normal completion of simulation' in AEDT messages or Normal Completion profile entry; no solver error text/error fields"
+        },
+        {
+          "id": "adaptive_convergence",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 3,
+            "adaptive_passes": [
+              2
+            ],
+            "converged": true
+          },
+          "threshold": ">=1 adaptive pass, no non-convergence warning, convergence corroborated (profile footnote / convergence text / adaptive postcheck)"
+        },
+        {
+          "id": "mesh_statistics",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 3,
+            "total_mesh_elements": [
+              179100,
+              303938,
+              303941
+            ]
+          },
+          "threshold": "positive integer total mesh elements, consistent between statistics/postcheck/mesh-stats text"
+        },
+        {
+          "id": "raw_sd_source",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 3,
+            "raw_sd_provenance_verified": true
+          },
+          "threshold": "raw .sd SolidLoss provenance (sd_files with .sd path + SHA-256, authoritative SI-watt source, positive raw loss, consistent PyAEDT crosscheck)"
+        },
+        {
+          "id": "raw_loss_consistency",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 3,
+            "max_relative_error": 0.0
+          },
+          "threshold": "result raw SolidLoss matches raw .sd / raw point SolidLoss at same frequency within 0.001 relative"
+        },
+        {
+          "id": "amplitude_convention_peak",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 3,
+            "conventions": [
+              "peak_phasor_AEDT_assign_current_numeric"
+            ],
+            "peak_convention_declared": true
+          },
+          "threshold": "peak phasor convention explicitly declared (not RMS-only), amplitude finite > 0, formula records factor 2 with I_peak when present"
+        },
+        {
+          "id": "r_ac_peak_arithmetic",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_points": 3,
+            "max_relative_error": 0.0
+          },
+          "threshold": "|R_ac - 2*SolidLoss/I_peak^2| / max(...) <= 0.001"
+        },
+        {
+          "id": "postchecks_consistent",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "postchecks_recorded": true
+          },
+          "threshold": "no required postcheck passed=false and empty failed_postchecks when postchecks recorded"
+        },
+        {
+          "id": "campaign_cases_status",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "cases_total": 4,
+            "solved_cases": [
+              "400k_coarse",
+              "100k_fine",
+              "400k_fine"
+            ],
+            "failed_cases": [],
+            "incomplete_required_cases": [],
+            "campaign_complete": true
+          },
+          "threshold": "all required campaign cases SOLVED (optional skipped cases allowed)"
+        },
+        {
+          "id": "hardware_release_status",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "values": [
+              "NOT_RELEASED"
+            ]
+          },
+          "threshold": "hardware_release_status must be NOT_RELEASED"
+        },
+        {
+          "id": "declared_status_not_failed",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "declared_status": "VERIFIED_LIVE_BENCHMARK"
+          },
+          "threshold": "no FAILED/ERROR/TIMEOUT declared status and no timed_out=true"
+        },
+        {
+          "id": "frequency_coverage",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "frequencies_hz": [
+              100000.0,
+              400000.0
+            ],
+            "required_frequencies_hz": [
+              100000.0,
+              400000.0
+            ],
+            "present": {
+              "100000": true,
+              "400000": true
+            },
+            "missing_frequencies_hz": [],
+            "multi_frequency_verified": true
+          },
+          "threshold": "result points at all required frequencies [100000.0, 400000.0] Hz (+/- 0.0001 relative)"
+        },
+        {
+          "id": "frequency_list_consistency",
+          "required": false,
+          "status": "PASS",
+          "observed": {
+            "declared": [
+              {
+                "path": "point[0]:frequency_hz",
+                "values": [
+                  400000.0
+                ]
+              },
+              {
+                "path": "point[1]:frequency_hz",
+                "values": [
+                  100000.0
+                ]
+              },
+              {
+                "path": "point[2]:frequency_hz",
+                "values": [
+                  400000.0
+                ]
+              }
+            ],
+            "observed_hz": [
+              100000.0,
+              400000.0
+            ]
+          },
+          "threshold": "every declared/requested frequency has a result point"
+        },
+        {
+          "id": "mesh_convergence",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_distinct_mesh_levels": 3,
+            "mesh_levels": [
+              {
+                "mesh_key": "elements:179100",
+                "mesh_elements": 179100,
+                "mesh_max_length_m": null,
+                "mesh_label": null,
+                "n_points": 1,
+                "frequencies_hz": [
+                  400000.0
+                ],
+                "r_ac_ohm": [
+                  0.0025613134
+                ]
+              },
+              {
+                "mesh_key": "elements:303938",
+                "mesh_elements": 303938,
+                "mesh_max_length_m": null,
+                "mesh_label": null,
+                "n_points": 1,
+                "frequencies_hz": [
+                  100000.0
+                ],
+                "r_ac_ohm": [
+                  0.0024156839
+                ]
+              },
+              {
+                "mesh_key": "elements:303941",
+                "mesh_elements": 303941,
+                "mesh_max_length_m": null,
+                "mesh_label": null,
+                "n_points": 1,
+                "frequencies_hz": [
+                  400000.0
+                ],
+                "r_ac_ohm": [
+                  0.0025613069
+                ]
+              }
+            ],
+            "mesh_tolerance": 0.05,
+            "comparisons": [
+              {
+                "frequency_hz": 400000.0,
+                "coarse_mesh": "elements:179100",
+                "fine_mesh": "elements:303941",
+                "coarse_r_ac_ohm": 0.0025613134,
+                "fine_r_ac_ohm": 0.0025613069,
+                "relative_change": 2.57e-06,
+                "signed_relative_change": -2.57e-06
+              }
+            ],
+            "max_relative_change": 2.57e-06,
+            "mesh_convergence_verified": true
+          },
+          "threshold": ">=2 distinct mesh levels at a common frequency with |R_ac_fine - R_ac_coarse| / R_ac_coarse <= 0.05"
+        },
+        {
+          "id": "claim_consistency",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "claims_verified_any": true,
+            "claims": [
+              {
+                "path": "status",
+                "kind": "full",
+                "detail": "status='VERIFIED_LIVE_BENCHMARK'"
+              },
+              {
+                "path": "verified_live_benchmark",
+                "kind": "full",
+                "detail": "verified_live_benchmark=true"
+              },
+              {
+                "path": "verified_live",
+                "kind": "full",
+                "detail": "verified_live=true"
+              }
+            ],
+            "derived_status_without_claims": "VERIFIED"
+          },
+          "threshold": "self-reported VERIFIED / verified_live / mesh-converged / multi-frequency claims must be supported by independently derived evidence"
+        }
+      ],
+      "missing_evidence": [],
+      "errors": [],
+      "problems": [],
+      "schema_version": "maxwell_via3d_validation_v1",
+      "campaign_cases": {
+        "cases_total": 4,
+        "solved_cases": [
+          "400k_coarse",
+          "100k_fine",
+          "400k_fine"
+        ],
+        "failed_cases": [],
+        "incomplete_required_cases": [],
+        "campaign_complete": true
+      },
+      "status_reason": "all required evidence checks and multi-frequency + mesh-convergence coverage passed",
+      "aggregate_group": "file:via3d_validation_summary.json"
+    }
+  ],
+  "aggregate_groups": [
+    {
+      "group_id": "file:via3d_validation_summary.json",
+      "files": [
+        "via3d_validation_summary.json"
+      ],
+      "status": "VERIFIED",
+      "points": [
+        {
+          "file": "via3d_validation_summary.json",
+          "index": 0,
+          "path": "cases/#0/results/#0",
+          "frequency_hz": 400000.0,
+          "r_ac_ohm": 0.002561313438,
+          "mesh_elements": 179100,
+          "mesh_max_length_m": 0.0002
+        },
+        {
+          "file": "via3d_validation_summary.json",
+          "index": 1,
+          "path": "cases/#1/results/#0",
+          "frequency_hz": 100000.0,
+          "r_ac_ohm": 0.002415683894,
+          "mesh_elements": 303938,
+          "mesh_max_length_m": 0.00015
+        },
+        {
+          "file": "via3d_validation_summary.json",
+          "index": 2,
+          "path": "cases/#2/results/#0",
+          "frequency_hz": 400000.0,
+          "r_ac_ohm": 0.002561306864,
+          "mesh_elements": 303941,
+          "mesh_max_length_m": 0.00015
+        }
+      ],
+      "coverage": {
+        "frequencies": {
+          "frequencies_hz": [
+            100000.0,
+            400000.0
+          ],
+          "required_frequencies_hz": [
+            100000.0,
+            400000.0
+          ],
+          "present_frequencies": {
+            "100000": true,
+            "400000": true
+          },
+          "missing_frequencies_hz": [],
+          "multi_frequency_verified": true,
+          "status": "PASS",
+          "reason": null
+        },
+        "mesh": {
+          "n_distinct_mesh_levels": 3,
+          "mesh_levels": [
+            {
+              "mesh_key": "elements:179100",
+              "mesh_elements": 179100,
+              "mesh_max_length_m": null,
+              "mesh_label": null,
+              "n_points": 1,
+              "frequencies_hz": [
+                400000.0
+              ],
+              "r_ac_ohm": [
+                0.002561313438
+              ]
+            },
+            {
+              "mesh_key": "elements:303938",
+              "mesh_elements": 303938,
+              "mesh_max_length_m": null,
+              "mesh_label": null,
+              "n_points": 1,
+              "frequencies_hz": [
+                100000.0
+              ],
+              "r_ac_ohm": [
+                0.002415683894
+              ]
+            },
+            {
+              "mesh_key": "elements:303941",
+              "mesh_elements": 303941,
+              "mesh_max_length_m": null,
+              "mesh_label": null,
+              "n_points": 1,
+              "frequencies_hz": [
+                400000.0
+              ],
+              "r_ac_ohm": [
+                0.002561306864
+              ]
+            }
+          ],
+          "mesh_tolerance": 0.05,
+          "comparisons": [
+            {
+              "frequency_hz": 400000.0,
+              "coarse_mesh": "elements:179100",
+              "fine_mesh": "elements:303941",
+              "coarse_r_ac_ohm": 0.002561313438,
+              "fine_r_ac_ohm": 0.002561306864,
+              "relative_change": 2.57e-06,
+              "signed_relative_change": -2.57e-06
+            }
+          ],
+          "relative_change_formula": "abs(R_ac_fine - R_ac_coarse) / R_ac_coarse",
+          "max_relative_change": 2.57e-06,
+          "mesh_convergence_verified": true,
+          "status": "PASS",
+          "reason": null
+        }
+      },
+      "checks": [
+        {
+          "id": "frequency_coverage",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "frequencies_hz": [
+              100000.0,
+              400000.0
+            ],
+            "required_frequencies_hz": [
+              100000.0,
+              400000.0
+            ],
+            "present": {
+              "100000": true,
+              "400000": true
+            },
+            "missing_frequencies_hz": [],
+            "multi_frequency_verified": true
+          },
+          "threshold": "result points at all required frequencies [100000.0, 400000.0] Hz (+/- 0.0001 relative)"
+        },
+        {
+          "id": "mesh_convergence",
+          "required": true,
+          "status": "PASS",
+          "observed": {
+            "n_distinct_mesh_levels": 3,
+            "mesh_levels": [
+              {
+                "mesh_key": "elements:179100",
+                "mesh_elements": 179100,
+                "mesh_max_length_m": null,
+                "mesh_label": null,
+                "n_points": 1,
+                "frequencies_hz": [
+                  400000.0
+                ],
+                "r_ac_ohm": [
+                  0.0025613134
+                ]
+              },
+              {
+                "mesh_key": "elements:303938",
+                "mesh_elements": 303938,
+                "mesh_max_length_m": null,
+                "mesh_label": null,
+                "n_points": 1,
+                "frequencies_hz": [
+                  100000.0
+                ],
+                "r_ac_ohm": [
+                  0.0024156839
+                ]
+              },
+              {
+                "mesh_key": "elements:303941",
+                "mesh_elements": 303941,
+                "mesh_max_length_m": null,
+                "mesh_label": null,
+                "n_points": 1,
+                "frequencies_hz": [
+                  400000.0
+                ],
+                "r_ac_ohm": [
+                  0.0025613069
+                ]
+              }
+            ],
+            "mesh_tolerance": 0.05,
+            "comparisons": [
+              {
+                "frequency_hz": 400000.0,
+                "coarse_mesh": "elements:179100",
+                "fine_mesh": "elements:303941",
+                "coarse_r_ac_ohm": 0.0025613134,
+                "fine_r_ac_ohm": 0.0025613069,
+                "relative_change": 2.57e-06,
+                "signed_relative_change": -2.57e-06
+              }
+            ],
+            "max_relative_change": 2.57e-06,
+            "mesh_convergence_verified": true
+          },
+          "threshold": ">=2 distinct mesh levels at a common frequency with |R_ac_fine - R_ac_coarse| / R_ac_coarse <= 0.05"
+        }
+      ],
+      "missing_evidence": [],
+      "errors": [],
+      "notes": []
+    }
+  ],
+  "problems": []
+}

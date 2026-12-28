@@ -1,0 +1,590 @@
+{
+  "schema_version": "1.0",
+  "artifact": "artifacts/analytical/thermal_examples_v016.json",
+  "module": "planarmag.analytical.thermal",
+  "module_version": "0.1.6",
+  "generated_by": "V0.1.6 L0 thermal artifact build script (outside repo) invoking planarmag.analytical.thermal; tests/test_thermal.py independently recomputes and validates this artifact without writing it.",
+  "generated_on": "2026-12-28",
+  "disclaimer": "Research-only L0 thermal-resistance illustrations from curated literature records and explicit synthetic parameters. Not a thermal design release, not experimentally validated, no L4 calibration; hardware remains NOT_RELEASED.",
+  "datasets": {
+    "v014": {
+      "path": "datasets/literature/curated_benchmark_points_v014.jsonl",
+      "sha256": "ce8eda8aad57619e24f4236c0fe2f73ea6345cef464fdbc0f19bb72927ab38e5",
+      "size_bytes": 25267,
+      "record_count": 10
+    },
+    "v015": {
+      "path": "datasets/literature/curated_benchmark_points_v015.jsonl",
+      "sha256": "03fb909e9c140706cee398a67b7eaa6c33b76cf5de4b283e001fcf203a3f872c",
+      "size_bytes": 37308,
+      "record_count": 10
+    }
+  },
+  "units": {
+    "length_m": "m",
+    "radius_m": "m",
+    "diameter_m": "m",
+    "thickness_m": "m",
+    "width_m": "m",
+    "area_m2": "m^2",
+    "k_w_m_k": "W/(m*K)",
+    "thermal_resistance_k_per_w": "K/W",
+    "thermal_conductance_w_per_k": "W/K",
+    "power_w": "W",
+    "temperature_k": "K (absolute)",
+    "temperature_rise_k": "K (temperature difference; 1 K = 1 degC difference)",
+    "source_conversions": "1 cm = 1e-2 m; 1 mm = 1e-3 m; 1 um = 1e-6 m; 1 mil = 2.54e-5 m; 1 cm^2 = 1e-4 m^2; 1 mm^2 = 1e-6 m^2; 1 W/(cm*K) = 100 W/(m*K)"
+  },
+  "formulas": {
+    "plane_wall": "R_th = length_m / (k_w_m_k * area_m2)",
+    "rectangular_pillar": "R_th = length_m / (k_w_m_k * width_m * thickness_m)",
+    "cylindrical_radial_shell": "R_th = ln(outer_radius_m / inner_radius_m) / (2 * pi * k_w_m_k * length_m)",
+    "via_barrel_axial": "A = pi * plating_thickness_m * (finished_diameter_m + plating_thickness_m); R_th = length_m / (k_w_m_k * A)",
+    "series": "R_eq = sum_i R_i",
+    "parallel": "R_eq = 1 / sum_i (1 / R_i)",
+    "conductance": "G = 1 / R_th",
+    "temperature_rise": "delta_T_k = power_w * thermal_resistance_k_per_w",
+    "thermal_resistance_from_rise": "R_th = delta_t_k / power_w",
+    "power_from_rise": "P = delta_t_k / thermal_resistance_k_per_w",
+    "thermal_conductivity_inverse": "k = length_m / (thermal_resistance_k_per_w * area_m2)",
+    "area_inverse": "area_m2 = length_m / (k_w_m_k * thermal_resistance_k_per_w)",
+    "network": "For each unknown node i: sum_j (T_i - T_j) / R_ij = power_w[i]; T_fixed prescribed on boundary nodes; branch flow i->j = (T_i - T_j) / R_ij"
+  },
+  "summary": {
+    "thermal_topic_curated_records_reviewed": 6,
+    "recomputable_with_l0_1d_module": 2,
+    "not_recomputable_with_l0_1d_module": 4,
+    "curated_examples_computed": 2,
+    "illustrative_examples_computed": 3,
+    "material_defaults_built_into_module": 0,
+    "l4_measurements_calibrated": 0
+  },
+  "dataset_inventory": [
+    {
+      "case_id": "fineline2021_single_via_thermal_resistance_193k_per_w",
+      "dataset": "datasets/literature/curated_benchmark_points_v014.jsonl",
+      "topic": "via_thermal",
+      "quantity": "single_thermal_via_thermal_resistance",
+      "value": 193,
+      "unit": "K/W",
+      "value_si": 193.0,
+      "unit_si": "K/W",
+      "source_kind": "ENGINEERING_TECHNICAL_GUIDE_CALCULATION",
+      "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+      "status": "CURATED_NOT_REPRODUCED",
+      "year": 2021,
+      "page": 5,
+      "doi": null,
+      "source_url": "<ZOTERO_DATA>/storage/NT95C2VX/Schweitzer_2021_Fineline_Temperature-Management-PCB.pdf",
+      "zotero_key": "U98NDAGF",
+      "recomputability": "recomputable_with_l0_1d_module",
+      "linked_example_id": "fineline2021_via_sleeve_193k_per_w",
+      "reason": "All 1-D inputs are explicit (d=250 um, b=25 um, l=1.6 mm, k_Cu=384 W/mK, area formula, air-column R_th); axial annular-barrel conduction reproduces the source's worked 1-D calculation (192.915 K/W vs 193 K/W)."
+    },
+    {
+      "case_id": "ti2013_an2020_single_via_thermal_resistance_261k_per_w",
+      "dataset": "datasets/literature/curated_benchmark_points_v015.jsonl",
+      "topic": "via_thermal",
+      "quantity": "single_via_thermal_resistance_12mil_0p5oz",
+      "value": 261,
+      "unit": "K/W",
+      "value_si": 261.0,
+      "unit_si": "K/W",
+      "source_kind": "ENGINEERING_TECHNICAL_GUIDE_CALCULATION",
+      "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+      "status": "CURATED_NOT_REPRODUCED",
+      "year": 2013,
+      "page": 4,
+      "doi": null,
+      "source_url": "<ZOTERO_DATA>/storage/MQ92ENHA/TI_AN-2020_SNVA419C_Thermal-Design.pdf",
+      "zotero_key": "HKFCH93L",
+      "recomputability": "recomputable_with_l0_1d_module",
+      "linked_example_id": "ti2013_single_via_261k_per_w",
+      "reason": "Table 1 geometry and conductivity are explicit in cm/mil (drill radius 0.01524 cm, plating 0.00175 cm, length 0.165 cm, k_Cu=4 W/(cm*K)); annular barrel conduction reproduces 261.156 K/W vs the rounded 261 K/W. Ideal equal-sharing 16x and 40x array scalings are also checked from recorded values; other array rows (8 mil plated-closed, 1 oz) lack explicit geometry and are not recomputed."
+    },
+    {
+      "case_id": "shen2020_optimal_via_diameter_unfilled_0p25mm",
+      "dataset": "datasets/literature/curated_benchmark_points_v014.jsonl",
+      "topic": "via_thermal",
+      "quantity": "optimal_via_diameter_for_minimum_via_array_thermal_resistance",
+      "value": 0.25,
+      "unit": "mm",
+      "value_si": 0.00025,
+      "unit_si": "m",
+      "source_kind": "PAPER_ANALYTICAL_MODEL",
+      "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+      "status": "CURATED_NOT_REPRODUCED",
+      "year": 2020,
+      "page": 6,
+      "doi": "10.1109/TPEL.2019.2915029",
+      "source_url": "https://doi.org/10.1109/TPEL.2019.2915029",
+      "zotero_key": "D3PFZ8C3",
+      "recomputability": "not_recomputable_with_l0_1d_module",
+      "linked_example_id": null,
+      "reason": "Record gives the reported optimum (~0.25 mm), filler conductivities and via spacing, but not the paper's Eq. (5)-(7), the normalized thermal-resistance definition, array size/diameter sweep range, copper thickness, pad/dielectric stack or boundary conditions; the optimum (and 44%/23% penalties) cannot be recomputed from recorded fields alone."
+    },
+    {
+      "case_id": "gorecki2026_thermal_model_deviation_dc_1p5k",
+      "dataset": "datasets/literature/curated_benchmark_points_v015.jsonl",
+      "topic": "planar_transformer_thermal",
+      "quantity": "max_component_temperature_deviation_model_vs_measurement_DC",
+      "value": 1.5,
+      "unit": "K",
+      "value_si": 1.5,
+      "unit_si": "K",
+      "source_kind": "PAPER_EXPERIMENT",
+      "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+      "status": "CURATED_NOT_REPRODUCED",
+      "year": 2026,
+      "page": 8,
+      "doi": "10.3390/electronics15071394",
+      "source_url": "https://doi.org/10.3390/electronics15071394",
+      "zotero_key": "E96KZE7D",
+      "recomputability": "not_recomputable_with_l0_1d_module",
+      "linked_example_id": null,
+      "reason": "Record gives fitted compact-model thermal resistances (Table 4) and a 1.5 K DC consistency deviation. Those resistances were fitted from measured component temperatures on the same transformer family and the full 1-D stack geometry/materials/boundary conditions are not recorded, so a blind 1-D conduction recomputation is not justified."
+    },
+    {
+      "case_id": "ferroxcube2001_forward_pcb_temp_rise_500khz_32k",
+      "dataset": "datasets/literature/curated_benchmark_points_v015.jsonl",
+      "topic": "planar_transformer_thermal",
+      "quantity": "PCB_temperature_rise_measured_AC_500khz",
+      "value": 32,
+      "unit": "K",
+      "value_si": 32.0,
+      "unit_si": "K",
+      "source_kind": "ENGINEERING_TECHNICAL_GUIDE_MEASUREMENT",
+      "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+      "status": "CURATED_NOT_REPRODUCED",
+      "year": 2001,
+      "page": 12,
+      "doi": null,
+      "source_url": "<ZOTERO_DATA>/storage/8VFEEEFY/Ferroxcube_Design-of-Planar-Power-Transformers.pdf",
+      "zotero_key": "RCM34G65",
+      "recomputability": "not_recomputable_with_l0_1d_module",
+      "linked_example_id": null,
+      "reason": "Record gives thermocouple temperature rises (32 K PCB AC at 500 kHz; 20 K DC both currents; 12.5/7.5 K single currents) and RMS currents, but not dissipated power/loss split, winding lengths/resistance, thermocouple positions or airflow/boundary conditions; 1-D conduction alone cannot recompute the observed rises."
+    },
+    {
+      "case_id": "pi2025_der1054q_secondary_winding_temp_800v_112c",
+      "dataset": "datasets/literature/curated_benchmark_points_v015.jsonl",
+      "topic": "planar_transformer_thermal",
+      "quantity": "secondary_winding_temperature_measured_800VDC_60C_ambient",
+      "value": 112,
+      "unit": "degC",
+      "value_si": 112.0,
+      "unit_si": "degC",
+      "source_kind": "MANUFACTURER_DESIGN_REPORT_MEASUREMENT",
+      "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+      "status": "CURATED_NOT_REPRODUCED",
+      "year": 2025,
+      "page": 45,
+      "doi": null,
+      "source_url": "<ZOTERO_DATA>/storage/ZMSIBERH/PI_2025_DER-1054Q_120W-Planar-Transformer-800V.pdf",
+      "zotero_key": "3BIDQ524",
+      "recomputability": "not_recomputable_with_l0_1d_module",
+      "linked_example_id": null,
+      "reason": "Record gives measured secondary winding temperature 112 degC at 60 degC ambient (52 K rise) and converter conditions, but no loss breakdown, thermal resistance, boundary conditions or full thermal stack; the rise includes system heating and cannot be recomputed from a 1-D conduction formula."
+    }
+  ],
+  "curated_examples": [
+    {
+      "example_id": "fineline2021_via_sleeve_193k_per_w",
+      "category": "curated_1d_analytical_recomputation",
+      "is_illustrative": false,
+      "synthetic_parameters": false,
+      "is_real_material_or_benchmark": true,
+      "source_dataset": "datasets/literature/curated_benchmark_points_v014.jsonl",
+      "source_case_id": "fineline2021_single_via_thermal_resistance_193k_per_w",
+      "purpose": "Recompute the Fineline worked 1-D single thermal via example from the curated record fields (d=250 um, b=25 um, l=1.6 mm, k_Cu=384 W/mK) with the L0 annular barrel function, and compare against the source's rounded 193 K/W value, its printed area A=0.021588 mm^2, and its air-column parallel path.",
+      "source_record": {
+        "value": 193,
+        "unit": "K/W",
+        "value_si": 193.0,
+        "unit_si": "K/W",
+        "status": "CURATED_NOT_REPRODUCED"
+      },
+      "source_provenance": {
+        "source_kind": "ENGINEERING_TECHNICAL_GUIDE_CALCULATION",
+        "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+        "title": "Temperature Management for Printed Circuit Boards",
+        "year": 2021,
+        "page": 5,
+        "zotero_key": "U98NDAGF",
+        "attachment_key": "NT95C2VX",
+        "doi": null,
+        "source_url": "<ZOTERO_DATA>/storage/NT95C2VX/Schweitzer_2021_Fineline_Temperature-Management-PCB.pdf",
+        "quote": "We note: With a PCB thickness of 1.6mm, with a via diameter of 250µm and a copper thickness of 25µm in the sleeve, a single thermal via has a thermal resistance of 193 K/W.",
+        "scope_limits": "1-D ideal copper-sleeve conduction only; excludes pad/plane spreading, thermal interface, convection and radiation; vendor technical guide (not peer-reviewed, not a measurement); use only as an analytical sanity check."
+      },
+      "input_conversions": [
+        {
+          "field": "conditions.via_diameter_um",
+          "record_value": 250,
+          "record_unit": "um",
+          "si_value": 0.00025,
+          "si_unit": "m"
+        },
+        {
+          "field": "conditions.copper_plating_thickness_um",
+          "record_value": 25,
+          "record_unit": "um",
+          "si_value": 2.5e-05,
+          "si_unit": "m"
+        },
+        {
+          "field": "conditions.pcb_thickness_mm",
+          "record_value": 1.6,
+          "record_unit": "mm",
+          "si_value": 0.0016,
+          "si_unit": "m"
+        },
+        {
+          "field": "conditions.copper_thermal_conductivity_w_mk",
+          "record_value": 384,
+          "record_unit": "W/(m*K)",
+          "si_value": 384.0,
+          "si_unit": "W/(m*K)"
+        },
+        {
+          "field": "conditions.effective_area_mm2",
+          "record_value": 0.021588,
+          "record_unit": "mm^2",
+          "si_value": 2.1588e-08,
+          "si_unit": "m^2"
+        },
+        {
+          "field": "conditions.via_filling (air column R_th)",
+          "record_value": 1244712,
+          "record_unit": "K/W",
+          "si_value": 1244712.0,
+          "si_unit": "K/W"
+        }
+      ],
+      "inputs_si": {
+        "finished_diameter_m": 0.00025,
+        "plating_thickness_m": 2.4999999999999998e-05,
+        "length_m": 0.0016,
+        "k_cu_w_m_k": 384.0,
+        "printed_effective_area_m2": 2.1587999999999998e-08,
+        "air_column_resistance_k_per_w": 1244712.0
+      },
+      "computed": {
+        "via_barrel_area_m2": 2.159844949342983e-08,
+        "area_formula": "A = pi * b * (d + b)",
+        "via_barrel_thermal_resistance_k_per_w": 192.91508253563072,
+        "via_sleeve_alias_matches_barrel": true,
+        "thermal_conductance_w_per_k": 0.0051836278784231585,
+        "relative_difference_vs_source_value_pct": -0.043998686201701234,
+        "relative_difference_vs_source_value_abs_pct": 0.043998686201701234,
+        "printed_area_path": {
+          "effective_area_m2": 2.1587999999999998e-08,
+          "plane_wall_thermal_resistance_k_per_w": 193.0084614909518,
+          "relative_difference_vs_source_value_pct": 0.004384192202999048
+        },
+        "area_difference_geometry_vs_printed_pct": 0.048404175606035285,
+        "air_parallel_path": {
+          "copper_resistance_k_per_w": 192.91508253563072,
+          "air_column_resistance_k_per_w": 1244712.0,
+          "parallel_thermal_resistance_k_per_w": 192.8851876989899,
+          "delta_vs_copper_only_k_per_w": -0.029894836640806943,
+          "relative_difference_vs_source_value_pct": -0.05948823886533178
+        }
+      },
+      "assessment": {
+        "status": "RECOMPUTED_L0_1D_FORMULA_CHECK",
+        "summary": "Both the geometry-area path (192.915 K/W, -0.044% vs 193 K/W) and the printed-area path (193.008 K/W, +0.004% vs 193 K/W) round to 193 K/W; the 0.048% area difference comes from the source's rounded printed area. The air-column parallel path changes the result by only -0.030 K/W. This confirms arithmetic consistency of the source's own 1-D calculation, not a hardware or thermal-design validation."
+      },
+      "warnings": [
+        "Curated record status remains CURATED_NOT_REPRODUCED; this artifact is a transparent L0 1-D formula check and does not modify the dataset or its status.",
+        "k_Cu = 384 W/(m*K) is the value stated in the Fineline worked example, supplied here via the curated record; it is not a built-in default or a PM-DOS material library value.",
+        "Source is a PCB manufacturer technical guide (worked 1-D analytical calculation, not peer-reviewed, not measured, not FEA).",
+        "1-D axial copper sleeve only: excludes pad/plane spreading, thermal interface materials, solder/filler, convection, radiation, contact resistance and via-to-via coupling.",
+        "The air-column resistance 1,244,712 K/W is taken from the curated record's summary of the same source page; no air thermal conductivity or geometry was assumed here."
+      ]
+    },
+    {
+      "example_id": "ti2013_single_via_261k_per_w",
+      "category": "curated_1d_analytical_recomputation",
+      "is_illustrative": false,
+      "synthetic_parameters": false,
+      "is_real_material_or_benchmark": true,
+      "source_dataset": "datasets/literature/curated_benchmark_points_v015.jsonl",
+      "source_case_id": "ti2013_an2020_single_via_thermal_resistance_261k_per_w",
+      "purpose": "Recompute the TI AN-2020 Table 1 / Eq. (3) worked single-via example from cm-field conversions (drill radius 0.01524 cm = 6 mil, plating 0.00175 cm, length 0.165 cm, lambda_Cu 4 W/(cm*K)) using the SI annular barrel resistance, and check the ideal equal-sharing 16-via and 40-via array examples listed in the same curated record.",
+      "source_record": {
+        "value": 261,
+        "unit": "K/W",
+        "value_si": 261.0,
+        "unit_si": "K/W",
+        "status": "CURATED_NOT_REPRODUCED"
+      },
+      "source_provenance": {
+        "source_kind": "ENGINEERING_TECHNICAL_GUIDE_CALCULATION",
+        "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+        "title": "AN-2020 Thermal Design By Insight, Not Hindsight (SNVA419C)",
+        "year": 2013,
+        "page": 4,
+        "zotero_key": "HKFCH93L",
+        "attachment_key": "MQ92ENHA",
+        "doi": null,
+        "source_url": "<ZOTERO_DATA>/storage/MQ92ENHA/TI_AN-2020_SNVA419C_Thermal-Design.pdf",
+        "quote": "θVIA 261 °C / W Thermal Via length = 0.165 cm (65 resistance of mils), 0.5 ounce copper typical 12 mil plating thickness = 0.00175 via. cm, drill hole radius = 6 mil (0.01524 cm), thermal conductivity of copper (λCu) = 4 W / (cm °C)",
+        "scope_limits": "Worked 1-D analytical calculation (copper barrel only), not measured and not FEA; ignores FR4, pad/plane spreading, thermal interface, convection/radiation and via-to-via coupling; array examples assume equal parallel sharing; p.7 'Rules of Thumb' has a radius value inconsistent with Table 1 (typo); use Table 1 geometry and recomputation; not a board-level thermal validation."
+      },
+      "input_conversions": [
+        {
+          "field": "conditions.drill_hole_radius_cm",
+          "record_value": 0.01524,
+          "record_unit": "cm",
+          "si_value": 0.0001524,
+          "si_unit": "m"
+        },
+        {
+          "field": "conditions.copper_plating_thickness_cm",
+          "record_value": 0.00175,
+          "record_unit": "cm",
+          "si_value": 1.75e-05,
+          "si_unit": "m"
+        },
+        {
+          "field": "conditions.via_length_cm",
+          "record_value": 0.165,
+          "record_unit": "cm",
+          "si_value": 0.00165,
+          "si_unit": "m"
+        },
+        {
+          "field": "conditions.copper_thermal_conductivity_w_per_cm_k",
+          "record_value": 4.0,
+          "record_unit": "W/(cm*K)",
+          "si_value": 400.0,
+          "si_unit": "W/(m*K)"
+        },
+        {
+          "field": "conditions.curator_recomputed_area_cm2",
+          "record_value": 0.000157951,
+          "record_unit": "cm^2",
+          "si_value": 1.57951e-08,
+          "si_unit": "m^2"
+        }
+      ],
+      "inputs_si": {
+        "drill_hole_radius_outer_barrel_m": 0.0001524,
+        "drill_hole_radius_mil_source": 6,
+        "outer_barrel_diameter_m": 0.0003048,
+        "plating_thickness_m": 1.7500000000000002e-05,
+        "finished_hole_radius_m": 0.0001349,
+        "finished_hole_diameter_m": 0.0002698,
+        "via_length_m": 0.0016500000000000002,
+        "k_cu_w_m_k": 400.0,
+        "curator_recomputed_area_m2": 1.5795100000000002e-08,
+        "curator_recomputed_theta_k_per_w": 261.16
+      },
+      "derived_geometry": {
+        "finished_hole_radius_m": "drill_hole_radius_m - plating_thickness_m",
+        "finished_hole_diameter_m": "2 * (drill_hole_radius_m - plating_thickness_m)",
+        "note": "TI Eq. (3) uses r = drill radius as the outer barrel radius and (r - t) as the finished-hole radius; the PM-DOS via_barrel_area convention takes finished hole diameter d = 2*(r - t) and plating thickness t, giving A = pi*t*(d + t) = pi*(r^2 - (r - t)^2)."
+      },
+      "computed": {
+        "area_from_annulus_geometry_m2": 1.5795142464086082e-08,
+        "via_barrel_area_m2": 1.5795142464086082e-08,
+        "area_convention_matches_to_1e-20_m2": true,
+        "via_barrel_thermal_resistance_k_per_w": 261.15623897531435,
+        "plane_wall_with_geometry_area_k_per_w": 261.15623897531435,
+        "relative_difference_vs_source_value_pct": 0.05986167636565212,
+        "relative_difference_vs_source_value_abs_pct": 0.05986167636565212,
+        "relative_difference_vs_curator_recomputed_pct": -0.0014401227927986538,
+        "relative_difference_vs_curator_area_pct": 0.00026884341396779776,
+        "array_scaling_ideal_equal_parallel": {
+          "4x4_single_branch_count": 16,
+          "4x4_computed_k_per_w": 16.322264935957147,
+          "4x4_source_recorded_k_per_w": 16.3,
+          "4x4_relative_difference_pct": 0.13659469912359687,
+          "40x_single_branch_count": 40,
+          "40x_computed_k_per_w": 6.528905974382859,
+          "40x_source_recorded_k_per_w": 6.525,
+          "40x_relative_difference_pct": 0.05986167636564668,
+          "assumption": "N identical vias in ideal equal parallel sharing (R_single/N); no via-to-via thermal coupling, mutual heating or board spreading."
+        }
+      },
+      "assessment": {
+        "status": "RECOMPUTED_L0_1D_FORMULA_CHECK",
+        "summary": "The SI conversion of TI Table 1 gives area 1.579514e-8 m^2 (curator rounded 1.57951e-8 m^2) and R_th = 261.156 K/W (+0.060% vs the rounded 261 K/W source value; -0.0014% vs the curator's 261.16 K/W). Ideal N-via parallel scaling gives 16.322 K/W for 16 vias (record 16.3) and 6.529 K/W for 40 vias (record 6.525). Only the 0.5 oz 12 mil via and these ideal array scalings are recomputed; other array examples (8 mil plated-closed, 1 oz 12 mil) lack explicit geometry in the record and are not recomputed."
+      },
+      "warnings": [
+        "Curated record status remains CURATED_NOT_REPRODUCED; this artifact is a transparent L0 1-D formula check and does not modify the dataset or its status.",
+        "k_Cu = 4.0 W/(cm*K) = 400 W/(m*K) is the value stated in the TI worked example, supplied via the curated record; it is not a built-in default or a PM-DOS material library value.",
+        "Source is a TI application report worked 1-D analytical calculation (not measured, not FEA); the curated record notes a p.7 'Rules of Thumb' drill-radius typo conflicting with Table 1; this example relies on Table 1 geometry as recorded.",
+        "Via barrel only: ignores FR4/dielectric, pad/plane spreading, thermal interface materials, convection, radiation and via-to-via coupling; array examples assume ideal equal parallel sharing.",
+        "Source values 261 K/W, 16.3 K/W and 6.525 K/W are rounded presentations; recomputed values and differences are reported without tuning to match."
+      ]
+    }
+  ],
+  "illustrative_examples": [
+    {
+      "example_id": "illustrative_plane_wall_inverse_and_rise",
+      "category": "illustrative_synthetic_plane_wall",
+      "is_illustrative": true,
+      "synthetic_parameters": true,
+      "is_real_material_or_benchmark": false,
+      "source_dataset": null,
+      "source_case_id": null,
+      "purpose": "Arithmetic illustration of plane-wall R_th=L/(kA), DeltaT=P*R_th, conductance and inverse k/area/power operations with synthetic round numbers.",
+      "inputs_si": {
+        "length_m": 0.001,
+        "area_m2": 0.0001,
+        "k_w_m_k": 10.0,
+        "power_w": 2.0
+      },
+      "computed": {
+        "plane_wall_thermal_resistance_k_per_w": 1.0,
+        "temperature_rise_k": 2.0,
+        "thermal_conductance_w_per_k": 1.0,
+        "recovered_thermal_conductivity_w_m_k": 10.0,
+        "recovered_area_m2": 0.0001,
+        "thermal_resistance_from_temperature_rise_k_per_w": 1.0,
+        "power_from_temperature_rise_w": 2.0
+      },
+      "warnings": [
+        "ILLUSTRATIVE SYNTHETIC PARAMETERS ONLY: L=1 mm, A=100 mm^2, k=10 W/(m*K), P=2 W are chosen round numbers for formula checking, not measured values or properties of FR4, copper, air, ferrite or any real material.",
+        "Plane-wall 1-D conduction only; no spreading, contact, convection, radiation, transient or temperature-dependent effects."
+      ]
+    },
+    {
+      "example_id": "illustrative_series_parallel_and_1d_network",
+      "category": "illustrative_synthetic_series_parallel_network",
+      "is_illustrative": true,
+      "synthetic_parameters": true,
+      "is_real_material_or_benchmark": false,
+      "source_dataset": null,
+      "source_case_id": null,
+      "purpose": "Arithmetic illustration of series/parallel resistance combination and the optional 3-node steady-state linear thermal network solver with synthetic resistances, powers and one fixed-temperature boundary.",
+      "inputs_si": {
+        "series_resistances_k_per_w": [
+          2.0,
+          3.0,
+          5.0
+        ],
+        "parallel_resistances_k_per_w": [
+          10.0,
+          40.0
+        ],
+        "network": {
+          "n_nodes": 3,
+          "edges": [
+            {
+              "node_a": 0,
+              "node_b": 1,
+              "resistance_k_per_w": 2.0
+            },
+            {
+              "node_a": 0,
+              "node_b": 2,
+              "resistance_k_per_w": 4.0
+            },
+            {
+              "node_a": 1,
+              "node_b": 2,
+              "resistance_k_per_w": 1.0
+            }
+          ],
+          "power_w": [
+            0.0,
+            3.0,
+            1.0
+          ],
+          "fixed_temperatures_k": {
+            "0": 300.0
+          }
+        }
+      },
+      "computed": {
+        "series_thermal_resistance_k_per_w": 10.0,
+        "parallel_thermal_resistance_k_per_w": 8.0,
+        "network": {
+          "node_temperatures_k": [
+            300.0,
+            305.4285714285714,
+            305.1428571428571
+          ],
+          "branch_heat_flows_w": [
+            -2.714285714285694,
+            -1.2857142857142776,
+            0.2857142857142776
+          ],
+          "fixed_nodes": [
+            0
+          ],
+          "total_power_injection_w": 4.0,
+          "boundary_heat_out_w": 3.9999999999999716,
+          "energy_residual_w": 2.842170943040401e-14
+        },
+        "network_checks": {
+          "node_1_temperature_k": 305.4285714285714,
+          "node_2_temperature_k": 305.1428571428571,
+          "node_1_rise_above_boundary_k": 5.428571428571388,
+          "node_2_rise_above_boundary_k": 5.14285714285711,
+          "energy_balance_closes": true
+        }
+      },
+      "warnings": [
+        "ILLUSTRATIVE SYNTHETIC PARAMETERS ONLY: resistance values (2, 3, 5, 10, 40, 2, 4, 1 K/W), power injections (3 W, 1 W) and the fixed 300 K boundary are synthetic numbers for arithmetic checking, not a real stack, material set or measured boundary temperature.",
+        "The parallel example [10, 40] K/W is a pure harmonic-sum illustration; it does not claim any specific copper/dielectric material pair.",
+        "Network solver assumptions: steady-state, constant linear R [K/W], pure nodal conduction, ideal fixed-temperature boundary that absorbs 4.0 W, no convection/radiation nonlinearities, no temperature-dependent properties, no thermal capacitance."
+      ]
+    },
+    {
+      "example_id": "illustrative_rectangular_pillar_and_radial_cylinder",
+      "category": "illustrative_synthetic_geometry_helpers",
+      "is_illustrative": true,
+      "synthetic_parameters": true,
+      "is_real_material_or_benchmark": false,
+      "source_dataset": null,
+      "source_case_id": null,
+      "purpose": "Arithmetic illustration of the rectangular-pillar helper and the cylindrical radial-shell resistance ln(r2/r1)/(2*pi*k*L) with synthetic parameters.",
+      "inputs_si": {
+        "pillar": {
+          "length_m": 0.01,
+          "width_m": 0.002,
+          "thickness_m": 0.001,
+          "k_w_m_k": 20.0,
+          "power_w": 0.1
+        },
+        "radial_shell": {
+          "inner_radius_m": 0.005,
+          "outer_radius_m": 0.006,
+          "length_m": 0.1,
+          "k_w_m_k": 0.3
+        }
+      },
+      "computed": {
+        "pillar_cross_section_area_m2": 2e-06,
+        "pillar_thermal_resistance_k_per_w": 250.00000000000003,
+        "pillar_temperature_rise_k": 25.000000000000004,
+        "radial_shell_radius_ratio": 1.2,
+        "radial_shell_thermal_resistance_k_per_w": 0.9672458998655868,
+        "radial_shell_thermal_conductance_w_per_k": 1.0338632607685023
+      },
+      "warnings": [
+        "ILLUSTRATIVE SYNTHETIC PARAMETERS ONLY: pillar L=10 mm, w=2 mm, t=1 mm, k=20 W/(m*K), P=0.1 W; radial shell r1=5 mm, r2=6 mm, L=0.1 m, k=0.3 W/(m*K) are synthetic round numbers, not real material properties or a real via/insulation geometry.",
+        "The rectangular pillar is 1-D axial conduction with isothermal end faces and adiabatic sides; the cylindrical shell is 1-D radial conduction with no end effects or axial conduction and is a different geometry from axial via-barrel conduction."
+      ]
+    }
+  ],
+  "limitations": [
+    "Research-only L0 analytical thermal-resistance building blocks and worked examples; not a thermal design release, not thermally qualified, not experimentally validated and not an L4 calibration. All hardware and designs remain NOT_RELEASED.",
+    "Steady-state 1-D conduction only. Excluded everywhere unless explicitly noted: convection, radiation, contact/interface thermal resistance, pad/copper-plane/core spreading and constriction resistance, transient heat capacity/thermal diffusion, temperature-dependent conductivity k(T) and heat-source coupling, material anisotropy (e.g. FR4 glass/epoxy, laminated copper), planar ferrite-core shape corrections, and via-to-via/component-to-component thermal coupling.",
+    "No thermal conductivity (or filler/air/convection) defaults are built into planarmag.analytical.thermal. Every k used in the curated examples comes from the cited curated record's stated 1-D worked calculation and is not a PM-DOS material library entry or design rule; synthetic illustrative values are not material values.",
+    "Curated literature records are CURATED_NOT_REPRODUCED research references. Recomputation here checks the source's own 1-D arithmetic against curated fields; it is not a validation of the source result, not a measurement reproduction (L4 is empty) and it does not promote or modify any dataset row.",
+    "Fineline example: k_Cu = 384 W/(m*K) and air-column R_th = 1,244,712 K/W are taken from the curated record text; the source is a vendor technical guide worked calculation (not peer-reviewed, not measured, not FEA); excludes pads/planes, interfaces, filler, convection and radiation. Exact-area result 192.915 K/W vs source 193 K/W (-0.044%); printed-area result 193.008 K/W (+0.004%).",
+    "TI example: k_Cu = 4.0 W/(cm*K) = 400 W/(m*K) and cm/mil geometry are taken from the curated record; the source is a vendor application-report worked calculation (not measured, not FEA); the curated record notes a p.7 drill-radius typo conflicting with Table 1, and this artifact uses Table 1 geometry. Recomputes only the 0.5 oz 12 mil single via and ideal equal-sharing 16x/40x scalings; other array examples (8 mil plated-closed, 1 oz 12 mil) lack explicit geometry and are not recomputed.",
+    "The other four thermal-topic curated records (Shen 2020 via-array thermal optimum, Gorecki 2026 fitted compact thermal model, Ferroxcube 2001 PCB temperature rise, PI 2025 winding temperature) cannot be recomputed from recorded fields with this 1-D conduction module; they are marked not_recomputable_with_l0_1d_module and no substitute numbers are generated. Gorecki Table 4 resistances are fitted compact-model parameters, not blind 1-D predictions.",
+    "The optional nodal solver (solve_thermal_network_1d) models only a caller-defined linear resistive network with constant R_ij and ideal fixed-temperature boundary nodes; it has no nonlinear convection/radiation links, no temperature-dependent resistance, no transient terms and rejects floating/singular networks. It is not a PCB/transformer thermal FEA replacement.",
+    "Illustrative examples use explicitly synthetic round parameters and exist only to demonstrate formula behaviour; they must not be cited as material properties, benchmark reproductions, component thermal resistances or validation evidence."
+  ],
+  "reproduction": {
+    "validation_command": "python -m unittest tests.test_thermal -v",
+    "notes": "tests/test_thermal.py reads the two curated JSONL files and this artifact read-only, recomputes every stored value through planarmag.analytical.thermal and compares within tolerance; tests never modify datasets, module or artifacts."
+  }
+}

@@ -2,7 +2,19 @@
 
 本路线用于控制建设节奏，不代表功能已具备。每个版本完成后必须更新验收记录；任何 Maxwell/PLECS/实测数据都必须真实运行/采集并记录失败与边界。
 
-## V0.1.5（当前交付：Maxwell 2via 多频/多网格验证失败如实记录、FEMM AC 扩展、跨模型对比、OOD 检查、PLECS RPC 实跑超时与文献/外部数据）
+## V0.1.6（当前交付：Maxwell 2via 多频/两档网格 VERIFIED_LIVE_BENCHMARK、FEMM 网格/1 MHz/温度、域门禁漏洞 KI-14、解析模块、PLECS 600 s 超时与基准复现）
+
+- **Maxwell 3D 2via**：首轮内存感知重试 SOLVED `400k_coarse`（2.561313438 mΩ）与 `100k_fine`（2.415683894 mΩ），`400k_fine` 因操作干扰 construct 失败（partial 目录保留）；`--resume-from` 仅补跑 `400k_fine` SOLVED（**2.561306864 mΩ**，SolidLoss 0.001280653432 W，303,941 单元/53,110 铜 tets，2 passes，0.0251%/0.0970%），100/400 kHz 网格变化 **−0.0267%/−0.00026%**，频率趋势 **+6.000%/+6.028%**，所有必需判据通过 → **`VERIFIED_LIVE_BENCHMARK`**，独立校验器 `VERIFIED`；可选 100k coarse 精确复现因预算跳过；实际 raw 删除 **1,178,152,129 B**（首轮+续跑，不重复计数），无残留。仅为简化 coupon，无焊盘/反焊盘/磁芯/热/DC 锚点/端子功率平衡（DC/低频锚点仅有 dry-run 计划）。
+- **域门禁漏洞（KI-14 OPEN/HIGH）**：独立 FEMM 检查未见退化族 `r1_staggered`：特征/原始参数域判域内并会用硬预测，但真实 FEMM 偏差 **+4.44%/+4.73%**（预注册 2% 容限；对照 2×4 rect −0.03%）；未改 DB/未重训，v003 不得再用于该联合特征，需收紧门禁/重训并独立复验。
+- **FEMM 2-D AC V0.1.6**：4 层 3 档铜网格（100 kHz block/interleaved 最细两档 −0.0786%/−0.0466%；空气网格 −0.0465%/−0.0272%；低于 Dowell 持续，block −29.95%/interleaved −20.17%）；双箔 4 档铜网格（400 kHz −0.0722%，100 kHz −0.0085%；空气网格 +0.0351%，空气盒 +0.4148%）；1 MHz 单箔 12/12（R_ac/R_dc 1.5197/1.5005/5.8656，网格噪声 ≤0.41%）；温度扫描 14/14（20→100°C R_dc +31.44%、R_ac +13.47–26.71%、R_ac/R_dc 降 3.6–13.7%）；临时 raw 清理合计 448.73 MB（287.94+70.85+58.31+31.63）。均为 2-D 研究 coupon，非生产 AC 适配器/训练数据。
+- **Dowell vs FEMM 多层对照**：6 case/24 层；总量偏差 −29.89%…−16.06%（平均 −23.12%，6/6 FEMM 低于 Dowell）；层序 interleaved<block 两模型一致（FEMM 降幅 62.2%/64.1% vs Dowell 66.8%/67.0%）；仅此固定几何。
+- **新模块（离线）**：`analytical/thermal.py`（55 测试；Fineline 192.915/193.008 K/W、TI 261.156 K/W）；`analytical/llc.py`（24 测试；FHA 增益/阻抗/电流/相位）；`analytical/loss_budget.py`（32 测试；Dowell+Steinmetz+过孔/铜条聚合）；`experiments/l4_measurements.py`（69 测试；L4 导入校验，仅合成示例）；`solvers/plecs/waveform_analysis.py`（63 测试；仅合成/解析未验证）。
+- **PLECS**：用户授权唯一一次 600 s 长预算 simulate 运行 601.128 s 后服务端 `-34000` 超时，无波形；源模型未变，临时 243,541 B 清理；保持 `FAILED/UNVERIFIED`，不建议盲目加时。
+- **数据/文献/审计**：curated v016 10 条（合计 30 条/23 来源，全 `CURATED_NOT_REPRODUCED`）；基准复现 2 条 `REPRODUCED_L0`（Fineline/TI 过孔热阻）、Dixon 3F35 仅单位/体积 sanity、17 条分类未复现；外部参考可用性 114 条 → 3 精确/17 近似 R_dc/91 不可计算/3 仅输入；数据集 26 文件/912 记录/0 failures/84 warnings；OA 审计发现片段缺逐行 license_note；独立 V0.1.5 进度审计（主观成熟度约 25–30%）与数据集审计。
+- V0.1.6 清理合计 **1,628,296,671 B ≈ 1.63 GB**（含 Maxwell 1.178 GB、FEMM 0.449 GB、v003 1.17 MB、PLECS 0.24 MB）。
+- 仍未完成：生产级 Maxwell 完整变压器/磁芯/热/端子功率平衡与 DC 锚点实跑；PLECS 真实波形（需先排查 CScript/MaxStep 或有界 TimeSpan）；L4 真实实验；热/绝缘/EMC 验证；v003 域门禁修复/重训与更多独立族验证；AC/耦合代理重训。
+
+## V0.1.5（历史：Maxwell 2via 多频/多网格验证失败如实记录、FEMM AC 扩展、跨模型对比、OOD 检查、PLECS RPC 实跑超时与文献/外部数据）
 
 - Maxwell 3D 2via 多频/多档网格验证 campaign 真实执行 4 个新求解：3 个必需 case（400 kHz coarse、100 kHz fine、400 kHz fine）在 AEDT `analyze` 失败（`3dedy` 异常终止 ×2 + `Memory allocation error` ×1），仅可选 `100k_coarse_repro` SOLVED 并精确复现 V0.1.4（R_ac=2.416328138 mΩ，rel diff 0）；总体 `FAILED`，无收敛/频率趋势结论；268.63 MB 清理。
 - FEMM 2-D AC 扩展：双铜箔 `VERIFIED_LIVE_AC_2D_TWO_FOIL`（100/400 kHz 每片 R_ac/R_dc 1.9250/4.0158 vs Maxwell 1.8969/4.1829，+1.48%/−3.99%）；4 层 block/interleaved 6/6（100 kHz 4.978 vs 1.881，−62.2%；400 kHz 11.188 vs 4.016，−64.1%）；单箔 4 档铜网格最细两档变化 0.260%/0.150%；空气盒最大变化 0.771%/0.859%，宽度趋势保持；合计 raw 约 241.6 MB 清理。

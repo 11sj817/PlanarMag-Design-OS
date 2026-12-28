@@ -97,12 +97,21 @@ DEFAULT_OUTPUT_SAMPLES = 1001
 MIN_OUTPUT_SAMPLES = 2
 MAX_OUTPUT_SAMPLES = 5000
 MAX_COMPACT_CSV_ROWS = 2000
-#: Upper bound for the script-local bounded XML-RPC client (used for a long
-#: plecs.simulate wait; adapter.call_plecs_rpc clamps to <= 5.0 s).
+#: Default upper bound for the script-local bounded XML-RPC client (used for a
+#: long plecs.simulate wait; adapter.call_plecs_rpc clamps to <= 5.0 s).
 MAX_SCRIPT_RPC_TIMEOUT_S = 120.0
+#: Opt-in upper bound for an explicitly authorized longer run
+#: (``--allow-extended-sim-timeout``; default stays MAX_SCRIPT_RPC_TIMEOUT_S).
+MAX_EXTENDED_SCRIPT_RPC_TIMEOUT_S = 620.0
 MAX_RPC_RESPONSE_BYTES = 64 * 1024 * 1024
 #: User-Agent of the script-local bounded XML-RPC client.
 LOCAL_RPC_USER_AGENT = "PM-DOS-PLECS-LLC-Sim/v015"
+
+#: Optional compact long-run summary outputs (V0.1.6, opt-in via CLI flags).
+LONG_SUMMARY_SCHEMA_VERSION = "plecs_llc_long_summary_v016"
+LONG_SUMMARY_STATUS = "UNVERIFIED_LIVE_WAVEFORM_RETURNED"
+DEFAULT_LONG_WAVEFORM_MAX_BYTES = 150_000
+MAX_LONG_SUMMARY_SIGNALS = 64
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -136,8 +145,8 @@ LIMITS = [
     "RPC is attempted only when 127.0.0.1:1080 is already listening AND --allow-rpc AND --execute are both passed; a closed/non-listening port records BLOCKED_PORT_NOT_LISTENING (exit 0) and no RPC is attempted even with both flags",
     "this script never starts, restarts, stops or signals PLECS.exe / PLECS_server.exe, never launches the GUI and never writes PLECS preferences, registry values or the source model",
     "the source model is opened read-only; execution writes a temporary copy into a fresh plecs_llc_sim_tmp_* directory under the temp root whose top-level Name header and file name are changed to a unique <MODEL>_PMDOS_<run_id> name (so load/simulate/close can never target a user-open model), verifies both the source SHA-256 and the expected SHA-256 of the renamed copy, and deletes the temporary directory after success or failure unless --keep-temp is given (cleanup manifest records relative path, size and SHA-256)",
-    "XML-RPC calls are loopback-only (127.0.0.1); plecs.load/plecs.close go through planarmag.solvers.plecs.adapter.call_plecs_rpc (socket timeout clamped to <= 5.0 s); plecs.simulate uses the adapter when --sim-rpc-timeout <= 5.0 s and otherwise the equivalent script-local bounded XML-RPC client (<= 120 s, 64 MB response cap); SolverOpts.Timeout adds a PLECS-side wall-clock limit",
-    "plecs.simulate uses OutputFormat=Plain with SolverOpts.OutputTimes and OutputTimesOption=specified (documented for PLECS 4.7+) so the returned waveform is bounded; MatFile binary output is not implemented in V0.1.5",
+    "XML-RPC calls are loopback-only (127.0.0.1); plecs.load/plecs.close go through planarmag.solvers.plecs.adapter.call_plecs_rpc (socket timeout clamped to <= 5.0 s); plecs.simulate uses the adapter when --sim-rpc-timeout <= 5.0 s and otherwise the equivalent script-local bounded XML-RPC client (<= 120 s by default, <= 620 s only with explicit --allow-extended-sim-timeout, 64 MB response cap); SolverOpts.Timeout adds a PLECS-side wall-clock limit",
+    "plecs.simulate uses OutputFormat=Plain with SolverOpts.OutputTimes and OutputTimesOption=specified (documented for PLECS 4.7+) so the returned waveform is bounded; optional --long-summary-output/--long-waveform-output write a compact V0.1.6 summary and, only when smaller than --long-waveform-max-bytes, a compact CSV; MatFile binary output is not implemented",
     "official PLECS 5.0 documentation is the reference for plecs.load / plecs.simulate / plecs.close and scripted options; live behaviour on the installed PLECS 4.7.5 with the untested LLC16K model is UNVERIFIED until a real run is observed",
     "a returned simulation result only proves that an XML-RPC response containing Time and Values was parsed; it does NOT prove convergence, accuracy, model validity or hardware readiness (hardware remains NOT_RELEASED)",
     "the adapter/local client always reports live_simulation_executed=false as a transport client; this script sets live_simulation_executed=true only when plecs.simulate returned a parsed non-fault result containing Time and Values",
@@ -375,16 +384,26 @@ def build_output_times(start_time_s: float, time_span_s: float, samples: int) ->
     return values
 
 
-def build_simulate_options(plecs_timeout_s: float, output_times: Sequence[float]) -> dict[str, Any]:
-    """optStruct passed to ``plecs.simulate`` (documented keys only)."""
-    return {
-        "OutputFormat": "Plain",
-        "SolverOpts": {
-            "Timeout": float(plecs_timeout_s),
-            "OutputTimes": [float(t) for t in output_times],
-            "OutputTimesOption": "specified",
-        },
+def build_simulate_options(
+    plecs_timeout_s: float,
+    output_times: Sequence[float],
+    *,
+    time_span_s: float | None = None,
+) -> dict[str, Any]:
+    """optStruct passed to ``plecs.simulate`` (documented keys only).
+
+    ``time_span_s`` is only emitted when an explicit bounded window override is
+    requested; the default full-window call leaves the model header TimeSpan
+    untouched and keeps the V0.1.5 option shape byte-for-byte compatible.
+    """
+    solver_opts: dict[str, Any] = {
+        "Timeout": float(plecs_timeout_s),
+        "OutputTimes": [float(t) for t in output_times],
+        "OutputTimesOption": "specified",
     }
+    if time_span_s is not None:
+        solver_opts["TimeSpan"] = float(time_span_s)
+    return {"OutputFormat": "Plain", "SolverOpts": solver_opts}
 
 
 def build_renamed_model_bytes(source_bytes: bytes, new_name: str) -> tuple[bytes, dict[str, Any]]:
@@ -446,7 +465,7 @@ def build_planned_calls(
             "params": [model_name, simulate_options],
             "params_note": "unique temporary model name (<MODEL>_PMDOS_<run_id>); optStruct is copied verbatim into the XML-RPC call",
             "timeout_s": float(sim_rpc_timeout_s),
-            "timeout_note": "XML-RPC socket timeout: adapter.call_plecs_rpc (<= 5.0 s) for --sim-rpc-timeout <= 5.0, else script-local bounded XML-RPC client (<= 120 s); SolverOpts.Timeout bounds the PLECS-side run",
+            "timeout_note": "XML-RPC socket timeout: adapter.call_plecs_rpc (<= 5.0 s) for --sim-rpc-timeout <= 5.0, else script-local bounded XML-RPC client (<= 120 s by default, <= 620 s only with --allow-extended-sim-timeout); SolverOpts.Timeout bounds the PLECS-side run",
             "precondition": "plecs.load returned a parsed non-fault XML-RPC result",
         },
         {
@@ -507,17 +526,19 @@ def _invoke_rpc(
     timeout_s: float,
     host: str,
     port: int,
+    extra_kwargs: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], float]:
     started = time.monotonic()
     try:
-        raw = rpc_call(
-            method,
-            list(params),
-            allow_network_call=True,
-            host=host,
-            port=port,
-            timeout_s=timeout_s,
-        )
+        call_kwargs: dict[str, Any] = {
+            "allow_network_call": True,
+            "host": host,
+            "port": port,
+            "timeout_s": timeout_s,
+        }
+        if extra_kwargs:
+            call_kwargs.update(extra_kwargs)
+        raw = rpc_call(method, list(params), **call_kwargs)
     except Exception as exc:  # adapter never raises; protects against custom callables
         raw = {
             "status": "UNVERIFIED",
@@ -552,15 +573,18 @@ def _local_bounded_rpc_call(
     host: str = adapter.DEFAULT_RPC_HOST,
     port: int | None = None,
     timeout_s: float = DEFAULT_RPC_TIMEOUT_S,
+    max_timeout_s: float = MAX_SCRIPT_RPC_TIMEOUT_S,
     path: str = adapter.DEFAULT_RPC_PATH,
     connection_factory: Callable[..., Any] | None = None,
 ) -> dict[str, Any]:
     """Bounded loopback XML-RPC client used only when a simulate wait exceeds 5 s.
 
     Mirrors ``adapter.call_plecs_rpc`` (loopback only, one request, response size
-    cap, never raises) but allows a timeout up to ``MAX_SCRIPT_RPC_TIMEOUT_S`` (120 s)
-    so a long ``plecs.simulate`` can be awaited while ``SolverOpts.Timeout`` bounds
-    the PLECS side.  Network access stays off unless ``allow_network_call=True``.
+    cap, never raises) but allows a timeout up to ``max_timeout_s`` (default
+    ``MAX_SCRIPT_RPC_TIMEOUT_S`` = 120 s; explicitly raised to 620 s by the CLI
+    flag ``--allow-extended-sim-timeout``) so a long ``plecs.simulate`` can be
+    awaited while ``SolverOpts.Timeout`` bounds the PLECS side.  Network access
+    stays off unless ``allow_network_call=True``.
     """
     out: dict[str, Any] = {
         "status": "UNVERIFIED",
@@ -616,13 +640,24 @@ def _local_bounded_rpc_call(
         out["error"] = f"invalid timeout_s: {timeout_s!r} (must be finite and > 0)"
         out["error_type"] = "ValueError"
         return out
+    try:
+        timeout_cap = float(max_timeout_s)
+    except (TypeError, ValueError):
+        out["error"] = f"invalid max_timeout_s: {max_timeout_s!r}"
+        out["error_type"] = "ValueError"
+        return out
+    if not math.isfinite(timeout_cap) or timeout_cap < 0.05:
+        out["error"] = f"invalid max_timeout_s: {max_timeout_s!r} (must be finite and >= 0.05)"
+        out["error_type"] = "ValueError"
+        return out
     if timeout_val < 0.05:
         timeout_val = 0.05
         out["timeout_clamped"] = True
-    elif timeout_val > MAX_SCRIPT_RPC_TIMEOUT_S:
-        timeout_val = MAX_SCRIPT_RPC_TIMEOUT_S
+    elif timeout_val > timeout_cap:
+        timeout_val = timeout_cap
         out["timeout_clamped"] = True
     out["timeout_s"] = timeout_val
+    out["max_timeout_s"] = timeout_cap
     out["endpoint"] = f"http://{host}:{port}{path}"
     try:
         request_body = xmlrpc.client.dumps(tuple(params), methodname=method, allow_none=True, encoding="utf-8").encode("utf-8")
@@ -927,6 +962,375 @@ def compact_simulate_result(
     return {"files": files, "summary": summary, "parse_ok": rows is not None}
 
 
+def _json_safe_number(value: Any) -> float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _rms_or_none(values: Sequence[float]) -> float | None:
+    finite = [v for v in values if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))]
+    if not finite:
+        return None
+    return math.sqrt(math.fsum(float(v) * float(v) for v in finite) / float(len(finite)))
+
+
+def _long_signal_stats(
+    column: Sequence[float],
+    times: Sequence[float] | None,
+    *,
+    local_fraction: float = 0.10,
+) -> dict[str, Any]:
+    """Descriptive statistics for one returned signal column (no validation claim)."""
+    n_total = len(column)
+    finite_pairs = [(idx, float(value)) for idx, value in enumerate(column) if math.isfinite(float(value))]
+    out: dict[str, Any] = {
+        "sample_count": n_total,
+        "finite_count": len(finite_pairs),
+        "start": None,
+        "end": None,
+        "min": None,
+        "max": None,
+        "peak_abs": None,
+        "peak_signed": None,
+        "peak_index": None,
+        "peak_time_s": None,
+        "mean": None,
+        "rms": None,
+        "head_window_samples": 0,
+        "head_rms_10pct": None,
+        "tail_window_samples": 0,
+        "tail_rms_10pct": None,
+    }
+    if not finite_pairs:
+        return out
+    values = [value for _idx, value in finite_pairs]
+    peak_abs, peak_idx = max(((abs(value), idx) for idx, value in finite_pairs), key=lambda item: (item[0], -item[1]))
+    peak_time = None
+    if times is not None and peak_idx < len(times) and math.isfinite(float(times[peak_idx])):
+        peak_time = float(times[peak_idx])
+    local_k = max(1, int(math.ceil(n_total * local_fraction)))
+    head = [float(v) for v in column[:local_k] if math.isfinite(float(v))]
+    tail = [float(v) for v in column[-local_k:] if math.isfinite(float(v))]
+    out.update(
+        {
+            "start": _json_safe_number(column[0]),
+            "end": _json_safe_number(column[-1]),
+            "min": min(values),
+            "max": max(values),
+            "peak_abs": peak_abs,
+            "peak_signed": _json_safe_number(column[peak_idx]),
+            "peak_index": int(peak_idx),
+            "peak_time_s": peak_time,
+            "mean": math.fsum(values) / float(len(values)),
+            "rms": math.sqrt(math.fsum(value * value for value in values) / float(len(values))),
+            "head_window_samples": local_k,
+            "head_rms_10pct": _rms_or_none(head),
+            "tail_window_samples": local_k,
+            "tail_rms_10pct": _rms_or_none(tail),
+        }
+    )
+    return out
+
+
+def _format_compact_csv_rows(
+    times: Sequence[float] | None,
+    rows: Sequence[Sequence[float]],
+    *,
+    max_csv_rows: int,
+) -> tuple[str, int, int, int]:
+    total_rows = len(rows)
+    keep_idx = list(range(total_rows))
+    decimation_stride = 1
+    if total_rows > max_csv_rows:
+        decimation_stride = int(math.ceil(total_rows / float(max_csv_rows)))
+        keep_idx = list(range(0, total_rows, decimation_stride))
+    if keep_idx and keep_idx[-1] != total_rows - 1:
+        keep_idx.append(total_rows - 1)
+    n_cols = len(rows[0])
+    use_times = times if (times is not None and len(times) == total_rows) else None
+    lines = ["time_s" + "".join(f",signal_{i + 1}" for i in range(n_cols))]
+    for idx in keep_idx:
+        row = rows[idx]
+        time_text = _fmt_num(use_times[idx]) if use_times is not None else str(idx)
+        lines.append(time_text + "," + ",".join(_fmt_num(v) for v in row))
+    return "\n".join(lines) + "\n", len(keep_idx), decimation_stride, n_cols
+
+
+def compact_long_simulate_result(
+    raw_result: dict[str, Any],
+    *,
+    summary_output: str | Path,
+    waveform_output: str | Path | None = None,
+    waveform_max_bytes: int = DEFAULT_LONG_WAVEFORM_MAX_BYTES,
+    run_id: str,
+    model_name: str,
+    source_sha256: str | None,
+    source_model_path: str | None = None,
+    temp_copy_sha256: str | None = None,
+    temp_copy_expected_sha256: str | None = None,
+    rpc_calls: Sequence[dict[str, Any]] | None = None,
+    raw_result_info: dict[str, Any] | None = None,
+    window_info: dict[str, Any] | None = None,
+    max_csv_rows: int = MAX_COMPACT_CSV_ROWS,
+) -> dict[str, Any]:
+    """Write the compact V0.1.6 live-waveform summary (+ optional small CSV).
+
+    This is an opt-in long-run output mode.  The summary is purely descriptive:
+    a parsed XML-RPC ``Time``/``Values`` payload proves only that a live waveform
+    response was returned.  Convergence, energy balance, tolerance, accuracy and
+    sign/name interpretation are NOT checked; status stays
+    ``UNVERIFIED_LIVE_WAVEFORM_RETURNED`` and hardware stays ``NOT_RELEASED``.
+    """
+    summary_path = Path(summary_output)
+    waveform_path = Path(waveform_output) if waveform_output is not None else None
+    if waveform_path is not None and waveform_path.resolve() == summary_path.resolve():
+        raise ValueError("summary_output and waveform_output must be different paths")
+    try:
+        max_waveform_bytes = int(waveform_max_bytes)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"invalid waveform_max_bytes: {waveform_max_bytes!r}") from exc
+    if max_waveform_bytes <= 0:
+        raise ValueError("waveform_max_bytes must be > 0")
+
+    raw_time = raw_result.get("Time")
+    raw_values = raw_result.get("Values")
+    times: list[float] | None = None
+    if isinstance(raw_time, (list, tuple)):
+        try:
+            times = [float(t) for t in raw_time]
+        except (TypeError, ValueError):
+            times = None
+    n_time = len(times) if times is not None else None
+    rows, orientation = _normalize_values(raw_values, n_time)
+    parse_ok = rows is not None
+    sample_count = len(rows) if rows is not None else None
+    signal_count = len(rows[0]) if rows is not None and rows else None
+    valid_times = times if (times is not None and rows is not None and len(times) == len(rows)) else None
+
+    time_finite_count = None
+    time_monotonic_non_decreasing = None
+    time_step_min_s = None
+    time_step_max_s = None
+    if times is not None:
+        finite_times = [t for t in times if math.isfinite(t)]
+        time_finite_count = len(finite_times)
+        if len(finite_times) >= 2:
+            diffs = [b - a for a, b in zip(finite_times, finite_times[1:])]
+            time_monotonic_non_decreasing = all(d >= 0.0 for d in diffs)
+            time_step_min_s = min(diffs)
+            time_step_max_s = max(diffs)
+
+    per_signal_stats: list[dict[str, Any]] = []
+    if rows is not None and rows:
+        for col in range(min(len(rows[0]), MAX_LONG_SUMMARY_SIGNALS)):
+            column = [row[col] for row in rows]
+            stats = _long_signal_stats(column, valid_times)
+            per_signal_stats.append({"signal": f"signal_{col + 1}", **stats})
+
+    waveform_meta: dict[str, Any] = {
+        "requested": waveform_path is not None,
+        "written": False,
+        "max_size_bytes": max_waveform_bytes,
+        "max_size_strictly_less_than": max_waveform_bytes,
+        "numeric_format": ".9g",
+    }
+    waveform_sample_rows: list[dict[str, Any]] | None = None
+    result_files: list[dict[str, Any]] = []
+    if rows is not None and rows:
+        csv_text, csv_rows, decimation_stride, n_cols = _format_compact_csv_rows(
+            times, rows, max_csv_rows=max_csv_rows
+        )
+        csv_bytes = csv_text.encode("utf-8")
+        waveform_meta.update(
+            {
+                "rows": csv_rows,
+                "columns": n_cols + 1,
+                "decimation_stride": decimation_stride,
+                "would_be_size_bytes": len(csv_bytes),
+            }
+        )
+        if waveform_path is not None and len(csv_bytes) < max_waveform_bytes:
+            _write_text_atomic(waveform_path, csv_text)
+            waveform_meta.update(
+                {
+                    "written": True,
+                    "path": str(waveform_path),
+                    "size_bytes": waveform_path.stat().st_size,
+                    "sha256": _sha256_file(waveform_path),
+                    "note": (
+                        "compact CSV formatted with .9g and uniformly decimated only if rows exceed "
+                        f"{max_csv_rows}; row 0..N is from the real returned Values matrix"
+                    ),
+                }
+            )
+            result_files.append(
+                {
+                    "role": "waveform_csv",
+                    "path": str(waveform_path),
+                    "size_bytes": waveform_path.stat().st_size,
+                    "sha256": waveform_meta["sha256"],
+                    "rows": csv_rows,
+                    "columns": n_cols + 1,
+                    "decimation_stride": decimation_stride,
+                }
+            )
+        elif waveform_path is None:
+            waveform_meta["reason"] = "no_waveform_output_path_requested"
+            waveform_meta["note"] = "no CSV path was requested; descriptive statistics are retained in this summary"
+        else:
+            waveform_meta["reason"] = "compact_csv_not_below_max_bytes"
+            waveform_meta["note"] = (
+                "compact CSV was NOT written to the artifact path because its UTF-8 size is not strictly "
+                "less than max_size_bytes; per-signal statistics and a small sampled-row preview are retained"
+            )
+            total_rows = len(rows)
+            sample_idx = sorted({0, total_rows // 4, total_rows // 2, (3 * total_rows) // 4, total_rows - 1})
+            waveform_sample_rows = []
+            for idx in sample_idx:
+                row = rows[idx]
+                waveform_sample_rows.append(
+                    {
+                        "index": idx,
+                        "time_s": _json_safe_number(valid_times[idx]) if valid_times is not None else None,
+                        "values": [_json_safe_number(v) for v in row],
+                    }
+                )
+
+    rpc_call_summaries: list[dict[str, Any]] = []
+    rpc_elapsed: dict[str, Any] = {"load": None, "simulate": None, "close": None, "total_all_recorded_calls": 0.0}
+    for record in rpc_calls or []:
+        if not isinstance(record, dict):
+            continue
+        method = record.get("method")
+        elapsed = record.get("elapsed_s")
+        item: dict[str, Any] = {
+            "method": method,
+            "params_summary": _safe_json_value(record.get("params_summary"), limit=1500),
+            "timeout_s_requested": record.get("timeout_s_requested"),
+            "timeout_s": record.get("timeout_s"),
+            "timeout_clamped": record.get("timeout_clamped"),
+            "elapsed_s": elapsed,
+            "status": record.get("status"),
+            "called": record.get("called"),
+            "verified_live": record.get("verified_live"),
+            "network_call_attempted": record.get("network_call_attempted"),
+            "connected": record.get("connected"),
+            "response_received": record.get("response_received"),
+            "fault_code": record.get("fault_code"),
+            "fault_string": record.get("fault_string"),
+            "error_type": record.get("error_type"),
+            "error": record.get("error"),
+        }
+        if "result" in record:
+            item["result"] = _safe_json_value(record.get("result"), limit=200)
+        if "result_received" in record:
+            item["result_received"] = record.get("result_received")
+        rpc_call_summaries.append(item)
+        if isinstance(elapsed, (int, float)) and not isinstance(elapsed, bool) and math.isfinite(float(elapsed)):
+            rpc_elapsed["total_all_recorded_calls"] = float(rpc_elapsed["total_all_recorded_calls"]) + float(elapsed)
+            if method == "plecs.load":
+                rpc_elapsed["load"] = float(elapsed)
+            elif method == "plecs.simulate":
+                rpc_elapsed["simulate"] = float(elapsed)
+            elif method == "plecs.close":
+                rpc_elapsed["close"] = float(elapsed)
+
+    summary: dict[str, Any] = {
+        "schema_version": LONG_SUMMARY_SCHEMA_VERSION,
+        "generated_at": _utc_now_iso(),
+        "status": LONG_SUMMARY_STATUS,
+        "verification_status": "UNVERIFIED",
+        "physical_verification": "UNVERIFIED",
+        "hardware_release": "NOT_RELEASED",
+        "verification_note": (
+            "The live XML-RPC plecs.simulate call returned a parsed result containing Time and Values. "
+            "No convergence, tolerance, energy-balance, accuracy or physical-validity check was performed; "
+            "this is only a returned live waveform summary, not a verified physical simulation result, "
+            "and hardware remains NOT_RELEASED."
+        ),
+        "run_id": run_id,
+        "source_model": {
+            "source_path": source_model_path,
+            "sha256": source_sha256,
+        },
+        "temp_model": {
+            "model_name": model_name,
+            "temp_copy_sha256_before": temp_copy_sha256,
+            "temp_copy_expected_sha256": temp_copy_expected_sha256,
+        },
+        "simulation_window": window_info,
+        "rpc": {
+            "methods": [item.get("method") for item in rpc_call_summaries],
+            "calls": rpc_call_summaries,
+            "elapsed_s": rpc_elapsed,
+        },
+        "output": {
+            "parse_ok": parse_ok,
+            "time_count": n_time,
+            "output_points": n_time if n_time is not None else sample_count,
+            "sample_count": sample_count,
+            "signal_count": signal_count,
+            "values_orientation": orientation,
+            "time_first_s": _json_safe_number(times[0]) if times else None,
+            "time_last_s": _json_safe_number(times[-1]) if times else None,
+            "time_finite_count": time_finite_count,
+            "time_monotonic_non_decreasing": time_monotonic_non_decreasing,
+            "time_step_min_s": time_step_min_s,
+            "time_step_max_s": time_step_max_s,
+        },
+        "statistics": {
+            "definitions": {
+                "signal_labels": "signal_1..signal_N are positional columns of Values (Plain payload carries no signal names)",
+                "start": "first returned sample of the column",
+                "end": "last returned sample of the column",
+                "peak_signed": "signed sample value at the first maximum-absolute-value index",
+                "peak_abs": "maximum absolute sample value",
+                "rms": "root mean square over all finite samples",
+                "head_rms_10pct": "RMS over the first max(1, ceil(0.10 * sample_count)) samples",
+                "tail_rms_10pct": "RMS over the last max(1, ceil(0.10 * sample_count)) samples (local RMS)",
+                "local_fraction_each_end": 0.10,
+            },
+            "per_signal": per_signal_stats,
+            "signals_total": signal_count,
+            "signals_truncated": bool(signal_count is not None and signal_count > MAX_LONG_SUMMARY_SIGNALS),
+        },
+        "waveform_csv": waveform_meta,
+        "raw_result": {
+            **(raw_result_info or {}),
+            "disposition": (
+                "The raw RPC response was stored only in the temporary directory for SHA-256/size recording and is "
+                "removed with the temporary directory after compaction (unless --keep-temp); see the run JSON "
+                "execution.cleanup for actual deletion/kept state and the full cleanup manifest."
+            ),
+        },
+        "other_result_keys": sorted(str(k) for k in raw_result.keys() if k not in ("Time", "Values"))[:20],
+        "limitations": [
+            "Returned Time/Values prove only that a live XML-RPC simulation response was parsed; convergence, tolerance, energy balance, model validity and physical accuracy were NOT checked.",
+            "Statistics are descriptive summaries of the raw returned samples; signals are labelled positionally as signal_1..signal_N and absolute sample peaks are not interpreted as physical ratings.",
+            "The compact CSV (when written) uses .9g formatting and is not the raw response; the raw response was hashed and removed with the temporary directory.",
+            "1001 specified OutputTimes may alias switching ripple; all physical and numerical validation remains UNVERIFIED and hardware remains NOT_RELEASED.",
+        ],
+    }
+    if waveform_sample_rows is not None:
+        summary["waveform_csv"]["sample_rows"] = waveform_sample_rows
+
+    _write_text_atomic(summary_path, json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+    summary_size = summary_path.stat().st_size
+    summary_sha = _sha256_file(summary_path)
+    result_files.append(
+        {
+            "role": "result_json",
+            "path": str(summary_path),
+            "size_bytes": summary_size,
+            "sha256": summary_sha,
+        }
+    )
+    return {"files": result_files, "summary": summary, "parse_ok": parse_ok}
+
+
 # ---------------------------------------------------------------------------
 # Core flow
 # ---------------------------------------------------------------------------
@@ -975,9 +1379,13 @@ def run_llc_sim(
     port_probe_timeout_s: float = DEFAULT_PORT_PROBE_TIMEOUT_S,
     rpc_timeout_s: float = DEFAULT_RPC_TIMEOUT_S,
     sim_rpc_timeout_s: float = DEFAULT_SIM_RPC_TIMEOUT_S,
+    sim_rpc_timeout_cap_s: float = MAX_SCRIPT_RPC_TIMEOUT_S,
     plecs_timeout_s: float = DEFAULT_PLECS_SOLVER_TIMEOUT_S,
     output_samples: int = DEFAULT_OUTPUT_SAMPLES,
     time_span_override_s: float | None = None,
+    long_summary_output: str | Path | None = None,
+    long_waveform_output: str | Path | None = None,
+    long_waveform_max_bytes: int = DEFAULT_LONG_WAVEFORM_MAX_BYTES,
     keep_temp: bool = False,
     port_probe: Callable[..., dict[str, Any]] | None = None,
     environment_probe: Callable[[], dict[str, Any]] | None = None,
@@ -989,8 +1397,15 @@ def run_llc_sim(
     port = adapter.DEFAULT_RPC_PORT
     generated_at = _utc_now_iso()
     run_id = _new_run_id()
+    run_started_monotonic = time.monotonic()
     temp_root_path = Path(temp_root)
     result_dir_path = Path(result_dir)
+    try:
+        sim_rpc_timeout_cap = float(sim_rpc_timeout_cap_s)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"sim_rpc_timeout_cap_s must be a finite number >= 0.05: {sim_rpc_timeout_cap_s!r}") from exc
+    if not math.isfinite(sim_rpc_timeout_cap) or sim_rpc_timeout_cap < 0.05:
+        raise ValueError(f"sim_rpc_timeout_cap_s must be a finite number >= 0.05: {sim_rpc_timeout_cap_s!r}")
 
     port_fn = port_probe or probe_tcp_port
     env_fn = environment_probe or _default_environment_probe
@@ -1028,7 +1443,15 @@ def run_llc_sim(
         and float(effective_time_span_s) > 0
     ):
         output_times = build_output_times(float(start_time_s), float(effective_time_span_s), int(output_samples))
-    simulate_options = build_simulate_options(plecs_timeout_s, output_times) if output_times is not None else None
+    simulate_options = (
+        build_simulate_options(
+            plecs_timeout_s,
+            output_times,
+            time_span_s=float(effective_time_span_s) if using_override and effective_time_span_s is not None else None,
+        )
+        if output_times is not None
+        else None
+    )
     window_info: dict[str, Any] | None = None
     if output_times is not None and simulate_options is not None:
         full_window = bool(
@@ -1080,12 +1503,14 @@ def run_llc_sim(
         "temp_copy_sha256_after": None,
         "source_sha256_after": None,
         "simulate_client": None,
+        "result_mode": "long_v016" if long_summary_output is not None else "default_v015",
         "raw_result_file": None,
         "rpc_calls": [],
         "result_files": [],
         "result_summary": None,
         "cleanup": None,
         "error": None,
+        "wall_elapsed_s": None,
     }
 
     status = STATUS_BLOCKED
@@ -1188,9 +1613,11 @@ def run_llc_sim(
                     execution["error"] = f"plecs.load failed: {load_raw.get('error') or load_raw.get('fault_string') or load_raw.get('status')}"
                 else:
                     load_ok = True
+                    sim_extra_kwargs: dict[str, Any] | None = None
                     if float(sim_rpc_timeout_s) > float(adapter.MAX_RPC_TIMEOUT_S) + 1e-9:
                         sim_invoker: Callable[..., dict[str, Any]] = _local_bounded_rpc_call
                         execution["simulate_client"] = "script_local_bounded_xmlrpc"
+                        sim_extra_kwargs = {"max_timeout_s": sim_rpc_timeout_cap}
                     else:
                         sim_invoker = rpc_fn
                         execution["simulate_client"] = "adapter.call_plecs_rpc"
@@ -1203,6 +1630,7 @@ def run_llc_sim(
                             timeout_s=float(sim_rpc_timeout_s),
                             host=host,
                             port=port,
+                            extra_kwargs=sim_extra_kwargs,
                         )
                         if sim_raw.get("network_call_attempted"):
                             rpc_call_attempted = True
@@ -1293,16 +1721,33 @@ def run_llc_sim(
                         "note": "temporary raw RPC result; deleted with the temp directory after compaction",
                     }
                     execution["raw_result_file"] = raw_info
-                    compacted = compact_simulate_result(
-                        raw_sim_result,
-                        result_dir=result_dir_path,
-                        run_id=run_id,
-                        model_name=temp_model,
-                        source_sha256=model.get("sha256"),
-                        rpc_record={k: v for k, v in (simulate_record or {}).items() if k != "params_summary"},
-                        raw_result_info=raw_info,
-                        window_info=window_info,
-                    )
+                    if long_summary_output is not None:
+                        compacted = compact_long_simulate_result(
+                            raw_sim_result,
+                            summary_output=long_summary_output,
+                            waveform_output=long_waveform_output,
+                            waveform_max_bytes=long_waveform_max_bytes,
+                            run_id=run_id,
+                            model_name=temp_model,
+                            source_sha256=model.get("sha256"),
+                            source_model_path=model.get("source_path"),
+                            temp_copy_sha256=execution.get("temp_copy_sha256_before"),
+                            temp_copy_expected_sha256=execution.get("temp_copy_expected_sha256"),
+                            rpc_calls=execution.get("rpc_calls"),
+                            raw_result_info=raw_info,
+                            window_info=window_info,
+                        )
+                    else:
+                        compacted = compact_simulate_result(
+                            raw_sim_result,
+                            result_dir=result_dir_path,
+                            run_id=run_id,
+                            model_name=temp_model,
+                            source_sha256=model.get("sha256"),
+                            rpc_record={k: v for k, v in (simulate_record or {}).items() if k != "params_summary"},
+                            raw_result_info=raw_info,
+                            window_info=window_info,
+                        )
                     execution["result_files"] = compacted["files"]
                     execution["result_summary"] = compacted["summary"]
                 except Exception as exc:
@@ -1336,6 +1781,8 @@ def run_llc_sim(
                     "kept": False,
                     "deleted": False,
                     "manifest": manifest,
+                    "manifest_files": len(manifest),
+                    "manifest_total_bytes": sum(int(item.get("size_bytes", 0)) for item in manifest),
                     "manifest_error": manifest_error,
                     "error": None,
                 }
@@ -1359,6 +1806,8 @@ def run_llc_sim(
                 source_sha_final = None
             execution["source_sha256_after"] = source_sha_final
 
+    execution["wall_elapsed_s"] = round(time.monotonic() - run_started_monotonic, 3)
+
     source_unchanged: bool | None = None
     if model.get("sha256"):
         final_sha = execution.get("source_sha256_after") if execution.get("attempted") else model.get("sha256_after")
@@ -1369,7 +1818,13 @@ def run_llc_sim(
         "capability": CAPABILITY,
         "generated_at": generated_at,
         "mode": "execute" if execution["attempted"] else "dry_run",
-        "flags": {"allow_rpc": bool(allow_rpc), "execute": bool(execute), "keep_temp": bool(keep_temp)},
+        "flags": {
+            "allow_rpc": bool(allow_rpc),
+            "execute": bool(execute),
+            "keep_temp": bool(keep_temp),
+            "allow_extended_sim_timeout": bool(sim_rpc_timeout_cap > MAX_SCRIPT_RPC_TIMEOUT_S + 1e-9),
+            "long_outputs_requested": bool(long_summary_output is not None),
+        },
         "status": status,
         "block_code": block_code,
         "blocked": block_code is not None and block_code.startswith("BLOCKED_"),
@@ -1454,10 +1909,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--result-dir", type=Path, default=DEFAULT_RESULT_DIR, help=f"Directory for compact result JSON/CSV after an executed simulation (default: {DEFAULT_RESULT_DIR})")
     parser.add_argument("--port-probe-timeout", type=float, default=DEFAULT_PORT_PROBE_TIMEOUT_S, help="TCP connect timeout in seconds (default: 1.0)")
     parser.add_argument("--rpc-timeout", type=float, default=DEFAULT_RPC_TIMEOUT_S, help="Timeout in seconds for plecs.load/plecs.close; adapter clamps to <= 5.0 (default: 2.0)")
-    parser.add_argument("--sim-rpc-timeout", type=float, default=DEFAULT_SIM_RPC_TIMEOUT_S, help=f"XML-RPC socket timeout in seconds for plecs.simulate; <= 5.0 uses adapter.call_plecs_rpc, > 5.0 uses the script-local bounded client (max {MAX_SCRIPT_RPC_TIMEOUT_S:.0f}; default: 5.0)")
+    parser.add_argument("--sim-rpc-timeout", type=float, default=DEFAULT_SIM_RPC_TIMEOUT_S, help=f"XML-RPC socket timeout in seconds for plecs.simulate; <= 5.0 uses adapter.call_plecs_rpc, > 5.0 uses the script-local bounded client (max {MAX_SCRIPT_RPC_TIMEOUT_S:.0f} by default, up to {MAX_EXTENDED_SCRIPT_RPC_TIMEOUT_S:.0f} with --allow-extended-sim-timeout; default: 5.0)")
+    parser.add_argument("--allow-extended-sim-timeout", action="store_true", help=f"Opt in to --sim-rpc-timeout above {MAX_SCRIPT_RPC_TIMEOUT_S:.0f} s up to {MAX_EXTENDED_SCRIPT_RPC_TIMEOUT_S:.0f} s (default max stays {MAX_SCRIPT_RPC_TIMEOUT_S:.0f} s).")
     parser.add_argument("--plecs-timeout", type=float, default=DEFAULT_PLECS_SOLVER_TIMEOUT_S, help="SolverOpts.Timeout in seconds (PLECS-side wall-clock limit, must be > 0; default: 4.0)")
     parser.add_argument("--output-samples", type=int, default=DEFAULT_OUTPUT_SAMPLES, help=f"Number of uniform OutputTimes points ({MIN_OUTPUT_SAMPLES}..{MAX_OUTPUT_SAMPLES}; default: {DEFAULT_OUTPUT_SAMPLES})")
     parser.add_argument("--time-span", type=float, default=None, help="Optional bounded SolverOpts.TimeSpan override in seconds (default: use the model header TimeSpan). Shorter values are partial windows and are recorded as such.")
+    parser.add_argument("--long-summary-output", type=Path, default=None, help="Opt-in V0.1.6 mode: on a returned waveform, write the compact long-run summary JSON to this path instead of default randomized result files.")
+    parser.add_argument("--long-waveform-output", type=Path, default=None, help="With --long-summary-output: write the compact CSV here only if its UTF-8 size is strictly less than --long-waveform-max-bytes.")
+    parser.add_argument("--long-waveform-max-bytes", type=int, default=DEFAULT_LONG_WAVEFORM_MAX_BYTES, help=f"Byte threshold for --long-waveform-output (default: {DEFAULT_LONG_WAVEFORM_MAX_BYTES}; larger compact CSV is replaced by summary/sample rows).")
     parser.add_argument("--keep-temp", action="store_true", help="Do not delete the temp directory after an executed run (debugging only).")
     parser.add_argument("--quiet", action="store_true", help="Do not print the compact console summary")
     return parser
@@ -1472,8 +1931,12 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--rpc-timeout must be > 0")
     if not (args.sim_rpc_timeout > 0 and math.isfinite(args.sim_rpc_timeout)):
         parser.error("--sim-rpc-timeout must be > 0")
-    if args.sim_rpc_timeout > MAX_SCRIPT_RPC_TIMEOUT_S:
-        parser.error(f"--sim-rpc-timeout must be <= {MAX_SCRIPT_RPC_TIMEOUT_S:.0f}")
+    max_sim_rpc_timeout_s = (
+        MAX_EXTENDED_SCRIPT_RPC_TIMEOUT_S if args.allow_extended_sim_timeout else MAX_SCRIPT_RPC_TIMEOUT_S
+    )
+    if args.sim_rpc_timeout > max_sim_rpc_timeout_s:
+        suffix = "" if args.allow_extended_sim_timeout else " (pass --allow-extended-sim-timeout to opt in above 120 s)"
+        parser.error(f"--sim-rpc-timeout must be <= {max_sim_rpc_timeout_s:.0f}{suffix}")
     if args.temp_model_name is not None and (
         not args.temp_model_name.strip() or any(ch in args.temp_model_name for ch in '"\r\n')
     ):
@@ -1484,6 +1947,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"--output-samples must be in {MIN_OUTPUT_SAMPLES}..{MAX_OUTPUT_SAMPLES}")
     if args.time_span is not None and not (args.time_span > 0 and math.isfinite(args.time_span)):
         parser.error("--time-span must be > 0")
+    if args.long_waveform_output is not None and args.long_summary_output is None:
+        parser.error("--long-waveform-output requires --long-summary-output")
+    if args.long_waveform_max_bytes <= 0:
+        parser.error("--long-waveform-max-bytes must be > 0")
 
     plan = run_llc_sim(
         allow_rpc=bool(args.allow_rpc),
@@ -1496,9 +1963,13 @@ def main(argv: list[str] | None = None) -> int:
         port_probe_timeout_s=float(args.port_probe_timeout),
         rpc_timeout_s=float(args.rpc_timeout),
         sim_rpc_timeout_s=float(args.sim_rpc_timeout),
+        sim_rpc_timeout_cap_s=float(max_sim_rpc_timeout_s),
         plecs_timeout_s=float(args.plecs_timeout),
         output_samples=int(args.output_samples),
         time_span_override_s=args.time_span,
+        long_summary_output=args.long_summary_output,
+        long_waveform_output=args.long_waveform_output,
+        long_waveform_max_bytes=int(args.long_waveform_max_bytes),
         keep_temp=bool(args.keep_temp),
     )
     try:

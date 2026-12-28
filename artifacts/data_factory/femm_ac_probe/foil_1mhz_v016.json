@@ -1,0 +1,2336 @@
+{
+  "schema_version": "1.0",
+  "probe_id": "femm_ac_1mhz_probe_v016",
+  "kind": "single_foil_1mhz_extension_femm_2d_planar_ac_magnetics",
+  "status": "VERIFIED_LIVE_AC_1MHZ",
+  "status_meaning": {
+    "VERIFIED_LIVE_AC_1MHZ": "required 1 MHz single-foil runs solved in real FEMM and all gating checks passed: finite/non-negative, R_ac >= R_dc, prescribed-current KCL, block KCL, power identity, complex V-I consistency, 1 MHz mesh-noise tolerance, and fine-mesh frequency monotonicity for the executed plan",
+    "FAILED": "real FEMM probe ran but at least one recorded run or gating check contradicted expectations",
+    "UNVERIFIED": "FEMM/pyfemm unavailable, session failed, or required runs missing; missing numbers are not claimed"
+  },
+  "timestamps_utc": {
+    "started": "2026-12-28T13:35:51.412248+00:00",
+    "finished": "2026-12-28T13:37:51.851658+00:00",
+    "elapsed_s": 120.43941
+  },
+  "metadata": {
+    "solver": {
+      "name": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)",
+      "interface": "pyfemm mi_*/mo_* via ac_probe.simulate_ac_foil_case inside one planarmag.solvers.femm.adapter.FemmSession (built-in cross-process lock + ASCII staging)",
+      "femm_environment": {
+        "available": true,
+        "python_module": "D:\\DevTools\\Python313\\Lib\\site-packages\\femm\\__init__.py",
+        "pyfemm_version": "0.1.4"
+      },
+      "pyfemm_version": "0.1.4",
+      "tier_tag": "L2_FEMM_2D_AC_1MHZ_PROBE",
+      "model_scope": "2-D planar time-harmonic magnetics with eddy currents; one isolated solid copper foil per run in a series circuit",
+      "reused_api": {
+        "FemmAcFoilSpec": "planarmag.solvers.femm.ac_probe",
+        "simulate_ac_foil_case": "planarmag.solvers.femm.ac_probe",
+        "ac_reference_factors": "planarmag.solvers.femm.ac_probe"
+      }
+    },
+    "model": {
+      "settings": {
+        "sections": [
+          {
+            "section_id": "a_3p6x0p07",
+            "width_mm": 3.6,
+            "thickness_mm": 0.07,
+            "role": "required representative section: 3.6 mm x 0.07 mm, identical to the Xie 2026 Section 2.2 single-foil coupon and same order of magnitude as one Li 2026 PCB layer",
+            "mesh_fine_mm": 0.006,
+            "mesh_coarse_mm": 0.01
+          },
+          {
+            "section_id": "b_10x0p5",
+            "width_mm": 10.0,
+            "thickness_mm": 0.5,
+            "role": "required representative section: 10 mm x 0.5 mm, same geometry as the V0.1.3 probe and V0.1.4/V0.1.5 scans; high aspect/thickness stress case at 1 MHz",
+            "mesh_fine_mm": 0.008,
+            "mesh_coarse_mm": 0.01
+          },
+          {
+            "section_id": "c_li2p56x0p08",
+            "width_mm": 2.56,
+            "thickness_mm": 0.08,
+            "role": "supporting Li 2026 single-layer same-width/same-thickness reference: 2.56 mm x 0.08 mm as reported on p.7; isolated single foil only, not an 8-layer winding",
+            "mesh_fine_mm": 0.006,
+            "mesh_coarse_mm": 0.01
+          }
+        ],
+        "frequencies_khz": [
+          100.0,
+          400.0,
+          1000.0
+        ],
+        "noise_frequency_khz": 1000.0,
+        "mesh_air_mm": 0.5,
+        "box_half_x_mm": 15.0,
+        "box_half_y_mm": 10.0,
+        "air_box_full_mm": [
+          30.0,
+          20.0
+        ],
+        "depth_m": 1.0,
+        "depth_mm": 1000.0,
+        "current_peak_a": 1.0,
+        "rho_ohm_m": 1.724e-08,
+        "sigma_s_per_m": 58004640.37122969,
+        "sigma_ms_per_m": 58.00464037122969,
+        "mu_r": 1.0,
+        "temperature_c": 20.0,
+        "precision": 1e-09,
+        "min_angle_deg": 30.0,
+        "acsolver": 0,
+        "circuit_name": "foil",
+        "mesh_noise_tolerance_rel": 0.01,
+        "time_budget_s": 240.0
+      },
+      "geometry_mm": {
+        "foil_center_mm": [
+          0.0,
+          0.0
+        ],
+        "air_box_half_x_mm": 15.0,
+        "air_box_half_y_mm": 10.0,
+        "air_box_full_mm": [
+          30.0,
+          20.0
+        ],
+        "depth_into_page_mm": 1000.0,
+        "outer_boundary": "A = 0 on all four box sides (Prescribed A, A0=0)"
+      },
+      "material": {
+        "rho_ohm_m": 1.724e-08,
+        "sigma_s_per_m": 58004640.37122969,
+        "sigma_ms_per_m": 58.00464037122969,
+        "mu_r": 1.0,
+        "temperature_c": 20.0,
+        "note": "copper rho fixed at the 20 degC constant; FEMM Cduct is passed in MS/m"
+      },
+      "excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "current_peak_a": 1.0,
+        "convention": "real peak current; complex phasor V/I read back; mo_blockintegral(4) is time-average loss 0.5*Re(V*I*)"
+      },
+      "solver_settings": {
+        "precision": 1e-09,
+        "min_angle_deg": 30.0,
+        "acsolver": 0,
+        "units": "millimeters",
+        "problem_type": "planar"
+      },
+      "r_dc_basis": "analytic 0 Hz: rho_ohm_m * depth_m / (width_m * thickness_m)",
+      "depth_invariance_note": "2-D planar linear extrusion with prescribed total current: R_dc = rho*depth/(w*t) and the AC resistance both scale linearly with depth, so R_ac/R_dc is independent of depth. depth = 1 m only fixes the absolute ohm scale (R_ac for a 1 m long foil = ohm per metre).",
+      "jacobian": {
+        "width_m": [
+          0.0036000000000000003,
+          0.01,
+          0.00256
+        ],
+        "thickness_m": [
+          7.000000000000001e-05,
+          0.0005,
+          8e-05
+        ],
+        "shape": "trimmed-probe 1 MHz build from ac_probe.simulate_ac_foil_case; no new material or solver model"
+      }
+    },
+    "plan": {
+      "planned_run_ids": [
+        "a_3p6x0p07_f100khz_mc0p006mm",
+        "a_3p6x0p07_f1000khz_mc0p006mm",
+        "a_3p6x0p07_f1000khz_mc0p010mm",
+        "b_10x0p5_f100khz_mc0p008mm",
+        "b_10x0p5_f1000khz_mc0p008mm",
+        "b_10x0p5_f1000khz_mc0p010mm",
+        "a_3p6x0p07_f400khz_mc0p006mm",
+        "b_10x0p5_f400khz_mc0p008mm",
+        "c_li2p56x0p08_f100khz_mc0p006mm",
+        "c_li2p56x0p08_f400khz_mc0p006mm",
+        "c_li2p56x0p08_f1000khz_mc0p006mm",
+        "c_li2p56x0p08_f1000khz_mc0p010mm"
+      ],
+      "required_run_ids": [
+        "a_3p6x0p07_f100khz_mc0p006mm",
+        "a_3p6x0p07_f1000khz_mc0p006mm",
+        "a_3p6x0p07_f1000khz_mc0p010mm",
+        "b_10x0p5_f100khz_mc0p008mm",
+        "b_10x0p5_f1000khz_mc0p008mm",
+        "b_10x0p5_f1000khz_mc0p010mm"
+      ],
+      "supporting_run_ids": [
+        "a_3p6x0p07_f400khz_mc0p006mm",
+        "b_10x0p5_f400khz_mc0p008mm",
+        "c_li2p56x0p08_f100khz_mc0p006mm",
+        "c_li2p56x0p08_f400khz_mc0p006mm",
+        "c_li2p56x0p08_f1000khz_mc0p006mm",
+        "c_li2p56x0p08_f1000khz_mc0p010mm"
+      ],
+      "run_order": "required runs first (A/B fine 100 & 1000 kHz, A/B coarse 1000 kHz), then supporting runs (400 kHz, section C)",
+      "planned_runs": [
+        {
+          "run_id": "a_3p6x0p07_f100khz_mc0p006mm",
+          "section_id": "a_3p6x0p07",
+          "width_mm": 3.6,
+          "thickness_mm": 0.07,
+          "frequency_khz": 100.0,
+          "level": "fine",
+          "mesh_copper_mm": 0.006,
+          "required": true,
+          "skin_depth_m": 0.00020897231909955822,
+          "penetration_ratio_delta": 0.3349725949428294,
+          "mesh_over_skin_depth": 0.028711936709385374,
+          "elements_across_thickness": 11.666666666666668
+        },
+        {
+          "run_id": "a_3p6x0p07_f1000khz_mc0p006mm",
+          "section_id": "a_3p6x0p07",
+          "width_mm": 3.6,
+          "thickness_mm": 0.07,
+          "frequency_khz": 1000.0,
+          "level": "fine",
+          "mesh_copper_mm": 0.006,
+          "required": true,
+          "skin_depth_m": 6.608284962821108e-05,
+          "penetration_ratio_delta": 1.059276353756341,
+          "mesh_over_skin_depth": 0.09079511603625778,
+          "elements_across_thickness": 11.666666666666668
+        },
+        {
+          "run_id": "a_3p6x0p07_f1000khz_mc0p010mm",
+          "section_id": "a_3p6x0p07",
+          "width_mm": 3.6,
+          "thickness_mm": 0.07,
+          "frequency_khz": 1000.0,
+          "level": "coarse",
+          "mesh_copper_mm": 0.01,
+          "required": true,
+          "skin_depth_m": 6.608284962821108e-05,
+          "penetration_ratio_delta": 1.059276353756341,
+          "mesh_over_skin_depth": 0.151325193393763,
+          "elements_across_thickness": 7.000000000000001
+        },
+        {
+          "run_id": "b_10x0p5_f100khz_mc0p008mm",
+          "section_id": "b_10x0p5",
+          "width_mm": 10.0,
+          "thickness_mm": 0.5,
+          "frequency_khz": 100.0,
+          "level": "fine",
+          "mesh_copper_mm": 0.008,
+          "required": true,
+          "skin_depth_m": 0.00020897231909955822,
+          "penetration_ratio_delta": 2.3926613924487814,
+          "mesh_over_skin_depth": 0.038282582279180494,
+          "elements_across_thickness": 62.5
+        },
+        {
+          "run_id": "b_10x0p5_f1000khz_mc0p008mm",
+          "section_id": "b_10x0p5",
+          "width_mm": 10.0,
+          "thickness_mm": 0.5,
+          "frequency_khz": 1000.0,
+          "level": "fine",
+          "mesh_copper_mm": 0.008,
+          "required": true,
+          "skin_depth_m": 6.608284962821108e-05,
+          "penetration_ratio_delta": 7.566259669688149,
+          "mesh_over_skin_depth": 0.12106015471501037,
+          "elements_across_thickness": 62.5
+        },
+        {
+          "run_id": "b_10x0p5_f1000khz_mc0p010mm",
+          "section_id": "b_10x0p5",
+          "width_mm": 10.0,
+          "thickness_mm": 0.5,
+          "frequency_khz": 1000.0,
+          "level": "coarse",
+          "mesh_copper_mm": 0.01,
+          "required": true,
+          "skin_depth_m": 6.608284962821108e-05,
+          "penetration_ratio_delta": 7.566259669688149,
+          "mesh_over_skin_depth": 0.151325193393763,
+          "elements_across_thickness": 50.0
+        },
+        {
+          "run_id": "a_3p6x0p07_f400khz_mc0p006mm",
+          "section_id": "a_3p6x0p07",
+          "width_mm": 3.6,
+          "thickness_mm": 0.07,
+          "frequency_khz": 400.0,
+          "level": "fine",
+          "mesh_copper_mm": 0.006,
+          "required": false,
+          "skin_depth_m": 0.00010448615954977911,
+          "penetration_ratio_delta": 0.6699451898856588,
+          "mesh_over_skin_depth": 0.05742387341877075,
+          "elements_across_thickness": 11.666666666666668
+        },
+        {
+          "run_id": "b_10x0p5_f400khz_mc0p008mm",
+          "section_id": "b_10x0p5",
+          "width_mm": 10.0,
+          "thickness_mm": 0.5,
+          "frequency_khz": 400.0,
+          "level": "fine",
+          "mesh_copper_mm": 0.008,
+          "required": false,
+          "skin_depth_m": 0.00010448615954977911,
+          "penetration_ratio_delta": 4.785322784897563,
+          "mesh_over_skin_depth": 0.07656516455836099,
+          "elements_across_thickness": 62.5
+        },
+        {
+          "run_id": "c_li2p56x0p08_f100khz_mc0p006mm",
+          "section_id": "c_li2p56x0p08",
+          "width_mm": 2.56,
+          "thickness_mm": 0.08,
+          "frequency_khz": 100.0,
+          "level": "fine",
+          "mesh_copper_mm": 0.006,
+          "required": false,
+          "skin_depth_m": 0.00020897231909955822,
+          "penetration_ratio_delta": 0.382825822791805,
+          "mesh_over_skin_depth": 0.028711936709385374,
+          "elements_across_thickness": 13.333333333333334
+        },
+        {
+          "run_id": "c_li2p56x0p08_f400khz_mc0p006mm",
+          "section_id": "c_li2p56x0p08",
+          "width_mm": 2.56,
+          "thickness_mm": 0.08,
+          "frequency_khz": 400.0,
+          "level": "fine",
+          "mesh_copper_mm": 0.006,
+          "required": false,
+          "skin_depth_m": 0.00010448615954977911,
+          "penetration_ratio_delta": 0.76565164558361,
+          "mesh_over_skin_depth": 0.05742387341877075,
+          "elements_across_thickness": 13.333333333333334
+        },
+        {
+          "run_id": "c_li2p56x0p08_f1000khz_mc0p006mm",
+          "section_id": "c_li2p56x0p08",
+          "width_mm": 2.56,
+          "thickness_mm": 0.08,
+          "frequency_khz": 1000.0,
+          "level": "fine",
+          "mesh_copper_mm": 0.006,
+          "required": false,
+          "skin_depth_m": 6.608284962821108e-05,
+          "penetration_ratio_delta": 1.210601547150104,
+          "mesh_over_skin_depth": 0.09079511603625778,
+          "elements_across_thickness": 13.333333333333334
+        },
+        {
+          "run_id": "c_li2p56x0p08_f1000khz_mc0p010mm",
+          "section_id": "c_li2p56x0p08",
+          "width_mm": 2.56,
+          "thickness_mm": 0.08,
+          "frequency_khz": 1000.0,
+          "level": "coarse",
+          "mesh_copper_mm": 0.01,
+          "required": false,
+          "skin_depth_m": 6.608284962821108e-05,
+          "penetration_ratio_delta": 1.210601547150104,
+          "mesh_over_skin_depth": 0.151325193393763,
+          "elements_across_thickness": 8.0
+        }
+      ],
+      "executed_run_ids": [
+        "a_3p6x0p07_f100khz_mc0p006mm",
+        "a_3p6x0p07_f1000khz_mc0p006mm",
+        "a_3p6x0p07_f1000khz_mc0p010mm",
+        "b_10x0p5_f100khz_mc0p008mm",
+        "b_10x0p5_f1000khz_mc0p008mm",
+        "b_10x0p5_f1000khz_mc0p010mm",
+        "a_3p6x0p07_f400khz_mc0p006mm",
+        "b_10x0p5_f400khz_mc0p008mm",
+        "c_li2p56x0p08_f100khz_mc0p006mm",
+        "c_li2p56x0p08_f400khz_mc0p006mm",
+        "c_li2p56x0p08_f1000khz_mc0p006mm",
+        "c_li2p56x0p08_f1000khz_mc0p010mm"
+      ],
+      "skipped_runs": []
+    },
+    "reference_artifacts": {
+      "v013_probe_json": {
+        "sha256_before": "17efe17738faa02c324b26a353447baf2c9e4740f8f8828d26f0d10383aa1f34",
+        "sha256_after": "17efe17738faa02c324b26a353447baf2c9e4740f8f8828d26f0d10383aa1f34",
+        "unchanged": true,
+        "read_only": true
+      },
+      "v014_scan_json": {
+        "sha256_before": "ca05cc9b0c9c090fb31e86a2cbec1944e56c34d37fe6ab481e7b731b7c3af703",
+        "sha256_after": "ca05cc9b0c9c090fb31e86a2cbec1944e56c34d37fe6ab481e7b731b7c3af703",
+        "unchanged": true,
+        "read_only": true
+      },
+      "li2026_curated_jsonl": {
+        "sha256_before": "03fb909e9c140706cee398a67b7eaa6c33b76cf5de4b283e001fcf203a3f872c",
+        "sha256_after": "03fb909e9c140706cee398a67b7eaa6c33b76cf5de4b283e001fcf203a3f872c",
+        "unchanged": true,
+        "read_only": true
+      }
+    },
+    "li2026_reference": {
+      "available": true,
+      "source_jsonl": "datasets/literature/curated_benchmark_points_v015.jsonl",
+      "source_jsonl_sha256": "03fb909e9c140706cee398a67b7eaa6c33b76cf5de4b283e001fcf203a3f872c",
+      "case_id": "li2026_planar_rac_3dfem_1mhz",
+      "title": "An Improved Two-Dimensional Calculation Method for PCB Winding Loss of Planar Transformers",
+      "doi": "10.24295/cpsstpea.2026.00017",
+      "source_url": "https://doi.org/10.24295/cpsstpea.2026.00017",
+      "page": 9,
+      "year": 2026,
+      "status": "CURATED_NOT_REPRODUCED",
+      "source_kind": "PAPER_SIMULATION",
+      "value_mohm": 54.3,
+      "value_si_ohm": 0.0543,
+      "conditions": {
+        "frequency_hz": 1000000.0,
+        "winding_width_mm": 2.56,
+        "copper_thickness_mm": 0.08,
+        "turns": "8-turn planar transformer (primary 4 layers in series, secondary 4 layers in series, 1:1)",
+        "pcb_stack": "two identical 4-layer PCBs connected in series; interleaved winding arrangement",
+        "simulation": "3-D FEM",
+        "simulation_2d_rac_mohm": 52.3,
+        "simulation_2d_rac_mohm_at_100khz": 44.7,
+        "simulation_3d_rac_mohm_at_100khz": 44.8
+      },
+      "scope_limits": "Simulation only (2-D/3-D FEM values; no numeric measured AC-resistance table in the text; the abstract's 'experiment ... lower than 8%' has no numeric table here); single prototype geometry; temperature not reported; 3-D winding length/termination details are only in figures; excitation amplitude/frequency for the 3-D sweep beyond 100 kHz not stated in text; Table IV must not be cited as measurement."
+    },
+    "li2026_relationship": {
+      "benchmark": {
+        "case_id": "li2026_planar_rac_3dfem_1mhz",
+        "value_mohm": 54.3,
+        "value_si_ohm": 0.0543,
+        "simulation_2d_rac_mohm": 52.3,
+        "frequency_hz": 1000000.0,
+        "winding_width_mm": 2.56,
+        "copper_thickness_mm": 0.08,
+        "turns": "8-turn planar transformer (primary 4 layers in series, secondary 4 layers in series, 1:1)",
+        "pcb_stack": "two identical 4-layer PCBs connected in series; interleaved winding arrangement",
+        "status": "CURATED_NOT_REPRODUCED",
+        "source_kind": "PAPER_SIMULATION",
+        "doi": "10.24295/cpsstpea.2026.00017",
+        "page": 9
+      },
+      "same_width_thickness_single_foil_reference": {
+        "run_id": "c_li2p56x0p08_f1000khz_mc0p006mm",
+        "section_id": "c_li2p56x0p08",
+        "frequency_khz": 1000.0,
+        "width_mm": 2.56,
+        "thickness_mm": 0.08,
+        "mesh_copper_mm": 0.006,
+        "extrusion_depth_m": 1.0,
+        "r_dc_ohm": 0.08417968749999999,
+        "r_ac_ohm": 0.1263136767802246,
+        "r_ac_over_r_dc": 1.5005244202198376,
+        "one_d_f_r_symmetric_slab": 1.01187183715216,
+        "one_d_f_r_dowell_m1": 1.1765600730243977,
+        "interpretation": "R_ac of one isolated 2.56 mm x 0.08 mm foil with 1 m extrusion (numerically ohm per metre of foil length); it is a per-layer single-foil reference, not a transformer winding resistance"
+      },
+      "section_a_note": "Section A (3.6 mm x 0.07 mm) is the single-foil coupon size of Xie 2026 Section 2.2 and the task's order-of-magnitude Li 2026 layer proxy. The curated Li 2026 row states layer width 2.56 mm and copper thickness 0.08 mm (p.7), so section C (2.56 mm x 0.08 mm) is added as the exact same-width/same-thickness single-foil reference. Neither section A nor section C is an 8-layer transformer.",
+      "relationship": "Only a single isolated foil coupon reference at the same layer width/copper thickness (section C) or same order of magnitude (section A). The Li 2026 54.3 mOhm (3-D FEM) / 52.3 mOhm (2-D FEM) values are total AC resistance of an 8-turn, 8-layer (two 4-layer PCBs) planar transformer winding in an ECW16.8 core window and include multi-layer proximity, core/window, terminations and 3-D effects. This probe has no core, no adjacent layers, no vias/terminations and no winding length, so it cannot validate or reproduce 54.3 mOhm and does not alter the benchmark status CURATED_NOT_REPRODUCED.",
+      "what_cannot_be_claimed": [
+        "cannot reproduce or validate Li 2026 total winding R_ac = 54.3 mOhm (3-D FEM) or 52.3 mOhm (2-D FEM)",
+        "cannot substitute for multi-layer proximity / core-window / termination / 3-D modelling",
+        "benchmark point remains CURATED_NOT_REPRODUCED and research-only; not a design rule or hardware release evidence"
+      ]
+    },
+    "timings_s": {
+      "session_enter_s": 66.3279307000339,
+      "cases_phase_s": 53.77689649979584,
+      "total_s": 120.43939530011266
+    }
+  },
+  "cases": [
+    {
+      "run_id": "a_3p6x0p07_f100khz_mc0p006mm",
+      "section_id": "a_3p6x0p07",
+      "required": true,
+      "level": "fine",
+      "width_mm": 3.6,
+      "thickness_mm": 0.07,
+      "frequency_khz": 100.0,
+      "frequency_hz": 100000.0,
+      "width_m": 0.0036000000000000003,
+      "thickness_m": 7.000000000000001e-05,
+      "solved": true,
+      "mesh_copper_mm": 0.006,
+      "mesh_air_mm": 0.5,
+      "mesh": {
+        "nodes": 16083,
+        "elements": 31919
+      },
+      "skin_depth_m": 0.00020897231909955822,
+      "penetration_ratio_delta": 0.3349725949428294,
+      "mesh_over_skin_depth": 0.028711936709385374,
+      "r_dc_ohm": 0.06841269841269841,
+      "r_dc_basis": "analytic 0 Hz: rho*depth/(w*t); R_ac/R_dc is independent of extrusion depth in 2-D",
+      "r_ac_ohm": 0.07375112379486623,
+      "x_ohm": 0.3363575264714138,
+      "r_ac_over_r_dc": 1.0780326679992047,
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.07375112379486623,
+          "im": 0.3363575264714138
+        },
+        "flux_linkage": {
+          "re": 5.353296298900355e-07,
+          "im": -8.1997712521357e-18
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.07375112379486623,
+        "im_ohm": 0.3363575264714138,
+        "magnitude_ohm": 0.34434809985677794,
+        "phase_deg": 77.63280617804344,
+        "equivalent_inductance_from_X_h": 5.353296298408855e-07,
+        "equivalent_inductance_from_flux_h": 5.353296298900355e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.03687556189878463,
+        "expected_power_from_circuit_w": 0.036875561897433115,
+        "total_loss_block_integral_w": 0.03687556189878463,
+        "magnetic_energy_block_integral_j": 9.438176124181009e-10,
+        "block_total_current": {
+          "re": 1.000000000092488,
+          "im": 3.074094293329483e-12
+        },
+        "copper_area_m2": 2.520000000000008e-07,
+        "aj_block_integral": {
+          "re": 5.353296298900355e-07,
+          "im": -8.199772253799723e-18
+        },
+        "power_basis": "time-average 0.5*Re(V*I*) for peak-current excitation; block integral type 4"
+      },
+      "one_d": {
+        "frequency_hz": 100000.0,
+        "skin_depth_m": 0.00020897231909955822,
+        "penetration_ratio_delta": 0.3349725949428294,
+        "f_r_symmetric_slab": 1.000069944180607,
+        "f_r_symmetric_slab_layer_solver": 1.000069944180607,
+        "f_r_dowell_m1": 1.0011186039382527,
+        "f_r_femm_2d": 1.0780326679992047,
+        "rel_diff_vs_symmetric_slab": 0.07795727116114409,
+        "rel_diff_vs_dowell_m1": 0.07682812381907944,
+        "between_1d_brackets": false
+      },
+      "checks": {
+        "kcl_current_residual_rel": 0.0,
+        "kcl_block_current_residual_rel": 9.253909114316015e-11,
+        "power_identity_rel": 3.665072616381487e-11,
+        "complex_vi_consistency_rel": 0.0,
+        "block_resistive_loss_w": 0.03687556189878463,
+        "expected_power_from_circuit_w": 0.036875561897433115,
+        "limits": {
+          "kcl_current_rel": 1e-05,
+          "kcl_block_current_rel": 1e-05,
+          "power_identity_rel": 1e-05,
+          "complex_vi_consistency_rel": 1e-09
+        },
+        "finite_positive": true,
+        "loss_nonnegative": true,
+        "r_ac_ge_r_dc": true,
+        "kcl_current_ok": true,
+        "kcl_block_current_ok": true,
+        "power_identity_ok": true,
+        "complex_vi_consistency_ok": true,
+        "passed": true
+      },
+      "raw_files": [
+        {
+          "name": "a_3p6x0p07_f100khz_mc0p006mm.ans",
+          "bytes": 2393335,
+          "sha256": "e0e5c730011a1df5193e66d1ceb8c4b67d81c9c6eafb3e50e757fe9d44d9515f",
+          "deleted": true
+        },
+        {
+          "name": "a_3p6x0p07_f100khz_mc0p006mm.fem",
+          "bytes": 2016,
+          "sha256": "95f0db98a1e7bffd05d63e4a28421dca8354ee47fb07d16c8d75bbe99c722866",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.11871660011820495,
+        "solve": 1.1165622000116855,
+        "total": 1.8738651999738067
+      },
+      "error": null
+    },
+    {
+      "run_id": "a_3p6x0p07_f1000khz_mc0p006mm",
+      "section_id": "a_3p6x0p07",
+      "required": true,
+      "level": "fine",
+      "width_mm": 3.6,
+      "thickness_mm": 0.07,
+      "frequency_khz": 1000.0,
+      "frequency_hz": 1000000.0,
+      "width_m": 0.0036000000000000003,
+      "thickness_m": 7.000000000000001e-05,
+      "solved": true,
+      "mesh_copper_mm": 0.006,
+      "mesh_air_mm": 0.5,
+      "mesh": {
+        "nodes": 16083,
+        "elements": 31919
+      },
+      "skin_depth_m": 6.608284962821108e-05,
+      "penetration_ratio_delta": 1.059276353756341,
+      "mesh_over_skin_depth": 0.09079511603625778,
+      "r_dc_ohm": 0.06841269841269841,
+      "r_dc_basis": "analytic 0 Hz: rho*depth/(w*t); R_ac/R_dc is independent of extrusion depth in 2-D",
+      "r_ac_ohm": 0.103964816507236,
+      "x_ohm": 3.270552319474259,
+      "r_ac_over_r_dc": 1.5196713317763035,
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.103964816507236,
+          "im": 3.270552319474259
+        },
+        "flux_linkage": {
+          "re": 5.205245682848238e-07,
+          "im": 1.500775565892904e-17
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.103964816507236,
+        "im_ohm": 3.270552319474259,
+        "magnitude_ohm": 3.2722043269774335,
+        "phase_deg": 88.17928611628963,
+        "equivalent_inductance_from_X_h": 5.20524568284992e-07,
+        "equivalent_inductance_from_flux_h": 5.205245682848238e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.05198240829691327,
+        "expected_power_from_circuit_w": 0.051982408253618,
+        "total_loss_block_integral_w": 0.05198240829691327,
+        "magnetic_energy_block_integral_j": 9.03590523648712e-10,
+        "block_total_current": {
+          "re": 0.9999999999996039,
+          "im": -2.343349967467035e-12
+        },
+        "copper_area_m2": 2.520000000000008e-07,
+        "aj_block_integral": {
+          "re": 5.205245682848237e-07,
+          "im": 1.50077559271165e-17
+        },
+        "power_basis": "time-average 0.5*Re(V*I*) for peak-current excitation; block integral type 4"
+      },
+      "one_d": {
+        "frequency_hz": 1000000.0,
+        "skin_depth_m": 6.608284962821108e-05,
+        "penetration_ratio_delta": 1.059276353756341,
+        "f_r_symmetric_slab": 1.0069737272303187,
+        "f_r_symmetric_slab_layer_solver": 1.0069737272303194,
+        "f_r_dowell_m1": 1.1068091633180643,
+        "f_r_femm_2d": 1.5196713317763035,
+        "rel_diff_vs_symmetric_slab": 0.5091469525785539,
+        "rel_diff_vs_dowell_m1": 0.3730201936714494,
+        "between_1d_brackets": false
+      },
+      "checks": {
+        "kcl_current_residual_rel": 0.0,
+        "kcl_block_current_residual_rel": 2.3765954905811585e-12,
+        "power_identity_rel": 8.328831156794126e-10,
+        "complex_vi_consistency_rel": 0.0,
+        "block_resistive_loss_w": 0.05198240829691327,
+        "expected_power_from_circuit_w": 0.051982408253618,
+        "limits": {
+          "kcl_current_rel": 1e-05,
+          "kcl_block_current_rel": 1e-05,
+          "power_identity_rel": 1e-05,
+          "complex_vi_consistency_rel": 1e-09
+        },
+        "finite_positive": true,
+        "loss_nonnegative": true,
+        "r_ac_ge_r_dc": true,
+        "kcl_current_ok": true,
+        "kcl_block_current_ok": true,
+        "power_identity_ok": true,
+        "complex_vi_consistency_ok": true,
+        "passed": true
+      },
+      "raw_files": [
+        {
+          "name": "a_3p6x0p07_f1000khz_mc0p006mm.ans",
+          "bytes": 2395589,
+          "sha256": "730ee37aa67a16488ea8ba573b86082620f6687708ff6e98cc322cb016c9bd54",
+          "deleted": true
+        },
+        {
+          "name": "a_3p6x0p07_f1000khz_mc0p006mm.fem",
+          "bytes": 2017,
+          "sha256": "765fa9d0377d50bfb463b652c0be24bca8129ef8414d94762c86324e11b9b14e",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.09598860004916787,
+        "solve": 0.9618664998561144,
+        "total": 1.7212594000156969
+      },
+      "error": null
+    },
+    {
+      "run_id": "a_3p6x0p07_f1000khz_mc0p010mm",
+      "section_id": "a_3p6x0p07",
+      "required": true,
+      "level": "coarse",
+      "width_mm": 3.6,
+      "thickness_mm": 0.07,
+      "frequency_khz": 1000.0,
+      "frequency_hz": 1000000.0,
+      "width_m": 0.0036000000000000003,
+      "thickness_m": 7.000000000000001e-05,
+      "solved": true,
+      "mesh_copper_mm": 0.01,
+      "mesh_air_mm": 0.5,
+      "mesh": {
+        "nodes": 9487,
+        "elements": 18729
+      },
+      "skin_depth_m": 6.608284962821108e-05,
+      "penetration_ratio_delta": 1.059276353756341,
+      "mesh_over_skin_depth": 0.151325193393763,
+      "r_dc_ohm": 0.06841269841269841,
+      "r_dc_basis": "analytic 0 Hz: rho*depth/(w*t); R_ac/R_dc is independent of extrusion depth in 2-D",
+      "r_ac_ohm": 0.104216728092589,
+      "x_ohm": 3.269249595195968,
+      "r_ac_over_r_dc": 1.5233535660865678,
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.104216728092589,
+          "im": 3.269249595195968
+        },
+        "flux_linkage": {
+          "re": 5.203172332721199e-07,
+          "im": 9.245873852345291e-19
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.104216728092589,
+        "im_ohm": 3.269249595195968,
+        "magnitude_ohm": 3.27091027729336,
+        "phase_deg": 88.17415064286911,
+        "equivalent_inductance_from_X_h": 5.203172332766161e-07,
+        "equivalent_inductance_from_flux_h": 5.203172332721199e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.05210836403259244,
+        "expected_power_from_circuit_w": 0.0521083640462945,
+        "total_loss_block_integral_w": 0.05210836403259244,
+        "magnetic_energy_block_integral_j": 8.99297619812517e-10,
+        "block_total_current": {
+          "re": 0.9999999999910453,
+          "im": -9.874087960167139e-12
+        },
+        "copper_area_m2": 2.519999999999994e-07,
+        "aj_block_integral": {
+          "re": 5.203172332721198e-07,
+          "im": 9.24592438791084e-19
+        },
+        "power_basis": "time-average 0.5*Re(V*I*) for peak-current excitation; block integral type 4"
+      },
+      "one_d": {
+        "frequency_hz": 1000000.0,
+        "skin_depth_m": 6.608284962821108e-05,
+        "penetration_ratio_delta": 1.059276353756341,
+        "f_r_symmetric_slab": 1.0069737272303187,
+        "f_r_symmetric_slab_layer_solver": 1.0069737272303194,
+        "f_r_dowell_m1": 1.1068091633180643,
+        "f_r_femm_2d": 1.5233535660865678,
+        "rel_diff_vs_symmetric_slab": 0.5128036858285785,
+        "rel_diff_vs_dowell_m1": 0.3763470854539726,
+        "between_1d_brackets": false
+      },
+      "checks": {
+        "kcl_current_residual_rel": 0.0,
+        "kcl_block_current_residual_rel": 1.3329843513287977e-11,
+        "power_identity_rel": 2.6295318554857567e-10,
+        "complex_vi_consistency_rel": 0.0,
+        "block_resistive_loss_w": 0.05210836403259244,
+        "expected_power_from_circuit_w": 0.0521083640462945,
+        "limits": {
+          "kcl_current_rel": 1e-05,
+          "kcl_block_current_rel": 1e-05,
+          "power_identity_rel": 1e-05,
+          "complex_vi_consistency_rel": 1e-09
+        },
+        "finite_positive": true,
+        "loss_nonnegative": true,
+        "r_ac_ge_r_dc": true,
+        "kcl_current_ok": true,
+        "kcl_block_current_ok": true,
+        "power_identity_ok": true,
+        "complex_vi_consistency_ok": true,
+        "passed": true
+      },
+      "raw_files": [
+        {
+          "name": "a_3p6x0p07_f1000khz_mc0p010mm.ans",
+          "bytes": 1375389,
+          "sha256": "e660d0bb225261aa8e537d9e7e4527aa95c02af22ad7f4cba0a58b758c79845c",
+          "deleted": true
+        },
+        {
+          "name": "a_3p6x0p07_f1000khz_mc0p010mm.fem",
+          "bytes": 2000,
+          "sha256": "534406c91bea33e13eb17399a0c13e0fa9ea4c9aa2badecbdf11bb4bd3666432",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.09123219992034137,
+        "solve": 0.586505200015381,
+        "total": 1.2042960000690073
+      },
+      "error": null
+    },
+    {
+      "run_id": "b_10x0p5_f100khz_mc0p008mm",
+      "section_id": "b_10x0p5",
+      "required": true,
+      "level": "fine",
+      "width_mm": 10.0,
+      "thickness_mm": 0.5,
+      "frequency_khz": 100.0,
+      "frequency_hz": 100000.0,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "solved": true,
+      "mesh_copper_mm": 0.008,
+      "mesh_air_mm": 0.5,
+      "mesh": {
+        "nodes": 98060,
+        "elements": 195873
+      },
+      "skin_depth_m": 0.00020897231909955822,
+      "penetration_ratio_delta": 2.3926613924487814,
+      "mesh_over_skin_depth": 0.038282582279180494,
+      "r_dc_ohm": 0.0034479999999999997,
+      "r_dc_basis": "analytic 0 Hz: rho*depth/(w*t); R_ac/R_dc is independent of extrusion depth in 2-D",
+      "r_ac_ohm": 0.006616216921972007,
+      "x_ohm": 0.1973852561364582,
+      "r_ac_over_r_dc": 1.9188564158851529,
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.006616216921972007,
+          "im": 0.1973852561364582
+        },
+        "flux_linkage": {
+          "re": 3.141483920756342e-07,
+          "im": -2.314317709102338e-17
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.006616216921972007,
+        "im_ohm": 0.1973852561364582,
+        "magnitude_ohm": 0.19749611050958396,
+        "phase_deg": 88.08020397510485,
+        "equivalent_inductance_from_X_h": 3.141483920757719e-07,
+        "equivalent_inductance_from_flux_h": 3.141483920756342e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.003308108453756801,
+        "expected_power_from_circuit_w": 0.0033081084609860034,
+        "total_loss_block_integral_w": 0.003308108453756801,
+        "magnetic_energy_block_integral_j": 1.659592795440996e-09,
+        "block_total_current": {
+          "re": 0.9999999999995565,
+          "im": 4.330850533136089e-13
+        },
+        "copper_area_m2": 4.99999999999999e-06,
+        "aj_block_integral": {
+          "re": 3.141483920756341e-07,
+          "im": -2.314317065553398e-17
+        },
+        "power_basis": "time-average 0.5*Re(V*I*) for peak-current excitation; block integral type 4"
+      },
+      "one_d": {
+        "frequency_hz": 100000.0,
+        "skin_depth_m": 0.00020897231909955822,
+        "penetration_ratio_delta": 2.3926613924487814,
+        "f_r_symmetric_slab": 1.1689662195885322,
+        "f_r_symmetric_slab_layer_solver": 1.1689662195885369,
+        "f_r_dowell_m1": 2.3553389420275503,
+        "f_r_femm_2d": 1.9188564158851529,
+        "rel_diff_vs_symmetric_slab": 0.6414986025520709,
+        "rel_diff_vs_dowell_m1": -0.18531622704232092,
+        "between_1d_brackets": true
+      },
+      "checks": {
+        "kcl_current_residual_rel": 0.0,
+        "kcl_block_current_residual_rel": 6.199073800108629e-13,
+        "power_identity_rel": 2.1852979020955223e-09,
+        "complex_vi_consistency_rel": 0.0,
+        "block_resistive_loss_w": 0.003308108453756801,
+        "expected_power_from_circuit_w": 0.0033081084609860034,
+        "limits": {
+          "kcl_current_rel": 1e-05,
+          "kcl_block_current_rel": 1e-05,
+          "power_identity_rel": 1e-05,
+          "complex_vi_consistency_rel": 1e-09
+        },
+        "finite_positive": true,
+        "loss_nonnegative": true,
+        "r_ac_ge_r_dc": true,
+        "kcl_current_ok": true,
+        "kcl_block_current_ok": true,
+        "power_identity_ok": true,
+        "complex_vi_consistency_ok": true,
+        "passed": true
+      },
+      "raw_files": [
+        {
+          "name": "b_10x0p5_f100khz_mc0p008mm.ans",
+          "bytes": 14980146,
+          "sha256": "c7b6962e6fef2a13b8e97ec5b23c793fd63bc3a80eb2d24e5ee8df169293dc39",
+          "deleted": true
+        },
+        {
+          "name": "b_10x0p5_f100khz_mc0p008mm.fem",
+          "bytes": 1884,
+          "sha256": "d0c20cfe1a92eef67fcf2266a0086ab7f12563efe3c4603c4c83215089bdcead",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.09014380001462996,
+        "solve": 10.048040699912235,
+        "total": 13.870478000026196
+      },
+      "error": null
+    },
+    {
+      "run_id": "b_10x0p5_f1000khz_mc0p008mm",
+      "section_id": "b_10x0p5",
+      "required": true,
+      "level": "fine",
+      "width_mm": 10.0,
+      "thickness_mm": 0.5,
+      "frequency_khz": 1000.0,
+      "frequency_hz": 1000000.0,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "solved": true,
+      "mesh_copper_mm": 0.008,
+      "mesh_air_mm": 0.5,
+      "mesh": {
+        "nodes": 98060,
+        "elements": 195873
+      },
+      "skin_depth_m": 6.608284962821108e-05,
+      "penetration_ratio_delta": 7.566259669688149,
+      "mesh_over_skin_depth": 0.12106015471501037,
+      "r_dc_ohm": 0.0034479999999999997,
+      "r_dc_basis": "analytic 0 Hz: rho*depth/(w*t); R_ac/R_dc is independent of extrusion depth in 2-D",
+      "r_ac_ohm": 0.02022459932296131,
+      "x_ohm": 1.939402776216674,
+      "r_ac_over_r_dc": 5.865603051902933,
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.02022459932296131,
+          "im": 1.939402776216674
+        },
+        "flux_linkage": {
+          "re": 3.086655384770326e-07,
+          "im": 5.649245479212234e-18
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.02022459932296131,
+        "im_ohm": 1.939402776216674,
+        "magnitude_ohm": 1.9395082270551771,
+        "phase_deg": 89.40252628536025,
+        "equivalent_inductance_from_X_h": 3.0866553848102857e-07,
+        "equivalent_inductance_from_flux_h": 3.086655384770326e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.01011229965330258,
+        "expected_power_from_circuit_w": 0.010112299661480655,
+        "total_loss_block_integral_w": 0.01011229965330258,
+        "magnetic_energy_block_integral_j": 6.919613228824894e-10,
+        "block_total_current": {
+          "re": 0.9999999999867291,
+          "im": -2.660299082191496e-11
+        },
+        "copper_area_m2": 4.99999999999999e-06,
+        "aj_block_integral": {
+          "re": 3.086655384770326e-07,
+          "im": 5.649241963593657e-18
+        },
+        "power_basis": "time-average 0.5*Re(V*I*) for peak-current excitation; block integral type 4"
+      },
+      "one_d": {
+        "frequency_hz": 1000000.0,
+        "skin_depth_m": 6.608284962821108e-05,
+        "penetration_ratio_delta": 7.566259669688149,
+        "f_r_symmetric_slab": 3.7879960999053712,
+        "f_r_symmetric_slab_layer_solver": 3.78799609990547,
+        "f_r_dowell_m1": 7.566258474638214,
+        "f_r_femm_2d": 5.865603051902933,
+        "rel_diff_vs_symmetric_slab": 0.5484712489670891,
+        "rel_diff_vs_dowell_m1": -0.22476834864098397,
+        "between_1d_brackets": true
+      },
+      "checks": {
+        "kcl_current_residual_rel": 0.0,
+        "kcl_block_current_residual_rel": 2.972939566436056e-11,
+        "power_identity_rel": 8.087254937830414e-10,
+        "complex_vi_consistency_rel": 0.0,
+        "block_resistive_loss_w": 0.01011229965330258,
+        "expected_power_from_circuit_w": 0.010112299661480655,
+        "limits": {
+          "kcl_current_rel": 1e-05,
+          "kcl_block_current_rel": 1e-05,
+          "power_identity_rel": 1e-05,
+          "complex_vi_consistency_rel": 1e-09
+        },
+        "finite_positive": true,
+        "loss_nonnegative": true,
+        "r_ac_ge_r_dc": true,
+        "kcl_current_ok": true,
+        "kcl_block_current_ok": true,
+        "power_identity_ok": true,
+        "complex_vi_consistency_ok": true,
+        "passed": true
+      },
+      "raw_files": [
+        {
+          "name": "b_10x0p5_f1000khz_mc0p008mm.ans",
+          "bytes": 14985847,
+          "sha256": "d81a60ec41eca1ba5689d432f3f303abb05c7b091752a9871fd67107033ed33b",
+          "deleted": true
+        },
+        {
+          "name": "b_10x0p5_f1000khz_mc0p008mm.fem",
+          "bytes": 1885,
+          "sha256": "8b0a08a207975b0217295824931f26fbe750d568d2aa12a64685eab536552a20",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.11955789988860488,
+        "solve": 6.2446675999090075,
+        "total": 9.790927900001407
+      },
+      "error": null
+    },
+    {
+      "run_id": "b_10x0p5_f1000khz_mc0p010mm",
+      "section_id": "b_10x0p5",
+      "required": true,
+      "level": "coarse",
+      "width_mm": 10.0,
+      "thickness_mm": 0.5,
+      "frequency_khz": 1000.0,
+      "frequency_hz": 1000000.0,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "solved": true,
+      "mesh_copper_mm": 0.01,
+      "mesh_air_mm": 0.5,
+      "mesh": {
+        "nodes": 66102,
+        "elements": 131955
+      },
+      "skin_depth_m": 6.608284962821108e-05,
+      "penetration_ratio_delta": 7.566259669688149,
+      "mesh_over_skin_depth": 0.151325193393763,
+      "r_dc_ohm": 0.0034479999999999997,
+      "r_dc_basis": "analytic 0 Hz: rho*depth/(w*t); R_ac/R_dc is independent of extrusion depth in 2-D",
+      "r_ac_ohm": 0.02029200595486277,
+      "x_ohm": 1.939123427790734,
+      "r_ac_over_r_dc": 5.885152539113333,
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.02029200595486277,
+          "im": 1.939123427790734
+        },
+        "flux_linkage": {
+          "re": 3.086210788043435e-07,
+          "im": 3.388578372541004e-18
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.02029200595486277,
+        "im_ohm": 1.939123427790734,
+        "magnitude_ohm": 1.9392295979879635,
+        "phase_deg": 89.40044875629494,
+        "equivalent_inductance_from_X_h": 3.086210787981953e-07,
+        "equivalent_inductance_from_flux_h": 3.086210788043435e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.0101460029766564,
+        "expected_power_from_circuit_w": 0.010146002977431385,
+        "total_loss_block_integral_w": 0.0101460029766564,
+        "magnetic_energy_block_integral_j": 6.930890836684632e-10,
+        "block_total_current": {
+          "re": 1.00000000001979,
+          "im": -1.198809010595858e-11
+        },
+        "copper_area_m2": 4.999999999999983e-06,
+        "aj_block_integral": {
+          "re": 3.086210788043434e-07,
+          "im": 3.388578365977681e-18
+        },
+        "power_basis": "time-average 0.5*Re(V*I*) for peak-current excitation; block integral type 4"
+      },
+      "one_d": {
+        "frequency_hz": 1000000.0,
+        "skin_depth_m": 6.608284962821108e-05,
+        "penetration_ratio_delta": 7.566259669688149,
+        "f_r_symmetric_slab": 3.7879960999053712,
+        "f_r_symmetric_slab_layer_solver": 3.78799609990547,
+        "f_r_dowell_m1": 7.566258474638214,
+        "f_r_femm_2d": 5.885152539113333,
+        "rel_diff_vs_symmetric_slab": 0.5536321537554781,
+        "rel_diff_vs_dowell_m1": -0.22218457658562402,
+        "between_1d_brackets": true
+      },
+      "checks": {
+        "kcl_current_residual_rel": 0.0,
+        "kcl_block_current_residual_rel": 2.3137768362586008e-11,
+        "power_identity_rel": 7.638337775900811e-11,
+        "complex_vi_consistency_rel": 0.0,
+        "block_resistive_loss_w": 0.0101460029766564,
+        "expected_power_from_circuit_w": 0.010146002977431385,
+        "limits": {
+          "kcl_current_rel": 1e-05,
+          "kcl_block_current_rel": 1e-05,
+          "power_identity_rel": 1e-05,
+          "complex_vi_consistency_rel": 1e-09
+        },
+        "finite_positive": true,
+        "loss_nonnegative": true,
+        "r_ac_ge_r_dc": true,
+        "kcl_current_ok": true,
+        "kcl_block_current_ok": true,
+        "power_identity_ok": true,
+        "complex_vi_consistency_ok": true,
+        "passed": true
+      },
+      "raw_files": [
+        {
+          "name": "b_10x0p5_f1000khz_mc0p010mm.ans",
+          "bytes": 10060993,
+          "sha256": "dd4e5fcd05d2c7bc0d7049b356ea924ddd6d8ef785233fc4d800fa65fe7e1715",
+          "deleted": true
+        },
+        {
+          "name": "b_10x0p5_f1000khz_mc0p010mm.fem",
+          "bytes": 1868,
+          "sha256": "13b9c639b2e155d7af538b8d239159e87e20806e126972973268c9a5936133b4",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.08348369994200766,
+        "solve": 3.9927848000079393,
+        "total": 6.590788400033489
+      },
+      "error": null
+    },
+    {
+      "run_id": "a_3p6x0p07_f400khz_mc0p006mm",
+      "section_id": "a_3p6x0p07",
+      "required": false,
+      "level": "fine",
+      "width_mm": 3.6,
+      "thickness_mm": 0.07,
+      "frequency_khz": 400.0,
+      "frequency_hz": 400000.0,
+      "width_m": 0.0036000000000000003,
+      "thickness_m": 7.000000000000001e-05,
+      "solved": true,
+      "mesh_copper_mm": 0.006,
+      "mesh_air_mm": 0.5,
+      "mesh": {
+        "nodes": 16083,
+        "elements": 31919
+      },
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 0.6699451898856588,
+      "mesh_over_skin_depth": 0.05742387341877075,
+      "r_dc_ohm": 0.06841269841269841,
+      "r_dc_basis": "analytic 0 Hz: rho*depth/(w*t); R_ac/R_dc is independent of extrusion depth in 2-D",
+      "r_ac_ohm": 0.08911091618581898,
+      "x_ohm": 1.31880185018779,
+      "r_ac_over_r_dc": 1.302549354920324,
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.08911091618581898,
+          "im": 1.31880185018779
+        },
+        "flux_linkage": {
+          "re": 5.247345835399279e-07,
+          "im": 9.895359144431114e-18
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.08911091618581898,
+        "im_ohm": 1.31880185018779,
+        "magnitude_ohm": 1.321809016250916,
+        "phase_deg": 86.13442279327509,
+        "equivalent_inductance_from_X_h": 5.2473458354031e-07,
+        "equivalent_inductance_from_flux_h": 5.247345835399279e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.04455545810568575,
+        "expected_power_from_circuit_w": 0.04455545809290949,
+        "total_loss_block_integral_w": 0.04455545810568575,
+        "magnetic_energy_block_integral_j": 9.35897161504632e-10,
+        "block_total_current": {
+          "re": 0.999999999999309,
+          "im": 5.641361130407502e-13
+        },
+        "copper_area_m2": 2.520000000000008e-07,
+        "aj_block_integral": {
+          "re": 5.247345835399279e-07,
+          "im": 9.895355134543848e-18
+        },
+        "power_basis": "time-average 0.5*Re(V*I*) for peak-current excitation; block integral type 4"
+      },
+      "one_d": {
+        "frequency_hz": 400000.0,
+        "skin_depth_m": 0.00010448615954977911,
+        "penetration_ratio_delta": 0.6699451898856588,
+        "f_r_symmetric_slab": 1.001118603938253,
+        "f_r_symmetric_slab_layer_solver": 1.001118603938253,
+        "f_r_dowell_m1": 1.0177699556434934,
+        "f_r_femm_2d": 1.302549354920324,
+        "rel_diff_vs_symmetric_slab": 0.30109394610817036,
+        "rel_diff_vs_dowell_m1": 0.27980723708509997,
+        "between_1d_brackets": false
+      },
+      "checks": {
+        "kcl_current_residual_rel": 0.0,
+        "kcl_block_current_residual_rel": 8.920394824179707e-13,
+        "power_identity_rel": 2.867495872359597e-10,
+        "complex_vi_consistency_rel": 0.0,
+        "block_resistive_loss_w": 0.04455545810568575,
+        "expected_power_from_circuit_w": 0.04455545809290949,
+        "limits": {
+          "kcl_current_rel": 1e-05,
+          "kcl_block_current_rel": 1e-05,
+          "power_identity_rel": 1e-05,
+          "complex_vi_consistency_rel": 1e-09
+        },
+        "finite_positive": true,
+        "loss_nonnegative": true,
+        "r_ac_ge_r_dc": true,
+        "kcl_current_ok": true,
+        "kcl_block_current_ok": true,
+        "power_identity_ok": true,
+        "complex_vi_consistency_ok": true,
+        "passed": true
+      },
+      "raw_files": [
+        {
+          "name": "a_3p6x0p07_f400khz_mc0p006mm.ans",
+          "bytes": 2394734,
+          "sha256": "635fd8bd23642fca543c91f1cf8c4dbb20d0c2deb1b86bc2deca49085736f92c",
+          "deleted": true
+        },
+        {
+          "name": "a_3p6x0p07_f400khz_mc0p006mm.fem",
+          "bytes": 2016,
+          "sha256": "8c369f18d21c46cb87c3e4d8f57044ca84d7fc5860873fe755d6c5252b866f6b",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.09259779984131455,
+        "solve": 0.9972899002023041,
+        "total": 1.7617855998687446
+      },
+      "error": null
+    },
+    {
+      "run_id": "b_10x0p5_f400khz_mc0p008mm",
+      "section_id": "b_10x0p5",
+      "required": false,
+      "level": "fine",
+      "width_mm": 10.0,
+      "thickness_mm": 0.5,
+      "frequency_khz": 400.0,
+      "frequency_hz": 400000.0,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "solved": true,
+      "mesh_copper_mm": 0.008,
+      "mesh_air_mm": 0.5,
+      "mesh": {
+        "nodes": 98060,
+        "elements": 195873
+      },
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 4.785322784897563,
+      "mesh_over_skin_depth": 0.07656516455836099,
+      "r_dc_ohm": 0.0034479999999999997,
+      "r_dc_basis": "analytic 0 Hz: rho*depth/(w*t); R_ac/R_dc is independent of extrusion depth in 2-D",
+      "r_ac_ohm": 0.01275239889689412,
+      "x_ohm": 0.7804571531288897,
+      "r_ac_over_r_dc": 3.698491559424049,
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.01275239889689412,
+          "im": 0.7804571531288897
+        },
+        "flux_linkage": {
+          "re": 3.105340344793593e-07,
+          "im": 7.242386717433869e-18
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.01275239889689412,
+        "im_ohm": 0.7804571531288897,
+        "magnitude_ohm": 0.7805613310609723,
+        "phase_deg": 89.06389015955415,
+        "equivalent_inductance_from_X_h": 3.105340344797278e-07,
+        "equivalent_inductance_from_flux_h": 3.105340344793593e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.006376199458419347,
+        "expected_power_from_circuit_w": 0.00637619944844706,
+        "total_loss_block_integral_w": 0.006376199458419347,
+        "magnetic_energy_block_integral_j": 1.075448995706681e-09,
+        "block_total_current": {
+          "re": 0.9999999999988572,
+          "im": 2.254086623436217e-12
+        },
+        "copper_area_m2": 4.99999999999999e-06,
+        "aj_block_integral": {
+          "re": 3.105340344793593e-07,
+          "im": 7.242393324377453e-18
+        },
+        "power_basis": "time-average 0.5*Re(V*I*) for peak-current excitation; block integral type 4"
+      },
+      "one_d": {
+        "frequency_hz": 400000.0,
+        "skin_depth_m": 0.00010448615954977911,
+        "penetration_ratio_delta": 4.785322784897563,
+        "f_r_symmetric_slab": 2.3553389420275503,
+        "f_r_symmetric_slab_layer_solver": 2.3553389420275876,
+        "f_r_dowell_m1": 4.784565390008015,
+        "f_r_femm_2d": 3.698491559424049,
+        "rel_diff_vs_symmetric_slab": 0.5702587400182287,
+        "rel_diff_vs_dowell_m1": -0.22699529467234358,
+        "between_1d_brackets": true
+      },
+      "checks": {
+        "kcl_current_residual_rel": 0.0,
+        "kcl_block_current_residual_rel": 2.527209907708283e-12,
+        "power_identity_rel": 1.5639860336521126e-09,
+        "complex_vi_consistency_rel": 0.0,
+        "block_resistive_loss_w": 0.006376199458419347,
+        "expected_power_from_circuit_w": 0.00637619944844706,
+        "limits": {
+          "kcl_current_rel": 1e-05,
+          "kcl_block_current_rel": 1e-05,
+          "power_identity_rel": 1e-05,
+          "complex_vi_consistency_rel": 1e-09
+        },
+        "finite_positive": true,
+        "loss_nonnegative": true,
+        "r_ac_ge_r_dc": true,
+        "kcl_current_ok": true,
+        "kcl_block_current_ok": true,
+        "power_identity_ok": true,
+        "complex_vi_consistency_ok": true,
+        "passed": true
+      },
+      "raw_files": [
+        {
+          "name": "b_10x0p5_f400khz_mc0p008mm.ans",
+          "bytes": 14984575,
+          "sha256": "404a214f27c090b92a7d48861bb0cc2a73fe2fd2405e5ac99d80a9bb51e59f5e",
+          "deleted": true
+        },
+        {
+          "name": "b_10x0p5_f400khz_mc0p008mm.fem",
+          "bytes": 1884,
+          "sha256": "f777a5cbfa4ce59ac1d0c75e0633c0db8580be0b77663737042cd7c86644c377",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.11747109983116388,
+        "solve": 7.078454199945554,
+        "total": 10.791215599980205
+      },
+      "error": null
+    },
+    {
+      "run_id": "c_li2p56x0p08_f100khz_mc0p006mm",
+      "section_id": "c_li2p56x0p08",
+      "required": false,
+      "level": "fine",
+      "width_mm": 2.56,
+      "thickness_mm": 0.08,
+      "frequency_khz": 100.0,
+      "frequency_hz": 100000.0,
+      "width_m": 0.00256,
+      "thickness_m": 8e-05,
+      "solved": true,
+      "mesh_copper_mm": 0.006,
+      "mesh_air_mm": 0.5,
+      "mesh": {
+        "nodes": 13633,
+        "elements": 27018
+      },
+      "skin_depth_m": 0.00020897231909955822,
+      "penetration_ratio_delta": 0.382825822791805,
+      "mesh_over_skin_depth": 0.028711936709385374,
+      "r_dc_ohm": 0.08417968749999999,
+      "r_dc_basis": "analytic 0 Hz: rho*depth/(w*t); R_ac/R_dc is independent of extrusion depth in 2-D",
+      "r_ac_ohm": 0.08910913070341643,
+      "x_ohm": 0.3779572282483564,
+      "r_ac_over_r_dc": 1.0585585828340887,
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.08910913070341643,
+          "im": 0.3779572282483564
+        },
+        "flux_linkage": {
+          "re": 6.015376114404047e-07,
+          "im": -5.0040061768064e-17
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.08910913070341643,
+        "im_ohm": 0.3779572282483564,
+        "magnitude_ohm": 0.3883195894619518,
+        "phase_deg": 76.73391208869813,
+        "equivalent_inductance_from_X_h": 6.015376115303767e-07,
+        "equivalent_inductance_from_flux_h": 6.015376114404047e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.04455456534556447,
+        "expected_power_from_circuit_w": 0.044554565351708215,
+        "total_loss_block_integral_w": 0.04455456534556447,
+        "magnetic_energy_block_integral_j": 1.462962980265149e-09,
+        "block_total_current": {
+          "re": 0.9999999998696207,
+          "im": 8.141526350965609e-11
+        },
+        "copper_area_m2": 2.048000000000009e-07,
+        "aj_block_integral": {
+          "re": 6.015376114404047e-07,
+          "im": -5.004005868956271e-17
+        },
+        "power_basis": "time-average 0.5*Re(V*I*) for peak-current excitation; block integral type 4"
+      },
+      "one_d": {
+        "frequency_hz": 100000.0,
+        "skin_depth_m": 0.00020897231909955822,
+        "penetration_ratio_delta": 0.382825822791805,
+        "f_r_symmetric_slab": 1.000119319159209,
+        "f_r_symmetric_slab_layer_solver": 1.0001193191592088,
+        "f_r_dowell_m1": 1.0019076433800627,
+        "f_r_femm_2d": 1.0585585828340887,
+        "rel_diff_vs_symmetric_slab": 0.058432291582977275,
+        "rel_diff_vs_dowell_m1": 0.05654307543049263,
+        "between_1d_brackets": false
+      },
+      "checks": {
+        "kcl_current_residual_rel": 0.0,
+        "kcl_block_current_residual_rel": 1.537114092626346e-10,
+        "power_identity_rel": 1.3789260845165528e-10,
+        "complex_vi_consistency_rel": 0.0,
+        "block_resistive_loss_w": 0.04455456534556447,
+        "expected_power_from_circuit_w": 0.044554565351708215,
+        "limits": {
+          "kcl_current_rel": 1e-05,
+          "kcl_block_current_rel": 1e-05,
+          "power_identity_rel": 1e-05,
+          "complex_vi_consistency_rel": 1e-09
+        },
+        "finite_positive": true,
+        "loss_nonnegative": true,
+        "r_ac_ge_r_dc": true,
+        "kcl_current_ok": true,
+        "kcl_block_current_ok": true,
+        "power_identity_ok": true,
+        "complex_vi_consistency_ok": true,
+        "passed": true
+      },
+      "raw_files": [
+        {
+          "name": "c_li2p56x0p08_f100khz_mc0p006mm.ans",
+          "bytes": 2014087,
+          "sha256": "6b7d9536aa9188140b4ee8ee1ec4285bbd51fd5ed6e1261ff6a2bccb5b47fbea",
+          "deleted": true
+        },
+        {
+          "name": "c_li2p56x0p08_f100khz_mc0p006mm.fem",
+          "bytes": 1960,
+          "sha256": "74ab8055b683cf0538470effddcc02e7beae8c50592a9cb14343531fc4276808",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.10820449981838465,
+        "solve": 0.9740627000574023,
+        "total": 1.7049278998747468
+      },
+      "error": null
+    },
+    {
+      "run_id": "c_li2p56x0p08_f400khz_mc0p006mm",
+      "section_id": "c_li2p56x0p08",
+      "required": false,
+      "level": "fine",
+      "width_mm": 2.56,
+      "thickness_mm": 0.08,
+      "frequency_khz": 400.0,
+      "frequency_hz": 400000.0,
+      "width_m": 0.00256,
+      "thickness_m": 8e-05,
+      "solved": true,
+      "mesh_copper_mm": 0.006,
+      "mesh_air_mm": 0.5,
+      "mesh": {
+        "nodes": 13633,
+        "elements": 27018
+      },
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 0.76565164558361,
+      "mesh_over_skin_depth": 0.05742387341877075,
+      "r_dc_ohm": 0.08417968749999999,
+      "r_dc_basis": "analytic 0 Hz: rho*depth/(w*t); R_ac/R_dc is independent of extrusion depth in 2-D",
+      "r_ac_ohm": 0.1072200492563715,
+      "x_ohm": 1.484329672664581,
+      "r_ac_over_r_dc": 1.2737045294492393,
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.1072200492563715,
+          "im": 1.484329672664581
+        },
+        "flux_linkage": {
+          "re": 5.905960114535924e-07,
+          "im": -6.464957969103242e-18
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.1072200492563715,
+        "im_ohm": 1.484329672664581,
+        "magnitude_ohm": 1.4881971361735247,
+        "phase_deg": 85.86843483211675,
+        "equivalent_inductance_from_X_h": 5.905960114563576e-07,
+        "equivalent_inductance_from_flux_h": 5.905960114535924e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.05361002461715982,
+        "expected_power_from_circuit_w": 0.05361002462818575,
+        "total_loss_block_integral_w": 0.05361002461715982,
+        "magnetic_energy_block_integral_j": 1.419796513323324e-09,
+        "block_total_current": {
+          "re": 0.9999999999950572,
+          "im": -3.552949571123564e-12
+        },
+        "copper_area_m2": 2.048000000000009e-07,
+        "aj_block_integral": {
+          "re": 5.905960114535924e-07,
+          "im": -6.464965494104215e-18
+        },
+        "power_basis": "time-average 0.5*Re(V*I*) for peak-current excitation; block integral type 4"
+      },
+      "one_d": {
+        "frequency_hz": 400000.0,
+        "skin_depth_m": 0.00010448615954977911,
+        "penetration_ratio_delta": 0.76565164558361,
+        "f_r_symmetric_slab": 1.0019076433800633,
+        "f_r_symmetric_slab_layer_solver": 1.0019076433800629,
+        "f_r_dowell_m1": 1.0301528954338708,
+        "f_r_femm_2d": 1.2737045294492393,
+        "rel_diff_vs_symmetric_slab": 0.2712793817524283,
+        "rel_diff_vs_dowell_m1": 0.23642280198881696,
+        "between_1d_brackets": false
+      },
+      "checks": {
+        "kcl_current_residual_rel": 0.0,
+        "kcl_block_current_residual_rel": 6.0872784590078226e-12,
+        "power_identity_rel": 2.0566918678651867e-10,
+        "complex_vi_consistency_rel": 0.0,
+        "block_resistive_loss_w": 0.05361002461715982,
+        "expected_power_from_circuit_w": 0.05361002462818575,
+        "limits": {
+          "kcl_current_rel": 1e-05,
+          "kcl_block_current_rel": 1e-05,
+          "power_identity_rel": 1e-05,
+          "complex_vi_consistency_rel": 1e-09
+        },
+        "finite_positive": true,
+        "loss_nonnegative": true,
+        "r_ac_ge_r_dc": true,
+        "kcl_current_ok": true,
+        "kcl_block_current_ok": true,
+        "power_identity_ok": true,
+        "complex_vi_consistency_ok": true,
+        "passed": true
+      },
+      "raw_files": [
+        {
+          "name": "c_li2p56x0p08_f400khz_mc0p006mm.ans",
+          "bytes": 2015131,
+          "sha256": "0bd50a211ef7f6edab5b8958013876cb64d5bd7494d83c99da56ae032b82d5e7",
+          "deleted": true
+        },
+        {
+          "name": "c_li2p56x0p08_f400khz_mc0p006mm.fem",
+          "bytes": 1960,
+          "sha256": "45847cc854de6f4864535d247766e8dd31a4b334b7eab15012d210dfe3a074f5",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.09009330021217465,
+        "solve": 0.7669047000817955,
+        "total": 1.4634908000007272
+      },
+      "error": null
+    },
+    {
+      "run_id": "c_li2p56x0p08_f1000khz_mc0p006mm",
+      "section_id": "c_li2p56x0p08",
+      "required": false,
+      "level": "fine",
+      "width_mm": 2.56,
+      "thickness_mm": 0.08,
+      "frequency_khz": 1000.0,
+      "frequency_hz": 1000000.0,
+      "width_m": 0.00256,
+      "thickness_m": 8e-05,
+      "solved": true,
+      "mesh_copper_mm": 0.006,
+      "mesh_air_mm": 0.5,
+      "mesh": {
+        "nodes": 13633,
+        "elements": 27018
+      },
+      "skin_depth_m": 6.608284962821108e-05,
+      "penetration_ratio_delta": 1.210601547150104,
+      "mesh_over_skin_depth": 0.09079511603625778,
+      "r_dc_ohm": 0.08417968749999999,
+      "r_dc_basis": "analytic 0 Hz: rho*depth/(w*t); R_ac/R_dc is independent of extrusion depth in 2-D",
+      "r_ac_ohm": 0.1263136767802246,
+      "x_ohm": 3.678899744387705,
+      "r_ac_over_r_dc": 1.5005244202198376,
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.1263136767802246,
+          "im": 3.678899744387705
+        },
+        "flux_linkage": {
+          "re": 5.855150794568091e-07,
+          "im": -2.822043067624412e-18
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.1263136767802246,
+        "im_ohm": 3.678899744387705,
+        "magnitude_ohm": 3.6810675726204294,
+        "phase_deg": 88.03354286013129,
+        "equivalent_inductance_from_X_h": 5.855150794588135e-07,
+        "equivalent_inductance_from_flux_h": 5.855150794568091e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.06315683838685376,
+        "expected_power_from_circuit_w": 0.0631568383901123,
+        "total_loss_block_integral_w": 0.06315683838685376,
+        "magnetic_energy_block_integral_j": 1.347595207173817e-09,
+        "block_total_current": {
+          "re": 0.9999999999966791,
+          "im": 3.162744318590887e-12
+        },
+        "copper_area_m2": 2.048000000000009e-07,
+        "aj_block_integral": {
+          "re": 5.85515079456809e-07,
+          "im": -2.822048144606981e-18
+        },
+        "power_basis": "time-average 0.5*Re(V*I*) for peak-current excitation; block integral type 4"
+      },
+      "one_d": {
+        "frequency_hz": 1000000.0,
+        "skin_depth_m": 6.608284962821108e-05,
+        "penetration_ratio_delta": 1.210601547150104,
+        "f_r_symmetric_slab": 1.01187183715216,
+        "f_r_symmetric_slab_layer_solver": 1.0118718371521602,
+        "f_r_dowell_m1": 1.1765600730243977,
+        "f_r_femm_2d": 1.5005244202198376,
+        "rel_diff_vs_symmetric_slab": 0.4829194420935312,
+        "rel_diff_vs_dowell_m1": 0.2753487515199082,
+        "between_1d_brackets": false
+      },
+      "checks": {
+        "kcl_current_residual_rel": 0.0,
+        "kcl_block_current_residual_rel": 4.58599198995574e-12,
+        "power_identity_rel": 5.159429154326698e-11,
+        "complex_vi_consistency_rel": 0.0,
+        "block_resistive_loss_w": 0.06315683838685376,
+        "expected_power_from_circuit_w": 0.0631568383901123,
+        "limits": {
+          "kcl_current_rel": 1e-05,
+          "kcl_block_current_rel": 1e-05,
+          "power_identity_rel": 1e-05,
+          "complex_vi_consistency_rel": 1e-09
+        },
+        "finite_positive": true,
+        "loss_nonnegative": true,
+        "r_ac_ge_r_dc": true,
+        "kcl_current_ok": true,
+        "kcl_block_current_ok": true,
+        "power_identity_ok": true,
+        "complex_vi_consistency_ok": true,
+        "passed": true
+      },
+      "raw_files": [
+        {
+          "name": "c_li2p56x0p08_f1000khz_mc0p006mm.ans",
+          "bytes": 2015904,
+          "sha256": "db568eba6088737261ee9a9820bb59c76471e0dd1d9fe03dc16347810ead0927",
+          "deleted": true
+        },
+        {
+          "name": "c_li2p56x0p08_f1000khz_mc0p006mm.fem",
+          "bytes": 1961,
+          "sha256": "d1e0f349ab90cfed7cd517a0db57216f7a783a4d7e08c89f9e72d087bbf66791",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.10111809987574816,
+        "solve": 1.1364661999978125,
+        "total": 1.942560700001195
+      },
+      "error": null
+    },
+    {
+      "run_id": "c_li2p56x0p08_f1000khz_mc0p010mm",
+      "section_id": "c_li2p56x0p08",
+      "required": false,
+      "level": "coarse",
+      "width_mm": 2.56,
+      "thickness_mm": 0.08,
+      "frequency_khz": 1000.0,
+      "frequency_hz": 1000000.0,
+      "width_m": 0.00256,
+      "thickness_m": 8e-05,
+      "solved": true,
+      "mesh_copper_mm": 0.01,
+      "mesh_air_mm": 0.5,
+      "mesh": {
+        "nodes": 8376,
+        "elements": 16503
+      },
+      "skin_depth_m": 6.608284962821108e-05,
+      "penetration_ratio_delta": 1.210601547150104,
+      "mesh_over_skin_depth": 0.151325193393763,
+      "r_dc_ohm": 0.08417968749999999,
+      "r_dc_basis": "analytic 0 Hz: rho*depth/(w*t); R_ac/R_dc is independent of extrusion depth in 2-D",
+      "r_ac_ohm": 0.1268271070523201,
+      "x_ohm": 3.676488624228527,
+      "r_ac_over_r_dc": 1.5066236383013432,
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.1268271070523201,
+          "im": 3.676488624228527
+        },
+        "flux_linkage": {
+          "re": 5.851313377726748e-07,
+          "im": -2.469419496088596e-18
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.1268271070523201,
+        "im_ohm": 3.676488624228527,
+        "magnitude_ohm": 3.6786755387183887,
+        "phase_deg": 88.02426221092995,
+        "equivalent_inductance_from_X_h": 5.851313377670919e-07,
+        "equivalent_inductance_from_flux_h": 5.851313377726748e-07
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 0.06341355353462313,
+        "expected_power_from_circuit_w": 0.06341355352616004,
+        "total_loss_block_integral_w": 0.06341355353462313,
+        "magnetic_energy_block_integral_j": 1.345913283835534e-09,
+        "block_total_current": {
+          "re": 1.000000000009835,
+          "im": 8.484806234617271e-12
+        },
+        "copper_area_m2": 2.048000000000005e-07,
+        "aj_block_integral": {
+          "re": 5.851313377726748e-07,
+          "im": -2.469420646386635e-18
+        },
+        "power_basis": "time-average 0.5*Re(V*I*) for peak-current excitation; block integral type 4"
+      },
+      "one_d": {
+        "frequency_hz": 1000000.0,
+        "skin_depth_m": 6.608284962821108e-05,
+        "penetration_ratio_delta": 1.210601547150104,
+        "f_r_symmetric_slab": 1.01187183715216,
+        "f_r_symmetric_slab_layer_solver": 1.0118718371521602,
+        "f_r_dowell_m1": 1.1765600730243977,
+        "f_r_femm_2d": 1.5066236383013432,
+        "rel_diff_vs_symmetric_slab": 0.4889471007925532,
+        "rel_diff_vs_dowell_m1": 0.2805326925878957,
+        "between_1d_brackets": false
+      },
+      "checks": {
+        "kcl_current_residual_rel": 0.0,
+        "kcl_block_current_residual_rel": 1.2989210461071026e-11,
+        "power_identity_rel": 1.334587145530049e-10,
+        "complex_vi_consistency_rel": 0.0,
+        "block_resistive_loss_w": 0.06341355353462313,
+        "expected_power_from_circuit_w": 0.06341355352616004,
+        "limits": {
+          "kcl_current_rel": 1e-05,
+          "kcl_block_current_rel": 1e-05,
+          "power_identity_rel": 1e-05,
+          "complex_vi_consistency_rel": 1e-09
+        },
+        "finite_positive": true,
+        "loss_nonnegative": true,
+        "r_ac_ge_r_dc": true,
+        "kcl_current_ok": true,
+        "kcl_block_current_ok": true,
+        "power_identity_ok": true,
+        "complex_vi_consistency_ok": true,
+        "passed": true
+      },
+      "raw_files": [
+        {
+          "name": "c_li2p56x0p08_f1000khz_mc0p010mm.ans",
+          "bytes": 1209175,
+          "sha256": "5d63cf2aea939757c1c105362101641254c03737873f4c47ac46a135e87d1983",
+          "deleted": true
+        },
+        {
+          "name": "c_li2p56x0p08_f1000khz_mc0p010mm.fem",
+          "bytes": 1944,
+          "sha256": "cb3b2b2c12c096472d90a34f466734e693339ff3b1a02318ed11559049d3b80d",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.09771950007416308,
+        "solve": 0.5074106999672949,
+        "total": 1.0493572999257594
+      },
+      "error": null
+    }
+  ],
+  "summary": {
+    "runs_planned": 12,
+    "runs_recorded": 12,
+    "runs_solved": 12,
+    "runs_passed_checks": 12,
+    "required_run_ids": [
+      "a_3p6x0p07_f100khz_mc0p006mm",
+      "a_3p6x0p07_f1000khz_mc0p006mm",
+      "a_3p6x0p07_f1000khz_mc0p010mm",
+      "b_10x0p5_f100khz_mc0p008mm",
+      "b_10x0p5_f1000khz_mc0p008mm",
+      "b_10x0p5_f1000khz_mc0p010mm"
+    ],
+    "required_runs_present": 6,
+    "required_runs_passed": 6,
+    "missing_required_run_ids": [],
+    "skipped_run_ids": [],
+    "checks": {
+      "max_kcl_current_residual_rel": 0.0,
+      "max_kcl_block_current_residual_rel": 1.537114092626346e-10,
+      "max_power_identity_rel": 2.1852979020955223e-09,
+      "max_complex_vi_consistency_rel": 0.0,
+      "limits": {
+        "kcl_current_rel": 1e-05,
+        "kcl_block_current_rel": 1e-05,
+        "power_identity_rel": 1e-05,
+        "complex_vi_consistency_rel": 1e-09
+      },
+      "all_solved_cases_passed": true
+    },
+    "mesh": {
+      "nodes_min": 8376,
+      "nodes_max": 98060,
+      "elements_min": 16503,
+      "elements_max": 195873
+    },
+    "mesh_noise": [
+      {
+        "available": true,
+        "section_id": "a_3p6x0p07",
+        "frequency_khz": 1000.0,
+        "fine_run_id": "a_3p6x0p07_f1000khz_mc0p006mm",
+        "coarse_run_id": "a_3p6x0p07_f1000khz_mc0p010mm",
+        "fine_mesh_copper_mm": 0.006,
+        "coarse_mesh_copper_mm": 0.01,
+        "fine_mesh_over_skin_depth": 0.09079511603625778,
+        "coarse_mesh_over_skin_depth": 0.151325193393763,
+        "fine_nodes": 16083,
+        "fine_elements": 31919,
+        "coarse_nodes": 9487,
+        "coarse_elements": 18729,
+        "r_ac_fine_ohm": 0.103964816507236,
+        "r_ac_coarse_ohm": 0.104216728092589,
+        "relative_difference": 0.002423046505694189,
+        "signed_relative_difference": -0.002423046505694189,
+        "tolerance": 0.01,
+        "meets_tolerance": true,
+        "note": "two-level copper-mesh noise check only (fine vs coarse, same air mesh); not a multi-level convergence study"
+      },
+      {
+        "available": true,
+        "section_id": "b_10x0p5",
+        "frequency_khz": 1000.0,
+        "fine_run_id": "b_10x0p5_f1000khz_mc0p008mm",
+        "coarse_run_id": "b_10x0p5_f1000khz_mc0p010mm",
+        "fine_mesh_copper_mm": 0.008,
+        "coarse_mesh_copper_mm": 0.01,
+        "fine_mesh_over_skin_depth": 0.12106015471501037,
+        "coarse_mesh_over_skin_depth": 0.151325193393763,
+        "fine_nodes": 98060,
+        "fine_elements": 195873,
+        "coarse_nodes": 66102,
+        "coarse_elements": 131955,
+        "r_ac_fine_ohm": 0.02022459932296131,
+        "r_ac_coarse_ohm": 0.02029200595486277,
+        "relative_difference": 0.0033329032049071506,
+        "signed_relative_difference": -0.0033329032049071506,
+        "tolerance": 0.01,
+        "meets_tolerance": true,
+        "note": "two-level copper-mesh noise check only (fine vs coarse, same air mesh); not a multi-level convergence study"
+      },
+      {
+        "available": true,
+        "section_id": "c_li2p56x0p08",
+        "frequency_khz": 1000.0,
+        "fine_run_id": "c_li2p56x0p08_f1000khz_mc0p006mm",
+        "coarse_run_id": "c_li2p56x0p08_f1000khz_mc0p010mm",
+        "fine_mesh_copper_mm": 0.006,
+        "coarse_mesh_copper_mm": 0.01,
+        "fine_mesh_over_skin_depth": 0.09079511603625778,
+        "coarse_mesh_over_skin_depth": 0.151325193393763,
+        "fine_nodes": 13633,
+        "fine_elements": 27018,
+        "coarse_nodes": 8376,
+        "coarse_elements": 16503,
+        "r_ac_fine_ohm": 0.1263136767802246,
+        "r_ac_coarse_ohm": 0.1268271070523201,
+        "relative_difference": 0.004064724305261264,
+        "signed_relative_difference": -0.004064724305261264,
+        "tolerance": 0.01,
+        "meets_tolerance": true,
+        "note": "two-level copper-mesh noise check only (fine vs coarse, same air mesh); not a multi-level convergence study"
+      }
+    ],
+    "mesh_noise_summary": {
+      "required_sections": [
+        "a_3p6x0p07",
+        "b_10x0p5"
+      ],
+      "required_pairs_available": true,
+      "available_pairs": 3,
+      "max_relative_difference": 0.004064724305261264,
+      "tolerance_rel": 0.01,
+      "all_available_within_tolerance": true,
+      "mesh_noise_gating_ok": true
+    },
+    "frequency_monotonic": {
+      "pairs": [
+        {
+          "section_id": "a_3p6x0p07",
+          "f_lo_khz": 100.0,
+          "f_hi_khz": 400.0,
+          "ratio_lo": 1.0780326679992047,
+          "ratio_hi": 1.302549354920324,
+          "ordered": true
+        },
+        {
+          "section_id": "a_3p6x0p07",
+          "f_lo_khz": 400.0,
+          "f_hi_khz": 1000.0,
+          "ratio_lo": 1.302549354920324,
+          "ratio_hi": 1.5196713317763035,
+          "ordered": true
+        },
+        {
+          "section_id": "b_10x0p5",
+          "f_lo_khz": 100.0,
+          "f_hi_khz": 400.0,
+          "ratio_lo": 1.9188564158851529,
+          "ratio_hi": 3.698491559424049,
+          "ordered": true
+        },
+        {
+          "section_id": "b_10x0p5",
+          "f_lo_khz": 400.0,
+          "f_hi_khz": 1000.0,
+          "ratio_lo": 3.698491559424049,
+          "ratio_hi": 5.865603051902933,
+          "ordered": true
+        },
+        {
+          "section_id": "c_li2p56x0p08",
+          "f_lo_khz": 100.0,
+          "f_hi_khz": 400.0,
+          "ratio_lo": 1.0585585828340887,
+          "ratio_hi": 1.2737045294492393,
+          "ordered": true
+        },
+        {
+          "section_id": "c_li2p56x0p08",
+          "f_lo_khz": 400.0,
+          "f_hi_khz": 1000.0,
+          "ratio_lo": 1.2737045294492393,
+          "ratio_hi": 1.5005244202198376,
+          "ordered": true
+        }
+      ],
+      "pairs_checked": 6,
+      "pairs_ordered": 6,
+      "all_ok": true,
+      "failing": [],
+      "definition": "same section, fine mesh only: R_ac/R_dc(f_hi) > R_ac/R_dc(f_lo) for every adjacent frequency pair"
+    },
+    "skipped_runs": [],
+    "raw_cleanup": {
+      "policy": "raw .fem/.ans written under an ASCII temp dir, hashed (SHA-256) and size-recorded per run, then deleted; only this manifest is kept",
+      "temp_root": "D:\\Temp\\19863\\opencode\\femm_ac_1mhz_tmp",
+      "run_dir": "D:\\Temp\\19863\\opencode\\femm_ac_1mhz_tmp\\run_nxs_gffe",
+      "preexisting_entries_before_run": [],
+      "file_count": 24,
+      "total_bytes": 70848300,
+      "all_deleted": true,
+      "run_dir_exists_after_cleanup": false,
+      "temp_root_removed": true,
+      "temp_dir_exists_after_cleanup": false,
+      "completed": true
+    },
+    "limitations": [
+      "2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads, core or end effects.",
+      "No magnetic core, no neighbouring turns/layers and no explicit return conductor; the A = 0 air-box boundary (30 mm x 20 mm) closes the return flux, so winding-window proximity effect of a real multi-layer transformer is not represented.",
+      "Single series circuit with real prescribed peak current (1 A); only the self impedance Re(V/I), Im(V/I) of this isolated extrusion is read.",
+      "2-D planar linear extrusion with prescribed total current: R_dc = rho*depth/(w*t) and the AC resistance both scale linearly with depth, so R_ac/R_dc is independent of depth. depth = 1 m only fixes the absolute ohm scale (R_ac for a 1 m long foil = ohm per metre).",
+      "Finite-width edge crowding is included in 2-D, so the 2-D R_ac/R_dc need not equal either infinite-width 1-D slab value; the 1-D factors are reference brackets only, not truth and not a gating condition.",
+      "Mesh-noise check is two copper mesh levels at 1 MHz per section with a fixed 0.5 mm air mesh; it is not a multi-level convergence study and says nothing about 3-D accuracy.",
+      "1 MHz is at the upper edge of this first 1 MHz FEMM AC extension: results are verified only for the executed cases, meshes and geometry recorded here; no claim is made for other sections/frequencies.",
+      "Section C (2.56 mm x 0.08 mm) is a single-foil same-width/same-thickness reference for Li 2026 only; it is not an 8-layer 8-turn winding and cannot validate the Li 2026 54.3 mOhm total winding AC resistance benchmark (which stays CURATED_NOT_REPRODUCED).",
+      "Copper rho is fixed at the 20 degC value 1.724e-8 ohm*m; no thermal solve, temperature rise or temperature-dependent resistivity is modeled.",
+      "L2_FEMM_2D_AC research probe only: NOT a production AC adapter, NOT surrogate training data and NOT_RELEASED for hardware."
+    ]
+  },
+  "raw_cleanup": {
+    "policy": "raw .fem/.ans written under an ASCII temp dir, hashed (SHA-256) and size-recorded per run, then deleted; only this manifest is kept",
+    "temp_root": "D:\\Temp\\19863\\opencode\\femm_ac_1mhz_tmp",
+    "run_dir": "D:\\Temp\\19863\\opencode\\femm_ac_1mhz_tmp\\run_nxs_gffe",
+    "preexisting_entries_before_run": [],
+    "files": [
+      {
+        "name": "a_3p6x0p07_f1000khz_mc0p006mm.ans",
+        "bytes": 2395589,
+        "sha256": "730ee37aa67a16488ea8ba573b86082620f6687708ff6e98cc322cb016c9bd54",
+        "deleted": true
+      },
+      {
+        "name": "a_3p6x0p07_f1000khz_mc0p006mm.fem",
+        "bytes": 2017,
+        "sha256": "765fa9d0377d50bfb463b652c0be24bca8129ef8414d94762c86324e11b9b14e",
+        "deleted": true
+      },
+      {
+        "name": "a_3p6x0p07_f1000khz_mc0p010mm.ans",
+        "bytes": 1375389,
+        "sha256": "e660d0bb225261aa8e537d9e7e4527aa95c02af22ad7f4cba0a58b758c79845c",
+        "deleted": true
+      },
+      {
+        "name": "a_3p6x0p07_f1000khz_mc0p010mm.fem",
+        "bytes": 2000,
+        "sha256": "534406c91bea33e13eb17399a0c13e0fa9ea4c9aa2badecbdf11bb4bd3666432",
+        "deleted": true
+      },
+      {
+        "name": "a_3p6x0p07_f100khz_mc0p006mm.ans",
+        "bytes": 2393335,
+        "sha256": "e0e5c730011a1df5193e66d1ceb8c4b67d81c9c6eafb3e50e757fe9d44d9515f",
+        "deleted": true
+      },
+      {
+        "name": "a_3p6x0p07_f100khz_mc0p006mm.fem",
+        "bytes": 2016,
+        "sha256": "95f0db98a1e7bffd05d63e4a28421dca8354ee47fb07d16c8d75bbe99c722866",
+        "deleted": true
+      },
+      {
+        "name": "a_3p6x0p07_f400khz_mc0p006mm.ans",
+        "bytes": 2394734,
+        "sha256": "635fd8bd23642fca543c91f1cf8c4dbb20d0c2deb1b86bc2deca49085736f92c",
+        "deleted": true
+      },
+      {
+        "name": "a_3p6x0p07_f400khz_mc0p006mm.fem",
+        "bytes": 2016,
+        "sha256": "8c369f18d21c46cb87c3e4d8f57044ca84d7fc5860873fe755d6c5252b866f6b",
+        "deleted": true
+      },
+      {
+        "name": "b_10x0p5_f1000khz_mc0p008mm.ans",
+        "bytes": 14985847,
+        "sha256": "d81a60ec41eca1ba5689d432f3f303abb05c7b091752a9871fd67107033ed33b",
+        "deleted": true
+      },
+      {
+        "name": "b_10x0p5_f1000khz_mc0p008mm.fem",
+        "bytes": 1885,
+        "sha256": "8b0a08a207975b0217295824931f26fbe750d568d2aa12a64685eab536552a20",
+        "deleted": true
+      },
+      {
+        "name": "b_10x0p5_f1000khz_mc0p010mm.ans",
+        "bytes": 10060993,
+        "sha256": "dd4e5fcd05d2c7bc0d7049b356ea924ddd6d8ef785233fc4d800fa65fe7e1715",
+        "deleted": true
+      },
+      {
+        "name": "b_10x0p5_f1000khz_mc0p010mm.fem",
+        "bytes": 1868,
+        "sha256": "13b9c639b2e155d7af538b8d239159e87e20806e126972973268c9a5936133b4",
+        "deleted": true
+      },
+      {
+        "name": "b_10x0p5_f100khz_mc0p008mm.ans",
+        "bytes": 14980146,
+        "sha256": "c7b6962e6fef2a13b8e97ec5b23c793fd63bc3a80eb2d24e5ee8df169293dc39",
+        "deleted": true
+      },
+      {
+        "name": "b_10x0p5_f100khz_mc0p008mm.fem",
+        "bytes": 1884,
+        "sha256": "d0c20cfe1a92eef67fcf2266a0086ab7f12563efe3c4603c4c83215089bdcead",
+        "deleted": true
+      },
+      {
+        "name": "b_10x0p5_f400khz_mc0p008mm.ans",
+        "bytes": 14984575,
+        "sha256": "404a214f27c090b92a7d48861bb0cc2a73fe2fd2405e5ac99d80a9bb51e59f5e",
+        "deleted": true
+      },
+      {
+        "name": "b_10x0p5_f400khz_mc0p008mm.fem",
+        "bytes": 1884,
+        "sha256": "f777a5cbfa4ce59ac1d0c75e0633c0db8580be0b77663737042cd7c86644c377",
+        "deleted": true
+      },
+      {
+        "name": "c_li2p56x0p08_f1000khz_mc0p006mm.ans",
+        "bytes": 2015904,
+        "sha256": "db568eba6088737261ee9a9820bb59c76471e0dd1d9fe03dc16347810ead0927",
+        "deleted": true
+      },
+      {
+        "name": "c_li2p56x0p08_f1000khz_mc0p006mm.fem",
+        "bytes": 1961,
+        "sha256": "d1e0f349ab90cfed7cd517a0db57216f7a783a4d7e08c89f9e72d087bbf66791",
+        "deleted": true
+      },
+      {
+        "name": "c_li2p56x0p08_f1000khz_mc0p010mm.ans",
+        "bytes": 1209175,
+        "sha256": "5d63cf2aea939757c1c105362101641254c03737873f4c47ac46a135e87d1983",
+        "deleted": true
+      },
+      {
+        "name": "c_li2p56x0p08_f1000khz_mc0p010mm.fem",
+        "bytes": 1944,
+        "sha256": "cb3b2b2c12c096472d90a34f466734e693339ff3b1a02318ed11559049d3b80d",
+        "deleted": true
+      },
+      {
+        "name": "c_li2p56x0p08_f100khz_mc0p006mm.ans",
+        "bytes": 2014087,
+        "sha256": "6b7d9536aa9188140b4ee8ee1ec4285bbd51fd5ed6e1261ff6a2bccb5b47fbea",
+        "deleted": true
+      },
+      {
+        "name": "c_li2p56x0p08_f100khz_mc0p006mm.fem",
+        "bytes": 1960,
+        "sha256": "74ab8055b683cf0538470effddcc02e7beae8c50592a9cb14343531fc4276808",
+        "deleted": true
+      },
+      {
+        "name": "c_li2p56x0p08_f400khz_mc0p006mm.ans",
+        "bytes": 2015131,
+        "sha256": "0bd50a211ef7f6edab5b8958013876cb64d5bd7494d83c99da56ae032b82d5e7",
+        "deleted": true
+      },
+      {
+        "name": "c_li2p56x0p08_f400khz_mc0p006mm.fem",
+        "bytes": 1960,
+        "sha256": "45847cc854de6f4864535d247766e8dd31a4b334b7eab15012d210dfe3a074f5",
+        "deleted": true
+      }
+    ],
+    "file_count": 24,
+    "total_bytes": 70848300,
+    "all_deleted": true,
+    "run_dir_exists_after_cleanup": false,
+    "temp_root_removed": true,
+    "temp_dir_exists_after_cleanup": false,
+    "completed": true
+  },
+  "errors": [],
+  "status_rationale": "Real FEMM 4.2 planar time-harmonic magnetics solved 12/12 planned run(s) (required 6/6 passed; skipped=0); every recorded run passed finite/non-negative, R_ac >= R_dc, prescribed-current KCL, block-current KCL, power identity and complex V-I consistency gating checks; 1 MHz mesh-noise check passed for all available pairs and fine-mesh R_ac/R_dc increased monotonically with frequency. VERIFIED_LIVE_AC_1MHZ covers only this bounded 2-D single-foil research probe at the executed sections/frequencies, not Li 2026 8-layer total winding resistance.",
+  "limitations": [
+    "2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads, core or end effects.",
+    "No magnetic core, no neighbouring turns/layers and no explicit return conductor; the A = 0 air-box boundary (30 mm x 20 mm) closes the return flux, so winding-window proximity effect of a real multi-layer transformer is not represented.",
+    "Single series circuit with real prescribed peak current (1 A); only the self impedance Re(V/I), Im(V/I) of this isolated extrusion is read.",
+    "2-D planar linear extrusion with prescribed total current: R_dc = rho*depth/(w*t) and the AC resistance both scale linearly with depth, so R_ac/R_dc is independent of depth. depth = 1 m only fixes the absolute ohm scale (R_ac for a 1 m long foil = ohm per metre).",
+    "Finite-width edge crowding is included in 2-D, so the 2-D R_ac/R_dc need not equal either infinite-width 1-D slab value; the 1-D factors are reference brackets only, not truth and not a gating condition.",
+    "Mesh-noise check is two copper mesh levels at 1 MHz per section with a fixed 0.5 mm air mesh; it is not a multi-level convergence study and says nothing about 3-D accuracy.",
+    "1 MHz is at the upper edge of this first 1 MHz FEMM AC extension: results are verified only for the executed cases, meshes and geometry recorded here; no claim is made for other sections/frequencies.",
+    "Section C (2.56 mm x 0.08 mm) is a single-foil same-width/same-thickness reference for Li 2026 only; it is not an 8-layer 8-turn winding and cannot validate the Li 2026 54.3 mOhm total winding AC resistance benchmark (which stays CURATED_NOT_REPRODUCED).",
+    "Copper rho is fixed at the 20 degC value 1.724e-8 ohm*m; no thermal solve, temperature rise or temperature-dependent resistivity is modeled.",
+    "L2_FEMM_2D_AC research probe only: NOT a production AC adapter, NOT surrogate training data and NOT_RELEASED for hardware."
+  ],
+  "artifacts_written": {
+    "json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_ac_probe\\foil_1mhz_v016.json",
+    "md": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_ac_probe\\foil_1mhz_v016.md"
+  },
+  "timings_s": {
+    "session_enter_s": 66.3279307000339,
+    "cases_phase_s": 53.77689649979584,
+    "total_s": 120.43939530011266
+  }
+}

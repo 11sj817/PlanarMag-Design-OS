@@ -1,0 +1,5511 @@
+{
+ "schema_version": "external-benchmark-usability-v016",
+ "assessment_id": "external_benchmark_usability_v016",
+ "title": "External planar3d reference usability / computability assessment (V0.1.6)",
+ "scope": "Read-only classification of the V0.1.5 permissively licensed external planar3d reference manifest against current PM-DOS L0/L1 formula capabilities, with independent L0 recomputation only where inputs are complete and the formula is honest; approximate values are explicitly not validation.",
+ "source_manifest": {
+  "path": "datasets/external/planar3d_benchmarks_v015.json",
+  "sha256": "1f44ebd08c3238b07c2142ce13da2088bf6b3d466ea225aa6fe2384d548705a7",
+  "expected_sha256": "1f44ebd08c3238b07c2142ce13da2088bf6b3d466ea225aa6fe2384d548705a7",
+  "sha256_matches_expected": true,
+  "schema_version": "planar3d-benchmarks-v015",
+  "manifest_id": "planar3d_benchmarks_v015",
+  "generated_at": "2026-12-28T12:39:44Z",
+  "retrieved_at": "2026-12-28T12:39:44Z",
+  "dataset_count": 7,
+  "case_count": 114,
+  "manifest_local_file_count": 18,
+  "manifest_local_total_bytes": 307353,
+  "verified_local_files": [
+   {
+    "path": "planar3d/sources/FBW-open/data_README.md",
+    "bytes": 3808,
+    "sha256": "2a5913d6e3f8aa43c6b5f05eb48b5029e6219b483a0ce19b5bd167a9b4ccb298"
+   },
+   {
+    "path": "planar3d/sources/FBW-open/ansys_fr_vs_freq_fbw.tab",
+    "bytes": 30368,
+    "sha256": "28bda646353182b808053436adf2d4efd58626f233f46921172360e786c080f5"
+   },
+   {
+    "path": "planar3d/sources/FBW-open/ansys_fr_vs_freq_int.tab",
+    "bytes": 30388,
+    "sha256": "81b4cdeeafb10fae83f9f853d19bee8b9f337dab046359a39e68a5c6f3cabb0e"
+   },
+   {
+    "path": "planar3d/sources/kicad-pcb-magnetics/jlcpcb_8l_fasthenry_results.json",
+    "bytes": 104366,
+    "sha256": "f9773bdc607a016154f5858726085720d7749cc488f4bf7cc5c3b8cb553a6f21"
+   }
+  ]
+ },
+ "evidence_status": {
+  "external_reference_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+  "all_source_cases_unverified_external_reference": true,
+  "source_case_count": 114,
+  "hardware_status": "NOT_RELEASED",
+  "pm_dos_solver_run": false,
+  "network_used": false,
+  "source_files_modified": false
+ },
+ "vocabulary": {
+  "classification": {
+   "L0_EXACT_RECOMPUTED": "closed-form L0 identity reproduced independently (dimensionless factor only; not validation)",
+   "L0_APPROX_RECOMPUTED_RDC": "approximate idealised L0 R_dc recomputed from stated geometry (not validation; partial quantity only)",
+   "NOT_COMPUTABLE_WITH_CURRENT_L0": "reference value exists but inputs are missing or the quantity/geometry is outside current L0 scope",
+   "INPUT_ONLY_NO_REFERENCE_RESULT": "solver input configuration only; no reference result to compare against"
+  },
+  "inputs": {
+   "COMPLETE": "stated in the manifest/case (or directly derivable without further geometry assumptions)",
+   "PARTIAL": "partly stated / derivable only with an explicit idealisation or some fields absent",
+   "MISSING": "not stated in the pinned manifest/case",
+   "NOT_REQUIRED": "not needed for the reference quantity or for the attempted L0 recomputation"
+  },
+  "input_fields": [
+   "geometry",
+   "material",
+   "frequency",
+   "current",
+   "turns",
+   "length",
+   "temperature",
+   "reference_result"
+  ],
+  "reason_codes_used": [
+   "AMBIGUOUS_SPIRAL_SHAPE_OR_CONVENTION",
+   "BEYOND_L0_SCOPE_3D_OR_AC",
+   "BEYOND_L0_SCOPE_MULTISTRAND_MICROVIAS",
+   "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+   "MISSING_CURRENT_EXCITATION",
+   "MISSING_GEOMETRY",
+   "MISSING_LAYER_SEQUENCE_INPUTS_FOR_L1",
+   "MISSING_MATERIAL_TEMPERATURE",
+   "MISSING_REFERENCE_RESULT",
+   "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+   "MISSING_UNIT_OR_DEFINITION",
+   "MISSING_VIA_DIAMETER_AND_BARREL_LENGTH",
+   "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+   "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+  ],
+  "usable_for_codes_used": [
+   "EXTERNAL_SECONDARY_REFERENCE_ONLY",
+   "EXTERNAL_SYSTEM_LEVEL_REFERENCE_ONLY",
+   "EXTERNAL_TREND_REFERENCE_ONLY",
+   "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+   "FUTURE_MAXWELL3D_INPUT_TEMPLATE_REFERENCE",
+   "GEOMETRY_SANITY_REFERENCE_AFTER_UNIT_CONFIRMATION_ONLY",
+   "L0_RDC_APPROX_CHECK",
+   "L0_SYMMETRIC_SLAB_FACTOR_EXACT_CHECK",
+   "L1_DOWELL_M1_FACTOR_EXACT_CHECK"
+  ]
+ },
+ "summary": {
+  "dataset_count": 7,
+  "case_count": 114,
+  "classification_counts": {
+   "L0_EXACT_RECOMPUTED": 3,
+   "L0_APPROX_RECOMPUTED_RDC": 17,
+   "NOT_COMPUTABLE_WITH_CURRENT_L0": 91,
+   "INPUT_ONLY_NO_REFERENCE_RESULT": 3
+  },
+  "l0_recomputed_case_count": 20,
+  "exact_factor_case_count": 3,
+  "approx_rdc_case_count": 17,
+  "not_computable_reason_counts": {
+   "MISSING_MATERIAL_TEMPERATURE": 80,
+   "MISSING_GEOMETRY": 62,
+   "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT": 59,
+   "MISSING_CURRENT_EXCITATION": 50,
+   "MISSING_SOLVER_DIMENSION_SETUP_MESH": 48,
+   "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE": 28,
+   "NO_PM_DOS_L0_MODEL_FOR_QUANTITY": 26,
+   "BEYOND_L0_SCOPE_3D_OR_AC": 15,
+   "BEYOND_L0_SCOPE_MULTISTRAND_MICROVIAS": 5,
+   "AMBIGUOUS_SPIRAL_SHAPE_OR_CONVENTION": 1,
+   "MISSING_LAYER_SEQUENCE_INPUTS_FOR_L1": 1,
+   "MISSING_UNIT_OR_DEFINITION": 1,
+   "MISSING_VIA_DIAMETER_AND_BARREL_LENGTH": 1
+  },
+  "input_only_reason_counts": {
+   "MISSING_MATERIAL_TEMPERATURE": 3,
+   "MISSING_REFERENCE_RESULT": 3,
+   "MISSING_UNIT_OR_DEFINITION": 3
+  },
+  "not_computable_reason_counts_by_dataset": {
+   "kicad_pcb_magnetics_p66_p70_mhz_validation": {
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY": 25,
+    "MISSING_MATERIAL_TEMPERATURE": 22,
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE": 18,
+    "BEYOND_L0_SCOPE_3D_OR_AC": 15,
+    "MISSING_GEOMETRY": 9,
+    "MISSING_CURRENT_EXCITATION": 2,
+    "MISSING_LAYER_SEQUENCE_INPUTS_FOR_L1": 1
+   },
+   "kicad_pcb_magnetics_published_benchmarks": {
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT": 6,
+    "MISSING_GEOMETRY": 5,
+    "MISSING_MATERIAL_TEMPERATURE": 5,
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE": 5,
+    "AMBIGUOUS_SPIRAL_SHAPE_OR_CONVENTION": 1,
+    "MISSING_VIA_DIAMETER_AND_BARREL_LENGTH": 1
+   },
+   "fbw_open_ansys_fr_vs_freq_fbw": {
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT": 24,
+    "MISSING_CURRENT_EXCITATION": 24,
+    "MISSING_GEOMETRY": 24,
+    "MISSING_MATERIAL_TEMPERATURE": 24,
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH": 24
+   },
+   "fbw_open_ansys_fr_vs_freq_int": {
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT": 24,
+    "MISSING_CURRENT_EXCITATION": 24,
+    "MISSING_GEOMETRY": 24,
+    "MISSING_MATERIAL_TEMPERATURE": 24,
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH": 24
+   },
+   "litzgen_paper_coil_validation": {
+    "BEYOND_L0_SCOPE_MULTISTRAND_MICROVIAS": 5,
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT": 5,
+    "MISSING_MATERIAL_TEMPERATURE": 5,
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE": 5
+   },
+   "ansys_pyetk_planar_configs": {
+    "MISSING_UNIT_OR_DEFINITION": 1,
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY": 1
+   }
+  },
+  "usable_for_counts": {
+   "EXTERNAL_TREND_REFERENCE_ONLY": 96,
+   "L0_RDC_APPROX_CHECK": 17,
+   "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE": 16,
+   "EXTERNAL_SECONDARY_REFERENCE_ONLY": 5,
+   "FUTURE_MAXWELL3D_INPUT_TEMPLATE_REFERENCE": 3,
+   "L0_SYMMETRIC_SLAB_FACTOR_EXACT_CHECK": 3,
+   "EXTERNAL_SYSTEM_LEVEL_REFERENCE_ONLY": 2,
+   "L1_DOWELL_M1_FACTOR_EXACT_CHECK": 2,
+   "GEOMETRY_SANITY_REFERENCE_AFTER_UNIT_CONFIRMATION_ONLY": 1
+  },
+  "dataset_primary_usability": {
+   "kicad_pcb_magnetics_jlcpcb_8l_fasthenry": "PARTIAL_L0_APPROX_RDC_PLUS_FUTURE_3D_PEEC_REFERENCE",
+   "kicad_pcb_magnetics_p66_p70_mhz_validation": "MIXED_EXACT_L0_FACTOR_PLUS_APPROX_RDC_PLUS_SECONDARY_TREND_REFERENCE",
+   "kicad_pcb_magnetics_published_benchmarks": "EXTERNAL_TREND_AND_SYSTEM_LEVEL_REFERENCE_ONLY",
+   "fbw_open_ansys_fr_vs_freq_fbw": "EXTERNAL_TREND_REFERENCE_ONLY_ANSYS_SOLIDLOSS_SWEEP",
+   "fbw_open_ansys_fr_vs_freq_int": "EXTERNAL_TREND_REFERENCE_ONLY_ANSYS_SOLIDLOSS_SWEEP",
+   "litzgen_paper_coil_validation": "EXTERNAL_SECONDARY_REFERENCE_ONLY_MULTISTRAND_PCB_LITZ",
+   "ansys_pyetk_planar_configs": "SOLVER_INPUT_TEMPLATE_ONLY_NO_REFERENCE_RESULT"
+  },
+  "all_external_records_unverified_reference": true,
+  "hardware_status": "NOT_RELEASED",
+  "headline": [
+   "7 datasets / 114 cases classified; exact L0 factor 3, approximate L0 R_dc 17, not computable with current L0 91, input-only 3.",
+   "Only 20/114 cases admit an honest L0 recomputation (3 exact dimensionless P55 F_R identities, 16 approximate JLCPCB trace R_dc + 1 approximate P67 R_dc); none is validation of external data.",
+   "FBW-open .tab files are confirmed third-party ANSYS Maxwell SolidLoss sweeps (1-6 oz x 143 frequencies, 0.2-10000 kHz) but lack geometry, excitation, dimension, stackup and mesh; external trend reference only, not L3 validation.",
+   "litzgen (4-layer 4x4 PCB Litz, 944 microvias, secondary values) and PyETK (3 input configs + 1 unitless geometry assertion, no solved results) are reference/template only.",
+   "No qualifying external dataset was found for PM-DOS L2 DC via-crowding, L2 single-foil AC or L3 Maxwell 3D validation; hardware remains NOT_RELEASED."
+  ]
+ },
+ "recompute_summary": {
+  "recomputed_case_count": 20,
+  "exact_case_count": 3,
+  "approx_case_count": 17,
+  "p55_exact_symmetric_slab": {
+   "status": "EXACT_1D_IDENTITY_NOT_VALIDATION",
+   "rho_used_to_reconstruct_h_ohm_m": 1.7241e-08,
+   "note": "F_R depends only on Delta = h/delta, so the chosen rho cancels; h = delta_ratio * skin_depth(f, rho); symmetric slab uses eddy.slab_ac_resistance_factor(h/2, f, rho), one-sided m=1 uses dowell_foil_factor(h, f, 1, rho)",
+   "n_rows": 4,
+   "max_abs_rel_diff_symmetric_l0_vs_exact_fb": 2.2167208448282511e-16,
+   "max_abs_rel_diff_dowell_m1_l0_vs_stored": 3.2552792035239335e-16,
+   "tolerance": 1e-06,
+   "rows": [
+    {
+     "freq_hz": 500000.0,
+     "delta_ratio": 0.741747553954996,
+     "thickness_for_delta_m": 6.932222254739392e-05,
+     "fr_symmetric_slab_l0": 1.0016805022746786,
+     "fr_exact_fb_stored": 1.0016805022746789,
+     "rel_diff_symmetric_l0_vs_exact_fb": -2.2167208448282511e-16,
+     "fr_dowell_m1_l0": 1.0266009200833306,
+     "fr_dowell_m10_stored": 1.0266009200833308,
+     "rel_diff_dowell_m1_l0_vs_stored": -2.162910636267573e-16,
+     "fr_dowell_m05_stored": 1.0016805022746789
+    },
+    {
+     "freq_hz": 1000000.0,
+     "delta_ratio": 1.0489894506602244,
+     "thickness_for_delta_m": 6.932222254739391e-05,
+     "fr_symmetric_slab_l0": 1.006707520376692,
+     "fr_exact_fb_stored": 1.006707520376692,
+     "rel_diff_symmetric_l0_vs_exact_fb": 0.0,
+     "fr_dowell_m1_l0": 1.1028992875758865,
+     "fr_dowell_m10_stored": 1.1028992875758867,
+     "rel_diff_dowell_m1_l0_vs_stored": -2.0132808809140987e-16,
+     "fr_dowell_m05_stored": 1.006707520376692
+    },
+    {
+     "freq_hz": 2000000.0,
+     "delta_ratio": 1.483495107909992,
+     "thickness_for_delta_m": 6.932222254739392e-05,
+     "fr_symmetric_slab_l0": 1.0266009200833308,
+     "fr_exact_fb_stored": 1.026600920083331,
+     "rel_diff_symmetric_l0_vs_exact_fb": -2.1629106362675726e-16,
+     "fr_dowell_m1_l0": 1.3642123519522484,
+     "fr_dowell_m10_stored": 1.364212351952248,
+     "rel_diff_dowell_m1_l0_vs_stored": 3.2552792035239335e-16,
+     "fr_dowell_m05_stored": 1.0266009200833304
+    },
+    {
+     "freq_hz": 5000000.0,
+     "delta_ratio": 2.3456117193564237,
+     "thickness_for_delta_m": 6.932222254739391e-05,
+     "fr_symmetric_slab_l0": 1.156921108887556,
+     "fr_exact_fb_stored": 1.1569211088875562,
+     "rel_diff_symmetric_l0_vs_exact_fb": -1.9192717914753887e-16,
+     "fr_dowell_m1_l0": 2.301292268061696,
+     "fr_dowell_m10_stored": 2.301292268061696,
+     "rel_diff_dowell_m1_l0_vs_stored": 0.0,
+     "fr_dowell_m05_stored": 1.156921108887556
+    }
+   ]
+  },
+  "jlcpcb_trace_rdc_approx": {
+   "status": "APPROXIMATE_L0_NOT_VALIDATION",
+   "n_cases": 16,
+   "vs_jlc_analytic_pred": {
+    "n": 16,
+    "mean_signed_pct": -0.9136569427236738,
+    "mean_abs_pct": 1.6853538556538383,
+    "median_abs_pct": 1.1821440319812966,
+    "max_abs_pct": 5.35571464413053,
+    "max_abs_case_id": "kicad_jlcpcb8l__L_circle_lowDCR_25x25mm_N10",
+    "min_signed_pct": -5.35571464413053,
+    "max_signed_pct": 4.273402674591417
+   },
+   "vs_fasthenry_rdc": {
+    "n": 16,
+    "mean_signed_pct": -1.709414473465419,
+    "mean_abs_pct": 1.7844588240734949,
+    "median_abs_pct": 0.44681544530280753,
+    "max_abs_pct": 8.616186921664914,
+    "max_abs_case_id": "kicad_jlcpcb8l__L_circle_lowDCR_12.5x12.5mm_N4",
+    "min_signed_pct": -8.616186921664914,
+    "max_signed_pct": 0.4901597291966049
+   },
+   "by_shape": {
+    "rect": {
+     "n": 8,
+     "vs_jlc_analytic_pred": {
+      "n": 8,
+      "mean_signed_pct": 0.6500298279097699,
+      "mean_abs_pct": 0.893363997950559,
+      "median_abs_pct": 0.2860536634485731,
+      "max_abs_pct": 4.273402674591417,
+      "max_abs_case_id": "kicad_jlcpcb8l__L_rect_lowDCR_12.5x12.5mm_N4",
+      "min_signed_pct": -0.31653611329218967,
+      "max_signed_pct": 4.273402674591417
+     },
+     "vs_fasthenry_rdc": {
+      "n": 8,
+      "mean_signed_pct": -0.14177836557179876,
+      "mean_abs_pct": 0.29186706678795027,
+      "median_abs_pct": 0.28749321731619193,
+      "max_abs_pct": 0.4901597291966049,
+      "max_abs_case_id": "kicad_jlcpcb8l__L_rect_lowDCR_12.5x12.5mm_N4",
+      "min_signed_pct": -0.4034711614090102,
+      "max_signed_pct": 0.4901597291966049
+     }
+    },
+    "circle": {
+     "n": 8,
+     "vs_jlc_analytic_pred": {
+      "n": 8,
+      "mean_signed_pct": -2.4773437133571177,
+      "mean_abs_pct": 2.4773437133571177,
+      "median_abs_pct": 2.211568418684201,
+      "max_abs_pct": 5.35571464413053,
+      "max_abs_case_id": "kicad_jlcpcb8l__L_circle_lowDCR_25x25mm_N10",
+      "min_signed_pct": -5.35571464413053,
+      "max_signed_pct": -0.705920851924408
+     },
+     "vs_fasthenry_rdc": {
+      "n": 8,
+      "mean_signed_pct": -3.2770505813590396,
+      "mean_abs_pct": 3.2770505813590396,
+      "median_abs_pct": 2.5826687540126514,
+      "max_abs_pct": 8.616186921664914,
+      "max_abs_case_id": "kicad_jlcpcb8l__L_circle_lowDCR_12.5x12.5mm_N4",
+      "min_signed_pct": -8.616186921664914,
+      "max_signed_pct": -0.19805004034984144
+     }
+    }
+   }
+  },
+  "p67_rdc_approx": {
+   "kind": "approximate_L0_spiral_dc_resistance",
+   "approximate": true,
+   "validation": false,
+   "formula": "L = 4*N*(S - w - (w+s)*(N-1)); R_dc = foil_dc_resistance(L, w, t_cu, copper_resistivity(T))",
+   "geometry_source": "manifest dataset caveats: 1-layer 17-turn square spiral 51 mm OD, 1 mm w, 0.25 mm s, 140 um Cu; upstream_notes: 25 C IEC 60028 Cu",
+   "geometry": {
+    "layers": 1,
+    "turns": 17,
+    "outer_side_m": 0.051,
+    "track_width_m": 0.001,
+    "spacing_m": 0.00025,
+    "copper_thickness_m": 0.00014,
+    "temperature_c": 25.0,
+    "rho_20_ohm_m": 1.7241e-08,
+    "alpha_20_per_k": 0.00393
+   },
+   "centerline_length_m": 2.0399999999999996,
+   "rho_ohm_m": 1.7579785649999998e-08,
+   "r_dc_l0_ohm": 0.2561625909,
+   "reference_measured_ohm": 0.25,
+   "rel_err_vs_reference_measured_pct": 2.4650363599999947,
+   "fasthenry_rdc_ohm": 0.256082,
+   "rel_err_vs_fasthenry_pct": 0.03147073984114872,
+   "repo_analytic_engine_ohm": 0.2560841097140625,
+   "rel_err_vs_repo_analytic_engine_pct": 0.030646644192463563,
+   "assumptions": [
+    "ideal uniform-pitch square spiral centreline; no terminal leads, etching or via/port geometry",
+    "R_dc is unaffected by the ground plane and skin effect in the 1-D idealisation"
+   ]
+  },
+  "spiral2l_ambiguity_sensitivity": {
+   "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "reason": "spiral shape (square vs circular) and turn/layer termination convention are not recorded; no unique honest L0 value",
+   "assumed_copper_thickness_um": 70.0,
+   "rho_ohm_m": 1.7579785649999998e-08,
+   "square_convention_rdc_ohm": 0.26453391740000004,
+   "square_convention_rel_err_pct": 0.20224143939394998,
+   "circle_convention_rdc_ohm": 0.2077644528822923,
+   "circle_convention_rel_err_pct": -21.30134360519231,
+   "reference_rdc_ohm": 0.264,
+   "note": "sensitivity only; the square convention matching the reference must NOT be selected post hoc"
+  }
+ },
+ "fbw_open_cross_winding": {
+  "selected_case_frequencies_khz": [
+   0.2,
+   100.237446725454,
+   1000.0,
+   10000.0
+  ],
+  "by_oz": [
+   {
+    "oz": 1,
+    "first_loss_w_fbw": 6.37035753132554,
+    "first_loss_w_int": 6.95352162782942,
+    "int_over_fbw_loss_ratio_at_selected_freqs": {
+     "0.2": 1.0915433856947956,
+     "100.237446725454": 1.0917443566532634,
+     "1000.0": 1.0954797713376074,
+     "10000.0": 1.378458034837025
+    }
+   },
+   {
+    "oz": 2,
+    "first_loss_w_fbw": 3.19760360999626,
+    "first_loss_w_int": 3.49155693187164,
+    "int_over_fbw_loss_ratio_at_selected_freqs": {
+     "0.2": 1.091929256320712,
+     "100.237446725454": 1.0927133307889974,
+     "1000.0": 1.148965638436752,
+     "10000.0": 2.1121580735034033
+    }
+   },
+   {
+    "oz": 3,
+    "first_loss_w_fbw": 2.1345318003947,
+    "first_loss_w_int": 2.33102795141603,
+    "int_over_fbw_loss_ratio_at_selected_freqs": {
+     "0.2": 1.0920558555206326,
+     "100.237446725454": 1.095261038179861,
+     "1000.0": 1.3412574723459418,
+     "10000.0": 2.0295702348939
+    }
+   },
+   {
+    "oz": 4,
+    "first_loss_w_fbw": 1.60196276356295,
+    "first_loss_w_int": 1.74953088936989,
+    "int_over_fbw_loss_ratio_at_selected_freqs": {
+     "0.2": 1.0921170761040233,
+     "100.237446725454": 1.1017760453808703,
+     "1000.0": 1.666279508027711,
+     "10000.0": 1.9730206475664882
+    }
+   },
+   {
+    "oz": 5,
+    "first_loss_w_fbw": 1.28209009919186,
+    "first_loss_w_int": 1.40023767527213,
+    "int_over_fbw_loss_ratio_at_selected_freqs": {
+     "0.2": 1.0921523192127776,
+     "100.237446725454": 1.1152283715270435,
+     "1000.0": 1.9629195653561071,
+     "10000.0": 1.976262268945009
+    }
+   },
+   {
+    "oz": 6,
+    "first_loss_w_fbw": 1.06870351073321,
+    "first_loss_w_int": 1.16721068785488,
+    "int_over_fbw_loss_ratio_at_selected_freqs": {
+     "0.2": 1.0921744675977407,
+     "100.237446725454": 1.1390415586049139,
+     "1000.0": 2.117352577409666,
+     "10000.0": 1.9794402373146998
+    }
+   }
+  ],
+  "low_frequency_int_over_fbw_ratio_min": 1.0915433856947956,
+  "low_frequency_int_over_fbw_ratio_max": 1.0921744675977407,
+  "observation": "At the first frequency (0.2 kHz) the INT table is a near-constant factor above FBW across oz, which suggests the two winding models differ in DC conductor geometry/series turns (undocumented); absolute cross-winding ratios are therefore not like-for-like either. Only within-table frequency/copper-weight trends and the qualitative relative shift with frequency are usable as external trend reference."
+ },
+ "validation_alignment": [
+  {
+   "pm_dos_capability": "L0_conductor_R_dc (foil + spiral-length approximation)",
+   "tier": "L0",
+   "usable_external_cases": 17,
+   "how_usable": "16 JLCPCB 8-layer spiral traces (ideal uniform-pitch length + foil_dc_resistance) and 1 P67 single-layer square spiral; approximate geometry check only",
+   "limits": "no via barrels (diameter/barrel length missing); ideal length ignores leads/transitions/etching; errors are idealisation errors, not validation of external data"
+  },
+  {
+   "pm_dos_capability": "L0_symmetric_slab_F_R and L1_Dowell_m1_factor",
+   "tier": "L0/L1",
+   "usable_external_cases": 3,
+   "how_usable": "3 P55 exact 1-D rows (1 MHz, 5 MHz, 2 MHz centre-layer reference) reproduce to machine precision via eddy.slab_ac_resistance_factor(h/2,f,rho); 4 P55 context rows also reproduce Dowell m=1 via dowell_foil_factor",
+   "limits": "dimensionless closed-form identity only; no absolute R_ac/loss (no thickness/width/length/current); not experimental evidence"
+  },
+  {
+   "pm_dos_capability": "L1_Dowell multi-layer / arbitrary layer sequence",
+   "tier": "L1",
+   "usable_external_cases": 0,
+   "how_usable": "none pointwise; P64 layer-sequence ratio and FBW vs INT interleaving trend are reference-only motivation",
+   "limits": "P64 lacks foil widths/thicknesses/layer currents in the manifest; FBW lacks geometry/current/dimension; kicad multi-layer spirals are 3-D PEEC with AC skipped or known 1-D failure"
+  },
+  {
+   "pm_dos_capability": "L2_FEMM_2D_DC_current_flow_and_via_crowding",
+   "tier": "L2",
+   "usable_external_cases": 0,
+   "how_usable": "none: planar3d contains no qualifying PCB-via 3-D FEM or measured via current-crowding dataset",
+   "limits": "litzgen 0.83 mOhm/via is a third-party model value with skin correction, not crowding data; JLC via geometry missing"
+  },
+  {
+   "pm_dos_capability": "L2_FEMM_2D_AC_single_foil_probe",
+   "tier": "L2",
+   "usable_external_cases": 0,
+   "how_usable": "none same-geometry; kicad P67/P69/P70 AC rows and litzgen ESR are different geometries (spirals/ground plane/Litz) and are external trend/motivation only",
+   "limits": "no external single-foil 10x0.5 mm coupon at 0/100/400 kHz; FBW lacks geometry"
+  },
+  {
+   "pm_dos_capability": "L3_Maxwell_3D_eddy_current/3D_winding",
+   "tier": "L3",
+   "usable_external_cases": 0,
+   "how_usable": "none as reproducible validation; FBW-open .tab are third-party ANSYS SolidLoss sweeps with undocumented dimension/stackup/excitation/mesh; PyETK gives input configs only; litzgen values are secondary",
+   "limits": "no same-geometry Maxwell 3-D benchmark with settings/mesh/convergence; do not label any of these as L3 validation"
+  },
+  {
+   "pm_dos_capability": "L4_experiment",
+   "tier": "L4",
+   "usable_external_cases": 0,
+   "how_usable": "secondary citations only: litzgen ESR/L/Q table (paper + HFSS + third-party model), P67 VNA / Ouyang 2012 impedance-analyzer transcriptions",
+   "limits": "no primary raw measurement files; values remain UNVERIFIED_EXTERNAL_REFERENCE"
+  },
+  {
+   "pm_dos_capability": "Future_FastHenry_3D_PEEC_crosscheck",
+   "tier": "future 3-D PEEC (not PM-DOS tier)",
+   "usable_external_cases": 16,
+   "how_usable": "16 JLCPCB air-core 8-layer spirals (L, R_dc, R_ac at 100 kHz/1 MHz/5 MHz where available) as geometry seeds for an independent 3-D PEEC cross-check after resolving via geometry/stackup discrepancies",
+   "limits": "PEEC not FEM/measurement; external values not re-run; not applicable to cores/gaps/core loss"
+  },
+  {
+   "pm_dos_capability": "Future_Maxwell_3D_input_template",
+   "tier": "future L3 setup",
+   "usable_external_cases": 3,
+   "how_usable": "PyETK EP20 / EI14 / RM12 planar-rectangular input configs (layers, widths, turns, sweep, conductivity, materials) as a starting point for solver-neutral geometry",
+   "limits": "input templates only; units inferred; no solved results; requires explicit PM-DOS solver settings/mesh/convergence before any claim"
+  }
+ ],
+ "datasets": [
+  {
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "title": "JLCPCB 8-layer 2 oz planar spiral benchmark: analytic model vs FastHenry 3.0.1 (16 cases)",
+   "source_repo": "johnatmorlock/kicad-pcb-magnetics",
+   "commit": "208a79489a2ba72296f2033d8a19f99e55ad7ccf",
+   "license": "MIT",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL (FastHenry 3.0.1 magnetoquasistatic PEEC; not FEM, not measurement)",
+   "case_count": 16,
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "classification_counts": {
+    "L0_APPROX_RECOMPUTED_RDC": 16
+   },
+   "primary_usability": "PARTIAL_L0_APPROX_RDC_PLUS_FUTURE_3D_PEEC_REFERENCE",
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_usable_for": [
+    "TRAINING_DATA_OR_SURROGATE_TARGET",
+    "L2_DC_SURROGATE_DATASET",
+    "L3_MAXWELL_VALIDATION",
+    "HARDWARE_FABRICATION_OR_RELEASE",
+    "L0_OR_L1_AC_LOSS_VALIDATION",
+    "L0_INDUCTANCE_VALIDATION",
+    "VIA_BARREL_RECOMPUTE",
+    "FEM_VALIDATION"
+   ],
+   "missing_inputs_summary": [
+    "via finished diameter, effective barrel length and via count on the DC path (only 25 um plating and a single-via reference R are given)",
+    "exact upstream spiral layout / inner-window convention / leads / layer transitions / corner geometry (manifest gives shape, outer size, turns, w, s, layers)",
+    "dielectric gaps conflict between README (180/120/260/120/260/120/180 um) and results.json meta (130/260/130/260/130/260/130 um)"
+   ],
+   "inputs_context": {
+    "layers": 8,
+    "copper_thickness_um": 70.0,
+    "copper_rho_20_ohm_m": 1.7241e-08,
+    "alpha_20_per_k": 0.00393,
+    "temperature_c": 20.0,
+    "via_plating_um": 25.0,
+    "frequencies_hz": [
+     0,
+     100000.0,
+     1000000.0,
+     5000000.0
+    ]
+   },
+   "stackup_dielectric_gap_discrepancy": {
+    "readme_stated_gaps_um": [
+     180.0,
+     120.0,
+     260.0,
+     120.0,
+     260.0,
+     120.0,
+     180.0
+    ],
+    "results_meta_gaps_um": [
+     130.0,
+     260.0,
+     130.0,
+     260.0,
+     130.0,
+     260.0,
+     130.0
+    ],
+    "affects_dc_trace_approximation": false,
+    "note": "README.md lists dielectric gaps 180/120/260/120/260/120/180 um while results.json meta records [130,260,130,260,130,260,130] um; both are recorded verbatim and neither was resolved here."
+   },
+   "via_accounting": {
+    "reference_via_barrel_R_mohm": 1.2090443739536707,
+    "upstream_n_vias_values": [
+     9
+    ],
+    "upstream_via_barrels_in_series_values": [
+     7
+    ],
+    "stored_total_minus_trace_over_via_barrel_R_min_max": [
+     0.9999999999915633,
+     1.0000000000005902
+    ],
+    "note": "In the wrapped upstream results every case stores R_dc_pred_plus_vias - R_dc_pred = 1.0 x via_barrel_R, while the same cases list n_vias=9 and via_barrels_in_series=7. The DC-path via count is therefore ambiguous; the L0 trace approximation is compared with traces-only R_dc_pred and with FastHenry R_dc_fh (which includes vias)."
+   },
+   "l0_approx_trace_rdc": {
+    "status": "APPROXIMATE_L0_NOT_VALIDATION",
+    "n_cases": 16,
+    "formula_rect": "L_layer = 4*N*(S - w - (w+s)*(N-1))",
+    "formula_circle": "L_layer = pi*N*(D - w - (w+s)*(N-1))",
+    "resistance_formula": "R_dc_trace = rho(T) * layers * L_layer / (w * t_cu); rho from analytical.conductor.copper_resistivity, R from foil_dc_resistance",
+    "assumptions": [
+     "ideal uniform-pitch square/rectangular or circular spiral per layer, all 8 layers identical and in series",
+     "no leads, inter-layer transitions, vias, corner etching, inner-window offset or skin/proximity effect",
+     "comparison vs R_dc_pred_mohm is like-for-like traces-only; comparison vs R_dc_fh_mohm includes the FastHenry via barrels (via share <= ~0.5%)"
+    ],
+    "vs_jlc_analytic_pred": {
+     "n": 16,
+     "mean_signed_pct": -0.9136569427236738,
+     "mean_abs_pct": 1.6853538556538383,
+     "median_abs_pct": 1.1821440319812966,
+     "max_abs_pct": 5.35571464413053,
+     "max_abs_case_id": "kicad_jlcpcb8l__L_circle_lowDCR_25x25mm_N10",
+     "min_signed_pct": -5.35571464413053,
+     "max_signed_pct": 4.273402674591417
+    },
+    "vs_fasthenry_rdc": {
+     "n": 16,
+     "mean_signed_pct": -1.709414473465419,
+     "mean_abs_pct": 1.7844588240734949,
+     "median_abs_pct": 0.44681544530280753,
+     "max_abs_pct": 8.616186921664914,
+     "max_abs_case_id": "kicad_jlcpcb8l__L_circle_lowDCR_12.5x12.5mm_N4",
+     "min_signed_pct": -8.616186921664914,
+     "max_signed_pct": 0.4901597291966049
+    },
+    "by_shape": {
+     "rect": {
+      "n": 8,
+      "vs_jlc_analytic_pred": {
+       "n": 8,
+       "mean_signed_pct": 0.6500298279097699,
+       "mean_abs_pct": 0.893363997950559,
+       "median_abs_pct": 0.2860536634485731,
+       "max_abs_pct": 4.273402674591417,
+       "max_abs_case_id": "kicad_jlcpcb8l__L_rect_lowDCR_12.5x12.5mm_N4",
+       "min_signed_pct": -0.31653611329218967,
+       "max_signed_pct": 4.273402674591417
+      },
+      "vs_fasthenry_rdc": {
+       "n": 8,
+       "mean_signed_pct": -0.14177836557179876,
+       "mean_abs_pct": 0.29186706678795027,
+       "median_abs_pct": 0.28749321731619193,
+       "max_abs_pct": 0.4901597291966049,
+       "max_abs_case_id": "kicad_jlcpcb8l__L_rect_lowDCR_12.5x12.5mm_N4",
+       "min_signed_pct": -0.4034711614090102,
+       "max_signed_pct": 0.4901597291966049
+      }
+     },
+     "circle": {
+      "n": 8,
+      "vs_jlc_analytic_pred": {
+       "n": 8,
+       "mean_signed_pct": -2.4773437133571177,
+       "mean_abs_pct": 2.4773437133571177,
+       "median_abs_pct": 2.211568418684201,
+       "max_abs_pct": 5.35571464413053,
+       "max_abs_case_id": "kicad_jlcpcb8l__L_circle_lowDCR_25x25mm_N10",
+       "min_signed_pct": -5.35571464413053,
+       "max_signed_pct": -0.705920851924408
+      },
+      "vs_fasthenry_rdc": {
+       "n": 8,
+       "mean_signed_pct": -3.2770505813590396,
+       "mean_abs_pct": 3.2770505813590396,
+       "median_abs_pct": 2.5826687540126514,
+       "max_abs_pct": 8.616186921664914,
+       "max_abs_case_id": "kicad_jlcpcb8l__L_circle_lowDCR_12.5x12.5mm_N4",
+       "min_signed_pct": -8.616186921664914,
+       "max_signed_pct": -0.19805004034984144
+      }
+     }
+    },
+    "per_case_recompute_location": "cases[].recompute (16 L0_APPROX_RECOMPUTED_RDC entries of this dataset)"
+   },
+   "ac_reference_available_cases": 13,
+   "ac_reference_skipped_cases": 3,
+   "ac_skipped_case_ids": [
+    "kicad_jlcpcb8l__L_circle_maxL_50x50mm_N53",
+    "kicad_jlcpcb8l__L_circle_maxL_100x100mm_N106",
+    "kicad_jlcpcb8l__L_circle_lowDCR_100x100mm_N41"
+   ],
+   "notes": [
+    "FastHenry 3.0.1 is 3-D magnetoquasistatic PEEC (not FEM, not measurement); values are the repo author's runs and were not re-run here.",
+    "L and R_ac are not computed with L0: PM-DOS has no closed-form 3-D spiral inductance and 1-D infinite-foil Dowell is not applicable to air-core multi-layer coplanar spirals.",
+    "L0 approximate errors are first-order geometry-idealisation errors, not a validation score; the upstream analytic model itself matches FastHenry R_dc to 0.80% mean abs (source summary)."
+   ]
+  },
+  {
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "title": "MHz planar magnetics validation rows P55-P70 (35 checks): paper, FastHenry 3.0.1, exact 1D",
+   "source_repo": "johnatmorlock/kicad-pcb-magnetics",
+   "commit": "208a79489a2ba72296f2033d8a19f99e55ad7ccf",
+   "license": "MIT",
+   "evidence_type": "MIXED: PAPER_SECONDARY_TRANSCRIPTION / 3D_PEEC_SIMULATION_EXTERNAL / ANALYTICAL_1D_REFERENCE",
+   "case_count": 35,
+   "evidence_type_counts": {
+    "3D_PEEC_SIMULATION_EXTERNAL": 12,
+    "ANALYTICAL_1D_REFERENCE": 3,
+    "EXTERNAL_REFERENCE_ROW": 1,
+    "PAPER_SECONDARY_TRANSCRIPTION": 19
+   },
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "classification_counts": {
+    "NOT_COMPUTABLE_WITH_CURRENT_L0": 31,
+    "L0_APPROX_RECOMPUTED_RDC": 1,
+    "L0_EXACT_RECOMPUTED": 3
+   },
+   "primary_usability": "MIXED_EXACT_L0_FACTOR_PLUS_APPROX_RDC_PLUS_SECONDARY_TREND_REFERENCE",
+   "usable_for": [
+    "L0_SYMMETRIC_SLAB_FACTOR_EXACT_CHECK",
+    "L1_DOWELL_M1_FACTOR_EXACT_CHECK",
+    "L0_RDC_APPROX_CHECK",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_usable_for": [
+    "TRAINING_DATA_OR_SURROGATE_TARGET",
+    "L2_DC_SURROGATE_DATASET",
+    "L3_MAXWELL_VALIDATION",
+    "HARDWARE_FABRICATION_OR_RELEASE",
+    "L0_3D_INDUCTANCE_VALIDATION",
+    "L0_OR_L1_WIDE_TRACE_AC_VALIDATION",
+    "EXPERIMENTAL_VALIDATION"
+   ],
+   "missing_inputs_summary": [
+    "P67/P69/P70/P66/P68 rows are secondary paper transcriptions or repo FastHenry 3.0.1 runs (originals not re-read; paper Cu thickness/rho/temperature often absent)",
+    "P69 S1-S5 give d1,d2,N,w,s only (no Cu thickness, stackup, temperature, current); P70/P66/P68 give no conductor geometry at all",
+    "P64 has turns and stored ratios only; foil widths, thicknesses and layer currents needed by the L1 sequence model are not in the manifest"
+   ],
+   "p55_exact_recompute": {
+    "status": "EXACT_1D_IDENTITY_NOT_VALIDATION",
+    "rho_used_to_reconstruct_h_ohm_m": 1.7241e-08,
+    "note": "F_R depends only on Delta = h/delta, so the chosen rho cancels; h = delta_ratio * skin_depth(f, rho); symmetric slab uses eddy.slab_ac_resistance_factor(h/2, f, rho), one-sided m=1 uses dowell_foil_factor(h, f, 1, rho)",
+    "n_rows": 4,
+    "max_abs_rel_diff_symmetric_l0_vs_exact_fb": 2.2167208448282511e-16,
+    "max_abs_rel_diff_dowell_m1_l0_vs_stored": 3.2552792035239335e-16,
+    "tolerance": 1e-06,
+    "rows": [
+     {
+      "freq_hz": 500000.0,
+      "delta_ratio": 0.741747553954996,
+      "thickness_for_delta_m": 6.932222254739392e-05,
+      "fr_symmetric_slab_l0": 1.0016805022746786,
+      "fr_exact_fb_stored": 1.0016805022746789,
+      "rel_diff_symmetric_l0_vs_exact_fb": -2.2167208448282511e-16,
+      "fr_dowell_m1_l0": 1.0266009200833306,
+      "fr_dowell_m10_stored": 1.0266009200833308,
+      "rel_diff_dowell_m1_l0_vs_stored": -2.162910636267573e-16,
+      "fr_dowell_m05_stored": 1.0016805022746789
+     },
+     {
+      "freq_hz": 1000000.0,
+      "delta_ratio": 1.0489894506602244,
+      "thickness_for_delta_m": 6.932222254739391e-05,
+      "fr_symmetric_slab_l0": 1.006707520376692,
+      "fr_exact_fb_stored": 1.006707520376692,
+      "rel_diff_symmetric_l0_vs_exact_fb": 0.0,
+      "fr_dowell_m1_l0": 1.1028992875758865,
+      "fr_dowell_m10_stored": 1.1028992875758867,
+      "rel_diff_dowell_m1_l0_vs_stored": -2.0132808809140987e-16,
+      "fr_dowell_m05_stored": 1.006707520376692
+     },
+     {
+      "freq_hz": 2000000.0,
+      "delta_ratio": 1.483495107909992,
+      "thickness_for_delta_m": 6.932222254739392e-05,
+      "fr_symmetric_slab_l0": 1.0266009200833308,
+      "fr_exact_fb_stored": 1.026600920083331,
+      "rel_diff_symmetric_l0_vs_exact_fb": -2.1629106362675726e-16,
+      "fr_dowell_m1_l0": 1.3642123519522484,
+      "fr_dowell_m10_stored": 1.364212351952248,
+      "rel_diff_dowell_m1_l0_vs_stored": 3.2552792035239335e-16,
+      "fr_dowell_m05_stored": 1.0266009200833304
+     },
+     {
+      "freq_hz": 5000000.0,
+      "delta_ratio": 2.3456117193564237,
+      "thickness_for_delta_m": 6.932222254739391e-05,
+      "fr_symmetric_slab_l0": 1.156921108887556,
+      "fr_exact_fb_stored": 1.1569211088875562,
+      "rel_diff_symmetric_l0_vs_exact_fb": -1.9192717914753887e-16,
+      "fr_dowell_m1_l0": 2.301292268061696,
+      "fr_dowell_m10_stored": 2.301292268061696,
+      "rel_diff_dowell_m1_l0_vs_stored": 0.0,
+      "fr_dowell_m05_stored": 1.156921108887556
+     }
+    ]
+   },
+   "p67_rdc_approx": {
+    "kind": "approximate_L0_spiral_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "formula": "L = 4*N*(S - w - (w+s)*(N-1)); R_dc = foil_dc_resistance(L, w, t_cu, copper_resistivity(T))",
+    "geometry_source": "manifest dataset caveats: 1-layer 17-turn square spiral 51 mm OD, 1 mm w, 0.25 mm s, 140 um Cu; upstream_notes: 25 C IEC 60028 Cu",
+    "geometry": {
+     "layers": 1,
+     "turns": 17,
+     "outer_side_m": 0.051,
+     "track_width_m": 0.001,
+     "spacing_m": 0.00025,
+     "copper_thickness_m": 0.00014,
+     "temperature_c": 25.0,
+     "rho_20_ohm_m": 1.7241e-08,
+     "alpha_20_per_k": 0.00393
+    },
+    "centerline_length_m": 2.0399999999999996,
+    "rho_ohm_m": 1.7579785649999998e-08,
+    "r_dc_l0_ohm": 0.2561625909,
+    "reference_measured_ohm": 0.25,
+    "rel_err_vs_reference_measured_pct": 2.4650363599999947,
+    "fasthenry_rdc_ohm": 0.256082,
+    "rel_err_vs_fasthenry_pct": 0.03147073984114872,
+    "repo_analytic_engine_ohm": 0.2560841097140625,
+    "rel_err_vs_repo_analytic_engine_pct": 0.030646644192463563,
+    "assumptions": [
+     "ideal uniform-pitch square spiral centreline; no terminal leads, etching or via/port geometry",
+     "R_dc is unaffected by the ground plane and skin effect in the 1-D idealisation"
+    ]
+   },
+   "notes": [
+    "The three P55 case rows at 1 MHz, 5 MHz and 2 MHz (P-S-P centre layer reference) are exact 1-D analytical identities; the repo P-S-P layer-model value at 2 MHz is lower than the single-slab reference and is not reproduced here.",
+    "P67 R_dc is a secondary transcription of a VNA paper measurement; the +2.47% difference vs the quoted 0.25 ohm is an ideal-spiral approximation result, not a validation claim."
+   ]
+  },
+  {
+   "dataset_id": "kicad_pcb_magnetics_published_benchmarks",
+   "title": "Published planar transformer / spiral benchmarks quoted in published.py (EPC9149, EPC9174, Ouyang 2012 x3, 2L 20 mm spiral)",
+   "source_repo": "johnatmorlock/kicad-pcb-magnetics",
+   "commit": "208a79489a2ba72296f2033d8a19f99e55ad7ccf",
+   "license": "MIT",
+   "evidence_type": "SECONDARY CITATIONS: manufacturer document / paper experiment / FastHenry reference",
+   "case_count": 6,
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "classification_counts": {
+    "NOT_COMPUTABLE_WITH_CURRENT_L0": 6
+   },
+   "primary_usability": "EXTERNAL_TREND_AND_SYSTEM_LEVEL_REFERENCE_ONLY",
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY",
+    "EXTERNAL_SYSTEM_LEVEL_REFERENCE_ONLY"
+   ],
+   "not_usable_for": [
+    "TRAINING_DATA_OR_SURROGATE_TARGET",
+    "L2_DC_SURROGATE_DATASET",
+    "L3_MAXWELL_VALIDATION",
+    "HARDWARE_FABRICATION_OR_RELEASE",
+    "L0_OR_L1_POINTWISE_VALIDATION",
+    "EXPERIMENTAL_VALIDATION"
+   ],
+   "missing_inputs_summary": [
+    "EPC9149/EPC9174: vendor-document secondary estimates excluding proximity/fringing loss; no winding width/length/turns layering, Cu rho/temp or core loss data",
+    "Ouyang 2012: secondary 50 kHz impedance-analyzer values; winding sequence and 8:4 turns given but not conductor widths/lengths, primary Cu thickness, temperature or current",
+    "spiral2l_20mm_5mhz: secondary FastHenry 3.0.1 values; spiral shape/convention, via plating/barrel length and exact stackup order are not recorded"
+   ],
+   "ouyang2012_sequence_ratios": {
+    "ouyang2012_non_interleaved": {
+     "ref_rdc_ohm": 0.00655,
+     "ref_rac_ohm": 0.0322,
+     "rac_over_rdc": 4.916030534351145,
+     "freq_hz": 50000.0
+    },
+    "ouyang2012_psps": {
+     "ref_rdc_ohm": 0.00614,
+     "ref_rac_ohm": 0.00914,
+     "rac_over_rdc": 1.4885993485342022,
+     "freq_hz": 50000.0
+    },
+    "ouyang2012_pssp": {
+     "ref_rdc_ohm": 0.00621,
+     "ref_rac_ohm": 0.0101,
+     "rac_over_rdc": 1.6264090177133654,
+     "freq_hz": 50000.0
+    }
+   },
+   "spiral2l_geometry_ambiguity_sensitivity": {
+    "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+    "reason": "spiral shape (square vs circular) and turn/layer termination convention are not recorded; no unique honest L0 value",
+    "assumed_copper_thickness_um": 70.0,
+    "rho_ohm_m": 1.7579785649999998e-08,
+    "square_convention_rdc_ohm": 0.26453391740000004,
+    "square_convention_rel_err_pct": 0.20224143939394998,
+    "circle_convention_rdc_ohm": 0.2077644528822923,
+    "circle_convention_rel_err_pct": -21.30134360519231,
+    "reference_rdc_ohm": 0.264,
+    "note": "sensitivity only; the square convention matching the reference must NOT be selected post hoc"
+   },
+   "notes": [
+    "Ouyang R_ac/R_dc ratios (non-interleaved 4.92, PSPS 1.49, PSSP 1.63) are external interleaving-trend reference only; no L0/L1 computation attempted because foil widths/lengths/thicknesses are missing.",
+    "EPC values are manufacturer-document estimates, not measurements; none of these rows is a substitute for PM-DOS solver validation."
+   ]
+  },
+  {
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "title": "ANSYS Maxwell SolidLoss vs frequency and copper weight for FBW winding (858 rows, 0.2-10000 kHz, 1-6 oz)",
+   "source_repo": "woutershans/FBW-open",
+   "commit": "252c7c85dabcaf6904393ac2c2ddeb6680109f31",
+   "license": "MIT",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "case_count": 24,
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "classification_counts": {
+    "NOT_COMPUTABLE_WITH_CURRENT_L0": 24
+   },
+   "primary_usability": "EXTERNAL_TREND_REFERENCE_ONLY_ANSYS_SOLIDLOSS_SWEEP",
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_usable_for": [
+    "TRAINING_DATA_OR_SURROGATE_TARGET",
+    "L2_DC_SURROGATE_DATASET",
+    "L3_MAXWELL_VALIDATION",
+    "HARDWARE_FABRICATION_OR_RELEASE",
+    "DIRECT_COMPARISON_WITH_PM_DOS_3D",
+    "REPRODUCTION_AS_L3_VALIDATION",
+    "POINTWISE_LOSS_OR_RAC_COMPARISON"
+   ],
+   "missing_inputs_summary": [
+    "solver dimensionality and type (2-D/3-D, planar/axisymmetric, eddy-current setup) not documented in data/README.md",
+    "winding geometry: conductor width/thickness/length, number of layers and turns, stackup and dielectric thicknesses absent",
+    "excitation: current/voltage amplitude, waveform, terminals and boundary conditions absent",
+    "mesh/adaptive passes/convergence and material temperature/conductivity absent",
+    "only copper weight (integer oz 1-6), frequency (0.2-10000 kHz) and solid_loss_w [W] are provided; loss normalisation is Fr = P(f)/P(first point) in the upstream figure script"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "ansys_maxwell_solidloss_sweep_confirmed": true,
+   "readme_evidence": {
+    "path": "planar3d/sources/FBW-open/data_README.md",
+    "sha256_verified": true,
+    "quote_prefix": "`ansys_` | ANSYS Maxwell / Simplorer FEA simulations",
+    "description_fbw": "FBW winding AC loss vs frequency + copper thickness",
+    "description_int": "INT winding AC loss vs frequency + copper thickness"
+   },
+   "tab_scan": {
+    "header": [
+     "oz []",
+     "Freq [kHz]",
+     "SolidLoss [W]"
+    ],
+    "numeric_rows": 858,
+    "oz_values": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "points_per_oz": 143,
+    "frequency_khz_min": 0.2,
+    "frequency_khz_max": 10000.0,
+    "frequency_grid_identical_across_oz": true,
+    "frequency_grid_strictly_increasing": true,
+    "solid_loss_w_min": 1.06795998224576,
+    "solid_loss_w_max": 6.7212318436813,
+    "selected_case_frequencies_khz": [
+     0.2,
+     100.237446725454,
+     1000.0,
+     10000.0
+    ],
+    "selected_cases_verified_against_tab": 24,
+    "by_oz": [
+     {
+      "oz": 1,
+      "n_points": 143,
+      "first_freq_khz": 0.2,
+      "first_loss_w": 6.37035753132554,
+      "last_freq_khz": 10000.0,
+      "last_loss_w": 6.7212318436813,
+      "min_loss_w": 6.36636738798095,
+      "min_loss_freq_khz": 3.69569959484458,
+      "max_loss_w": 6.7212318436813,
+      "max_loss_freq_khz": 10000.0,
+      "fr_vs_first_at_selected_freqs": {
+       "0.2": 1.0,
+       "100.237446725454": 0.9994471834770321,
+       "1000.0": 1.0005685618226872,
+       "10000.0": 1.055079218180514
+      }
+     },
+     {
+      "oz": 2,
+      "n_points": 143,
+      "first_freq_khz": 0.2,
+      "first_loss_w": 3.19760360999626,
+      "last_freq_khz": 10000.0,
+      "last_loss_w": 4.75076851590584,
+      "min_loss_w": 3.19555983499812,
+      "min_loss_freq_khz": 2.71871278175705,
+      "max_loss_w": 4.75076851590584,
+      "max_loss_freq_khz": 10000.0,
+      "fr_vs_first_at_selected_freqs": {
+       "0.2": 1.0,
+       "100.237446725454": 0.9995768724969786,
+       "1000.0": 1.0098108202675617,
+       "10000.0": 1.485727780971387
+      }
+     },
+     {
+      "oz": 3,
+      "n_points": 143,
+      "first_freq_khz": 0.2,
+      "first_loss_w": 2.1345318003947,
+      "last_freq_khz": 10000.0,
+      "last_loss_w": 4.93248792961424,
+      "min_loss_w": 2.13313789610472,
+      "min_loss_freq_khz": 2.51785082358834,
+      "max_loss_w": 4.93248792961424,
+      "max_loss_freq_khz": 10000.0,
+      "fr_vs_first_at_selected_freqs": {
+       "0.2": 1.0,
+       "100.237446725454": 1.0000008841575796,
+       "1000.0": 1.044964150046672,
+       "10000.0": 2.3108055493491197
+      }
+     },
+     {
+      "oz": 4,
+      "n_points": 143,
+      "first_freq_khz": 0.2,
+      "first_loss_w": 1.60196276356295,
+      "last_freq_khz": 10000.0,
+      "last_loss_w": 5.07192313200411,
+      "min_loss_w": 1.60089368547842,
+      "min_loss_freq_khz": 2.15955032465542,
+      "max_loss_w": 5.07192313200411,
+      "max_loss_freq_khz": 10000.0,
+      "fr_vs_first_at_selected_freqs": {
+       "0.2": 1.0,
+       "100.237446725454": 1.0010721740453004,
+       "1000.0": 1.122717138788635,
+       "10000.0": 3.1660680556167033
+      }
+     },
+     {
+      "oz": 5,
+      "n_points": 143,
+      "first_freq_khz": 0.2,
+      "first_loss_w": 1.28209009919186,
+      "last_freq_khz": 10000.0,
+      "last_loss_w": 5.06555600077024,
+      "min_loss_w": 1.2812161427619,
+      "min_loss_freq_khz": 2.0,
+      "max_loss_w": 5.06555600077024,
+      "max_loss_freq_khz": 10000.0,
+      "fr_vs_first_at_selected_freqs": {
+       "0.2": 1.0,
+       "100.237446725454": 1.0032752620703311,
+       "1000.0": 1.2473065156193845,
+       "10000.0": 3.9510140542877696
+      }
+     },
+     {
+      "oz": 6,
+      "n_points": 143,
+      "first_freq_khz": 0.2,
+      "first_loss_w": 1.06870351073321,
+      "last_freq_khz": 10000.0,
+      "last_loss_w": 5.05740841247461,
+      "min_loss_w": 1.06795998224576,
+      "min_loss_freq_khz": 1.85223745625759,
+      "max_loss_w": 5.05740841247461,
+      "max_loss_freq_khz": 10000.0,
+      "fr_vs_first_at_selected_freqs": {
+       "0.2": 1.0,
+       "100.237446725454": 1.0072053689475455,
+       "1000.0": 1.4188024035406417,
+       "10000.0": 4.732283895095331
+      }
+     }
+    ]
+   },
+   "conclusions": {
+    "third_party_ansys_output_only": true,
+    "pm_dos_solver_run": false,
+    "reproducible_as_l3_validation": false,
+    "directly_comparable_to_pm_dos_3d": false,
+    "usable_only_as_external_trend_reference": true,
+    "reason": "The .tab files are third-party ANSYS Maxwell SolidLoss sweep exports for 1-6 oz and 0.2-10000 kHz, but geometry, excitation, dimensionality, stackup and mesh/convergence are undocumented; no same-geometry PM-DOS model can be built from the shipped data, so they are trend/order-of-magnitude reference only."
+   },
+   "notes": [
+    "SolidLoss is absolute winding loss in W (not R_ac); without current and winding length it cannot be converted to R_ac or compared with PM-DOS foil coupons.",
+    "At 0.2 kHz the SolidLoss scales almost exactly as 1/oz (P*oz nearly constant), i.e. the sweep changes copper thickness at fixed current/geometry; this is an observation from the table, not a validated scaling rule.",
+    "Small low-frequency dips (<0.1%) mean the table is not strictly monotonic at every step; no smoothing or fitting was applied."
+   ]
+  },
+  {
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "title": "ANSYS Maxwell SolidLoss vs frequency and copper weight for INT winding (858 rows, 0.2-10000 kHz, 1-6 oz)",
+   "source_repo": "woutershans/FBW-open",
+   "commit": "252c7c85dabcaf6904393ac2c2ddeb6680109f31",
+   "license": "MIT",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "case_count": 24,
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "classification_counts": {
+    "NOT_COMPUTABLE_WITH_CURRENT_L0": 24
+   },
+   "primary_usability": "EXTERNAL_TREND_REFERENCE_ONLY_ANSYS_SOLIDLOSS_SWEEP",
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_usable_for": [
+    "TRAINING_DATA_OR_SURROGATE_TARGET",
+    "L2_DC_SURROGATE_DATASET",
+    "L3_MAXWELL_VALIDATION",
+    "HARDWARE_FABRICATION_OR_RELEASE",
+    "DIRECT_COMPARISON_WITH_PM_DOS_3D",
+    "REPRODUCTION_AS_L3_VALIDATION",
+    "POINTWISE_LOSS_OR_RAC_COMPARISON"
+   ],
+   "missing_inputs_summary": [
+    "solver dimensionality and type (2-D/3-D, planar/axisymmetric, eddy-current setup) not documented in data/README.md",
+    "winding geometry: conductor width/thickness/length, number of layers and turns, stackup and dielectric thicknesses absent",
+    "excitation: current/voltage amplitude, waveform, terminals and boundary conditions absent",
+    "mesh/adaptive passes/convergence and material temperature/conductivity absent",
+    "only copper weight (integer oz 1-6), frequency (0.2-10000 kHz) and solid_loss_w [W] are provided; loss normalisation is Fr = P(f)/P(first point) in the upstream figure script"
+   ],
+   "winding": "INT (interleaved winding)",
+   "ansys_maxwell_solidloss_sweep_confirmed": true,
+   "readme_evidence": {
+    "path": "planar3d/sources/FBW-open/data_README.md",
+    "sha256_verified": true,
+    "quote_prefix": "`ansys_` | ANSYS Maxwell / Simplorer FEA simulations",
+    "description_fbw": "FBW winding AC loss vs frequency + copper thickness",
+    "description_int": "INT winding AC loss vs frequency + copper thickness"
+   },
+   "tab_scan": {
+    "header": [
+     "oz []",
+     "Freq [kHz]",
+     "SolidLoss [W]"
+    ],
+    "numeric_rows": 858,
+    "oz_values": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "points_per_oz": 143,
+    "frequency_khz_min": 0.2,
+    "frequency_khz_max": 10000.0,
+    "frequency_grid_identical_across_oz": true,
+    "frequency_grid_strictly_increasing": true,
+    "solid_loss_w_min": 1.16652365386035,
+    "solid_loss_w_max": 10.0343740762163,
+    "selected_case_frequencies_khz": [
+     0.2,
+     100.237446725454,
+     1000.0,
+     10000.0
+    ],
+    "selected_cases_verified_against_tab": 24,
+    "by_oz": [
+     {
+      "oz": 1,
+      "n_points": 143,
+      "first_freq_khz": 0.2,
+      "first_loss_w": 6.95352162782942,
+      "last_freq_khz": 10000.0,
+      "last_loss_w": 9.26493603892496,
+      "min_loss_w": 6.9496966120924,
+      "min_loss_freq_khz": 2.71871278175705,
+      "max_loss_w": 9.26493603892496,
+      "max_loss_freq_khz": 10000.0,
+      "fr_vs_first_at_selected_freqs": {
+       "0.2": 1.0,
+       "100.237446725454": 0.9996311980210565,
+       "1000.0": 1.0041768688978114,
+       "10000.0": 1.3324091783715442
+      }
+     },
+     {
+      "oz": 2,
+      "n_points": 143,
+      "first_freq_khz": 0.2,
+      "first_loss_w": 3.49155693187164,
+      "last_freq_khz": 10000.0,
+      "last_loss_w": 10.0343740762163,
+      "min_loss_w": 3.48961067456349,
+      "min_loss_freq_khz": 2.15955032465542,
+      "max_loss_w": 10.0343740762163,
+      "max_loss_freq_khz": 10000.0,
+      "fr_vs_first_at_selected_freqs": {
+       "0.2": 1.0,
+       "100.237446725454": 1.0002946320956676,
+       "1000.0": 1.062557786681635,
+       "10000.0": 2.8738967377620277
+      }
+     },
+     {
+      "oz": 3,
+      "n_points": 143,
+      "first_freq_khz": 0.2,
+      "first_loss_w": 2.33102795141603,
+      "last_freq_khz": 10000.0,
+      "last_loss_w": 10.0108306859185,
+      "min_loss_w": 2.32970877291436,
+      "min_loss_freq_khz": 1.71539179718179,
+      "max_loss_w": 10.0108306859185,
+      "max_loss_freq_khz": 10000.0,
+      "fr_vs_first_at_selected_freqs": {
+       "0.2": 1.0,
+       "100.237446725454": 1.0029358855834793,
+       "1000.0": 1.2834196781221732,
+       "10000.0": 4.29459916164335
+      }
+     },
+     {
+      "oz": 4,
+      "n_points": 143,
+      "first_freq_khz": 0.2,
+      "first_loss_w": 1.74953088936989,
+      "last_freq_khz": 10000.0,
+      "last_loss_w": 10.0070090623142,
+      "min_loss_w": 1.74852624108457,
+      "min_loss_freq_khz": 1.58865646944856,
+      "max_loss_w": 10.0070090623142,
+      "max_loss_freq_khz": 10000.0,
+      "fr_vs_first_at_selected_freqs": {
+       "0.2": 1.0,
+       "100.237446725454": 1.0099259183778255,
+       "1000.0": 1.7129670459404278,
+       "10000.0": 5.7198241672190875
+      }
+     },
+     {
+      "oz": 5,
+      "n_points": 143,
+      "first_freq_khz": 0.2,
+      "first_loss_w": 1.40023767527213,
+      "last_freq_khz": 10000.0,
+      "last_loss_w": 10.0108671955502,
+      "min_loss_w": 1.39942284326045,
+      "min_loss_freq_khz": 1.36258413811592,
+      "max_loss_w": 10.0108671955502,
+      "max_loss_freq_khz": 10000.0,
+      "fr_vs_first_at_selected_freqs": {
+       "0.2": 1.0,
+       "100.237446725454": 1.024473433814206,
+       "1000.0": 2.241777378882664,
+       "10000.0": 7.149405684720368
+      }
+     },
+     {
+      "oz": 6,
+      "n_points": 143,
+      "first_freq_khz": 0.2,
+      "first_loss_w": 1.16721068785488,
+      "last_freq_khz": 10000.0,
+      "last_loss_w": 10.0108377081861,
+      "min_loss_w": 1.16652365386035,
+      "min_loss_freq_khz": 1.26191468896039,
+      "max_loss_w": 10.0108377081861,
+      "max_loss_freq_khz": 10000.0,
+      "fr_vs_first_at_selected_freqs": {
+       "0.2": 1.0,
+       "100.237446725454": 1.0504262893131404,
+       "1000.0": 2.750572381150234,
+       "10000.0": 8.576718678428305
+      }
+     }
+    ]
+   },
+   "conclusions": {
+    "third_party_ansys_output_only": true,
+    "pm_dos_solver_run": false,
+    "reproducible_as_l3_validation": false,
+    "directly_comparable_to_pm_dos_3d": false,
+    "usable_only_as_external_trend_reference": true,
+    "reason": "The .tab files are third-party ANSYS Maxwell SolidLoss sweep exports for 1-6 oz and 0.2-10000 kHz, but geometry, excitation, dimensionality, stackup and mesh/convergence are undocumented; no same-geometry PM-DOS model can be built from the shipped data, so they are trend/order-of-magnitude reference only."
+   },
+   "notes": [
+    "SolidLoss is absolute winding loss in W (not R_ac); without current and winding length it cannot be converted to R_ac or compared with PM-DOS foil coupons.",
+    "At 0.2 kHz the SolidLoss scales almost exactly as 1/oz (P*oz nearly constant), i.e. the sweep changes copper thickness at fixed current/geometry; this is an observation from the table, not a validated scaling rule.",
+    "Small low-frequency dips (<0.1%) mean the table is not strictly monotonic at every step; no smoothing or fitting was applied."
+   ]
+  },
+  {
+   "dataset_id": "litzgen_paper_coil_validation",
+   "title": "PCB Litz coil (160 mm, 5 turns, 4x4 strands, 4 layers): measured / HFSS / LitzGen L, ESR, Q at 6.78 MHz",
+   "source_repo": "jonahsaunders/litzgen",
+   "commit": "12712b55060f1d835db7b7953a0fc86cc16aa7dc",
+   "license": "MIT",
+   "evidence_type": "MIXED_MEASUREMENT_SIMULATION_SECONDARY + THIRD_PARTY_MODEL_VALUE",
+   "case_count": 5,
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "classification_counts": {
+    "NOT_COMPUTABLE_WITH_CURRENT_L0": 5
+   },
+   "primary_usability": "EXTERNAL_SECONDARY_REFERENCE_ONLY_MULTISTRAND_PCB_LITZ",
+   "usable_for": [
+    "EXTERNAL_SECONDARY_REFERENCE_ONLY"
+   ],
+   "not_usable_for": [
+    "TRAINING_DATA_OR_SURROGATE_TARGET",
+    "L2_DC_SURROGATE_DATASET",
+    "L3_MAXWELL_VALIDATION",
+    "HARDWARE_FABRICATION_OR_RELEASE",
+    "L0_OR_L1_FOIL_COUPON_VALIDATION",
+    "FEMM_2D_SINGLE_FOIL_COMPARISON",
+    "PRIMARY_MEASUREMENT_EVIDENCE"
+   ],
+   "missing_inputs_summary": [
+    "values are secondary citations of Kale & Wicht (WPTCE 2026) via LitzGen docs; paper not re-read and raw measurement/HFSS files not present",
+    "copper temperature/resistivity, current level, and full 4x4 strand routing / 944-via layout are not in the manifest; turn_gap is null",
+    "third-party LitzGen model couples 3-D PEEC with axisymmetric eddy current and a skin-corrected via barrel model; not reproducible with L0/L1"
+   ],
+   "paper_coil_parameters": {
+    "d_out_mm": 160.0,
+    "d_in_mm": 69.0,
+    "n_turns": 5.0,
+    "n_cols": 4,
+    "strand_width_mm": 0.8,
+    "strand_gap_mm": 0.2,
+    "stackup": {
+     "n_layers": 4,
+     "copper_thickness": 0.07,
+     "dielectric": [
+      0.4,
+      0.5,
+      0.4
+     ],
+     "kicad_layers": [
+      "F.Cu",
+      "In1.Cu",
+      "In2.Cu",
+      "B.Cu"
+     ]
+    },
+    "via": {
+     "drill": 0.2,
+     "pad": 0.45,
+     "plating": 0.02,
+     "filled": true
+    },
+    "paper_reports_vias": 1140,
+    "litzgen_generated_vias": 944,
+    "turn_gap": null
+   },
+   "reference_values": {
+    "paper_measured": {
+     "L_uh": 3.44,
+     "esr_mohm": 425.0,
+     "q_reported": 344.5,
+     "freq_hz": 6780000.0
+    },
+    "paper_hfss": {
+     "L_uh": 3.33,
+     "esr_mohm": 383.0,
+     "q_reported": 369.0,
+     "freq_hz": 6780000.0
+    },
+    "litzgen_predicted": {
+     "L_uh": 3.475,
+     "esr_mohm": 345.0,
+     "q_reported": 429.0,
+     "freq_hz": 6780000.0
+    }
+   },
+   "q_internal_consistency": {
+    "paper_measured": {
+     "q_from_2pi_f_L_over_esr": 344.80938248567276,
+     "rel_diff_vs_reported_pct": 0.08980623677003091
+    },
+    "paper_hfss": {
+     "q_from_2pi_f_L_over_esr": 370.3863915256302,
+     "rel_diff_vs_reported_pct": 0.37571586060438694
+    },
+    "litzgen_predicted": {
+     "q_from_2pi_f_L_over_esr": 429.0869200863902,
+     "rel_diff_vs_reported_pct": 0.02026109239864657
+    }
+   },
+   "esr_frequency_band": {
+    "frequency_start_hz": 6400000.0,
+    "frequency_end_hz": 7200000.0,
+    "paper_measured_change_pct_recomputed": 59.0778097982709,
+    "paper_measured_change_pct_stated": 59.0,
+    "litzgen_predicted_change_pct_recomputed": 6.26865671641791,
+    "litzgen_predicted_change_pct_stated": 6.0
+   },
+   "via_barrel_model": {
+    "resistance_per_via_mohm": 0.83,
+    "evidence_type": "THIRD_PARTY_MODEL_VALUE",
+    "source_row_text": "Each via adds the resistance of its plated barrel, with a skin correction from Dowell's foil factor (0.83 mΩ per via here).",
+    "l0_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+    "missing_inputs": [
+     "via_finished_diameter_vs_drill_convention",
+     "per_via_barrel_length",
+     "skin_correction_definition"
+    ],
+    "reason": "third-party value includes a Dowell foil skin correction at 6.78 MHz; drill vs finished diameter and per-via barrel length are not stated, so a DC L0 barrel formula cannot reproduce it honestly"
+   },
+   "conclusions": {
+    "l0_recomputable": false,
+    "reason": "4-layer 4x4-strand PCB Litz coil with 944 blind/buried microvias at 6.78 MHz; geometry/multi-strand current sharing and self-resonance are outside L0/L1 foil formulas, and the values are secondary transcriptions"
+   },
+   "notes": [
+    "Q consistency (2*pi*f*L/ESR vs reported Q) is an arithmetic check of the secondary table only, not a physical validation.",
+    "Measured ESR rises +59% across 6.4-7.2 MHz while the quasi-static third-party model rises only +6%; the repo points to capacitive/self-resonance effects beyond quasi-static models."
+   ]
+  },
+  {
+   "dataset_id": "ansys_pyetk_planar_configs",
+   "title": "PyETK planar-transformer solver input configs (EP20, EI14, RM12) and one expected winding-volume assertion",
+   "source_repo": "ansys/ansys-pyetk",
+   "commit": "d513c9630a547163a020e1fd29aa022741de2873",
+   "license": "Apache-2.0",
+   "evidence_type": "SIMULATION_INPUT_CONFIG + UNIT_TEST_ASSERTION",
+   "case_count": 4,
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "classification_counts": {
+    "INPUT_ONLY_NO_REFERENCE_RESULT": 3,
+    "NOT_COMPUTABLE_WITH_CURRENT_L0": 1
+   },
+   "primary_usability": "SOLVER_INPUT_TEMPLATE_ONLY_NO_REFERENCE_RESULT",
+   "usable_for": [
+    "FUTURE_MAXWELL3D_INPUT_TEMPLATE_REFERENCE",
+    "GEOMETRY_SANITY_REFERENCE_AFTER_UNIT_CONFIRMATION_ONLY"
+   ],
+   "not_usable_for": [
+    "TRAINING_DATA_OR_SURROGATE_TARGET",
+    "L2_DC_SURROGATE_DATASET",
+    "L3_MAXWELL_VALIDATION",
+    "HARDWARE_FABRICATION_OR_RELEASE",
+    "ANY_MODEL_VALIDATION_OR_CALIBRATION",
+    "L0_OR_L1_LOSS_COMPARISON"
+   ],
+   "missing_inputs_summary": [
+    "no solved fields, losses, inductance, impedance or temperature rise are shipped in the repository fixtures",
+    "units (mm, Hz, S/m) follow PyETK conventions but are not restated inside the JSON fields; running requires Ansys AEDT/PyETK",
+    "expected winding volume 28.413999191615822 has no stated unit (likely mm^3) and PM-DOS has no equivalent winding-volume formula"
+   ],
+   "configs": [
+    {
+     "case_id": "pyetk_ep_planar_rectangular_config",
+     "core_model": "EP20",
+     "core_material": "3F3",
+     "num_layers": 8,
+     "total_turns": 38,
+     "layer_widths_mm": [
+      0.178,
+      0.81,
+      1.37
+     ],
+     "layer_heights_mm": [
+      0.07
+     ],
+     "turns_spacing_mm": [
+      0.3
+     ],
+     "copper_conductivity_s_per_m": 58000000.0,
+     "excitation": {
+      "type": "voltage",
+      "value": 1.0
+     },
+     "frequency_start_hz": 1000.0,
+     "frequency_stop_hz": 1000000.0,
+     "frequency_samples": 3,
+     "adaptive_frequency_hz": 500000.0,
+     "number_passes": 5,
+     "percentage_error": 1.0,
+     "solved_results_in_manifest": false
+    },
+    {
+     "case_id": "pyetk_ei_planar_rectangular_config",
+     "core_model": "E14/3.5/5R",
+     "core_material": "3F3",
+     "num_layers": 8,
+     "total_turns": 38,
+     "layer_widths_mm": [
+      0.178,
+      0.81,
+      1.37
+     ],
+     "layer_heights_mm": [
+      0.07
+     ],
+     "turns_spacing_mm": [
+      0.3
+     ],
+     "copper_conductivity_s_per_m": 58000000.0,
+     "excitation": {
+      "type": "voltage",
+      "value": 1.0
+     },
+     "frequency_start_hz": 1000.0,
+     "frequency_stop_hz": 1000000.0,
+     "frequency_samples": 3,
+     "adaptive_frequency_hz": 500000.0,
+     "number_passes": 5,
+     "percentage_error": 1.0,
+     "solved_results_in_manifest": false
+    },
+    {
+     "case_id": "pyetk_rm_planar_rectangular_config",
+     "core_model": "RM12/I",
+     "core_material": "3C90",
+     "num_layers": 15,
+     "total_turns": 15,
+     "layer_widths_mm": [
+      4.0
+     ],
+     "layer_heights_mm": [
+      0.7
+     ],
+     "turns_spacing_mm": [
+      0.1
+     ],
+     "copper_conductivity_s_per_m": 58000000.0,
+     "excitation": {
+      "type": "voltage",
+      "value": 1.0
+     },
+     "frequency_start_hz": 50000.0,
+     "frequency_stop_hz": 500000.0,
+     "frequency_samples": 4,
+     "adaptive_frequency_hz": 500000.0,
+     "number_passes": 5,
+     "percentage_error": 1.0,
+     "solved_results_in_manifest": false
+    }
+   ],
+   "unit_test_assertion": {
+    "case_id": "pyetk_ei_planar_winding_volume_expected",
+    "related_config": "EI_planar_rectangular.json",
+    "expected_winding_volume": 28.413999191615822,
+    "tolerance_expression": "round(abs(winding.volume - expected), 4) < 1e-5",
+    "unit_note": "winding.volume is in PyETK backend model units; the test does not state the unit (likely mm^3 for the mm config) - UNVERIFIED",
+    "l0_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+   },
+   "conclusions": {
+    "reference_results_present": false,
+    "usable_as_validation_data": false,
+    "usable_as_maxwell3d_input_template": true,
+    "reason": "3 planar-transformer solver input configs + 1 geometry-unit-test assertion; no expected physical result to compare with PM-DOS"
+   },
+   "notes": [
+    "The repository's whole-model Maxwell3D tests use a non-planar RM wound fixture; these planar configs are inputs only.",
+    "Copper conductivity is 58 MS/m; align with PM-DOS rho=1.724e-8 ohm*m (58.0046 MS/m) before any future comparison."
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "case_id": "kicad_jlcpcb8l__L_rect_maxL_12.5x12.5mm_N11",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 11,
+    "layers": 8,
+    "length_per_layer_m": 0.3652,
+    "total_trace_length_m": 2.9216,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 3597.9504,
+    "r_dc_jlc_analytic_pred_mohm": 3569.3795999999998,
+    "rel_err_vs_jlc_analytic_pred_pct": 0.8004416229644059,
+    "r_dc_fasthenry_mohm": 3593.99,
+    "rel_err_vs_fasthenry_rdc_pct": 0.11019507566800105,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.03364072726840283,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "rect",
+   "size_mm": 12.5,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": false,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_rect_lowDCR_12.5x12.5mm_N4",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 4,
+    "layers": 8,
+    "length_per_layer_m": 0.14035200000000003,
+    "total_trace_length_m": 1.1228160000000003,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 353.6439652173914,
+    "r_dc_jlc_analytic_pred_mohm": 339.15069053708436,
+    "rel_err_vs_jlc_analytic_pred_pct": 4.273402674591417,
+    "r_dc_fasthenry_mohm": 351.919,
+    "rel_err_vs_fasthenry_rdc_pct": 0.4901597291966049,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.34355757261008096,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "rect",
+   "size_mm": 12.5,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": false,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_circle_maxL_12.5x12.5mm_N10",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 10,
+    "layers": 8,
+    "length_per_layer_m": 0.26200882730938874,
+    "total_trace_length_m": 2.09607061847511,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 2581.3109666520977,
+    "r_dc_jlc_analytic_pred_mohm": 2640.3638610583757,
+    "rel_err_vs_jlc_analytic_pred_pct": -2.236543806602738,
+    "r_dc_fasthenry_mohm": 2662.92,
+    "rel_err_vs_fasthenry_rdc_pct": -3.0646445761758656,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.04540295517528392,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "circle",
+   "size_mm": 12.5,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": false,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_circle_lowDCR_12.5x12.5mm_N4",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 4,
+    "layers": 8,
+    "length_per_layer_m": 0.10430087609918115,
+    "total_trace_length_m": 0.8344070087934492,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 236.22350145497305,
+    "r_dc_jlc_analytic_pred_mohm": 246.3556103615983,
+    "rel_err_vs_jlc_analytic_pred_pct": -4.112798118034923,
+    "r_dc_fasthenry_mohm": 258.496,
+    "rel_err_vs_fasthenry_rdc_pct": -8.616186921664914,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.4677226626151549,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "circle",
+   "size_mm": 12.5,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": false,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_rect_maxL_25x25mm_N27",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 27,
+    "layers": 8,
+    "length_per_layer_m": 1.5552000000000001,
+    "total_trace_length_m": 12.441600000000001,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 15321.8304,
+    "r_dc_jlc_analytic_pred_mohm": 15360.745799999999,
+    "rel_err_vs_jlc_analytic_pred_pct": -0.25334316775164684,
+    "r_dc_fasthenry_mohm": 15383.900000000001,
+    "rel_err_vs_fasthenry_rdc_pct": -0.4034711614090102,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.007859153881354343,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "rect",
+   "size_mm": 25.0,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": false,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_rect_lowDCR_25x25mm_N9",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 9,
+    "layers": 8,
+    "length_per_layer_m": 0.59616,
+    "total_trace_length_m": 4.76928,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 1545.6232421052632,
+    "r_dc_jlc_analytic_pred_mohm": 1531.0785789473684,
+    "rel_err_vs_jlc_analytic_pred_pct": 0.9499618999238023,
+    "r_dc_fasthenry_mohm": 1548.79,
+    "rel_err_vs_fasthenry_rdc_pct": -0.2044665767945782,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.07806380296577785,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "rect",
+   "size_mm": 25.0,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": false,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_circle_maxL_25x25mm_N24",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 24,
+    "layers": 8,
+    "length_per_layer_m": 1.1068459237127561,
+    "total_trace_length_m": 8.85476738970205,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 10904.646040418074,
+    "r_dc_jlc_analytic_pred_mohm": 11148.416539511765,
+    "rel_err_vs_jlc_analytic_pred_pct": -2.186593030765664,
+    "r_dc_fasthenry_mohm": 11171.5,
+    "rel_err_vs_fasthenry_rdc_pct": -2.388703035240797,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.010822578650616933,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "circle",
+   "size_mm": 25.0,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": false,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_circle_lowDCR_25x25mm_N10",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 10,
+    "layers": 8,
+    "length_per_layer_m": 0.4501902272594174,
+    "total_trace_length_m": 3.601521818075339,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 1042.3675955252127,
+    "r_dc_jlc_analytic_pred_mohm": 1101.35291487049,
+    "rel_err_vs_jlc_analytic_pred_pct": -5.35571464413053,
+    "r_dc_fasthenry_mohm": 1112.42,
+    "rel_err_vs_fasthenry_rdc_pct": -6.297298185468385,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.10868596159307371,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "circle",
+   "size_mm": 25.0,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": false,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_rect_maxL_50x50mm_N58",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 58,
+    "layers": 8,
+    "length_per_layer_m": 6.264000000000001,
+    "total_trace_length_m": 50.11200000000001,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 61712.92800000001,
+    "r_dc_jlc_analytic_pred_mohm": 61871.05259999999,
+    "rel_err_vs_jlc_analytic_pred_pct": -0.25557121360495655,
+    "r_dc_fasthenry_mohm": 61895.200000000004,
+    "rel_err_vs_fasthenry_rdc_pct": -0.2944848712016395,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.001953373402062956,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "rect",
+   "size_mm": 50.0,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": false,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_rect_lowDCR_50x50mm_N19",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 19,
+    "layers": 8,
+    "length_per_layer_m": 2.4073000000000007,
+    "total_trace_length_m": 19.258400000000005,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 6120.443767741937,
+    "r_dc_jlc_analytic_pred_mohm": 6111.290941935483,
+    "rel_err_vs_jlc_analytic_pred_pct": 0.14976910596169024,
+    "r_dc_fasthenry_mohm": 6137.660000000001,
+    "rel_err_vs_fasthenry_rdc_pct": -0.2805015634307444,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.01969878380284458,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "rect",
+   "size_mm": 50.0,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": false,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_circle_maxL_50x50mm_N53",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "PARTIAL"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 53,
+    "layers": 8,
+    "length_per_layer_m": 4.482298734435774,
+    "total_trace_length_m": 35.85838987548619,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 44159.607131661236,
+    "r_dc_jlc_analytic_pred_mohm": 44793.12806152681,
+    "rel_err_vs_jlc_analytic_pred_pct": -1.414326164038791,
+    "r_dc_fasthenry_mohm": 44759.6,
+    "rel_err_vs_fasthenry_rdc_pct": -1.3404786198687264,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.0027011956629497823,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "circle",
+   "size_mm": 50.0,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": true,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_circle_lowDCR_50x50mm_N19",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 19,
+    "layers": 8,
+    "length_per_layer_m": 1.8080179880674618,
+    "total_trace_length_m": 14.464143904539695,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 4398.17116504707,
+    "r_dc_jlc_analytic_pred_mohm": 4501.716819625504,
+    "rel_err_vs_jlc_analytic_pred_pct": -2.300137008330268,
+    "r_dc_fasthenry_mohm": 4523.780000000001,
+    "rel_err_vs_fasthenry_rdc_pct": -2.7766344727845054,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.02672641848086491,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "circle",
+   "size_mm": 50.0,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": false,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_rect_maxL_100x100mm_N118",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 118,
+    "layers": 8,
+    "length_per_layer_m": 25.016,
+    "total_trace_length_m": 200.128,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 246457.63199999995,
+    "r_dc_jlc_analytic_pred_mohm": 246822.64860000001,
+    "rel_err_vs_jlc_analytic_pred_pct": -0.14788618551436322,
+    "r_dc_fasthenry_mohm": 246857.0,
+    "rel_err_vs_fasthenry_rdc_pct": -0.16178111214186588,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.0004897752034391048,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "rect",
+   "size_mm": 100.0,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": false,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_rect_lowDCR_100x100mm_N46",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE",
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 46,
+    "layers": 8,
+    "length_per_layer_m": 9.955872000000001,
+    "total_trace_length_m": 79.64697600000001,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 24460.162330174564,
+    "r_dc_jlc_analytic_pred_mohm": 24537.83343441397,
+    "rel_err_vs_jlc_analytic_pred_pct": -0.31653611329218967,
+    "r_dc_fasthenry_mohm": 24555.9,
+    "rel_err_vs_fasthenry_rdc_pct": -0.38987644446115793,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.004923641055525029,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "rect",
+   "size_mm": 100.0,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": false,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_circle_maxL_100x100mm_N106",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "PARTIAL"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 106,
+    "layers": 8,
+    "length_per_layer_m": 17.84927282063577,
+    "total_trace_length_m": 142.79418256508615,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 175851.03582890358,
+    "r_dc_jlc_analytic_pred_mohm": 177101.23034290885,
+    "rel_err_vs_jlc_analytic_pred_pct": -0.705920851924408,
+    "r_dc_fasthenry_mohm": 176200.0,
+    "rel_err_vs_fasthenry_rdc_pct": -0.19805004034984144,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.0006861772837421514,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "circle",
+   "size_mm": 100.0,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": true,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_jlcpcb8l__L_circle_lowDCR_100x100mm_N41",
+   "dataset_id": "kicad_pcb_magnetics_jlcpcb_8l_fasthenry",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "COMPLETE",
+    "reference_result": "PARTIAL"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK",
+    "FUTURE_3D_PEEC_CROSSCHECK_REFERENCE"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_trace_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "model_ref": "dataset.l0_approx_trace_rdc (formula + assumptions)",
+    "turns_per_layer": 41,
+    "layers": 8,
+    "length_per_layer_m": 7.276597744949176,
+    "total_trace_length_m": 58.21278195959341,
+    "rho_ohm_m": 1.7241e-08,
+    "copper_thickness_m": 7e-05,
+    "r_dc_trace_l0_mohm": 17337.132039477456,
+    "r_dc_jlc_analytic_pred_mohm": 17602.349469932,
+    "rel_err_vs_jlc_analytic_pred_pct": -1.5067160830296185,
+    "r_dc_fasthenry_mohm": 17607.3,
+    "rel_err_vs_fasthenry_rdc_pct": -1.53440879931928,
+    "via_barrel_share_of_fasthenry_rdc_pct": 0.006866722177469975,
+    "via_barrel": {
+     "status": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+     "reference_value_mohm": 1.2090443739536707,
+     "missing_inputs": [
+      "via_finished_diameter_m",
+      "via_effective_barrel_length_m",
+      "via_count_on_dc_path"
+     ],
+     "reason": "manifest/README give only 25 um via plating, not the via finished diameter or effective barrel length; upstream layout metadata lists n_vias=9, via_barrels_in_series=7, while the stored total adds exactly 1 x via_barrel_R_mohm"
+    }
+   },
+   "shape": "circle",
+   "size_mm": 100.0,
+   "recomputed_quantity": "trace_dc_resistance_mohm_approximate_only",
+   "not_computed_quantities": [
+    "L",
+    "R_ac",
+    "via_barrel_R"
+   ],
+   "ac_reference_absent": true,
+   "via_barrel_recompute_status": "NOT_COMPUTABLE_WITH_CURRENT_L0"
+  },
+  {
+   "case_id": "kicad_mhz__P67_L_free_wheeler",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "COMPLETE",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "PARTIAL",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P67_L_free_greenhouse",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "COMPLETE",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "PARTIAL",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P67_M_image",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "COMPLETE",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "PARTIAL",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P67_L_plane_default",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "COMPLETE",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "PARTIAL",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P67_L_plane_image",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "COMPLETE",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "PARTIAL",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P67_Rdc",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "L0_APPROX_RECOMPUTED_RDC",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "COMPLETE",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "PARTIAL",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_RDC_APPROX_CHECK"
+   ],
+   "recompute": {
+    "kind": "approximate_L0_spiral_dc_resistance",
+    "approximate": true,
+    "validation": false,
+    "formula": "L = 4*N*(S - w - (w+s)*(N-1)); R_dc = foil_dc_resistance(L, w, t_cu, copper_resistivity(T))",
+    "geometry_source": "manifest dataset caveats: 1-layer 17-turn square spiral 51 mm OD, 1 mm w, 0.25 mm s, 140 um Cu; upstream_notes: 25 C IEC 60028 Cu",
+    "geometry": {
+     "layers": 1,
+     "turns": 17,
+     "outer_side_m": 0.051,
+     "track_width_m": 0.001,
+     "spacing_m": 0.00025,
+     "copper_thickness_m": 0.00014,
+     "temperature_c": 25.0,
+     "rho_20_ohm_m": 1.7241e-08,
+     "alpha_20_per_k": 0.00393
+    },
+    "centerline_length_m": 2.0399999999999996,
+    "rho_ohm_m": 1.7579785649999998e-08,
+    "r_dc_l0_ohm": 0.2561625909,
+    "reference_measured_ohm": 0.25,
+    "rel_err_vs_reference_measured_pct": 2.4650363599999947,
+    "fasthenry_rdc_ohm": 0.256082,
+    "rel_err_vs_fasthenry_pct": 0.03147073984114872,
+    "repo_analytic_engine_ohm": 0.2560841097140625,
+    "rel_err_vs_repo_analytic_engine_pct": 0.030646644192463563,
+    "assumptions": [
+     "ideal uniform-pitch square spiral centreline; no terminal leads, etching or via/port geometry",
+     "R_dc is unaffected by the ground plane and skin effect in the 1-D idealisation"
+    ]
+   }
+  },
+  {
+   "case_id": "kicad_mhz__P67_Rac_1MHz_vs_VNA",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "COMPLETE",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "PARTIAL",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P67_FR_1MHz_vs_FH_free",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "COMPLETE",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "PARTIAL",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "BEYOND_L0_SCOPE_3D_OR_AC"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P67_Cw_plane",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "COMPLETE",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "PARTIAL",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P67_SRF_plane",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "COMPLETE",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "PARTIAL",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P69_S1_wheeler",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P69_S1_greenhouse",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P69_S1_FR_1MHz",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "MISSING_CURRENT_EXCITATION"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P69_S2_wheeler",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P69_S2_greenhouse",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P69_S3_wheeler",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P69_S3_greenhouse",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P69_S3_FR_1MHz",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "MISSING_CURRENT_EXCITATION"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P69_S4_wheeler",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P69_S4_greenhouse",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P69_S5_wheeler",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P69_S5_greenhouse",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "PAPER_SECONDARY_TRANSCRIPTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P70_Lp_1p05MHz",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_GEOMETRY",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P70_Ls_1p05MHz",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_GEOMETRY",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P70_M_1p05MHz",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_GEOMETRY",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P70_Pri_FR_1p05MHz",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "MISSING_GEOMETRY",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P70_Sec_FR_1p30MHz",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "MISSING_GEOMETRY",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P66_Probe4L_L_6p78MHz",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_GEOMETRY",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P66_Probe4L_FR_6p78MHz",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "MISSING_GEOMETRY",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P66_Probe4L_Q_6p78MHz",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_GEOMETRY",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P68_Sweep8_Rac_hi",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "3D_PEEC_SIMULATION_EXTERNAL",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "BEYOND_L0_SCOPE_3D_OR_AC",
+    "MISSING_GEOMETRY",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ]
+  },
+  {
+   "case_id": "kicad_mhz__P55_Dowell_FB_1MHz",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "ANALYTICAL_1D_REFERENCE",
+   "classification": "L0_EXACT_RECOMPUTED",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "NOT_REQUIRED",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "NOT_REQUIRED",
+    "length": "NOT_REQUIRED",
+    "temperature": "NOT_REQUIRED",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_SYMMETRIC_SLAB_FACTOR_EXACT_CHECK",
+    "L1_DOWELL_M1_FACTOR_EXACT_CHECK"
+   ],
+   "recompute": {
+    "kind": "exact_L0_symmetric_slab_factor",
+    "approximate": false,
+    "validation": false,
+    "quantity": "F_R",
+    "dimensionless_factor_only": true,
+    "formula": "eddy.slab_ac_resistance_factor(h/2, f, rho) with h = delta_ratio * skin_depth(f, rho); equals Re[(z/2)coth(z/2)] for z=(1+j)*delta_ratio",
+    "freq_hz": 1000000.0,
+    "delta_ratio": 1.0489894506602244,
+    "thickness_for_delta_m": 6.932222254739391e-05,
+    "fr_recomputed_l0": 1.006707520376692,
+    "reference_value": 1.006707520376692,
+    "rel_diff_vs_reference": 0.0,
+    "repo_analytic_engine_value": 1.006707520376692,
+    "rel_diff_vs_repo_analytic_engine_pct": 0.0,
+    "dowell_m1_recomputed_l1": 1.1028992875758865,
+    "dowell_m10_stored": 1.1028992875758867,
+    "dowell_m1_rel_diff_vs_stored": -2.0132808809140987e-16
+   }
+  },
+  {
+   "case_id": "kicad_mhz__P55_Dowell_FB_5MHz",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "ANALYTICAL_1D_REFERENCE",
+   "classification": "L0_EXACT_RECOMPUTED",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "NOT_REQUIRED",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "NOT_REQUIRED",
+    "length": "NOT_REQUIRED",
+    "temperature": "NOT_REQUIRED",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_SYMMETRIC_SLAB_FACTOR_EXACT_CHECK",
+    "L1_DOWELL_M1_FACTOR_EXACT_CHECK"
+   ],
+   "recompute": {
+    "kind": "exact_L0_symmetric_slab_factor",
+    "approximate": false,
+    "validation": false,
+    "quantity": "F_R",
+    "dimensionless_factor_only": true,
+    "formula": "eddy.slab_ac_resistance_factor(h/2, f, rho) with h = delta_ratio * skin_depth(f, rho); equals Re[(z/2)coth(z/2)] for z=(1+j)*delta_ratio",
+    "freq_hz": 5000000.0,
+    "delta_ratio": 2.3456117193564237,
+    "thickness_for_delta_m": 6.932222254739391e-05,
+    "fr_recomputed_l0": 1.156921108887556,
+    "reference_value": 1.1569211088875562,
+    "rel_diff_vs_reference": -1.9192717914753887e-16,
+    "repo_analytic_engine_value": 1.156921108887556,
+    "rel_diff_vs_repo_analytic_engine_pct": 0.0,
+    "dowell_m1_recomputed_l1": 2.301292268061696,
+    "dowell_m10_stored": 2.301292268061696,
+    "dowell_m1_rel_diff_vs_stored": 0.0
+   }
+  },
+  {
+   "case_id": "kicad_mhz__P55_PSP_Sec_FR_2MHz",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "ANALYTICAL_1D_REFERENCE",
+   "classification": "L0_EXACT_RECOMPUTED",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "NOT_REQUIRED",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "NOT_REQUIRED",
+    "length": "NOT_REQUIRED",
+    "temperature": "NOT_REQUIRED",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "L0_SYMMETRIC_SLAB_FACTOR_EXACT_CHECK"
+   ],
+   "recompute": {
+    "kind": "exact_L0_symmetric_slab_factor",
+    "approximate": false,
+    "validation": false,
+    "quantity": "F_R",
+    "dimensionless_factor_only": true,
+    "formula": "eddy.slab_ac_resistance_factor(h/2, f, rho) with h = delta_ratio * skin_depth(f, rho); equals Re[(z/2)coth(z/2)] for z=(1+j)*delta_ratio",
+    "freq_hz": 2000000.0,
+    "delta_ratio": 1.483495107909992,
+    "thickness_for_delta_m": 6.932222254739392e-05,
+    "fr_recomputed_l0": 1.0266009200833308,
+    "reference_value": 1.026600920083331,
+    "rel_diff_vs_reference": -2.1629106362675726e-16,
+    "repo_analytic_engine_value": 1.0207159192016373,
+    "rel_diff_vs_repo_analytic_engine_pct": 0.5765561965856802,
+    "dowell_m1_recomputed_l1": 1.3642123519522484,
+    "dowell_m10_stored": 1.364212351952248,
+    "dowell_m1_rel_diff_vs_stored": 3.2552792035239335e-16,
+    "note": "reference_value equals the exact 1-D double-sided (m=0.5) F_R at 2 MHz; the repo P-S-P layer-sequence value (repo_analytic_engine_value) is a different model and is NOT reproduced by this single-slab check"
+   }
+  },
+  {
+   "case_id": "kicad_mhz__P64_PyramidAligned_vs_Unif_1M",
+   "dataset_id": "kicad_pcb_magnetics_p66_p70_mhz_validation",
+   "evidence_type": "EXTERNAL_REFERENCE_ROW",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "MISSING",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_LAYER_SEQUENCE_INPUTS_FOR_L1",
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ]
+  },
+  {
+   "case_id": "kicad_published__epc9149",
+   "dataset_id": "kicad_pcb_magnetics_published_benchmarks",
+   "evidence_type": "MANUFACTURER_DOCUMENT_SECONDARY",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "COMPLETE",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_SYSTEM_LEVEL_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_published__epc9174",
+   "dataset_id": "kicad_pcb_magnetics_published_benchmarks",
+   "evidence_type": "MANUFACTURER_DOCUMENT_SECONDARY",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "COMPLETE",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_SYSTEM_LEVEL_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_published__ouyang2012_non_interleaved",
+   "dataset_id": "kicad_pcb_magnetics_published_benchmarks",
+   "evidence_type": "PAPER_EXPERIMENT_SECONDARY",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_GEOMETRY",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_published__ouyang2012_psps",
+   "dataset_id": "kicad_pcb_magnetics_published_benchmarks",
+   "evidence_type": "PAPER_EXPERIMENT_SECONDARY",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_GEOMETRY",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_published__ouyang2012_pssp",
+   "dataset_id": "kicad_pcb_magnetics_published_benchmarks",
+   "evidence_type": "PAPER_EXPERIMENT_SECONDARY",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_GEOMETRY",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ]
+  },
+  {
+   "case_id": "kicad_published__spiral2l_20mm_5mhz",
+   "dataset_id": "kicad_pcb_magnetics_published_benchmarks",
+   "evidence_type": "3D_PEEC_SIMULATION_SECONDARY",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "COMPLETE",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "AMBIGUOUS_SPIRAL_SHAPE_OR_CONVENTION",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_VIA_DIAMETER_AND_BARREL_LENGTH"
+   ]
+  },
+  {
+   "case_id": "fbw_open_fbw_oz1_0p2khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 1.0,
+    "frequency_khz": 0.2,
+    "solid_loss_w": 6.37035753132554,
+    "tab_line": 2
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz2_0p2khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 2.0,
+    "frequency_khz": 0.2,
+    "solid_loss_w": 3.19760360999626,
+    "tab_line": 145
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz3_0p2khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 3.0,
+    "frequency_khz": 0.2,
+    "solid_loss_w": 2.1345318003947,
+    "tab_line": 288
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz4_0p2khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 4.0,
+    "frequency_khz": 0.2,
+    "solid_loss_w": 1.60196276356295,
+    "tab_line": 431
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz5_0p2khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 5.0,
+    "frequency_khz": 0.2,
+    "solid_loss_w": 1.28209009919186,
+    "tab_line": 574
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz6_0p2khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 6.0,
+    "frequency_khz": 0.2,
+    "solid_loss_w": 1.06870351073321,
+    "tab_line": 717
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz1_100khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 1.0,
+    "frequency_khz": 100.237446725454,
+    "solid_loss_w": 6.36683589242501,
+    "tab_line": 83
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz2_100khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 2.0,
+    "frequency_khz": 100.237446725454,
+    "solid_loss_w": 3.19625061596511,
+    "tab_line": 226
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz3_100khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 3.0,
+    "frequency_khz": 100.237446725454,
+    "solid_loss_w": 2.13453368765717,
+    "tab_line": 369
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz4_100khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 4.0,
+    "frequency_khz": 100.237446725454,
+    "solid_loss_w": 1.60368034645958,
+    "tab_line": 512
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz5_100khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 5.0,
+    "frequency_khz": 100.237446725454,
+    "solid_loss_w": 1.28628928026449,
+    "tab_line": 655
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz6_100khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 6.0,
+    "frequency_khz": 100.237446725454,
+    "solid_loss_w": 1.07640391382358,
+    "tab_line": 798
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz1_1mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 1.0,
+    "frequency_khz": 1000.0,
+    "solid_loss_w": 6.37397947341472,
+    "tab_line": 113
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz2_1mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 2.0,
+    "frequency_khz": 1000.0,
+    "solid_loss_w": 3.22897472430084,
+    "tab_line": 256
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz3_1mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 3.0,
+    "frequency_khz": 1000.0,
+    "solid_loss_w": 2.23050920854704,
+    "tab_line": 399
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz4_1mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 4.0,
+    "frequency_khz": 1000.0,
+    "solid_loss_w": 1.79855105035333,
+    "tab_line": 542
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz5_1mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 5.0,
+    "frequency_khz": 1000.0,
+    "solid_loss_w": 1.59915933433311,
+    "tab_line": 685
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz6_1mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 6.0,
+    "frequency_khz": 1000.0,
+    "solid_loss_w": 1.5162791097006,
+    "tab_line": 828
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz1_10mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 1.0,
+    "frequency_khz": 10000.0,
+    "solid_loss_w": 6.7212318436813,
+    "tab_line": 144
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz2_10mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 2.0,
+    "frequency_khz": 10000.0,
+    "solid_loss_w": 4.75076851590584,
+    "tab_line": 287
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz3_10mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 3.0,
+    "frequency_khz": 10000.0,
+    "solid_loss_w": 4.93248792961424,
+    "tab_line": 430
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz4_10mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 4.0,
+    "frequency_khz": 10000.0,
+    "solid_loss_w": 5.07192313200411,
+    "tab_line": 573
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz5_10mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 5.0,
+    "frequency_khz": 10000.0,
+    "solid_loss_w": 5.06555600077024,
+    "tab_line": 716
+   }
+  },
+  {
+   "case_id": "fbw_open_fbw_oz6_10mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "FBW (field-balanced winding)",
+   "reference_point": {
+    "copper_thickness_oz": 6.0,
+    "frequency_khz": 10000.0,
+    "solid_loss_w": 5.05740841247461,
+    "tab_line": 859
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz1_0p2khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 1.0,
+    "frequency_khz": 0.2,
+    "solid_loss_w": 6.95352162782942,
+    "tab_line": 2
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz2_0p2khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 2.0,
+    "frequency_khz": 0.2,
+    "solid_loss_w": 3.49155693187164,
+    "tab_line": 145
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz3_0p2khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 3.0,
+    "frequency_khz": 0.2,
+    "solid_loss_w": 2.33102795141603,
+    "tab_line": 288
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz4_0p2khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 4.0,
+    "frequency_khz": 0.2,
+    "solid_loss_w": 1.74953088936989,
+    "tab_line": 431
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz5_0p2khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 5.0,
+    "frequency_khz": 0.2,
+    "solid_loss_w": 1.40023767527213,
+    "tab_line": 574
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz6_0p2khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 6.0,
+    "frequency_khz": 0.2,
+    "solid_loss_w": 1.16721068785488,
+    "tab_line": 717
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz1_100khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 1.0,
+    "frequency_khz": 100.237446725454,
+    "solid_loss_w": 6.95095715529245,
+    "tab_line": 83
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz2_100khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 2.0,
+    "frequency_khz": 100.237446725454,
+    "solid_loss_w": 3.49258565660762,
+    "tab_line": 226
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz3_100khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 3.0,
+    "frequency_khz": 100.237446725454,
+    "solid_loss_w": 2.33787158277328,
+    "tab_line": 369
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz4_100khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 4.0,
+    "frequency_khz": 100.237446725454,
+    "solid_loss_w": 1.76689659017726,
+    "tab_line": 512
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz5_100khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 5.0,
+    "frequency_khz": 100.237446725454,
+    "solid_loss_w": 1.43450629934206,
+    "tab_line": 655
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz6_100khz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 6.0,
+    "frequency_khz": 100.237446725454,
+    "solid_loss_w": 1.22606879169004,
+    "tab_line": 798
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz1_1mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 1.0,
+    "frequency_khz": 1000.0,
+    "solid_loss_w": 6.98256557604696,
+    "tab_line": 113
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz2_1mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 2.0,
+    "frequency_khz": 1000.0,
+    "solid_loss_w": 3.70998100560245,
+    "tab_line": 256
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz3_1mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 3.0,
+    "frequency_khz": 1000.0,
+    "solid_loss_w": 2.99168714310015,
+    "tab_line": 399
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz4_1mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 4.0,
+    "frequency_khz": 1000.0,
+    "solid_loss_w": 2.99688875934547,
+    "tab_line": 542
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz5_1mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 5.0,
+    "frequency_khz": 1000.0,
+    "solid_loss_w": 3.13902114548431,
+    "tab_line": 685
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz6_1mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 6.0,
+    "frequency_khz": 1000.0,
+    "solid_loss_w": 3.210497480997,
+    "tab_line": 828
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz1_10mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 1.0,
+    "frequency_khz": 10000.0,
+    "solid_loss_w": 9.26493603892496,
+    "tab_line": 144
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz2_10mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 2.0,
+    "frequency_khz": 10000.0,
+    "solid_loss_w": 10.0343740762163,
+    "tab_line": 287
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz3_10mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 3.0,
+    "frequency_khz": 10000.0,
+    "solid_loss_w": 10.0108306859185,
+    "tab_line": 430
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz4_10mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 4.0,
+    "frequency_khz": 10000.0,
+    "solid_loss_w": 10.0070090623142,
+    "tab_line": 573
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz5_10mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 5.0,
+    "frequency_khz": 10000.0,
+    "solid_loss_w": 10.0108671955502,
+    "tab_line": 716
+   }
+  },
+  {
+   "case_id": "fbw_open_int_oz6_10mhz",
+   "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "MISSING",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "MISSING",
+    "turns": "MISSING",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_TREND_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_SOLVER_DIMENSION_SETUP_MESH",
+    "MISSING_GEOMETRY",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_CURRENT_EXCITATION",
+    "MISSING_MATERIAL_TEMPERATURE"
+   ],
+   "winding": "INT (interleaved winding)",
+   "reference_point": {
+    "copper_thickness_oz": 6.0,
+    "frequency_khz": 10000.0,
+    "solid_loss_w": 10.0108377081861,
+    "tab_line": 859
+   }
+  },
+  {
+   "case_id": "litzgen_paper_coil_6p78mhz_inductance",
+   "dataset_id": "litzgen_paper_coil_validation",
+   "evidence_type": "MIXED_MEASUREMENT_SIMULATION_SECONDARY",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_SECONDARY_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "BEYOND_L0_SCOPE_MULTISTRAND_MICROVIAS",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ],
+   "quantity": "inductance"
+  },
+  {
+   "case_id": "litzgen_paper_coil_6p78mhz_esr",
+   "dataset_id": "litzgen_paper_coil_validation",
+   "evidence_type": "MIXED_MEASUREMENT_SIMULATION_SECONDARY",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_SECONDARY_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "BEYOND_L0_SCOPE_MULTISTRAND_MICROVIAS",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ],
+   "quantity": "esr"
+  },
+  {
+   "case_id": "litzgen_paper_coil_6p78mhz_q",
+   "dataset_id": "litzgen_paper_coil_validation",
+   "evidence_type": "MIXED_MEASUREMENT_SIMULATION_SECONDARY",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_SECONDARY_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "BEYOND_L0_SCOPE_MULTISTRAND_MICROVIAS",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ],
+   "quantity": "Q"
+  },
+  {
+   "case_id": "litzgen_paper_coil_esr_frequency_band",
+   "dataset_id": "litzgen_paper_coil_validation",
+   "evidence_type": "MIXED_MEASUREMENT_SIMULATION_SECONDARY",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_SECONDARY_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "BEYOND_L0_SCOPE_MULTISTRAND_MICROVIAS",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ],
+   "quantity": "esr_frequency_band"
+  },
+  {
+   "case_id": "litzgen_via_barrel_resistance_model",
+   "dataset_id": "litzgen_paper_coil_validation",
+   "evidence_type": "THIRD_PARTY_MODEL_VALUE",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "PARTIAL",
+    "frequency": "COMPLETE",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "MISSING",
+    "reference_result": "COMPLETE"
+   },
+   "usable_for": [
+    "EXTERNAL_SECONDARY_REFERENCE_ONLY"
+   ],
+   "not_computable_reasons": [
+    "BEYOND_L0_SCOPE_MULTISTRAND_MICROVIAS",
+    "MISSING_CONDUCTOR_LENGTH_OR_LAYOUT",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "SECONDARY_TRANSCRIPTION_OR_VENDOR_ESTIMATE"
+   ],
+   "quantity": null
+  },
+  {
+   "case_id": "pyetk_ep_planar_rectangular_config",
+   "dataset_id": "ansys_pyetk_planar_configs",
+   "evidence_type": "SIMULATION_INPUT_CONFIG",
+   "classification": "INPUT_ONLY_NO_REFERENCE_RESULT",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "COMPLETE",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "PARTIAL",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "MISSING",
+    "reference_result": "MISSING"
+   },
+   "usable_for": [
+    "FUTURE_MAXWELL3D_INPUT_TEMPLATE_REFERENCE"
+   ],
+   "not_computable_reasons": [
+    "MISSING_REFERENCE_RESULT",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "MISSING_UNIT_OR_DEFINITION"
+   ]
+  },
+  {
+   "case_id": "pyetk_ei_planar_rectangular_config",
+   "dataset_id": "ansys_pyetk_planar_configs",
+   "evidence_type": "SIMULATION_INPUT_CONFIG",
+   "classification": "INPUT_ONLY_NO_REFERENCE_RESULT",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "COMPLETE",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "PARTIAL",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "MISSING",
+    "reference_result": "MISSING"
+   },
+   "usable_for": [
+    "FUTURE_MAXWELL3D_INPUT_TEMPLATE_REFERENCE"
+   ],
+   "not_computable_reasons": [
+    "MISSING_REFERENCE_RESULT",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "MISSING_UNIT_OR_DEFINITION"
+   ]
+  },
+  {
+   "case_id": "pyetk_rm_planar_rectangular_config",
+   "dataset_id": "ansys_pyetk_planar_configs",
+   "evidence_type": "SIMULATION_INPUT_CONFIG",
+   "classification": "INPUT_ONLY_NO_REFERENCE_RESULT",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "COMPLETE",
+    "material": "COMPLETE",
+    "frequency": "COMPLETE",
+    "current": "PARTIAL",
+    "turns": "COMPLETE",
+    "length": "PARTIAL",
+    "temperature": "MISSING",
+    "reference_result": "MISSING"
+   },
+   "usable_for": [
+    "FUTURE_MAXWELL3D_INPUT_TEMPLATE_REFERENCE"
+   ],
+   "not_computable_reasons": [
+    "MISSING_REFERENCE_RESULT",
+    "MISSING_MATERIAL_TEMPERATURE",
+    "MISSING_UNIT_OR_DEFINITION"
+   ]
+  },
+  {
+   "case_id": "pyetk_ei_planar_winding_volume_expected",
+   "dataset_id": "ansys_pyetk_planar_configs",
+   "evidence_type": "UNIT_TEST_ASSERTION",
+   "classification": "NOT_COMPUTABLE_WITH_CURRENT_L0",
+   "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+   "inputs": {
+    "geometry": "PARTIAL",
+    "material": "NOT_REQUIRED",
+    "frequency": "NOT_REQUIRED",
+    "current": "NOT_REQUIRED",
+    "turns": "COMPLETE",
+    "length": "MISSING",
+    "temperature": "NOT_REQUIRED",
+    "reference_result": "PARTIAL"
+   },
+   "usable_for": [
+    "GEOMETRY_SANITY_REFERENCE_AFTER_UNIT_CONFIRMATION_ONLY"
+   ],
+   "not_computable_reasons": [
+    "MISSING_UNIT_OR_DEFINITION",
+    "NO_PM_DOS_L0_MODEL_FOR_QUANTITY"
+   ]
+  }
+ ],
+ "limitations": [
+  "This is a formula/input audit only: no FEMM, Maxwell/AEDT, FastHenry, HFSS or LitzGen run was performed; no external value was independently reproduced by its original solver.",
+  "L0 R_dc recomputations for the 16 JLCPCB spirals and the P67 row are idealised-geometry approximations (uniform pitch, no leads/vias/corners); reported errors are approximation residuals, not validation scores or pass/fail tolerances.",
+  "P55 recomputation is an exact dimensionless 1-D analytical identity; it does not validate any external measurement, solver or absolute loss.",
+  "Via barrel resistance cannot be recomputed from the manifest (no finished/drilled diameter or effective barrel length); the upstream JLCPCB stored total adds 1x via_barrel_R while the layout metadata lists 9 vias / 7 in series.",
+  "FBW-open tables lack dimensionality, stackup, excitation, winding geometry, mesh and convergence; they cannot be turned into PM-DOS L3 validation or compared pointwise with PM-DOS 3-D results.",
+  "Secondary transcriptions (P66-P70, EPC, Ouyang, litzgen) were not re-read against original papers/vendor documents; litzgen ESR frequency-band rise (+59% vs model +6%) suggests self-resonance outside quasi-static models.",
+  "P67/P69/P70/P66/P68 rows depend on a third-party repository's analytic/FastHenry runs and transcriptions; no original solver or paper was re-read."
+ ],
+ "not_claimed": [
+  "That any external reference is verified, converged, reproducible or validated by PM-DOS.",
+  "That PM-DOS L0/L1/L2/L3 models agree with any external measurement or 3-D solver.",
+  "That any dataset is suitable for training, calibration, surrogate targets or hardware release.",
+  "That the FBW-open sweep is a Maxwell 3-D model; its dimensionality is undocumented."
+ ],
+ "reproduce": [
+  "python scripts/analyze_external_benchmarks_v016.py",
+  "python -m unittest tests.test_analyze_external_benchmarks_v016 -v"
+ ]
+}

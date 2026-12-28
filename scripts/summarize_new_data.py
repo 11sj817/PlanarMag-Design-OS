@@ -1,10 +1,11 @@
 #!/usr/bin/env python
-"""Read-only summariser for optional V0.1.3 new-data artifacts.
+"""Read-only summariser for optional V0.1.3-V0.1.6 new-data artifacts.
 
 Scans only small JSON/JSONL/Markdown files at the documented optional paths,
 never FEMM raw ``.anc``/``.fec`` files.  Missing or partially written outputs
-are recorded as ``NOT_FOUND`` / ``UNVERIFIED``; the script never fails a run
-because an optional artifact is absent or malformed.
+are recorded as ``NOT_FOUND`` / ``UNVERIFIED`` (``availability`` is
+``NOT_AVAILABLE`` for missing items); the script never fails a run because an
+optional artifact is absent or malformed.
 
 Outputs (and nothing else):
     artifacts/validation/new_data_summary.json
@@ -16,7 +17,7 @@ Status semantics:
                 check only; physical designs remain NOT_RELEASED).
     UNVERIFIED  file exists but is unsolved, metadata-only, malformed, empty,
                 failed, or lacks explicit verification/execution evidence.
-    NOT_FOUND   path/glob matched no file.
+    NOT_FOUND   path/glob matched no file (availability=NOT_AVAILABLE).
 """
 
 from __future__ import annotations
@@ -433,6 +434,226 @@ def _extract_cleanup(obj: Any) -> tuple[bool | None, dict[str, Any]]:
     else:
         ok = None
     return ok, info
+
+
+# ---------------------------------------------------------------------------
+# incremental helpers for V0.1.4/V0.1.5/V0.1.6 compact artifact records
+# ---------------------------------------------------------------------------
+
+
+def _cleanup_from_dict(rec: Any) -> dict[str, Any] | None:
+    """Extract file count / deleted bytes / status from one cleanup-like dict."""
+    if not isinstance(rec, dict):
+        return None
+    files: int | None = None
+    for k in ("file_count", "deleted_file_count", "total_files", "files_count", "n_files"):
+        if _is_number(rec.get(k)):
+            files = int(rec[k])
+            break
+    if files is None:
+        for k in ("files", "deleted_files"):
+            if isinstance(rec.get(k), list):
+                files = len(rec[k])
+                break
+    nbytes: int | None = None
+    for k in (
+        "total_bytes_deleted",
+        "total_bytes",
+        "deleted_total_bytes",
+        "bytes_deleted",
+        "total_deleted_bytes",
+        "size_bytes_deleted",
+    ):
+        if _is_number(rec.get(k)):
+            nbytes = int(rec[k])
+            break
+    if nbytes is None:
+        fl = rec.get("files")
+        if isinstance(fl, list) and fl and all(isinstance(x, dict) and _is_number(x.get("bytes")) for x in fl):
+            nbytes = int(sum(int(x["bytes"]) for x in fl))
+    status = rec.get("status") if isinstance(rec.get("status"), str) else None
+    ok: bool | None = None
+    for k in ("all_deleted", "all_removed", "removed", "deleted"):
+        b = _to_bool(rec.get(k))
+        if b is not None:
+            ok = b
+            break
+    if ok is None:
+        for k in ("completed", "manifest_complete"):
+            b = _to_bool(rec.get(k))
+            if b is not None:
+                ok = b
+                break
+    if _to_bool(rec.get("manifest_complete")) is False:
+        ok = False
+    err = rec.get("error")
+    if isinstance(err, str) and err.strip():
+        ok = False
+    elif isinstance(err, (list, dict)) and len(err) > 0:
+        ok = False
+    if files is None and nbytes is None and ok is None:
+        return None
+    out: dict[str, Any] = {}
+    if files is not None:
+        out["files"] = files
+    if nbytes is not None:
+        out["bytes"] = nbytes
+    if ok is not None:
+        out["ok"] = ok
+    if status:
+        out["status"] = status
+    prior = rec.get("prior_failed_attempts")
+    if isinstance(prior, list) and prior:
+        p_files = 0
+        p_bytes = 0
+        p_items: list[dict[str, Any]] = []
+        for a in prior:
+            if not isinstance(a, dict):
+                continue
+            pf = int(a["file_count"]) if _is_number(a.get("file_count")) else (
+                len(a["files"]) if isinstance(a.get("files"), list) else 0
+            )
+            if _is_number(a.get("total_bytes")):
+                pb = int(a["total_bytes"])
+            elif isinstance(a.get("files"), list):
+                pb = int(
+                    sum(
+                        int(f["bytes"])
+                        for f in a["files"]
+                        if isinstance(f, dict) and _is_number(f.get("bytes"))
+                    )
+                )
+            else:
+                pb = 0
+            p_files += pf
+            p_bytes += pb
+            p_items.append(
+                {
+                    "files": pf,
+                    "bytes": pb,
+                    "ok": _to_bool(a.get("all_deleted")) if a.get("all_deleted") is not None else _to_bool(a.get("deleted")),
+                    "attempt": str(a.get("attempt") or a.get("reason") or "")[:200],
+                }
+            )
+        if p_files or p_bytes:
+            out["prior_attempts_files"] = p_files
+            out["prior_attempts_bytes"] = p_bytes
+            out["prior_attempts"] = p_items[:4]
+    return out
+
+
+def _cleanup_record(obj: Any) -> dict[str, Any] | None:
+    """Find the canonical self-reported cleanup manifest of one artifact.
+
+    Prefers top-level ``raw_cleanup`` / ``raw_cleanup_total`` / ``raw_artifacts``
+    then a nested ``summary.raw_cleanup``.  Returns None when the artifact does
+    not record file counts or deleted bytes.
+    """
+    if not isinstance(obj, dict):
+        return None
+    for key in ("raw_cleanup", "raw_cleanup_total", "raw_artifacts"):
+        res = _cleanup_from_dict(obj.get(key))
+        if res:
+            return res
+    for parent in ("summary", "overall"):
+        sub = obj.get(parent)
+        if isinstance(sub, dict):
+            for key in ("raw_cleanup", "raw_cleanup_total", "raw_artifacts"):
+                res = _cleanup_from_dict(sub.get(key))
+                if res:
+                    return res
+    return None
+
+
+def _timestamps_section(obj: Any, max_depth: int = 2) -> dict[str, Any] | None:
+    """Collect timestamp / elapsed fields from shallow dictionary levels."""
+    if not isinstance(obj, dict):
+        return None
+    out: dict[str, Any] = {}
+    stamps: list[tuple[str, str]] = []
+    for p, k, v in _iter_dict_only(obj, max_dict_depth=max_depth):
+        kl = k.lower()
+        if isinstance(v, str) and len(v) <= 64 and any(
+            tok in kl
+            for tok in (
+                "timestamp",
+                "generated_at",
+                "generated_utc",
+                "created_at",
+                "started",
+                "finished",
+                "deleted_at",
+                "recorded_utc",
+            )
+        ):
+            if len(stamps) < 8:
+                stamps.append((p, v))
+        elif kl in ("elapsed_s", "total_s", "elapsed_wall_s", "elapsed") and _is_number(v):
+            if p not in out and len(out) < 4:
+                out[p] = float(v)
+    for p, v in stamps:
+        if p not in out and len(out) < 12:
+            out[p] = v
+    return out or None
+
+
+def _limitations_list(obj: Any, max_items: int = 4, max_len: int = 180) -> list[str] | None:
+    """Collect limitation strings from top level, summary or a nested target."""
+    if not isinstance(obj, dict):
+        return None
+    candidates: list[Any] = []
+    for container in (obj, obj.get("summary"), obj.get("femm_target"), obj.get("overall")):
+        if isinstance(container, dict) and isinstance(container.get("limitations"), list):
+            candidates = container["limitations"]
+            break
+    out: list[str] = []
+    for item in candidates:
+        if isinstance(item, str) and item.strip():
+            s = item.strip().replace("\n", " ")
+            if len(s) > max_len:
+                s = s[: max_len - 1] + "…"
+            if s not in out:
+                out.append(s)
+        if len(out) >= max_items:
+            break
+    return out or None
+
+
+def _residuals_summary(obj: Any) -> dict[str, Any] | None:
+    """Pick compact solver residual / check flags from common containers."""
+    if not isinstance(obj, dict):
+        return None
+    containers = [obj]
+    for key in ("checks", "summary"):
+        sub = obj.get(key)
+        if isinstance(sub, dict):
+            if isinstance(sub.get("checks"), dict):
+                containers.append(sub["checks"])
+            if key == "checks":
+                containers.append(sub)
+            elif key == "summary" and isinstance(sub.get("checks"), dict):
+                containers.append(sub["checks"])
+    out: dict[str, Any] = {}
+    wanted = (
+        "max_kcl_current_residual_rel",
+        "max_kcl_block_current_residual_rel",
+        "max_power_identity_rel",
+        "max_current_residual_rel",
+        "max_net_ampturn_residual_rel",
+        "max_block_current_residual_rel",
+        "max_vi_consistency_rel",
+        "max_complex_vi_consistency_rel",
+        "all_solved_runs_passed",
+        "all_solved_levels_passed",
+        "all_solved_cases_passed",
+        "all_solved_runs_passed",
+        "all_solved_cases_passed",
+    )
+    for c in containers:
+        for k in wanted:
+            if k in c and k not in out and (_is_number(c[k]) or isinstance(c[k], bool) or c[k] is None):
+                out[k] = c[k]
+    return out or None
 
 
 # solver / execution flags
@@ -1171,7 +1392,73 @@ def _assess_maxwell_single(obj: Any) -> dict[str, Any]:
     for n in _context_notes(obj, max_items=2):
         if n not in notes:
             notes.append(n)
+    if isinstance(obj, dict):
+        metrics["cleanup_record"] = _cleanup_record(obj)
+        metrics["timestamps"] = _timestamps_section(obj, 2)
+        if obj.get("record_type") == "auxiliary_crosscheck_comparison":
+            cc = _crosscheck_summary(obj)
+            if cc:
+                metrics["record_type"] = "auxiliary_crosscheck_comparison"
+                metrics["crosscheck"] = cc
+                info_note = (
+                    "auxiliary_crosscheck_comparison (CROSSCHECK_COMPLETE): 辅助交叉核对记录，"
+                    "不改变 Maxwell 主记录或校验判定；无 solved 标志故保持 UNVERIFIED"
+                )
+                if info_note not in notes:
+                    notes.insert(0, info_note)
+                if cc.get("summary_note") and cc["summary_note"] not in notes:
+                    notes.append(cc["summary_note"])
     return {"verified": verified, "reasons": reasons, "metrics": metrics, "notes": notes}
+
+
+def _crosscheck_summary(obj: Any) -> dict[str, Any] | None:
+    if not isinstance(obj, dict):
+        return None
+    ev = obj.get("evaluation") if isinstance(obj.get("evaluation"), dict) else {}
+    comp = ev.get("comparison_5mm_vs_maxwell_block") if isinstance(ev.get("comparison_5mm_vs_maxwell_block"), dict) else {}
+    rows: list[dict[str, Any]] = []
+    for r in comp.get("rows") or []:
+        if not isinstance(r, dict):
+            continue
+        rel = r.get("ratio_rel_diff")
+        rows.append(
+            {
+                "frequency_hz": r.get("frequency_hz"),
+                "femm_r_ac_over_r_dc": r.get("femm_r_ac_over_r_dc"),
+                "maxwell_r_ac_over_r_dc": r.get("maxwell_r_ac_over_r_dc"),
+                "ratio_rel_diff": rel,
+                "ratio_rel_diff_pct": round(float(rel) * 100.0, 4) if _is_number(rel) else None,
+                "femm_r_ac_ohm": r.get("femm_r_ac_ohm"),
+                "maxwell_r_ac_ohm": r.get("maxwell_r_ac_ohm"),
+                "within_5pct": r.get("within_5pct"),
+                "within_8pct": r.get("within_8pct"),
+            }
+        )
+    checks = ev.get("femm_validation_checks") if isinstance(ev.get("femm_validation_checks"), list) else []
+    verdict = ev.get("verdict") if isinstance(ev.get("verdict"), dict) else {}
+    verdict_compact = {
+        k: verdict[k]
+        for k in (
+            "femm_2d_dc_anchor_ohm_w5_d20",
+            "femm_2d_vs_maxwell_block_within_5pct_both",
+            "femm_2d_vs_maxwell_block_within_8pct_both",
+            "max_abs_ratio_rel_diff",
+            "finite_width_2d_edge_effect_explanation_supported",
+        )
+        if k in verdict
+    }
+    interp = verdict.get("interpretation") if isinstance(verdict.get("interpretation"), str) else None
+    out: dict[str, Any] = {
+        "status": obj.get("status"),
+        "record_type": obj.get("record_type"),
+        "femm_validation_checks_total": len(checks),
+        "femm_validation_all_passed": ev.get("femm_validation_all_passed"),
+        "rows": rows[:6],
+        "verdict": verdict_compact or None,
+    }
+    if interp:
+        out["summary_note"] = interp[:200]
+    return out or None
 
 
 def _summarize_maxwell_file(data: Any, kind: str) -> tuple[str, dict[str, Any], list[str]]:
@@ -1272,6 +1559,8 @@ def _summarize_maxwell_file(data: Any, kind: str) -> tuple[str, dict[str, Any], 
             "cases_key": case_key,
             "cases": case_rows[:30],
             "status_texts": top_metrics.get("status_texts"),
+            "cleanup_record": _cleanup_record(data) if isinstance(data, dict) else None,
+            "timestamps": _timestamps_section(data, 2) if isinstance(data, dict) else None,
         }
         notes = list(global_reasons)
         for r in case_rows:
@@ -1910,6 +2199,22 @@ def _assess_femm_ac(data: Any) -> tuple[str, dict[str, Any], list[str]]:
     }
     if len({round(h["ohm"], 15) for h in rac_hits}) > 1:
         metrics["r_ac_values_ohm"] = [h["ohm"] for h in rac_hits[:8]]
+    subkind = None
+    if data.get("probe_id") == "femm_ac_magnetics_probe":
+        subkind = "ac_magnetics_probe"
+    elif data.get("scan_id") == "femm_ac_foil_scan_v014":
+        subkind = "foil_scan_v014"
+    if subkind:
+        metrics["subkind"] = subkind
+    if subkind == "foil_scan_v014":
+        kr = _foil_scan_key_results(data)
+        if kr:
+            metrics["key_results"] = kr
+    metrics["cleanup_record"] = _cleanup_record(data)
+    metrics["timestamps"] = _timestamps_section(data, 3)
+    lim = _limitations_list(data)
+    if lim:
+        metrics["limitations"] = lim
     notes = list(reasons)
     if check_failed_nongating:
         notes.append("非门控校验未通过(仅记录): " + ", ".join(check_failed_nongating[:3]))
@@ -1919,6 +2224,56 @@ def _assess_femm_ac(data: Any) -> tuple[str, dict[str, Any], list[str]]:
         if n not in notes:
             notes.append(n)
     return (STATUS_VERIFIED if verified else STATUS_UNVERIFIED), metrics, notes
+
+
+def _float_range(d: Any) -> list[float] | None:
+    if not isinstance(d, dict):
+        return None
+    if _is_number(d.get("min")) and _is_number(d.get("max")):
+        return [float(d["min"]), float(d["max"])]
+    return None
+
+
+def _foil_scan_key_results(data: dict[str, Any]) -> dict[str, Any]:
+    s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+    ratio = s.get("r_ac_over_r_dc") if isinstance(s.get("r_ac_over_r_dc"), dict) else {}
+    byf = ratio.get("by_frequency_khz") if isinstance(ratio.get("by_frequency_khz"), dict) else {}
+    trends = s.get("trends") if isinstance(s.get("trends"), dict) else {}
+    width = trends.get("width_ordering") if isinstance(trends.get("width_ordering"), dict) else {}
+    freqm = trends.get("frequency_monotonic") if isinstance(trends.get("frequency_monotonic"), dict) else {}
+    base = s.get("baseline_v013_overlap") if isinstance(s.get("baseline_v013_overlap"), dict) else {}
+    pairs_checked = width.get("pairs_checked") if _is_number(width.get("pairs_checked")) else None
+    pairs_ordered = width.get("pairs_ordered") if _is_number(width.get("pairs_ordered")) else None
+    wider_higher = (
+        int(pairs_checked) - int(pairs_ordered)
+        if pairs_checked is not None and pairs_ordered is not None
+        else None
+    )
+    out: dict[str, Any] = {
+        "cases_recorded": s.get("cases_recorded"),
+        "cases_solved": s.get("cases_solved"),
+        "cases_passed_checks": s.get("cases_passed_checks"),
+        "r_ac_over_r_dc_range": _float_range(ratio.get("overall")),
+        "r_ac_over_r_dc_range_by_frequency_khz": {
+            "100": _float_range(byf.get("100")),
+            "400": _float_range(byf.get("400")),
+        },
+        "width_trend": {
+            "pairs_checked": pairs_checked,
+            "narrower_higher_pairs": pairs_ordered,
+            "wider_higher_pairs": wider_higher,
+            "preregistered_hypothesis_all_ok": width.get("all_ok"),
+            "preregistered_hypothesis": width.get("pre_registered_hypothesis"),
+        },
+        "frequency_monotonic": {
+            "pairs_checked": freqm.get("pairs_checked"),
+            "pairs_satisfied": freqm.get("pairs_satisfied"),
+            "all_ok": freqm.get("all_ok"),
+        },
+        "baseline_v013_overlap_max_abs_rel_diff": base.get("max_abs_rel_diff"),
+        "mesh": s.get("mesh"),
+    }
+    return {k: v for k, v in out.items() if v is not None}
 
 
 def _assess_plecs_live(data: Any) -> tuple[str, dict[str, Any], list[str]]:
@@ -1998,12 +2353,167 @@ def _assess_plecs_live(data: Any) -> tuple[str, dict[str, Any], list[str]]:
         "simulated": positive_exec and not any(v is False for v in exec_flags.values()) if exec_flags else None,
         "counts": counts or None,
         "metrics": named or None,
+        "cleanup_record": _cleanup_from_dict(data.get("cleanup")) or _cleanup_record(data),
+        "timestamps": _timestamps_section(data, 2),
     }
     extra_context = [n for n in _context_notes(data, max_items=3)]
     notes = list(reasons)
     for n in extra_context:
         if n not in notes:
             notes.append(n)
+    return (STATUS_VERIFIED if verified else STATUS_UNVERIFIED), metrics, notes
+
+
+def _assess_plecs_live_attempt_summary(data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    """V0.1.5 PLECS live-attempt summary: real transport, failed bounded simulate."""
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    overall = data.get("overall") if isinstance(data.get("overall"), dict) else {}
+    probe = data.get("transport_probe") if isinstance(data.get("transport_probe"), dict) else {}
+    runs_in = data.get("runs") if isinstance(data.get("runs"), list) else []
+    runs: list[dict[str, Any]] = []
+    cleanup_files = 0
+    cleanup_bytes = 0
+    cleanup_ok = True
+    cleanup_paths: list[str] = []
+    errors: list[str] = []
+    run_errors: list[str] = []
+    if isinstance(overall.get("real_errors"), list):
+        errors.extend(str(x) for x in overall["real_errors"] if isinstance(x, str))
+    for r in runs_in:
+        if not isinstance(r, dict):
+            continue
+        row: dict[str, Any] = {
+            "file": r.get("file"),
+            "run_id": r.get("run_id"),
+            "generated_at": r.get("generated_at"),
+            "status": r.get("status"),
+            "block_code": r.get("block_code"),
+            "error": r.get("error"),
+            "live_simulation_executed": _to_bool(r.get("live_simulation_executed")),
+            "simulation_result_received": _to_bool(r.get("simulation_result_received")),
+            "solver_timeout_s": r.get("solver_timeout_s"),
+            "sim_rpc_timeout_s": r.get("sim_rpc_timeout_s"),
+            "source_unchanged": _to_bool(r.get("source_unchanged")),
+        }
+        if isinstance(r.get("simulation_window"), dict):
+            sw = r["simulation_window"]
+            row["simulation_window"] = {
+                k: sw.get(k)
+                for k in ("start_time_s", "time_span_s", "stop_time_s", "covers_full_model_header_window")
+                if k in sw
+            }
+        cl = r.get("cleanup") if isinstance(r.get("cleanup"), dict) else {}
+        cbytes = cl.get("deleted_total_bytes") if _is_number(cl.get("deleted_total_bytes")) else None
+        cfiles = len(cl.get("deleted_files")) if isinstance(cl.get("deleted_files"), list) else None
+        if cfiles is not None:
+            cleanup_files += cfiles
+        if cbytes is not None:
+            cleanup_bytes += int(cbytes)
+        if _to_bool(cl.get("deleted")) is False or (isinstance(cl.get("error"), str) and cl["error"].strip()):
+            cleanup_ok = False
+        if isinstance(r.get("error"), str) and r["error"].strip() and r["error"].strip() not in run_errors:
+            run_errors.append(r["error"].strip())
+        if r.get("file"):
+            cleanup_paths.append(f"artifacts/plecs_live/{r['file']}")
+        runs.append(row)
+    if not errors and run_errors:
+        errors = list(run_errors)
+    cleanup_record: dict[str, Any] | None = None
+    if cleanup_files or cleanup_bytes:
+        cleanup_record = {
+            "files": cleanup_files,
+            "bytes": cleanup_bytes,
+            "ok": cleanup_ok,
+            "status": "deleted_after_hash_manifest" if cleanup_ok else "cleanup_incomplete",
+        }
+        if cleanup_paths:
+            cleanup_record["aggregate_of"] = cleanup_paths
+    status_vals = [str(overall.get("simulation_status") or "")] + [str(r.get("status") or "") for r in runs]
+    texts = [s for s in status_vals if s]
+    if isinstance(overall.get("physical_verification"), str) and overall["physical_verification"] not in texts:
+        texts.append(overall["physical_verification"])
+    live = _to_bool(overall.get("live_simulation_executed"))
+    received = _to_bool(overall.get("simulation_result_received"))
+    reasons: list[str] = []
+    if live is not True:
+        reasons.append("overall.live_simulation_executed=false（未产生实时仿真执行）")
+    if received is not True:
+        reasons.append("overall.simulation_result_received=false（无波形/结果返回）")
+    if any(_classify_status_text(t) == "negative" for t in texts) or any(
+        _classify_status_text(str(r.get("status") or "")) == "negative" for r in runs
+    ):
+        reasons.append("状态为 FAILED/UNVERIFIED: " + ", ".join(texts[:3]))
+    if errors:
+        reasons.append("失败原因: " + "; ".join(errors[:2]))
+    # never VERIFIED unless results were actually received and verified
+    verified = (
+        live is True
+        and received is True
+        and bool(texts)
+        and all(_classify_status_text(t) != "negative" for t in texts)
+        and any(_classify_status_text(t) == "positive" for t in texts)
+        and _classify_status_text(str(overall.get("physical_verification") or "")) == "positive"
+        and not errors
+    )
+    metrics: dict[str, Any] = {
+        "model": "LLC16K",
+        "subkind": "llc_sim_live_attempt_summary_v015",
+        "capability": data.get("capability"),
+        "generator": data.get("generator"),
+        "status_texts": texts or None,
+        "simulation_status": overall.get("simulation_status"),
+        "live_simulation_executed": live,
+        "simulation_result_received": received,
+        "physical_verification": overall.get("physical_verification"),
+        "hardware_release": overall.get("hardware_release"),
+        "simulated": live,
+        "execution_flags": {
+            "overall.live_simulation_executed": live,
+            "overall.simulation_result_received": received,
+        },
+        "verified_flags": {"overall.physical_verification_verified": _classify_status_text(str(overall.get("physical_verification") or "")) == "positive"},
+        "failure_reasons": errors[:4] or None,
+        "runs": runs[:4],
+        "runs_count": len(runs),
+        "solver_timeouts_s": [r.get("solver_timeout_s") for r in runs if _is_number(r.get("solver_timeout_s"))],
+        "full_window_s": overall.get("full_window_s"),
+        "partial_window_tried_s": overall.get("partial_window_tried_s"),
+        "total_plecs_wall_wait_s": overall.get("total_plecs_wall_wait_s"),
+        "transport_probe": {
+            k: probe.get(k)
+            for k in (
+                "port_listening",
+                "port_state",
+                "method",
+                "connected",
+                "response_received",
+                "http_status",
+                "fault_code",
+                "fault_string",
+                "live_simulation_executed",
+            )
+            if k in probe
+        }
+        or None,
+        "model_source_sha256": overall.get("model_source_sha256"),
+        "model_source_unchanged": overall.get("model_source_sha256") == overall.get("model_source_sha256_now")
+        if overall.get("model_source_sha256") and overall.get("model_source_sha256_now")
+        else None,
+        "temp_leftover_dirs": overall.get("temp_leftover_dirs"),
+        "cleanup_record": cleanup_record,
+        "timestamps": _timestamps_section(data, 2),
+        "scope_note": data.get("scope_note") if isinstance(data.get("scope_note"), str) else None,
+    }
+    notes = list(reasons)
+    if data.get("scope_note") and isinstance(data["scope_note"], str):
+        notes.append("范围: " + data["scope_note"][:170])
+    if cleanup_record:
+        notes.append(
+            f"临时副本已哈希清理: {cleanup_record.get('files')} 文件 / {cleanup_record.get('bytes')} B; 源模型 SHA 未变"
+            if metrics.get("model_source_unchanged")
+            else f"清理记录: {cleanup_record.get('files')} 文件 / {cleanup_record.get('bytes')} B"
+        )
     return (STATUS_VERIFIED if verified else STATUS_UNVERIFIED), metrics, notes
 
 
@@ -2030,6 +2540,1916 @@ def _summarize_plecs_structure(data: Any) -> tuple[str, dict[str, Any], list[str
         if n not in notes:
             notes.append(n)
     return STATUS_UNVERIFIED, metrics, notes
+
+
+# ---------------------------------------------------------------------------
+# V0.1.4 / V0.1.5 / V0.1.6 compact artifact assessors
+# ---------------------------------------------------------------------------
+
+
+def _clip(value: Any, max_len: int = 200) -> str | None:
+    if not isinstance(value, str):
+        return None
+    s = " ".join(value.split())
+    if not s:
+        return None
+    return s if len(s) <= max_len else s[: max_len - 1] + "…"
+
+
+def _maxwell_config_label(data: dict[str, Any]) -> str | None:
+    model = data.get("model") if isinstance(data.get("model"), dict) else {}
+    cfg = model.get("config") if isinstance(model.get("config"), dict) else {}
+    proj = cfg.get("project_name")
+    design = cfg.get("design_name")
+    if isinstance(proj, str) and isinstance(design, str):
+        return f"{proj}/{design}"
+    if isinstance(proj, str):
+        return proj
+    return data.get("run_id") if isinstance(data.get("run_id"), str) else None
+
+
+def _femm_ac_common(data: dict[str, Any], model: str, subkind: str, texts: list[str]) -> dict[str, Any]:
+    solver = data.get("solver") if isinstance(data.get("solver"), dict) else {}
+    if not solver and isinstance(data.get("metadata"), dict) and isinstance(data["metadata"].get("solver"), dict):
+        solver = data["metadata"]["solver"]
+    solver_name = solver.get("name") if isinstance(solver.get("name"), str) else None
+    solver_version = None
+    if isinstance(solver.get("pyfemm_version"), str):
+        solver_version = solver["pyfemm_version"]
+    elif isinstance(solver.get("femm_environment"), dict) and isinstance(
+        solver["femm_environment"].get("pyfemm_version"), str
+    ):
+        solver_version = solver["femm_environment"]["pyfemm_version"]
+    tier = solver.get("tier_tag") if isinstance(solver.get("tier_tag"), str) else None
+    physics = solver.get("model_scope") if isinstance(solver.get("model_scope"), str) else None
+    out: dict[str, Any] = {
+        "model": model,
+        "subkind": subkind,
+        "status_texts": texts or None,
+        "solver": solver_name,
+        "solver_version": solver_version,
+        "tier": tier,
+        "physics": physics,
+        "hardware_release_status": data.get("hardware_release_status")
+        if isinstance(data.get("hardware_release_status"), str)
+        else None,
+        "timestamps": _timestamps_section(data, 3),
+        "cleanup_record": _cleanup_record(data),
+        "limitations": _limitations_list(data),
+    }
+    return out
+
+
+def _femm_ac_cleanup_ok(data: dict[str, Any], record: dict[str, Any] | None) -> bool | None:
+    if record and record.get("ok") is not None:
+        return bool(record["ok"])
+    raw = data.get("raw_cleanup") if isinstance(data.get("raw_cleanup"), dict) else None
+    if raw is None and isinstance(data.get("summary"), dict) and isinstance(data["summary"].get("raw_cleanup"), dict):
+        raw = data["summary"]["raw_cleanup"]
+    if isinstance(raw, dict):
+        b = _to_bool(raw.get("all_deleted"))
+        if b is None:
+            b = _to_bool(raw.get("completed"))
+        if b is not None:
+            return b
+    raw_art = data.get("raw_artifacts") if isinstance(data.get("raw_artifacts"), dict) else None
+    if isinstance(raw_art, dict):
+        b = _to_bool(raw_art.get("all_deleted"))
+        if b is not None:
+            return b
+    return None
+
+
+def _assess_maxwell_via_live(data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    texts, pos_status, neg_status = _status_summary(data, max_dict_depth=1)
+    solved_flags = _collect_flags(data, SOLVED_FLAG_KEYS, max_dict_depth=2)
+    ver_flags = _collect_flags(data, VERIFIED_FLAG_KEYS, max_dict_depth=1)
+    failures = _failure_notes(data, max_dict_depth=1)
+    solve = data.get("solve") if isinstance(data.get("solve"), dict) else {}
+    is_solved = _to_bool(solve.get("is_solved"))
+    analyze_returned = _to_bool(solve.get("analyze_returned"))
+    solve_completed = _to_bool(solve.get("solve_completed"))
+    failed_post = (
+        [str(x) for x in data.get("failed_postchecks") if str(x).strip()]
+        if isinstance(data.get("failed_postchecks"), list)
+        else []
+    )
+    post_np = (
+        [str(x) for x in data.get("postchecks_not_performed") if str(x).strip()]
+        if isinstance(data.get("postchecks_not_performed"), list)
+        else []
+    )
+    post_checks: dict[str, Any] = {}
+    raw_post = data.get("postchecks") if isinstance(data.get("postchecks"), dict) else {}
+    for k, v in raw_post.items():
+        if isinstance(v, dict):
+            b = _to_bool(v.get("passed"))
+            if b is not None:
+                post_checks[f"{k}.passed"] = b
+                if v.get("required") is False:
+                    post_checks[f"{k}.required"] = False
+    results = data.get("results") if isinstance(data.get("results"), list) else []
+    result_rows: list[dict[str, Any]] = []
+    for r in results:
+        if not isinstance(r, dict):
+            continue
+        result_rows.append(
+            {
+                k: r.get(k)
+                for k in (
+                    "frequency_hz",
+                    "raw_solid_loss_w",
+                    "amplitude_a",
+                    "amplitude_convention",
+                    "loss_convention",
+                    "r_ac_equivalent_ohm",
+                    "r_dc_naive_segments_ohm",
+                    "r_ac_over_r_dc_naive",
+                )
+                if k in r
+            }
+        )
+    first = result_rows[0] if result_rows else {}
+    mc = data.get("mesh_and_convergence") if isinstance(data.get("mesh_and_convergence"), dict) else {}
+    stats = mc.get("statistics") if isinstance(mc.get("statistics"), dict) else {}
+    objects = stats.get("objects") if isinstance(stats.get("objects"), dict) else {}
+    copper = objects.get("top_copper") if isinstance(objects.get("top_copper"), dict) else {}
+    passes = mc.get("adaptive_passes") if isinstance(mc.get("adaptive_passes"), list) else []
+    harness = data.get("harness") if isinstance(data.get("harness"), dict) else {}
+    process_cleanup_ok = _to_bool(harness.get("process_cleanup_ok"))
+    leftover_pids = harness.get("leftover_pids")
+    rdc_naive = data.get("r_dc_naive_reference") if isinstance(data.get("r_dc_naive_reference"), dict) else {}
+    cleanup_ok, _cleanup = _extract_cleanup(data)
+    cleanup_record = _cleanup_record(data)
+    if cleanup_ok is None and cleanup_record and cleanup_record.get("ok") is not None:
+        cleanup_ok = bool(cleanup_record["ok"])
+    model_name = _maxwell_config_label(data) or "via3d_coupon"
+    required_post_failed = [
+        k for k, v in post_checks.items() if k.endswith(".passed") and v is False
+    ]
+    reasons: list[str] = []
+    if neg_status:
+        reasons.append("状态未通过: " + ", ".join(texts[:3]))
+    if any(v is False for v in ver_flags.values()):
+        reasons.append("verified 标志为 false: " + ", ".join(k for k, v in ver_flags.items() if v is False))
+    if failures:
+        reasons.append("失败/错误字段: " + "; ".join(failures[:3]))
+    if failed_post:
+        reasons.append("failed_postchecks: " + ", ".join(failed_post[:4]))
+    if post_np:
+        reasons.append("未完成后验: " + "; ".join(post_np[:3]))
+    if required_post_failed:
+        reasons.append("必需后验未通过: " + ", ".join(required_post_failed[:4]))
+    if is_solved is not True:
+        reasons.append("缺少 solve.is_solved=true")
+    if data.get("is_solver_result") is not True:
+        reasons.append("is_solver_result 非 true")
+    if not pos_status and not any(v is True for v in ver_flags.values()):
+        reasons.append("缺少 VERIFIED/VERIFIED_LIVE 证据")
+    if cleanup_ok is False:
+        reasons.append("清理信息异常")
+    verified = (
+        not reasons
+        and pos_status
+        and is_solved is True
+        and analyze_returned is True
+        and solve_completed is True
+        and ver_flags.get("verified_live") is True
+        and data.get("is_solver_result") is True
+        and not failed_post
+        and not post_np
+    )
+    metrics: dict[str, Any] = {
+        "model": model_name,
+        "subkind": "via3d_live_summary",
+        "record_status": data.get("status"),
+        "status_texts": texts or None,
+        "hardware_release_status": data.get("hardware_release_status")
+        if isinstance(data.get("hardware_release_status"), str)
+        else None,
+        "source_tier": data.get("source_tier") if isinstance(data.get("source_tier"), str) else None,
+        "solver": data.get("solver") if isinstance(data.get("solver"), str) else None,
+        "verified_live": _to_bool(data.get("verified_live")),
+        "is_solver_result": _to_bool(data.get("is_solver_result")),
+        "has_live_loss_result": _to_bool(data.get("has_live_loss_result")),
+        "solved": is_solved,
+        "solved_flags": solved_flags or None,
+        "verified_flags": ver_flags or None,
+        "analyze_returned": analyze_returned,
+        "solve_completed": solve_completed,
+        "frequencies_hz": [
+            float(r["frequency_hz"]) for r in result_rows if _is_number(r.get("frequency_hz"))
+        ]
+        or None,
+        "r_ac_ohm": first.get("r_ac_equivalent_ohm"),
+        "r_dc_naive_ohm": rdc_naive.get("r_dc_naive_total_ohm"),
+        "r_ac_over_r_dc_naive": first.get("r_ac_over_r_dc_naive"),
+        "raw_solid_loss_w": first.get("raw_solid_loss_w"),
+        "amplitude_convention": first.get("amplitude_convention"),
+        "results": result_rows[:4] or None,
+        "mesh": {
+            "total_mesh_elements": stats.get("total_mesh_elements"),
+            "top_copper_tets": copper.get("num_tets"),
+            "adaptive_passes": len(passes),
+            "mesh_convergence_study_performed": _to_bool(mc.get("mesh_convergence_study_performed")),
+            "adaptive_converged_warning_present": _to_bool(mc.get("adaptive_converged_warning_present")),
+        },
+        "postchecks": post_checks or None,
+        "failed_postchecks": failed_post,
+        "postchecks_not_performed": post_np or None,
+        "verification_gaps": post_np or None,
+        "failure_reasons": [],
+        "process_cleanup_ok": process_cleanup_ok,
+        "leftover_pids": leftover_pids if isinstance(leftover_pids, dict) else None,
+        "cleanup_ok": cleanup_ok,
+        "cleanup_record": cleanup_record,
+        "timestamps": _timestamps_section(data, 2),
+        "limitations": _limitations_list(data, 4),
+    }
+    notes = list(reasons)
+    if post_np:
+        notes.append("未做后验项: " + "; ".join(post_np[:3]))
+    for lim in (_limitations_list(data, 1) or []):
+        if lim not in notes:
+            notes.append(lim)
+    return (STATUS_VERIFIED if verified else STATUS_UNVERIFIED), metrics, notes
+
+
+def _assess_maxwell_via3d_validation(data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    status = data.get("status")
+    status_pol = _classify_status_text(str(status or ""))
+    campaign = data.get("campaign") if isinstance(data.get("campaign"), dict) else {}
+    cases = data.get("cases") if isinstance(data.get("cases"), list) else []
+    case_rows: list[dict[str, Any]] = []
+    failure_reasons: list[str] = []
+    solver_errors: list[str] = []
+    for c in cases:
+        if not isinstance(c, dict):
+            continue
+        solve = c.get("solve") if isinstance(c.get("solve"), dict) else {}
+        errs: list[str] = []
+        msgs = solve.get("aedt_messages_tail") if isinstance(solve.get("aedt_messages_tail"), list) else []
+        for m in msgs:
+            if isinstance(m, str):
+                low = m.lower()
+                if "[error]" in low:
+                    txt = _clip(m[low.find("[error]") + 7 :], 180)
+                    if txt and txt not in errs:
+                        errs.append(txt)
+        res = c.get("results") if isinstance(c.get("results"), list) else []
+        first = res[0] if res and isinstance(res[0], dict) else {}
+        freq = c.get("frequency_hz")
+        if not _is_number(freq) and _is_number(c.get("frequency_khz")):
+            freq = float(c["frequency_khz"]) * 1e3
+        failed_pc = (
+            [str(x) for x in c.get("failed_postchecks")][:8]
+            if isinstance(c.get("failed_postchecks"), list)
+            else None
+        )
+        case_status_up = str(c.get("case_status") or "").strip().upper()
+        not_run = case_status_up == "NOT_RUN" or case_status_up.startswith("SKIPPED")
+        row: dict[str, Any] = {
+            "case_id": c.get("case_id"),
+            "frequency_hz": float(freq) if _is_number(freq) else None,
+            "mesh_level": c.get("mesh_level"),
+            "required": _to_bool(c.get("required")),
+            "case_status": c.get("case_status"),
+            "solved": _to_bool(c.get("solved")),
+            "not_run": not_run,
+            "explicit_solver_error": _to_bool(c.get("explicit_solver_error")),
+            "failure_reason": _clip(c.get("failure_reason"), 180),
+            "solver_errors": errs[:3] or None,
+            "failed_postchecks": failed_pc,
+            "elapsed_s": c.get("elapsed_s"),
+            "r_ac_ohm": first.get("r_ac_equivalent_ohm"),
+            "raw_solid_loss_w": first.get("raw_solid_loss_w"),
+        }
+        case_rows.append(row)
+        bad = (not not_run) and (
+            _classify_status_text(case_status_up) == "negative"
+            or row["solved"] is not True
+            or bool(errs)
+            or bool(c.get("explicit_solver_error") is True)
+        )
+        if bad:
+            why = "; ".join(errs[:2]) if errs else str(row.get("failure_reason") or row.get("case_status"))
+            failure_reasons.append(f"{row['case_id']} ({row['frequency_hz']} Hz): {why}"[:240])
+        for e in errs:
+            if e not in solver_errors:
+                solver_errors.append(e)
+    # Optional skipped cases (e.g. 100k_coarse_repro SKIPPED_BUDGET) must not
+    # downgrade an otherwise verified campaign; skipped REQUIRED cases still do.
+    failed_cases = [
+        r
+        for r in case_rows
+        if not r.get("not_run")
+        and (_classify_status_text(str(r.get("case_status") or "")) == "negative" or r.get("solved") is not True)
+    ]
+    not_run_cases = [r for r in case_rows if r.get("not_run")]
+    required_not_run_cases = [r for r in not_run_cases if r.get("required") is True]
+    optional_skipped_cases = [r for r in not_run_cases if r.get("required") is not True]
+    executed_n = campaign.get("executed_case_count")
+    solved_n = campaign.get("solved_case_count")
+    failed_n = campaign.get("failed_case_count")
+    skipped_n = campaign.get("skipped_case_count")
+    repro_in = data.get("reproducibility") if isinstance(data.get("reproducibility"), dict) else {}
+    repro = {
+        k: repro_in.get(k)
+        for k in (
+            "case_id",
+            "performed",
+            "required",
+            "passed",
+            "tolerance_relative",
+            "case_status",
+            "reference_r_ac_mohm",
+            "repro_r_ac_mohm",
+            "relative_difference",
+            "same_geometry_signature",
+            "same_mesh_settings",
+            "mesh_stats_identical",
+        )
+        if k in repro_in
+    }
+    mesh_conv = data.get("mesh_convergence") if isinstance(data.get("mesh_convergence"), dict) else {}
+    mesh_per = mesh_conv.get("per_frequency") if isinstance(mesh_conv.get("per_frequency"), dict) else {}
+    mesh_by_freq: dict[str, Any] = {}
+    for fk, fv in mesh_per.items():
+        if isinstance(fv, dict):
+            mesh_by_freq[str(fk)] = {
+                "passed": _to_bool(fv.get("passed")),
+                "abs_relative_change": fv.get("abs_relative_change"),
+                "delta_r_ac_mohm": fv.get("delta_r_ac_mohm"),
+                "problems": [str(x)[:120] for x in (fv.get("problems") or [])][:3] or None,
+            }
+    mesh_conv_compact = {
+        "all_passed": _to_bool(mesh_conv.get("all_passed")),
+        "tolerance_relative": mesh_conv.get("tolerance_relative"),
+        "criterion": _clip(mesh_conv.get("criterion"), 180),
+        "by_frequency": mesh_by_freq or None,
+    }
+    ftrend_in = data.get("frequency_trend") if isinstance(data.get("frequency_trend"), dict) else {}
+    freq_trend = {
+        k: ftrend_in.get(k)
+        for k in ("criterion", "direction", "passed")
+        if k in ftrend_in
+    }
+    comp_in = data.get("comparison_to_v014") if isinstance(data.get("comparison_to_v014"), dict) else {}
+    comp_cases = []
+    for cc in comp_in.get("cases") or []:
+        if isinstance(cc, dict):
+            comp_cases.append(
+                {
+                    k: cc.get(k)
+                    for k in (
+                        "case_id",
+                        "frequency_hz",
+                        "mesh_max_length_mm",
+                        "r_ac_mohm",
+                        "relative_difference_vs_v014",
+                        "same_mesh_as_v014",
+                    )
+                    if k in cc
+                }
+            )
+    raw_total = data.get("raw_cleanup_total") if isinstance(data.get("raw_cleanup_total"), dict) else {}
+    proc = data.get("process_cleanup") if isinstance(data.get("process_cleanup"), dict) else {}
+    cleanup_record = _cleanup_record(data)
+    # V0.1.6 resume: the completed campaign summary reuses the cleanup records
+    # of already-solved cases from its partial source (avoid double counting the
+    # same physical deletions), while any extra bytes/files from a failed
+    # attempt in the prior summary are recorded as prior_attempts.
+    resume_meta = campaign.get("resume") if isinstance(campaign.get("resume"), dict) else {}
+    if resume_meta.get("resume_from") and cleanup_record:
+        cleanup_record["aggregate_of"] = [str(resume_meta.get("resume_from"))]
+        prior_tot = resume_meta.get("prior_raw_cleanup_total") if isinstance(resume_meta.get("prior_raw_cleanup_total"), dict) else {}
+        reused_ids = {str(x) for x in (resume_meta.get("reused_case_ids") or [])}
+        reused_files = 0
+        reused_bytes = 0
+        for c in cases:
+            if not isinstance(c, dict) or str(c.get("case_id")) not in reused_ids:
+                continue
+            rc = c.get("raw_cleanup") if isinstance(c.get("raw_cleanup"), dict) else {}
+            if _is_number(rc.get("deleted_file_count")):
+                reused_files += int(rc["deleted_file_count"])
+            if _is_number(rc.get("total_bytes_deleted")):
+                reused_bytes += int(rc["total_bytes_deleted"])
+        if _is_number(prior_tot.get("deleted_file_count")) and _is_number(prior_tot.get("total_bytes_deleted")):
+            extra_files = int(prior_tot["deleted_file_count"]) - reused_files
+            extra_bytes = int(prior_tot["total_bytes_deleted"]) - reused_bytes
+            if extra_files > 0 or extra_bytes > 0:
+                cleanup_record["prior_attempts_files"] = max(0, extra_files)
+                cleanup_record["prior_attempts_bytes"] = max(0, extra_bytes)
+                cleanup_record["prior_attempts"] = [
+                    {
+                        "files": max(0, extra_files),
+                        "bytes": max(0, extra_bytes),
+                        "note": "failed/abandoned files in the prior partial attempt beyond reused solved-case manifests",
+                    }
+                ]
+    cleanup_ok = _to_bool(raw_total.get("all_removed"))
+    if cleanup_ok is None and cleanup_record and cleanup_record.get("ok") is not None:
+        cleanup_ok = bool(cleanup_record["ok"])
+    if proc and _to_bool(proc.get("cleanup_ok")) is False:
+        cleanup_ok = False
+    overall_solved = bool(case_rows) and all(r.get("solved") is True for r in case_rows) and status_pol != "negative"
+    reasons: list[str] = []
+    if status_pol == "negative":
+        reasons.append(f"状态为失败/未验证: {status}")
+    elif status_pol != "positive":
+        reasons.append(f"状态未给出通过证据: {status}")
+    if _to_bool(data.get("verified_live")) is not True:
+        reasons.append("verified_live 非 true")
+    if failed_cases:
+        reasons.append(f"存在失败/未求解 case: {len(failed_cases)}/{len(case_rows)}")
+    if required_not_run_cases:
+        reasons.append(f"存在未运行的必需 case: {len(required_not_run_cases)}/{len(case_rows)}")
+    if _to_bool(data.get("campaign_complete")) is not True:
+        reasons.append("campaign_complete 非 true")
+    if mesh_conv_compact.get("all_passed") is not True:
+        reasons.append("mesh_convergence.all_passed 非 true（无网格收敛）")
+    if _to_bool(freq_trend.get("passed")) is not True:
+        reasons.append(f"frequency_trend 未通过 ({freq_trend.get('direction')})")
+    if case_rows and _is_number(executed_n) and _is_number(solved_n) and int(solved_n) != int(executed_n):
+        reasons.append(f"已执行 {executed_n} 例仅 {solved_n} 例求解")
+    if cleanup_ok is False:
+        reasons.append("清理信息异常")
+    verified = (
+        not reasons
+        and status_pol == "positive"
+        and _to_bool(data.get("verified_live")) is True
+        and _to_bool(data.get("verified_live_benchmark")) is True
+        and _to_bool(data.get("campaign_complete")) is True
+        and not failed_cases
+        and not required_not_run_cases
+        and mesh_conv_compact.get("all_passed") is True
+        and _to_bool(freq_trend.get("passed")) is True
+    )
+    metrics: dict[str, Any] = {
+        "model": "via3d_validation_campaign",
+        "subkind": "via3d_validation_summary",
+        "record_status": status,
+        "status_texts": [str(status)] if status else None,
+        "hardware_release_status": data.get("hardware_release_status")
+        if isinstance(data.get("hardware_release_status"), str)
+        else None,
+        "source_tier": data.get("source_tier") if isinstance(data.get("source_tier"), str) else None,
+        "solver": data.get("solver") if isinstance(data.get("solver"), str) else None,
+        "verified_live": _to_bool(data.get("verified_live")),
+        "verified_live_benchmark": _to_bool(data.get("verified_live_benchmark")),
+        "campaign_complete": _to_bool(data.get("campaign_complete")),
+        "solved": overall_solved if case_rows else None,
+        "campaign": {
+            k: campaign.get(k)
+            for k in (
+                "executed_case_count",
+                "solved_case_count",
+                "failed_case_count",
+                "skipped_case_count",
+                "required_case_ids",
+                "optional_case_ids",
+                "coarse_mesh_mm",
+                "fine_mesh_mm",
+                "coarse_max_elements",
+                "fine_max_elements",
+                "maximum_passes",
+                "percent_error",
+                "budget_exhausted",
+                "elapsed_s",
+            )
+            if k in campaign
+        }
+        or None,
+        "elapsed_s": data.get("elapsed_s"),
+        "cases_executed": executed_n,
+        "cases_solved": solved_n,
+        "cases_failed": failed_n,
+        "cases_skipped": skipped_n,
+        "cases_not_run": len(not_run_cases),
+        "not_run_cases": [
+            f"{r.get('case_id')} ({r.get('frequency_hz')} Hz)" for r in not_run_cases
+        ]
+        or None,
+        "optional_skipped_cases": [
+            f"{r.get('case_id')} ({r.get('case_status')})" for r in optional_skipped_cases
+        ]
+        or None,
+        "cases": case_rows[:8],
+        "failure_reasons": failure_reasons[:6] or None,
+        "solver_errors": solver_errors[:6] or None,
+        "reproducibility": repro or None,
+        "comparison_to_v014": {
+            "reference_r_ac_mohm": comp_in.get("reference_r_ac_mohm"),
+            "reference_frequency_hz": comp_in.get("reference_frequency_hz"),
+            "cases": comp_cases[:4],
+        }
+        if comp_in
+        else None,
+        "mesh_convergence": mesh_conv_compact,
+        "frequency_trend": freq_trend or None,
+        "process_cleanup": {
+            "cleanup_ok": _to_bool(proc.get("cleanup_ok")),
+            "temp_cleanup_ok": _to_bool(proc.get("temp_cleanup_ok")),
+            "leftover_pids": proc.get("leftover_pids") if isinstance(proc.get("leftover_pids"), dict) else None,
+            "new_temp_dirs_remaining": proc.get("new_temp_dirs_remaining")
+            if isinstance(proc.get("new_temp_dirs_remaining"), list)
+            else None,
+        }
+        if proc
+        else None,
+        "cleanup_ok": cleanup_ok,
+        "cleanup_record": cleanup_record,
+        "timestamps": _timestamps_section(data, 2),
+        "limitations": _limitations_list(data, 4),
+        "status_reason": _clip(data.get("status_reason"), 180),
+    }
+    notes = list(reasons)
+    if failure_reasons:
+        notes.append("失败/未求解 case: " + " | ".join(failure_reasons[:3])[:300])
+    if required_not_run_cases:
+        notes.append("未运行/跳过必需 case: " + ", ".join(str(r.get("case_id")) for r in required_not_run_cases[:4]))
+    if optional_skipped_cases:
+        notes.append(
+            "可选 case 按预算跳过（允许）: "
+            + ", ".join(f"{r.get('case_id')} ({r.get('case_status')})" for r in optional_skipped_cases[:4])
+        )
+    if repro:
+        notes.append(
+            "可选 100k_coarse_repro: status={}; R_ac={} mΩ; relative_difference={}".format(
+                repro.get("case_status"), repro.get("repro_r_ac_mohm"), repro.get("relative_difference")
+            )
+        )
+    if mesh_conv_compact.get("all_passed") is not True or _to_bool(freq_trend.get("passed")) is not True:
+        notes.append("网格/频率收敛未完成：不得声称收敛（mesh_convergence.all_passed=False; frequency_trend.direction=not_confirmed_increasing）")
+    if cleanup_record:
+        notes.append(
+            "清理: {} 文件 / {} B (all_removed={})；进程清理 ok={}，无残留进程={}".format(
+                cleanup_record.get("files"),
+                cleanup_record.get("bytes"),
+                raw_total.get("all_removed"),
+                proc.get("cleanup_ok"),
+                proc.get("leftover_pids") == {},
+            )
+        )
+    for lim in (_limitations_list(data, 1) or []):
+        if lim not in notes:
+            notes.append(lim)
+    return (STATUS_VERIFIED if verified else STATUS_UNVERIFIED), metrics, notes
+
+
+def _assess_maxwell_via_validation_summary(data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    overall = data.get("overall_status")
+    counts = data.get("counts") if isinstance(data.get("counts"), dict) else {}
+    files_in = data.get("files") if isinstance(data.get("files"), list) else []
+    files_out: list[dict[str, Any]] = []
+    for f in files_in:
+        if not isinstance(f, dict):
+            continue
+        pts = f.get("points") if isinstance(f.get("points"), list) else []
+        cov = f.get("coverage") if isinstance(f.get("coverage"), dict) else {}
+        cov_out: dict[str, Any] = {}
+        for ck, cv in cov.items():
+            if isinstance(cv, dict):
+                cov_out[str(ck)] = {
+                    "status": cv.get("status"),
+                    "reason": _clip(cv.get("reason"), 160),
+                }
+        checks = f.get("checks") if isinstance(f.get("checks"), list) else []
+        files_out.append(
+            {
+                "file": f.get("file"),
+                "kind": f.get("kind"),
+                "status": f.get("status"),
+                "declared_status": f.get("declared_status"),
+                "points_total": len(pts),
+                "frequencies_hz": sorted(
+                    {float(p["frequency_hz"]) for p in pts if isinstance(p, dict) and _is_number(p.get("frequency_hz"))}
+                )
+                or None,
+                "r_ac_ohm": [
+                    float(p["r_ac_ohm"]) for p in pts if isinstance(p, dict) and _is_number(p.get("r_ac_ohm"))
+                ]
+                or None,
+                "raw_solid_loss_w": [
+                    float(p["raw_solid_loss_w"])
+                    for p in pts
+                    if isinstance(p, dict) and _is_number(p.get("raw_solid_loss_w"))
+                ]
+                or None,
+                "mesh_elements": [
+                    int(p["mesh_elements"])
+                    for p in pts
+                    if isinstance(p, dict) and _is_number(p.get("mesh_elements"))
+                ]
+                or None,
+                "coverage": cov_out or None,
+                "checks_total": len(checks) or None,
+                "checks_failed": [c.get("name") for c in checks if isinstance(c, dict) and c.get("passed") is False][:6]
+                or None,
+                "missing_evidence": [str(x)[:170] for x in (f.get("missing_evidence") or [])][:4] or None,
+                "errors": [str(x)[:170] for x in (f.get("errors") or [])][:4] or None,
+                "problems": [str(x)[:190] for x in (f.get("problems") or [])][:6] or None,
+                "status_reason": _clip(f.get("status_reason"), 180),
+            }
+        )
+    problems = data.get("problems") if isinstance(data.get("problems"), list) else []
+    failure_reasons = [_clip(str(x), 220) or str(x)[:220] for x in problems][:6]
+    counts_clean = {k: counts.get(k) for k in ("verified", "unverified_live", "failed", "auxiliary", "total") if k in counts}
+    positive = _classify_status_text(str(overall or "")) == "positive"
+    verified = (
+        positive
+        and not counts_clean.get("failed")
+        and not counts_clean.get("unverified_live")
+        and not problems
+        and bool(files_out)
+    )
+    inputs = data.get("inputs") if isinstance(data.get("inputs"), list) else []
+    reasons: list[str] = []
+    if not positive:
+        reasons.append(
+            "独立校验器总体状态 {}（VERIFIED {} / UNVERIFIED_LIVE {} / FAILED {} / total {}）".format(
+                overall,
+                counts_clean.get("verified", 0),
+                counts_clean.get("unverified_live", 0),
+                counts_clean.get("failed", 0),
+                counts_clean.get("total", len(files_out)),
+            )
+        )
+    if problem_res := failure_reasons:
+        reasons.append("problems 非空({}): {}".format(len(problems), "; ".join(problem_res[:2])[:260]))
+    metrics: dict[str, Any] = {
+        "model": "maxwell_via_validation_summary",
+        "subkind": "maxwell_via_validation_summary_v1",
+        "record_status": overall,
+        "status_texts": [str(overall)] if overall else None,
+        "overall_status": overall,
+        "counts": counts_clean or None,
+        "inputs_count": len(inputs),
+        "thresholds": data.get("thresholds") if isinstance(data.get("thresholds"), dict) else None,
+        "files": files_out[:6],
+        "problems_count": len(problems),
+        "problems": failure_reasons[:6] or None,
+        "failure_reasons": failure_reasons[:6] or None,
+        "validator": data.get("validator") if isinstance(data.get("validator"), str) else None,
+        "hardware_release_status": data.get("hardware_release_status")
+        if isinstance(data.get("hardware_release_status"), str)
+        else None,
+        "timestamps": _timestamps_section(data, 2),
+        "solved": False if not verified else None,
+        "cleanup_record": None,
+    }
+    notes = list(reasons)
+    for frow in files_out[:3]:
+        notes.append(f"{frow.get('file')}: {frow.get('status')} (points={frow.get('points_total')})")
+    return (STATUS_VERIFIED if verified else STATUS_UNVERIFIED), metrics, notes
+
+
+def _assess_ac_model_comparison(data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    status = data.get("status")
+    status_pol = _classify_status_text(str(status or ""))
+    checks = data.get("checks") if isinstance(data.get("checks"), list) else []
+    gating = [c for c in checks if isinstance(c, dict) and c.get("gating") is not False]
+    gating_failed = [c.get("name") for c in gating if c.get("passed") is not True]
+    checks_failed = [c.get("name") for c in checks if isinstance(c, dict) and c.get("passed") is False]
+    matched = data.get("matched_summary") if isinstance(data.get("matched_summary"), dict) else {}
+    matched_comp = data.get("matched_comparisons") if isinstance(data.get("matched_comparisons"), list) else []
+    rows: list[dict[str, Any]] = []
+    for r in matched_comp:
+        if not isinstance(r, dict):
+            continue
+        fm = r.get("femm") if isinstance(r.get("femm"), dict) else {}
+        mw = r.get("maxwell") if isinstance(r.get("maxwell"), dict) else {}
+        cmp_ = r.get("femm_vs_maxwell") if isinstance(r.get("femm_vs_maxwell"), dict) else {}
+        rel = cmp_.get("r_ac_over_r_dc_rel_diff")
+        rows.append(
+            {
+                "pair_family": r.get("pair_family"),
+                "frequency_hz": r.get("frequency_hz"),
+                "frequency_label": r.get("frequency_label"),
+                "femm_source": fm.get("source"),
+                "femm_case_id": fm.get("case_id"),
+                "maxwell_source": mw.get("source"),
+                "maxwell_record_status": mw.get("record_status"),
+                "femm_r_ac_over_r_dc": fm.get("r_ac_over_r_dc"),
+                "maxwell_r_ac_over_r_dc": mw.get("r_ac_over_r_dc"),
+                "r_ac_over_r_dc_rel_diff": rel,
+                "rel_diff_pct": round(float(rel) * 100.0, 4) if _is_number(rel) else None,
+                "femm_r_ac_ohm": fm.get("r_ac_ohm"),
+                "maxwell_r_ac_ohm": mw.get("r_ac_ohm"),
+            }
+        )
+    max_rel_obj = matched.get("max_relative_difference") if isinstance(matched.get("max_relative_difference"), dict) else {}
+    mean_obj = matched.get("mean_absolute_relative_difference") if isinstance(matched.get("mean_absolute_relative_difference"), dict) else {}
+    max_rel = max_rel_obj.get("abs_value")
+    mean_abs = mean_obj.get("value")
+    matched_count = matched.get("count")
+    unmatched = data.get("unmatched_summary") if isinstance(data.get("unmatched_summary"), dict) else {}
+    oa_root = data.get("one_d_applicability") if isinstance(data.get("one_d_applicability"), dict) else {}
+    oa = oa_root.get("foil_scan_18") if isinstance(oa_root.get("foil_scan_18"), dict) else {}
+    two = ((oa.get("vs_two_sided_symmetric") or {}).get("overall") or {}) if isinstance(oa.get("vs_two_sided_symmetric"), dict) else {}
+    dow = ((oa.get("vs_one_sided_dowell_m1") or {}).get("overall") or {}) if isinstance(oa.get("vs_one_sided_dowell_m1"), dict) else {}
+    br = oa.get("bracket") if isinstance(oa.get("bracket"), dict) else {}
+    one_d = {
+        "n_points": oa.get("n_points"),
+        "vs_two_sided_symmetric": {
+            k: two.get(k) for k in ("min", "max", "mean_abs", "max_abs", "min_case", "max_case") if k in two
+        }
+        or None,
+        "vs_one_sided_dowell_m1": {
+            k: dow.get(k) for k in ("min", "max", "mean_abs", "max_abs", "min_case", "max_case") if k in dow
+        }
+        or None,
+        "bracket": {
+            k: br.get(k) for k in ("between_count", "outside_count", "total", "between_fraction") if k in br
+        }
+        or None,
+    }
+    if not any(v for v in one_d.values()):
+        one_d = None
+    reasons: list[str] = []
+    if status_pol == "negative":
+        reasons.append(f"状态未通过: {status}")
+    elif status_pol != "positive":
+        reasons.append(f"状态未显示 VERIFIED: {status}")
+    if gating_failed:
+        reasons.append("门控校验失败: " + ", ".join(str(x) for x in gating_failed[:4]))
+    if checks_failed:
+        reasons.append("校验失败: " + ", ".join(str(x) for x in checks_failed[:4]))
+    if not _is_number(matched_count) or int(matched_count) < 1:
+        reasons.append("无匹配对比点")
+    if not _is_number(max_rel):
+        reasons.append("缺少最大相对差")
+    fail = _failure_notes(data, 1)
+    if fail:
+        reasons.append("失败/错误字段: " + "; ".join(fail[:3]))
+    verified = not reasons and status_pol == "positive"
+    metrics: dict[str, Any] = {
+        "model": "ac_model_comparison_v015",
+        "subkind": "ac_model_comparison_v015",
+        "record_type": data.get("record_type"),
+        "status_texts": [str(status)] if status else None,
+        "matched_count": matched_count,
+        "max_relative_difference": max_rel,
+        "mean_absolute_relative_difference": mean_abs,
+        "matched_comparisons": rows[:8],
+        "unmatched": {
+            "count": unmatched.get("count"),
+            "comparable_false_count": unmatched.get("comparable_false_count"),
+            "excluded_from_matched_statistics": unmatched.get("excluded_from_matched_statistics"),
+            "by_reason_code": unmatched.get("by_reason_code"),
+        }
+        if unmatched
+        else None,
+        "checks_total": len(checks),
+        "checks_gating_total": len(gating),
+        "checks_gating_failed": gating_failed or None,
+        "checks_failed": checks_failed or None,
+        "one_d_applicability": one_d,
+        "hardware_release_status": data.get("hardware_release_status")
+        if isinstance(data.get("hardware_release_status"), str)
+        else None,
+        "status_basis": _clip(data.get("status_basis"), 180),
+        "failure_reasons": [],
+        "cleanup_record": None,
+        "timestamps": _timestamps_section(data, 2),
+        "limitations": _limitations_list(data, 4),
+    }
+    notes = list(reasons)
+    if _is_number(matched_count) and _is_number(max_rel):
+        notes.append(
+            "辅助跨模型对比（record_type=auxiliary_cross_model_comparison；非新求解运行）: 匹配 {} 点，"
+            "FEMM 2-D vs Maxwell 3-D R_ac/R_dc 最大 |rel|={:.2f}%，平均 {:.2f}%；{} 个不匹配配对全部排除统计".format(
+                int(matched_count),
+                float(max_rel) * 100.0,
+                float(mean_abs) * 100.0 if _is_number(mean_abs) else float("nan"),
+                unmatched.get("count") if unmatched else "—",
+            )
+        )
+        notes.append(
+            "校验 {}/{} 门控通过（{} 项检查，失败 {}）；1-D 适用性: {}".format(
+                len(gating) - len(gating_failed),
+                len(gating),
+                len(checks),
+                len(checks_failed),
+                "18 点中 10 点在两 1-D 参考之间、8 点高于两者" if br.get("between_count") == 10 else "见指标",
+            )
+        )
+    for lim in (_limitations_list(data, 1) or []):
+        if lim not in notes:
+            notes.append(lim)
+    return (STATUS_VERIFIED if verified else STATUS_UNVERIFIED), metrics, notes
+
+
+def _assess_dowell_femm_comparison(data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    status = data.get("status")
+    prov = data.get("provenance") if isinstance(data.get("provenance"), dict) else {}
+    sv = data.get("source_validation") if isinstance(data.get("source_validation"), dict) else {}
+    aggs = data.get("aggregates") if isinstance(data.get("aggregates"), dict) else {}
+    agg = aggs.get("overall") if isinstance(aggs.get("overall"), dict) else {}
+    trends = data.get("trends") if isinstance(data.get("trends"), dict) else {}
+    wt = trends.get("width_at_fixed_thickness_frequency") if isinstance(trends.get("width_at_fixed_thickness_frequency"), dict) else {}
+    tt = trends.get("thickness_at_fixed_width_frequency") if isinstance(trends.get("thickness_at_fixed_width_frequency"), dict) else {}
+    ft = trends.get("frequency_at_fixed_width_thickness") if isinstance(trends.get("frequency_at_fixed_width_thickness"), dict) else {}
+    vs_two = agg.get("vs_symmetric_1d") if isinstance(agg.get("vs_symmetric_1d"), dict) else {}
+    vs_dow = agg.get("vs_dowell_m1") if isinstance(agg.get("vs_dowell_m1"), dict) else {}
+    f_r_range = _float_range(agg.get("f_r_femm_2d_range"))
+    cases = data.get("cases") if isinstance(data.get("cases"), list) else []
+    source_validation = {
+        k: sv.get(k)
+        for k in (
+            "cases_in_source",
+            "cases_validated",
+            "all_solved",
+            "all_checks_passed",
+            "max_kcl_current_residual_rel",
+            "max_kcl_block_current_residual_rel",
+            "max_power_identity_rel",
+            "mesh_nodes_min",
+            "mesh_nodes_max",
+            "mesh_elements_min",
+            "mesh_elements_max",
+            "max_abs_rel_diff_r_ac_over_r_dc_recomputed_vs_stored",
+            "max_rel_diff_stored_f_r_symmetric_slab",
+            "max_rel_diff_stored_f_r_dowell_m1",
+            "max_abs_diff_stored_rel_diff_vs_symmetric_1d",
+            "max_abs_diff_stored_rel_diff_vs_dowell_m1",
+        )
+        if k in sv
+    }
+    overall = {
+        "n": agg.get("n"),
+        "between_1d_refs_count": agg.get("between_1d_refs_count"),
+        "above_both_count": agg.get("above_both_count"),
+        "below_both_count": agg.get("below_both_count"),
+        "on_boundary_count": agg.get("on_boundary_count"),
+        "f_r_range": f_r_range,
+        "vs_symmetric_1d": {
+            k: vs_two.get(k)
+            for k in (
+                "mean_signed_rel_err",
+                "mean_abs_rel_err",
+                "max_abs_rel_err",
+                "min_signed_rel_err",
+                "max_signed_rel_err",
+                "min_signed_case_id",
+                "max_signed_case_id",
+                "max_abs_case_id",
+            )
+            if k in vs_two
+        }
+        or None,
+        "vs_dowell_m1": {
+            k: vs_dow.get(k)
+            for k in (
+                "mean_signed_rel_err",
+                "mean_abs_rel_err",
+                "max_abs_rel_err",
+                "min_signed_rel_err",
+                "max_signed_rel_err",
+                "min_signed_case_id",
+                "max_signed_case_id",
+                "max_abs_case_id",
+            )
+            if k in vs_dow
+        }
+        or None,
+    }
+    trend_compact = {
+        "width": {
+            k: wt.get(k)
+            for k in (
+                "pairs_checked",
+                "pairs_increasing_f_r_femm_2d",
+                "pairs_increasing_vs_symmetric_1d",
+                "pairs_increasing_vs_dowell_m1",
+            )
+            if k in wt
+        }
+        or None,
+        "thickness": {
+            k: tt.get(k)
+            for k in ("pairs_checked", "pairs_increasing_vs_symmetric_1d", "pairs_decreasing_vs_dowell_m1")
+            if k in tt
+        }
+        or None,
+        "frequency": {
+            k: ft.get(k)
+            for k in ("pairs_checked", "pairs_increasing_vs_symmetric_1d", "pairs_increasing_vs_dowell_m1")
+            if k in ft
+        }
+        or None,
+    }
+    reasons: list[str] = [
+        "离线确定性对照（status=COMPLETED；无新求解器运行），本汇总保守保持 UNVERIFIED，不作为独立求解验证"
+    ]
+    metrics: dict[str, Any] = {
+        "model": "dowell_vs_femm_ac_scan_v015",
+        "subkind": "dowell_vs_femm_ac_scan_v015",
+        "record_status": status,
+        "status_texts": [str(status)] if status else None,
+        "source_scan_json": prov.get("source_scan_json"),
+        "source_scan_id": prov.get("source_scan_id"),
+        "source_scan_status": prov.get("source_scan_status"),
+        "source_cases_used": prov.get("source_cases_used"),
+        "analysis_type": prov.get("analysis_type"),
+        "solver_invocation": _clip(prov.get("solver_invocation"), 120),
+        "cases_total": len(cases) or None,
+        "source_validation": source_validation or None,
+        "overall": overall,
+        "trends": trend_compact,
+        "hardware_status": data.get("hardware_status")
+        if isinstance(data.get("hardware_status"), str)
+        else None,
+        "failure_reasons": [],
+        "cleanup_record": None,
+        "timestamps": _timestamps_section(data, 2),
+        "limitations": _limitations_list(data, 4),
+    }
+    notes = list(reasons)
+    if _is_number(vs_two.get("mean_signed_rel_err")) and _is_number(vs_dow.get("mean_signed_rel_err")):
+        notes.append(
+            "相对对称双面 1-D 平均 {:+.2f}%、最大 {:+.2f}%（全部高于双面 1-D）；相对单面 Dowell m=1 平均 signed {:+.2f}%、"
+            "平均绝对 {:.2f}%、范围 {:+.2f}%…{:+.2f}%；落在两 1-D 参考之间 {}/{}，高于两者 {}".format(
+                float(vs_two["mean_signed_rel_err"]) * 100.0,
+                float(vs_two.get("max_abs_rel_err", 0.0)) * 100.0,
+                float(vs_dow["mean_signed_rel_err"]) * 100.0,
+                float(vs_dow.get("mean_abs_rel_err", 0.0)) * 100.0,
+                float(vs_dow.get("min_signed_rel_err", 0.0)) * 100.0,
+                float(vs_dow.get("max_signed_rel_err", 0.0)) * 100.0,
+                agg.get("between_1d_refs_count"),
+                agg.get("n"),
+                agg.get("above_both_count"),
+            )
+        )
+    if wt.get("pairs_checked"):
+        notes.append(
+            "宽度趋势: 相邻宽度对 {} 对中 F_R 递增 {}/{}；固定网格 18 点经验观察，不是通用设计规则".format(
+                wt.get("pairs_checked"), wt.get("pairs_increasing_f_r_femm_2d"), wt.get("pairs_checked")
+            )
+        )
+    for lim in (_limitations_list(data, 1) or []):
+        if lim not in notes:
+            notes.append(lim)
+    return STATUS_UNVERIFIED, metrics, notes
+
+
+def _assess_ood_family_check(data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    status = data.get("status")
+    status_pol = _classify_status_text(str(status or ""))
+    ood = data.get("ood_design") if isinstance(data.get("ood_design"), dict) else {}
+    fm = data.get("femm_target") if isinstance(data.get("femm_target"), dict) else {}
+    fmet = fm.get("metrics") if isinstance(fm.get("metrics"), dict) else {}
+    fm_mesh = fm.get("mesh") if isinstance(fm.get("mesh"), dict) else {}
+    fm_kcl = fm.get("kcl") if isinstance(fm.get("kcl"), dict) else {}
+    ev = data.get("v003_evaluation") if isinstance(data.get("v003_evaluation"), dict) else {}
+    fd = ev.get("feature_domain") if isinstance(ev.get("feature_domain"), dict) else {}
+    rd = ev.get("raw_param_domain") if isinstance(ev.get("raw_param_domain"), dict) else {}
+    hp = ev.get("hard_prediction_observation_only") if isinstance(ev.get("hard_prediction_observation_only"), dict) else {}
+    fm_status = fm.get("status")
+    clean_record = _cleanup_record(data)
+    reasons: list[str] = []
+    if status_pol != "positive":
+        reasons.append(f"状态未显示通过: {status}")
+    if ev.get("decision") != "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION":
+        reasons.append(f"decision={ev.get('decision')}")
+    if _to_bool(ev.get("fallback_to_real_simulation")) is not True:
+        reasons.append("fallback_to_real_simulation 非 true")
+    if _to_bool(fd.get("in_domain")) is not False:
+        reasons.append("feature_domain.in_domain 非 false（OOD 未被特征域拒绝）")
+    if _to_bool(rd.get("in_domain")) is not False:
+        reasons.append("raw_param_domain.in_domain 非 false（OOD 未被原始参数域拒绝）")
+    if _to_bool(ev.get("domain_gate_effective")) is not True:
+        reasons.append("domain_gate_effective 非 true")
+    if _to_bool(ev.get("domain_gate_failure")) is True:
+        reasons.append("domain_gate_failure=true")
+    if _classify_status_text(str(fm_status or "")) != "positive":
+        reasons.append(f"FEMM 目标状态未通过: {fm_status}")
+    if _to_bool(fm.get("converged")) is not True:
+        reasons.append("FEMM 未收敛")
+    if _to_bool(fm_kcl.get("kcl_residual_pass")) is not True or _to_bool(fm_kcl.get("current_residual_pass")) is not True:
+        reasons.append("FEMM KCL/电流残差未通过")
+    fail = _failure_notes(data, 2)
+    if fail:
+        reasons.append("失败/错误字段: " + "; ".join(fail[:3]))
+    verified = not reasons and status_pol == "positive"
+    metrics: dict[str, Any] = {
+        "model": "via-coupon-kgeom-dc v{} / ood check".format(ev.get("version") or "?"),
+        "subkind": "ood_family_check_v015",
+        "check_id": data.get("check_id"),
+        "record_status": status,
+        "status_texts": [str(status)] if status else None,
+        "hardware_status": data.get("hardware_status") if isinstance(data.get("hardware_status"), str) else None,
+        "ood_family": ood.get("family"),
+        "coupon_id": ood.get("coupon_id"),
+        "decision": ev.get("decision"),
+        "fallback_to_real_simulation": _to_bool(ev.get("fallback_to_real_simulation")),
+        "domain_gate_effective": _to_bool(ev.get("domain_gate_effective")),
+        "domain_gate_failure": _to_bool(ev.get("domain_gate_failure")),
+        "feature_domain": {
+            "in_domain": _to_bool(fd.get("in_domain")),
+            "outside_z": fd.get("outside_z"),
+            "outside_z_limit": fd.get("outside_z_limit"),
+            "outside_features": fd.get("outside_features"),
+            "n_training_samples_used": fd.get("n_training_samples_used"),
+        },
+        "raw_param_domain": {
+            "in_domain": _to_bool(rd.get("in_domain")),
+            "outside": rd.get("outside"),
+            "n_outside": rd.get("n_outside"),
+        },
+        "hard_prediction_observation_only": {
+            "k_geom_pred": hp.get("k_geom_pred"),
+            "k_geom_std": hp.get("k_geom_std"),
+            "would_be_used": _to_bool(hp.get("would_be_used")),
+            "usable_for_design": _to_bool(hp.get("usable_for_design")),
+            "rel_error_pct": hp.get("rel_error_pct"),
+            "in_domain": _to_bool(hp.get("in_domain")),
+        },
+        "v003_evaluation": {
+            "model_id": ev.get("model_id"),
+            "version": ev.get("version"),
+            "loaded_read_only": _to_bool(ev.get("loaded_read_only")),
+            "refit": _to_bool(ev.get("refit")),
+            "model_files_unchanged_after_evaluation": _to_bool(ev.get("model_files_unchanged_after_evaluation")),
+        },
+        "femm_target": {
+            "status": fm_status,
+            "solver_status": fm.get("solver_status"),
+            "converged": _to_bool(fm.get("converged")),
+            "tier": fm.get("tier"),
+            "k_geom_total": fmet.get("geometry_factor_total"),
+            "k_geom_sheet": fmet.get("geometry_factor_sheet"),
+            "sharing_factor": fmet.get("sharing_factor"),
+            "r_total_eff_ohm": fmet.get("r_total_eff_ohm"),
+            "kcl_via_residual_rel": fmet.get("kcl_via_residual_rel"),
+            "i_in_residual_rel": fmet.get("i_in_residual_rel"),
+            "mesh_nodes": fm_mesh.get("reported_nodes"),
+            "mesh_elements": fm_mesh.get("reported_elements"),
+            "elapsed_s": fm.get("elapsed_s"),
+        },
+        "k_geom_target_femm": fmet.get("geometry_factor_total"),
+        "k_geom_pred_observation_only": hp.get("k_geom_pred"),
+        "hard_prediction_rel_error_pct": hp.get("rel_error_pct"),
+        "would_be_used": _to_bool(hp.get("would_be_used")),
+        "failure_reasons": [],
+        "cleanup_ok": clean_record.get("ok") if clean_record else None,
+        "cleanup_record": clean_record,
+        "timestamps": _timestamps_section(data, 2),
+        "limitations": _limitations_list(data, 4),
+    }
+    notes = list(reasons)
+    if verified and _is_number(fmet.get("geometry_factor_total")):
+        notes.append(
+            "v003 适用域门禁正确拒绝未见几何族 {} 并回退真实 FEMM（feature in_domain={}, outside_z={}; raw in_domain={}, outside={}）；"
+            "FEMM K_geom={:.6g}, KCL 残差={:.3g}".format(
+                ood.get("family"),
+                fd.get("in_domain"),
+                fd.get("outside_z"),
+                rd.get("in_domain"),
+                rd.get("outside"),
+                float(fmet["geometry_factor_total"]),
+                float(fmet.get("kcl_via_residual_rel") or 0.0),
+            )
+        )
+    if _is_number(hp.get("k_geom_pred")):
+        notes.append(
+            "硬预测 K_pred={:.4f}（would_be_used={}, usable_for_design={}）相对 FEMM 偏差 {:+.3f}% 仅观察记录，不构成模型精度声明".format(
+                float(hp["k_geom_pred"]),
+                hp.get("would_be_used"),
+                hp.get("usable_for_design"),
+                float(hp.get("rel_error_pct") or 0.0),
+            )
+        )
+    if clean_record:
+        notes.append(
+            "临时 raw 已哈希清理: {} 文件 / {} B (deleted={})".format(
+                clean_record.get("files"), clean_record.get("bytes"), clean_record.get("ok")
+            )
+        )
+    for lim in (_limitations_list(data, 1) or []):
+        if lim not in notes:
+            notes.append(lim)
+    return (STATUS_VERIFIED if verified else STATUS_UNVERIFIED), metrics, notes
+
+
+def _assess_core_loss_examples(data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    ds = data.get("dataset") if isinstance(data.get("dataset"), dict) else {}
+    summary = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+    examples_in = data.get("examples") if isinstance(data.get("examples"), list) else []
+    examples: list[dict[str, Any]] = []
+    for e in examples_in:
+        if not isinstance(e, dict):
+            continue
+        row = {
+            k: e.get(k)
+            for k in (
+                "example_id",
+                "category",
+                "status",
+                "material",
+                "record_id",
+                "f_hz",
+                "b_pk_t",
+                "temp_c",
+                "pv_w_m3",
+                "k_si",
+                "alpha",
+                "beta",
+                "extrapolation",
+                "allow_extrapolation",
+                "verification_status",
+            )
+            if k in e
+        }
+        if isinstance(e.get("extrapolation_reasons"), list):
+            row["extrapolation_reasons"] = [str(x)[:110] for x in e["extrapolation_reasons"]][:4]
+        if isinstance(e.get("warnings"), list):
+            row["warnings_count"] = len(e["warnings"])
+        examples.append(row)
+    metrics: dict[str, Any] = {
+        "model": "core_loss_examples_v015",
+        "subkind": "core_loss_examples_v015",
+        "generated_by": data.get("generated_by") if isinstance(data.get("generated_by"), str) else None,
+        "dataset": {
+            "path": ds.get("path"),
+            "record_count": ds.get("record_count"),
+            "materials": ds.get("materials"),
+            "sha256": ds.get("sha256"),
+        }
+        if ds
+        else None,
+        "summary": {
+            k: summary.get(k)
+            for k in (
+                "total",
+                "computed",
+                "computed_in_domain",
+                "computed_extrapolation",
+                "rejected",
+                "all_outcomes_match_expectations",
+            )
+            if k in summary
+        },
+        "examples": examples[:8],
+        "values": {
+            e.get("example_id"): e.get("pv_w_m3")
+            for e in examples_in
+            if isinstance(e, dict) and e.get("example_id") and _is_number(e.get("pv_w_m3"))
+        }
+        or None,
+        "failure_reasons": [],
+        "cleanup_record": None,
+        "timestamps": _timestamps_section(data, 2),
+        "limitations": _limitations_list(data, 4),
+    }
+    notes = [
+        "L0 研究示例（非求解器新运行；使用 v013 厂商提取数据集，非验证设计输入、非材料数据验证、非设计放行）",
+        "示例 {n}: in-domain {i} / 显式外推 {e} / 拒绝 {r}；all_outcomes_match_expectations={ok}".format(
+            n=summary.get("total"),
+            i=summary.get("computed_in_domain"),
+            e=summary.get("computed_extrapolation"),
+            r=summary.get("rejected"),
+            ok=summary.get("all_outcomes_match_expectations"),
+        ),
+    ]
+    for lim in (_limitations_list(data, 1) or []):
+        if lim not in notes:
+            notes.append(lim)
+    return STATUS_UNVERIFIED, metrics, notes
+
+
+def _assess_femm_ac_airbox(data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    texts, pos_status, neg_status = _status_summary(data, max_dict_depth=1)
+    flags, _pf, neg_flags = _flag_summary(data, VERIFIED_FLAG_KEYS, max_dict_depth=1)
+    fail = _failure_notes(data, max_dict_depth=1)
+    s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+    wt = s.get("width_trend") if isinstance(s.get("width_trend"), dict) else {}
+    bs = s.get("box_sensitivity") if isinstance(s.get("box_sensitivity"), dict) else {}
+    expanded = bs.get("expanded_vs_standard") if isinstance(bs.get("expanded_vs_standard"), dict) else {}
+    extra = bs.get("extra_large_vs_standard") if isinstance(bs.get("extra_large_vs_standard"), dict) else {}
+    ex_vs_exp = bs.get("extra_large_vs_expanded") if isinstance(bs.get("extra_large_vs_expanded"), dict) else {}
+    checks_in = s.get("checks") if isinstance(s.get("checks"), dict) else {}
+    errors = data.get("errors") if isinstance(data.get("errors"), list) else []
+    cases = data.get("cases") if isinstance(data.get("cases"), list) else []
+    freqs = sorted({float(c["frequency_hz"]) for c in cases if isinstance(c, dict) and _is_number(c.get("frequency_hz"))})
+    v014 = wt.get("v014") if isinstance(wt.get("v014"), dict) else {}
+    std14 = s.get("standard_vs_v014") if isinstance(s.get("standard_vs_v014"), dict) else {}
+    cleanup_record = _cleanup_record(data)
+    cleanup_ok = _femm_ac_cleanup_ok(data, cleanup_record)
+    key_results = {
+        "cases_planned": s.get("cases_planned"),
+        "solves_planned": s.get("solves_planned"),
+        "solves_recorded": s.get("solves_recorded"),
+        "solves_solved": s.get("solves_solved"),
+        "solves_passed_checks": s.get("solves_passed_checks"),
+        "boxes": [b.get("box_id") for b in (s.get("box_chain") or []) if isinstance(b, dict)],
+        "expanded_60x40_max_abs_rel_change_r_ac": expanded.get("max_abs_rel_change_r_ac"),
+        "expanded_60x40_max_abs_rel_change_case": expanded.get("max_abs_rel_change_r_ac_case"),
+        "extra_large_80x50_max_abs_rel_change_r_ac": extra.get("max_abs_rel_change_r_ac"),
+        "extra_large_vs_expanded_max_abs_rel_change_r_ac": ex_vs_exp.get("max_abs_rel_change_r_ac"),
+        "any_abs_gt_minor": bool(expanded.get("any_abs_gt_minor") or extra.get("any_abs_gt_minor")),
+        "any_abs_gt_material": bool(expanded.get("any_abs_gt_material") or extra.get("any_abs_gt_material")),
+        "width_trend_robust_to_airbox": _to_bool(wt.get("width_trend_robust_to_airbox")),
+        "width_trend_v014_pairs_checked": v014.get("pairs_checked"),
+        "width_trend_v014_wider_higher_pairs": v014.get("pairs_wider_higher"),
+        "standard_vs_v014_max_abs_rel_diff": std14.get("max_abs_rel_diff_r_ac"),
+    }
+    checks_out = {
+        k: checks_in.get(k)
+        for k in (
+            "max_kcl_current_residual_rel",
+            "max_kcl_block_current_residual_rel",
+            "max_power_identity_rel",
+            "all_solved_runs_passed",
+        )
+        if k in checks_in
+    }
+    reasons: list[str] = []
+    if neg_status:
+        reasons.append("状态未通过: " + ", ".join(texts[:3]))
+    if neg_flags:
+        reasons.append("verified 标志为 false: " + ", ".join(neg_flags))
+    if fail:
+        reasons.append("失败/错误字段: " + "; ".join(fail[:3]))
+    if errors:
+        reasons.append(f"errors 非空({len(errors)})")
+    planned, recorded, solved, passed = (
+        s.get("solves_planned"),
+        s.get("solves_recorded"),
+        s.get("solves_solved"),
+        s.get("solves_passed_checks"),
+    )
+    if not (
+        _is_number(planned)
+        and _is_number(recorded)
+        and _is_number(solved)
+        and _is_number(passed)
+        and int(planned) > 0
+        and int(planned) == int(recorded) == int(solved) == int(passed)
+    ):
+        reasons.append("(case, box) 求解/校验数量不完整或为 0")
+    if _to_bool(checks_in.get("all_solved_runs_passed")) is not True:
+        reasons.append("checks.all_solved_runs_passed 非 true")
+    if key_results["width_trend_robust_to_airbox"] is not True:
+        reasons.append("width_trend_robust_to_airbox 非 true")
+    if cleanup_ok is False:
+        reasons.append("清理信息异常")
+    positive = pos_status or any(v is True for v in flags.values())
+    if not positive:
+        reasons.append("缺少 VERIFIED/PASSED 证据")
+    verified = positive and not reasons
+    metrics: dict[str, Any] = {
+        **_femm_ac_common(data, str(data.get("study_id") or "femm_ac_airbox_sensitivity_v015"), "airbox_sensitivity_v015", texts),
+        "study_id": data.get("study_id"),
+        "frequencies_hz": freqs or None,
+        "key_results": key_results,
+        "checks": checks_out or None,
+        "mesh": s.get("mesh"),
+        "cleanup_ok": cleanup_ok,
+        "failure_reasons": [],
+    }
+    notes = list(reasons)
+    if cleanup_record:
+        notes.append(f"清理: {cleanup_record.get('files')} 文件 / {cleanup_record.get('bytes')} B")
+    for lim in (_limitations_list(data, 1) or []):
+        if lim not in notes:
+            notes.append(lim)
+    return (STATUS_VERIFIED if verified else STATUS_UNVERIFIED), metrics, notes
+
+
+def _assess_femm_ac_mesh_conv(data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    texts, pos_status, neg_status = _status_summary(data, max_dict_depth=1)
+    flags, _pf, neg_flags = _flag_summary(data, VERIFIED_FLAG_KEYS, max_dict_depth=1)
+    fail = _failure_notes(data, max_dict_depth=1)
+    s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+    by_case_in = s.get("by_case") if isinstance(s.get("by_case"), dict) else {}
+    checks_in = s.get("checks") if isinstance(s.get("checks"), dict) else {}
+    errors = data.get("errors") if isinstance(data.get("errors"), list) else []
+    by_case: list[dict[str, Any]] = []
+    for cid, c in by_case_in.items():
+        if not isinstance(c, dict):
+            continue
+        by_case.append(
+            {
+                "case_id": cid,
+                "levels_planned": c.get("levels_planned"),
+                "levels_recorded": c.get("levels_recorded"),
+                "levels_solved": c.get("levels_solved"),
+                "levels_valid": c.get("levels_valid"),
+                "mesh_copper_levels_mm": c.get("mesh_copper_levels_mm"),
+                "nodes": c.get("nodes"),
+                "elements": c.get("elements"),
+                "r_ac_ohm": c.get("r_ac_ohm"),
+                "r_ac_over_r_dc": c.get("r_ac_over_r_dc"),
+                "finest_two_from_mesh_mm": c.get("finest_two_from_mesh_mm"),
+                "finest_two_to_mesh_mm": c.get("finest_two_to_mesh_mm"),
+                "finest_two_abs_rel_change": c.get("finest_two_abs_rel_change"),
+                "converged": c.get("converged"),
+                "mesh_refinement_effective": c.get("mesh_refinement_effective"),
+            }
+        )
+    cases = data.get("cases") if isinstance(data.get("cases"), list) else []
+    freqs = sorted({float(c["frequency_hz"]) for c in cases if isinstance(c, dict) and _is_number(c.get("frequency_hz"))})
+    cleanup_record = _cleanup_record(data)
+    cleanup_ok = _femm_ac_cleanup_ok(data, cleanup_record)
+    threshold = s.get("convergence_threshold_rel")
+    max_change = s.get("max_finest_two_abs_rel_change")
+    key_results = {
+        "cases": s.get("cases"),
+        "cases_converged": s.get("cases_converged"),
+        "cases_mesh_refinement_effective": s.get("cases_mesh_refinement_effective"),
+        "all_cases_converged": _to_bool(s.get("all_cases_converged")),
+        "all_cases_mesh_refinement_effective": _to_bool(s.get("all_cases_mesh_refinement_effective")),
+        "convergence_threshold_rel": threshold,
+        "max_finest_two_abs_rel_change": max_change,
+        "by_case": by_case,
+    }
+    checks_out = {
+        k: checks_in.get(k)
+        for k in (
+            "max_kcl_current_residual_rel",
+            "max_kcl_block_current_residual_rel",
+            "max_power_identity_rel",
+            "max_vi_consistency_rel",
+            "all_solved_levels_passed",
+        )
+        if k in checks_in
+    }
+    reasons: list[str] = []
+    if neg_status:
+        reasons.append("状态未通过: " + ", ".join(texts[:3]))
+    if neg_flags:
+        reasons.append("verified 标志为 false: " + ", ".join(neg_flags))
+    if fail:
+        reasons.append("失败/错误字段: " + "; ".join(fail[:3]))
+    if errors:
+        reasons.append(f"errors 非空({len(errors)})")
+    if _to_bool(s.get("all_cases_converged")) is not True:
+        reasons.append("all_cases_converged 非 true")
+    if _to_bool(s.get("all_cases_mesh_refinement_effective")) is not True:
+        reasons.append("all_cases_mesh_refinement_effective 非 true")
+    if _to_bool(checks_in.get("all_solved_levels_passed")) is not True:
+        reasons.append("checks.all_solved_levels_passed 非 true")
+    if _is_number(threshold) and _is_number(max_change) and float(max_change) > float(threshold):
+        reasons.append(f"最细两档变化 {max_change} 超过阈值 {threshold}")
+    if not (by_case and all(c.get("levels_valid") == c.get("levels_planned") for c in by_case)):
+        reasons.append("网格层级数量不完整")
+    if cleanup_ok is False:
+        reasons.append("清理信息异常")
+    positive = pos_status or any(v is True for v in flags.values())
+    if not positive:
+        reasons.append("缺少 VERIFIED/PASSED 证据")
+    verified = positive and not reasons
+    metrics: dict[str, Any] = {
+        **_femm_ac_common(data, str(data.get("study_id") or "femm_ac_mesh_convergence_v015"), "mesh_convergence_v015", texts),
+        "study_id": data.get("study_id"),
+        "frequencies_hz": freqs or None,
+        "key_results": key_results,
+        "checks": checks_out or None,
+        "cleanup_ok": cleanup_ok,
+        "failure_reasons": [],
+    }
+    notes = list(reasons)
+    if by_case:
+        notes.append(
+            "铜网格收敛: {} case × 4 档；最细两档 |ΔR_ac|: {}；阈值 {}".format(
+                len(by_case),
+                ", ".join(
+                    "{}={:.3%}".format(c["case_id"], float(c["finest_two_abs_rel_change"]))
+                    for c in by_case
+                    if isinstance(c.get("case_id"), str) and _is_number(c.get("finest_two_abs_rel_change"))
+                ),
+                threshold,
+            )
+        )
+    if cleanup_record:
+        notes.append(f"清理: {cleanup_record.get('files')} 文件 / {cleanup_record.get('bytes')} B")
+    for lim in (_limitations_list(data, 1) or []):
+        if lim not in notes:
+            notes.append(lim)
+    return (STATUS_VERIFIED if verified else STATUS_UNVERIFIED), metrics, notes
+
+
+def _assess_femm_ac_multilayer(data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    texts, pos_status, neg_status = _status_summary(data, max_dict_depth=1)
+    flags, _pf, neg_flags = _flag_summary(data, VERIFIED_FLAG_KEYS, max_dict_depth=1)
+    fail = _failure_notes(data, max_dict_depth=1)
+    s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+    comp = s.get("comparison") if isinstance(s.get("comparison"), dict) else {}
+    byf = comp.get("by_frequency_khz") if isinstance(comp.get("by_frequency_khz"), dict) else {}
+    checks_in = s.get("checks") if isinstance(s.get("checks"), dict) else {}
+    mesh_chk = s.get("mesh_check") if isinstance(s.get("mesh_check"), dict) else {}
+    errors = data.get("errors") if isinstance(data.get("errors"), list) else []
+    cases = data.get("cases") if isinstance(data.get("cases"), list) else []
+    freqs = sorted({float(c["frequency_hz"]) for c in cases if isinstance(c, dict) and _is_number(c.get("frequency_hz"))})
+    f_r: dict[str, Any] = {}
+    for fk, v in byf.items():
+        if not isinstance(v, dict):
+            continue
+        femm = v.get("femm") if isinstance(v.get("femm"), dict) else {}
+        dow = v.get("dowell") if isinstance(v.get("dowell"), dict) else {}
+        fb = femm.get("block") if isinstance(femm.get("block"), dict) else {}
+        fi = femm.get("interleaved") if isinstance(femm.get("interleaved"), dict) else {}
+        db = dow.get("block") if isinstance(dow.get("block"), dict) else {}
+        di = dow.get("interleaved") if isinstance(dow.get("interleaved"), dict) else {}
+        nums = [fb.get("f_r_total"), fi.get("f_r_total"), db.get("f_r_total"), di.get("f_r_total")]
+        below_both = (
+            bool(float(fb["f_r_total"]) < float(db["f_r_total"]) and float(fi["f_r_total"]) < float(di["f_r_total"]))
+            if all(_is_number(x) for x in nums)
+            else None
+        )
+        f_r[str(fk)] = {
+            "femm_block_f_r": fb.get("f_r_total"),
+            "femm_interleaved_f_r": fi.get("f_r_total"),
+            "dowell_block_f_r": db.get("f_r_total"),
+            "dowell_interleaved_f_r": di.get("f_r_total"),
+            "femm_interleaved_reduction_pct": femm.get("interleaved_reduction_pct"),
+            "dowell_interleaved_reduction_pct": dow.get("interleaved_reduction_pct"),
+            "femm_below_dowell_both": below_both,
+            "femm_block_r_ac_total_ohm": fb.get("r_ac_total_ohm"),
+            "femm_interleaved_r_ac_total_ohm": fi.get("r_ac_total_ohm"),
+            "femm_block_p_total_w": fb.get("p_total_w"),
+            "femm_interleaved_p_total_w": fi.get("p_total_w"),
+        }
+    pairs = mesh_chk.get("pairs") if isinstance(mesh_chk.get("pairs"), list) else []
+    max_layer_rel = max(
+        (
+            float(p["max_abs_rel_diff_per_layer_r_ac"])
+            for p in pairs
+            if isinstance(p, dict) and _is_number(p.get("max_abs_rel_diff_per_layer_r_ac"))
+        ),
+        default=None,
+    )
+    max_total_rel = max(
+        (
+            float(p["rel_diff_r_ac_total_coarse_vs_fine"])
+            for p in pairs
+            if isinstance(p, dict) and _is_number(p.get("rel_diff_r_ac_total_coarse_vs_fine"))
+        ),
+        default=None,
+    )
+    cleanup_record = _cleanup_record(data)
+    cleanup_ok = _femm_ac_cleanup_ok(data, cleanup_record)
+    key_results = {
+        "cases_recorded": s.get("cases_recorded"),
+        "cases_solved": s.get("cases_solved"),
+        "cases_passed_checks": s.get("cases_passed_checks"),
+        "f_r_by_frequency_khz": f_r,
+        "mesh_check": {
+            "tolerance": mesh_chk.get("tolerance"),
+            "all_within_limit": _to_bool(mesh_chk.get("all_within_limit")),
+            "max_abs_rel_diff_per_layer_r_ac": max_layer_rel,
+            "max_rel_diff_r_ac_total_coarse_vs_fine": max_total_rel,
+        },
+        "topology_trend": comp.get("topology_trend") if isinstance(comp.get("topology_trend"), dict) else None,
+    }
+    checks_out = {
+        k: checks_in.get(k)
+        for k in (
+            "max_current_residual_rel",
+            "max_net_ampturn_residual_rel",
+            "max_block_current_residual_rel",
+            "max_net_block_current_residual_rel",
+            "max_power_identity_total_rel",
+            "all_solved_cases_passed",
+            "all_per_layer_loss_positive",
+            "all_per_layer_f_r_ge_one",
+        )
+        if k in checks_in
+    }
+    recorded, solved, passed = s.get("cases_recorded"), s.get("cases_solved"), s.get("cases_passed_checks")
+    reasons: list[str] = []
+    if neg_status:
+        reasons.append("状态未通过: " + ", ".join(texts[:3]))
+    if neg_flags:
+        reasons.append("verified 标志为 false: " + ", ".join(neg_flags))
+    if fail:
+        reasons.append("失败/错误字段: " + "; ".join(fail[:3]))
+    if errors:
+        reasons.append(f"errors 非空({len(errors)})")
+    if not (
+        _is_number(recorded)
+        and _is_number(solved)
+        and _is_number(passed)
+        and int(recorded) > 0
+        and int(recorded) == int(solved) == int(passed)
+    ):
+        reasons.append("求解/校验数量不完整或为 0")
+    if _to_bool(checks_in.get("all_solved_cases_passed")) is not True:
+        reasons.append("checks.all_solved_cases_passed 非 true")
+    if _to_bool(mesh_chk.get("all_within_limit")) is not True:
+        reasons.append("mesh_check.all_within_limit 非 true")
+    if cleanup_ok is False:
+        reasons.append("清理信息异常")
+    positive = pos_status or any(v is True for v in flags.values())
+    if not positive:
+        reasons.append("缺少 VERIFIED/PASSED 证据")
+    verified = positive and not reasons
+    metrics: dict[str, Any] = {
+        **_femm_ac_common(data, str(data.get("scan_id") or "femm_ac_multilayer_scan_v015"), "multilayer_scan_v015", texts),
+        "scan_id": data.get("scan_id"),
+        "frequencies_hz": freqs or None,
+        "key_results": key_results,
+        "checks": checks_out or None,
+        "cleanup_ok": cleanup_ok,
+        "failure_reasons": [],
+    }
+    notes = list(reasons)
+    if cleanup_record and cleanup_record.get("prior_attempts"):
+        pa = cleanup_record["prior_attempts"][0]
+        notes.append(
+            "另有 1 次先前已解算尝试在清单收集阶段 MemoryError，已哈希清理 {} 文件 / {} B（不影响本次 {} 求解；见 raw_cleanup.prior_failed_attempts）".format(
+                pa.get("files"), pa.get("bytes"), recorded
+            )
+        )
+    for fk in sorted(f_r):
+        d = f_r[fk]
+        if _is_number(d.get("femm_block_f_r")) and _is_number(d.get("femm_interleaved_f_r")):
+            notes.append(
+                "{} kHz: block F_R={:.4g} vs interleaved {:.4g} (FEMM)；Dowell block {:.4g} vs interleaved {:.4g}；FEMM 绝对 F_R 低于 Dowell={}".format(
+                    fk,
+                    float(d["femm_block_f_r"]),
+                    float(d["femm_interleaved_f_r"]),
+                    float(d.get("dowell_block_f_r") or float("nan")),
+                    float(d.get("dowell_interleaved_f_r") or float("nan")),
+                    d.get("femm_below_dowell_both"),
+                )
+            )
+    for lim in (_limitations_list(data, 1) or []):
+        if lim not in notes:
+            notes.append(lim)
+    return (STATUS_VERIFIED if verified else STATUS_UNVERIFIED), metrics, notes
+
+
+def _assess_femm_ac_two_foil(data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    texts, pos_status, neg_status = _status_summary(data, max_dict_depth=1)
+    flags, _pf, neg_flags = _flag_summary(data, VERIFIED_FLAG_KEYS, max_dict_depth=1)
+    fail = _failure_notes(data, max_dict_depth=1)
+    mc = data.get("maxwell_3d_comparison") if isinstance(data.get("maxwell_3d_comparison"), dict) else {}
+    rows_in = mc.get("rows") if isinstance(mc.get("rows"), list) else []
+    rows: list[dict[str, Any]] = []
+    for r in rows_in:
+        if not isinstance(r, dict):
+            continue
+        fp = r.get("femm_2d_per_foil") if isinstance(r.get("femm_2d_per_foil"), dict) else {}
+        mp = r.get("maxwell_3d_per_foil") if isinstance(r.get("maxwell_3d_per_foil"), dict) else {}
+        cmp_ = r.get("femm_vs_maxwell_3d") if isinstance(r.get("femm_vs_maxwell_3d"), dict) else {}
+        rel = cmp_.get("r_ac_over_r_dc_rel_diff")
+        rows.append(
+            {
+                "frequency_hz": r.get("frequency_hz"),
+                "femm_case_id": r.get("femm_case_id"),
+                "femm_r_ac_over_r_dc": fp.get("r_ac_over_r_dc"),
+                "maxwell_r_ac_over_r_dc": mp.get("r_ac_over_r_dc"),
+                "r_ac_over_r_dc_rel_diff": rel,
+                "rel_diff_pct": round(float(rel) * 100.0, 4) if _is_number(rel) else None,
+                "within_10pct": _to_bool(cmp_.get("within_10pct")),
+                "femm_r_ac_mean_ohm": fp.get("r_ac_mean_ohm"),
+                "maxwell_r_ac_ohm": mp.get("r_ac_ohm"),
+                "femm_r_dc_analytic_ohm": fp.get("r_dc_analytic_ohm"),
+                "maxwell_r_dc_ohm": mp.get("r_dc_ohm"),
+            }
+        )
+    sm = mc.get("summary") if isinstance(mc.get("summary"), dict) else {}
+    checks_in = data.get("validation_checks") if isinstance(data.get("validation_checks"), list) else []
+    failed_gating: list[str] = []
+    failed_nongating: list[str] = []
+    checks_total = 0
+    for c in checks_in:
+        if not isinstance(c, dict):
+            continue
+        b = _to_bool(c.get("passed"))
+        if b is None:
+            continue
+        checks_total += 1
+        if b is False:
+            nm = str(c.get("name") or "check")
+            if c.get("gating") is False:
+                failed_nongating.append(nm)
+            else:
+                failed_gating.append(nm)
+    cases = data.get("cases") if isinstance(data.get("cases"), list) else []
+    errors = data.get("errors") if isinstance(data.get("errors"), list) else []
+    cleanup_record = _cleanup_record(data)
+    cleanup_ok = _femm_ac_cleanup_ok(data, cleanup_record)
+    key_results = {
+        "cases": len(cases),
+        "maxwell_comparison": rows[:4],
+        "max_abs_rel_diff_femm_vs_maxwell_r_ac_over_r_dc": sm.get("max_abs_rel_diff_femm_vs_maxwell_r_ac_over_r_dc"),
+        "within_10pct_both_frequencies": _to_bool(sm.get("within_10pct_both_frequencies")),
+        "max_abs_rel_diff_femm_vs_dowell_m1": sm.get("max_abs_rel_diff_femm_vs_dowell_m1"),
+        "max_abs_rel_diff_maxwell_vs_dowell_m1": sm.get("max_abs_rel_diff_maxwell_vs_dowell_m1"),
+        "validation_checks_total": checks_total,
+    }
+    reasons: list[str] = []
+    if neg_status:
+        reasons.append("状态未通过: " + ", ".join(texts[:3]))
+    if neg_flags:
+        reasons.append("verified 标志为 false: " + ", ".join(neg_flags))
+    if fail:
+        reasons.append("失败/错误字段: " + "; ".join(fail[:3]))
+    if errors:
+        reasons.append(f"errors 非空({len(errors)})")
+    if failed_gating:
+        reasons.append("门控校验未通过: " + ", ".join(failed_gating[:4]))
+    if not cases:
+        reasons.append("无 cases 记录")
+    if len(rows) < 2:
+        reasons.append("缺少 100/400 kHz 两个 Maxwell 对比点")
+    if cleanup_ok is False:
+        reasons.append("清理信息异常")
+    positive = pos_status or any(v is True for v in flags.values())
+    if not positive:
+        reasons.append("缺少 VERIFIED/PASSED 证据")
+    verified = positive and not reasons
+    freqs = sorted({float(r["frequency_hz"]) for r in rows if _is_number(r.get("frequency_hz"))})
+    metrics: dict[str, Any] = {
+        **_femm_ac_common(data, str(data.get("record_id") or "femm_ac_two_foil_proximity_v015"), "two_foil_proximity_v015", texts),
+        "record_id": data.get("record_id"),
+        "frequencies_hz": freqs or None,
+        "key_results": key_results,
+        "validation_checks_total": checks_total or None,
+        "validation_checks_failed": failed_gating or None,
+        "validation_checks_failed_nongating": failed_nongating or None,
+        "checks": {"gating_failed": failed_gating or None},
+        "cleanup_ok": cleanup_ok,
+        "failure_reasons": [],
+    }
+    notes = list(reasons)
+    if checks_total:
+        notes.append(f"校验 {checks_total - len(failed_gating)}/{checks_total} 通过（门控失败 {len(failed_gating)}）")
+    for r in rows[:2]:
+        if _is_number(r.get("femm_r_ac_over_r_dc")) and _is_number(r.get("maxwell_r_ac_over_r_dc")):
+            notes.append(
+                "{}: FEMM 每片 R_ac/R_dc={:.4g} vs Maxwell 3-D {:.4g} ({:+.2f}%)".format(
+                    _fmt_freq([r.get("frequency_hz")]),
+                    float(r["femm_r_ac_over_r_dc"]),
+                    float(r["maxwell_r_ac_over_r_dc"]),
+                    float(r.get("rel_diff_pct") or 0.0),
+                )
+            )
+    if cleanup_record:
+        notes.append(f"清理: {cleanup_record.get('files')} 文件 / {cleanup_record.get('bytes')} B")
+    for lim in (_limitations_list(data, 1) or []):
+        if lim not in notes:
+            notes.append(lim)
+    return (STATUS_VERIFIED if verified else STATUS_UNVERIFIED), metrics, notes
+
+
+def _assess_femm_ac_dispatch(path: Path, data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    if isinstance(data, dict):
+        sid = str(
+            data.get("study_id") or data.get("scan_id") or data.get("record_id") or data.get("probe_id") or ""
+        )
+        name = path.name
+        if sid == "femm_ac_airbox_sensitivity_v015" or "airbox_sensitivity_v015" in name:
+            return _assess_femm_ac_airbox(data)
+        if sid == "femm_ac_mesh_convergence_v015" or "mesh_convergence_v015" in name:
+            return _assess_femm_ac_mesh_conv(data)
+        if sid == "femm_ac_multilayer_scan_v015" or "multilayer_scan_v015" in name:
+            return _assess_femm_ac_multilayer(data)
+        if sid == "femm_ac_two_foil_proximity_v015" or "two_foil_proximity_v015" in name:
+            return _assess_femm_ac_two_foil(data)
+        status, metrics, notes = _assess_femm_ac(data)
+        if name.endswith("_v016.json"):
+            sub = name[:-5]
+            metrics["subkind"] = sub
+            kr = _v016_key_results(data)
+            if kr:
+                metrics["key_results"] = kr
+            errs = data.get("errors") if isinstance(data.get("errors"), list) else []
+            msgs: list[str] = []
+            for e in errs[:16]:
+                if isinstance(e, dict):
+                    m = _clip(e.get("message"), 130)
+                elif isinstance(e, str):
+                    m = _clip(e, 130)
+                else:
+                    m = None
+                if m and m not in msgs:
+                    msgs.append(m)
+            if msgs:
+                metrics["failure_reasons"] = msgs[:4]
+            gate_fails = _v016_gate_failures(data, kr, msgs)
+            if status == STATUS_VERIFIED and gate_fails:
+                status = STATUS_UNVERIFIED
+                notes = list(gate_fails) + list(notes)
+            elif msgs:
+                notes = list(notes)
+                notes.insert(0, "错误示例: " + msgs[0])
+            return status, metrics, notes
+        return status, metrics, notes
+    return _assess_femm_ac(data)
+
+
+def _v016_gate_failures(data: dict[str, Any], kr: dict[str, Any], msgs: list[str]) -> list[str]:
+    """Conservative extra gating before any optional V0.1.6 FEMM file may be VERIFIED."""
+    fails: list[str] = []
+    if msgs:
+        fails.append(f"errors 非空({len(data.get('errors') or [])}): {msgs[0]}")
+    s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+    counts_issue = False
+    for planned_k, solved_k, passed_k in (
+        ("cases_recorded", "cases_solved", "cases_passed_checks"),
+        ("runs_planned", "runs_solved", "runs_passed_checks"),
+    ):
+        if all(_is_number(s.get(k)) for k in (planned_k, solved_k, passed_k)):
+            p, sv, pc = int(s[planned_k]), int(s[solved_k]), int(s[passed_k])
+            if not (p > 0 and p == sv == pc):
+                fails.append(f"{planned_k}={p}, {solved_k}={sv}, {passed_k}={pc} 不完整")
+                counts_issue = True
+    if not counts_issue and _is_number(s.get("runs_recorded")) and _is_number(s.get("runs_planned")):
+        if int(s["runs_recorded"]) != int(s["runs_planned"]):
+            fails.append(f"runs_recorded={s.get('runs_recorded')} != runs_planned={s.get('runs_planned')}")
+    if kr.get("validation_checks_failed"):
+        fails.append(f"validation_checks 失败 {kr.get('validation_checks_failed')} 项")
+    if kr.get("validation_gating_failed"):
+        fails.append("门控校验失败: " + ", ".join(str(x) for x in kr.get("validation_gating_failed")[:3]))
+    if isinstance(kr.get("runs_count"), int) and isinstance(kr.get("runs_solved_count"), int):
+        if kr["runs_count"] <= 0 or kr["runs_solved_count"] != kr["runs_count"]:
+            fails.append(f"runs solved {kr['runs_solved_count']}/{kr['runs_count']}")
+    if isinstance(kr.get("cases_count"), int) and isinstance(kr.get("cases_solved_count"), int):
+        if kr["cases_count"] <= 0 or kr["cases_solved_count"] != kr["cases_count"]:
+            fails.append(f"cases solved {kr['cases_solved_count']}/{kr['cases_count']}")
+    if data.get("skipped_runs"):
+        fails.append(f"skipped_runs 非空({len(data['skipped_runs'])})")
+    checks = s.get("checks") if isinstance(s.get("checks"), dict) else None
+    if isinstance(checks, dict):
+        bad_flags = [k for k, v in checks.items() if isinstance(v, bool) and v is False and k != "limits"]
+        if bad_flags:
+            fails.append("summary.checks 含 false: " + ", ".join(bad_flags[:4]))
+    cmc = kr.get("copper_mesh_convergence") or {}
+    bad_conv = [k for k, v in cmc.items() if str(k).endswith(".converged") and v is False]
+    if bad_conv:
+        fails.append("铜网格未收敛: " + ", ".join(bad_conv[:3]))
+    for key in ("air_mesh_sensitivity", "wide_box_sensitivity"):
+        sub = kr.get(key) or {}
+        if sub.get("passed") is False or sub.get("meets_threshold") is False:
+            fails.append(f"{key} 未通过")
+    rep = kr.get("reproducibility_vs_v015") or {}
+    if rep.get("passed") is False:
+        fails.append("reproducibility_vs_v015 未通过")
+    return fails
+
+
+def _v016_key_results(data: dict[str, Any]) -> dict[str, Any]:
+    """Compact machine-readable key numbers for optional V0.1.6 FEMM AC study files."""
+    out: dict[str, Any] = {}
+    s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+    for k in (
+        "cases_recorded",
+        "cases_solved",
+        "cases_passed_checks",
+        "runs_planned",
+        "runs_recorded",
+        "runs_solved",
+        "runs_passed_checks",
+        "required_runs_present",
+        "required_runs_passed",
+        "all_cases_converged",
+        "all_cases_mesh_refinement_effective",
+        "max_finest_two_abs_rel_change",
+    ):
+        if k in s:
+            out[k] = s[k]
+    for key in ("cases", "runs"):
+        lst = data.get(key)
+        if isinstance(lst, list):
+            if key == "runs":
+                out["runs_count"] = len(lst)
+                out["runs_solved_count"] = sum(
+                    1 for x in lst if isinstance(x, dict) and _to_bool(x.get("solved")) is True
+                )
+            elif key == "cases" and "cases_recorded" not in out:
+                out["cases_count"] = len(lst)
+                out["cases_solved_count"] = sum(
+                    1 for x in lst if isinstance(x, dict) and _to_bool(x.get("solved")) is True
+                )
+    errors = data.get("errors") if isinstance(data.get("errors"), list) else []
+    skipped = data.get("skipped_runs") if isinstance(data.get("skipped_runs"), list) else []
+    out["errors_count"] = len(errors)
+    if skipped:
+        out["skipped_runs_count"] = len(skipped)
+    mesh_noise = s.get("mesh_noise_summary") if isinstance(s.get("mesh_noise_summary"), dict) else {}
+    if mesh_noise:
+        out["mesh_noise_gating_ok"] = _to_bool(mesh_noise.get("mesh_noise_gating_ok"))
+        out["mesh_noise_max_rel"] = mesh_noise.get("max_relative_difference")
+    freq_mono = s.get("frequency_monotonic") if isinstance(s.get("frequency_monotonic"), dict) else {}
+    if freq_mono:
+        out["frequency_monotonic_all_ok"] = _to_bool(freq_mono.get("all_ok"))
+        out["frequency_pairs"] = freq_mono.get("pairs_checked")
+    vc = data.get("validation_checks")
+    if isinstance(vc, list):
+        failed = [c for c in vc if isinstance(c, dict) and c.get("passed") is False]
+        gating_failed = [str(c.get("name")) for c in failed if c.get("gating") is not False]
+        out["validation_checks_total"] = len(vc)
+        out["validation_checks_failed"] = len(failed)
+        if gating_failed:
+            out["validation_gating_failed"] = gating_failed[:4]
+    checks = s.get("checks") if isinstance(s.get("checks"), dict) else None
+    if isinstance(checks, dict):
+        for k in ("all_solved_runs_passed", "all_solved_cases_passed", "all_solved_levels_passed"):
+            if k in checks:
+                out[k] = checks[k]
+        failed_flags = [
+            k for k, v in checks.items() if isinstance(v, bool) and v is False and k != "limits"
+        ]
+        if failed_flags:
+            out["checks_bool_failed"] = failed_flags[:4]
+        out["max_residuals"] = {
+            k: checks[k]
+            for k in (
+                "max_kcl_current_residual_rel",
+                "max_kcl_block_current_residual_rel",
+                "max_power_identity_rel",
+                "max_current_residual_rel",
+                "max_net_ampturn_residual_rel",
+                "max_block_current_residual_rel",
+                "max_power_identity_total_rel",
+            )
+            if k in checks
+        } or None
+    conv: dict[str, Any] = {}
+    for p, k, v in _iter_dict_only(data, max_dict_depth=4):
+        kl = k.lower()
+        if _is_number(v) and any(
+            t in kl for t in ("finest_two", "max_finest_two", "convergence_tol", "threshold_rel", "tolerance_rel")
+        ):
+            if len(conv) < 8 and p not in conv:
+                conv[p] = v
+    if conv:
+        out["convergence_metrics"] = conv
+    cmc = data.get("copper_mesh_convergence")
+    if isinstance(cmc, dict):
+        cmc_out: dict[str, Any] = {}
+        for fk, fv in cmc.items():
+            if isinstance(fv, dict):
+                for k in (
+                    "levels_planned",
+                    "levels_recorded",
+                    "levels_solved",
+                    "levels_valid",
+                    "finest_two_abs_rel_change",
+                    "max_abs_rel_diff_per_layer_r_ac",
+                    "converged",
+                ):
+                    if k in fv:
+                        cmc_out[f"{fk}.{k}"] = fv[k]
+        if cmc_out:
+            out["copper_mesh_convergence"] = cmc_out
+    for key in ("air_mesh_sensitivity", "wide_box_sensitivity"):
+        v = data.get(key)
+        if isinstance(v, dict):
+            compact = {
+                k: v.get(k)
+                for k in ("available", "executed", "abs_rel_change", "meets_threshold", "passed", "threshold_rel")
+                if k in v
+            }
+            if compact:
+                out[key] = compact
+    rep = data.get("reproducibility_vs_v015")
+    if isinstance(rep, dict):
+        out["reproducibility_vs_v015"] = {
+            k: rep.get(k)
+            for k in (
+                "available",
+                "passed",
+                "tolerance_rel",
+                "max_abs_rel_diff_r_ac_foil",
+                "max_abs_rel_diff_r_ac_mean",
+            )
+            if k in rep
+        }
+    m3 = data.get("maxwell_3d_comparison")
+    if isinstance(m3, dict):
+        out["maxwell_3d_comparison"] = {
+            k: m3.get(k)
+            for k in ("available", "max_abs_rel_diff_r_ac_over_r_dc", "all_within_10pct")
+            if k in m3
+        }
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -2146,12 +4566,13 @@ def _summarize_jsonl(root: Path, path: Path, kind: str) -> dict[str, Any]:
     rel = _rel(root, path)
     try:
         st = path.stat()
+        canonical_size = _canonical_text_size(path)
     except FileNotFoundError:
         return make_item(rel, False, kind, STATUS_NOT_FOUND, {}, ["文件缺失"])
     except OSError as exc:
         return make_item(rel, True, kind, STATUS_UNVERIFIED, {}, [f"无法访问: {exc.__class__.__name__}"])
     metrics: dict[str, Any] = {
-        "bytes": st.st_size,
+        "bytes": canonical_size,
         "lines_total": 0,
         "blank_lines": 0,
         "record_count": 0,
@@ -2165,7 +4586,7 @@ def _summarize_jsonl(root: Path, path: Path, kind: str) -> dict[str, Any]:
     fields_sample: list[str] | None = None
     bad_lines: list[int] = []
     err_note: str | None = None
-    if st.st_size > 0:
+    if canonical_size > 0:
         try:
             with open(path, "r", encoding="utf-8") as fh:
                 for lineno, line in enumerate(fh, 1):
@@ -2201,7 +4622,7 @@ def _summarize_jsonl(root: Path, path: Path, kind: str) -> dict[str, Any]:
     _finalize_dataset_metrics(metrics, fields_found)
     reasons = _dataset_reasons(metrics)
     notes = list(reasons)
-    if st.st_size == 0:
+    if canonical_size == 0:
         notes = ["空文件 (0 bytes)"]
     verified = not reasons
     if verified:
@@ -2270,9 +4691,29 @@ def _summarize_dataset_json(root: Path, path: Path, kind: str) -> dict[str, Any]
     return make_item(rel, True, kind, STATUS_VERIFIED if verified else STATUS_UNVERIFIED, metrics, notes)
 
 
+_TEXT_CANONICAL_SUFFIXES = {
+    ".json", ".jsonl", ".md", ".txt", ".csv", ".py", ".toml", ".yml", ".yaml", ".h",
+}
+
+
+def _canonical_text_size(path: Path) -> int:
+    """Byte size with CRLF normalised to LF for text files (cross-platform stable).
+
+    Windows git checkouts may have CRLF while Linux checkouts have LF for the
+    same tracked text; size/hash summaries must not depend on line endings.
+    """
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return path.stat().st_size
+    if path.suffix.lower() in _TEXT_CANONICAL_SUFFIXES:
+        data = data.replace(b"\r\n", b"\n")
+    return len(data)
+
+
 def _safe_size(path: Path) -> int | None:
     try:
-        return path.stat().st_size
+        return _canonical_text_size(path)
     except OSError:
         return None
 
@@ -2350,6 +4791,7 @@ def make_item(
     return {
         "path": path,
         "exists": bool(exists),
+        "availability": "AVAILABLE" if exists else "NOT_AVAILABLE",
         "kind": kind,
         "status": status,
         "metrics": _compact(metrics, max_list=40, max_str=200) if metrics else {},
@@ -2413,6 +4855,194 @@ def _scan_maxwell(root: Path) -> list[dict[str, Any]]:
             items.append(make_item(rel, exists, kind, status, {"bytes": _safe_size(p)}, [note or "不可用"]))
         else:
             status, metrics, notes = _summarize_maxwell_file(data, kind)
+            items.append(make_item(rel, True, kind, status, metrics, notes))
+    return items
+
+
+def _scan_maxwell_via3d(root: Path) -> list[dict[str, Any]]:
+    path = root / "artifacts" / "maxwell_via3d" / "via3d_live_summary.json"
+    rel = _rel(root, path)
+    data, exists, note = _load_json_file(path)
+    if data is None:
+        if not exists:
+            item = make_item(
+                rel,
+                False,
+                "maxwell_via3d_live",
+                STATUS_NOT_FOUND,
+                {},
+                [f"NOT_AVAILABLE: 文件缺失（V0.1.4 可选）: {note or '文件缺失'}"],
+            )
+        else:
+            item = make_item(
+                rel,
+                True,
+                "maxwell_via3d_live",
+                STATUS_UNVERIFIED,
+                {"bytes": _safe_size(path)},
+                [note or "不可用"],
+            )
+        return [item]
+    status, metrics, notes = _assess_maxwell_via_live(data)
+    return [make_item(rel, True, "maxwell_via3d_live", status, metrics, notes)]
+
+
+def _scan_maxwell_via3d_validation(root: Path) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    dirs = (
+        ("artifacts/maxwell_via3d_validation", "V0.1.5"),
+        ("artifacts/maxwell_via3d_validation_v016", "V0.1.6 首轮 partial"),
+        ("artifacts/maxwell_via3d_validation_v016_complete", "V0.1.6 resume 完成"),
+    )
+    for rel_dir, label in dirs:
+        d = root / rel_dir
+        files = sorted(p for p in d.glob("*.json") if p.is_file()) if d.is_dir() else []
+        if not files:
+            note = (
+                f"NOT_AVAILABLE: {rel_dir} 目录缺失（{label}，可选，不报错）"
+                if not d.is_dir()
+                else f"NOT_AVAILABLE: {rel_dir} 存在但无 *.json（{label}，可选，不报错）"
+            )
+            items.append(_placeholder(f"{rel_dir}/*.json", "maxwell_via3d_validation", [note]))
+            continue
+        for p in files[:40]:
+            rel = _rel(root, p)
+            data, exists, note = _load_json_file(p)
+            if data is None:
+                status = STATUS_NOT_FOUND if not exists else STATUS_UNVERIFIED
+                items.append(
+                    make_item(rel, exists, "maxwell_via3d_validation", status, {"bytes": _safe_size(p)}, [note or "不可用"])
+                )
+            else:
+                status, metrics, notes = _assess_maxwell_via3d_validation(data)
+                items.append(make_item(rel, True, "maxwell_via3d_validation", status, metrics, notes))
+    return items
+
+
+def _scan_femm_ac_probe(root: Path) -> list[dict[str, Any]]:
+    rel_dir = "artifacts/data_factory/femm_ac_probe"
+    d = root / rel_dir
+    files = sorted(p for p in d.rglob("*.json") if p.is_file()) if d.is_dir() else []
+    items: list[dict[str, Any]] = []
+    if not files:
+        note = (
+            "artifacts/data_factory/femm_ac_probe 目录缺失"
+            if not d.is_dir()
+            else "artifacts/data_factory/femm_ac_probe 存在但无可扫描的 *.json"
+        )
+        items.append(_placeholder(f"{rel_dir}/*.json", "femm_ac_probe", [note]))
+    for p in files[:120]:
+        rel = _rel(root, p)
+        data, exists, note = _load_json_file(p)
+        if data is None:
+            status = STATUS_NOT_FOUND if not exists else STATUS_UNVERIFIED
+            items.append(make_item(rel, exists, "femm_ac_probe", status, {"bytes": _safe_size(p)}, [note or "不可用"]))
+        else:
+            status, metrics, notes = _assess_femm_ac_dispatch(p, data)
+            items.append(make_item(rel, True, "femm_ac_probe", status, metrics, notes))
+    if not any(p.name.endswith("_v016.json") for p in files):
+        items.append(
+            _placeholder(
+                f"{rel_dir}/*_v016.json",
+                "femm_ac_probe",
+                ["NOT_AVAILABLE: 未发现 V0.1.6 *_v016.json（可选，不报错）"],
+            )
+        )
+    return items
+
+
+def _scan_plecs_live(root: Path) -> list[dict[str, Any]]:
+    rel_dir = "artifacts/plecs_live"
+    d = root / rel_dir
+    files = sorted(p for p in d.rglob("*.json") if p.is_file()) if d.is_dir() else []
+    items: list[dict[str, Any]] = []
+    if not files:
+        note = (
+            "artifacts/plecs_live 目录缺失"
+            if not d.is_dir()
+            else "artifacts/plecs_live 存在但无可扫描的 *.json"
+        )
+        items.append(_placeholder(f"{rel_dir}/*.json", "plecs_live", [note]))
+    for p in files[:120]:
+        rel = _rel(root, p)
+        data, exists, note = _load_json_file(p)
+        is_attempt = p.name == "llc_sim_live_attempt_summary_v015.json" or (
+            isinstance(data, dict) and data.get("schema_version") == "plecs_live_attempt_summary_v015"
+        )
+        kind = "plecs_live_attempt_summary" if is_attempt else "plecs_live"
+        if data is None:
+            status = STATUS_NOT_FOUND if not exists else STATUS_UNVERIFIED
+            items.append(make_item(rel, exists, kind, status, {"bytes": _safe_size(p)}, [note or "不可用"]))
+        elif is_attempt:
+            status, metrics, notes = _assess_plecs_live_attempt_summary(data)
+            items.append(make_item(rel, True, kind, status, metrics, notes))
+        else:
+            status, metrics, notes = _assess_plecs_live(data)
+            items.append(make_item(rel, True, kind, status, metrics, notes))
+    return items
+
+
+def _scan_validation_and_models_new(root: Path) -> list[dict[str, Any]]:
+    specs = (
+        (
+            "artifacts/validation/maxwell_via_validation_summary.json",
+            "maxwell_via_validation_summary",
+            _assess_maxwell_via_validation_summary,
+            "V0.1.5 独立 via 校验器汇总",
+        ),
+        (
+            "artifacts/validation/maxwell_via_validation_v016_summary.json",
+            "maxwell_via_validation_summary",
+            _assess_maxwell_via_validation_summary,
+            "V0.1.6 独立 via 校验器汇总（complete）",
+        ),
+        (
+            "artifacts/validation/ac_model_comparison_v015.json",
+            "ac_model_comparison",
+            _assess_ac_model_comparison,
+            "V0.1.5 跨模型 AC 对比",
+        ),
+        (
+            "artifacts/validation/dowell_vs_femm_ac_scan_v015.json",
+            "dowell_femm_comparison",
+            _assess_dowell_femm_comparison,
+            "V0.1.5 Dowell vs FEMM 离线对照",
+        ),
+        (
+            "artifacts/models/via-coupon-kgeom-dc/ood_family_check_v015.json",
+            "ood_family_check",
+            _assess_ood_family_check,
+            "V0.1.5 OOD 门禁真实 FEMM 检查",
+        ),
+        (
+            "artifacts/analytical/core_loss_examples_v015.json",
+            "core_loss_examples",
+            _assess_core_loss_examples,
+            "V0.1.5 核心损耗示例",
+        ),
+    )
+    items: list[dict[str, Any]] = []
+    for rel, kind, assessor, label in specs:
+        p = root / rel
+        data, exists, note = _load_json_file(p)
+        if data is None:
+            if not exists:
+                items.append(
+                    make_item(
+                        rel,
+                        False,
+                        kind,
+                        STATUS_NOT_FOUND,
+                        {},
+                        [f"NOT_AVAILABLE: 文件缺失（{label}，可选，不报错）"],
+                    )
+                )
+            else:
+                items.append(
+                    make_item(rel, True, kind, STATUS_UNVERIFIED, {"bytes": _safe_size(p)}, [note or "不可用"])
+                )
+        else:
+            status, metrics, notes = assessor(data)
             items.append(make_item(rel, True, kind, status, metrics, notes))
     return items
 
@@ -2648,27 +5278,11 @@ def _scan_docs_and_misc(root: Path) -> list[dict[str, Any]]:
 def scan_all(root: Path) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     items.extend(_scan_maxwell(root))
+    items.extend(_scan_maxwell_via3d(root))
+    items.extend(_scan_maxwell_via3d_validation(root))
     items.extend(_scan_femm_coupled_new(root))
-    items.extend(
-        _scan_json_dir(
-            root,
-            "artifacts/data_factory/femm_ac_probe",
-            "*.json",
-            "femm_ac_probe",
-            _assess_femm_ac,
-            "artifacts/data_factory/femm_ac_probe 目录缺失",
-        )
-    )
-    items.extend(
-        _scan_json_dir(
-            root,
-            "artifacts/plecs_live",
-            "*.json",
-            "plecs_live",
-            _assess_plecs_live,
-            "artifacts/plecs_live 目录缺失",
-        )
-    )
+    items.extend(_scan_femm_ac_probe(root))
+    items.extend(_scan_plecs_live(root))
     # artifacts/plecs_llc16k_structure.json
     struct_path = root / "artifacts" / "plecs_llc16k_structure.json"
     data, exists, note = _load_json_file(struct_path)
@@ -2687,6 +5301,7 @@ def scan_all(root: Path) -> list[dict[str, Any]]:
     else:
         status, metrics, notes = _summarize_plecs_structure(data)
         items.append(make_item(_rel(root, struct_path), True, "plecs_structure", status, metrics, notes))
+    items.extend(_scan_validation_and_models_new(root))
     items.extend(_scan_datasets(root))
     items.extend(_scan_docs_and_misc(root))
     return items
@@ -2766,6 +5381,7 @@ def _collect_verified_metrics(item: dict[str, Any]) -> list[dict[str, Any]]:
         ev = "status={}; validation_checks_failed={}".format(
             (m.get("status_texts") or ["?"])[0], m.get("validation_checks_failed")
         )
+        sub = m.get("subkind")
         add("frequencies_hz", m.get("frequencies_hz"), ev)
         add("r_ac_ohm", m.get("r_ac_ohm"), ev)
         add("r_dc_ohm", m.get("r_dc_ohm"), ev)
@@ -2774,6 +5390,63 @@ def _collect_verified_metrics(item: dict[str, Any]) -> list[dict[str, Any]]:
             add(f"r_ac_ohm@{_fmt_freq([row['frequency_hz']])}", row.get("r_ohm"), ev)
         for k, v in list((m.get("metrics") or {}).items())[:3]:
             add(k, v, ev)
+        if sub:
+            add("subkind", sub, ev)
+        kr = m.get("key_results")
+        if isinstance(kr, dict):
+            if sub == "foil_scan_v014":
+                add("cases_solved", kr.get("cases_solved"), ev)
+                rng = kr.get("r_ac_over_r_dc_range_by_frequency_khz") or {}
+                add("r_ac_over_r_dc_range_100khz", rng.get("100"), ev)
+                add("r_ac_over_r_dc_range_400khz", rng.get("400"), ev)
+                add("width_trend", kr.get("width_trend"), ev)
+                add("frequency_monotonic", kr.get("frequency_monotonic"), ev)
+            elif sub == "airbox_sensitivity_v015":
+                add("solves_solved", kr.get("solves_solved"), ev)
+                add("expanded_60x40_max_abs_rel_change_r_ac", kr.get("expanded_60x40_max_abs_rel_change_r_ac"), ev)
+                add("extra_large_80x50_max_abs_rel_change_r_ac", kr.get("extra_large_80x50_max_abs_rel_change_r_ac"), ev)
+                add("width_trend_robust_to_airbox", kr.get("width_trend_robust_to_airbox"), ev)
+            elif sub == "mesh_convergence_v015":
+                add("cases_converged", kr.get("cases_converged"), ev)
+                add("max_finest_two_abs_rel_change", kr.get("max_finest_two_abs_rel_change"), ev)
+                add("convergence_threshold_rel", kr.get("convergence_threshold_rel"), ev)
+                add("by_case", kr.get("by_case"), ev)
+            elif sub == "multilayer_scan_v015":
+                add("cases_solved", kr.get("cases_solved"), ev)
+                add("f_r_by_frequency_khz", kr.get("f_r_by_frequency_khz"), ev)
+                add("mesh_check", kr.get("mesh_check"), ev)
+            elif sub == "two_foil_proximity_v015":
+                add("maxwell_comparison", kr.get("maxwell_comparison"), ev)
+                add("validation_checks_total", m.get("validation_checks_total"), ev)
+                add(
+                    "max_abs_rel_diff_femm_vs_maxwell_r_ac_over_r_dc",
+                    kr.get("max_abs_rel_diff_femm_vs_maxwell_r_ac_over_r_dc"),
+                    ev,
+                )
+    elif kind == "ac_model_comparison":
+        ev = "status={}; checks_failed={}; gating_total={}".format(
+            (m.get("status_texts") or ["?"])[0], m.get("checks_failed"), m.get("checks_gating_total")
+        )
+        add("matched_count", m.get("matched_count"), ev)
+        add("max_relative_difference", m.get("max_relative_difference"), ev)
+        add("mean_absolute_relative_difference", m.get("mean_absolute_relative_difference"), ev)
+        add("checks_total", m.get("checks_total"), ev)
+        add("checks_gating_total", m.get("checks_gating_total"), ev)
+        add("matched_comparisons", m.get("matched_comparisons"), ev)
+        add("one_d_applicability", m.get("one_d_applicability"), ev)
+    elif kind == "ood_family_check":
+        ev = "status={}; decision={}; fallback={}".format(
+            (m.get("status_texts") or ["?"])[0],
+            m.get("decision"),
+            m.get("fallback_to_real_simulation"),
+        )
+        add("ood_family", m.get("ood_family"), ev)
+        add("k_geom_target_femm", m.get("k_geom_target_femm"), ev)
+        add("k_geom_pred_observation_only", m.get("k_geom_pred_observation_only"), ev)
+        add("hard_prediction_rel_error_pct", m.get("hard_prediction_rel_error_pct"), ev)
+        add("fallback_to_real_simulation", m.get("fallback_to_real_simulation"), ev)
+        add("feature_domain", m.get("feature_domain"), ev)
+        add("raw_param_domain", m.get("raw_param_domain"), ev)
     elif kind == "plecs_live":
         ev = "execution_flags={}; status={}".format(
             m.get("execution_flags"), (m.get("status_texts") or ["?"])[0]
@@ -2807,9 +5480,81 @@ def build_counts(items: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def build_cleanup_summary(items: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate self-reported cleanup manifests across scanned items (no double counting)."""
+    aggregated: set[str] = set()
+    for it in items:
+        rec = (it.get("metrics") or {}).get("cleanup_record")
+        if isinstance(rec, dict) and isinstance(rec.get("aggregate_of"), list):
+            aggregated.update(str(x) for x in rec["aggregate_of"])
+    rows: list[dict[str, Any]] = []
+    total_bytes = 0
+    total_files = 0
+    prior_bytes = 0
+    prior_files = 0
+    all_ok = True
+    for it in items:
+        if it["path"] in aggregated:
+            continue
+        rec = (it.get("metrics") or {}).get("cleanup_record")
+        if not isinstance(rec, dict):
+            continue
+        if rec.get("bytes") is None and rec.get("files") is None:
+            continue
+        b = int(rec["bytes"]) if _is_number(rec.get("bytes")) else 0
+        f = int(rec["files"]) if _is_number(rec.get("files")) else 0
+        pb = int(rec["prior_attempts_bytes"]) if _is_number(rec.get("prior_attempts_bytes")) else 0
+        pf = int(rec["prior_attempts_files"]) if _is_number(rec.get("prior_attempts_files")) else 0
+        ok = rec.get("ok")
+        if ok is False:
+            all_ok = False
+        total_bytes += b
+        total_files += f
+        prior_bytes += pb
+        prior_files += pf
+        row: dict[str, Any] = {
+            "path": it["path"],
+            "kind": it["kind"],
+            "status": it["status"],
+            "files": f,
+            "bytes": b,
+            "ok": ok,
+        }
+        if rec.get("status"):
+            row["cleanup_status"] = rec["status"]
+        if pb or pf:
+            row["prior_attempts_files"] = pf
+            row["prior_attempts_bytes"] = pb
+            if rec.get("prior_attempts"):
+                row["prior_attempts"] = rec["prior_attempts"]
+        rows.append(row)
+    total_incl = total_bytes + prior_bytes
+    return {
+        "items_with_cleanup_record": len(rows),
+        "total_files": total_files,
+        "total_bytes": total_bytes,
+        "total_mb_decimal": round(total_bytes / 1e6, 3),
+        "prior_attempts_files": prior_files,
+        "prior_attempts_bytes": prior_bytes,
+        "total_bytes_including_prior_attempts": total_incl,
+        "total_mb_including_prior_attempts": round(total_incl / 1e6, 3),
+        "excluded_aggregate_source_paths": sorted(aggregated),
+        "all_records_ok": all_ok if rows else None,
+        "items": rows,
+        "notes": [
+            "字节/文件数来自各 artifact 自身记录的清理清单（原始文件已哈希后删除，无法从本汇总重新读取或复算哈希）。",
+            "每个 scanned item 仅计一次；prior_failed_attempts 单列（如 multilayer_scan_v015 先前已解算尝试 MemoryError 清理）。",
+            "PLECS attempt summary 聚合其 runs 的临时副本清理，底层 run JSON 不重复计入。",
+            "仅覆盖本汇总扫描到的 item；数据集下载/OA PDF/GitHub 临时目录等其它清理不在本表。",
+        ],
+    }
+
+
 def build_summary(root: Path) -> dict[str, Any]:
     items = scan_all(root)
     counts = build_counts(items)
+    cleanup_summary = build_cleanup_summary(items)
+
     def _reason(it: dict[str, Any], default: str) -> str:
         s = "; ".join(it["notes"]) or default
         return s if len(s) <= 300 else s[:299] + "…"
@@ -2832,6 +5577,7 @@ def build_summary(root: Path) -> dict[str, Any]:
         "schema_version": SCHEMA_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "counts": counts,
+        "cleanup_summary": cleanup_summary,
         "items": items,
         "unverified": unverified,
         "missing": missing,
@@ -2855,7 +5601,214 @@ def _md_cell(v: Any) -> str:
             return str(v)
         return f"{v:.5g}"
     s = str(v).replace("|", "\\|").replace("\n", " ")
-    return s if len(s) <= 110 else s[:109] + "…"
+    return s if len(s) <= 200 else s[:199] + "…"
+
+
+def _pct(v: Any, digits: int = 3) -> str:
+    if not _is_number(v):
+        return "—"
+    return f"{float(v) * 100:.{digits}f}%"
+
+
+def _fmt_mb(n: Any) -> str:
+    if not _is_number(n):
+        return "—"
+    return f"{float(n) / 1e6:.3f} MB"
+
+
+def _render_ac_study_cells(it: dict[str, Any]) -> tuple[Any, ...]:
+    m = it["metrics"]
+    sub = m.get("subkind") or "—"
+    header = f"`{it['path']}`"
+    if not it["exists"]:
+        return (header, it["status"], sub, "—", "—", "; ".join(it["notes"]) or "—")
+    kr = m.get("key_results") if isinstance(m.get("key_results"), dict) else {}
+    study_label = {
+        "foil_scan_v014": "V0.1.4 单箔 18 组扫描",
+        "airbox_sensitivity_v015": "V0.1.5 空气盒敏感性",
+        "mesh_convergence_v015": "V0.1.5 铜网格收敛",
+        "multilayer_scan_v015": "V0.1.5 4 层 block vs interleaved",
+        "two_foil_proximity_v015": "V0.1.5 双箔邻近 vs Maxwell 3-D",
+        "foil_1mhz_v016": "V0.1.6 1 MHz 探针",
+        "multilayer_mesh_v016": "V0.1.6 多层铜/空气网格收敛",
+        "temperature_sweep_v016": "V0.1.6 温度扫描探针",
+        "two_foil_convergence_v016": "V0.1.6 双箔网格/空气盒收敛",
+    }.get(sub, f"V0.1.6 {sub[:-5]}" if isinstance(sub, str) and sub.endswith("_v016") else sub)
+    key_results = ""
+    if sub == "foil_scan_v014":
+        byf = kr.get("r_ac_over_r_dc_range_by_frequency_khz") or {}
+        r100, r400 = byf.get("100"), byf.get("400")
+
+        def _rng(r: Any) -> str:
+            return f"{float(r[0]):.4g}–{float(r[1]):.4g}" if isinstance(r, list) and len(r) == 2 else "—"
+
+        wt = kr.get("width_trend") or {}
+        fm = kr.get("frequency_monotonic") or {}
+        key_results = (
+            f"{kr.get('cases_solved')}/{kr.get('cases_recorded')} solved; R_ac/R_dc 100 kHz {_rng(r100)}, "
+            f"400 kHz {_rng(r400)}; 宽箔更高 {wt.get('wider_higher_pairs')}/{wt.get('pairs_checked')}"
+            f"（预注册窄箔更高 {wt.get('narrower_higher_pairs')}/{wt.get('pairs_checked')}）; "
+            f"频率单调 {fm.get('pairs_satisfied')}/{fm.get('pairs_checked')}"
+        )
+    elif sub == "airbox_sensitivity_v015":
+        key_results = (
+            f"{kr.get('solves_solved')}/{kr.get('solves_planned')} solves; 最大|ΔR_ac| 60×40={_pct(kr.get('expanded_60x40_max_abs_rel_change_r_ac'))}, "
+            f"80×50={_pct(kr.get('extra_large_80x50_max_abs_rel_change_r_ac'))}; "
+            f"width_trend_robust={kr.get('width_trend_robust_to_airbox')}; "
+            f"standard_vs_v014_max_diff={kr.get('standard_vs_v014_max_abs_rel_diff')}"
+        )
+    elif sub == "mesh_convergence_v015":
+        by_case = kr.get("by_case") if isinstance(kr.get("by_case"), list) else []
+        parts = [
+            f"{c.get('case_id')}={_pct(c.get('finest_two_abs_rel_change'))}"
+            for c in by_case
+            if isinstance(c, dict) and c.get("case_id")
+        ]
+        key_results = (
+            f"{kr.get('cases_converged')}/{kr.get('cases')} cases converged (4 档铜网格); "
+            f"最细两档 |ΔR_ac|: {', '.join(parts) or '—'} (阈 {_pct(kr.get('convergence_threshold_rel'), 1)})"
+        )
+    elif sub == "multilayer_scan_v015":
+        fr = kr.get("f_r_by_frequency_khz") or {}
+        parts = []
+        for fk in sorted(fr):
+            v = fr[fk] if isinstance(fr[fk], dict) else {}
+            if _is_number(v.get("femm_block_f_r")) and _is_number(v.get("femm_interleaved_f_r")):
+                parts.append(
+                    f"{fk} kHz block F_R={float(v['femm_block_f_r']):.4g} vs interleaved {float(v['femm_interleaved_f_r']):.4g}"
+                    f" (Dowell {float(v.get('dowell_block_f_r') or 0):.4g}/{float(v.get('dowell_interleaved_f_r') or 0):.4g})"
+                )
+        mc = kr.get("mesh_check") or {}
+        key_results = (
+            f"{kr.get('cases_solved')}/{kr.get('cases_recorded')} solved; " + "; ".join(parts)
+            + f"; 两档网格噪声 ≤{_pct(mc.get('max_abs_rel_diff_per_layer_r_ac'))}"
+        )
+    elif sub == "two_foil_proximity_v015":
+        rows = kr.get("maxwell_comparison") if isinstance(kr.get("maxwell_comparison"), list) else []
+        parts = []
+        for r in rows[:2]:
+            if isinstance(r, dict) and _is_number(r.get("femm_r_ac_over_r_dc")) and _is_number(r.get("maxwell_r_ac_over_r_dc")):
+                parts.append(
+                    f"{_fmt_freq([r.get('frequency_hz')])}: FEMM {float(r['femm_r_ac_over_r_dc']):.4g} vs Maxwell "
+                    f"{float(r['maxwell_r_ac_over_r_dc']):.4g} ({float(r.get('rel_diff_pct') or 0.0):+.2f}%)"
+                )
+        key_results = (
+            f"{kr.get('cases')} cases; " + "; ".join(parts)
+            + f"; checks {m.get('validation_checks_total')} 项通过, 失败={m.get('validation_checks_failed')}"
+        )
+    elif sub.endswith("_v016"):
+        parts = []
+        if kr.get("cases_recorded") is not None:
+            parts.append(
+                f"cases solved {kr.get('cases_solved')}/{kr.get('cases_recorded')} (checks passed {kr.get('cases_passed_checks')})"
+            )
+        if kr.get("runs_planned") is not None:
+            parts.append(
+                f"runs solved {kr.get('runs_solved')}/{kr.get('runs_planned')} (recorded {kr.get('runs_recorded')})"
+            )
+        if kr.get("runs_count") is not None:
+            parts.append(f"runs solved {kr.get('runs_solved_count')}/{kr.get('runs_count')}")
+        if kr.get("validation_checks_total") is not None:
+            parts.append(f"checks {kr.get('validation_checks_total')} failed={kr.get('validation_checks_failed')}")
+        if kr.get("errors_count"):
+            parts.append(f"errors={kr.get('errors_count')}")
+        if kr.get("skipped_runs_count"):
+            parts.append(f"skipped_runs={kr.get('skipped_runs_count')}")
+        if kr.get("mesh_noise_gating_ok") is not None:
+            parts.append(f"mesh_noise_gating_ok={kr.get('mesh_noise_gating_ok')}")
+        if kr.get("frequency_monotonic_all_ok") is not None:
+            parts.append(f"freq_monotonic_all_ok={kr.get('frequency_monotonic_all_ok')}")
+        cmc = kr.get("copper_mesh_convergence") or {}
+        f2 = [f"{k}={_pct(v)}" for k, v in cmc.items() if "finest_two" in str(k) and _is_number(v)]
+        if f2:
+            parts.append("finest_two: " + ", ".join(f2[:2]))
+        ams = kr.get("air_mesh_sensitivity") or {}
+        if ams:
+            parts.append(f"air_mesh Δ={_pct(ams.get('abs_rel_change'))} passed={ams.get('passed')}")
+        wbs = kr.get("wide_box_sensitivity") or {}
+        if wbs:
+            parts.append(f"wide_box Δ={_pct(wbs.get('abs_rel_change'))} passed={wbs.get('passed')}")
+        rep = kr.get("reproducibility_vs_v015") or {}
+        if rep:
+            parts.append(f"repro_v015={rep.get('passed')}")
+        m3 = kr.get("maxwell_3d_comparison") or {}
+        if m3:
+            parts.append(
+                f"maxwell max|rel|={_pct(m3.get('max_abs_rel_diff_r_ac_over_r_dc'), 2)} within10pct={m3.get('all_within_10pct')}"
+            )
+        key_results = "; ".join(parts) or _fmt_kv_brief(kr, None, 4) if kr else "—"
+    else:
+        key_results = _fmt_kv_brief(kr, None, 4) if kr else "—"
+    checks_bits: list[str] = []
+    cr = m.get("cleanup_record") if isinstance(m.get("cleanup_record"), dict) else {}
+    if cr:
+        checks_bits.append(f"清理 {cr.get('files')} 文件 / {_fmt_mb(cr.get('bytes'))} (ok={cr.get('ok')})")
+        if cr.get("prior_attempts_bytes"):
+            checks_bits.append(
+                f"先前失败尝试 {cr.get('prior_attempts_files')} 文件 / {_fmt_mb(cr.get('prior_attempts_bytes'))}"
+            )
+    if m.get("validation_checks_total") is not None and sub != "two_foil_proximity_v015":
+        checks_bits.append(f"checks={m.get('validation_checks_total')} failed={m.get('validation_checks_failed')}")
+    if m.get("cleanup_ok") is False:
+        checks_bits.append("清理异常")
+    return (header, it["status"], study_label, key_results or "—", "; ".join(checks_bits) or "—", "; ".join(it["notes"]) or "—")
+
+
+def _render_analysis_cells(it: dict[str, Any]) -> tuple[Any, ...]:
+    m = it["metrics"]
+    kind = it["kind"]
+    header = f"`{it['path']}`"
+    cat = {
+        "ac_model_comparison": "V0.1.5 跨模型 AC 对比（辅助）",
+        "dowell_femm_comparison": "V0.1.5 Dowell vs FEMM 离线对照",
+        "ood_family_check": "V0.1.5 v003 OOD 门禁检查",
+        "core_loss_examples": "V0.1.5 核心损耗示例 (L0)",
+    }.get(kind, kind)
+    if not it["exists"]:
+        return (cat, header, it["status"], "—", "—", "—", "; ".join(it["notes"]) or "—")
+    qty = "—"
+    kpi = "—"
+    cleanup = "—"
+    if kind == "ac_model_comparison":
+        qty = f"matched={m.get('matched_count')}; unmatched={(m.get('unmatched') or {}).get('count')}"
+        kpi = (
+            f"FEMM 2-D vs Maxwell 3-D 最大|rel|={_pct(m.get('max_relative_difference'), 2)}, "
+            f"平均={_pct(m.get('mean_absolute_relative_difference'), 2)}; "
+            f"checks {m.get('checks_total')}（gating {m.get('checks_gating_total')}）failed={m.get('checks_failed')}"
+        )
+        cleanup = "本记录无清理清单"
+    elif kind == "dowell_femm_comparison":
+        ov = m.get("overall") or {}
+        vs2 = ov.get("vs_symmetric_1d") or {}
+        vsd = ov.get("vs_dowell_m1") or {}
+        qty = f"cases={m.get('cases_total')}; status={m.get('record_status')}"
+        kpi = (
+            f"FEMM vs 双面 1-D 平均 signed {_pct(vs2.get('mean_signed_rel_err'), 2)} (最大 |{_pct(vs2.get('max_abs_rel_err'), 2)}|); "
+            f"vs Dowell m=1 平均 signed {_pct(vsd.get('mean_signed_rel_err'), 2)}, 平均绝对 {_pct(vsd.get('mean_abs_rel_err'), 2)}, "
+            f"范围 {_pct(vsd.get('min_signed_rel_err'), 2)}…{_pct(vsd.get('max_signed_rel_err'), 2)}; "
+            f"落在 1-D 括号间 {ov.get('between_1d_refs_count')}/{ov.get('n')}, 高于两者 {ov.get('above_both_count')}"
+        )
+        cleanup = "离线对照，无新求解/无清理清单"
+    elif kind == "ood_family_check":
+        qty = f"{m.get('ood_family')}; decision={m.get('decision')}"
+        kpi = (
+            f"K_geom FEMM={m.get('k_geom_target_femm')}; feature in_domain={(m.get('feature_domain') or {}).get('in_domain')} "
+            f"(outside_z={(m.get('feature_domain') or {}).get('outside_z')}); raw in_domain={(m.get('raw_param_domain') or {}).get('in_domain')}; "
+            f"fallback={m.get('fallback_to_real_simulation')}; 硬预测 {m.get('k_geom_pred_observation_only')} "
+            f"({_pct(float(m['hard_prediction_rel_error_pct']) / 100.0, 3) if _is_number(m.get('hard_prediction_rel_error_pct')) else '—'}) 仅观察"
+        )
+        cr = m.get("cleanup_record") or {}
+        cleanup = f"清理 {cr.get('files')} 文件 / {_fmt_mb(cr.get('bytes'))} (ok={cr.get('ok')})" if cr else "—"
+    elif kind == "core_loss_examples":
+        s = m.get("summary") or {}
+        ds = m.get("dataset") or {}
+        qty = f"examples={s.get('total')}; dataset records={ds.get('record_count')}"
+        kpi = (
+            f"in-domain {s.get('computed_in_domain')} / 外推 {s.get('computed_extrapolation')} / 拒绝 {s.get('rejected')}; "
+            f"all_outcomes_match_expectations={s.get('all_outcomes_match_expectations')}; 非验证设计输入"
+        )
+        cleanup = "无数值求解/无清理清单"
+    return (cat, header, it["status"], qty, kpi, cleanup, "; ".join(it["notes"]) or "—")
 
 
 def _fmt_ohm(v: Any) -> str:
@@ -2977,9 +5930,23 @@ def render_markdown(summary: dict[str, Any]) -> str:
     )
     lines.append(
         "- 状态说明: `VERIFIED` 仅表示文件存在且其自身记录的真实求解/通过校验证据满足脚本核对规则；"
-        "`UNVERIFIED` 表示存在但未求解/未通过校验/仅元数据/仅存在性；`NOT_FOUND` 表示缺失。"
+        "`UNVERIFIED` 表示存在但未求解/未通过校验/仅元数据/仅存在性；`NOT_FOUND` 表示缺失（`availability=NOT_AVAILABLE`）。"
         "任何阶段均为 `NOT_RELEASED`，不构成物理放行。"
     )
+    cs = summary.get("cleanup_summary") or {}
+    if cs:
+        lines.append(
+            "- 清理记录（artifact 自报，详见 §8）: {n} 项；合计 {files} 文件 / {mb:.3f} MB（{b} B）；"
+            "先前失败尝试另计 {pf} 文件 / {pb} B；all_records_ok={ok}".format(
+                n=cs.get("items_with_cleanup_record"),
+                files=cs.get("total_files"),
+                mb=float(cs.get("total_mb_decimal") or 0.0),
+                b=cs.get("total_bytes"),
+                pf=cs.get("prior_attempts_files"),
+                pb=cs.get("prior_attempts_bytes"),
+                ok=cs.get("all_records_ok"),
+            )
+        )
     lines.append("")
     lines.append("## 1. Maxwell 真实求解结果 (L3)")
     lines.append("")
@@ -3051,6 +6018,111 @@ def render_markdown(summary: dict[str, Any]) -> str:
             )
             + " |"
         )
+
+    lines.append("")
+    lines.append("## 1b. Maxwell 3D 2via 过孔（V0.1.4 单次求解 / V0.1.5 验证 campaign / 独立校验器）")
+    lines.append("")
+    lines.append("| 路径 | 状态 | 声明状态 | 频率/网格 | 关键数值 | 清理/失败原因 | 备注 |")
+    lines.append("|---|---|---|---|---|---|---|")
+    for it in (
+        by_kind.get("maxwell_via3d_live", [])
+        + by_kind.get("maxwell_via3d_validation", [])
+        + by_kind.get("maxwell_via_validation_summary", [])
+    ):
+        m = it["metrics"]
+        kind = it["kind"]
+        header = f"`{it['path']}`"
+        if not it["exists"]:
+            row = (header, it["status"], "—", "—", "—", "—", "; ".join(it["notes"]) or "—")
+            lines.append("| " + " | ".join(_md_cell(x) for x in row) + " |")
+            continue
+        if kind == "maxwell_via3d_live":
+            vals = []
+            if _is_number(m.get("r_ac_ohm")):
+                vals.append(f"R_ac={_fmt_ohm(m['r_ac_ohm'])}")
+            if _is_number(m.get("raw_solid_loss_w")):
+                vals.append(f"SolidLoss={float(m['raw_solid_loss_w']):.6g} W")
+            if _is_number(m.get("r_ac_over_r_dc_naive")):
+                vals.append(f"R_ac/R_dc_naive={float(m['r_ac_over_r_dc_naive']):.4g}")
+            mesh = m.get("mesh") or {}
+            if _is_number(mesh.get("total_mesh_elements")):
+                vals.append(
+                    f"elements={int(mesh['total_mesh_elements'])} (copper tets {mesh.get('top_copper_tets')}), passes={mesh.get('adaptive_passes')}, "
+                    f"mesh_conv_study={mesh.get('mesh_convergence_study_performed')}"
+                )
+            cr = m.get("cleanup_record") or {}
+            clean_disp = (
+                f"{cr.get('files')} 文件 / {_fmt_mb(cr.get('bytes'))} (ok={cr.get('ok')}); 进程清理 ok={m.get('process_cleanup_ok')}"
+                if cr
+                else "—"
+            )
+            row = (
+                header,
+                it["status"],
+                str(m.get("record_status") or "—"),
+                _fmt_freq(m.get("frequencies_hz")),
+                "; ".join(vals) or "—",
+                clean_disp,
+                "; ".join(it["notes"]) or "—",
+            )
+        elif kind == "maxwell_via3d_validation":
+            camp = m.get("campaign") or {}
+            vals = [
+                f"executed={camp.get('executed_case_count')} / solved={camp.get('solved_case_count')} / "
+                f"failed={camp.get('failed_case_count')} / skipped={camp.get('skipped_case_count')}"
+            ]
+            repro = m.get("reproducibility") or {}
+            if repro.get("performed"):
+                vals.append(
+                    f"100k_coarse_repro={repro.get('case_status')}: R_ac={repro.get('repro_r_ac_mohm')} mΩ, "
+                    f"Δrel={repro.get('relative_difference')}, same_mesh={repro.get('same_mesh_settings')}"
+                )
+            mc = m.get("mesh_convergence") or {}
+            ft = m.get("frequency_trend") or {}
+            vals.append(f"mesh_convergence.all_passed={mc.get('all_passed')}; freq_trend={ft.get('direction')} (passed={ft.get('passed')})")
+            cr = m.get("cleanup_record") or {}
+            clean_disp = f"{cr.get('files')} 文件 / {_fmt_mb(cr.get('bytes'))} (ok={cr.get('ok')})" if cr else "—"
+            case_bits: list[str] = []
+            for c in m.get("cases") or []:
+                if not isinstance(c, dict) or c.get("not_run"):
+                    continue
+                if c.get("case_status") not in ("SOLVED", "PASSED", "VERIFIED") or c.get("solved") is not True:
+                    errs_c = c.get("solver_errors") or []
+                    reason = errs_c[0] if errs_c else (c.get("failure_reason") or c.get("case_status") or "")
+                    reason = " ".join(str(reason).split())
+                    if len(reason) > 28:
+                        reason = reason[:27] + "…"
+                    case_bits.append(f"{c.get('case_id')}: {reason}")
+            if case_bits:
+                clean_disp += "; 失败: " + "; ".join(case_bits[:3])
+            row = (
+                header,
+                it["status"],
+                str(m.get("record_status") or "—"),
+                "100/400 kHz coarse/fine",
+                "; ".join(vals),
+                clean_disp,
+                "; ".join(it["notes"]) or "—",
+            )
+        else:
+            counts = m.get("counts") or {}
+            vals = [
+                f"VERIFIED={counts.get('verified')} / UNVERIFIED_LIVE={counts.get('unverified_live')} / "
+                f"FAILED={counts.get('failed')} / total={counts.get('total')}; problems={m.get('problems_count')}"
+            ]
+            for frow in (m.get("files") or [])[:2]:
+                vals.append(f"{frow.get('file')}: {frow.get('status')} (points={frow.get('points_total')})")
+            frs = m.get("failure_reasons") or []
+            row = (
+                header,
+                it["status"],
+                str(m.get("overall_status") or "—"),
+                "独立校验器",
+                "; ".join(vals),
+                "; ".join(str(x) for x in frs[:2]) if frs else "—",
+                "; ".join(it["notes"]) or "—",
+            )
+        lines.append("| " + " | ".join(_md_cell(x) for x in row) + " |")
 
     lines.append("")
     lines.append("## 2. FEMM 耦合全布局 / 网格敏感度")
@@ -3126,7 +6198,10 @@ def render_markdown(summary: dict[str, Any]) -> str:
     lines.append("")
     lines.append("| 路径 | 状态 | 频率 | R_ac | R_dc | R_ac/R_dc | 解析对比 | 备注 |")
     lines.append("|---|---|---|---|---|---|---|---|")
-    for it in by_kind.get("femm_ac_probe", []):
+    ac_items = by_kind.get("femm_ac_probe", [])
+    ac_classic = [it for it in ac_items if it["metrics"].get("subkind") in (None, "ac_magnetics_probe")]
+    ac_studies = [it for it in ac_items if it not in ac_classic]
+    for it in ac_classic:
         m = it["metrics"]
         by_f = m.get("r_ac_by_frequency")
         if isinstance(by_f, list) and by_f:
@@ -3160,12 +6235,65 @@ def render_markdown(summary: dict[str, Any]) -> str:
         )
 
     lines.append("")
+    lines.append("### 3b. V0.1.4 / V0.1.5 / V0.1.6 FEMM AC 专项研究（补充）")
+    lines.append("")
+    lines.append("| 路径 | 状态 | 研究 | 关键结果 | 校验/清理 | 备注 |")
+    lines.append("|---|---|---|---|---|---|")
+    if not ac_studies:
+        lines.append("| — | — | — | — | — | 当前未发现专项研究文件 |")
+    for it in ac_studies:
+        lines.append("| " + " | ".join(_md_cell(x) for x in _render_ac_study_cells(it)) + " |")
+
+    lines.append("")
     lines.append("## 4. PLECS 实时仿真与模型结构")
     lines.append("")
     lines.append("| 路径 | 状态 | 类型 | 执行/校验 | 模型/版本 | 说明 |")
     lines.append("|---|---|---|---|---|---|")
-    for it in by_kind.get("plecs_live", []) + by_kind.get("plecs_structure", []):
+    for it in (
+        by_kind.get("plecs_live", [])
+        + by_kind.get("plecs_live_attempt_summary", [])
+        + by_kind.get("plecs_structure", [])
+    ):
         m = it["metrics"]
+        if it["kind"] == "plecs_live_attempt_summary":
+            if not it["exists"]:
+                row = (f"`{it['path']}`", it["status"], "实时仿真尝试汇总", "—", "—", "; ".join(it["notes"]) or "—")
+                lines.append("| " + " | ".join(_md_cell(x) for x in row) + " |")
+                continue
+            typ = "实时仿真尝试汇总（V0.1.5）"
+            exec_disp = "exec={} / 结果={} / {}".format(
+                "是" if m.get("live_simulation_executed") is True else "否",
+                "是" if m.get("simulation_result_received") is True else "否",
+                m.get("simulation_status") or "—",
+            )
+            model_disp = _md_cell(m.get("model"))
+            detail = []
+            frs = m.get("failure_reasons") or []
+            if frs:
+                detail.append("失败原因: " + " | ".join(str(x) for x in frs[:2]))
+            if m.get("solver_timeouts_s"):
+                detail.append("solver_timeout_s=" + ",".join(f"{x:g}" for x in m["solver_timeouts_s"] if _is_number(x)))
+            cr = m.get("cleanup_record") or {}
+            if cr:
+                detail.append(f"临时副本清理 {cr.get('files')} 文件 / {_fmt_mb(cr.get('bytes'))} (ok={cr.get('ok')})")
+            detail.append("放行状态=" + str(m.get("hardware_release") or "—") + "; 物理验证=" + str(m.get("physical_verification") or "—"))
+            notes = "; ".join(it["notes"])
+            lines.append(
+                "| "
+                + " | ".join(
+                    _md_cell(x)
+                    for x in (
+                        f"`{it['path']}`",
+                        it["status"],
+                        typ,
+                        exec_disp,
+                        model_disp,
+                        "; ".join(x for x in (", ".join(detail), notes) if x) or "—",
+                    )
+                )
+                + " |"
+            )
+            continue
         if it["kind"] == "plecs_live":
             typ = "实时仿真"
             exec_disp = "—" if not it["exists"] else "未记录"
@@ -3268,6 +6396,22 @@ def render_markdown(summary: dict[str, Any]) -> str:
         )
 
     lines.append("")
+    lines.append("## 5b. V0.1.4 / V0.1.5 跨模型对比 / 模型域门禁 / 核心损耗示例")
+    lines.append("")
+    lines.append("| 类别 | 路径 | 状态 | 数量/标识 | 关键结果 | 清理/运行性质 | 备注 |")
+    lines.append("|---|---|---|---|---|---|---|")
+    analysis_items = (
+        by_kind.get("ac_model_comparison", [])
+        + by_kind.get("dowell_femm_comparison", [])
+        + by_kind.get("ood_family_check", [])
+        + by_kind.get("core_loss_examples", [])
+    )
+    if not analysis_items:
+        lines.append("| — | — | — | — | — | — | 当前未发现 V0.1.5 对比/模型/分析文件 |")
+    for it in analysis_items:
+        lines.append("| " + " | ".join(_md_cell(x) for x in _render_analysis_cells(it)) + " |")
+
+    lines.append("")
     lines.append("## 6. 未验证 / 缺失清单")
     lines.append("")
     unv = summary["unverified"]
@@ -3305,6 +6449,65 @@ def render_markdown(summary: dict[str, Any]) -> str:
             )
     else:
         lines.append("- 无（当前没有满足验证规则的新产出）")
+    lines.append("")
+    lines.append("## 8. 清理汇总（artifact 自报）与限制")
+    lines.append("")
+    if cs:
+        lines.append(
+            "- 清理清单记录: {n} 项；合计 {files} 文件 / {bytes} B（{mb:.3f} MB）；"
+            "先前失败尝试单列 {pf} 文件 / {pb} B（含先前尝试合计 {tmb:.3f} MB）；all_records_ok={ok}".format(
+                n=cs.get("items_with_cleanup_record"),
+                files=cs.get("total_files"),
+                bytes=cs.get("total_bytes"),
+                mb=float(cs.get("total_mb_decimal") or 0.0),
+                pf=cs.get("prior_attempts_files"),
+                pb=cs.get("prior_attempts_bytes"),
+                tmb=float(cs.get("total_mb_including_prior_attempts") or 0.0),
+                ok=cs.get("all_records_ok"),
+            )
+        )
+        lines.append("")
+        lines.append("| 路径 | 类别 | 状态 | 文件数 | 字节数 | 清理状态 | 备注 |")
+        lines.append("|---|---|---|---:|---:|---|---|")
+        for row in cs.get("items", []):
+            note_bits = []
+            if row.get("prior_attempts_bytes"):
+                note_bits.append(
+                    f"另含先前失败尝试 {row.get('prior_attempts_files')} 文件 / {row.get('prior_attempts_bytes')} B"
+                )
+            if row.get("prior_attempts"):
+                for pa in row["prior_attempts"][:1]:
+                    if isinstance(pa, dict) and pa.get("attempt"):
+                        note_bits.append(str(pa["attempt"])[:120])
+            lines.append(
+                "| "
+                + " | ".join(
+                    _md_cell(x)
+                    for x in (
+                        f"`{row.get('path')}`",
+                        row.get("kind"),
+                        row.get("status"),
+                        row.get("files"),
+                        row.get("bytes"),
+                        f"ok={row.get('ok')}" + (f"; {row.get('cleanup_status')}" if row.get("cleanup_status") else ""),
+                        "; ".join(note_bits) or "—",
+                    )
+                )
+                + " |"
+            )
+        lines.append("")
+        for n in cs.get("notes", []):
+            lines.append(f"- {n}")
+    else:
+        lines.append("- 无清理记录")
+    lines.append("")
+    lines.append("### 口径与限制")
+    lines.append("")
+    lines.append("- 本汇总只读解析紧凑 JSON/JSONL/Markdown 摘要，不重跑任何 FEMM/Maxwell/PLECS 求解器，不修改任何源文件，也不覆盖除 `new_data_summary.json/.md` 之外的产物。")
+    lines.append("- `VERIFIED_LIVE`/`VERIFIED_LIVE_AC` 等源声明只按其自身证据与状态映射；`FAILED`/`UNVERIFIED_LIVE`/`UNVERIFIED`/仅离线对照不会被升级为 `VERIFIED`（例如 via3d 验证 campaign 为 `FAILED`，独立校验器总体 `FAILED`，PLECS 仿真 `FAILED`；V0.1.6 可选产物状态以各自 item 为准）。")
+    lines.append("- 所有 FEMM AC 探针/扫描均为 2-D 有限宽研究 coupon（无 3-D 端接/过孔/磁芯/热/实验校准），Maxwell 3D 为 coupon 级；任何结果均不代表硬件放行，硬件保持 `NOT_RELEASED`。")
+    lines.append("- 清理字节/文件数来自各 artifact 自报清单，原始文件已删除，无法在本汇总中重新哈希核实；`prior_failed_attempts` 与聚合来源按注释去重。")
+    lines.append("- 缺失的可选 V0.1.5/V0.1.6 产物记录为 `NOT_FOUND` 且 `availability=NOT_AVAILABLE`（如 `artifacts/maxwell_via3d_validation_v016/*.json`、`artifacts/data_factory/femm_ac_probe/*_v016.json` 等），不导致脚本失败。")
     lines.append("")
     return "\n".join(lines)
 

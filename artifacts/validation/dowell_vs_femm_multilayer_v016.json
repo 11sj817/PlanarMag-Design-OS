@@ -1,0 +1,2446 @@
+{
+  "schema_version": "1.0",
+  "comparison_id": "dowell_vs_femm_multilayer_v016",
+  "kind": "offline_read_only_comparison_dowell_1d_layer_resolved_vs_femm_2d_ac_multilayer_stack",
+  "status": "COMPLETED",
+  "status_meaning": "对 V0.1.5 四层箔扫描全部 6 个真实 FEMM case 的确定性只读重算对照已完成；输入 SHA-256 与固定源摘要一致，独立重算的 Dowell 层解析总 F_R/每层 F_R/P_ac 与源 JSON 已存值在 1e-9 内一致，闭式等效层数交叉核对通过；这不是新的求解器运行，也不是变压器设计规则或硬件验证",
+  "hardware_status": "NOT_RELEASED",
+  "generated_utc": "2026-12-28T13:32:13+00:00",
+  "provenance": {
+    "source_scan_json": "artifacts/data_factory/femm_ac_probe/multilayer_scan_v015.json",
+    "source_scan_sha256": "424c9586b2006483b22b451c940a9db00d2324e3b389b6a7eb068fdad27d2972",
+    "source_scan_sha256_expected": "424c9586b2006483b22b451c940a9db00d2324e3b389b6a7eb068fdad27d2972",
+    "source_sha_pin_enforced": true,
+    "source_scan_sha256_match": true,
+    "source_scan_id": "femm_ac_multilayer_scan_v015",
+    "source_scan_status": "VERIFIED_LIVE_AC",
+    "source_scan_schema_version": "1.0",
+    "source_cases_used": 6,
+    "script": "scripts/compare_multilayer_dowell_v016.py",
+    "analysis_type": "offline_deterministic_reanalysis",
+    "solver_invocation": "none (FEMM/AEDT were not called; V0.1.5 multilayer scan read-only)",
+    "constants": {
+      "rho_ohm_m": 1.724e-08,
+      "mu_r": 1.0,
+      "width_mm": 10.0,
+      "thickness_mm": 0.5,
+      "layer_gap_mm": 0.2,
+      "n_layers": 4,
+      "depth_m": 1.0,
+      "temperature_c": 20.0,
+      "current_peak_per_layer_a": 0.5,
+      "current_rms_per_layer_a": 0.35355339059327373,
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "p_dc_w": 0.0017239999999999994,
+      "p_dc_alignment_w": 0.001724,
+      "sign_patterns_bottom_to_top": {
+        "block": [
+          1,
+          1,
+          -1,
+          -1
+        ],
+        "interleaved": [
+          1,
+          -1,
+          1,
+          -1
+        ]
+      }
+    },
+    "data_tier": "L2_FEMM_2D_AC_MULTILAYER_SCAN reanalyzed against L1_DOWELL_1D_LAYER_MODEL"
+  },
+  "definitions": {
+    "f_r_layer": "F_R,k = P_block,k / (0.5*I_set,k^2*R_dc_layer) for FEMM (block integral, time-average); p_ac,k / (I_rms^2 * R_dc_layer per metre * depth) for Dowell. Equal for all k here.",
+    "f_r_total": "F_R,total = P_ac,total/P_dc = R_ac,total/R_dc,total_series_equiv = mean_k(F_R,k) because all four layers carry equal-magnitude current",
+    "p_dc_alignment": "I_peak=0.5 A per layer -> I_rms=0.5/sqrt(2)=0.353553 A; R_dc_layer=rho*depth/(w*t)=3.448 mOhm; P_dc = n_layers*I_rms^2*R_dc_layer = 0.5*sum_k(I_set,k^2)*R_dc_layer = 0.001724 W",
+    "delta": "Delta = t / skin_depth(f, rho, mu_r); R_dc_layer = rho*depth/(w*t)",
+    "femm_block_loss_vs_terminal_power": "FEMM per-layer Joule loss is block_resistive_loss_w (mo_blockintegral(4), time-average) and only its sum equals total loss. terminal_real_power_w = 0.5*Re(V_k*conj(I_k)) includes mutual-field real-power transfer between layers and MUST NOT be used as layer-k Joule loss; it is diagnostic only.",
+    "dowell_layer_model": "FoilLayer + foil_layer_sequence_loss from solvers/dowell/engine.py: bottom-to-top traversal starting H=0 with H += I_layer/width, net ampere-turn sum zero (closed magnetic window); per-metre loss x depth (1 m).",
+    "closed_form_crosscheck": "Layer-resolved total F_R equals dowell_foil_factor(m) with m = peak normalized MMF: m=2 for block [+,+,-,-] (two mirrored 2-layer halves) and m=1 for interleaved [+,-,+,-]. Naive m=4 is NOT applied.",
+    "signed_rel_err": "(F_R,FEMM - F_R,Dowell) / F_R,Dowell; negative = Dowell overestimates FEMM, positive = Dowell underestimates FEMM",
+    "abs_rel_err": "abs(signed_rel_err)",
+    "scope_warning": "The Dowell 1-D layer model assumes infinite-width foils, purely tangential field, uniform linear material, sinusoidal steady state and a CLOSED magnetic window (net ampere-turn sum zero, H=0 below the first and above the last layer, all return MMF inside the stack). The FEMM 2-D scan is a core-less open-boundary stack of finite-width (10 mm) foils separated by 0.2 mm air gaps in a 30 x 20 mm A=0 air box, where return flux can spread around foil edges. Deviations are a model-form difference, not a solver error estimate, not experimental validation and not a transformer design rule."
+  },
+  "source_validation": {
+    "cases_in_source": 6,
+    "cases_validated": 6,
+    "case_ids": [
+      "block_t0p5mm_f100khz_fine",
+      "interleaved_t0p5mm_f100khz_fine",
+      "block_t0p5mm_f100khz_coarse",
+      "interleaved_t0p5mm_f100khz_coarse",
+      "block_t0p5mm_f400khz_fine",
+      "interleaved_t0p5mm_f400khz_fine"
+    ],
+    "all_solved": true,
+    "all_checks_passed": true,
+    "all_error_null": true,
+    "max_residuals_rel": {
+      "current_residual_rel": 0.0,
+      "net_ampturn_residual_rel": 0.0,
+      "block_current_residual_rel": 2.7224326479991023e-10,
+      "net_block_current_residual_rel": 1.340885855471833e-10,
+      "power_identity_total_rel": 2.3663069387824914e-10
+    },
+    "mesh_nodes_min": 33252,
+    "mesh_nodes_max": 76344,
+    "mesh_elements_min": 66104,
+    "mesh_elements_max": 152289,
+    "max_rel_diff_recomputed_vs_stored_femm_f_r_total": 3.5681620789084507e-16,
+    "max_rel_diff_recomputed_vs_stored_femm_per_layer_f_r": 0.0,
+    "max_rel_diff_p_total_terminal_vs_block": 2.3663069382225506e-10,
+    "max_abs_terminal_over_block_loss_ratio": 3.9277938630073823,
+    "max_abs_closed_form_rel_diff_layer_model_vs_classical_equivalent_m": 1.5407629079344007e-14,
+    "max_rel_diff_stored_skin_depth_m": 0.0,
+    "max_rel_diff_stored_penetration_ratio_delta": 0.0,
+    "max_rel_diff_stored_dowell_f_r_total": 0.0,
+    "max_rel_diff_stored_dowell_total_p_ac_w": 0.0,
+    "max_rel_diff_stored_dowell_total_p_dc_w": 0.0,
+    "max_rel_diff_stored_dowell_r_ac_total": 0.0,
+    "max_rel_diff_stored_dowell_per_layer_f_r": 0.0,
+    "max_rel_diff_stored_dowell_per_layer_p_ac_w": 0.0,
+    "max_abs_diff_stored_dowell_boundary_h_a_per_m": 0.0,
+    "summary_checked": true,
+    "summary_fine_entries_checked": 4,
+    "summary_mesh_check_pairs_checked": 2,
+    "metadata_dowell_reference_checked": true,
+    "metadata_dowell_reference_entries_checked": 4,
+    "source_sha256_matches_pin": true
+  },
+  "cases": [
+    {
+      "case_id": "block_t0p5mm_f100khz_fine",
+      "topology": "block",
+      "role": "primary",
+      "mesh_tag": "fine",
+      "frequency_khz": 100.0,
+      "frequency_hz": 100000.0,
+      "thickness_mm": 0.5,
+      "width_mm": 10.0,
+      "layer_gap_mm": 0.2,
+      "depth_m": 1.0,
+      "n_layers": 4,
+      "mesh": {
+        "nodes": 76344,
+        "elements": 152289,
+        "copper_mm": 0.02,
+        "air_mm": 0.25
+      },
+      "skin_depth_m": 0.00020897231909955822,
+      "penetration_ratio_delta": 2.3926613924487814,
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "p_dc_w": 0.0017239999999999994,
+      "femm": {
+        "p_ac_total_block_loss_w": 0.008582679607600318,
+        "p_ac_total_terminal_w": 0.008582679609042448,
+        "terminal_vs_block_rel_diff": 1.680278733380901e-10,
+        "r_ac_total_series_equiv_ohm": 0.06866143686080255,
+        "f_r_total": 4.978352440603435,
+        "per_layer": [
+          {
+            "layer_id": "L1",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.0007749841488795457,
+            "p_terminal_real_w": 0.002743068273505925,
+            "terminal_over_block_loss": 3.53951532747062,
+            "r_ac_ohm": 0.006199873191036365,
+            "f_r": 1.7981070739664635,
+            "loss_share": 0.09029629256966147
+          },
+          {
+            "layer_id": "L2",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.003516368081080537,
+            "p_terminal_real_w": 0.0015482415757469266,
+            "terminal_over_block_loss": 0.44029565166317025,
+            "r_ac_ohm": 0.028130944648644296,
+            "f_r": 8.158626638237905,
+            "loss_share": 0.4097051552485598
+          },
+          {
+            "layer_id": "L3",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.003516339117204245,
+            "p_terminal_real_w": 0.0015482568461803886,
+            "terminal_over_block_loss": 0.44030362106012394,
+            "r_ac_ohm": 0.02813071293763396,
+            "f_r": 8.158559436668781,
+            "loss_share": 0.40970178055934664
+          },
+          {
+            "layer_id": "L4",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.0007749882604359913,
+            "p_terminal_real_w": 0.0027431129136092076,
+            "terminal_over_block_loss": 3.5395541502344727,
+            "r_ac_ohm": 0.006199906083487931,
+            "f_r": 1.7981166135405833,
+            "loss_share": 0.09029677162243213
+          }
+        ]
+      },
+      "dowell": {
+        "method": "planarmag.solvers.dowell.engine.FoilLayer + foil_layer_sequence_loss (1-D foil boundary-field diffusion)",
+        "equivalent_classical_m_layers": 2,
+        "f_r_classical_closed_form": 7.1008298317836225,
+        "classical_rel_diff": 8.00517970538801e-15,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.01224183062999506,
+        "r_ac_total_series_equiv_ohm": 0.0979346450399605,
+        "f_r_total": 7.100829831783679,
+        "per_layer": [
+          {
+            "layer_id": "L1",
+            "i_rms_a": 0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0010151510840138804,
+            "f_r": 2.3553389420275654,
+            "r_ac_ohm": 0.008121208672111045,
+            "loss_share": 0.08292477773108106,
+            "h_bottom_a_per_m": 0.0,
+            "h_top_a_per_m": 35.35533905932737
+          },
+          {
+            "layer_id": "L2",
+            "i_rms_a": 0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.00510576423098365,
+            "f_r": 11.846320721539794,
+            "r_ac_ohm": 0.0408461138478692,
+            "loss_share": 0.41707522226891897,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 70.71067811865474
+          },
+          {
+            "layer_id": "L3",
+            "i_rms_a": -0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.00510576423098365,
+            "f_r": 11.846320721539794,
+            "r_ac_ohm": 0.0408461138478692,
+            "loss_share": 0.41707522226891897,
+            "h_bottom_a_per_m": 70.71067811865474,
+            "h_top_a_per_m": 35.35533905932737
+          },
+          {
+            "layer_id": "L4",
+            "i_rms_a": -0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0010151510840138804,
+            "f_r": 2.3553389420275654,
+            "r_ac_ohm": 0.008121208672111045,
+            "loss_share": 0.08292477773108106,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 0.0
+          }
+        ]
+      },
+      "comparison": {
+        "total_signed_rel_err": -0.298905542233941,
+        "total_abs_rel_err": 0.298905542233941,
+        "dowell_over_femm_f_r_ratio": 1.426341328080616,
+        "p_ac_total_dowell_over_femm": 1.4263413280806163,
+        "per_layer_signed_rel_err": [
+          -0.23658245449014464,
+          -0.311294466019029,
+          -0.31130013879884844,
+          -0.236578404298493
+        ],
+        "per_layer_abs_rel_err": [
+          0.23658245449014464,
+          0.311294466019029,
+          0.31130013879884844,
+          0.236578404298493
+        ],
+        "mean_signed_per_layer_rel_err": -0.27393886590162875,
+        "mean_abs_per_layer_rel_err": 0.27393886590162875,
+        "max_abs_per_layer_rel_err": 0.31130013879884844,
+        "max_abs_per_layer_id": "L3",
+        "mean_signed_outer_layers_rel_err": -0.23658042939431884,
+        "mean_signed_inner_layers_rel_err": -0.3112973024089387,
+        "max_abs_loss_share_diff": 0.007373441709572326,
+        "inner_outer": {
+          "outer_layer_ids": [
+            "L1",
+            "L4"
+          ],
+          "inner_layer_ids": [
+            "L2",
+            "L3"
+          ],
+          "femm_outer_mean_f_r": 1.7981118437535235,
+          "femm_inner_mean_f_r": 8.158593037453343,
+          "femm_inner_over_outer": 4.537311216649593,
+          "dowell_outer_mean_f_r": 2.3553389420275654,
+          "dowell_inner_mean_f_r": 11.846320721539794,
+          "dowell_inner_over_outer": 5.0295609307686435
+        }
+      }
+    },
+    {
+      "case_id": "interleaved_t0p5mm_f100khz_fine",
+      "topology": "interleaved",
+      "role": "primary",
+      "mesh_tag": "fine",
+      "frequency_khz": 100.0,
+      "frequency_hz": 100000.0,
+      "thickness_mm": 0.5,
+      "width_mm": 10.0,
+      "layer_gap_mm": 0.2,
+      "depth_m": 1.0,
+      "n_layers": 4,
+      "mesh": {
+        "nodes": 76344,
+        "elements": 152289,
+        "copper_mm": 0.02,
+        "air_mm": 0.25
+      },
+      "skin_depth_m": 0.00020897231909955822,
+      "penetration_ratio_delta": 2.3926613924487814,
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "p_dc_w": 0.0017239999999999994,
+      "femm": {
+        "p_ac_total_block_loss_w": 0.003243148124504309,
+        "p_ac_total_terminal_w": 0.003243148124317231,
+        "terminal_vs_block_rel_diff": -5.768414217257786e-11,
+        "r_ac_total_series_equiv_ohm": 0.025945184996034473,
+        "f_r_total": 1.881176406325006,
+        "per_layer": [
+          {
+            "layer_id": "L1",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.0008358461533008119,
+            "p_terminal_real_w": 0.0014081961410570888,
+            "terminal_over_block_loss": 1.6847551855039695,
+            "r_ac_ohm": 0.0066867692264064955,
+            "f_r": 1.939318221115573,
+            "loss_share": 0.2577267892839661
+          },
+          {
+            "layer_id": "L2",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.0007857146737850873,
+            "p_terminal_real_w": 0.00021336350809889856,
+            "terminal_over_block_loss": 0.2715534216397476,
+            "r_ac_ohm": 0.006285717390280698,
+            "f_r": 1.823003883492082,
+            "loss_share": 0.24226912975341755
+          },
+          {
+            "layer_id": "L3",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.0007857376893905486,
+            "p_terminal_real_w": 0.0002133691714625394,
+            "terminal_over_block_loss": 0.27155267507663733,
+            "r_ac_ohm": 0.0062859015151243884,
+            "f_r": 1.8230572839687904,
+            "loss_share": 0.2422762264399017
+          },
+          {
+            "layer_id": "L4",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.0008358496080278615,
+            "p_terminal_real_w": 0.001408219303698704,
+            "terminal_over_block_loss": 1.6847759335813,
+            "r_ac_ohm": 0.006686796864222892,
+            "f_r": 1.9393262367235768,
+            "loss_share": 0.2577278545227147
+          }
+        ]
+      },
+      "dowell": {
+        "method": "planarmag.solvers.dowell.engine.FoilLayer + foil_layer_sequence_loss (1-D foil boundary-field diffusion)",
+        "equivalent_classical_m_layers": 1,
+        "f_r_classical_closed_form": 2.3553389420275503,
+        "classical_rel_diff": 6.410556402512669e-15,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.004060604336055522,
+        "r_ac_total_series_equiv_ohm": 0.03248483468844418,
+        "f_r_total": 2.3553389420275654,
+        "per_layer": [
+          {
+            "layer_id": "L1",
+            "i_rms_a": 0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0010151510840138804,
+            "f_r": 2.3553389420275654,
+            "r_ac_ohm": 0.008121208672111045,
+            "loss_share": 0.25,
+            "h_bottom_a_per_m": 0.0,
+            "h_top_a_per_m": 35.35533905932737
+          },
+          {
+            "layer_id": "L2",
+            "i_rms_a": -0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0010151510840138804,
+            "f_r": 2.3553389420275654,
+            "r_ac_ohm": 0.008121208672111045,
+            "loss_share": 0.25,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 0.0
+          },
+          {
+            "layer_id": "L3",
+            "i_rms_a": 0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0010151510840138804,
+            "f_r": 2.3553389420275654,
+            "r_ac_ohm": 0.008121208672111045,
+            "loss_share": 0.25,
+            "h_bottom_a_per_m": 0.0,
+            "h_top_a_per_m": 35.35533905932737
+          },
+          {
+            "layer_id": "L4",
+            "i_rms_a": -0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0010151510840138804,
+            "f_r": 2.3553389420275654,
+            "r_ac_ohm": 0.008121208672111045,
+            "loss_share": 0.25,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 0.0
+          }
+        ]
+      },
+      "comparison": {
+        "total_signed_rel_err": -0.201313928641787,
+        "total_abs_rel_err": 0.201313928641787,
+        "dowell_over_femm_f_r_ratio": 1.2520563909414881,
+        "p_ac_total_dowell_over_femm": 1.2520563909414884,
+        "per_layer_signed_rel_err": [
+          -0.17662881273209277,
+          -0.22601208218347932,
+          -0.22598941008488854,
+          -0.1766254095666881
+        ],
+        "per_layer_abs_rel_err": [
+          0.17662881273209277,
+          0.22601208218347932,
+          0.22598941008488854,
+          0.1766254095666881
+        ],
+        "mean_signed_per_layer_rel_err": -0.20131392864178718,
+        "mean_abs_per_layer_rel_err": 0.20131392864178718,
+        "max_abs_per_layer_rel_err": 0.22601208218347932,
+        "max_abs_per_layer_id": "L2",
+        "mean_signed_outer_layers_rel_err": -0.17662711114939045,
+        "mean_signed_inner_layers_rel_err": -0.22600074613418392,
+        "max_abs_loss_share_diff": 0.00773087024658245,
+        "inner_outer": {
+          "outer_layer_ids": [
+            "L1",
+            "L4"
+          ],
+          "inner_layer_ids": [
+            "L2",
+            "L3"
+          ],
+          "femm_outer_mean_f_r": 1.939322228919575,
+          "femm_inner_mean_f_r": 1.8230305837304361,
+          "femm_inner_over_outer": 0.9400349031971202,
+          "dowell_outer_mean_f_r": 2.3553389420275654,
+          "dowell_inner_mean_f_r": 2.3553389420275654,
+          "dowell_inner_over_outer": 1.0
+        }
+      }
+    },
+    {
+      "case_id": "block_t0p5mm_f100khz_coarse",
+      "topology": "block",
+      "role": "mesh_check",
+      "mesh_tag": "coarse",
+      "frequency_khz": 100.0,
+      "frequency_hz": 100000.0,
+      "thickness_mm": 0.5,
+      "width_mm": 10.0,
+      "layer_gap_mm": 0.2,
+      "depth_m": 1.0,
+      "n_layers": 4,
+      "mesh": {
+        "nodes": 33252,
+        "elements": 66104,
+        "copper_mm": 0.035,
+        "air_mm": 0.25
+      },
+      "skin_depth_m": 0.00020897231909955822,
+      "penetration_ratio_delta": 2.3926613924487814,
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "p_dc_w": 0.0017239999999999994,
+      "femm": {
+        "p_ac_total_block_loss_w": 0.00860169276611516,
+        "p_ac_total_terminal_w": 0.00860169276504406,
+        "terminal_vs_block_rel_diff": -1.245219790098594e-10,
+        "r_ac_total_series_equiv_ohm": 0.06881354212892128,
+        "f_r_total": 4.98938095482318,
+        "per_layer": [
+          {
+            "layer_id": "L1",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.0007761828816760151,
+            "p_terminal_real_w": 0.0027496053170175576,
+            "terminal_over_block_loss": 3.542470958751786,
+            "r_ac_ohm": 0.006209463053408121,
+            "f_r": 1.8008883565568798,
+            "loss_share": 0.09023606199161746
+          },
+          {
+            "layer_id": "L2",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.00352488142601601,
+            "p_terminal_real_w": 0.0015512895190737935,
+            "terminal_over_block_loss": 0.44009693705559205,
+            "r_ac_ohm": 0.02819905140812808,
+            "f_r": 8.17837917869144,
+            "loss_share": 0.4097892730953672
+          },
+          {
+            "layer_id": "L3",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.003524377006903193,
+            "p_terminal_real_w": 0.0015512448835874018,
+            "terminal_over_block_loss": 0.44014726022470935,
+            "r_ac_ohm": 0.028195016055225543,
+            "f_r": 8.177208832722027,
+            "loss_share": 0.4097306312528215
+          },
+          {
+            "layer_id": "L4",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.0007762514515199422,
+            "p_terminal_real_w": 0.0027495530453653075,
+            "terminal_over_block_loss": 3.542090697520158,
+            "r_ac_ohm": 0.006210011612159538,
+            "f_r": 1.801047451322372,
+            "loss_share": 0.09024403366019383
+          }
+        ]
+      },
+      "dowell": {
+        "method": "planarmag.solvers.dowell.engine.FoilLayer + foil_layer_sequence_loss (1-D foil boundary-field diffusion)",
+        "equivalent_classical_m_layers": 2,
+        "f_r_classical_closed_form": 7.1008298317836225,
+        "classical_rel_diff": 8.00517970538801e-15,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.01224183062999506,
+        "r_ac_total_series_equiv_ohm": 0.0979346450399605,
+        "f_r_total": 7.100829831783679,
+        "per_layer": [
+          {
+            "layer_id": "L1",
+            "i_rms_a": 0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0010151510840138804,
+            "f_r": 2.3553389420275654,
+            "r_ac_ohm": 0.008121208672111045,
+            "loss_share": 0.08292477773108106,
+            "h_bottom_a_per_m": 0.0,
+            "h_top_a_per_m": 35.35533905932737
+          },
+          {
+            "layer_id": "L2",
+            "i_rms_a": 0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.00510576423098365,
+            "f_r": 11.846320721539794,
+            "r_ac_ohm": 0.0408461138478692,
+            "loss_share": 0.41707522226891897,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 70.71067811865474
+          },
+          {
+            "layer_id": "L3",
+            "i_rms_a": -0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.00510576423098365,
+            "f_r": 11.846320721539794,
+            "r_ac_ohm": 0.0408461138478692,
+            "loss_share": 0.41707522226891897,
+            "h_bottom_a_per_m": 70.71067811865474,
+            "h_top_a_per_m": 35.35533905932737
+          },
+          {
+            "layer_id": "L4",
+            "i_rms_a": -0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0010151510840138804,
+            "f_r": 2.3553389420275654,
+            "r_ac_ohm": 0.008121208672111045,
+            "loss_share": 0.08292477773108106,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 0.0
+          }
+        ]
+      },
+      "comparison": {
+        "total_signed_rel_err": -0.2973524118983313,
+        "total_abs_rel_err": 0.2973524118983313,
+        "dowell_over_femm_f_r_ratio": 1.4231885470519914,
+        "p_ac_total_dowell_over_femm": 1.4231885470519914,
+        "per_layer_signed_rel_err": [
+          -0.23540161272644414,
+          -0.309627067261403,
+          -0.30972586130867924,
+          -0.23533406628433623
+        ],
+        "per_layer_abs_rel_err": [
+          0.23540161272644414,
+          0.309627067261403,
+          0.30972586130867924,
+          0.23533406628433623
+        ],
+        "mean_signed_per_layer_rel_err": -0.27252215189521567,
+        "mean_abs_per_layer_rel_err": 0.27252215189521567,
+        "max_abs_per_layer_rel_err": 0.30972586130867924,
+        "max_abs_per_layer_id": "L3",
+        "mean_signed_outer_layers_rel_err": -0.2353678395053902,
+        "mean_signed_inner_layers_rel_err": -0.30967646428504114,
+        "max_abs_loss_share_diff": 0.007344591016097468,
+        "inner_outer": {
+          "outer_layer_ids": [
+            "L1",
+            "L4"
+          ],
+          "inner_layer_ids": [
+            "L2",
+            "L3"
+          ],
+          "femm_outer_mean_f_r": 1.8009679039396258,
+          "femm_inner_mean_f_r": 8.177794005706733,
+          "femm_inner_over_outer": 4.540777205311527,
+          "dowell_outer_mean_f_r": 2.3553389420275654,
+          "dowell_inner_mean_f_r": 11.846320721539794,
+          "dowell_inner_over_outer": 5.0295609307686435
+        }
+      }
+    },
+    {
+      "case_id": "interleaved_t0p5mm_f100khz_coarse",
+      "topology": "interleaved",
+      "role": "mesh_check",
+      "mesh_tag": "coarse",
+      "frequency_khz": 100.0,
+      "frequency_hz": 100000.0,
+      "thickness_mm": 0.5,
+      "width_mm": 10.0,
+      "layer_gap_mm": 0.2,
+      "depth_m": 1.0,
+      "n_layers": 4,
+      "mesh": {
+        "nodes": 33252,
+        "elements": 66104,
+        "copper_mm": 0.035,
+        "air_mm": 0.25
+      },
+      "skin_depth_m": 0.00020897231909955822,
+      "penetration_ratio_delta": 2.3926613924487814,
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "p_dc_w": 0.0017239999999999994,
+      "femm": {
+        "p_ac_total_block_loss_w": 0.0032475181241940422,
+        "p_ac_total_terminal_w": 0.003247518124150596,
+        "terminal_vs_block_rel_diff": -1.3378262351229048e-11,
+        "r_ac_total_series_equiv_ohm": 0.025980144993552338,
+        "f_r_total": 1.8837112089292596,
+        "per_layer": [
+          {
+            "layer_id": "L1",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.0008370711886576054,
+            "p_terminal_real_w": 0.001411038037577438,
+            "terminal_over_block_loss": 1.6856846307663413,
+            "r_ac_ohm": 0.006696569509260843,
+            "f_r": 1.942160530528087,
+            "loss_share": 0.2577572030842312
+          },
+          {
+            "layer_id": "L2",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.0007866916455423387,
+            "p_terminal_real_w": 0.0002127223698220067,
+            "terminal_over_block_loss": 0.27040120614902124,
+            "r_ac_ohm": 0.00629353316433871,
+            "f_r": 1.8252706393093707,
+            "loss_share": 0.24224395844983224
+          },
+          {
+            "layer_id": "L3",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.0007866384938357804,
+            "p_terminal_real_w": 0.00021272471232727146,
+            "terminal_over_block_loss": 0.2704224545254457,
+            "r_ac_ohm": 0.006293107950686243,
+            "f_r": 1.8251473174844095,
+            "loss_share": 0.24222759157995635
+          },
+          {
+            "layer_id": "L4",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.0008371167961583178,
+            "p_terminal_real_w": 0.00141103300442388,
+            "terminal_over_block_loss": 1.6855867794068506,
+            "r_ac_ohm": 0.0066969343692665426,
+            "f_r": 1.9422663483951692,
+            "loss_share": 0.25777124688598024
+          }
+        ]
+      },
+      "dowell": {
+        "method": "planarmag.solvers.dowell.engine.FoilLayer + foil_layer_sequence_loss (1-D foil boundary-field diffusion)",
+        "equivalent_classical_m_layers": 1,
+        "f_r_classical_closed_form": 2.3553389420275503,
+        "classical_rel_diff": 6.410556402512669e-15,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.004060604336055522,
+        "r_ac_total_series_equiv_ohm": 0.03248483468844418,
+        "f_r_total": 2.3553389420275654,
+        "per_layer": [
+          {
+            "layer_id": "L1",
+            "i_rms_a": 0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0010151510840138804,
+            "f_r": 2.3553389420275654,
+            "r_ac_ohm": 0.008121208672111045,
+            "loss_share": 0.25,
+            "h_bottom_a_per_m": 0.0,
+            "h_top_a_per_m": 35.35533905932737
+          },
+          {
+            "layer_id": "L2",
+            "i_rms_a": -0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0010151510840138804,
+            "f_r": 2.3553389420275654,
+            "r_ac_ohm": 0.008121208672111045,
+            "loss_share": 0.25,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 0.0
+          },
+          {
+            "layer_id": "L3",
+            "i_rms_a": 0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0010151510840138804,
+            "f_r": 2.3553389420275654,
+            "r_ac_ohm": 0.008121208672111045,
+            "loss_share": 0.25,
+            "h_bottom_a_per_m": 0.0,
+            "h_top_a_per_m": 35.35533905932737
+          },
+          {
+            "layer_id": "L4",
+            "i_rms_a": -0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0010151510840138804,
+            "f_r": 2.3553389420275654,
+            "r_ac_ohm": 0.008121208672111045,
+            "loss_share": 0.25,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 0.0
+          }
+        ]
+      },
+      "comparison": {
+        "total_signed_rel_err": -0.20023773423128255,
+        "total_abs_rel_err": 0.20023773423128255,
+        "dowell_over_femm_f_r_ratio": 1.2503715701550604,
+        "p_ac_total_dowell_over_femm": 1.2503715701550606,
+        "per_layer_signed_rel_err": [
+          -0.17542206097259141,
+          -0.22504969168551672,
+          -0.22510205010525866,
+          -0.17537713416176426
+        ],
+        "per_layer_abs_rel_err": [
+          0.17542206097259141,
+          0.22504969168551672,
+          0.22510205010525866,
+          0.17537713416176426
+        ],
+        "mean_signed_per_layer_rel_err": -0.20023773423128277,
+        "mean_abs_per_layer_rel_err": 0.20023773423128277,
+        "max_abs_per_layer_rel_err": 0.22510205010525866,
+        "max_abs_per_layer_id": "L3",
+        "mean_signed_outer_layers_rel_err": -0.17539959756717782,
+        "mean_signed_inner_layers_rel_err": -0.2250758708953877,
+        "max_abs_loss_share_diff": 0.007772408420043647,
+        "inner_outer": {
+          "outer_layer_ids": [
+            "L1",
+            "L4"
+          ],
+          "inner_layer_ids": [
+            "L2",
+            "L3"
+          ],
+          "femm_outer_mean_f_r": 1.9422134394616282,
+          "femm_inner_mean_f_r": 1.8252089783968901,
+          "femm_inner_over_outer": 0.9397571560944552,
+          "dowell_outer_mean_f_r": 2.3553389420275654,
+          "dowell_inner_mean_f_r": 2.3553389420275654,
+          "dowell_inner_over_outer": 1.0
+        }
+      }
+    },
+    {
+      "case_id": "block_t0p5mm_f400khz_fine",
+      "topology": "block",
+      "role": "secondary_frequency",
+      "mesh_tag": "fine",
+      "frequency_khz": 400.0,
+      "frequency_hz": 400000.0,
+      "thickness_mm": 0.5,
+      "width_mm": 10.0,
+      "layer_gap_mm": 0.2,
+      "depth_m": 1.0,
+      "n_layers": 4,
+      "mesh": {
+        "nodes": 76344,
+        "elements": 152289,
+        "copper_mm": 0.02,
+        "air_mm": 0.25
+      },
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 4.785322784897563,
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "p_dc_w": 0.0017239999999999994,
+      "femm": {
+        "p_ac_total_block_loss_w": 0.01928753492247173,
+        "p_ac_total_terminal_w": 0.019287534917907707,
+        "terminal_vs_block_rel_diff": -2.3663069382225506e-10,
+        "r_ac_total_series_equiv_ohm": 0.15430027937977384,
+        "f_r_total": 11.187665268255067,
+        "per_layer": [
+          {
+            "layer_id": "L1",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.001594076370427815,
+            "p_terminal_real_w": 0.006261019398395753,
+            "terminal_over_block_loss": 3.9276784441108257,
+            "r_ac_ohm": 0.01275261096342252,
+            "f_r": 3.6985530636376223,
+            "loss_share": 0.08264800954789568
+          },
+          {
+            "layer_id": "L2",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.008050007666751947,
+            "p_terminal_real_w": 0.0033826745602287124,
+            "terminal_over_block_loss": 0.4202076197020032,
+            "r_ac_ohm": 0.06440006133401557,
+            "f_r": 18.677511987823543,
+            "loss_share": 0.41736840395155717
+          },
+          {
+            "layer_id": "L3",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.008049387595721881,
+            "p_terminal_real_w": 0.003382688953264495,
+            "terminal_over_block_loss": 0.42024177777975796,
+            "r_ac_ohm": 0.06439510076577505,
+            "f_r": 18.6760733079394,
+            "loss_share": 0.41733625515532385
+          },
+          {
+            "layer_id": "L4",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.001594063289570087,
+            "p_terminal_real_w": 0.006261152006018748,
+            "terminal_over_block_loss": 3.9277938630073823,
+            "r_ac_ohm": 0.012752506316560696,
+            "f_r": 3.698522713619692,
+            "loss_share": 0.08264733134522331
+          }
+        ]
+      },
+      "dowell": {
+        "method": "planarmag.solvers.dowell.engine.FoilLayer + foil_layer_sequence_loss (1-D foil boundary-field diffusion)",
+        "equivalent_classical_m_layers": 2,
+        "f_r_classical_closed_form": 14.501471181929874,
+        "classical_rel_diff": 1.506687759504644e-14,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.025000536317647475,
+        "r_ac_total_series_equiv_ohm": 0.20000429054117982,
+        "f_r_total": 14.501471181930093,
+        "per_layer": [
+          {
+            "layer_id": "L1",
+            "i_rms_a": 0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0020621476830934857,
+            "f_r": 4.784565390008089,
+            "r_ac_ohm": 0.01649718146474789,
+            "loss_share": 0.08248413781578953,
+            "h_bottom_a_per_m": 0.0,
+            "h_top_a_per_m": 35.35533905932737
+          },
+          {
+            "layer_id": "L2",
+            "i_rms_a": 0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.01043812047573025,
+            "f_r": 24.218376973852095,
+            "r_ac_ohm": 0.08350496380584202,
+            "loss_share": 0.41751586218421044,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 70.71067811865474
+          },
+          {
+            "layer_id": "L3",
+            "i_rms_a": -0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.01043812047573025,
+            "f_r": 24.218376973852095,
+            "r_ac_ohm": 0.08350496380584202,
+            "loss_share": 0.41751586218421044,
+            "h_bottom_a_per_m": 70.71067811865474,
+            "h_top_a_per_m": 35.35533905932737
+          },
+          {
+            "layer_id": "L4",
+            "i_rms_a": -0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0020621476830934857,
+            "f_r": 4.784565390008089,
+            "r_ac_ohm": 0.01649718146474789,
+            "loss_share": 0.08248413781578953,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 0.0
+          }
+        ]
+      },
+      "comparison": {
+        "total_signed_rel_err": -0.2285151535386474,
+        "total_abs_rel_err": 0.2285151535386474,
+        "dowell_over_femm_f_r_ratio": 1.2962017395245038,
+        "p_ac_total_dowell_over_femm": 1.296201739524504,
+        "per_layer_signed_rel_err": [
+          -0.22698243995963663,
+          -0.22878762652059093,
+          -0.22884703099206707,
+          -0.2269887832772541
+        ],
+        "per_layer_abs_rel_err": [
+          0.22698243995963663,
+          0.22878762652059093,
+          0.22884703099206707,
+          0.2269887832772541
+        ],
+        "mean_signed_per_layer_rel_err": -0.22790147018738718,
+        "mean_abs_per_layer_rel_err": 0.22790147018738718,
+        "max_abs_per_layer_rel_err": 0.22884703099206707,
+        "max_abs_per_layer_id": "L3",
+        "mean_signed_outer_layers_rel_err": -0.22698561161844538,
+        "mean_signed_inner_layers_rel_err": -0.22881732875632899,
+        "max_abs_loss_share_diff": 0.00017960702888658586,
+        "inner_outer": {
+          "outer_layer_ids": [
+            "L1",
+            "L4"
+          ],
+          "inner_layer_ids": [
+            "L2",
+            "L3"
+          ],
+          "femm_outer_mean_f_r": 3.698537888628657,
+          "femm_inner_mean_f_r": 18.67679264788147,
+          "femm_inner_over_outer": 5.049777293157986,
+          "dowell_outer_mean_f_r": 4.784565390008089,
+          "dowell_inner_mean_f_r": 24.218376973852095,
+          "dowell_inner_over_outer": 5.06177155075127
+        }
+      }
+    },
+    {
+      "case_id": "interleaved_t0p5mm_f400khz_fine",
+      "topology": "interleaved",
+      "role": "secondary_frequency",
+      "mesh_tag": "fine",
+      "frequency_khz": 400.0,
+      "frequency_hz": 400000.0,
+      "thickness_mm": 0.5,
+      "width_mm": 10.0,
+      "layer_gap_mm": 0.2,
+      "depth_m": 1.0,
+      "n_layers": 4,
+      "mesh": {
+        "nodes": 76344,
+        "elements": 152289,
+        "copper_mm": 0.02,
+        "air_mm": 0.25
+      },
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 4.785322784897563,
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "p_dc_w": 0.0017239999999999994,
+      "femm": {
+        "p_ac_total_block_loss_w": 0.006924017637314492,
+        "p_ac_total_terminal_w": 0.0069240176362108784,
+        "terminal_vs_block_rel_diff": -1.5938921389139121e-10,
+        "r_ac_total_series_equiv_ohm": 0.05539214109851594,
+        "f_r_total": 4.016251529764788,
+        "per_layer": [
+          {
+            "layer_id": "L1",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.001758179074810649,
+            "p_terminal_real_w": 0.003170170167952665,
+            "terminal_over_block_loss": 1.8030985656532648,
+            "r_ac_ohm": 0.014065432598485191,
+            "f_r": 4.079301797704522,
+            "loss_share": 0.2539246961670891
+          },
+          {
+            "layer_id": "L2",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.001703778701368278,
+            "p_terminal_real_w": 0.0002917829894674122,
+            "terminal_over_block_loss": 0.17125638983107716,
+            "r_ac_ohm": 0.013630229610946225,
+            "f_r": 3.9530828338011097,
+            "loss_share": 0.24606793203217422
+          },
+          {
+            "layer_id": "L3",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.001703903674143775,
+            "p_terminal_real_w": 0.000291821883443391,
+            "terminal_over_block_loss": 0.1712666554287664,
+            "r_ac_ohm": 0.0136312293931502,
+            "f_r": 3.9533727938370653,
+            "loss_share": 0.2460859812027632
+          },
+          {
+            "layer_id": "L4",
+            "p_dc_w": 0.00043099999999999996,
+            "p_block_loss_w": 0.00175815618699179,
+            "p_terminal_real_w": 0.00317024259534741,
+            "terminal_over_block_loss": 1.8031632336212995,
+            "r_ac_ohm": 0.01406524949593432,
+            "f_r": 4.07924869371645,
+            "loss_share": 0.25392139059797336
+          }
+        ]
+      },
+      "dowell": {
+        "method": "planarmag.solvers.dowell.engine.FoilLayer + foil_layer_sequence_loss (1-D foil boundary-field diffusion)",
+        "equivalent_classical_m_layers": 1,
+        "f_r_classical_closed_form": 4.784565390008015,
+        "classical_rel_diff": 1.5407629079344007e-14,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.008248590732373943,
+        "r_ac_total_series_equiv_ohm": 0.06598872585899156,
+        "f_r_total": 4.784565390008089,
+        "per_layer": [
+          {
+            "layer_id": "L1",
+            "i_rms_a": 0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0020621476830934857,
+            "f_r": 4.784565390008089,
+            "r_ac_ohm": 0.01649718146474789,
+            "loss_share": 0.25,
+            "h_bottom_a_per_m": 0.0,
+            "h_top_a_per_m": 35.35533905932737
+          },
+          {
+            "layer_id": "L2",
+            "i_rms_a": -0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0020621476830934857,
+            "f_r": 4.784565390008089,
+            "r_ac_ohm": 0.01649718146474789,
+            "loss_share": 0.25,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 0.0
+          },
+          {
+            "layer_id": "L3",
+            "i_rms_a": 0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0020621476830934857,
+            "f_r": 4.784565390008089,
+            "r_ac_ohm": 0.01649718146474789,
+            "loss_share": 0.25,
+            "h_bottom_a_per_m": 0.0,
+            "h_top_a_per_m": 35.35533905932737
+          },
+          {
+            "layer_id": "L4",
+            "i_rms_a": -0.35355339059327373,
+            "p_dc_w": 0.0004309999999999999,
+            "p_ac_w": 0.0020621476830934857,
+            "f_r": 4.784565390008089,
+            "r_ac_ohm": 0.01649718146474789,
+            "loss_share": 0.25,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 0.0
+          }
+        ]
+      },
+      "comparison": {
+        "total_signed_rel_err": -0.16058174517748658,
+        "total_abs_rel_err": 0.16058174517748658,
+        "dowell_over_femm_f_r_ratio": 1.1913012306498385,
+        "p_ac_total_dowell_over_femm": 1.1913012306498387,
+        "per_layer_signed_rel_err": [
+          -0.1474038987483405,
+          -0.17378434370307003,
+          -0.17372374048996292,
+          -0.14741499776857392
+        ],
+        "per_layer_abs_rel_err": [
+          0.1474038987483405,
+          0.17378434370307003,
+          0.17372374048996292,
+          0.14741499776857392
+        ],
+        "mean_signed_per_layer_rel_err": -0.16058174517748686,
+        "mean_abs_per_layer_rel_err": 0.16058174517748686,
+        "max_abs_per_layer_rel_err": 0.17378434370307003,
+        "max_abs_per_layer_id": "L2",
+        "mean_signed_outer_layers_rel_err": -0.1474094482584572,
+        "mean_signed_inner_layers_rel_err": -0.17375404209651646,
+        "max_abs_loss_share_diff": 0.003932067967825775,
+        "inner_outer": {
+          "outer_layer_ids": [
+            "L1",
+            "L4"
+          ],
+          "inner_layer_ids": [
+            "L2",
+            "L3"
+          ],
+          "femm_outer_mean_f_r": 4.079275245710486,
+          "femm_inner_mean_f_r": 3.9532278138190877,
+          "femm_inner_over_outer": 0.9691005327419517,
+          "dowell_outer_mean_f_r": 4.784565390008089,
+          "dowell_inner_mean_f_r": 4.784565390008089,
+          "dowell_inner_over_outer": 1.0
+        }
+      }
+    }
+  ],
+  "aggregates": {
+    "overall": {
+      "n_cases": 6,
+      "n_layers": 24,
+      "femm_f_r_total_range": {
+        "min": 1.881176406325006,
+        "min_ref": "interleaved_t0p5mm_f100khz_fine",
+        "max": 11.187665268255067,
+        "max_ref": "block_t0p5mm_f400khz_fine"
+      },
+      "dowell_f_r_total_range": {
+        "min": 2.3553389420275654,
+        "min_ref": "interleaved_t0p5mm_f100khz_fine",
+        "max": 14.501471181930093,
+        "max_ref": "block_t0p5mm_f400khz_fine"
+      },
+      "p_ac_total_femm_range_w": {
+        "min": 0.003243148124504309,
+        "max": 0.01928753492247173
+      },
+      "p_ac_total_dowell_range_w": {
+        "min": 0.004060604336055522,
+        "max": 0.025000536317647475
+      },
+      "total_vs_dowell": {
+        "n": 6,
+        "mean_signed_rel_err": -0.23115108595357928,
+        "mean_abs_rel_err": 0.23115108595357928,
+        "median_abs_rel_err": 0.21491454109021718,
+        "max_abs_rel_err": 0.298905542233941,
+        "max_abs_ref": "block_t0p5mm_f100khz_fine",
+        "min_signed_rel_err": -0.298905542233941,
+        "min_signed_ref": "block_t0p5mm_f100khz_fine",
+        "max_signed_rel_err": -0.16058174517748658,
+        "max_signed_ref": "interleaved_t0p5mm_f400khz_fine",
+        "negative_count": 6,
+        "positive_count": 0,
+        "zero_count": 0
+      },
+      "per_layer_vs_dowell": {
+        "n": 24,
+        "mean_signed_rel_err": -0.22274931600579806,
+        "mean_abs_rel_err": 0.22274931600579806,
+        "median_abs_rel_err": 0.226497261071558,
+        "max_abs_rel_err": 0.31130013879884844,
+        "max_abs_ref": "block_t0p5mm_f100khz_fine:L3",
+        "min_signed_rel_err": -0.31130013879884844,
+        "min_signed_ref": "block_t0p5mm_f100khz_fine:L3",
+        "max_signed_rel_err": -0.1474038987483405,
+        "max_signed_ref": "interleaved_t0p5mm_f400khz_fine:L1",
+        "negative_count": 24,
+        "positive_count": 0,
+        "zero_count": 0
+      },
+      "femm_below_dowell_total_count": 6,
+      "femm_above_dowell_total_count": 0,
+      "max_abs_loss_share_diff": 0.007772408420043647,
+      "max_abs_terminal_vs_block_total_rel_diff": 2.3663069382225506e-10,
+      "case_ids": [
+        "block_t0p5mm_f100khz_fine",
+        "interleaved_t0p5mm_f100khz_fine",
+        "block_t0p5mm_f100khz_coarse",
+        "interleaved_t0p5mm_f100khz_coarse",
+        "block_t0p5mm_f400khz_fine",
+        "interleaved_t0p5mm_f400khz_fine"
+      ],
+      "p_dc_w": 0.0017239999999999994,
+      "i_rms_per_layer_a": 0.35355339059327373,
+      "r_dc_layer_ohm": 0.0034479999999999997
+    },
+    "by_frequency_khz": {
+      "100": {
+        "n_cases": 4,
+        "n_layers": 16,
+        "femm_f_r_total_range": {
+          "min": 1.881176406325006,
+          "min_ref": "interleaved_t0p5mm_f100khz_fine",
+          "max": 4.98938095482318,
+          "max_ref": "block_t0p5mm_f100khz_coarse"
+        },
+        "dowell_f_r_total_range": {
+          "min": 2.3553389420275654,
+          "min_ref": "interleaved_t0p5mm_f100khz_fine",
+          "max": 7.100829831783679,
+          "max_ref": "block_t0p5mm_f100khz_fine"
+        },
+        "p_ac_total_femm_range_w": {
+          "min": 0.003243148124504309,
+          "max": 0.00860169276611516
+        },
+        "p_ac_total_dowell_range_w": {
+          "min": 0.004060604336055522,
+          "max": 0.01224183062999506
+        },
+        "total_vs_dowell": {
+          "n": 4,
+          "mean_signed_rel_err": -0.24945240425133547,
+          "mean_abs_rel_err": 0.24945240425133547,
+          "median_abs_rel_err": 0.24933317027005913,
+          "max_abs_rel_err": 0.298905542233941,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine",
+          "min_signed_rel_err": -0.298905542233941,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine",
+          "max_signed_rel_err": -0.20023773423128255,
+          "max_signed_ref": "interleaved_t0p5mm_f100khz_coarse",
+          "negative_count": 4,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "per_layer_vs_dowell": {
+          "n": 16,
+          "mean_signed_rel_err": -0.2370031701674786,
+          "mean_abs_rel_err": 0.2370031701674786,
+          "median_abs_rel_err": 0.23067307423390776,
+          "max_abs_rel_err": 0.31130013879884844,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine:L3",
+          "min_signed_rel_err": -0.31130013879884844,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine:L3",
+          "max_signed_rel_err": -0.17537713416176426,
+          "max_signed_ref": "interleaved_t0p5mm_f100khz_coarse:L4",
+          "negative_count": 16,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_below_dowell_total_count": 4,
+        "femm_above_dowell_total_count": 0,
+        "max_abs_loss_share_diff": 0.007772408420043647,
+        "max_abs_terminal_vs_block_total_rel_diff": 1.680278733380901e-10,
+        "case_ids": [
+          "block_t0p5mm_f100khz_fine",
+          "interleaved_t0p5mm_f100khz_fine",
+          "block_t0p5mm_f100khz_coarse",
+          "interleaved_t0p5mm_f100khz_coarse"
+        ]
+      },
+      "400": {
+        "n_cases": 2,
+        "n_layers": 8,
+        "femm_f_r_total_range": {
+          "min": 4.016251529764788,
+          "min_ref": "interleaved_t0p5mm_f400khz_fine",
+          "max": 11.187665268255067,
+          "max_ref": "block_t0p5mm_f400khz_fine"
+        },
+        "dowell_f_r_total_range": {
+          "min": 4.784565390008089,
+          "min_ref": "interleaved_t0p5mm_f400khz_fine",
+          "max": 14.501471181930093,
+          "max_ref": "block_t0p5mm_f400khz_fine"
+        },
+        "p_ac_total_femm_range_w": {
+          "min": 0.006924017637314492,
+          "max": 0.01928753492247173
+        },
+        "p_ac_total_dowell_range_w": {
+          "min": 0.008248590732373943,
+          "max": 0.025000536317647475
+        },
+        "total_vs_dowell": {
+          "n": 2,
+          "mean_signed_rel_err": -0.19454844935806698,
+          "mean_abs_rel_err": 0.19454844935806698,
+          "median_abs_rel_err": 0.19454844935806698,
+          "max_abs_rel_err": 0.2285151535386474,
+          "max_abs_ref": "block_t0p5mm_f400khz_fine",
+          "min_signed_rel_err": -0.2285151535386474,
+          "min_signed_ref": "block_t0p5mm_f400khz_fine",
+          "max_signed_rel_err": -0.16058174517748658,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine",
+          "negative_count": 2,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "per_layer_vs_dowell": {
+          "n": 8,
+          "mean_signed_rel_err": -0.194241607682437,
+          "mean_abs_rel_err": 0.194241607682437,
+          "median_abs_rel_err": 0.20038339183135334,
+          "max_abs_rel_err": 0.22884703099206707,
+          "max_abs_ref": "block_t0p5mm_f400khz_fine:L3",
+          "min_signed_rel_err": -0.22884703099206707,
+          "min_signed_ref": "block_t0p5mm_f400khz_fine:L3",
+          "max_signed_rel_err": -0.1474038987483405,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine:L1",
+          "negative_count": 8,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_below_dowell_total_count": 2,
+        "femm_above_dowell_total_count": 0,
+        "max_abs_loss_share_diff": 0.003932067967825775,
+        "max_abs_terminal_vs_block_total_rel_diff": 2.3663069382225506e-10,
+        "case_ids": [
+          "block_t0p5mm_f400khz_fine",
+          "interleaved_t0p5mm_f400khz_fine"
+        ]
+      }
+    },
+    "by_frequency_khz_fine": {
+      "100": {
+        "n_cases": 2,
+        "n_layers": 8,
+        "femm_f_r_total_range": {
+          "min": 1.881176406325006,
+          "min_ref": "interleaved_t0p5mm_f100khz_fine",
+          "max": 4.978352440603435,
+          "max_ref": "block_t0p5mm_f100khz_fine"
+        },
+        "dowell_f_r_total_range": {
+          "min": 2.3553389420275654,
+          "min_ref": "interleaved_t0p5mm_f100khz_fine",
+          "max": 7.100829831783679,
+          "max_ref": "block_t0p5mm_f100khz_fine"
+        },
+        "p_ac_total_femm_range_w": {
+          "min": 0.003243148124504309,
+          "max": 0.008582679607600318
+        },
+        "p_ac_total_dowell_range_w": {
+          "min": 0.004060604336055522,
+          "max": 0.01224183062999506
+        },
+        "total_vs_dowell": {
+          "n": 2,
+          "mean_signed_rel_err": -0.25010973543786397,
+          "mean_abs_rel_err": 0.25010973543786397,
+          "median_abs_rel_err": 0.25010973543786397,
+          "max_abs_rel_err": 0.298905542233941,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine",
+          "min_signed_rel_err": -0.298905542233941,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine",
+          "max_signed_rel_err": -0.201313928641787,
+          "max_signed_ref": "interleaved_t0p5mm_f100khz_fine",
+          "negative_count": 2,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "per_layer_vs_dowell": {
+          "n": 8,
+          "mean_signed_rel_err": -0.23762639727170798,
+          "mean_abs_rel_err": 0.23762639727170798,
+          "median_abs_rel_err": 0.23129524324098616,
+          "max_abs_rel_err": 0.31130013879884844,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine:L3",
+          "min_signed_rel_err": -0.31130013879884844,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine:L3",
+          "max_signed_rel_err": -0.1766254095666881,
+          "max_signed_ref": "interleaved_t0p5mm_f100khz_fine:L4",
+          "negative_count": 8,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_below_dowell_total_count": 2,
+        "femm_above_dowell_total_count": 0,
+        "max_abs_loss_share_diff": 0.00773087024658245,
+        "max_abs_terminal_vs_block_total_rel_diff": 1.680278733380901e-10,
+        "case_ids": [
+          "block_t0p5mm_f100khz_fine",
+          "interleaved_t0p5mm_f100khz_fine"
+        ]
+      },
+      "400": {
+        "n_cases": 2,
+        "n_layers": 8,
+        "femm_f_r_total_range": {
+          "min": 4.016251529764788,
+          "min_ref": "interleaved_t0p5mm_f400khz_fine",
+          "max": 11.187665268255067,
+          "max_ref": "block_t0p5mm_f400khz_fine"
+        },
+        "dowell_f_r_total_range": {
+          "min": 4.784565390008089,
+          "min_ref": "interleaved_t0p5mm_f400khz_fine",
+          "max": 14.501471181930093,
+          "max_ref": "block_t0p5mm_f400khz_fine"
+        },
+        "p_ac_total_femm_range_w": {
+          "min": 0.006924017637314492,
+          "max": 0.01928753492247173
+        },
+        "p_ac_total_dowell_range_w": {
+          "min": 0.008248590732373943,
+          "max": 0.025000536317647475
+        },
+        "total_vs_dowell": {
+          "n": 2,
+          "mean_signed_rel_err": -0.19454844935806698,
+          "mean_abs_rel_err": 0.19454844935806698,
+          "median_abs_rel_err": 0.19454844935806698,
+          "max_abs_rel_err": 0.2285151535386474,
+          "max_abs_ref": "block_t0p5mm_f400khz_fine",
+          "min_signed_rel_err": -0.2285151535386474,
+          "min_signed_ref": "block_t0p5mm_f400khz_fine",
+          "max_signed_rel_err": -0.16058174517748658,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine",
+          "negative_count": 2,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "per_layer_vs_dowell": {
+          "n": 8,
+          "mean_signed_rel_err": -0.194241607682437,
+          "mean_abs_rel_err": 0.194241607682437,
+          "median_abs_rel_err": 0.20038339183135334,
+          "max_abs_rel_err": 0.22884703099206707,
+          "max_abs_ref": "block_t0p5mm_f400khz_fine:L3",
+          "min_signed_rel_err": -0.22884703099206707,
+          "min_signed_ref": "block_t0p5mm_f400khz_fine:L3",
+          "max_signed_rel_err": -0.1474038987483405,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine:L1",
+          "negative_count": 8,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_below_dowell_total_count": 2,
+        "femm_above_dowell_total_count": 0,
+        "max_abs_loss_share_diff": 0.003932067967825775,
+        "max_abs_terminal_vs_block_total_rel_diff": 2.3663069382225506e-10,
+        "case_ids": [
+          "block_t0p5mm_f400khz_fine",
+          "interleaved_t0p5mm_f400khz_fine"
+        ]
+      }
+    },
+    "by_topology": {
+      "block": {
+        "n_cases": 3,
+        "n_layers": 12,
+        "femm_f_r_total_range": {
+          "min": 4.978352440603435,
+          "min_ref": "block_t0p5mm_f100khz_fine",
+          "max": 11.187665268255067,
+          "max_ref": "block_t0p5mm_f400khz_fine"
+        },
+        "dowell_f_r_total_range": {
+          "min": 7.100829831783679,
+          "min_ref": "block_t0p5mm_f100khz_fine",
+          "max": 14.501471181930093,
+          "max_ref": "block_t0p5mm_f400khz_fine"
+        },
+        "p_ac_total_femm_range_w": {
+          "min": 0.008582679607600318,
+          "max": 0.01928753492247173
+        },
+        "p_ac_total_dowell_range_w": {
+          "min": 0.01224183062999506,
+          "max": 0.025000536317647475
+        },
+        "total_vs_dowell": {
+          "n": 3,
+          "mean_signed_rel_err": -0.2749243692236399,
+          "mean_abs_rel_err": 0.2749243692236399,
+          "median_abs_rel_err": 0.2973524118983313,
+          "max_abs_rel_err": 0.298905542233941,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine",
+          "min_signed_rel_err": -0.298905542233941,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine",
+          "max_signed_rel_err": -0.2285151535386474,
+          "max_signed_ref": "block_t0p5mm_f400khz_fine",
+          "negative_count": 3,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "per_layer_vs_dowell": {
+          "n": 12,
+          "mean_signed_rel_err": -0.2581208293280772,
+          "mean_abs_rel_err": 0.2581208293280772,
+          "median_abs_rel_err": 0.23599000851246857,
+          "max_abs_rel_err": 0.31130013879884844,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine:L3",
+          "min_signed_rel_err": -0.31130013879884844,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine:L3",
+          "max_signed_rel_err": -0.22698243995963663,
+          "max_signed_ref": "block_t0p5mm_f400khz_fine:L1",
+          "negative_count": 12,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_below_dowell_total_count": 3,
+        "femm_above_dowell_total_count": 0,
+        "max_abs_loss_share_diff": 0.007373441709572326,
+        "max_abs_terminal_vs_block_total_rel_diff": 2.3663069382225506e-10,
+        "case_ids": [
+          "block_t0p5mm_f100khz_fine",
+          "block_t0p5mm_f100khz_coarse",
+          "block_t0p5mm_f400khz_fine"
+        ]
+      },
+      "interleaved": {
+        "n_cases": 3,
+        "n_layers": 12,
+        "femm_f_r_total_range": {
+          "min": 1.881176406325006,
+          "min_ref": "interleaved_t0p5mm_f100khz_fine",
+          "max": 4.016251529764788,
+          "max_ref": "interleaved_t0p5mm_f400khz_fine"
+        },
+        "dowell_f_r_total_range": {
+          "min": 2.3553389420275654,
+          "min_ref": "interleaved_t0p5mm_f100khz_fine",
+          "max": 4.784565390008089,
+          "max_ref": "interleaved_t0p5mm_f400khz_fine"
+        },
+        "p_ac_total_femm_range_w": {
+          "min": 0.003243148124504309,
+          "max": 0.006924017637314492
+        },
+        "p_ac_total_dowell_range_w": {
+          "min": 0.004060604336055522,
+          "max": 0.008248590732373943
+        },
+        "total_vs_dowell": {
+          "n": 3,
+          "mean_signed_rel_err": -0.1873778026835187,
+          "mean_abs_rel_err": 0.1873778026835187,
+          "median_abs_rel_err": 0.20023773423128255,
+          "max_abs_rel_err": 0.201313928641787,
+          "max_abs_ref": "interleaved_t0p5mm_f100khz_fine",
+          "min_signed_rel_err": -0.201313928641787,
+          "min_signed_ref": "interleaved_t0p5mm_f100khz_fine",
+          "max_signed_rel_err": -0.16058174517748658,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine",
+          "negative_count": 3,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "per_layer_vs_dowell": {
+          "n": 12,
+          "mean_signed_rel_err": -0.18737780268351892,
+          "mean_abs_rel_err": 0.18737780268351892,
+          "median_abs_rel_err": 0.17602373526963977,
+          "max_abs_rel_err": 0.22601208218347932,
+          "max_abs_ref": "interleaved_t0p5mm_f100khz_fine:L2",
+          "min_signed_rel_err": -0.22601208218347932,
+          "min_signed_ref": "interleaved_t0p5mm_f100khz_fine:L2",
+          "max_signed_rel_err": -0.1474038987483405,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine:L1",
+          "negative_count": 12,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_below_dowell_total_count": 3,
+        "femm_above_dowell_total_count": 0,
+        "max_abs_loss_share_diff": 0.007772408420043647,
+        "max_abs_terminal_vs_block_total_rel_diff": 1.5938921389139121e-10,
+        "case_ids": [
+          "interleaved_t0p5mm_f100khz_fine",
+          "interleaved_t0p5mm_f100khz_coarse",
+          "interleaved_t0p5mm_f400khz_fine"
+        ]
+      }
+    },
+    "by_mesh_tag": {
+      "coarse": {
+        "n_cases": 2,
+        "n_layers": 8,
+        "femm_f_r_total_range": {
+          "min": 1.8837112089292596,
+          "min_ref": "interleaved_t0p5mm_f100khz_coarse",
+          "max": 4.98938095482318,
+          "max_ref": "block_t0p5mm_f100khz_coarse"
+        },
+        "dowell_f_r_total_range": {
+          "min": 2.3553389420275654,
+          "min_ref": "interleaved_t0p5mm_f100khz_coarse",
+          "max": 7.100829831783679,
+          "max_ref": "block_t0p5mm_f100khz_coarse"
+        },
+        "p_ac_total_femm_range_w": {
+          "min": 0.0032475181241940422,
+          "max": 0.00860169276611516
+        },
+        "p_ac_total_dowell_range_w": {
+          "min": 0.004060604336055522,
+          "max": 0.01224183062999506
+        },
+        "total_vs_dowell": {
+          "n": 2,
+          "mean_signed_rel_err": -0.24879507306480692,
+          "mean_abs_rel_err": 0.24879507306480692,
+          "median_abs_rel_err": 0.24879507306480692,
+          "max_abs_rel_err": 0.2973524118983313,
+          "max_abs_ref": "block_t0p5mm_f100khz_coarse",
+          "min_signed_rel_err": -0.2973524118983313,
+          "min_signed_ref": "block_t0p5mm_f100khz_coarse",
+          "max_signed_rel_err": -0.20023773423128255,
+          "max_signed_ref": "interleaved_t0p5mm_f100khz_coarse",
+          "negative_count": 2,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "per_layer_vs_dowell": {
+          "n": 8,
+          "mean_signed_rel_err": -0.23637994306324922,
+          "mean_abs_rel_err": 0.23637994306324922,
+          "median_abs_rel_err": 0.23021805819479746,
+          "max_abs_rel_err": 0.30972586130867924,
+          "max_abs_ref": "block_t0p5mm_f100khz_coarse:L3",
+          "min_signed_rel_err": -0.30972586130867924,
+          "min_signed_ref": "block_t0p5mm_f100khz_coarse:L3",
+          "max_signed_rel_err": -0.17537713416176426,
+          "max_signed_ref": "interleaved_t0p5mm_f100khz_coarse:L4",
+          "negative_count": 8,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_below_dowell_total_count": 2,
+        "femm_above_dowell_total_count": 0,
+        "max_abs_loss_share_diff": 0.007772408420043647,
+        "max_abs_terminal_vs_block_total_rel_diff": 1.245219790098594e-10,
+        "case_ids": [
+          "block_t0p5mm_f100khz_coarse",
+          "interleaved_t0p5mm_f100khz_coarse"
+        ]
+      },
+      "fine": {
+        "n_cases": 4,
+        "n_layers": 16,
+        "femm_f_r_total_range": {
+          "min": 1.881176406325006,
+          "min_ref": "interleaved_t0p5mm_f100khz_fine",
+          "max": 11.187665268255067,
+          "max_ref": "block_t0p5mm_f400khz_fine"
+        },
+        "dowell_f_r_total_range": {
+          "min": 2.3553389420275654,
+          "min_ref": "interleaved_t0p5mm_f100khz_fine",
+          "max": 14.501471181930093,
+          "max_ref": "block_t0p5mm_f400khz_fine"
+        },
+        "p_ac_total_femm_range_w": {
+          "min": 0.003243148124504309,
+          "max": 0.01928753492247173
+        },
+        "p_ac_total_dowell_range_w": {
+          "min": 0.004060604336055522,
+          "max": 0.025000536317647475
+        },
+        "total_vs_dowell": {
+          "n": 4,
+          "mean_signed_rel_err": -0.2223290923979655,
+          "mean_abs_rel_err": 0.2223290923979655,
+          "median_abs_rel_err": 0.21491454109021718,
+          "max_abs_rel_err": 0.298905542233941,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine",
+          "min_signed_rel_err": -0.298905542233941,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine",
+          "max_signed_rel_err": -0.16058174517748658,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine",
+          "negative_count": 4,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "per_layer_vs_dowell": {
+          "n": 16,
+          "mean_signed_rel_err": -0.2159340024770725,
+          "mean_abs_rel_err": 0.2159340024770725,
+          "median_abs_rel_err": 0.226497261071558,
+          "max_abs_rel_err": 0.31130013879884844,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine:L3",
+          "min_signed_rel_err": -0.31130013879884844,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine:L3",
+          "max_signed_rel_err": -0.1474038987483405,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine:L1",
+          "negative_count": 16,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_below_dowell_total_count": 4,
+        "femm_above_dowell_total_count": 0,
+        "max_abs_loss_share_diff": 0.00773087024658245,
+        "max_abs_terminal_vs_block_total_rel_diff": 2.3663069382225506e-10,
+        "case_ids": [
+          "block_t0p5mm_f100khz_fine",
+          "interleaved_t0p5mm_f100khz_fine",
+          "block_t0p5mm_f400khz_fine",
+          "interleaved_t0p5mm_f400khz_fine"
+        ]
+      }
+    },
+    "by_layer_position": {
+      "outer_L1_L4": {
+        "n_layers": 12,
+        "vs_dowell": {
+          "n": 12,
+          "mean_signed_rel_err": -0.19972833958219663,
+          "mean_abs_rel_err": 0.19972833958219663,
+          "median_abs_rel_err": 0.20180562634586469,
+          "max_abs_rel_err": 0.23658245449014464,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine:L1",
+          "min_signed_rel_err": -0.23658245449014464,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine:L1",
+          "max_signed_rel_err": -0.1474038987483405,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine:L1",
+          "negative_count": 12,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_f_r_range": {
+          "min": 1.7981070739664635,
+          "max": 4.079301797704522
+        },
+        "dowell_f_r_range": {
+          "min": 2.3553389420275654,
+          "max": 4.784565390008089
+        },
+        "mean_femm_loss_share": 0.1720998067732482,
+        "mean_dowell_loss_share": 0.1663889488796586,
+        "mean_abs_loss_share_diff": 0.005710857893589608
+      },
+      "inner_L2_L3": {
+        "n_layers": 12,
+        "vs_dowell": {
+          "n": 12,
+          "mean_signed_rel_err": -0.2457702924293995,
+          "mean_abs_rel_err": 0.2457702924293995,
+          "median_abs_rel_err": 0.22739985435203514,
+          "max_abs_rel_err": 0.31130013879884844,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine:L3",
+          "min_signed_rel_err": -0.31130013879884844,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine:L3",
+          "max_signed_rel_err": -0.17372374048996292,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine:L3",
+          "negative_count": 12,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_f_r_range": {
+          "min": 1.823003883492082,
+          "max": 18.677511987823543
+        },
+        "dowell_f_r_range": {
+          "min": 2.3553389420275654,
+          "max": 24.218376973852095
+        },
+        "mean_femm_loss_share": 0.3279001932267518,
+        "mean_dowell_loss_share": 0.3336110511203414,
+        "mean_abs_loss_share_diff": 0.005710857893589605
+      }
+    },
+    "by_layer_index": {
+      "L1": {
+        "n_layers": 6,
+        "vs_dowell": {
+          "n": 6,
+          "mean_signed_rel_err": -0.19973687993820835,
+          "mean_abs_rel_err": 0.19973687993820835,
+          "median_abs_rel_err": 0.20180562634586469,
+          "max_abs_rel_err": 0.23658245449014464,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine:L1",
+          "min_signed_rel_err": -0.23658245449014464,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine:L1",
+          "max_signed_rel_err": -0.1474038987483405,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine:L1",
+          "negative_count": 6,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_f_r_range": {
+          "min": 1.7981070739664635,
+          "max": 4.079301797704522
+        },
+        "dowell_f_r_range": {
+          "min": 2.3553389420275654,
+          "max": 4.784565390008089
+        },
+        "mean_femm_loss_share": 0.1720981754407435,
+        "mean_dowell_loss_share": 0.1663889488796586,
+        "mean_abs_loss_share_diff": 0.0057092265610848986
+      },
+      "L2": {
+        "n_layers": 6,
+        "vs_dowell": {
+          "n": 6,
+          "mean_signed_rel_err": -0.24575921289551483,
+          "mean_abs_rel_err": 0.24575921289551483,
+          "median_abs_rel_err": 0.22739985435203514,
+          "max_abs_rel_err": 0.311294466019029,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine:L2",
+          "min_signed_rel_err": -0.311294466019029,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine:L2",
+          "max_signed_rel_err": -0.17378434370307003,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine:L2",
+          "negative_count": 6,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_f_r_range": {
+          "min": 1.823003883492082,
+          "max": 18.677511987823543
+        },
+        "dowell_f_r_range": {
+          "min": 2.3553389420275654,
+          "max": 24.218376973852095
+        },
+        "mean_femm_loss_share": 0.32790730875515134,
+        "mean_dowell_loss_share": 0.3336110511203414,
+        "mean_abs_loss_share_diff": 0.005703742365190024
+      },
+      "L3": {
+        "n_layers": 6,
+        "vs_dowell": {
+          "n": 6,
+          "mean_signed_rel_err": -0.24578137196328412,
+          "mean_abs_rel_err": 0.24578137196328412,
+          "median_abs_rel_err": 0.22741822053847782,
+          "max_abs_rel_err": 0.31130013879884844,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine:L3",
+          "min_signed_rel_err": -0.31130013879884844,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine:L3",
+          "max_signed_rel_err": -0.17372374048996292,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine:L3",
+          "negative_count": 6,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_f_r_range": {
+          "min": 1.8230572839687904,
+          "max": 18.6760733079394
+        },
+        "dowell_f_r_range": {
+          "min": 2.3553389420275654,
+          "max": 24.218376973852095
+        },
+        "mean_femm_loss_share": 0.32789307769835224,
+        "mean_dowell_loss_share": 0.3336110511203414,
+        "mean_abs_loss_share_diff": 0.005717973421989185
+      },
+      "L4": {
+        "n_layers": 6,
+        "vs_dowell": {
+          "n": 6,
+          "mean_signed_rel_err": -0.1997197992261849,
+          "mean_abs_rel_err": 0.1997197992261849,
+          "median_abs_rel_err": 0.2018070964219711,
+          "max_abs_rel_err": 0.236578404298493,
+          "max_abs_ref": "block_t0p5mm_f100khz_fine:L4",
+          "min_signed_rel_err": -0.236578404298493,
+          "min_signed_ref": "block_t0p5mm_f100khz_fine:L4",
+          "max_signed_rel_err": -0.14741499776857392,
+          "max_signed_ref": "interleaved_t0p5mm_f400khz_fine:L4",
+          "negative_count": 6,
+          "positive_count": 0,
+          "zero_count": 0
+        },
+        "femm_f_r_range": {
+          "min": 1.7981166135405833,
+          "max": 4.07924869371645
+        },
+        "dowell_f_r_range": {
+          "min": 2.3553389420275654,
+          "max": 4.784565390008089
+        },
+        "mean_femm_loss_share": 0.17210143810575293,
+        "mean_dowell_loss_share": 0.1663889488796586,
+        "mean_abs_loss_share_diff": 0.005712489226094318
+      }
+    },
+    "by_frequency_topology_fine": {
+      "100_block": {
+        "case_id": "block_t0p5mm_f100khz_fine",
+        "frequency_khz": 100.0,
+        "topology": "block",
+        "femm_f_r_total": 4.978352440603435,
+        "dowell_f_r_total": 7.100829831783679,
+        "signed_rel_err": -0.298905542233941,
+        "abs_rel_err": 0.298905542233941,
+        "femm_p_ac_w": 0.008582679607600318,
+        "dowell_p_ac_w": 0.01224183062999506,
+        "p_dc_w": 0.0017239999999999994,
+        "per_layer_f_r_femm": [
+          1.7981070739664635,
+          8.158626638237905,
+          8.158559436668781,
+          1.7981166135405833
+        ],
+        "per_layer_f_r_dowell": [
+          2.3553389420275654,
+          11.846320721539794,
+          11.846320721539794,
+          2.3553389420275654
+        ],
+        "per_layer_signed_rel_err": [
+          -0.23658245449014464,
+          -0.311294466019029,
+          -0.31130013879884844,
+          -0.236578404298493
+        ],
+        "per_layer_abs_rel_err": [
+          0.23658245449014464,
+          0.311294466019029,
+          0.31130013879884844,
+          0.236578404298493
+        ],
+        "loss_share_femm": [
+          0.09029629256966147,
+          0.4097051552485598,
+          0.40970178055934664,
+          0.09029677162243213
+        ],
+        "loss_share_dowell": [
+          0.08292477773108106,
+          0.41707522226891897,
+          0.41707522226891897,
+          0.08292477773108106
+        ]
+      },
+      "100_interleaved": {
+        "case_id": "interleaved_t0p5mm_f100khz_fine",
+        "frequency_khz": 100.0,
+        "topology": "interleaved",
+        "femm_f_r_total": 1.881176406325006,
+        "dowell_f_r_total": 2.3553389420275654,
+        "signed_rel_err": -0.201313928641787,
+        "abs_rel_err": 0.201313928641787,
+        "femm_p_ac_w": 0.003243148124504309,
+        "dowell_p_ac_w": 0.004060604336055522,
+        "p_dc_w": 0.0017239999999999994,
+        "per_layer_f_r_femm": [
+          1.939318221115573,
+          1.823003883492082,
+          1.8230572839687904,
+          1.9393262367235768
+        ],
+        "per_layer_f_r_dowell": [
+          2.3553389420275654,
+          2.3553389420275654,
+          2.3553389420275654,
+          2.3553389420275654
+        ],
+        "per_layer_signed_rel_err": [
+          -0.17662881273209277,
+          -0.22601208218347932,
+          -0.22598941008488854,
+          -0.1766254095666881
+        ],
+        "per_layer_abs_rel_err": [
+          0.17662881273209277,
+          0.22601208218347932,
+          0.22598941008488854,
+          0.1766254095666881
+        ],
+        "loss_share_femm": [
+          0.2577267892839661,
+          0.24226912975341755,
+          0.2422762264399017,
+          0.2577278545227147
+        ],
+        "loss_share_dowell": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ]
+      },
+      "400_block": {
+        "case_id": "block_t0p5mm_f400khz_fine",
+        "frequency_khz": 400.0,
+        "topology": "block",
+        "femm_f_r_total": 11.187665268255067,
+        "dowell_f_r_total": 14.501471181930093,
+        "signed_rel_err": -0.2285151535386474,
+        "abs_rel_err": 0.2285151535386474,
+        "femm_p_ac_w": 0.01928753492247173,
+        "dowell_p_ac_w": 0.025000536317647475,
+        "p_dc_w": 0.0017239999999999994,
+        "per_layer_f_r_femm": [
+          3.6985530636376223,
+          18.677511987823543,
+          18.6760733079394,
+          3.698522713619692
+        ],
+        "per_layer_f_r_dowell": [
+          4.784565390008089,
+          24.218376973852095,
+          24.218376973852095,
+          4.784565390008089
+        ],
+        "per_layer_signed_rel_err": [
+          -0.22698243995963663,
+          -0.22878762652059093,
+          -0.22884703099206707,
+          -0.2269887832772541
+        ],
+        "per_layer_abs_rel_err": [
+          0.22698243995963663,
+          0.22878762652059093,
+          0.22884703099206707,
+          0.2269887832772541
+        ],
+        "loss_share_femm": [
+          0.08264800954789568,
+          0.41736840395155717,
+          0.41733625515532385,
+          0.08264733134522331
+        ],
+        "loss_share_dowell": [
+          0.08248413781578953,
+          0.41751586218421044,
+          0.41751586218421044,
+          0.08248413781578953
+        ]
+      },
+      "400_interleaved": {
+        "case_id": "interleaved_t0p5mm_f400khz_fine",
+        "frequency_khz": 400.0,
+        "topology": "interleaved",
+        "femm_f_r_total": 4.016251529764788,
+        "dowell_f_r_total": 4.784565390008089,
+        "signed_rel_err": -0.16058174517748658,
+        "abs_rel_err": 0.16058174517748658,
+        "femm_p_ac_w": 0.006924017637314492,
+        "dowell_p_ac_w": 0.008248590732373943,
+        "p_dc_w": 0.0017239999999999994,
+        "per_layer_f_r_femm": [
+          4.079301797704522,
+          3.9530828338011097,
+          3.9533727938370653,
+          4.07924869371645
+        ],
+        "per_layer_f_r_dowell": [
+          4.784565390008089,
+          4.784565390008089,
+          4.784565390008089,
+          4.784565390008089
+        ],
+        "per_layer_signed_rel_err": [
+          -0.1474038987483405,
+          -0.17378434370307003,
+          -0.17372374048996292,
+          -0.14741499776857392
+        ],
+        "per_layer_abs_rel_err": [
+          0.1474038987483405,
+          0.17378434370307003,
+          0.17372374048996292,
+          0.14741499776857392
+        ],
+        "loss_share_femm": [
+          0.2539246961670891,
+          0.24606793203217422,
+          0.2460859812027632,
+          0.25392139059797336
+        ],
+        "loss_share_dowell": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ]
+      }
+    },
+    "topology_ordering": {
+      "100_fine": {
+        "frequency_khz": 100.0,
+        "mesh_tag": "fine",
+        "femm_block_case_id": "block_t0p5mm_f100khz_fine",
+        "femm_interleaved_case_id": "interleaved_t0p5mm_f100khz_fine",
+        "femm_block_f_r": 4.978352440603435,
+        "femm_interleaved_f_r": 1.881176406325006,
+        "femm_interleaved_over_block_ratio": 0.377871279458267,
+        "femm_interleaved_reduction_pct": 62.212872054173296,
+        "dowell_block_f_r": 7.100829831783679,
+        "dowell_interleaved_f_r": 2.3553389420275654,
+        "dowell_interleaved_over_block_ratio": 0.33169911092432425,
+        "dowell_interleaved_reduction_pct": 66.83008890756757,
+        "ratio_femm_minus_dowell": 0.04617216853394274,
+        "reduction_pct_femm_minus_dowell": -4.617216853394275,
+        "both_models_interleaved_lower": true,
+        "agrees": true
+      },
+      "400_fine": {
+        "frequency_khz": 400.0,
+        "mesh_tag": "fine",
+        "femm_block_case_id": "block_t0p5mm_f400khz_fine",
+        "femm_interleaved_case_id": "interleaved_t0p5mm_f400khz_fine",
+        "femm_block_f_r": 11.187665268255067,
+        "femm_interleaved_f_r": 4.016251529764788,
+        "femm_interleaved_over_block_ratio": 0.35898924694867995,
+        "femm_interleaved_reduction_pct": 64.101075305132,
+        "dowell_block_f_r": 14.501471181930093,
+        "dowell_interleaved_f_r": 4.784565390008089,
+        "dowell_interleaved_over_block_ratio": 0.32993655126315813,
+        "dowell_interleaved_reduction_pct": 67.00634487368418,
+        "ratio_femm_minus_dowell": 0.029052695685521823,
+        "reduction_pct_femm_minus_dowell": -2.9052695685521854,
+        "both_models_interleaved_lower": true,
+        "agrees": true
+      },
+      "100_coarse": {
+        "frequency_khz": 100.0,
+        "mesh_tag": "coarse",
+        "femm_block_case_id": "block_t0p5mm_f100khz_coarse",
+        "femm_interleaved_case_id": "interleaved_t0p5mm_f100khz_coarse",
+        "femm_block_f_r": 4.98938095482318,
+        "femm_interleaved_f_r": 1.8837112089292596,
+        "femm_interleaved_over_block_ratio": 0.3775440732999745,
+        "femm_interleaved_reduction_pct": 62.245592670002544,
+        "dowell_block_f_r": 7.100829831783679,
+        "dowell_interleaved_f_r": 2.3553389420275654,
+        "dowell_interleaved_over_block_ratio": 0.33169911092432425,
+        "dowell_interleaved_reduction_pct": 66.83008890756757,
+        "ratio_femm_minus_dowell": 0.04584496237565028,
+        "reduction_pct_femm_minus_dowell": -4.584496237565027,
+        "both_models_interleaved_lower": true,
+        "agrees": true
+      }
+    },
+    "mesh_noise": {
+      "block_100khz": {
+        "topology": "block",
+        "frequency_khz": 100.0,
+        "fine_case_id": "block_t0p5mm_f100khz_fine",
+        "coarse_case_id": "block_t0p5mm_f100khz_coarse",
+        "fine_nodes": 76344,
+        "coarse_nodes": 33252,
+        "fine_elements": 152289,
+        "coarse_elements": 66104,
+        "f_r_total_fine": 4.978352440603435,
+        "f_r_total_coarse": 4.98938095482318,
+        "f_r_total_rel_change_coarse_vs_fine": 0.002215293985575819,
+        "per_layer_f_r_rel_change_coarse_vs_fine": [
+          0.0015467836319007756,
+          0.002421061942086977,
+          0.0022858687490128716,
+          0.0016299486694679607
+        ],
+        "max_abs_per_layer_f_r_rel_change": 0.002421061942086977,
+        "max_abs_per_layer_id": "L2",
+        "signed_err_fine": -0.298905542233941,
+        "signed_err_coarse": -0.2973524118983313,
+        "signed_err_shift_coarse_minus_fine": 0.0015531303356097204,
+        "abs_signed_err_shift": 0.0015531303356097204,
+        "mesh_noise_over_femm_dowell_gap": 0.007411351321957089,
+        "within_3pct_two_mesh_noise_tolerance": true
+      },
+      "interleaved_100khz": {
+        "topology": "interleaved",
+        "frequency_khz": 100.0,
+        "fine_case_id": "interleaved_t0p5mm_f100khz_fine",
+        "coarse_case_id": "interleaved_t0p5mm_f100khz_coarse",
+        "fine_nodes": 76344,
+        "coarse_nodes": 33252,
+        "fine_elements": 152289,
+        "coarse_elements": 66104,
+        "f_r_total_fine": 1.881176406325006,
+        "f_r_total_coarse": 1.8837112089292596,
+        "f_r_total_rel_change_coarse_vs_fine": 0.0013474560895676082,
+        "per_layer_f_r_rel_change_coarse_vs_fine": [
+          0.0014656230120288533,
+          0.0012434179860036925,
+          0.0011464442362826347,
+          0.001516048004671754
+        ],
+        "max_abs_per_layer_f_r_rel_change": 0.001516048004671754,
+        "max_abs_per_layer_id": "L4",
+        "signed_err_fine": -0.201313928641787,
+        "signed_err_coarse": -0.20023773423128255,
+        "signed_err_shift_coarse_minus_fine": 0.0010761944105044385,
+        "abs_signed_err_shift": 0.0010761944105044385,
+        "mesh_noise_over_femm_dowell_gap": 0.006693307803680282,
+        "within_3pct_two_mesh_noise_tolerance": true
+      }
+    }
+  },
+  "trends": {
+    "frequency_monotonic": {
+      "block": {
+        "femm_f_r_100khz": 4.978352440603435,
+        "femm_f_r_400khz": 11.187665268255067,
+        "femm_change_pct_100_to_400": 124.72626037900585,
+        "dowell_f_r_100khz": 7.100829831783679,
+        "dowell_f_r_400khz": 14.501471181930093,
+        "dowell_change_pct_100_to_400": 104.22220396017326,
+        "both_increase": true
+      },
+      "interleaved": {
+        "femm_f_r_100khz": 1.881176406325006,
+        "femm_f_r_400khz": 4.016251529764788,
+        "femm_change_pct_100_to_400": 113.49680531082052,
+        "dowell_f_r_100khz": 2.3553389420275654,
+        "dowell_f_r_400khz": 4.784565390008089,
+        "dowell_change_pct_100_to_400": 103.13702221937335,
+        "both_increase": true
+      },
+      "pairs_checked": 2,
+      "pairs_consistent_up": 2
+    },
+    "error_vs_frequency": {
+      "block": {
+        "signed_err_100khz": -0.298905542233941,
+        "signed_err_400khz": -0.2285151535386474,
+        "abs_err_100khz": 0.298905542233941,
+        "abs_err_400khz": 0.2285151535386474,
+        "signed_err_change_pp_100_to_400": 7.03903886952936,
+        "abs_err_decreases_at_400khz": true,
+        "femm_below_dowell_both": true
+      },
+      "interleaved": {
+        "signed_err_100khz": -0.201313928641787,
+        "signed_err_400khz": -0.16058174517748658,
+        "abs_err_100khz": 0.201313928641787,
+        "abs_err_400khz": 0.16058174517748658,
+        "signed_err_change_pp_100_to_400": 4.073218346430041,
+        "abs_err_decreases_at_400khz": true,
+        "femm_below_dowell_both": true
+      },
+      "pairs_checked": 2,
+      "abs_err_decreases_pairs": 2
+    },
+    "layer_profile": {
+      "by_case": [
+        {
+          "case_id": "block_t0p5mm_f100khz_fine",
+          "topology": "block",
+          "mesh_tag": "fine",
+          "frequency_khz": 100.0,
+          "femm_inner_over_outer": 4.537311216649593,
+          "dowell_inner_over_outer": 5.0295609307686435,
+          "femm_inner_gt_outer": true,
+          "dowell_inner_gt_outer": true
+        },
+        {
+          "case_id": "interleaved_t0p5mm_f100khz_fine",
+          "topology": "interleaved",
+          "mesh_tag": "fine",
+          "frequency_khz": 100.0,
+          "femm_inner_over_outer": 0.9400349031971202,
+          "dowell_inner_over_outer": 1.0,
+          "femm_inner_gt_outer": false,
+          "dowell_inner_gt_outer": false
+        },
+        {
+          "case_id": "block_t0p5mm_f100khz_coarse",
+          "topology": "block",
+          "mesh_tag": "coarse",
+          "frequency_khz": 100.0,
+          "femm_inner_over_outer": 4.540777205311527,
+          "dowell_inner_over_outer": 5.0295609307686435,
+          "femm_inner_gt_outer": true,
+          "dowell_inner_gt_outer": true
+        },
+        {
+          "case_id": "interleaved_t0p5mm_f100khz_coarse",
+          "topology": "interleaved",
+          "mesh_tag": "coarse",
+          "frequency_khz": 100.0,
+          "femm_inner_over_outer": 0.9397571560944552,
+          "dowell_inner_over_outer": 1.0,
+          "femm_inner_gt_outer": false,
+          "dowell_inner_gt_outer": false
+        },
+        {
+          "case_id": "block_t0p5mm_f400khz_fine",
+          "topology": "block",
+          "mesh_tag": "fine",
+          "frequency_khz": 400.0,
+          "femm_inner_over_outer": 5.049777293157986,
+          "dowell_inner_over_outer": 5.06177155075127,
+          "femm_inner_gt_outer": true,
+          "dowell_inner_gt_outer": true
+        },
+        {
+          "case_id": "interleaved_t0p5mm_f400khz_fine",
+          "topology": "interleaved",
+          "mesh_tag": "fine",
+          "frequency_khz": 400.0,
+          "femm_inner_over_outer": 0.9691005327419517,
+          "dowell_inner_over_outer": 1.0,
+          "femm_inner_gt_outer": false,
+          "dowell_inner_gt_outer": false
+        }
+      ],
+      "block_inner_gt_outer_counts": {
+        "femm": 3,
+        "dowell": 3,
+        "n": 3
+      },
+      "interleaved_counts": {
+        "dowell_uniform": 3,
+        "femm_outer_gt_inner": 3,
+        "n": 3
+      }
+    },
+    "layer_order_symmetry": {
+      "by_case": [
+        {
+          "case_id": "block_t0p5mm_f100khz_fine",
+          "femm_L1_vs_L4_rel_diff": 5.30534263385725e-06,
+          "femm_L2_vs_L3_rel_diff": -8.23687271197006e-06,
+          "dowell_L1_vs_L4_rel_diff": 0.0,
+          "dowell_L2_vs_L3_rel_diff": 0.0
+        },
+        {
+          "case_id": "interleaved_t0p5mm_f100khz_fine",
+          "femm_L1_vs_L4_rel_diff": 4.133209246688465e-06,
+          "femm_L2_vs_L3_rel_diff": 2.929257430106437e-05,
+          "dowell_L1_vs_L4_rel_diff": 0.0,
+          "dowell_L2_vs_L3_rel_diff": 0.0
+        },
+        {
+          "case_id": "block_t0p5mm_f100khz_coarse",
+          "femm_L1_vs_L4_rel_diff": 8.83423810881391e-05,
+          "femm_L2_vs_L3_rel_diff": -0.0001431024343384005,
+          "dowell_L1_vs_L4_rel_diff": 0.0,
+          "dowell_L2_vs_L3_rel_diff": 0.0
+        },
+        {
+          "case_id": "interleaved_t0p5mm_f100khz_coarse",
+          "femm_L1_vs_L4_rel_diff": 5.448461412895168e-05,
+          "femm_L2_vs_L3_rel_diff": -6.75635833422935e-05,
+          "dowell_L1_vs_L4_rel_diff": 0.0,
+          "dowell_L2_vs_L3_rel_diff": 0.0
+        },
+        {
+          "case_id": "block_t0p5mm_f400khz_fine",
+          "femm_L1_vs_L4_rel_diff": -8.205916586347876e-06,
+          "femm_L2_vs_L3_rel_diff": -7.702738379073547e-05,
+          "dowell_L1_vs_L4_rel_diff": 0.0,
+          "dowell_L2_vs_L3_rel_diff": 0.0
+        },
+        {
+          "case_id": "interleaved_t0p5mm_f400khz_fine",
+          "femm_L1_vs_L4_rel_diff": -1.3017911080193225e-05,
+          "femm_L2_vs_L3_rel_diff": 7.33503567080057e-05,
+          "dowell_L1_vs_L4_rel_diff": 0.0,
+          "dowell_L2_vs_L3_rel_diff": 0.0
+        }
+      ],
+      "max_abs_femm_mirror_rel_diff": 0.0001431024343384005,
+      "dowell_mirror_rel_diff_all_zero": true
+    },
+    "consistency_summary": {
+      "topology_ordering_fine_frequencies_checked": 2,
+      "topology_ordering_fine_frequencies_agrees": 2,
+      "topology_ordering_coarse_100khz_agrees": true,
+      "frequency_monotonic_pairs_checked": 2,
+      "frequency_monotonic_pairs_agrees": 2,
+      "block_inner_gt_outer_cases_checked": 3,
+      "block_inner_gt_outer_femm_agrees": 3,
+      "block_inner_gt_outer_dowell_agrees": 3,
+      "femm_below_dowell_total_cases": 6,
+      "total_cases": 6,
+      "error_abs_decreases_at_400khz_pairs": 2,
+      "error_abs_decreases_at_400khz_pairs_checked": 2,
+      "descriptive_only": "error magnitude shrinking at 400 kHz and the slight FEMM outer-layer excess in the interleaved stack are empirical descriptions of these 6 cases, not required trend checks or design rules"
+    }
+  },
+  "considered_not_applied": [
+    {
+      "model": "Oblique-incidence / normal-field 1-D extension",
+      "applied": false,
+      "reason": "No reliable closed-form 1-D slab formula covers the mixed tangential + normal/edge field of the open 2-D stack, and the 1-D Dowell reference assumes a purely tangential field. The 2-D FEMM solution contains open-window return flux around the foil edges; no fitted oblique formula is used to paper over that model-form difference."
+    },
+    {
+      "model": "Classical Dowell m = 4 unidirectional block factor on the [+, +, -, -] or interleaved order",
+      "applied": false,
+      "reason": "The closed-form m-layer Dowell factor assumes m same-sign layers (MMF 0 -> mK across the block) closed by an external return sheet. The scanned block [+, +, -, -] has MMF 0 -> K -> 2K -> K -> 0 (two mirrored 2-layer halves), so its layer-resolved F_R equals the classical m = 2 factor; the interleaved [+, -, +, -] stack has MMF 0 -> K -> 0 -> K -> 0 -> 0 and equals four one-sided m = 1 foils. The naive m = 4 value would be 26.0828 at 100 kHz and 53.3691 at 400 kHz (3.67x the block m=2 reference at 100 kHz), so it is NOT applied to this winding; the layer-resolved FoilLayer/foil_layer_sequence_loss solver is used and cross-checked against the equivalent classical closed form (m = 2 / m = 1).",
+      "classical_m4_unidirectional_f_r_100khz": 26.082793390807907,
+      "classical_m4_unidirectional_f_r_400khz": 53.36909434961731
+    },
+    {
+      "model": "Fitted open-window / fringing correction factor to FEMM",
+      "applied": false,
+      "reason": "Only 6 FEMM cases exist (one width/thickness/gap, two frequencies, one coarse/fine mesh pair at 100 kHz). No correction factor is fitted or claimed; deviations are reported as model-form differences between 1-D closed-window and 2-D open-window physics."
+    },
+    {
+      "model": "Per-layer terminal real power 0.5*Re(V_k*conj(I_k)) as layer-k Joule loss",
+      "applied": false,
+      "reason": "With several current-driven conductors, terminal real power of one layer includes mutual-field real-power transfer between layers and need not equal that layer's own Joule loss; only the sum over all layers equals total loss. Per-layer FEMM Joule loss is taken from the block integral block_resistive_loss_w (type 4, time-average); terminal power is recorded as a diagnostic only."
+    }
+  ],
+  "limitations": [
+    "Dowell 1-D (closed-form and layer-resolved foil_layer_sequence_loss) assumes infinite-width foils, purely tangential magnetic field, uniform linear material, sinusoidal steady state and a closed magnetic window (all return MMF inside the stack); it excludes finite-width edges, open-window return flux around foil edges, air-gap fringing, magnetic core, vias/ends/terminations, 3-D and thermal effects.",
+    "Source FEMM scan is a 2-D planar time-harmonic extrusion (depth 1 m) of four 10 x 0.5 mm copper foils with 0.2 mm air gaps in a core-less 30 x 20 mm A=0 air box at 20 degC, rho = 1.724e-8 ohm*m, mu_r = 1, prescribed real +/-0.5 A peak per layer. It has no core, no 3-D terminations and no experimental anchor.",
+    "Only two copper meshes (fine 0.020 mm / coarse 0.035 mm, air 0.250 mm) at 100 kHz and fine mesh only at 400 kHz; the coarse/fine pair is a two-mesh noise check, not a mesh-convergence proof or Richardson extrapolation. No spatial field/B/H map is included.",
+    "Per-layer FEMM Joule loss is the block-integral block_resistive_loss_w (time-average). The per-layer terminal real power 0.5*Re(V_k*conj(I_k)) differs strongly layer by layer because mutual fields transfer real power between layers; only the sum over layers equals total loss and it must NOT be used as layer-k Joule loss.",
+    "The six-case grid varies only layer order (block/interleaved), frequency (100/400 kHz) and copper mesh (100 kHz); width, thickness, gap, temperature and material are fixed. All trends/ranges are empirical descriptions of these 6 cases only, NOT transformer design rules, NOT a correction-factor fit and NOT surrogate training data.",
+    "FEMM total F_R falling below Dowell F_R is a model-form difference between a 2-D open, core-less finite-width stack and a 1-D closed-window infinite-width stack; it is not a solver error estimate and does not validate either model against experiment.",
+    "Hardware is NOT_RELEASED; this is an L2 research-scan reanalysis against an L1 1-D layer model, not a production AC adapter."
+  ],
+  "observations": [
+    {
+      "id": "femm_below_dowell_total_all_cases",
+      "text": "总量 F_R：全部 6/6 个 case 的 FEMM 2-D 低于 Dowell 1-D 闭合窗口参考，signed 偏差（(FEMM−Dowell)/Dowell，负=Dowell 高估）范围 -29.89% … -16.06%，平均 signed -23.12%、平均 abs 23.12%、最大 abs 29.89%（block_t0p5mm_f100khz_fine）。"
+    },
+    {
+      "id": "per_layer_deviations",
+      "text": "逐层 F_R（24 个层记录）：signed 偏差 -31.13% … -14.74%，平均 signed -22.27%、平均 abs 22.27%、最大 abs 31.13%（block_t0p5mm_f100khz_fine:L3）。内层（L2/L3）与外侧层（L1/L4）偏差不同，见按层位汇总。"
+    },
+    {
+      "id": "topology_ordering_and_reduction",
+      "text": "层序趋势：两种模型在 100/400 kHz 都给出 interleaved < block，顺序一致；但 FEMM 的 interleaved 相对收益小于 Dowell：100 kHz fine：FEMM interleaved/block=0.3779（下降 62.21%），Dowell=0.3317（下降 66.83%），下降百分比差 -4.62 个百分点；400 kHz fine：FEMM interleaved/block=0.3590（下降 64.10%），Dowell=0.3299（下降 67.01%），下降百分比差 -2.91 个百分点；100 kHz coarse：FEMM interleaved/block=0.3775（下降 62.25%），Dowell=0.3317（下降 66.83%），下降百分比差 -4.58 个百分点。"
+    },
+    {
+      "id": "frequency_trend",
+      "text": "频率趋势（细网格 100→400 kHz）：block FEMM 4.9784→11.1877（+124.7%），Dowell +104.2%；interleaved FEMM 1.8812→4.0163（+113.5%），Dowell +103.1%；2/2 对两模型均随频率上升。"
+    },
+    {
+      "id": "error_magnitude_vs_frequency_descriptive",
+      "text": "相对偏差随频率（描述性）：block 平均 signed -29.89%→-22.85%（+7.04 个百分点），interleaved -20.13%→-16.06%（+4.07 个百分点）；2/2 对 |偏差| 在 400 kHz 更小（仅本网格观察，不构成规律）。"
+    },
+    {
+      "id": "layer_distribution_shape",
+      "text": "层间分布形状：block 的内层 F_R 高于外侧层，FEMM 在 3/3、Dowell 在 3/3 个 case 一致（如 100 kHz fine block：FEMM 内/外=4.537，Dowell=5.030）。interleaved 的 Dowell 每层完全相等（3/3），而 FEMM 在 3/3 个 case 呈轻微外侧层高于内层（100 kHz fine：L1=1.9393, L2=1.8230, L3=1.8231, L4=1.9393）。FEMM 镜像不对称最大相对差 0.01%，量级远小于层间分布差异。"
+    },
+    {
+      "id": "terminal_power_is_not_layer_joule_loss",
+      "text": "端口有功 ≠ 层焦耳损耗：以 100 kHz fine block L1 为例，FEMM 块损耗 0.7750 mW，而端口有功 0.5·Re(V·I*) = 2.7431 mW（3.54 倍）；两者在层间因互感实功率转移而显著不同，仅所有层求和满足功率恒等式。本对照的 FEMM 每层 F_R 与总 F_R 只由块损耗 block_resistive_loss_w 计算，端口有功仅作诊断记录。"
+    },
+    {
+      "id": "mesh_noise_small_vs_model_gap",
+      "text": "网格噪声（100 kHz 细 0.020 mm vs 粗 0.035 mm）：block: F_R,total 粗/细相对变化 +0.222%，逐层最大 |相对变化| 0.242%（L2），对 Dowell 的 signed 偏差仅移动 +0.155 个百分点，网格噪声/模型差距=0.007；interleaved: F_R,total 粗/细相对变化 +0.135%，逐层最大 |相对变化| 0.152%（L4），对 Dowell 的 signed 偏差仅移动 +0.108 个百分点，网格噪声/模型差距=0.007。两档网格总量变化最大 0.222%，远小于 FEMM 与 Dowell 之间的偏差量级（16.1–29.9 个百分点）；粗细对只是噪声检查，不是收敛证明。"
+    },
+    {
+      "id": "empirical_only_not_design_rule",
+      "text": "以上均为这 6 个 2-D 无磁芯四层箔算例（w=10 mm、t=0.5 mm、g=0.2 mm、f=100/400 kHz、单一 30×20 mm 空气盒）的同一几何研究比较观察；不是变压器设计规则、不是修正系数拟合、不能外推到其他宽度/厚度/间隙/频率/磁芯/端接结构，也不是代理模型训练数据。"
+    }
+  ]
+}

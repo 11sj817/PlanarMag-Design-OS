@@ -1,0 +1,1421 @@
+{
+  "schema_version": "1.0",
+  "check_id": "independent_family_check_v016",
+  "kind": "independent_unseen_in_domain_family_boundary_check_with_real_femm_targets",
+  "created_at_utc": "2026-12-28T13:27:10+00:00",
+  "status": "FAILED",
+  "status_subtype": "IN_DOMAIN_LARGE_DEVIATION_GATE_LOOPHOLE",
+  "status_reasons": [
+    "P1（未见族 `r1_staggered`，1×2 `staggered`，pitch 1.4×1.2 mm）被特征域与原始参数域同时判为 in_domain=True（outside_z=0，outside=[]），冻结 v003 会给出 would_be_used=True 的硬预测 K_pred=1.263540±0.041472，但真实 FEMM 目标 K_femm=1.209821，相对误差 4.4402% > 2.0% 容限 → 域内大偏差 / 门禁漏洞。",
+    "P2（未见族 `r1_staggered`，1×4 `staggered`，pitch 1.3×1.1 mm）被特征域与原始参数域同时判为 in_domain=True（outside_z=0，outside=[]），冻结 v003 会给出 would_be_used=True 的硬预测 K_pred=1.644483±0.043736，但真实 FEMM 目标 K_femm=1.570260，相对误差 4.7268% > 2.0% 容限 → 域内大偏差 / 门禁漏洞。",
+    "P3（对照：族 `r2_rect` 在训练集中但具体组合 2×4 rect pitch 1.4×1.2 mm / 8 孔未出现）in_domain=True，K_pred=1.566131±0.001804 vs K_femm=1.566584，相对误差 0.0289% ≤ 2.0%，通过容限（IN_DOMAIN_PASS）。",
+    "所有真实 FEMM L2 DC 求解均需通过 KCL/电流平衡检查；本次实际结果：P1 `VERIFIED_LIVE_DC` (i_in_res=0.0, kcl_res=5.384581669432009e-14)；P2 `VERIFIED_LIVE_DC` (i_in_res=0.0, kcl_res=3.397282455352979e-14)；P3 `VERIFIED_LIVE_DC` (i_in_res=0.0, kcl_res=4.0523140398818214e-14)。",
+    "原始临时文件已按 SHA-256/大小清单删除（9 个文件，1169648 bytes）；v003 模型文件哈希前后一致=True，主 DB SHA-256 前后一致=True，未 refit、未写主 DB、未改训练目录。"
+  ],
+  "hardware_status": "NOT_RELEASED",
+  "scope": "Independent read-only check of frozen via-coupon-kgeom-dc v003 on an unseen in-domain family (r1_staggered, 2 new hole-layout points) plus an 8-via within-family unseen-combination control (r2_rect 2x4 1.4x1.2 mm), with 3 real L2 FEMM 2-D DC targets; no refit, no main DB write, no training change.",
+  "acceptance_criteria": {
+    "femm_verified": "solver_status PASSED, converged True, i_in_residual_rel < 1e-5, kcl_via_residual_rel < 1e-5, p_sheet_w >= 0, reported_nodes present, 3 raw files present; f=0 Hz, 1 A, temp 20 C, mesh 0.15 mm, arc 12 deg",
+    "in_domain_rule": "frozen v003 metadata applicability_domain: 8-D feature box (outside_z <= 1.0) AND 12-parameter raw box (abs_tol 1e-9); in_domain = feature_in_domain AND raw_param_in_domain",
+    "in_domain_relative_error_tolerance": 0.02,
+    "tolerance_rationale": "2.0% is about 1.83x the worst frozen v003 held-out relative error (VERIFY2 max 1.093%, VERIFY max 0.866%, TEST max 0.366%) and was fixed before the FEMM solves of this check were executed.",
+    "raw_box_n_rows": [
+      1.0,
+      3.0
+    ],
+    "point_rules": "FEMM_FAILED if FEMM not verified; OOD_REJECTED if in_domain=False (fallback, would_be_used=False, prediction observation-only); IN_DOMAIN_PASS if in_domain=True, FEMM verified and rel_error <= 2.0%; IN_DOMAIN_LARGE_DEVIATION (domain_gate_failure) if in_domain=True, FEMM verified and rel_error > 2.0%",
+    "overall_rules": "FAILED if any FEMM failure, integrity/cleanup failure or any IN_DOMAIN_LARGE_DEVIATION (gate loophole); VERIFIED_IN_DOMAIN_CHECK if all points IN_DOMAIN_PASS; VERIFIED_OOD_REJECTED if all points OOD_REJECTED; MIXED if FEMM/integrity/cleanup are OK and points are a mixture of IN_DOMAIN_PASS and OOD_REJECTED only"
+  },
+  "db_readonly_census": {
+    "db_path_relative": "databases/simulation_factory.sqlite",
+    "opened_mode": "ro&immutable=1 (PRAGMA query_only=ON)",
+    "sha256_before": "3a6a0cc4f241723bb6c4d7831de366e151106985ede21ca98a4786bada284c5c",
+    "sha256_after": "3a6a0cc4f241723bb6c4d7831de366e151106985ede21ca98a4786bada284c5c",
+    "size_bytes_before": 565248,
+    "size_bytes_after": 565248,
+    "mtime_ns_before": 1798463001302151900,
+    "mtime_ns_after": 1798463001302151900,
+    "unchanged": true,
+    "l2_femm_rows_total": 58,
+    "by_split": {
+      "FIT": 28,
+      "LAYOUT_SCAN": 12,
+      "TEST": 4,
+      "VAL": 4,
+      "VERIFY": 5,
+      "VERIFY2": 5
+    },
+    "by_split_groups": {
+      "FIT": {
+        "r1_rect": 6,
+        "r2_rect": 7,
+        "r2_staggered": 8,
+        "r3_rect": 7
+      },
+      "LAYOUT_SCAN": {
+        "layout20_r4c5_rect": 3,
+        "layout20_r4c5_staggered": 3,
+        "layout20_r5c4_rect": 3,
+        "layout20_r5c4_staggered": 3
+      },
+      "TEST": {
+        "r3_staggered": 4
+      },
+      "VAL": {
+        "r1_rect": 1,
+        "r2_rect": 1,
+        "r2_staggered": 1,
+        "r3_rect": 1
+      },
+      "VERIFY": {
+        "r3_staggered": 5
+      },
+      "VERIFY2": {
+        "r3_staggered": 5
+      }
+    },
+    "families_by_split": {
+      "FIT": [
+        "r1_rect",
+        "r2_rect",
+        "r2_staggered",
+        "r3_rect"
+      ],
+      "LAYOUT_SCAN": [
+        "r4_rect",
+        "r4_staggered",
+        "r5_rect",
+        "r5_staggered"
+      ],
+      "TEST": [
+        "r3_staggered"
+      ],
+      "VAL": [
+        "r1_rect",
+        "r2_rect",
+        "r2_staggered",
+        "r3_rect"
+      ],
+      "VERIFY": [
+        "r3_staggered"
+      ],
+      "VERIFY2": [
+        "r3_staggered"
+      ]
+    },
+    "families_in_any_v003_train_or_eval_split": [
+      "r1_rect",
+      "r2_rect",
+      "r2_staggered",
+      "r3_rect",
+      "r3_staggered"
+    ],
+    "training_groups_metadata": [
+      "r1_rect",
+      "r2_rect",
+      "r2_staggered",
+      "r3_rect"
+    ],
+    "test_groups_metadata": [
+      "r3_staggered"
+    ],
+    "validation_groups_from_db": [
+      "r1_rect",
+      "r2_rect",
+      "r2_staggered",
+      "r3_rect"
+    ],
+    "verify_groups_from_db": [
+      "r3_staggered"
+    ],
+    "verify2_groups_from_db": [
+      "r3_staggered"
+    ],
+    "training_sample_ids_count": 32,
+    "training_ids_equal_FIT_plus_VAL": true,
+    "test_sample_ids_count": 4,
+    "possible_families_inside_raw_n_rows_box": [
+      "r1_rect",
+      "r1_staggered",
+      "r2_rect",
+      "r2_staggered",
+      "r3_rect",
+      "r3_staggered"
+    ],
+    "unseen_families_inside_raw_n_rows_box": [
+      "r1_staggered"
+    ],
+    "candidate_families_checked": {
+      "r2_staggered": {
+        "in_training_groups": true,
+        "in_test_groups": false,
+        "in_verify_groups": false,
+        "in_verify2_groups": false,
+        "in_any_v003_train_or_eval_split": true,
+        "eligible_as_unseen_in_domain_family": false
+      },
+      "r2_rect": {
+        "in_training_groups": true,
+        "in_test_groups": false,
+        "in_verify_groups": false,
+        "in_verify2_groups": false,
+        "in_any_v003_train_or_eval_split": true,
+        "eligible_as_unseen_in_domain_family": false
+      },
+      "r3_rect": {
+        "in_training_groups": true,
+        "in_test_groups": false,
+        "in_verify_groups": false,
+        "in_verify2_groups": false,
+        "in_any_v003_train_or_eval_split": true,
+        "eligible_as_unseen_in_domain_family": false
+      },
+      "r3_staggered": {
+        "in_training_groups": false,
+        "in_test_groups": true,
+        "in_verify_groups": true,
+        "in_verify2_groups": true,
+        "in_any_v003_train_or_eval_split": true,
+        "eligible_as_unseen_in_domain_family": false
+      },
+      "r1_rect": {
+        "in_training_groups": true,
+        "in_test_groups": false,
+        "in_verify_groups": false,
+        "in_verify2_groups": false,
+        "in_any_v003_train_or_eval_split": true,
+        "eligible_as_unseen_in_domain_family": false
+      },
+      "r1_staggered": {
+        "in_training_groups": false,
+        "in_test_groups": false,
+        "in_verify_groups": false,
+        "in_verify2_groups": false,
+        "in_any_v003_train_or_eval_split": false,
+        "eligible_as_unseen_in_domain_family": true
+      }
+    },
+    "layout_scan_note": "LAYOUT_SCAN: 12 rows, families ['r4_rect', 'r4_staggered', 'r5_rect', 'r5_staggered'], n_rows [4, 5], pad_width_mm [6.5]; outside the v003 raw domain (n_rows>3, pad_width 6.5>4.0) and not used in training/evaluation.",
+    "v003_models_table_readonly_status": "RELEASED_RESEARCH",
+    "models_table_versions_status": [
+      {
+        "version": "v001",
+        "status": "CANDIDATE",
+        "model_type": "bootstrap_ridge_poly2"
+      },
+      {
+        "version": "v002",
+        "status": "CANDIDATE",
+        "model_type": "gpr"
+      },
+      {
+        "version": "v003",
+        "status": "RELEASED_RESEARCH",
+        "model_type": "gpr"
+      }
+    ]
+  },
+  "family_selection": {
+    "chosen_family": "r1_staggered",
+    "why_unseen": "Absent from v003 training_groups, test_groups, VAL, VERIFY and VERIFY2; it is the only family label among the 6 possible (n_rows in [1,3] x {rect, staggered}) inside the raw box that never appears in any v003 train/eval split.",
+    "rejected_example_families": "r2_staggered, r2_rect, r3_rect are present in v003 training_groups (and DB FIT/VAL rows); r3_staggered is the held-out TEST/VERIFY/VERIFY2 family; r1_rect is in training.",
+    "degeneracy_note": "n_rows=1 means only row 0 exists; FemmViaCoupon.positions_m shifts odd rows only, so pattern='staggered' produces exactly the same hole coordinates as 'rect' for the same (n_cols, pitch_x). The raw design key and feature 'staggered' still differ, so the metadata domain admits the unobserved joint combination (staggered=1, n_rows=1) via marginal per-feature boxes.",
+    "new_layout_rationale": "DB r1 layouts use (n_cols, pitch_x) pairs (2,1.0), (2,1.2), (3,1.0), (3,1.2), (3,1.4), (4,1.0), (4,1.2); the chosen r1_staggered points use (2,1.4) and (4,1.3) with no physical-hash or hole-layout match in any DB L2 row.",
+    "within_family_unseen_combination_control": "P3 r2_rect 2x4 rect pitch 1.4x1.2 mm (8 vias): family r2_rect is in training, but this exact (n_rows, n_cols, pattern, pitch_x, pitch_y) combination is absent from every split/DB row; it is a non-degenerate boundary control at raw max pitch_x/pitch_y and n_cols."
+  },
+  "designs": [
+    {
+      "point_id": "P1",
+      "role": "unseen_family_in_domain",
+      "family": "r1_staggered",
+      "coupon_id": "v016-r1c2-staggered-p1.4x1.2",
+      "params": {
+        "n_rows": 1,
+        "n_cols": 2,
+        "n_vias": 2,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.4,
+        "pitch_y_mm": 1.2,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "rationale": "r1_staggered is absent from v003 training/test/validation/VERIFY/VERIFY2 families; (n_cols=2, pitch_x=1.4) is also absent from every DB r1 layout. n_rows=1 makes staggering a geometric no-op (row 0 is even) while the feature 'staggered' is 1, probing the unobserved joint combination (staggered=1, n_rows=1).",
+      "physical_design_hash": "bcaa6891ac6e9a600d7b65466c9c12e887a6d65df34fcbf74c28136c7cc68216",
+      "hole_layout_signature": "ef7f9c7b3aa77444bdcfd0e94054bc5758434a77e5a031ab079aab42d93973ed",
+      "uniqueness": {
+        "db_physical_design_matches": [],
+        "db_geometry_layout_matches": [],
+        "unique_physical_design_vs_db": true,
+        "unique_hole_layout_vs_db": true,
+        "unique_among_v016_points": true,
+        "family_in_training_groups": false,
+        "family_in_test_groups": false,
+        "family_in_any_v003_train_or_eval_split": false
+      },
+      "geometry_validation": {
+        "coupon_dataclass_constructed": true,
+        "checks": {
+          "pattern_is_rect_or_staggered": true,
+          "finished_diameter_lt_both_pitches": true,
+          "hole_to_hole_web_mm": 0.9,
+          "hole_to_hole_web_ge_0p20mm": true,
+          "array_span_y_mm": 0.0,
+          "array_plus_hole_plus_margin_fits_pad_width": true,
+          "inlet_long_enough": true,
+          "edge_margin_large_enough": true,
+          "hole_count_equals_n_rows_x_n_cols": true
+        },
+        "all_geometry_checks_pass": true,
+        "layout": {
+          "length_x_mm": 5.6,
+          "width_y_mm": 4.0,
+          "depth_mm": 0.034999999999999996,
+          "n_holes": 2,
+          "holes": [
+            {
+              "row": 0,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 2.0
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "x_mm": 4.4,
+              "y_mm": 2.0
+            }
+          ]
+        },
+        "design_echo_matches_requested": {
+          "n_rows": 1,
+          "n_cols": 2,
+          "pattern": "staggered",
+          "pitch_x_mm": 1.4,
+          "pitch_y_mm": 1.2,
+          "finished_diameter_mm": 0.3,
+          "plating_um": 25.0,
+          "barrel_length_mm": 1.6,
+          "inlet_length_mm": 3.0,
+          "pad_width_mm": 4.0,
+          "edge_margin_mm": 1.2,
+          "copper_thickness_um": 35.0,
+          "temp_c": 20.0
+        },
+        "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+      },
+      "femm": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "solver": "FEMM current-flow (csolv) 2-D planar",
+        "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+        "tier": "L2_FEMM_2D",
+        "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+        "femm_environment": {
+          "available": true,
+          "pyfemm_version": "0.1.4",
+          "error": null
+        },
+        "started_at_utc": "2026-12-28T13:30:57+00:00",
+        "finished_at_utc": "2026-12-28T13:30:58+00:00",
+        "elapsed_s": 0.9807058000005782,
+        "settings": {
+          "frequency_hz": 0.0,
+          "depth_mm": 0.034999999999999996,
+          "precision": 1e-09,
+          "min_angle_deg": 25.0,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "conductivity_s_per_m": 58004640.37122969,
+          "rho_effective_ohm_m": 1.724e-08,
+          "temp_c": 20.0,
+          "inlet_conductor": "IN prescribed total current",
+          "via_conductor": "V1..VN fixed 0 V grouped per hole",
+          "outer_other_edges": "natural zero-normal-current",
+          "block_integral_type": 0,
+          "plane": "2D planar"
+        },
+        "mesh": {
+          "reported_nodes": 3946,
+          "reported_elements": 7661,
+          "mesh_size_m": 0.00015,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "note": "node/element counts read from FEMM co_numnodes/co_numelements; mesh-size convergence checked by run_mesh_convergence()"
+        },
+        "problem_info": [
+          0,
+          0,
+          3.5e-05,
+          0.001
+        ],
+        "analytical": {
+          "n_vias": 2.0,
+          "via_barrel_area_m2": 2.5525440310417068e-08,
+          "single_via_r_dc_ohm": 0.0010806473723684532,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_ideal_equal_share_ohm": 0.0005403236861842266,
+          "r_total_ideal_equal_share_ohm": 0.0009097522576127981
+        },
+        "metrics": {
+          "geometry_factor_total": 1.209821310076108,
+          "geometry_factor_sheet": 1.2229893491762711,
+          "sharing_factor": 1.2008180958960244,
+          "p_sheet_w": 0.0004518072081385482,
+          "r_sheet_eff_ohm": 0.0004518072081385482,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_eff_ohm": 0.0006488304600112641,
+          "r_barrel_ideal_ohm": 0.0005403236861842266,
+          "r_total_eff_ohm": 0.0011006376681498122,
+          "r_total_ideal_ohm": 0.0009097522576127981,
+          "i_total_a": 1.0,
+          "i_in_a": 1.0,
+          "i_in_residual_rel": 0.0,
+          "kcl_via_residual_rel": 5.384581669432009e-14,
+          "sum_via_current_a": 0.9999999999999462,
+          "via_current_min_a": 0.2759363394612754,
+          "via_current_max_a": 0.7240636605386708,
+          "via_current_mean_a": 0.4999999999999731,
+          "via_current_std_a": 0.2240636605386977,
+          "via_current_max_over_mean": 1.4481273210774195,
+          "via_current_min_over_mean": 0.5518726789225805
+        },
+        "via_currents_a": [
+          0.7240636605386708,
+          0.2759363394612754
+        ],
+        "raw_files_present_after_solve": [
+          "v016-r1c2-staggered-p1.4x1.2.anc",
+          "v016-r1c2-staggered-p1.4x1.2.fec",
+          "v016-r1c2-staggered-p1.4x1.2.json"
+        ],
+        "kcl": {
+          "current_residual_limit": 1e-05,
+          "kcl_residual_limit": 1e-05,
+          "current_residual_pass": true,
+          "kcl_residual_pass": true
+        },
+        "mesh_check_note": "status PASSED/converged means the linear solve completed with balanced currents; numerical mesh convergence is not separately checked for these single points (default mesh 0.15 mm / arc 12 deg applied).",
+        "limitations": [
+          "DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss.",
+          "2-D planar sheet: no 3-D via barrel geometry, pad/antipad capacitance or temperature rise.",
+          "Ideal fixed 0 V via electrodes; external interconnect impedance is not included.",
+          "Geometry not manufacturing-released; FEMM/DRC passing does not imply insulation or thermal qualification."
+        ]
+      },
+      "v003_evaluation": {
+        "model_id": "via-coupon-kgeom-dc",
+        "version": "v003",
+        "model_type": "gpr",
+        "model_dir": "artifacts/models/via-coupon-kgeom-dc/v003",
+        "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+        "loaded_read_only": true,
+        "refit": false,
+        "feature_names": [
+          "inv_sqrt_n",
+          "log_n",
+          "staggered",
+          "n_rows",
+          "d_over_px",
+          "d_over_py",
+          "px_over_py",
+          "inlet_over_width"
+        ],
+        "query_features": {
+          "inv_sqrt_n": 0.7071067811865475,
+          "log_n": 0.6931471805599453,
+          "staggered": 1.0,
+          "n_rows": 1.0,
+          "d_over_px": 0.2142857142857143,
+          "d_over_py": 0.25,
+          "px_over_py": 1.1666666666666667,
+          "inlet_over_width": 0.75
+        },
+        "feature_domain": {
+          "in_domain": true,
+          "outside_z": 0.0,
+          "outside_z_limit": 1.0,
+          "outside_features": [],
+          "outside_feature_details": [],
+          "metadata_feature_bounds_match_training": true,
+          "n_training_samples_used": 32
+        },
+        "raw_param_domain": {
+          "in_domain": true,
+          "outside": [],
+          "n_outside": 0,
+          "details": {},
+          "bounds": {
+            "n_rows": {
+              "min": 1.0,
+              "max": 3.0
+            },
+            "n_cols": {
+              "min": 2.0,
+              "max": 4.0
+            },
+            "pitch_x_mm": {
+              "min": 1.0,
+              "max": 1.4
+            },
+            "pitch_y_mm": {
+              "min": 1.0,
+              "max": 1.2
+            },
+            "finished_diameter_mm": {
+              "min": 0.3,
+              "max": 0.3
+            },
+            "plating_um": {
+              "min": 25.0,
+              "max": 25.0
+            },
+            "barrel_length_mm": {
+              "min": 1.6,
+              "max": 1.6
+            },
+            "inlet_length_mm": {
+              "min": 3.0,
+              "max": 3.0
+            },
+            "pad_width_mm": {
+              "min": 4.0,
+              "max": 4.0
+            },
+            "edge_margin_mm": {
+              "min": 1.2,
+              "max": 1.2
+            },
+            "copper_thickness_um": {
+              "min": 35.0,
+              "max": 35.0
+            },
+            "temp_c": {
+              "min": 20.0,
+              "max": 20.0
+            }
+          },
+          "abs_tol": 1e-09
+        },
+        "in_domain": true,
+        "decision": "IN_DOMAIN",
+        "fallback_to_real_simulation": false,
+        "hard_prediction": {
+          "k_geom_pred": 1.2635402195542844,
+          "k_geom_std": 0.04147178145763445,
+          "would_be_used": true,
+          "prediction_status": "FROZEN_V003_IN_DOMAIN_PREDICTION_RESEARCH_ONLY",
+          "usable_for_design": false,
+          "k_geom_target_femm": 1.209821310076108,
+          "abs_error": 0.05371890947817648,
+          "signed_error": 0.05371890947817648,
+          "rel_error": 0.0444023501907047,
+          "rel_error_pct": 4.44023501907047,
+          "signed_z_score_vs_gpr_std": 1.2953123205727997,
+          "abs_z_score_vs_gpr_std": 1.2953123205727997,
+          "within_2pct_tolerance": false,
+          "in_domain_large_deviation": true,
+          "domain_gate_failure": true,
+          "note": "Frozen v003 hard prediction returned because in_domain=True; research-only correction (NOT_RELEASED), not a hardware-design prediction. A large deviation beyond the 2% tolerance is reported as an in-domain gate loophole, not hidden."
+        },
+        "point_verdict": "IN_DOMAIN_LARGE_DEVIATION",
+        "rect_twin_observation": {
+          "note": "Model-only rect twin: same n_rows=1, n_cols, pitch_x, pitch_y and material inputs with pattern='rect'. For n_rows=1 FemmViaCoupon.positions_m applies no stagger shift, so the FEMM hole layout is identical to the staggered query; only the 8-D feature 'staggered' changes 1 -> 0. No separate FEMM solve is needed.",
+          "params": {
+            "n_rows": 1,
+            "n_cols": 2,
+            "n_vias": 2,
+            "pattern": "rect",
+            "pitch_x_mm": 1.4,
+            "pitch_y_mm": 1.2,
+            "finished_diameter_mm": 0.3,
+            "plating_um": 25.0,
+            "barrel_length_mm": 1.6,
+            "inlet_length_mm": 3.0,
+            "pad_width_mm": 4.0,
+            "edge_margin_mm": 1.2,
+            "copper_thickness_um": 35.0,
+            "temp_c": 20.0
+          },
+          "physical_design_hash": "c5ad8246c5ba0118591f901ab47e11061cc42f298f9685af8750a6762d317c2b",
+          "db_physical_design_matches": [],
+          "hole_layout_identical_to_staggered_query": true,
+          "in_domain": true,
+          "k_geom_pred": 1.2138992994531717,
+          "k_geom_std": 0.0044250101888056075,
+          "delta_k_pred_staggered_minus_rect": 0.04964092010111276
+        }
+      }
+    },
+    {
+      "point_id": "P2",
+      "role": "unseen_family_in_domain",
+      "family": "r1_staggered",
+      "coupon_id": "v016-r1c4-staggered-p1.3x1.1",
+      "params": {
+        "n_rows": 1,
+        "n_cols": 4,
+        "n_vias": 4,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.3,
+        "pitch_y_mm": 1.1,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "rationale": "Second r1_staggered point with different n_cols and non-grid pitches inside the raw bounds (px 1.3 in [1.0,1.4], py 1.1 in [1.0,1.2]); (n_cols=4, pitch_x=1.3) is absent from all DB r1 layouts, so the 4-via hole layout is also new.",
+      "physical_design_hash": "e1099f30ba36af69f5bbc6bb38fe6ac97c7afd126efb091560f2c5547e2a7e5d",
+      "hole_layout_signature": "642b9f4421577005c99c1eaaa30362b009ad43bfe7b2407a505a84fdee7cf0d7",
+      "uniqueness": {
+        "db_physical_design_matches": [],
+        "db_geometry_layout_matches": [],
+        "unique_physical_design_vs_db": true,
+        "unique_hole_layout_vs_db": true,
+        "unique_among_v016_points": true,
+        "family_in_training_groups": false,
+        "family_in_test_groups": false,
+        "family_in_any_v003_train_or_eval_split": false
+      },
+      "geometry_validation": {
+        "coupon_dataclass_constructed": true,
+        "checks": {
+          "pattern_is_rect_or_staggered": true,
+          "finished_diameter_lt_both_pitches": true,
+          "hole_to_hole_web_mm": 0.8,
+          "hole_to_hole_web_ge_0p20mm": true,
+          "array_span_y_mm": 0.0,
+          "array_plus_hole_plus_margin_fits_pad_width": true,
+          "inlet_long_enough": true,
+          "edge_margin_large_enough": true,
+          "hole_count_equals_n_rows_x_n_cols": true
+        },
+        "all_geometry_checks_pass": true,
+        "layout": {
+          "length_x_mm": 8.100000000000001,
+          "width_y_mm": 4.0,
+          "depth_mm": 0.034999999999999996,
+          "n_holes": 4,
+          "holes": [
+            {
+              "row": 0,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 2.0
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "x_mm": 4.3,
+              "y_mm": 2.0
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "x_mm": 5.6000000000000005,
+              "y_mm": 2.0
+            },
+            {
+              "row": 0,
+              "col": 3,
+              "x_mm": 6.9,
+              "y_mm": 2.0
+            }
+          ]
+        },
+        "design_echo_matches_requested": {
+          "n_rows": 1,
+          "n_cols": 4,
+          "pattern": "staggered",
+          "pitch_x_mm": 1.3,
+          "pitch_y_mm": 1.1,
+          "finished_diameter_mm": 0.3,
+          "plating_um": 25.0,
+          "barrel_length_mm": 1.6,
+          "inlet_length_mm": 3.0,
+          "pad_width_mm": 4.0,
+          "edge_margin_mm": 1.2,
+          "copper_thickness_um": 35.0,
+          "temp_c": 20.0
+        },
+        "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+      },
+      "femm": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "solver": "FEMM current-flow (csolv) 2-D planar",
+        "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+        "tier": "L2_FEMM_2D",
+        "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+        "femm_environment": {
+          "available": true,
+          "pyfemm_version": "0.1.4",
+          "error": null
+        },
+        "started_at_utc": "2026-12-28T13:30:58+00:00",
+        "finished_at_utc": "2026-12-28T13:30:59+00:00",
+        "elapsed_s": 1.0879178000614047,
+        "settings": {
+          "frequency_hz": 0.0,
+          "depth_mm": 0.034999999999999996,
+          "precision": 1e-09,
+          "min_angle_deg": 25.0,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "conductivity_s_per_m": 58004640.37122969,
+          "rho_effective_ohm_m": 1.724e-08,
+          "temp_c": 20.0,
+          "inlet_conductor": "IN prescribed total current",
+          "via_conductor": "V1..VN fixed 0 V grouped per hole",
+          "outer_other_edges": "natural zero-normal-current",
+          "block_integral_type": 0,
+          "plane": "2D planar"
+        },
+        "mesh": {
+          "reported_nodes": 3628,
+          "reported_elements": 7044,
+          "mesh_size_m": 0.00015,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "note": "node/element counts read from FEMM co_numnodes/co_numelements; mesh-size convergence checked by run_mesh_convergence()"
+        },
+        "problem_info": [
+          0,
+          0,
+          3.5e-05,
+          0.001
+        ],
+        "analytical": {
+          "n_vias": 4.0,
+          "via_barrel_area_m2": 2.5525440310417068e-08,
+          "single_via_r_dc_ohm": 0.0010806473723684532,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_ideal_equal_share_ohm": 0.0002701618430921133,
+          "r_total_ideal_equal_share_ohm": 0.0006395904145206848
+        },
+        "metrics": {
+          "geometry_factor_total": 1.5702595690333747,
+          "geometry_factor_sheet": 1.2090939723339906,
+          "sharing_factor": 2.064129794786569,
+          "p_sheet_w": 0.0004466738589222429,
+          "r_sheet_eff_ohm": 0.0004466738589222429,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_eff_ohm": 0.0005576491097408851,
+          "r_barrel_ideal_ohm": 0.0002701618430921133,
+          "r_total_eff_ohm": 0.001004322968663128,
+          "r_total_ideal_ohm": 0.0006395904145206848,
+          "i_total_a": 1.0,
+          "i_in_a": 1.0,
+          "i_in_residual_rel": 0.0,
+          "kcl_via_residual_rel": 3.397282455352979e-14,
+          "sum_via_current_a": 1.000000000000034,
+          "via_current_min_a": 0.03967988008574304,
+          "via_current_max_a": 0.6848468838984476,
+          "via_current_mean_a": 0.2500000000000085,
+          "via_current_std_a": 0.2578916675159651,
+          "via_current_max_over_mean": 2.739387535593697,
+          "via_current_min_over_mean": 0.15871952034296677
+        },
+        "via_currents_a": [
+          0.6848468838984476,
+          0.1989736556041522,
+          0.07649958041169114,
+          0.03967988008574304
+        ],
+        "raw_files_present_after_solve": [
+          "v016-r1c4-staggered-p1.3x1.1.anc",
+          "v016-r1c4-staggered-p1.3x1.1.fec",
+          "v016-r1c4-staggered-p1.3x1.1.json"
+        ],
+        "kcl": {
+          "current_residual_limit": 1e-05,
+          "kcl_residual_limit": 1e-05,
+          "current_residual_pass": true,
+          "kcl_residual_pass": true
+        },
+        "mesh_check_note": "status PASSED/converged means the linear solve completed with balanced currents; numerical mesh convergence is not separately checked for these single points (default mesh 0.15 mm / arc 12 deg applied).",
+        "limitations": [
+          "DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss.",
+          "2-D planar sheet: no 3-D via barrel geometry, pad/antipad capacitance or temperature rise.",
+          "Ideal fixed 0 V via electrodes; external interconnect impedance is not included.",
+          "Geometry not manufacturing-released; FEMM/DRC passing does not imply insulation or thermal qualification."
+        ]
+      },
+      "v003_evaluation": {
+        "model_id": "via-coupon-kgeom-dc",
+        "version": "v003",
+        "model_type": "gpr",
+        "model_dir": "artifacts/models/via-coupon-kgeom-dc/v003",
+        "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+        "loaded_read_only": true,
+        "refit": false,
+        "feature_names": [
+          "inv_sqrt_n",
+          "log_n",
+          "staggered",
+          "n_rows",
+          "d_over_px",
+          "d_over_py",
+          "px_over_py",
+          "inlet_over_width"
+        ],
+        "query_features": {
+          "inv_sqrt_n": 0.5,
+          "log_n": 1.3862943611198906,
+          "staggered": 1.0,
+          "n_rows": 1.0,
+          "d_over_px": 0.23076923076923075,
+          "d_over_py": 0.2727272727272727,
+          "px_over_py": 1.1818181818181817,
+          "inlet_over_width": 0.75
+        },
+        "feature_domain": {
+          "in_domain": true,
+          "outside_z": 0.0,
+          "outside_z_limit": 1.0,
+          "outside_features": [],
+          "outside_feature_details": [],
+          "metadata_feature_bounds_match_training": true,
+          "n_training_samples_used": 32
+        },
+        "raw_param_domain": {
+          "in_domain": true,
+          "outside": [],
+          "n_outside": 0,
+          "details": {},
+          "bounds": {
+            "n_rows": {
+              "min": 1.0,
+              "max": 3.0
+            },
+            "n_cols": {
+              "min": 2.0,
+              "max": 4.0
+            },
+            "pitch_x_mm": {
+              "min": 1.0,
+              "max": 1.4
+            },
+            "pitch_y_mm": {
+              "min": 1.0,
+              "max": 1.2
+            },
+            "finished_diameter_mm": {
+              "min": 0.3,
+              "max": 0.3
+            },
+            "plating_um": {
+              "min": 25.0,
+              "max": 25.0
+            },
+            "barrel_length_mm": {
+              "min": 1.6,
+              "max": 1.6
+            },
+            "inlet_length_mm": {
+              "min": 3.0,
+              "max": 3.0
+            },
+            "pad_width_mm": {
+              "min": 4.0,
+              "max": 4.0
+            },
+            "edge_margin_mm": {
+              "min": 1.2,
+              "max": 1.2
+            },
+            "copper_thickness_um": {
+              "min": 35.0,
+              "max": 35.0
+            },
+            "temp_c": {
+              "min": 20.0,
+              "max": 20.0
+            }
+          },
+          "abs_tol": 1e-09
+        },
+        "in_domain": true,
+        "decision": "IN_DOMAIN",
+        "fallback_to_real_simulation": false,
+        "hard_prediction": {
+          "k_geom_pred": 1.6444827097235482,
+          "k_geom_std": 0.043735687616468524,
+          "would_be_used": true,
+          "prediction_status": "FROZEN_V003_IN_DOMAIN_PREDICTION_RESEARCH_ONLY",
+          "usable_for_design": false,
+          "k_geom_target_femm": 1.5702595690333747,
+          "abs_error": 0.07422314069017344,
+          "signed_error": 0.07422314069017344,
+          "rel_error": 0.0472680709316511,
+          "rel_error_pct": 4.72680709316511,
+          "signed_z_score_vs_gpr_std": 1.6970841144892614,
+          "abs_z_score_vs_gpr_std": 1.6970841144892614,
+          "within_2pct_tolerance": false,
+          "in_domain_large_deviation": true,
+          "domain_gate_failure": true,
+          "note": "Frozen v003 hard prediction returned because in_domain=True; research-only correction (NOT_RELEASED), not a hardware-design prediction. A large deviation beyond the 2% tolerance is reported as an in-domain gate loophole, not hidden."
+        },
+        "point_verdict": "IN_DOMAIN_LARGE_DEVIATION",
+        "rect_twin_observation": {
+          "note": "Model-only rect twin: same n_rows=1, n_cols, pitch_x, pitch_y and material inputs with pattern='rect'. For n_rows=1 FemmViaCoupon.positions_m applies no stagger shift, so the FEMM hole layout is identical to the staggered query; only the 8-D feature 'staggered' changes 1 -> 0. No separate FEMM solve is needed.",
+          "params": {
+            "n_rows": 1,
+            "n_cols": 4,
+            "n_vias": 4,
+            "pattern": "rect",
+            "pitch_x_mm": 1.3,
+            "pitch_y_mm": 1.1,
+            "finished_diameter_mm": 0.3,
+            "plating_um": 25.0,
+            "barrel_length_mm": 1.6,
+            "inlet_length_mm": 3.0,
+            "pad_width_mm": 4.0,
+            "edge_margin_mm": 1.2,
+            "copper_thickness_um": 35.0,
+            "temp_c": 20.0
+          },
+          "physical_design_hash": "4fa719296c535087ce29ba595fd968d9660261e886fe0dc6d16e69dae0a5efb2",
+          "db_physical_design_matches": [],
+          "hole_layout_identical_to_staggered_query": true,
+          "in_domain": true,
+          "k_geom_pred": 1.5696220797938891,
+          "k_geom_std": 0.020784862475380795,
+          "delta_k_pred_staggered_minus_rect": 0.07486062992965903
+        }
+      }
+    },
+    {
+      "point_id": "P3",
+      "role": "within_family_unseen_combination_control",
+      "family": "r2_rect",
+      "coupon_id": "v016-r2c4-rect-p1.4x1.2",
+      "params": {
+        "n_rows": 2,
+        "n_cols": 4,
+        "n_vias": 8,
+        "pattern": "rect",
+        "pitch_x_mm": 1.4,
+        "pitch_y_mm": 1.2,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "rationale": "8-via control: family r2_rect is in v003 training, but the specific combination (n_rows=2, n_cols=4, rect, px=1.4, py=1.2) is absent from every split and every DB L2 row. It tests a non-degenerate within-family boundary combination to separate a general boundary/FEMM problem from the unseen r1_staggered family.",
+      "physical_design_hash": "fd6e3302f012194b740f946e6ac1e6a0f218ee88dc37ade294ed972f875d7434",
+      "hole_layout_signature": "a62bc58d2fc5d43666e016c0813c0fa7f34ef08a5e5fcf0b5d1e6d91ca66535b",
+      "uniqueness": {
+        "db_physical_design_matches": [],
+        "db_geometry_layout_matches": [],
+        "unique_physical_design_vs_db": true,
+        "unique_hole_layout_vs_db": true,
+        "unique_among_v016_points": true,
+        "family_in_training_groups": true,
+        "family_in_test_groups": false,
+        "family_in_any_v003_train_or_eval_split": true
+      },
+      "geometry_validation": {
+        "coupon_dataclass_constructed": true,
+        "checks": {
+          "pattern_is_rect_or_staggered": true,
+          "finished_diameter_lt_both_pitches": true,
+          "hole_to_hole_web_mm": 0.9,
+          "hole_to_hole_web_ge_0p20mm": true,
+          "array_span_y_mm": 1.2,
+          "array_plus_hole_plus_margin_fits_pad_width": true,
+          "inlet_long_enough": true,
+          "edge_margin_large_enough": true,
+          "hole_count_equals_n_rows_x_n_cols": true
+        },
+        "all_geometry_checks_pass": true,
+        "layout": {
+          "length_x_mm": 8.4,
+          "width_y_mm": 4.0,
+          "depth_mm": 0.034999999999999996,
+          "n_holes": 8,
+          "holes": [
+            {
+              "row": 0,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 1.4000000000000001
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "x_mm": 4.4,
+              "y_mm": 1.4000000000000001
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "x_mm": 5.8,
+              "y_mm": 1.4000000000000001
+            },
+            {
+              "row": 0,
+              "col": 3,
+              "x_mm": 7.2,
+              "y_mm": 1.4000000000000001
+            },
+            {
+              "row": 1,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 2.6
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "x_mm": 4.4,
+              "y_mm": 2.6
+            },
+            {
+              "row": 1,
+              "col": 2,
+              "x_mm": 5.8,
+              "y_mm": 2.6
+            },
+            {
+              "row": 1,
+              "col": 3,
+              "x_mm": 7.2,
+              "y_mm": 2.6
+            }
+          ]
+        },
+        "design_echo_matches_requested": {
+          "n_rows": 2,
+          "n_cols": 4,
+          "pattern": "rect",
+          "pitch_x_mm": 1.4,
+          "pitch_y_mm": 1.2,
+          "finished_diameter_mm": 0.3,
+          "plating_um": 25.0,
+          "barrel_length_mm": 1.6,
+          "inlet_length_mm": 3.0,
+          "pad_width_mm": 4.0,
+          "edge_margin_mm": 1.2,
+          "copper_thickness_um": 35.0,
+          "temp_c": 20.0
+        },
+        "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+      },
+      "femm": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "solver": "FEMM current-flow (csolv) 2-D planar",
+        "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+        "tier": "L2_FEMM_2D",
+        "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+        "femm_environment": {
+          "available": true,
+          "pyfemm_version": "0.1.4",
+          "error": null
+        },
+        "started_at_utc": "2026-12-28T13:30:59+00:00",
+        "finished_at_utc": "2026-12-28T13:31:00+00:00",
+        "elapsed_s": 1.2458692998625338,
+        "settings": {
+          "frequency_hz": 0.0,
+          "depth_mm": 0.034999999999999996,
+          "precision": 1e-09,
+          "min_angle_deg": 25.0,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "conductivity_s_per_m": 58004640.37122969,
+          "rho_effective_ohm_m": 1.724e-08,
+          "temp_c": 20.0,
+          "inlet_conductor": "IN prescribed total current",
+          "via_conductor": "V1..VN fixed 0 V grouped per hole",
+          "outer_other_edges": "natural zero-normal-current",
+          "block_integral_type": 0,
+          "plane": "2D planar"
+        },
+        "mesh": {
+          "reported_nodes": 4000,
+          "reported_elements": 7791,
+          "mesh_size_m": 0.00015,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "note": "node/element counts read from FEMM co_numnodes/co_numelements; mesh-size convergence checked by run_mesh_convergence()"
+        },
+        "problem_info": [
+          0,
+          0,
+          3.5e-05,
+          0.001
+        ],
+        "analytical": {
+          "n_vias": 8.0,
+          "via_barrel_area_m2": 2.5525440310417068e-08,
+          "single_via_r_dc_ohm": 0.0010806473723684532,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_ideal_equal_share_ohm": 0.00013508092154605666,
+          "r_total_ideal_equal_share_ohm": 0.0005045094929746281
+        },
+        "metrics": {
+          "geometry_factor_total": 1.5665839830948138,
+          "geometry_factor_sheet": 1.0778433237021037,
+          "sharing_factor": 2.9032254683022245,
+          "p_sheet_w": 0.0003981861192990915,
+          "r_sheet_eff_ohm": 0.0003981861192990915,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_eff_ohm": 0.00039217037171424636,
+          "r_barrel_ideal_ohm": 0.00013508092154605666,
+          "r_total_eff_ohm": 0.0007903564910133379,
+          "r_total_ideal_ohm": 0.0005045094929746281,
+          "i_total_a": 1.0,
+          "i_in_a": 1.0,
+          "i_in_residual_rel": 0.0,
+          "kcl_via_residual_rel": 4.0523140398818214e-14,
+          "sum_via_current_a": 0.9999999999999595,
+          "via_current_min_a": 0.003522837684816524,
+          "via_current_max_a": 0.4214542772649412,
+          "via_current_mean_a": 0.12499999999999493,
+          "via_current_std_a": 0.17244679742523444,
+          "via_current_max_over_mean": 3.3716342181196666,
+          "via_current_min_over_mean": 0.028182701478533332
+        },
+        "via_currents_a": [
+          0.4214542772649412,
+          0.06225359798269907,
+          0.01301153521813921,
+          0.003522837684816524,
+          0.4209013579917717,
+          0.06230794345766285,
+          0.01302271097947438,
+          0.003525739420454573
+        ],
+        "raw_files_present_after_solve": [
+          "v016-r2c4-rect-p1.4x1.2.anc",
+          "v016-r2c4-rect-p1.4x1.2.fec",
+          "v016-r2c4-rect-p1.4x1.2.json"
+        ],
+        "kcl": {
+          "current_residual_limit": 1e-05,
+          "kcl_residual_limit": 1e-05,
+          "current_residual_pass": true,
+          "kcl_residual_pass": true
+        },
+        "mesh_check_note": "status PASSED/converged means the linear solve completed with balanced currents; numerical mesh convergence is not separately checked for these single points (default mesh 0.15 mm / arc 12 deg applied).",
+        "limitations": [
+          "DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss.",
+          "2-D planar sheet: no 3-D via barrel geometry, pad/antipad capacitance or temperature rise.",
+          "Ideal fixed 0 V via electrodes; external interconnect impedance is not included.",
+          "Geometry not manufacturing-released; FEMM/DRC passing does not imply insulation or thermal qualification."
+        ]
+      },
+      "v003_evaluation": {
+        "model_id": "via-coupon-kgeom-dc",
+        "version": "v003",
+        "model_type": "gpr",
+        "model_dir": "artifacts/models/via-coupon-kgeom-dc/v003",
+        "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+        "loaded_read_only": true,
+        "refit": false,
+        "feature_names": [
+          "inv_sqrt_n",
+          "log_n",
+          "staggered",
+          "n_rows",
+          "d_over_px",
+          "d_over_py",
+          "px_over_py",
+          "inlet_over_width"
+        ],
+        "query_features": {
+          "inv_sqrt_n": 0.35355339059327373,
+          "log_n": 2.0794415416798357,
+          "staggered": 0.0,
+          "n_rows": 2.0,
+          "d_over_px": 0.2142857142857143,
+          "d_over_py": 0.25,
+          "px_over_py": 1.1666666666666667,
+          "inlet_over_width": 0.75
+        },
+        "feature_domain": {
+          "in_domain": true,
+          "outside_z": 0.0,
+          "outside_z_limit": 1.0,
+          "outside_features": [],
+          "outside_feature_details": [],
+          "metadata_feature_bounds_match_training": true,
+          "n_training_samples_used": 32
+        },
+        "raw_param_domain": {
+          "in_domain": true,
+          "outside": [],
+          "n_outside": 0,
+          "details": {},
+          "bounds": {
+            "n_rows": {
+              "min": 1.0,
+              "max": 3.0
+            },
+            "n_cols": {
+              "min": 2.0,
+              "max": 4.0
+            },
+            "pitch_x_mm": {
+              "min": 1.0,
+              "max": 1.4
+            },
+            "pitch_y_mm": {
+              "min": 1.0,
+              "max": 1.2
+            },
+            "finished_diameter_mm": {
+              "min": 0.3,
+              "max": 0.3
+            },
+            "plating_um": {
+              "min": 25.0,
+              "max": 25.0
+            },
+            "barrel_length_mm": {
+              "min": 1.6,
+              "max": 1.6
+            },
+            "inlet_length_mm": {
+              "min": 3.0,
+              "max": 3.0
+            },
+            "pad_width_mm": {
+              "min": 4.0,
+              "max": 4.0
+            },
+            "edge_margin_mm": {
+              "min": 1.2,
+              "max": 1.2
+            },
+            "copper_thickness_um": {
+              "min": 35.0,
+              "max": 35.0
+            },
+            "temp_c": {
+              "min": 20.0,
+              "max": 20.0
+            }
+          },
+          "abs_tol": 1e-09
+        },
+        "in_domain": true,
+        "decision": "IN_DOMAIN",
+        "fallback_to_real_simulation": false,
+        "hard_prediction": {
+          "k_geom_pred": 1.566131243471135,
+          "k_geom_std": 0.0018037142976620388,
+          "would_be_used": true,
+          "prediction_status": "FROZEN_V003_IN_DOMAIN_PREDICTION_RESEARCH_ONLY",
+          "usable_for_design": false,
+          "k_geom_target_femm": 1.5665839830948138,
+          "abs_error": 0.0004527396236788661,
+          "signed_error": -0.0004527396236788661,
+          "rel_error": 0.0002889979908925605,
+          "rel_error_pct": 0.028899799089256047,
+          "signed_z_score_vs_gpr_std": -0.2510040665895391,
+          "abs_z_score_vs_gpr_std": 0.2510040665895391,
+          "within_2pct_tolerance": true,
+          "in_domain_large_deviation": false,
+          "domain_gate_failure": false,
+          "note": "Frozen v003 hard prediction returned because in_domain=True; research-only correction (NOT_RELEASED), not a hardware-design prediction. A large deviation beyond the 2% tolerance is reported as an in-domain gate loophole, not hidden."
+        },
+        "point_verdict": "IN_DOMAIN_PASS"
+      }
+    }
+  ],
+  "uniqueness_summary": {
+    "all_points_unique_physical_hash_vs_db": true,
+    "all_points_unique_hole_layout_vs_db": true,
+    "all_points_mutually_unique": true,
+    "note": "Each point was checked against all PASSED L2 FEMM rows in the main DB by (a) canonical physical_design_hash over RAW_DOMAIN_PARAMS + pattern and (b) hole-layout signature (Lx, Wy, depth, hole x/y coordinates, pattern-label free). All three points are unique on both checks and mutually distinct."
+  },
+  "raw_cleanup": {
+    "raw_dir": "<TEMP>/femm_independent_family_tmp/",
+    "files": [
+      {
+        "path": "v016-r1c2-staggered-p1.4x1.2.anc",
+        "size_bytes": 392947,
+        "sha256": "abd8707eba3c5ec874fd3f98439145d3457e3ee7595e5e399d9160b11a2927ee"
+      },
+      {
+        "path": "v016-r1c2-staggered-p1.4x1.2.fec",
+        "size_bytes": 1744,
+        "sha256": "742efe25a2076112abc81f29be936c7174dd5370020b074b8374c94372d2e0b9"
+      },
+      {
+        "path": "v016-r1c2-staggered-p1.4x1.2.json",
+        "size_bytes": 4715,
+        "sha256": "7f8fcb2ddcdd438b16dfba47e9bff6615f271930bb0f1490339e4bdaaad2ec42"
+      },
+      {
+        "path": "v016-r1c4-staggered-p1.3x1.1.anc",
+        "size_bytes": 359206,
+        "sha256": "0734a991dbe4a7c691d8ffc9f46160cc8f5207ef75f8467cf83ad8b381df5ac5"
+      },
+      {
+        "path": "v016-r1c4-staggered-p1.3x1.1.fec",
+        "size_bytes": 2347,
+        "sha256": "c0962171ad410111a15567fb7d83f038e58d473ba9fb7d338f79ddc9ed3b0c06"
+      },
+      {
+        "path": "v016-r1c4-staggered-p1.3x1.1.json",
+        "size_bytes": 5129,
+        "sha256": "96b7a2b83c3a163564d9c652e3c4e27e6834f47682857363aa96883b0ff4bdad"
+      },
+      {
+        "path": "v016-r2c4-rect-p1.4x1.2.anc",
+        "size_bytes": 393772,
+        "sha256": "c75154b38beaa8c37e9e12907fde9de4e2df2675b903fb513076a609b026d44e"
+      },
+      {
+        "path": "v016-r2c4-rect-p1.4x1.2.fec",
+        "size_bytes": 3937,
+        "sha256": "fbcbdedd0bb2ea1f1440d207baf84eefc0705acb5dc28acf418fa5c54bd65692"
+      },
+      {
+        "path": "v016-r2c4-rect-p1.4x1.2.json",
+        "size_bytes": 5851,
+        "sha256": "2a944c21cf2294a554fc42eec1cad454d633feeedf2fb98a494f664b4927f75e"
+      }
+    ],
+    "total_files": 9,
+    "total_bytes": 1169648,
+    "deleted": true,
+    "deleted_at_utc": "2026-12-28T13:31:00+00:00",
+    "policy": "raw .fec/.anc/.json written to ASCII temp dir only; SHA-256 + size recorded here, then directory deleted",
+    "by_point": {
+      "P1": {
+        "files": 3,
+        "bytes": 399406,
+        "file_names": [
+          "v016-r1c2-staggered-p1.4x1.2.anc",
+          "v016-r1c2-staggered-p1.4x1.2.fec",
+          "v016-r1c2-staggered-p1.4x1.2.json"
+        ]
+      },
+      "P2": {
+        "files": 3,
+        "bytes": 366682,
+        "file_names": [
+          "v016-r1c4-staggered-p1.3x1.1.anc",
+          "v016-r1c4-staggered-p1.3x1.1.fec",
+          "v016-r1c4-staggered-p1.3x1.1.json"
+        ]
+      },
+      "P3": {
+        "files": 3,
+        "bytes": 403560,
+        "file_names": [
+          "v016-r2c4-rect-p1.4x1.2.anc",
+          "v016-r2c4-rect-p1.4x1.2.fec",
+          "v016-r2c4-rect-p1.4x1.2.json"
+        ]
+      }
+    }
+  },
+  "integrity": {
+    "model_files": {
+      "model.joblib": {
+        "sha256_before": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "sha256_after": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "unchanged": true
+      },
+      "metadata.json": {
+        "sha256_before": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "sha256_after": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "unchanged": true
+      }
+    },
+    "model_files_unchanged": true,
+    "db_unchanged": true,
+    "v003_model_status_in_db_readonly": "RELEASED_RESEARCH",
+    "model_status_changed": false,
+    "model_retrained_or_refit": false,
+    "main_db_written": false,
+    "training_data_changed": false,
+    "metadata_bounds_match_training": true,
+    "v003_evaluation_refit": false
+  },
+  "cross_point_summary": {
+    "summary_table": {
+      "P1": {
+        "family": "r1_staggered",
+        "in_domain": true,
+        "verdict": "IN_DOMAIN_LARGE_DEVIATION",
+        "k_target": 1.209821310076108,
+        "k_pred": 1.2635402195542844,
+        "k_std": 0.04147178145763445,
+        "rel_error_pct": 4.44023501907047
+      },
+      "P2": {
+        "family": "r1_staggered",
+        "in_domain": true,
+        "verdict": "IN_DOMAIN_LARGE_DEVIATION",
+        "k_target": 1.5702595690333747,
+        "k_pred": 1.6444827097235482,
+        "k_std": 0.043735687616468524,
+        "rel_error_pct": 4.72680709316511
+      },
+      "P3": {
+        "family": "r2_rect",
+        "in_domain": true,
+        "verdict": "IN_DOMAIN_PASS",
+        "k_target": 1.5665839830948138,
+        "k_pred": 1.566131243471135,
+        "k_std": 0.0018037142976620388,
+        "rel_error_pct": 0.028899799089256047
+      }
+    },
+    "n_points": 3,
+    "n_femm_verified": 3,
+    "n_in_domain": 3,
+    "n_in_domain_pass": 1,
+    "n_in_domain_large_deviation": 2,
+    "max_in_domain_rel_error_pct": 4.72680709316511,
+    "min_in_domain_rel_error_pct": 0.028899799089256047,
+    "tolerance_pct": 2.0,
+    "domain_gate_failure": true,
+    "gate_loophole_points": [
+      "P1",
+      "P2"
+    ],
+    "control_passed_points": [
+      "P3"
+    ],
+    "in_domain_check_passed": false
+  },
+  "limitations": [
+    "Only one unseen (n_rows, pattern) family label exists inside v003's raw/feature boxes: r1_staggered (n_rows=1, pattern=staggered). r2_staggered, r2_rect and r3_rect are already in v003 training_groups, and r3_staggered is the held-out TEST/VERIFY/VERIFY2 family, so none of them can honestly be called unseen; LAYOUT_SCAN rows use pad_width=6.5 mm and n_rows=4/5, outside the v003 raw domain.",
+    "r1_staggered is physically degenerate: with n_rows=1 only row 0 exists and FemmViaCoupon.positions_m applies no stagger shift, so its hole positions equal r1_rect for the same (n_cols, pitch_x). The chosen r1_staggered points use (n_cols, pitch_x) pairs absent from all DB L2 rows, so their hole layouts are new, but the result is specifically about the unobserved joint feature combination (staggered=1, n_rows=1) accepted by marginal boxes; it is not a non-degenerate staggered-array check. The P3 8-via r2_rect point is an unseen within-family combination control, not an unseen family.",
+    "Only 3 designs (2 r1_staggered + 1 control) were solved; this is not an exhaustive sweep of the raw/feature box. OOD behavior on n_rows>3 (r4_staggered) is covered separately by ood_family_check_v015.json; raw-only OOD axes (plating, barrel length, copper thickness, diameter, inlet, pad, edge margin, temperature >/< training values) were not re-tested here.",
+    "L2 FEMM 2-D DC current-flow with fixed-0 V via-hole electrodes and analytical barrel resistance only; no AC skin/proximity/eddy-current, 3-D, thermal or insulation physics; single default mesh (0.15 mm block mesh, 12 deg arc) per point, no multi-level mesh-convergence study for these new points; KCL/current balance pass does not prove numerical mesh convergence.",
+    "Rect-twin K_pred values for r1_staggered points are read-only model observations (identical FEMM hole layout), not separate FEMM targets; they only quantify the staggered feature uplift. No model refit, no model status change (v003 remains RELEASED_RESEARCH as read-only DB record), no main DB write, no training-data change.",
+    "The 2.0% in-domain tolerance is a pre-registered engineering criterion grounded in frozen v003 held-out errors, not a manufacturer specification; it does not release hardware.",
+    "Research evidence only; all physical designs remain NOT_RELEASED (not fabrication-ready, not insulation- or thermally qualified, not safe to energize)."
+  ]
+}
