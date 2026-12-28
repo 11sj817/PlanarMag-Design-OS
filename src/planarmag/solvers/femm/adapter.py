@@ -21,6 +21,7 @@ import os
 import re
 import shutil
 import tempfile
+import threading
 import time
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
@@ -166,26 +167,106 @@ def femm_environment() -> dict[str, Any]:
     return info
 
 
+FEMM_LOCK_PATH = Path(r"D:\Temp\19863\opencode\femm.lock")
+FEMM_LOCK_TIMEOUT_S = 300.0
+FEMM_LOCK_POLL_S = 2.0
+
+
+class _FemmFileLock:
+    """Cross-process file lock guarding real pyfemm/FEMM calls.
+
+    The lock file is created exclusively with ``os.open(O_CREAT | O_EXCL)`` and
+    removed when the outermost session in this process exits.  Acquisition retries
+    every ``FEMM_LOCK_POLL_S`` seconds for at most ``FEMM_LOCK_TIMEOUT_S`` seconds.
+    Re-entrant within one process so a session can safely wrap helper calls that
+    open nested sessions.
+    """
+
+    path = FEMM_LOCK_PATH
+    timeout_s = FEMM_LOCK_TIMEOUT_S
+    poll_s = FEMM_LOCK_POLL_S
+    _depth = 0
+    _guard = threading.Lock()
+
+    @classmethod
+    def acquire(cls) -> None:
+        with cls._guard:
+            if cls._depth > 0:
+                cls._depth += 1
+                return
+            cls.path.parent.mkdir(parents=True, exist_ok=True)
+            deadline = time.monotonic() + cls.timeout_s
+            while True:
+                try:
+                    fd = os.open(str(cls.path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                except FileExistsError:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise TimeoutError(
+                            f"timed out after {cls.timeout_s:g}s waiting for FEMM lock {cls.path}"
+                        )
+                    time.sleep(min(cls.poll_s, remaining))
+                    continue
+                try:
+                    os.write(fd, f"pid={os.getpid()} acquired_unix={time.time():.3f}\n".encode("ascii"))
+                finally:
+                    os.close(fd)
+                cls._depth = 1
+                return
+
+    @classmethod
+    def release(cls) -> None:
+        with cls._guard:
+            if cls._depth <= 0:
+                return
+            cls._depth -= 1
+            if cls._depth > 0:
+                return
+            try:
+                cls.path.unlink()
+            except FileNotFoundError:
+                pass
+
+
 class FemmSession:
-    """Keep one FEMM process alive across a batch and close it deterministically."""
+    """Keep one FEMM process alive across a batch and close it deterministically.
+
+    A cross-process file lock (``FEMM_LOCK_PATH``) is held for the whole session
+    lifetime so concurrent agents/processes never drive pyfemm/FEMM simultaneously.
+    """
 
     def __init__(self) -> None:
         self._femm = None
+        self._lock_held = False
 
     def __enter__(self) -> "FemmSession":
-        import femm  # type: ignore
+        _FemmFileLock.acquire()
+        self._lock_held = True
+        try:
+            import femm  # type: ignore
 
-        femm.openfemm()
-        self._femm = femm
+            femm.openfemm()
+            self._femm = femm
+        except BaseException:
+            self._femm = None
+            if self._lock_held:
+                self._lock_held = False
+                _FemmFileLock.release()
+            raise
         return self
 
     def __exit__(self, exc_type, exc, tb) -> None:
-        if self._femm is not None:
-            try:
-                self._femm.closefemm()
-            except Exception:
-                pass
-            self._femm = None
+        try:
+            if self._femm is not None:
+                try:
+                    self._femm.closefemm()
+                except Exception:
+                    pass
+                self._femm = None
+        finally:
+            if self._lock_held:
+                self._lock_held = False
+                _FemmFileLock.release()
 
     @property
     def femm(self):
@@ -470,49 +551,111 @@ def solve_via_coupon(
     return result
 
 
+def _default_arc_max_degs(n_levels: int, start_deg: float = 12.0) -> tuple[float, ...]:
+    """Coarse-to-fine default circular-arc max segment angle schedule.
+
+    Starts at the coupon's ``arc_max_deg`` (default 12 deg) and halves at each
+    refinement level: 3 levels -> 12/6/3 deg, 4 levels -> 12/6/3/1.5 deg.  This is
+    deliberately finer than the 24/12/6/3 deg example because a 24->12 deg arc
+    change at a 0.40->0.25 mm block mesh was observed not to increase FEMM nodes.
+    """
+    return tuple(float(start_deg) / (2.0 ** i) for i in range(n_levels))
+
+
+def _fmt_deg_tag(v: float) -> str:
+    s = f"{v:.4f}".rstrip("0").rstrip(".")
+    return s.replace(".", "p") or "0"
+
+
 def run_mesh_convergence(
     coupon: FemmViaCoupon,
     out_dir: str | Path,
     *,
     mesh_sizes_m: tuple[float, ...] = (0.30e-3, 0.20e-3, 0.14e-3),
+    arc_max_degs: tuple[float, ...] | None = None,
     rel_tol: float = 0.02,
     write_artifacts: bool = True,
+    min_refinement_growth: float = 1.25,
 ) -> dict[str, Any]:
-    """Solve one coupon at several mesh sizes and quantify mesh sensitivity.
+    """Solve one coupon along a controlled mesh/arc-segment refinement ladder.
 
-    Returns relative differences of sheet-loss/geometry metrics against the finest
-    level.  ``mesh_converged`` requires all solves PASSED and the absolute change of
-    ``geometry_factor_total`` between the two finest levels <= ``rel_tol``.  This is
-    the actual mesh-convergence evidence; the per-solve KCL residual alone only
-    proves current conservation.
+    Refinement varies the copper block mesh size (``mesh_sizes_m``) **and** the
+    via-hole circular-arc maximum segment angle (``arc_max_degs``).  When
+    ``arc_max_degs`` is None the default coarse->fine schedule starts at the
+    coupon's ``arc_max_deg`` (default 12 deg) and halves each level (3 levels:
+    12/6/3 deg; 4 levels: 12/6/3/1.5 deg), so FEMM's arc discretization actually
+    changes as well as the block mesh size.  Pass ``arc_max_degs`` explicitly
+    (same length as ``mesh_sizes_m``, e.g. a repeated constant) to run the old
+    mesh-size-only study.
+
+    ``mesh_refinement_effective`` verifies that refinement really changed the
+    discretization: all solves PASSED and reported node/element counts strictly
+    increased at every level with finest/coarsest growth >= min_refinement_growth
+    and at least one control actually became finer.
+
+    ``mesh_converged`` requires ``mesh_refinement_effective`` and the relative
+    change between the two finest levels <= ``rel_tol`` for the key geometry
+    metrics (``geometry_factor_total``, ``geometry_factor_sheet``,
+    ``sharing_factor``).  This is mesh-sensitivity evidence for this coupon/model;
+    it is not a proof of AC/3-D accuracy or a hardware release.
     """
     if len(mesh_sizes_m) < 2:
         raise ValueError("at least two mesh levels are required")
     for m in mesh_sizes_m:
         if not (isinstance(m, (int, float)) and m > 0 and math.isfinite(m)):
             raise ValueError(f"invalid mesh size {m!r}")
+    mesh_input = tuple(float(m) for m in mesh_sizes_m)
+    if not (isinstance(rel_tol, (int, float)) and rel_tol > 0 and math.isfinite(rel_tol)):
+        raise ValueError(f"invalid rel_tol {rel_tol!r}")
+    if not (isinstance(min_refinement_growth, (int, float)) and min_refinement_growth >= 1.0):
+        raise ValueError(f"invalid min_refinement_growth {min_refinement_growth!r}")
+    default_arcs = arc_max_degs is None
+    if default_arcs:
+        arc_input = _default_arc_max_degs(len(mesh_input), float(coupon.arc_max_deg))
+    else:
+        arc_input = tuple(float(a) for a in arc_max_degs)
+        if len(arc_input) != len(mesh_input):
+            raise ValueError(
+                f"arc_max_degs must have the same length as mesh_sizes_m ({len(mesh_input)}), got {len(arc_input)}"
+            )
+    for a in arc_input:
+        if not (math.isfinite(a) and 0.0 < a <= 180.0):
+            raise ValueError(f"invalid arc_max_deg {a!r}")
+    mesh_order = tuple(sorted(mesh_input, reverse=True))  # coarse -> fine
+    tags = [f"mesh{int(round(m * 1e6))}um_arc{_fmt_deg_tag(a)}deg" for m, a in zip(mesh_order, arc_input)]
+    if len(set(tags)) != len(tags):
+        raise ValueError("duplicate refinement levels (same mesh size and arc_max_deg) are not allowed")
+
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     levels: list[dict[str, Any]] = []
     with FemmSession() as session:
-        for m in sorted(mesh_sizes_m, reverse=True):  # coarse -> fine
-            tag = f"mesh{int(round(m * 1e6))}um"
-            c = replace(coupon, coupon_id=f"{coupon.coupon_id}-{tag}", mesh_size_m=float(m))
+        for m, arc, tag in zip(mesh_order, arc_input, tags):
+            c = replace(
+                coupon,
+                coupon_id=f"{coupon.coupon_id}-{tag}",
+                mesh_size_m=m,
+                arc_max_deg=arc,
+            )
             res = solve_via_coupon(c, out / tag, session=session, write_artifacts=write_artifacts)
             levels.append(
                 {
                     "mesh_size_m": float(m),
                     "mesh_size_mm": float(m) * 1e3,
+                    "arc_max_deg": float(arc),
                     "tag": tag,
+                    "level_coupon_id": c.coupon_id,
                     "status": res["status"],
                     "converged": res["converged"],
                     "mesh_nodes": res["mesh"].get("reported_nodes"),
                     "mesh_elements": res["mesh"].get("reported_elements"),
                     "kcl_via_residual_rel": res["metrics"]["kcl_via_residual_rel"],
+                    "i_in_residual_rel": res["metrics"]["i_in_residual_rel"],
                     "p_sheet_w": res["metrics"]["p_sheet_w"],
                     "r_sheet_eff_ohm": res["metrics"]["r_sheet_eff_ohm"],
                     "geometry_factor_sheet": res["metrics"]["geometry_factor_sheet"],
                     "sharing_factor": res["metrics"]["sharing_factor"],
+                    "r_total_eff_ohm": res["metrics"]["r_total_eff_ohm"],
                     "geometry_factor_total": res["metrics"]["geometry_factor_total"],
                     "elapsed_s": res["metrics"]["elapsed_s"],
                     "artifact_dir": str(out / tag),
@@ -521,19 +664,85 @@ def run_mesh_convergence(
     finest = levels[-1]
     prev = levels[-2]
     rel = {}
-    for key in ("p_sheet_w", "r_sheet_eff_ohm", "geometry_factor_sheet", "sharing_factor", "geometry_factor_total"):
+    for key in (
+        "p_sheet_w",
+        "r_sheet_eff_ohm",
+        "geometry_factor_sheet",
+        "sharing_factor",
+        "r_total_eff_ohm",
+        "geometry_factor_total",
+    ):
         a, b = prev[key], finest[key]
         rel[key] = abs(b - a) / abs(b) if b != 0 else float("inf")
     all_passed = all(lv["status"] == "PASSED" and lv["converged"] for lv in levels)
-    key_change = rel["geometry_factor_total"]
-    mesh_converged = bool(all_passed and key_change <= rel_tol)
+
+    nodes = [lv["mesh_nodes"] for lv in levels]
+    elements = [lv["mesh_elements"] for lv in levels]
+    counts_are_int = all(isinstance(v, int) for v in nodes + elements)
+    nodes_strictly_increasing = counts_are_int and all(b > a for a, b in zip(nodes, nodes[1:]))
+    elements_strictly_increasing = counts_are_int and all(b > a for a, b in zip(elements, elements[1:]))
+    node_growth = (nodes[-1] / nodes[0]) if counts_are_int and nodes[0] > 0 else None
+    element_growth = (elements[-1] / elements[0]) if counts_are_int and elements[0] > 0 else None
+    controls_changed = (
+        any(b < a for a, b in zip(mesh_order, mesh_order[1:]))
+        or any(b < a for a, b in zip(arc_input, arc_input[1:]))
+    )
+    mesh_refinement_effective = bool(
+        all_passed
+        and nodes_strictly_increasing
+        and elements_strictly_increasing
+        and node_growth is not None
+        and element_growth is not None
+        and node_growth >= float(min_refinement_growth)
+        and element_growth >= float(min_refinement_growth)
+        and controls_changed
+    )
+    refinement_check = {
+        "all_levels_passed": all_passed,
+        "node_counts_coarse_to_fine": nodes,
+        "element_counts_coarse_to_fine": elements,
+        "nodes_strictly_increasing": nodes_strictly_increasing,
+        "elements_strictly_increasing": elements_strictly_increasing,
+        "node_growth_finest_over_coarsest": node_growth,
+        "element_growth_finest_over_coarsest": element_growth,
+        "min_growth_required": float(min_refinement_growth),
+        "controls_changed": controls_changed,
+        "unique_level_tags": len(set(tags)) == len(tags),
+    }
+    key_metrics = ("geometry_factor_total", "geometry_factor_sheet", "sharing_factor")
+    key_metrics_within_tolerance = {k: bool(rel[k] <= rel_tol) for k in key_metrics}
+    mesh_converged = bool(
+        all_passed
+        and mesh_refinement_effective
+        and all(key_metrics_within_tolerance.values())
+    )
     summary = {
         "coupon_id": coupon.coupon_id,
         "status": "PASSED" if mesh_converged else "REVIEW_REQUIRED",
         "mesh_converged": mesh_converged,
+        "mesh_refinement_effective": mesh_refinement_effective,
+        "mesh_refinement_effective_note": (
+            "True only when all levels PASSED, reported FEMM node and element counts strictly increase at every "
+            "level with finest/coarsest growth >= min_refinement_growth, and at least one refinement control "
+            "(block mesh size or via-arc max segment angle) became finer. This confirms the controlled refinement "
+            "actually changed the discretization; it does not independently bound discretization error."
+        ),
         "relative_change_two_finest": rel,
+        "key_metrics": list(key_metrics),
+        "key_metrics_within_tolerance": key_metrics_within_tolerance,
         "tolerance": rel_tol,
-        "criterion": "all levels PASSED and |K_geom(finest)-K_geom(second_finest)|/K_geom(finest) <= rel_tol",
+        "criterion": (
+            "all levels PASSED/converged; mesh_refinement_effective=true (nodes and elements strictly increase, "
+            "finest/coarsest growth >= min_refinement_growth); and relative change between the two finest levels "
+            "<= rel_tol for geometry_factor_total, geometry_factor_sheet and sharing_factor"
+        ),
+        "refinement_controls": {
+            "mesh_sizes_m_coarse_to_fine": list(mesh_order),
+            "arc_max_degs_coarse_to_fine": list(arc_input),
+            "default_arc_schedule_used": default_arcs,
+            "default_arc_schedule": "coupon.arc_max_deg, /2, /4, ... (default 12 deg coupon: 3 levels 12/6/3 deg; 4 levels 12/6/3/1.5 deg)",
+        },
+        "refinement_check": refinement_check,
         "levels": levels,
         "physics_scope": "FEMM 2-D DC current-flow only; mesh convergence does not validate AC/3-D physics",
     }

@@ -1,4 +1,12 @@
 """Deterministic L0 analytical engine."""
 
 from planarmag.analytical.conductor import *  # noqa: F401,F403
+from planarmag.analytical.core_loss import (
+    core_loss_w,
+    fit_steinmetz,
+    igse_core_loss_w,
+    igse_volumetric_loss,
+    steinmetz_k_to_igse_ki,
+    volumetric_loss_steinmetz,
+)
 from planarmag.analytical.transformer import *  # noqa: F401,F403

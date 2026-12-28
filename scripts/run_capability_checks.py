@@ -23,8 +23,8 @@ from planarmag.eda.kicad_adapter import export_via_array_board, probe_kicad, run
 from planarmag.geometry.via_array import ViaArraySpec, generate_via_array
 from planarmag.knowledge.zotero import zotero_stats
 from planarmag.solvers.femm.adapter import FemmViaCoupon, femm_environment, solve_via_coupon
-from planarmag.solvers.maxwell.adapter import probe_maxwell_environment, write_unverified_maxwell_script
-from planarmag.solvers.plecs.adapter import inspect_plecs_header, probe_plecs_environment
+from planarmag.solvers.maxwell.adapter import probe_maxwell, probe_maxwell_environment, write_unverified_maxwell_script
+from planarmag.solvers.plecs.adapter import inspect_plecs_header, probe_plecs, probe_plecs_environment
 
 
 def _pkg_version(name: str) -> str | None:
@@ -122,6 +122,26 @@ def main() -> int:
 
     print("[3/7] Maxwell / PyAEDT probe (NO live solve) ...")
     report["maxwell"] = probe_maxwell_environment()
+    try:
+        probe_v012 = probe_maxwell(deep=False)
+        report["maxwell"]["v012_probe"] = {
+            k: probe_v012.get(k)
+            for k in (
+                "status",
+                "interface_status",
+                "live_status",
+                "live_solve_executed",
+                "verified_live",
+                "ansys_aedt_core_importable",
+                "ansys_aedt_core_version",
+                "pyaedt_distribution_version",
+                "ansysedt_paths",
+                "automation_mode",
+                "capability",
+            )
+        }
+    except Exception as exc:
+        report["maxwell"]["v012_probe_error"] = repr(exc)
     scaffold = write_unverified_maxwell_script(ROOT / "adapters" / "maxwell" / "maxwell_via_scaffold_UNVERIFIED.py", cap / "maxwell_unverified_project")
     report["maxwell"]["scaffold_script"] = str(scaffold)
     report["maxwell"]["scaffold_note"] = "UNVERIFIED scaffold only; not executed, not a solver result."
@@ -129,6 +149,14 @@ def main() -> int:
 
     print("[4/7] PLECS probe + read-only inspect sibling model ...")
     plecs = probe_plecs_environment()
+    try:
+        plecs_v012 = probe_plecs()
+        plecs["v012_probe"] = {
+            k: plecs_v012.get(k)
+            for k in ("status", "version", "live_simulation_executed", "installation", "rpc", "automation", "probe_limits")
+        }
+    except Exception as exc:
+        plecs["v012_probe_error"] = repr(exc)
     sibling = ROOT.parent.parent / "100W半桥同步整流LLC" / "V1.6_样机验证" / "R1.6K_四层同板评审" / "04_PLECS" / "LLC16K.plecs"
     if sibling.exists():
         try:

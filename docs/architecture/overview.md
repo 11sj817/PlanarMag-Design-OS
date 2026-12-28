@@ -1,21 +1,23 @@
-# PM-DOS 架构总览（V0.1）
+# PM-DOS 架构总览（V0.1.2）
 
 ## 1. 目标与边界
 
 PM-DOS 面向高频平面变压器的长期研究：把需求、物理模型、几何、外部求解器、优化、EDA、实验与文献知识接入同一套可追溯数据协议。V0.1 的目标不是堆功能，而是建立**不会因后续加功能而频繁重构**的骨架，并用一个真实可运行的最小闭环证明骨架有效。
 
-V0.1 已执行的闭环：
+V0.1.2 已执行的闭环：
 
 ```
 教学假设/需求(BENCHMARK-001)
   -> 统一协议 ProjectSpec/OperatingPoint
-  -> L0 过孔/铜箔理论计算 + 参数化过孔阵列与出线几何
-  -> L1 Dowell 层序筛选
-  -> L2 真实 FEMM 2D 直流电流场扫描（20 初始 + 6 主动学习 + 5 未触碰验证）
-  -> SQLite 仿真数据库
-  -> 物理基线 R_dc_ideal × 学习修正 K_geom(x)
-  -> 分组验证 / 主动学习 / 模型版本 / 回退
-  -> 文献复现、能力检查、自动化测试与真实运行报告
+  -> L0 过孔/铜箔理论计算 + 参数化过孔阵列/出线/矩形螺旋几何
+  -> L1 Dowell 层序筛选 + 绕组综合（拓扑层）
+  -> L2 真实 FEMM 2D 直流电流场扫描（46 模型数据 + 12 布局扫描）
+     + 多端口耦合孔壁电阻原型（3×3 与 2 个 N=20 代表布局）
+     + 非均流损耗预算（固定 0 V 上界 vs 耦合探针）
+  -> SQLite 仿真数据库（--fresh 前自动归档 + 物理去重）
+  -> 物理基线 R_dc_ideal × 学习修正 K_geom(x)（特征域 + 原始参数域）
+  -> 分组验证 / 主动学习 / 模型版本 / 回退 / 独立审计
+  -> 文献复现、GitHub 开源调研、能力探测、离线 CI、自动化测试与动态报告
 ```
 
 尚未接入真实执行的阶段（Maxwell 3D、PLECS、实验）保留版本化接口契约，明确标记 UNVERIFIED。
@@ -26,10 +28,10 @@ V0.1 已执行的闭环：
 |---|---|---|---|
 | 协议层 | `src/planarmag/core/` | 15 个核心数据对象、Provenance、单位约定、哈希/原子写 | 最高；修改需 schema 版本与迁移 |
 | 需求层 | `requirements/` | 项目需求/工况/BENCHMARK 教学假设 | 稳定接口，字段可扩展 |
-| 物理层 | `analytical/`, `winding/`, `solvers/dowell/` | 确定性 L0/L1 计算、绕组连接图检查 | 稳定函数签名；公式升级需基准回归 |
-| 几何层 | `geometry/` | 与求解器无关的过孔阵列、铜箔出线多边形、几何规则、2D 图 | 稳定几何原语；可增加输出适配器 |
-| 求解器适配层 | `solvers/femm/`, `solvers/maxwell/`, `solvers/plecs/` | 每个软件独立适配；记录设置/版本/收敛；不改变核心协议 | 可替换/新增求解器 |
-| 数据与学习层 | `experiments/` | SQLite 数据工厂、检索、特征、拟合、主动学习、模型版本 | 数据库 schema 版本化；模型可迭代 |
+| 物理层 | `analytical/`, `winding/`, `solvers/dowell/` | 确定性 L0/L1 计算、Steinmetz/iGSE 磁芯损耗工具、绕组图检查 + 层序综合 | 稳定函数签名；公式升级需基准回归 |
+| 几何层 | `geometry/` | 与求解器无关的过孔阵列、铜箔出线多边形、矩形/45°倒角螺旋几何、几何规则、2D 图 | 稳定几何原语；可增加输出适配器 |
+| 求解器适配层 | `solvers/femm/`, `solvers/maxwell/`, `solvers/plecs/` | FEMM 默认固定 0 V DC 2D + 耦合孔壁电阻原型；Maxwell/PLECS 探测与离线测试；记录设置/版本/收敛；不改变核心协议 | 可替换/新增求解器 |
+| 数据与学习层 | `experiments/` | SQLite 数据工厂、检索、特征、原始参数域、拟合、主动学习、模型版本、归档 | 数据库 schema 版本化；模型可迭代 |
 | 知识与文献层 | `knowledge/` | Zotero 只读编目、OpenAlex 核对/检索、蒸馏记录、复现 | 记录只追加/版本化；不自动把论文结论升为规则 |
 | 优化层 | `optimization/` | 枚举、约束筛选、Pareto、透明权重；后续贝叶斯/NSGA | 目标/约束可配置 |
 | EDA 层 | `eda/`, `adapters/kicad/` | 复用外部 KiCad，无界面生成研究板与 DRC | 适配器不修改 EDA 内核 |
@@ -53,8 +55,10 @@ V0.1 已执行的闭环：
 
 ## 5. 当前未闭环/接口占位
 
-- `solvers/maxwell/adapter.py`：仅环境探测 + 未执行脚手架；子代理确认 PyAEDT 1.9.0 无顶层 `EddyCurrent`，需使用 `solution_type="EddyCurrent"` 的 Maxwell 3D/2D；尚未启动或求解。
-- `solvers/plecs/adapter.py`：仅环境探测 + 只读模型头解析；子代理文档调查表明 PLECS 外部自动化候选路径为 localhost RPC（默认关闭、需首选项启用），Standalone 无已验证 CLI，需用户授权后实测。
+- `solvers/maxwell/adapter.py`：`ansys.aedt.core` 1.9.0 接口探测 + API 签名检查；非 GUI AEDT 2026 R1 会话开启/关闭已实测，但**未建模、未调用 analyze**；真实 3D/涡流结果为空（UNVERIFIED_LIVE）。1.9.0 `assign_matrix` 无 `"EddyCurrent"` 键等陷阱见 `docs/research/github_maxwell_plecs_sources.md`。
+- `solvers/plecs/adapter.py`：只读探测 PLECS 4.7.5、模型头与注册表 RPC 配置（enabled=True, port=1080）；当前端口未监听，**未发起 RPC 调用/未执行仿真**（UNVERIFIED_LIVE）；默认不联网的短超时客户端已做离线测试。
+- `docs/research/`：3 份 GitHub 只读调研 + 索引；用于接口/模型设计参考，不包含复制代码，不当作已验证结果。
+- 实验/耦合：L4 为空；耦合孔壁电阻模型仅在 3 个探针 coupon 实跑，未替换默认 46 点固定 0 V 数据集/代理模型目标，也未覆盖全部 12 个 N=20 布局。
 - `orchestration/`、`validation/`：目前以脚本工作流 + 状态枚举 + 验证 JSON 实现，尚未实现持久化任务状态机与中断恢复。
 - `experiments/`：现有为小数据代理模型与主动学习接口；尚未实现 XGBoost/神经网络/多保真度模型，也未在数据足够前引入。
 - `experiments` L4/experiment 校准：`MeasurementResult` 协议存在，但无实验数据。

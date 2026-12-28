@@ -1,0 +1,336 @@
+{
+  "capability": "M09_PLECS",
+  "schema_version": "plecs_probe_v012",
+  "generated_at": "2026-12-28T01:53:33+00:00",
+  "status": "INSTALLED_UNVERIFIED_AUTOMATION",
+  "live_simulation_executed": false,
+  "executables": [
+    "D:\\PLECS\\PLECS.exe",
+    "D:\\PLECS\\PLECS_server.exe"
+  ],
+  "examples_dir_exists": true,
+  "documented_in_pm_dos": "No verified non-interactive PLECS batch invocation is established in V0.1. The native sibling LLC16K.plecs project exists, but launching it is outside V0.1 automation.",
+  "contract": {
+    "inputs": [
+      "OperatingPoint",
+      "Lm",
+      "Lr",
+      "Cr",
+      "turns_ratio",
+      "parasitic_R_ac"
+    ],
+    "outputs": [
+      "phase_current_waveforms",
+      "i_rms_by_winding",
+      "harmonics",
+      "P_loss",
+      "ZVS_margin"
+    ],
+    "gate": "A PLECS waveform may be used by the data factory only after a run manifest (model hash, solver settings, stop time, version, log hash) is stored."
+  },
+  "version": "4.7.5",
+  "installation": {
+    "found": true,
+    "roots_checked": [
+      "D:\\PLECS",
+      "C:\\Program Files\\PLECS",
+      "C:\\Program Files\\Plexim"
+    ],
+    "roots": [
+      {
+        "path": "D:\\PLECS",
+        "exists": true,
+        "executables_found": [
+          "PLECS.exe",
+          "PLECS_server.exe"
+        ]
+      },
+      {
+        "path": "C:\\Program Files\\PLECS",
+        "exists": false,
+        "executables_found": []
+      },
+      {
+        "path": "C:\\Program Files\\Plexim",
+        "exists": false,
+        "executables_found": []
+      }
+    ],
+    "executables": [
+      {
+        "path": "D:\\PLECS\\PLECS.exe",
+        "name": "PLECS.exe",
+        "exists": true,
+        "size_bytes": 81832952,
+        "version": "4.7.5",
+        "version_info": {
+          "available": true,
+          "source": "windows_version_dll",
+          "file_version": "4.7.5.0",
+          "product_version": "4.7.5.0",
+          "file_version_short": "4.7.5",
+          "product_version_short": "4.7.5"
+        }
+      },
+      {
+        "path": "D:\\PLECS\\PLECS_server.exe",
+        "name": "PLECS_server.exe",
+        "exists": true,
+        "size_bytes": 136184,
+        "version": null,
+        "version_info": {
+          "available": false,
+          "source": "windows_version_dll",
+          "error": "no_version_resource",
+          "win32_error": 1813
+        }
+      }
+    ],
+    "executable_paths": [
+      "D:\\PLECS\\PLECS.exe",
+      "D:\\PLECS\\PLECS_server.exe"
+    ],
+    "primary_executable": "D:\\PLECS\\PLECS.exe",
+    "server_executable": "D:\\PLECS\\PLECS_server.exe",
+    "version": "4.7.5",
+    "version_source": "windows_file_versioninfo",
+    "examples_dir_exists": true,
+    "examples_dir": "D:\\PLECS\\examples",
+    "launch_attempted": false
+  },
+  "model_header_parsing": {
+    "supported": true,
+    "engine": "built-in native .plecs text header parser (regex, depth-aware; read-only)",
+    "read_only": true,
+    "file_writes": false,
+    "model_execution": false,
+    "supported_keys": [
+      "Name",
+      "Version",
+      "CircuitModel",
+      "StartTime",
+      "TimeSpan",
+      "Timeout",
+      "Solver",
+      "MaxStep",
+      "InitStep",
+      "FixedStep"
+    ],
+    "self_test_passed": true,
+    "models_inspected": [
+      {
+        "path": "C:\\Users\\19863\\Desktop\\AHB\\100W半桥同步整流LLC\\V1.6_样机验证\\R1.6K_四层同板评审\\04_PLECS\\LLC16K.plecs",
+        "exists": true,
+        "size_bytes": 100882,
+        "Name": "LLC16K",
+        "Version": "4.7",
+        "CircuitModel": "ContStateSpace",
+        "StartTime": "0.0",
+        "TimeSpan": "0.475",
+        "Timeout": "",
+        "Solver": "radau",
+        "MaxStep": "2.0e-7",
+        "InitStep": "1",
+        "FixedStep": "1e-3",
+        "model_hash_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+        "executed": false,
+        "read_only": true,
+        "file_modified": false,
+        "parsed": true,
+        "is_native_plecs_text": true,
+        "header_fields": {
+          "Name": "LLC16K",
+          "Version": "4.7",
+          "CircuitModel": "ContStateSpace",
+          "StartTime": "0.0",
+          "TimeSpan": "0.475",
+          "Timeout": "",
+          "Solver": "radau",
+          "MaxStep": "2.0e-7",
+          "InitStep": "1",
+          "FixedStep": "1e-3",
+          "Refine": "1",
+          "ZCStepSize": "1e-10",
+          "RelTol": "1e-6",
+          "AbsTol": "-1",
+          "TurnOnThreshold": "0",
+          "SyncFixedStepTasks": "2",
+          "UseSingleCommonBaseRate": "2",
+          "LossVariableLimitExceededMsg": "3",
+          "NegativeSwitchLossMsg": "3",
+          "DivisionByZeroMsg": "2",
+          "StiffnessDetectionMsg": "2",
+          "MaxConsecutiveZCs": "1000",
+          "AlgebraicLoopWithStateMachineMsg": "2",
+          "AssertionAction": "1",
+          "InitializationCommands": "% Qfast_A/B are the strong state of SR_A/B, not extra physical devices.\\n",
+          "InitialState": "1",
+          "SystemState": "",
+          "TaskingMode": "1",
+          "TaskConfigurations": "",
+          "CodeGenParameterInlining": "2",
+          "CodeGenFloatingPointFormat": "2",
+          "CodeGenAbsTimeUsageMsg": "3",
+          "CodeGenBaseName": "",
+          "CodeGenOutputDir": "",
+          "CodeGenExtraOpts": "",
+          "CodeGenTarget": "Generic",
+          "CodeGenTargetSettings": "",
+          "ExtendedMatrixPrecision": "1",
+          "MatrixSignificanceCheck": "2",
+          "EnableStateSpaceSplitting": "2",
+          "DisplayStateSpaceSplitting": "1",
+          "DiscretizationMethod": "2",
+          "ExternalModeSettings": "",
+          "AlgebraicLoopMethod": "1",
+          "AlgebraicLoopTolerance": "1e-6",
+          "ScriptsDialogGeometry": "",
+          "ScriptsDialogSplitterPos": "0"
+        },
+        "header_keys": [
+          "Name",
+          "Version",
+          "CircuitModel",
+          "StartTime",
+          "TimeSpan",
+          "Timeout",
+          "Solver",
+          "MaxStep",
+          "InitStep",
+          "FixedStep",
+          "Refine",
+          "ZCStepSize",
+          "RelTol",
+          "AbsTol",
+          "TurnOnThreshold",
+          "SyncFixedStepTasks",
+          "UseSingleCommonBaseRate",
+          "LossVariableLimitExceededMsg",
+          "NegativeSwitchLossMsg",
+          "DivisionByZeroMsg",
+          "StiffnessDetectionMsg",
+          "MaxConsecutiveZCs",
+          "AlgebraicLoopWithStateMachineMsg",
+          "AssertionAction",
+          "InitializationCommands",
+          "InitialState",
+          "SystemState",
+          "TaskingMode",
+          "TaskConfigurations",
+          "CodeGenParameterInlining",
+          "CodeGenFloatingPointFormat",
+          "CodeGenAbsTimeUsageMsg",
+          "CodeGenBaseName",
+          "CodeGenOutputDir",
+          "CodeGenExtraOpts",
+          "CodeGenTarget",
+          "CodeGenTargetSettings",
+          "ExtendedMatrixPrecision",
+          "MatrixSignificanceCheck",
+          "EnableStateSpaceSplitting",
+          "DisplayStateSpaceSplitting",
+          "DiscretizationMethod",
+          "ExternalModeSettings",
+          "AlgebraicLoopMethod",
+          "AlgebraicLoopTolerance",
+          "ScriptsDialogGeometry",
+          "ScriptsDialogSplitterPos"
+        ],
+        "missing_legacy_keys": []
+      }
+    ],
+    "existing_default_sibling_found": true,
+    "notes": [
+      "Only the top-level 'Plecs { ... }' header block is parsed; model equations are never evaluated.",
+      "Parsing a header never marks a model as executed or verified."
+    ]
+  },
+  "rpc": {
+    "source": "windows_registry",
+    "state": "enabled",
+    "enabled": true,
+    "port": 1080,
+    "endpoint": "http://127.0.0.1:1080/RPC2",
+    "host": "127.0.0.1",
+    "path": "/RPC2",
+    "registry_key": "HKCU\\Software\\Plexim\\PLECS4.7",
+    "settings_path": null,
+    "raw": {
+      "XmlRpcEnabled": "true",
+      "XmlRpcPort": 1080
+    },
+    "read_only": true,
+    "config_modified": false,
+    "notes": [
+      "Preferences are read only; this probe never writes PLECS settings.",
+      "Per the PLECS tutorial, PLECS must be restarted after changing the XML-RPC preference.",
+      "RPC connections are only accepted from clients on the same machine (localhost)."
+    ],
+    "candidates_checked": [
+      {
+        "source": "windows_registry",
+        "key": "HKCU\\Software\\Plexim\\PLECS4.7",
+        "found": true,
+        "XmlRpcEnabled": "true",
+        "XmlRpcPort": 1080
+      }
+    ]
+  },
+  "automation": {
+    "engine": "PLECS Standalone XML-RPC over localhost (http://127.0.0.1:<port>/RPC2)",
+    "status": "UNVERIFIED",
+    "verified_live": false,
+    "live_simulation_executed": false,
+    "launch_attempted": false,
+    "network_call_permitted_in_this_probe": false,
+    "rpc_config_state": "enabled",
+    "rpc_config_enabled": true,
+    "rpc_port": 1080,
+    "rpc_endpoint": "http://127.0.0.1:1080/RPC2",
+    "rpc_transport_reachable": false,
+    "live_rpc_probe": {
+      "status": "UNVERIFIED",
+      "verified_live": false,
+      "called": false,
+      "network_call_attempted": false,
+      "connected": false,
+      "response_received": false,
+      "method": "plecs.get",
+      "host": "127.0.0.1",
+      "port": null,
+      "endpoint": null,
+      "timeout_s": null,
+      "timeout_clamped": false,
+      "allow_network_call": false,
+      "http_status": null,
+      "result": null,
+      "fault_code": null,
+      "fault_string": null,
+      "error": "not attempted: allow_network_call=False (offline probe; no network access)",
+      "error_type": "NetworkCallNotAllowed",
+      "live_simulation_executed": false,
+      "reason": "not attempted: allow_network_call=False (offline probe; no network access)"
+    },
+    "documented_commands": [
+      "plecs.load",
+      "plecs.close",
+      "plecs.get",
+      "plecs.set",
+      "plecs.scope",
+      "plecs.simulate",
+      "plecs.analyze"
+    ],
+    "notes": [
+      "No PLECS process was launched by this probe.",
+      "live_simulation_executed=False: no plecs.load/plecs.simulate/plecs.analyze call is made here.",
+      "Official automation path is PLECS Standalone's XML-RPC server over localhost; the RPC preference is disabled by default in PLECS and must be enabled by the user in PLECS Preferences (General tab) with PLECS restarted afterwards.",
+      "Readable preferences report XML-RPC enabled on port 1080; a live connection still requires a running PLECS instance with the server started and explicit allow_network_call=True."
+    ]
+  },
+  "probe_limits": [
+    "read-only probe; PLECS is not started",
+    "no model is modified or executed",
+    "network access is off unless allow_network_call=True",
+    "installed != automation verified; VERIFIED_LIVE requires a real successful RPC result"
+  ]
+}

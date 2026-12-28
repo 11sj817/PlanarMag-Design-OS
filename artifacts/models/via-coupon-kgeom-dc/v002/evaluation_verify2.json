@@ -4,13 +4,13 @@
   "split": "VERIFY2",
   "metrics": {
     "n": 5,
-    "mae": 0.005871441678705435,
-    "rmse": 0.006432183314384194,
-    "r2": 0.9951611850903661,
-    "mape_pct": 0.41909682098123824,
-    "max_abs_error": 0.00987000539834626,
-    "max_abs_rel_error_pct": 0.7330346132859591,
-    "mean_error_bias": 0.005871441678705435
+    "mae": 0.004740120714552853,
+    "rmse": 0.005043820948705605,
+    "r2": 0.9974495594352115,
+    "mape_pct": 0.3248838303062869,
+    "max_abs_error": 0.007074974503102016,
+    "max_abs_rel_error_pct": 0.49129718305347414,
+    "mean_error_bias": 0.003054760483519514
   },
   "domain_coverage": 0.2,
   "n_in_domain": 1,
@@ -40,16 +40,16 @@
       "group_id": "r3_staggered",
       "design": {
         "n_rows": 3,
-        "n_cols": 2,
+        "n_cols": 4,
         "pattern": "staggered",
         "pitch_x_mm": 1.2,
         "pitch_y_mm": 1.0
       },
-      "actual": 1.346458300802767,
-      "predicted": 1.3563283062011133,
-      "std": 0.08245346749234578,
-      "abs_error": 0.00987000539834626,
-      "rel_error_pct": 0.7330346132859591
+      "actual": 1.6083544098242242,
+      "predicted": 1.6041410092466408,
+      "std": 0.08248057182043059,
+      "abs_error": 0.004213400577583348,
+      "rel_error_pct": 0.2619696599112025
     },
     {
       "sample_id": "sample-verify2-r3_staggered-3-kg",
@@ -185,7 +185,122 @@
       "px_over_py": 0.08298826628866152,
       "inlet_over_width": 0.037500000000000006
     },
-    "outside_z_limit": 1.0
+    "outside_z_limit": 1.0,
+    "feature_in_domain": [
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "raw_param_in_domain": [
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "raw_param_outside": [
+      [
+        "pitch_y_mm"
+      ],
+      [
+        "pitch_y_mm"
+      ],
+      [
+        "pitch_y_mm"
+      ],
+      [
+        "pitch_y_mm"
+      ],
+      []
+    ],
+    "raw_param_domain": {
+      "n_rows": {
+        "min": 1.0,
+        "max": 3.0
+      },
+      "n_cols": {
+        "min": 2.0,
+        "max": 4.0
+      },
+      "pitch_x_mm": {
+        "min": 1.0,
+        "max": 1.2
+      },
+      "pitch_y_mm": {
+        "min": 1.2,
+        "max": 1.2
+      },
+      "finished_diameter_mm": {
+        "min": 0.3,
+        "max": 0.3
+      },
+      "plating_um": {
+        "min": 25.0,
+        "max": 25.0
+      },
+      "barrel_length_mm": {
+        "min": 1.6,
+        "max": 1.6
+      },
+      "inlet_length_mm": {
+        "min": 3.0,
+        "max": 3.0
+      },
+      "pad_width_mm": {
+        "min": 4.0,
+        "max": 4.0
+      },
+      "edge_margin_mm": {
+        "min": 1.2,
+        "max": 1.2
+      },
+      "copper_thickness_um": {
+        "min": 35.0,
+        "max": 35.0
+      },
+      "temp_c": {
+        "min": 20.0,
+        "max": 20.0
+      }
+    },
+    "raw_param_abs_tol": 1e-09,
+    "raw_param_details": [
+      {
+        "pitch_y_mm": {
+          "value": 1.0,
+          "min": 1.2,
+          "max": 1.2,
+          "reason": "out_of_range"
+        }
+      },
+      {
+        "pitch_y_mm": {
+          "value": 1.0,
+          "min": 1.2,
+          "max": 1.2,
+          "reason": "out_of_range"
+        }
+      },
+      {
+        "pitch_y_mm": {
+          "value": 1.0,
+          "min": 1.2,
+          "max": 1.2,
+          "reason": "out_of_range"
+        }
+      },
+      {
+        "pitch_y_mm": {
+          "value": 1.0,
+          "min": 1.2,
+          "max": 1.2,
+          "reason": "out_of_range"
+        }
+      },
+      {}
+    ]
   },
   "note": "Frozen model evaluated without refitting on untouched split; research-only correction."
 }

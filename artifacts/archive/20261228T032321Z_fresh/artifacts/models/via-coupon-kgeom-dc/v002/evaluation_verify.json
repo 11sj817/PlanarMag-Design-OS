@@ -1,0 +1,319 @@
+{
+  "model_id": "via-coupon-kgeom-dc",
+  "version": "v002",
+  "split": "VERIFY",
+  "metrics": {
+    "n": 5,
+    "mae": 0.00723518468145663,
+    "rmse": 0.0077629742691876355,
+    "r2": 0.9951984050920696,
+    "mape_pct": 0.49032083451159125,
+    "max_abs_error": 0.011057361458840509,
+    "max_abs_rel_error_pct": 0.7330346132848873,
+    "mean_error_bias": 0.0014427592361603736
+  },
+  "domain_coverage": 0.0,
+  "n_in_domain": 0,
+  "n_out_of_domain": 5,
+  "all_in_domain": false,
+  "predictions": [
+    {
+      "sample_id": "sample-verify-r3_staggered-1-kg",
+      "run_id": "femm-verify-r3_staggered-1",
+      "group_id": "r3_staggered",
+      "design": {
+        "n_rows": 3,
+        "n_cols": 2,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.4,
+        "pitch_y_mm": 1.2
+      },
+      "actual": 1.3580983679498766,
+      "predicted": 1.3640360076830311,
+      "std": 0.048542353188630115,
+      "abs_error": 0.005937639733154532,
+      "rel_error_pct": 0.4372024790897674
+    },
+    {
+      "sample_id": "sample-verify-r3_staggered-2-kg",
+      "run_id": "femm-verify-r3_staggered-2",
+      "group_id": "r3_staggered",
+      "design": {
+        "n_rows": 3,
+        "n_cols": 3,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.4,
+        "pitch_y_mm": 1.2
+      },
+      "actual": 1.5241555458147635,
+      "predicted": 1.5207318436603634,
+      "std": 0.04850063843536684,
+      "abs_error": 0.0034237021544001323,
+      "rel_error_pct": 0.22462944571513097
+    },
+    {
+      "sample_id": "sample-verify-r3_staggered-3-kg",
+      "run_id": "femm-verify-r3_staggered-3",
+      "group_id": "r3_staggered",
+      "design": {
+        "n_rows": 3,
+        "n_cols": 4,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.4,
+        "pitch_y_mm": 1.2
+      },
+      "actual": 1.6243004582325113,
+      "predicted": 1.6132430967736708,
+      "std": 0.04857813007926064,
+      "abs_error": 0.011057361458840509,
+      "rel_error_pct": 0.6807460653475785
+    },
+    {
+      "sample_id": "sample-verify-r3_staggered-4-kg",
+      "run_id": "femm-verify-r3_staggered-4",
+      "group_id": "r3_staggered",
+      "design": {
+        "n_rows": 3,
+        "n_cols": 4,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.0,
+        "pitch_y_mm": 1.0
+      },
+      "actual": 1.5657836893326562,
+      "predicted": 1.5716709039952124,
+      "std": 0.07468439372891547,
+      "abs_error": 0.0058872146625561506,
+      "rel_error_pct": 0.37599156912059206
+    },
+    {
+      "sample_id": "sample-verify-r3_staggered-5-kg",
+      "run_id": "femm-verify-r3_staggered-5",
+      "group_id": "r3_staggered",
+      "design": {
+        "n_rows": 3,
+        "n_cols": 2,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.2,
+        "pitch_y_mm": 1.0
+      },
+      "actual": 1.346458300802767,
+      "predicted": 1.356328306201099,
+      "std": 0.08245346749234578,
+      "abs_error": 0.009870005398331827,
+      "rel_error_pct": 0.7330346132848873
+    }
+  ],
+  "applicability": {
+    "outside_z": [
+      2.0083160441856105,
+      2.0083160441856105,
+      2.0083160441856105,
+      3.999999999999999,
+      3.999999999999999
+    ],
+    "in_domain": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "outside_features": [
+      [
+        "d_over_px",
+        "px_over_py"
+      ],
+      [
+        "d_over_px",
+        "px_over_py"
+      ],
+      [
+        "d_over_px",
+        "px_over_py"
+      ],
+      [
+        "d_over_py"
+      ],
+      [
+        "d_over_py",
+        "px_over_py"
+      ]
+    ],
+    "feature_min": {
+      "inv_sqrt_n": 0.2886751345948129,
+      "log_n": 0.6931471805599453,
+      "staggered": 0.0,
+      "n_rows": 1.0,
+      "d_over_px": 0.25,
+      "d_over_py": 0.25,
+      "px_over_py": 0.8333333333333334,
+      "inlet_over_width": 0.75
+    },
+    "feature_max": {
+      "inv_sqrt_n": 0.7071067811865475,
+      "log_n": 2.4849066497880004,
+      "staggered": 1.0,
+      "n_rows": 3.0,
+      "d_over_px": 0.3,
+      "d_over_py": 0.25,
+      "px_over_py": 1.0,
+      "inlet_over_width": 0.75
+    },
+    "feature_mean": {
+      "inv_sqrt_n": 0.4440175477864113,
+      "log_n": 1.6889007595983463,
+      "staggered": 0.2727272727272727,
+      "n_rows": 1.9545454545454546,
+      "d_over_px": 0.2727272727272727,
+      "d_over_py": 0.25,
+      "px_over_py": 0.924242424242424,
+      "inlet_over_width": 0.75
+    },
+    "feature_std": {
+      "inv_sqrt_n": 0.1170769111154193,
+      "log_n": 0.5038402273161414,
+      "staggered": 0.4453617714151233,
+      "n_rows": 0.7056443043754556,
+      "d_over_px": 0.024896479886598447,
+      "d_over_py": 0.0,
+      "px_over_py": 0.08298826628866152,
+      "inlet_over_width": 0.0
+    },
+    "feature_scale_effective": {
+      "inv_sqrt_n": 0.1170769111154193,
+      "log_n": 0.5038402273161414,
+      "staggered": 0.4453617714151233,
+      "n_rows": 0.7056443043754556,
+      "d_over_px": 0.024896479886598447,
+      "d_over_py": 0.0125,
+      "px_over_py": 0.08298826628866152,
+      "inlet_over_width": 0.037500000000000006
+    },
+    "outside_z_limit": 1.0,
+    "feature_in_domain": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "raw_param_in_domain": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "raw_param_outside": [
+      [
+        "pitch_x_mm"
+      ],
+      [
+        "pitch_x_mm"
+      ],
+      [
+        "pitch_x_mm"
+      ],
+      [
+        "pitch_y_mm"
+      ],
+      [
+        "pitch_y_mm"
+      ]
+    ],
+    "raw_param_domain": {
+      "n_rows": {
+        "min": 1.0,
+        "max": 3.0
+      },
+      "n_cols": {
+        "min": 2.0,
+        "max": 4.0
+      },
+      "pitch_x_mm": {
+        "min": 1.0,
+        "max": 1.2
+      },
+      "pitch_y_mm": {
+        "min": 1.2,
+        "max": 1.2
+      },
+      "finished_diameter_mm": {
+        "min": 0.3,
+        "max": 0.3
+      },
+      "plating_um": {
+        "min": 25.0,
+        "max": 25.0
+      },
+      "barrel_length_mm": {
+        "min": 1.6,
+        "max": 1.6
+      },
+      "inlet_length_mm": {
+        "min": 3.0,
+        "max": 3.0
+      },
+      "pad_width_mm": {
+        "min": 4.0,
+        "max": 4.0
+      },
+      "edge_margin_mm": {
+        "min": 1.2,
+        "max": 1.2
+      },
+      "copper_thickness_um": {
+        "min": 35.0,
+        "max": 35.0
+      },
+      "temp_c": {
+        "min": 20.0,
+        "max": 20.0
+      }
+    },
+    "raw_param_abs_tol": 1e-09,
+    "raw_param_details": [
+      {
+        "pitch_x_mm": {
+          "value": 1.4,
+          "min": 1.0,
+          "max": 1.2,
+          "reason": "out_of_range"
+        }
+      },
+      {
+        "pitch_x_mm": {
+          "value": 1.4,
+          "min": 1.0,
+          "max": 1.2,
+          "reason": "out_of_range"
+        }
+      },
+      {
+        "pitch_x_mm": {
+          "value": 1.4,
+          "min": 1.0,
+          "max": 1.2,
+          "reason": "out_of_range"
+        }
+      },
+      {
+        "pitch_y_mm": {
+          "value": 1.0,
+          "min": 1.2,
+          "max": 1.2,
+          "reason": "out_of_range"
+        }
+      },
+      {
+        "pitch_y_mm": {
+          "value": 1.0,
+          "min": 1.2,
+          "max": 1.2,
+          "reason": "out_of_range"
+        }
+      }
+    ]
+  },
+  "note": "Frozen model evaluated without refitting on untouched split; research-only correction."
+}

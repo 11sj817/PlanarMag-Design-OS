@@ -75,6 +75,80 @@ def design_to_params(design: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+_PHYSICAL_SIGNATURE_FIELDS = (
+    "n_rows",
+    "n_cols",
+    "pattern",
+    "pitch_x_mm",
+    "pitch_y_mm",
+    "finished_diameter_mm",
+    "plating_um",
+    "barrel_length_mm",
+    "inlet_length_mm",
+    "pad_width_mm",
+    "edge_margin_mm",
+    "copper_thickness_um",
+    "temp_c",
+)
+
+
+def physical_design_signature(params: dict[str, Any]) -> tuple[Any, ...]:
+    """Canonical physical fingerprint of a coupon design.
+
+    Accepts either a design dict or a stored params dict (non-physical metadata
+    such as coupon_id, family, split or n_vias is ignored).  Fixed teaching
+    defaults are resolved through ``design_to_params`` so that sparse design
+    dicts and full database params compare equal when they describe the same
+    physical coupon.  Floats are rounded to 1e-6 engineering units so JSON
+    round-trips do not create spurious mismatches.
+    """
+    p = design_to_params(params)
+    out: list[Any] = []
+    for field in _PHYSICAL_SIGNATURE_FIELDS:
+        value = p[field]
+        if field in ("n_rows", "n_cols"):
+            out.append(int(value))
+        elif field == "pattern":
+            out.append(str(value))
+        else:
+            out.append(round(float(value), 6))
+    return tuple(out)
+
+
+def find_physical_duplicates(store: SimulationStore) -> list[dict[str, Any]]:
+    """Return physical-design duplicate groups that occur in more than one split.
+
+    Uses only the public read API of ``SimulationStore``; LAYOUT_SCAN samples
+    (pad_width_mm=6.5) have a different signature from the base coupon
+    (pad_width_mm=4.0) and are therefore not flagged as duplicates.
+    """
+    rows = store.get_samples(target_name=TARGET_NAME, tier="L2_FEMM_2D", solver=FEMM_SOLVER_TAG)
+    grouped: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    for row in rows:
+        signature = physical_design_signature(row["params"])
+        grouped.setdefault(signature, []).append(row)
+    duplicates: list[dict[str, Any]] = []
+    for signature, entries in grouped.items():
+        splits = sorted({str(e["split"]) for e in entries})
+        if len(splits) > 1:
+            duplicates.append(
+                {
+                    "signature": signature,
+                    "splits": splits,
+                    "samples": [
+                        {
+                            "sample_id": e["sample_id"],
+                            "run_id": e["run_id"],
+                            "split": e["split"],
+                            "group_id": e.get("group_id"),
+                        }
+                        for e in entries
+                    ],
+                }
+            )
+    return duplicates
+
+
 def design_to_coupon(design: dict[str, Any], coupon_id: str) -> FemmViaCoupon:
     return FemmViaCoupon(
         coupon_id=coupon_id,
@@ -104,6 +178,7 @@ def run_femm_job(
     session: FemmSession | None = None,
     write_artifacts: bool = True,
     project_id: str = "BENCHMARK-001",
+    allow_duplicate: bool = False,
 ) -> dict[str, Any]:
     coupon_id = coupon_id or str(design.get("coupon_id", "femm-coupon"))
     coupon = design_to_coupon(design, coupon_id)
@@ -111,6 +186,21 @@ def run_femm_job(
     family = str(design.get("family") or family_id(params))
     params["family"] = family
     features = params_to_features(params)
+    signature = physical_design_signature(params)
+    if not allow_duplicate:
+        conflicts = [
+            row
+            for row in store.get_samples(target_name=TARGET_NAME, tier="L2_FEMM_2D", solver=FEMM_SOLVER_TAG)
+            if row["split"] != split and physical_design_signature(row["params"]) == signature
+        ]
+        if conflicts:
+            conflict_text = ", ".join(f"{row['sample_id']} (split={row['split']})" for row in conflicts)
+            raise ValueError(
+                "duplicate physical design blocked before solver call: "
+                f"coupon_id={coupon_id!r} split={split!r} matches existing design(s) in other split(s): "
+                f"{conflict_text}; physical_signature={signature}. "
+                "Use a new physical geometry or pass allow_duplicate=True."
+            )
     run_id = f"femm-{coupon_id}"
     geometry_hash = sha256_obj(coupon.__dict__)
     target_dir = Path(out_dir) / coupon_id
@@ -417,7 +507,9 @@ def verification2_designs() -> list[dict[str, Any]]:
     """
     specs = [
         (3, 2, "staggered", 1.0, 1.0),
-        (3, 2, "staggered", 1.2, 1.0),
+        # (3, 2, staggered, 1.2, 1.0) was a physical duplicate of VERIFY #5; use a
+        # distinct 4-column point at the same pitch pair instead.
+        (3, 4, "staggered", 1.2, 1.0),
         (3, 3, "staggered", 1.0, 1.0),
         (3, 3, "staggered", 1.2, 1.0),
         (3, 4, "staggered", 1.0, 1.2),

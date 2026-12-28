@@ -18,7 +18,7 @@
     "inlet_over_width"
   ],
   "physics_equation": "R_dc_eff_pred = R_dc_ideal(params) * K_pred(features); R_dc_ideal = rho*L_inlet/(W*t) + R_via_single/N",
-  "data_hash": "951807c52c6ec9991ce51cc1fdb75d33e792660cdbb1fd5f1129b42ddd42c1e6",
+  "data_hash": "a1de0645833f99f186a006be5306432c693efdeb9eb64f9af256fcf87633870a",
   "training_sample_ids": [
     "sample-init-r1_rect-1-kg",
     "sample-init-r1_rect-2-kg",
@@ -32,12 +32,12 @@
     "sample-init-r3_rect-1-kg",
     "sample-init-r3_rect-2-kg",
     "sample-init-r3_rect-3-kg",
-    "sample-AL-20261227T173715Z-01-kg",
-    "sample-AL-20261227T173715Z-02-kg",
-    "sample-AL-20261227T173715Z-03-kg",
-    "sample-AL-20261227T173715Z-04-kg",
-    "sample-AL-20261227T173715Z-05-kg",
-    "sample-AL-20261227T173715Z-06-kg",
+    "sample-AL-20261228T032346Z-01-kg",
+    "sample-AL-20261228T032346Z-02-kg",
+    "sample-AL-20261228T032346Z-03-kg",
+    "sample-AL-20261228T032346Z-04-kg",
+    "sample-AL-20261228T032346Z-05-kg",
+    "sample-AL-20261228T032346Z-06-kg",
     "sample-init-r1_rect-4-kg",
     "sample-init-r2_rect-4-kg",
     "sample-init-r2_staggered-4-kg",
@@ -463,11 +463,113 @@
       "px_over_py": 0.08298826628866152,
       "inlet_over_width": 0.0
     },
-    "outside_z_limit": 1.0
+    "outside_z_limit": 1.0,
+    "raw_param_domain": {
+      "n_rows": {
+        "min": 1.0,
+        "max": 3.0
+      },
+      "n_cols": {
+        "min": 2.0,
+        "max": 4.0
+      },
+      "pitch_x_mm": {
+        "min": 1.0,
+        "max": 1.2
+      },
+      "pitch_y_mm": {
+        "min": 1.2,
+        "max": 1.2
+      },
+      "finished_diameter_mm": {
+        "min": 0.3,
+        "max": 0.3
+      },
+      "plating_um": {
+        "min": 25.0,
+        "max": 25.0
+      },
+      "barrel_length_mm": {
+        "min": 1.6,
+        "max": 1.6
+      },
+      "inlet_length_mm": {
+        "min": 3.0,
+        "max": 3.0
+      },
+      "pad_width_mm": {
+        "min": 4.0,
+        "max": 4.0
+      },
+      "edge_margin_mm": {
+        "min": 1.2,
+        "max": 1.2
+      },
+      "copper_thickness_um": {
+        "min": 35.0,
+        "max": 35.0
+      },
+      "temp_c": {
+        "min": 20.0,
+        "max": 20.0
+      }
+    },
+    "raw_param_abs_tol": 1e-09
   },
+  "raw_param_domain": {
+    "n_rows": {
+      "min": 1.0,
+      "max": 3.0
+    },
+    "n_cols": {
+      "min": 2.0,
+      "max": 4.0
+    },
+    "pitch_x_mm": {
+      "min": 1.0,
+      "max": 1.2
+    },
+    "pitch_y_mm": {
+      "min": 1.2,
+      "max": 1.2
+    },
+    "finished_diameter_mm": {
+      "min": 0.3,
+      "max": 0.3
+    },
+    "plating_um": {
+      "min": 25.0,
+      "max": 25.0
+    },
+    "barrel_length_mm": {
+      "min": 1.6,
+      "max": 1.6
+    },
+    "inlet_length_mm": {
+      "min": 3.0,
+      "max": 3.0
+    },
+    "pad_width_mm": {
+      "min": 4.0,
+      "max": 4.0
+    },
+    "edge_margin_mm": {
+      "min": 1.2,
+      "max": 1.2
+    },
+    "copper_thickness_um": {
+      "min": 35.0,
+      "max": 35.0
+    },
+    "temp_c": {
+      "min": 20.0,
+      "max": 20.0
+    }
+  },
+  "raw_param_abs_tol": 1e-09,
   "seed": 42,
   "sklearn_version": "1.9.1",
-  "created_at": "2026-12-27T17:37:25+00:00",
+  "created_at": "2026-12-28T03:23:54+00:00",
   "notes": "After active-learning round 1 (real FEMM data added to FIT).",
   "status_scope": "RESEARCH_CORRECTION_ONLY: DC L2 FEMM 2-D coupon, not AC loss, not manufacturing release."
 }

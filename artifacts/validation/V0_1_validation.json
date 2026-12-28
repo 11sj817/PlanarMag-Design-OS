@@ -1,168 +1,1768 @@
 {
-  "target_id": "PM-DOS-V0.1.1-OPTIMIZATION",
+  "target_id": "PM-DOS-V0.1.2",
+  "version": "0.1.2",
   "base_version": "0.1.0",
-  "revision": "0.1.1",
-  "generated_at": "2026-12-27T17:40:59+00:00",
-  "overall_status": "VERIFIED_FOR_EXECUTED_SCOPE_WITH_EXPLICIT_UNVERIFIED_ITEMS",
+  "revision": "0.1.2",
+  "generated_at": "2026-12-28T03:25:50+00:00",
+  "overall_status": "VERIFIED_FOR_EXECUTED_SCOPE_WITH_OPEN_ISSUES_AND_UNVERIFIED_ITEMS",
   "hardware_release_status": "NOT_RELEASED",
+  "scope_statement": "Only the executed scope of PM-DOS V0.1.2 is assessed from repository evidence; no physical hardware, PCB fabrication, insulation, thermal or 800 V test is qualified. Hardware release status is NOT_RELEASED.",
+  "version_info": {
+    "pyproject_version": "0.1.2",
+    "init_version": "0.1.2",
+    "version": "0.1.2",
+    "consistent": true,
+    "status": "VERIFIED",
+    "errors": []
+  },
   "checks": [
     {
       "id": "V01-01",
       "requirement": "本机工具/版本/接口与已有资源检查（只读）",
       "status": "VERIFIED",
-      "evidence": "artifacts/capability/capability_report.json"
+      "evidence": "artifacts/capability/capability_report.json",
+      "measured": {
+        "python": "3.13.13 (tags/v3.13.13:01104ce, Apr  7 2026, 19:25:48) [MSC v.1944 64 bit (AMD64)]",
+        "matlab_status": "VERIFIED_CLI",
+        "femm_capability_status": "VERIFIED_LIVE_CURRENT_FLOW_DC_2D",
+        "femm_probe_kcl": 1.1546319456101628e-14,
+        "maxwell_status": "INTERFACE_AVAILABLE_NOT_EXECUTED",
+        "maxwell_live_solve_executed": false,
+        "plecs_status": "INSTALLED_UNVERIFIED_AUTOMATION",
+        "plecs_live_simulation_executed": false,
+        "kicad_capability_status": "VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC",
+        "missing_sections": []
+      },
+      "measured_summary": "sections_ok=True; femm=VERIFIED_LIVE_CURRENT_FLOW_DC_2D; maxwell=INTERFACE_AVAILABLE_NOT_EXECUTED; plecs=INSTALLED_UNVERIFIED_AUTOMATION; kicad=VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC",
+      "scope": null,
+      "note": null
     },
     {
       "id": "V01-02",
-      "requirement": "独立 Git 项目及基础目录",
+      "requirement": "独立 Git 项目及基础目录（版本来源一致）",
       "status": "VERIFIED",
-      "evidence": "PlanarMag-Design-OS/.git; pyproject.toml; src/planarmag"
+      "evidence": ".git; pyproject.toml; src/planarmag; src/planarmag/__init__.py",
+      "measured": {
+        "git_exists": true,
+        "pyproject_exists": true,
+        "src_exists": true,
+        "pyproject_version": "0.1.2",
+        "init_version": "0.1.2",
+        "version_consistent": true,
+        "errors": []
+      },
+      "measured_summary": "git=True; pyproject=0.1.2; __init__=0.1.2; consistent=True",
+      "scope": null,
+      "note": null
     },
     {
       "id": "V01-03",
       "requirement": "15 个统一协议对象 + JSON Schema",
       "status": "VERIFIED",
-      "evidence": "schemas/index.json; tests/test_protocol_models.py"
+      "evidence": "schemas/index.json; tests/test_protocol_models.py",
+      "measured": {
+        "object_count": 19,
+        "files_present": 19,
+        "missing_files": [],
+        "invalid_files": [],
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "objects=19; missing=0; invalid=0; tests=VERIFIED",
+      "scope": null,
+      "note": null
     },
     {
       "id": "V01-04",
       "requirement": "L0 理论引擎（公式、单位、输入校验、温度耦合、反推）",
       "status": "VERIFIED",
-      "evidence": "artifacts/benchmark-001/reference_via_point.json; tests/test_analytical.py"
+      "evidence": "artifacts/benchmark-001/reference_via_point.json; benchmark_001_summary.json; tests/test_analytical.py; tests/test_benchmark_artifacts.py",
+      "measured": {
+        "reference_recomputed": {
+          "barrel_area_mm2": 0.02552544031041707,
+          "barrel_area_m2": 2.552544031041707e-08,
+          "single_via_resistance_mohm": 1.0806473723684533,
+          "min_vias_loss": 20,
+          "loss_at_min_vias_w": 0.2399517838609196,
+          "required_diameter_for_n20_mm": 0.28693731901919545,
+          "loss_d_0.25_mm_n20_w": 0.28357938092654134,
+          "loss_d_0.30_mm_n20_w": 0.2399517838609196
+        },
+        "benchmark_issues": [],
+        "optimization_issues": [],
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "barrel_area=0.02552544 mm2; R_single=1.080647 mOhm; N_min=20; tests=VERIFIED",
+      "scope": null,
+      "note": null
     },
     {
       "id": "V01-05",
       "requirement": "绕组连接图检查（开路/短路环/极性/并联/标签/非法字段）",
       "status": "VERIFIED",
-      "evidence": "tests/test_winding_graph.py (17 tests); src/planarmag/winding/graph.py"
+      "evidence": "src/planarmag/winding/graph.py; tests/test_winding_graph.py",
+      "measured": {
+        "source_exists": true,
+        "test_functions_defined": 17,
+        "test_functions_passed_in_log": 17,
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "source=True; tests_defined=17; passed_in_log=17; tests=VERIFIED",
+      "scope": null,
+      "note": null
     },
     {
       "id": "V01-06",
       "requirement": "参数化过孔阵列、出线几何、DRC 辅助与 2D 图",
       "status": "VERIFIED",
-      "evidence": "artifacts/benchmark-001/*.png; artifacts/benchmark-001/copper_exit_variants.json; tests/test_geometry.py"
+      "evidence": "artifacts/benchmark-001/*.png; copper_exit_variants.json; src/planarmag/geometry/; tests/test_geometry.py",
+      "measured": {
+        "png_ok": {
+          "via_scan_loss_vs_diameter.png": true,
+          "pareto_via.png": true,
+          "copper_exit_variants.png": true,
+          "recommended_via_layout.png": true,
+          "dowell_fr_scan.png": true
+        },
+        "copper_exit_variants": [
+          "branch",
+          "straight",
+          "straight_neck",
+          "taper"
+        ],
+        "geometry_sources": true,
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "pngs_ok=5/5; exit_variants=['branch', 'straight', 'straight_neck', 'taper']; tests=VERIFIED",
+      "scope": null,
+      "note": null
     },
     {
       "id": "V01-07",
       "requirement": "过孔扫描与多目标 L0 筛选（含约束淘汰、3 目标 Pareto）",
-      "status": "VERIFIED_L0_ONLY",
-      "evidence": "artifacts/benchmark-001/via_optimization_candidates.csv; via_pareto_front.csv; optimization_result.json"
+      "status": "VERIFIED",
+      "evidence": "artifacts/benchmark-001/via_optimization_candidates.csv; via_pareto_front.csv; optimization_result.json",
+      "measured": {
+        "optimization_checks": {
+          "objective_count": 3,
+          "candidate_count": 81,
+          "feasible_count": 73,
+          "pareto_front_count": 10,
+          "candidate_csv_rows": 81,
+          "feasible_csv_rows": 73,
+          "pareto_csv_rows": 10,
+          "constraint_filter_removes_candidates": true,
+          "candidate_count_matches_csv": true,
+          "feasible_count_matches_csv": true,
+          "pareto_count_matches_csv": true,
+          "three_objectives": true,
+          "feasible_loss_within_budget": true,
+          "all_drc_geometry_ok": true,
+          "pareto_rows_feasible": true,
+          "evidence_tier": "L0_THEORY",
+          "loss_budget_w": 0.25
+        },
+        "benchmark_issues": [],
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "candidates=81/81; feasible=73; pareto=10; objectives=3; tests=VERIFIED",
+      "scope": "L0_ONLY",
+      "note": null
     },
     {
       "id": "V01-08",
       "requirement": "Dowell 1-D 闭式 + 层解析（高 Δ 稳定、ρ 一致、谐波/扫描）",
-      "status": "VERIFIED_L1_ONLY",
-      "evidence": "tests/test_dowell.py (8 tests); artifacts/benchmark-001/dowell_sequence_screen.csv"
+      "status": "VERIFIED",
+      "evidence": "tests/test_dowell.py; artifacts/benchmark-001/dowell_sequence_screen.csv; benchmark_001_summary.json",
+      "measured": {
+        "block_f_r_70um": 1.350796989748309,
+        "interleaved_f_r_70um": 1.0177699556434936,
+        "interleaved_lower": true,
+        "dowell_csv_rows": 24,
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "block F_R=1.3508; interleaved F_R=1.0178; lower=True; csv_rows=24; tests=VERIFIED",
+      "scope": "L1_ONLY",
+      "note": null
     },
     {
       "id": "V01-09",
-      "requirement": "真实外部求解器：FEMM 2D DC 电流场 58 个 L2 运行（46 模型数据 + 12 布局扫描）",
+      "requirement": "真实外部求解器：FEMM 2D DC 电流场（L2 运行、KCL 残差、收敛）",
       "status": "VERIFIED",
-      "evidence": "databases/simulation_factory.sqlite; artifacts/data_factory/; tests/test_femm_integration.py"
+      "evidence": "databases/simulation_factory.sqlite; artifacts/data_factory/; tests/test_femm_integration.py",
+      "measured": {
+        "l2_samples": 58,
+        "model_data_samples": 46,
+        "layout_scan_samples": 12,
+        "by_split": {
+          "FIT": 28,
+          "LAYOUT_SCAN": 12,
+          "TEST": 4,
+          "UNASSIGNED": 24,
+          "VAL": 4,
+          "VERIFY": 5,
+          "VERIFY2": 5
+        },
+        "all_passed": true,
+        "all_converged": true,
+        "max_kcl_residual_rel": 8.260059303211165e-14,
+        "max_iin_residual_rel": 0.0,
+        "missing_metrics": [],
+        "missing_runs": [],
+        "solvers": [
+          "FEMM_CURRENT_FLOW"
+        ],
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "L2=58 (model=46, layout=12); passed=58; converged=58; maxKCL=8.26e-14; maxIin=0.00e+00; tests=VERIFIED",
+      "scope": "L2_FEMM_2D_DC_CURRENT_FLOW_ONLY",
+      "note": null
     },
     {
       "id": "V01-10",
-      "requirement": "Maxwell/PLECS/KiCad 接口检查（不把接口存在当求解成功）",
-      "status": "VERIFIED_WITH_UNVERIFIED_LIVE_RUNS",
-      "evidence": "KiCad headless build+DRC executed (DRC not clean: 25 violations/18 unconnected); Maxwell/PyAEDT interface detected, live solve NOT executed; PLECS installed, not executed"
+      "requirement": "Maxwell/PLECS/KiCad 接口检查与 KiCad 研究板 DRC 如实判定（不把接口存在当求解成功；drc_clean 必须为 True）",
+      "status": "VERIFIED",
+      "evidence": "artifacts/capability/capability_report.json; artifacts/capability/kicad_via_coupon_drc.json; tests/test_kicad_integration.py",
+      "measured": {
+        "kicad_live_board_saved": true,
+        "drc_available": true,
+        "drc_clean": true,
+        "violation_count": 0,
+        "unconnected_count": 0,
+        "drc_report_consistent": true,
+        "drc_mismatches": [],
+        "maxwell_live_solve_executed": false,
+        "plecs_live_simulation_executed": false,
+        "issues": [],
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "kicad_build_saved=True; drc_clean=True; violations=0; unconnected=0; drc_report_consistent=True; maxwell_live=False; plecs_live=False; tests=VERIFIED",
+      "scope": "INTERFACES_PLUS_KICAD_DRC_STATUS_WITH_UNVERIFIED_LIVE_RUNS",
+      "note": "能力接口已验证不等于求解成功；KiCad DRC 未通过或 capability 与原始 DRC JSON 矛盾时该项为 FAILED（另见已知问题 KI-04）。"
     },
     {
       "id": "V01-11",
       "requirement": "文献检索/编目/知识蒸馏/复现工作流",
       "status": "VERIFIED",
-      "evidence": "databases/literature/catalog.jsonl; databases/knowledge/*.jsonl; artifacts/literature/reproduction_xie2026.md (REPRODUCED)"
+      "evidence": "databases/literature/catalog.jsonl; databases/knowledge/*.jsonl; artifacts/literature/reproduction_xie2026.json; literature_learning_summary.json",
+      "measured": {
+        "line_counts": {
+          "catalog_lines": 104,
+          "extraction_lines": 10,
+          "knowledge_lines": 14
+        },
+        "files": {
+          "catalog": true,
+          "extractions": true,
+          "knowledge": true
+        },
+        "reproduction_status": "REPRODUCED",
+        "comparisons_all_pass": true,
+        "comparison_count": 3,
+        "issues": [],
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "catalog_lines=104; extractions=10; knowledge=14; reproduction=REPRODUCED; comparisons_pass=True; tests=VERIFIED",
+      "scope": "CATALOG_METADATA_AND_CURATED_REPRODUCTION_ONLY",
+      "note": null
     },
     {
       "id": "V01-12",
       "requirement": "Simulation Data Factory + SQLite 结构化检索",
       "status": "VERIFIED",
-      "evidence": "databases/simulation_factory.sqlite; artifacts/data_factory/data_factory_summary.json; tests/test_data_factory.py"
+      "evidence": "databases/simulation_factory.sqlite; artifacts/data_factory/data_factory_summary.json; tests/test_data_factory.py",
+      "measured": {
+        "db_available": true,
+        "integrity": "ok",
+        "integrity_ok": true,
+        "tables": [
+          "active_rounds",
+          "models",
+          "runs",
+          "samples"
+        ],
+        "counts": {
+          "runs": 82,
+          "samples": 82,
+          "models": 3,
+          "active_rounds": 2
+        },
+        "by_tier": {
+          "L1_DOWELL": 24,
+          "L2_FEMM_2D": 58
+        },
+        "by_split": {
+          "FIT": 28,
+          "LAYOUT_SCAN": 12,
+          "TEST": 4,
+          "UNASSIGNED": 24,
+          "VAL": 4,
+          "VERIFY": 5,
+          "VERIFY2": 5
+        },
+        "summary_consistent": true,
+        "summary_mismatches": [],
+        "issues": [],
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "available=True; integrity=ok; samples=82; runs=82; summary_consistent=True; tests=VERIFIED",
+      "scope": null,
+      "note": null
     },
     {
       "id": "V01-13",
       "requirement": "物理修正拟合、分组 TEST、未触碰 VERIFY2、域覆盖门禁、模型版本/回滚",
-      "status": "VERIFIED_RESEARCH_SURROGATE",
-      "evidence": "artifacts/models/via-coupon-kgeom-dc/v003/evaluation.json; evaluation_verify2.json; artifacts/models/.../v001,v002 remain CANDIDATE"
+      "status": "VERIFIED",
+      "evidence": "databases/simulation_factory.sqlite; artifacts/models/**/v003/evaluation.json; evaluation_verify2.json",
+      "measured": {
+        "model_statuses": {
+          "v001": "CANDIDATE",
+          "v002": "CANDIDATE",
+          "v003": "RELEASED_RESEARCH"
+        },
+        "released_versions": [
+          "v003"
+        ],
+        "target_version": "v003",
+        "target_status": "RELEASED_RESEARCH",
+        "target_gate_pass": true,
+        "target_gate_reasons": [],
+        "target_test_recomputed": {
+          "n": 4,
+          "mae": 0.003241418849729949,
+          "rmse": 0.0035265866504861224,
+          "r2": 0.99856438801468,
+          "mape_pct": 0.22763257186782243,
+          "max_abs_error": 0.004867911890694465,
+          "max_abs_rel_error_pct": 0.3660407325072742,
+          "mean_error_bias": 0.003241418849729949
+        },
+        "target_test_stored_mismatches": [],
+        "target_verify2_recomputed": {
+          "n": 5,
+          "mae": 0.009009044457304327,
+          "rmse": 0.01038206393431004,
+          "r2": 0.989194041805209,
+          "mape_pct": 0.5953622904900071,
+          "max_abs_error": 0.017580347680560715,
+          "max_abs_rel_error_pct": 1.0930642881429384,
+          "mean_error_bias": -0.008022277347195229
+        },
+        "target_verify2_stored_mismatches": [],
+        "target_verify_recomputed": {
+          "n": 5,
+          "mae": 0.0059458161916445375,
+          "rmse": 0.007186342860514029,
+          "r2": 0.9958852344865133,
+          "mape_pct": 0.40175063419607165,
+          "max_abs_error": 0.013552630496823648,
+          "max_abs_rel_error_pct": 0.8655493468960478,
+          "mean_error_bias": -0.0023149943451902023
+        },
+        "target_test_domain_coverage": 1.0,
+        "target_verify2_domain_coverage": 1.0,
+        "target_verify_domain_coverage": 1.0,
+        "verify2_db_samples": 5,
+        "leakage_ok": true,
+        "consistency_issues": [],
+        "reasons": [],
+        "models": {
+          "v001": {
+            "status": "CANDIDATE",
+            "model_type": "bootstrap_ridge_poly2",
+            "test_recomputed": {
+              "n": 4,
+              "r2": -0.345841127178955,
+              "mape_pct": 6.272171222267891,
+              "max_abs_rel_error_pct": 14.12506557015701
+            },
+            "verify2_recomputed": null,
+            "verify_domain_recomputed": null,
+            "verify_n_in_domain": null,
+            "verify_n_total": null,
+            "test_domain_recomputed": 1.0,
+            "verify2_domain_recomputed": null,
+            "gate_pass": false,
+            "gate_reasons": [
+              "TEST accuracy check failed: r2_ge_min, mape_le_max, max_rel_le_max",
+              "VERIFY2 evaluation missing"
+            ]
+          },
+          "v002": {
+            "status": "CANDIDATE",
+            "model_type": "gpr",
+            "test_recomputed": {
+              "n": 4,
+              "r2": 0.9983429629125679,
+              "mape_pct": 0.2588569283651478,
+              "max_abs_rel_error_pct": 0.31685909247069016
+            },
+            "verify2_recomputed": {
+              "n": 5,
+              "r2": 0.9974495594352115,
+              "mape_pct": 0.3248838303062869,
+              "max_abs_rel_error_pct": 0.49129718305347414
+            },
+            "verify_domain_recomputed": 0.0,
+            "verify_n_in_domain": 0,
+            "verify_n_total": 5,
+            "test_domain_recomputed": 1.0,
+            "verify2_domain_recomputed": 0.2,
+            "gate_pass": false,
+            "gate_reasons": [
+              "VERIFY2 domain coverage 0.20 < 1.00"
+            ]
+          },
+          "v003": {
+            "status": "RELEASED_RESEARCH",
+            "model_type": "gpr",
+            "test_recomputed": {
+              "n": 4,
+              "r2": 0.99856438801468,
+              "mape_pct": 0.22763257186782243,
+              "max_abs_rel_error_pct": 0.3660407325072742
+            },
+            "verify2_recomputed": {
+              "n": 5,
+              "r2": 0.989194041805209,
+              "mape_pct": 0.5953622904900071,
+              "max_abs_rel_error_pct": 1.0930642881429384
+            },
+            "verify_domain_recomputed": 1.0,
+            "verify_n_in_domain": 5,
+            "verify_n_total": 5,
+            "test_domain_recomputed": 1.0,
+            "verify2_domain_recomputed": 1.0,
+            "gate_pass": true,
+            "gate_reasons": []
+          }
+        },
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "statuses={'v001': 'CANDIDATE', 'v002': 'CANDIDATE', 'v003': 'RELEASED_RESEARCH'}; target=v003; TEST n=4 R2=0.9986 MAPE=0.228% cov=1.00; VERIFY2 n=5 R2=0.9892 MAPE=0.595% cov=1.00; model_evidence=VERIFIED; leakage_ok=True; tests=VERIFIED",
+      "scope": "RESEARCH_SURROGATE_DC_2D_ONLY_NOT_MANUFACTURING_RELEASE",
+      "note": null
     },
     {
       "id": "V01-14",
       "requirement": "主动学习闭环 + 有意域扩展（真实 FEMM 入库→重训→独立验证）",
-      "status": "VERIFIED_DC_2D_SCOPE",
-      "evidence": "artifacts/data_factory/femm_active; femm_domain_expansion; artifacts/data_factory/data_factory_summary.json"
+      "status": "VERIFIED",
+      "evidence": "artifacts/data_factory/femm_active; femm_domain_expansion; data_factory_summary.json; databases/simulation_factory.sqlite (active_rounds)",
+      "measured": {
+        "rounds": [
+          {
+            "round_id": "AL-20261228T032346Z",
+            "category": "active_learning",
+            "model_version": "v001",
+            "status": "COMPLETED",
+            "budget": 6,
+            "selected_count": 6,
+            "all_passed": true,
+            "all_fit": true,
+            "missing_runs": [],
+            "families": [
+              "r1_rect",
+              "r2_rect",
+              "r2_staggered",
+              "r3_rect"
+            ],
+            "test_family_hits": [],
+            "budget_ok": true,
+            "round_ok": true
+          },
+          {
+            "round_id": "DOMAIN-EXP-20261228T032401Z",
+            "category": "domain_expansion",
+            "model_version": "v002",
+            "status": "COMPLETED",
+            "budget": 10,
+            "selected_count": 10,
+            "all_passed": true,
+            "all_fit": true,
+            "missing_runs": [],
+            "families": [
+              "r1_rect",
+              "r2_rect",
+              "r2_staggered",
+              "r3_rect"
+            ],
+            "test_family_hits": [],
+            "budget_ok": true,
+            "round_ok": true
+          }
+        ],
+        "issues": [],
+        "active_learning_rounds": 1,
+        "domain_expansion_rounds": 1,
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "rounds=2; AL=1; expansion=1; issues=[]; tests=VERIFIED",
+      "scope": "DC_2D_ONLY",
+      "note": null
     },
     {
       "id": "V01-15",
       "requirement": "FEMM 网格收敛研究与节点/单元统计",
-      "status": "VERIFIED_DC_2D_SCOPE",
-      "evidence": "artifacts/data_factory/femm_mesh_convergence/mesh_convergence_summary.json; tests/test_femm_integration.py; tests/test_femm_studies.py"
+      "status": "VERIFIED",
+      "evidence": "artifacts/data_factory/femm_mesh_convergence/mesh_convergence_summary.json; tests/test_femm_integration.py; tests/test_femm_studies.py",
+      "measured": {
+        "mesh_status": "VERIFIED",
+        "levels": [
+          {
+            "tag": "mesh400um_arc12deg",
+            "mesh_size_mm": 0.4,
+            "status": "PASSED",
+            "converged": true,
+            "mesh_nodes": 4449,
+            "mesh_elements": 8678,
+            "kcl_via_residual_rel": 6.661338147750939e-16,
+            "geometry_factor_total": 1.3966755773339732
+          },
+          {
+            "tag": "mesh250um_arc6deg",
+            "mesh_size_mm": 0.25,
+            "status": "PASSED",
+            "converged": true,
+            "mesh_nodes": 5603,
+            "mesh_elements": 10992,
+            "kcl_via_residual_rel": 1.509903313490213e-14,
+            "geometry_factor_total": 1.3967321807465831
+          },
+          {
+            "tag": "mesh150um_arc3deg",
+            "mesh_size_mm": 0.15,
+            "status": "PASSED",
+            "converged": true,
+            "mesh_nodes": 7756,
+            "mesh_elements": 15291,
+            "kcl_via_residual_rel": 0.0,
+            "geometry_factor_total": 1.3967339541647297
+          },
+          {
+            "tag": "mesh100um_arc1p5deg",
+            "mesh_size_mm": 0.1,
+            "status": "PASSED",
+            "converged": true,
+            "mesh_nodes": 12335,
+            "mesh_elements": 24450,
+            "kcl_via_residual_rel": 6.061817714453355e-14,
+            "geometry_factor_total": 1.3966882941948215
+          }
+        ],
+        "tolerance": 0.02,
+        "reported_relative_change": 3.269159632676098e-05,
+        "recomputed_relative_change": 3.269159632676098e-05,
+        "relative_change_consistent": true,
+        "mesh_converged_reported": true,
+        "mesh_converged_recomputed": true,
+        "db_mesh_complete": 58,
+        "db_l2_samples": 58,
+        "db_mesh_nodes_min": 3688,
+        "db_mesh_nodes_max": 6209,
+        "issues": [],
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "levels=4; nodes=[4449, 5603, 7756, 12335]; rel_change(recomputed)=3.26916e-05 vs reported=3.26916e-05; tol=0.02; converged=True; db_mesh_complete=58/58; tests=VERIFIED",
+      "scope": "DC_2D_ONLY",
+      "note": null
     },
     {
       "id": "V01-16",
       "requirement": "BENCHMARK-001 N=20 真实 FEMM DC 2D 排列/节距扫描",
-      "status": "VERIFIED_DC_2D_SCOPE",
-      "evidence": "artifacts/data_factory/femm_layout_n20/n20_layout_scan_summary.json; tests/test_femm_studies.py"
+      "status": "VERIFIED",
+      "evidence": "artifacts/data_factory/femm_layout_n20/n20_layout_scan_summary.json; n20_layout_scan.png; tests/test_femm_studies.py",
+      "measured": {
+        "n_candidates": 12,
+        "n_passed_reported": 12,
+        "ranking_count": 12,
+        "passed_in_ranking": 12,
+        "db_layout_samples": 12,
+        "max_kcl_residual_rel": 4.1744385725905886e-14,
+        "leakage_into_training": [],
+        "png_ok": true,
+        "best_run_id": "femm-layout20-r5c4-rect-p1.0",
+        "best_geometry_factor_total": 1.4628091297458368,
+        "issues": [],
+        "test_module_status": "VERIFIED"
+      },
+      "measured_summary": "candidates=12; passed=12; db_rows=12; maxKCL=4.17e-14; best=femm-layout20-r5c4-rect-p1.0(1.4628); leakage=[]; tests=VERIFIED",
+      "scope": "DC_2D_ONLY",
+      "note": null
     },
     {
       "id": "V01-17",
-      "requirement": "自动测试与验收证据",
+      "requirement": "自动测试与验收证据（仅存在且 Ran/OK 格式完整时认作通过）",
       "status": "VERIFIED",
-      "evidence": "artifacts/test_log.txt; ran=82, skipped=0"
+      "evidence": "artifacts/test_log.txt",
+      "measured": {
+        "available": true,
+        "ran": 283,
+        "seconds": 40.76,
+        "ok": true,
+        "complete_format": true,
+        "passed_lines": 281,
+        "result_lines": 283,
+        "skipped": 2,
+        "failed_tests": [],
+        "reason": "",
+        "final_line": "OK (skipped=2)"
+      },
+      "measured_summary": "available=True; Ran=283; OK=True; complete_format=True; passed_lines=281; skipped=2; reason=none",
+      "scope": null,
+      "note": null
     },
     {
       "id": "V01-18",
       "requirement": "实际运行报告、验证记录与哈希自校验交付清单",
       "status": "VERIFIED",
-      "evidence": "artifacts/V0_1_RUN_REPORT.md; artifacts/validation/V0_1_validation.json; artifacts/DELIVERY_MANIFEST.json; artifacts/validation/delivery_manifest_verification.json"
+      "evidence": "artifacts/V0_1_RUN_REPORT.md; artifacts/validation/V0_1_validation.json; artifacts/DELIVERY_MANIFEST.json; artifacts/validation/delivery_manifest_verification.json",
+      "measured": {
+        "key_files_total": 437,
+        "preexisting_missing": [],
+        "generated_by_this_run": [
+          "artifacts/DELIVERY_MANIFEST.json",
+          "artifacts/V0_1_RUN_REPORT.md",
+          "artifacts/validation/V0_1_validation.json",
+          "artifacts/validation/V0_1_validation.md",
+          "artifacts/validation/delivery_manifest_verification.json"
+        ],
+        "manifest_verification": "manifest written and verified file-by-file (SHA-256) after report/validation; build fails on mismatch"
+      },
+      "measured_summary": "key_files=437; preexisting_missing=0; post-write SHA-256 verification recorded separately",
+      "scope": null,
+      "note": null
     },
     {
       "id": "V01-19",
-      "requirement": "20 个只读子代理审计/学习并整合关键修复",
-      "status": "VERIFIED_READONLY_AUDIT_INTEGRATED",
-      "evidence": "artifacts/V0_1_RUN_REPORT.md section 7; docs/architecture/status_matrix.md"
+      "requirement": "20 个并行子代理完成 V0.1.2 优化/GitHub调研并由主会话复核整合（需可核验记录）",
+      "status": "VERIFIED",
+      "evidence": "artifacts/validation/subagent_audit.json (expected if claimed); docs/architecture/status_matrix.md; report section 7 (narrative)",
+      "measured": {
+        "machine_readable_record": true,
+        "file": "artifacts/validation/subagent_audit.json",
+        "launched": 20,
+        "returned": 20
+      },
+      "measured_summary": "record=artifacts/validation/subagent_audit.json; launched=20; returned=20",
+      "scope": null,
+      "note": "V0.1.2 起提供 artifacts/validation/subagent_audit.json 机读记录（launched=20/returned=20）；其内容仍需与主会话复核后的代码/测试/报告一致，子代理自述不作为独立验收。"
     },
     {
       "id": "V01-20",
       "requirement": "Maxwell 3D/涡流实跑、PLECS 实跑、L4 实验校准、AC 涡流损耗、制造放行",
-      "status": "UNVERIFIED_NOT_IMPLEMENTED",
-      "evidence": "explicitly out of executed scope; no results fabricated"
+      "status": "UNVERIFIED",
+      "evidence": "artifacts/capability/capability_report.json; databases/simulation_factory.sqlite; artifacts/capability/kicad_via_coupon_drc.json",
+      "measured": {
+        "maxwell_live_solve_executed": false,
+        "plecs_live_simulation_executed": false,
+        "l4_samples_in_db": 0,
+        "femm_ac_eddy_current": "NOT_RUN / NOT_SUPPORTED_BY_FEMM_CURRENT_FLOW; only DC 2-D current-flow was executed; AC/3-D copper-loss solver not run",
+        "drc_clean": true,
+        "hardware_release_status": "NOT_RELEASED"
+      },
+      "measured_summary": "maxwell_live=False; plecs_live=False; L4_samples=0; drc_clean=True; NOT_RELEASED",
+      "scope": "OUT_OF_EXECUTED_SCOPE",
+      "note": "明确不在已执行范围内；未伪造任何结果。"
     }
   ],
+  "checks_summary": {
+    "verified": [
+      "V01-01",
+      "V01-02",
+      "V01-03",
+      "V01-04",
+      "V01-05",
+      "V01-06",
+      "V01-07",
+      "V01-08",
+      "V01-09",
+      "V01-10",
+      "V01-11",
+      "V01-12",
+      "V01-13",
+      "V01-14",
+      "V01-15",
+      "V01-16",
+      "V01-17",
+      "V01-18",
+      "V01-19"
+    ],
+    "failed": [],
+    "unverified": [
+      "V01-20"
+    ]
+  },
+  "known_issues": [
+    {
+      "id": "KI-01",
+      "title": "DB 中跨 split 物理重复设计（尚未由数据修复）",
+      "status": "CLOSED",
+      "severity": "INFO",
+      "measured": {
+        "duplicate_group_count": 0,
+        "cross_split_group_count": 0,
+        "within_split_group_count": 0,
+        "train_eval_group_count": 0,
+        "verify2_overlap_group_count": 0,
+        "same_target_cross_split_group_count": 0,
+        "groups": []
+      },
+      "evidence": "databases/simulation_factory.sqlite (samples.params_json，排除 coupon_id/family 等标识字段后比较)",
+      "note": "仅显式记录，未删除、合并或重新生成任何数据；若跨 split 组数为 0 则为 CLOSED。"
+    },
+    {
+      "id": "KI-02",
+      "title": "VERIFY2 验证集点数与独立性限制（尚未由数据修复）",
+      "status": "OPEN",
+      "severity": "MEDIUM",
+      "measured": {
+        "target_version": "v003",
+        "db_verify2_samples": 5,
+        "evaluation_predictions": 5,
+        "evaluation_stored_n": 5,
+        "db_test_samples": 4,
+        "shared_test_verify2_groups": [
+          "r3_staggered"
+        ],
+        "verify2_overlap_duplicate_groups": 0,
+        "small_sample_lt_10": true
+      },
+      "evidence": "databases/simulation_factory.sqlite; artifacts/models/**/v003/evaluation_verify2.json",
+      "note": "VERIFY2 点数偏少、与 TEST 同族或与其它 split 存在物理重复时仅记为已知问题；未重新采样或修改数据。"
+    },
+    {
+      "id": "KI-03",
+      "title": "历史模型被适用域门禁拒绝（保持 CANDIDATE，未追溯修复）",
+      "status": "OPEN",
+      "severity": "MEDIUM",
+      "measured": {
+        "rejected_models": [
+          {
+            "version": "v002",
+            "status": "CANDIDATE",
+            "verify_domain_coverage": 0.0,
+            "verify_in_domain": 0,
+            "verify_total": 5,
+            "verify_r2": 0.9951984050920696,
+            "verify2_domain_coverage": 0.2,
+            "verify2_in_domain": 1,
+            "verify2_total": 5,
+            "verify2_r2": 0.9974495594352115
+          }
+        ]
+      },
+      "evidence": "databases/simulation_factory.sqlite (models.status); artifacts/models/**/evaluation_verify*.json",
+      "note": "被拒模型保持 CANDIDATE 且未重新训练/改写历史评估；后续新版本不是对旧模型的追溯修复。"
+    },
+    {
+      "id": "KI-04",
+      "title": "KiCad 研究板 DRC 通过（仍非制造放行）",
+      "status": "CLOSED",
+      "severity": "INFO",
+      "measured": {
+        "available": true,
+        "drc_clean": true,
+        "violation_count": 0,
+        "unconnected_count": 0,
+        "report_consistent": true,
+        "severity_counts": {},
+        "mismatches": [],
+        "error": null
+      },
+      "evidence": "artifacts/capability/kicad_via_coupon_drc.json; artifacts/capability/capability_report.json",
+      "note": "DRC 结果只表示 EDA 规则检查状态；即使 drc_clean=True 也不授权制造放行；未生成制造 Gerber/钻孔发布包，硬件保持 NOT_RELEASED。"
+    },
+    {
+      "id": "KI-05",
+      "title": "v003 适用域仅覆盖固定几何/材料参数与恒定特征（超范围直接拒绝）",
+      "status": "OPEN",
+      "severity": "INFO",
+      "measured": {
+        "target_version": "v003",
+        "constant_features": [
+          "inlet_over_width"
+        ],
+        "fixed_training_params": {
+          "finished_diameter_mm": 0.3,
+          "plating_um": 25.0,
+          "barrel_length_mm": 1.6,
+          "inlet_length_mm": 3.0,
+          "pad_width_mm": 4.0,
+          "copper_thickness_um": 35.0,
+          "edge_margin_mm": 1.2,
+          "temp_c": 20.0
+        },
+        "variable_training_params": {},
+        "outside_z_limit": 1.0,
+        "training_sample_count": 32
+      },
+      "evidence": "artifacts/models/**/v003/metadata.json; databases/simulation_factory.sqlite",
+      "note": "模型不覆盖固定几何/材料参数（d、孔铜、孔长、inlet、pad 宽、铜厚、温度等）的缩放或改变；V0.1.2 已将原始参数域并入适用域，任何超出训练范围的值直接判域外并必须回退真实仿真。"
+    }
+  ],
+  "known_issues_open": [
+    "KI-02",
+    "KI-03",
+    "KI-05"
+  ],
+  "dynamic_checks": {
+    "version": {
+      "pyproject_version": "0.1.2",
+      "init_version": "0.1.2",
+      "version": "0.1.2",
+      "consistent": true,
+      "status": "VERIFIED",
+      "errors": []
+    },
+    "database": {
+      "exists": true,
+      "available": true,
+      "integrity": "ok",
+      "integrity_ok": true,
+      "tables": [
+        "active_rounds",
+        "models",
+        "runs",
+        "samples"
+      ],
+      "counts": {
+        "runs": 82,
+        "samples": 82,
+        "models": 3,
+        "active_rounds": 2
+      },
+      "by_tier": {
+        "L1_DOWELL": 24,
+        "L2_FEMM_2D": 58
+      },
+      "by_split": {
+        "FIT": 28,
+        "LAYOUT_SCAN": 12,
+        "TEST": 4,
+        "UNASSIGNED": 24,
+        "VAL": 4,
+        "VERIFY": 5,
+        "VERIFY2": 5
+      },
+      "l2": {
+        "n_samples": 58,
+        "n_geometry_samples": 58,
+        "model_data_samples": 46,
+        "layout_scan_samples": 12,
+        "all_passed": true,
+        "all_converged": true,
+        "passed_count": 58,
+        "converged_count": 58,
+        "max_kcl_residual_rel": 8.260059303211165e-14,
+        "max_iin_residual_rel": 0.0,
+        "missing_metrics": [],
+        "missing_runs": [],
+        "solvers": [
+          "FEMM_CURRENT_FLOW"
+        ],
+        "mesh_nodes_min": 3688,
+        "mesh_nodes_max": 6209,
+        "mesh_complete_count": 58,
+        "artifact_dirs_found": 58
+      },
+      "errors": []
+    },
+    "duplicates": {
+      "duplicate_group_count": 0,
+      "cross_split_group_count": 0,
+      "within_split_group_count": 0,
+      "train_eval_group_count": 0,
+      "verify2_overlap_group_count": 0,
+      "same_target_cross_split_group_count": 0,
+      "groups": []
+    },
+    "models": {
+      "v001": {
+        "status": "CANDIDATE",
+        "model_type": "bootstrap_ridge_poly2",
+        "gate_pass": false,
+        "gate_reasons": [
+          "TEST accuracy check failed: r2_ge_min, mape_le_max, max_rel_le_max",
+          "VERIFY2 evaluation missing"
+        ],
+        "test_metrics_recomputed": {
+          "n": 4,
+          "mae": 0.08765874554513992,
+          "rmse": 0.10797741329808387,
+          "r2": -0.345841127178955,
+          "mape_pct": 6.272171222267891,
+          "max_abs_error": 0.18784678463192583,
+          "max_abs_rel_error_pct": 14.12506557015701,
+          "mean_error_bias": 0.08765874554513992
+        },
+        "test_metrics_mismatches": [],
+        "verify2_metrics_recomputed": null,
+        "verify2_metrics_mismatches": null,
+        "verify_metrics_recomputed": null,
+        "test_domain_coverage": 1.0,
+        "verify2_domain_coverage": null,
+        "verify_domain_coverage": null,
+        "verify2_n_in_domain": null,
+        "verify2_n_predictions": null,
+        "leakage": {
+          "ids": [],
+          "groups": [],
+          "ok": true
+        },
+        "issues": []
+      },
+      "v002": {
+        "status": "CANDIDATE",
+        "model_type": "gpr",
+        "gate_pass": false,
+        "gate_reasons": [
+          "VERIFY2 domain coverage 0.20 < 1.00"
+        ],
+        "test_metrics_recomputed": {
+          "n": 4,
+          "mae": 0.003759062611758346,
+          "rmse": 0.0037888039711256286,
+          "r2": 0.9983429629125679,
+          "mape_pct": 0.2588569283651478,
+          "max_abs_error": 0.004213853833554104,
+          "max_abs_rel_error_pct": 0.31685909247069016,
+          "mean_error_bias": 0.003759062611758346
+        },
+        "test_metrics_mismatches": [],
+        "verify2_metrics_recomputed": {
+          "n": 5,
+          "mae": 0.004740120714552853,
+          "rmse": 0.005043820948705605,
+          "r2": 0.9974495594352115,
+          "mape_pct": 0.3248838303062869,
+          "max_abs_error": 0.007074974503102016,
+          "max_abs_rel_error_pct": 0.49129718305347414,
+          "mean_error_bias": 0.003054760483519514
+        },
+        "verify2_metrics_mismatches": [],
+        "verify_metrics_recomputed": {
+          "n": 5,
+          "mae": 0.00723518468145663,
+          "rmse": 0.007762974269187636,
+          "r2": 0.9951984050920696,
+          "mape_pct": 0.4903208345115912,
+          "max_abs_error": 0.011057361458840509,
+          "max_abs_rel_error_pct": 0.7330346132848873,
+          "mean_error_bias": 0.0014427592361603736
+        },
+        "test_domain_coverage": 1.0,
+        "verify2_domain_coverage": 0.2,
+        "verify_domain_coverage": 0.0,
+        "verify2_n_in_domain": 1,
+        "verify2_n_predictions": 5,
+        "leakage": {
+          "ids": [],
+          "groups": [],
+          "ok": true
+        },
+        "issues": []
+      },
+      "v003": {
+        "status": "RELEASED_RESEARCH",
+        "model_type": "gpr",
+        "gate_pass": true,
+        "gate_reasons": [],
+        "test_metrics_recomputed": {
+          "n": 4,
+          "mae": 0.003241418849729949,
+          "rmse": 0.0035265866504861224,
+          "r2": 0.99856438801468,
+          "mape_pct": 0.22763257186782243,
+          "max_abs_error": 0.004867911890694465,
+          "max_abs_rel_error_pct": 0.3660407325072742,
+          "mean_error_bias": 0.003241418849729949
+        },
+        "test_metrics_mismatches": [],
+        "verify2_metrics_recomputed": {
+          "n": 5,
+          "mae": 0.009009044457304327,
+          "rmse": 0.01038206393431004,
+          "r2": 0.989194041805209,
+          "mape_pct": 0.5953622904900071,
+          "max_abs_error": 0.017580347680560715,
+          "max_abs_rel_error_pct": 1.0930642881429384,
+          "mean_error_bias": -0.008022277347195229
+        },
+        "verify2_metrics_mismatches": [],
+        "verify_metrics_recomputed": {
+          "n": 5,
+          "mae": 0.0059458161916445375,
+          "rmse": 0.007186342860514029,
+          "r2": 0.9958852344865133,
+          "mape_pct": 0.40175063419607165,
+          "max_abs_error": 0.013552630496823648,
+          "max_abs_rel_error_pct": 0.8655493468960478,
+          "mean_error_bias": -0.0023149943451902023
+        },
+        "test_domain_coverage": 1.0,
+        "verify2_domain_coverage": 1.0,
+        "verify_domain_coverage": 1.0,
+        "verify2_n_in_domain": 5,
+        "verify2_n_predictions": 5,
+        "leakage": {
+          "ids": [],
+          "groups": [],
+          "ok": true
+        },
+        "issues": []
+      }
+    },
+    "model_gate_status": "VERIFIED",
+    "model_reasons": [],
+    "model_consistency_issues": [],
+    "leakage_ok": true,
+    "kicad_drc": {
+      "available": true,
+      "drc_clean": true,
+      "violation_count": 0,
+      "unconnected_count": 0,
+      "schematic_parity_count": 0,
+      "severity_counts": {},
+      "type_counts": {},
+      "report_consistent": true,
+      "mismatches": [],
+      "status": "VERIFIED",
+      "error": null,
+      "kicad_version": "10.0.3",
+      "date": "2026-12-28T11:23:16",
+      "source": "kicad_via_coupon.kicad_pcb"
+    },
+    "tests": {
+      "available": true,
+      "log": "artifacts/test_log.txt",
+      "ran": 283,
+      "seconds": 40.76,
+      "ok": true,
+      "status": "VERIFIED",
+      "complete_format": true,
+      "passed_lines": 281,
+      "result_lines": 283,
+      "skipped": 2,
+      "failed_tests": [],
+      "final_line": "OK (skipped=2)",
+      "reason": "",
+      "modules": {
+        "test_active_learning_policy": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_analytical": {
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_archive": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_audit_delivery": {
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_benchmark_artifacts": {
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_core_loss": {
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_data_factory": {
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_domain_raw": {
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_dowell": {
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_factory_dedup": {
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_femm_coupled": {
+          "passed": 13,
+          "failed": 0,
+          "skipped": 1,
+          "other": 0
+        },
+        "test_femm_integration": {
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_femm_mesh_refined": {
+          "passed": 5,
+          "failed": 0,
+          "skipped": 1,
+          "other": 0
+        },
+        "test_femm_studies": {
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_geometry": {
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_geometry_spiral": {
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_kicad_integration": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "unknown": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_literature": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_maxwell_adapter_unit": {
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_plecs_adapter_unit": {
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_protocol_models": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_report_builder": {
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_sharing_budget": {
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_winding_graph": {
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_winding_synthesis": {
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        }
+      }
+    },
+    "mesh_convergence": {
+      "status": "VERIFIED",
+      "levels": [
+        {
+          "tag": "mesh400um_arc12deg",
+          "mesh_size_mm": 0.4,
+          "status": "PASSED",
+          "converged": true,
+          "mesh_nodes": 4449,
+          "mesh_elements": 8678,
+          "kcl_via_residual_rel": 6.661338147750939e-16,
+          "geometry_factor_total": 1.3966755773339732
+        },
+        {
+          "tag": "mesh250um_arc6deg",
+          "mesh_size_mm": 0.25,
+          "status": "PASSED",
+          "converged": true,
+          "mesh_nodes": 5603,
+          "mesh_elements": 10992,
+          "kcl_via_residual_rel": 1.509903313490213e-14,
+          "geometry_factor_total": 1.3967321807465831
+        },
+        {
+          "tag": "mesh150um_arc3deg",
+          "mesh_size_mm": 0.15,
+          "status": "PASSED",
+          "converged": true,
+          "mesh_nodes": 7756,
+          "mesh_elements": 15291,
+          "kcl_via_residual_rel": 0.0,
+          "geometry_factor_total": 1.3967339541647297
+        },
+        {
+          "tag": "mesh100um_arc1p5deg",
+          "mesh_size_mm": 0.1,
+          "status": "PASSED",
+          "converged": true,
+          "mesh_nodes": 12335,
+          "mesh_elements": 24450,
+          "kcl_via_residual_rel": 6.061817714453355e-14,
+          "geometry_factor_total": 1.3966882941948215
+        }
+      ],
+      "tolerance": 0.02,
+      "reported_relative_change": 3.269159632676098e-05,
+      "recomputed_relative_change": 3.269159632676098e-05,
+      "mesh_converged_reported": true,
+      "mesh_converged_recomputed": true,
+      "issues": []
+    },
+    "layout_scan": {
+      "status": "VERIFIED",
+      "n_candidates": 12,
+      "n_passed_reported": 12,
+      "ranking_count": 12,
+      "passed_in_ranking": 12,
+      "db_layout_samples": 12,
+      "max_kcl_residual_rel": 4.1744385725905886e-14,
+      "leakage_into_training": [],
+      "issues": []
+    },
+    "active_rounds": {
+      "available": true,
+      "rounds": [
+        {
+          "round_id": "AL-20261228T032346Z",
+          "category": "active_learning",
+          "model_version": "v001",
+          "status": "COMPLETED",
+          "budget": 6,
+          "selected_count": 6,
+          "all_passed": true,
+          "all_fit": true,
+          "missing_runs": [],
+          "families": [
+            "r1_rect",
+            "r2_rect",
+            "r2_staggered",
+            "r3_rect"
+          ],
+          "test_family_hits": [],
+          "budget_ok": true,
+          "round_ok": true
+        },
+        {
+          "round_id": "DOMAIN-EXP-20261228T032401Z",
+          "category": "domain_expansion",
+          "model_version": "v002",
+          "status": "COMPLETED",
+          "budget": 10,
+          "selected_count": 10,
+          "all_passed": true,
+          "all_fit": true,
+          "missing_runs": [],
+          "families": [
+            "r1_rect",
+            "r2_rect",
+            "r2_staggered",
+            "r3_rect"
+          ],
+          "test_family_hits": [],
+          "budget_ok": true,
+          "round_ok": true
+        }
+      ],
+      "al_rounds": [
+        {
+          "round_id": "AL-20261228T032346Z",
+          "category": "active_learning",
+          "model_version": "v001",
+          "status": "COMPLETED",
+          "budget": 6,
+          "selected_count": 6,
+          "all_passed": true,
+          "all_fit": true,
+          "missing_runs": [],
+          "families": [
+            "r1_rect",
+            "r2_rect",
+            "r2_staggered",
+            "r3_rect"
+          ],
+          "test_family_hits": [],
+          "budget_ok": true,
+          "round_ok": true
+        }
+      ],
+      "expansion_rounds": [
+        {
+          "round_id": "DOMAIN-EXP-20261228T032401Z",
+          "category": "domain_expansion",
+          "model_version": "v002",
+          "status": "COMPLETED",
+          "budget": 10,
+          "selected_count": 10,
+          "all_passed": true,
+          "all_fit": true,
+          "missing_runs": [],
+          "families": [
+            "r1_rect",
+            "r2_rect",
+            "r2_staggered",
+            "r3_rect"
+          ],
+          "test_family_hits": [],
+          "budget_ok": true,
+          "round_ok": true
+        }
+      ],
+      "issues": [],
+      "status": "VERIFIED"
+    },
+    "factory_summary_consistency": {
+      "available": true,
+      "consistent": true,
+      "mismatches": [],
+      "summary_counts": {
+        "samples": 82,
+        "runs": 82,
+        "models": 3,
+        "active_rounds": 2,
+        "by_tier": {
+          "L1_DOWELL": 24,
+          "L2_FEMM_2D": 58
+        },
+        "by_split": {
+          "FIT": 28,
+          "LAYOUT_SCAN": 12,
+          "TEST": 4,
+          "UNASSIGNED": 24,
+          "VAL": 4,
+          "VERIFY": 5,
+          "VERIFY2": 5
+        }
+      },
+      "db_counts": {
+        "samples": 82,
+        "runs": 82,
+        "models": 3,
+        "active_rounds": 2,
+        "by_tier": {
+          "L1_DOWELL": 24,
+          "L2_FEMM_2D": 58
+        },
+        "by_split": {
+          "FIT": 28,
+          "LAYOUT_SCAN": 12,
+          "TEST": 4,
+          "UNASSIGNED": 24,
+          "VAL": 4,
+          "VERIFY": 5,
+          "VERIFY2": 5
+        }
+      }
+    },
+    "manifest": {
+      "key_files_total": 437,
+      "preexisting_missing": [],
+      "generated_by_this_run": [
+        "artifacts/DELIVERY_MANIFEST.json",
+        "artifacts/V0_1_RUN_REPORT.md",
+        "artifacts/validation/V0_1_validation.json",
+        "artifacts/validation/V0_1_validation.md",
+        "artifacts/validation/delivery_manifest_verification.json"
+      ]
+    }
+  },
   "tests": {
     "available": true,
-    "ran": 82,
-    "seconds": 9.604,
+    "log": "artifacts/test_log.txt",
+    "ran": 283,
+    "seconds": 40.76,
     "ok": true,
-    "skipped": 0,
-    "tail": "----------------------------------------------------------------------\nRan 82 tests in 9.604s\n\nOK",
-    "log": "artifacts/test_log.txt"
+    "status": "VERIFIED",
+    "complete_format": true,
+    "passed_lines": 281,
+    "result_lines": 283,
+    "skipped": 2,
+    "failed_tests": [],
+    "final_line": "OK (skipped=2)",
+    "reason": "",
+    "modules": {
+      "test_active_learning_policy": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_analytical": {
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_archive": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_audit_delivery": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_benchmark_artifacts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_core_loss": {
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_data_factory": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_domain_raw": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_dowell": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_factory_dedup": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_femm_coupled": {
+        "passed": 13,
+        "failed": 0,
+        "skipped": 1,
+        "other": 0
+      },
+      "test_femm_integration": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_femm_mesh_refined": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 1,
+        "other": 0
+      },
+      "test_femm_studies": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_geometry": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_geometry_spiral": {
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_kicad_integration": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "unknown": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_literature": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_maxwell_adapter_unit": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_plecs_adapter_unit": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_protocol_models": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_report_builder": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_sharing_budget": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_winding_graph": {
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_winding_synthesis": {
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      }
+    }
   },
   "models": {
     "v001": {
       "status": "CANDIDATE",
-      "model_type": "bootstrap_ridge_poly2"
+      "model_type": "bootstrap_ridge_poly2",
+      "gate_pass": false,
+      "gate_reasons": [
+        "TEST accuracy check failed: r2_ge_min, mape_le_max, max_rel_le_max",
+        "VERIFY2 evaluation missing"
+      ],
+      "test_metrics_recomputed": {
+        "n": 4,
+        "mae": 0.08765874554513992,
+        "rmse": 0.10797741329808387,
+        "r2": -0.345841127178955,
+        "mape_pct": 6.272171222267891,
+        "max_abs_error": 0.18784678463192583,
+        "max_abs_rel_error_pct": 14.12506557015701,
+        "mean_error_bias": 0.08765874554513992
+      },
+      "test_metrics_mismatches": [],
+      "verify2_metrics_recomputed": null,
+      "verify2_metrics_mismatches": null,
+      "verify_metrics_recomputed": null,
+      "test_domain_coverage": 1.0,
+      "verify2_domain_coverage": null,
+      "verify_domain_coverage": null,
+      "verify2_n_in_domain": null,
+      "verify2_n_predictions": null,
+      "leakage": {
+        "ids": [],
+        "groups": [],
+        "ok": true
+      },
+      "issues": []
     },
     "v002": {
       "status": "CANDIDATE",
-      "model_type": "gpr"
+      "model_type": "gpr",
+      "gate_pass": false,
+      "gate_reasons": [
+        "VERIFY2 domain coverage 0.20 < 1.00"
+      ],
+      "test_metrics_recomputed": {
+        "n": 4,
+        "mae": 0.003759062611758346,
+        "rmse": 0.0037888039711256286,
+        "r2": 0.9983429629125679,
+        "mape_pct": 0.2588569283651478,
+        "max_abs_error": 0.004213853833554104,
+        "max_abs_rel_error_pct": 0.31685909247069016,
+        "mean_error_bias": 0.003759062611758346
+      },
+      "test_metrics_mismatches": [],
+      "verify2_metrics_recomputed": {
+        "n": 5,
+        "mae": 0.004740120714552853,
+        "rmse": 0.005043820948705605,
+        "r2": 0.9974495594352115,
+        "mape_pct": 0.3248838303062869,
+        "max_abs_error": 0.007074974503102016,
+        "max_abs_rel_error_pct": 0.49129718305347414,
+        "mean_error_bias": 0.003054760483519514
+      },
+      "verify2_metrics_mismatches": [],
+      "verify_metrics_recomputed": {
+        "n": 5,
+        "mae": 0.00723518468145663,
+        "rmse": 0.007762974269187636,
+        "r2": 0.9951984050920696,
+        "mape_pct": 0.4903208345115912,
+        "max_abs_error": 0.011057361458840509,
+        "max_abs_rel_error_pct": 0.7330346132848873,
+        "mean_error_bias": 0.0014427592361603736
+      },
+      "test_domain_coverage": 1.0,
+      "verify2_domain_coverage": 0.2,
+      "verify_domain_coverage": 0.0,
+      "verify2_n_in_domain": 1,
+      "verify2_n_predictions": 5,
+      "leakage": {
+        "ids": [],
+        "groups": [],
+        "ok": true
+      },
+      "issues": []
     },
     "v003": {
       "status": "RELEASED_RESEARCH",
-      "model_type": "gpr"
+      "model_type": "gpr",
+      "gate_pass": true,
+      "gate_reasons": [],
+      "test_metrics_recomputed": {
+        "n": 4,
+        "mae": 0.003241418849729949,
+        "rmse": 0.0035265866504861224,
+        "r2": 0.99856438801468,
+        "mape_pct": 0.22763257186782243,
+        "max_abs_error": 0.004867911890694465,
+        "max_abs_rel_error_pct": 0.3660407325072742,
+        "mean_error_bias": 0.003241418849729949
+      },
+      "test_metrics_mismatches": [],
+      "verify2_metrics_recomputed": {
+        "n": 5,
+        "mae": 0.009009044457304327,
+        "rmse": 0.01038206393431004,
+        "r2": 0.989194041805209,
+        "mape_pct": 0.5953622904900071,
+        "max_abs_error": 0.017580347680560715,
+        "max_abs_rel_error_pct": 1.0930642881429384,
+        "mean_error_bias": -0.008022277347195229
+      },
+      "verify2_metrics_mismatches": [],
+      "verify_metrics_recomputed": {
+        "n": 5,
+        "mae": 0.0059458161916445375,
+        "rmse": 0.007186342860514029,
+        "r2": 0.9958852344865133,
+        "mape_pct": 0.40175063419607165,
+        "max_abs_error": 0.013552630496823648,
+        "max_abs_rel_error_pct": 0.8655493468960478,
+        "mean_error_bias": -0.0023149943451902023
+      },
+      "test_domain_coverage": 1.0,
+      "verify2_domain_coverage": 1.0,
+      "verify_domain_coverage": 1.0,
+      "verify2_n_in_domain": 5,
+      "verify2_n_predictions": 5,
+      "leakage": {
+        "ids": [],
+        "groups": [],
+        "ok": true
+      },
+      "issues": []
     }
   },
-  "model_scope": "research surrogate only, 2-D DC FEMM coupon fixed geometry; not AC/3D/thermal/manufacturing release",
+  "model_scope": "research surrogate only, 2-D DC FEMM coupon fixed geometry; target=v003; not AC/3D/thermal/manufacturing release",
+  "model_target_metadata_summary": {
+    "target_version": "v003",
+    "constant_features": [
+      "inlet_over_width"
+    ],
+    "training_sample_count": 32,
+    "domain_param_ranges": {
+      "n_rows": [
+        1.0,
+        3.0
+      ],
+      "n_cols": [
+        2.0,
+        4.0
+      ],
+      "n_vias": [
+        2.0,
+        12.0
+      ],
+      "pitch_x_mm": [
+        1.0,
+        1.4
+      ],
+      "pitch_y_mm": [
+        1.0,
+        1.2
+      ]
+    }
+  },
   "subagent_audit": {
-    "launched": 20,
-    "returned": 20,
-    "mode": "read-only; main session applied and tested fixes"
+    "machine_readable_record": false,
+    "note": "No machine-readable subagent launch/return artifact found in repository; narrative only in report section 7. V01-19 is UNVERIFIED."
   },
   "unverified_or_not_implemented": [
-    "Maxwell 3D / eddy-current live solve and 3D scan",
-    "PLECS system simulation and real LLC waveform extraction",
+    "Maxwell 3D / eddy-current live solve and 3D scan (capability live_solve_executed=False)",
+    "PLECS system simulation and real LLC waveform extraction (capability live_simulation_executed=False)",
     "FEMM AC eddy-current winding loss (FEMM current-flow is DC 2-D only)",
-    "L4 measurements, thermal calibration, insulation/partial-discharge/EMC and hardware release",
-    "KiCad manufacturing release (research coupon DRC is not clean; no Gerber/drill release package)",
-    "Independent unseen geometry family beyond r3_staggered for VERIFY2; TEST and VERIFY2 share family but use disjoint parameters and neither is used for fitting/selection",
-    "Literature full-text distillation beyond 10 curated records; remaining catalog records are CATALOGED only"
+    "L4 measurements, thermal calibration, insulation/partial-discharge/EMC and hardware release (L4 samples in DB = 0; hardware release = NOT_RELEASED)",
+    "KiCad manufacturing release (research coupon DRC drc_clean=True, violations=0, unconnected=0; no Gerber/drill release package)",
+    "Independent unseen geometry family beyond r3_staggered for VERIFY2; TEST and VERIFY2 share family=['r3_staggered']; VERIFY2 points n=5 (DB=5), VERIFY2-overlap duplicate groups=0",
+    "Literature full-text distillation beyond curated records; remaining catalog records are CATALOGED only",
+    "Machine-readable subagent launch/return audit record is absent (V01-19 is UNVERIFIED; report section 7 is narrative only)"
   ]
 }

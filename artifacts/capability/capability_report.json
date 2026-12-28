@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T17:35:47+00:00",
+  "generated_at": "2026-12-28T03:22:21+00:00",
   "host": {
     "platform": "Windows-11-10.0.26300-SP0",
     "python": "3.13.13 (tags/v3.13.13:01104ce, Apr  7 2026, 19:25:48) [MSC v.1944 64 bit (AMD64)]",
@@ -52,7 +52,7 @@
       "kcl_via_residual_rel": 1.1546319456101628e-14,
       "sharing_factor": 2.5751552640908963,
       "geometry_factor_total": 1.3967994863745852,
-      "elapsed_s": 1.2644382999278605,
+      "elapsed_s": 1.2051764000207186,
       "via_currents_a": [
         0.3159729250985572,
         0.02613104459041956,
@@ -87,19 +87,198 @@
     "ansysedt_paths": [
       "D:\\Ansys\\ANSYS Inc\\v261\\AnsysEM\\ansysedt.exe"
     ],
+    "ansysedt": {
+      "path": "D:\\Ansys\\ANSYS Inc\\v261\\AnsysEM\\ansysedt.exe",
+      "exists": true,
+      "file_version": "2026.1.0.1",
+      "product_version": "2026.1.0.0",
+      "aedt_version_major_minor": "2026.1"
+    },
     "ansys_aedt_core_importable": true,
     "ansys_aedt_core_version": "1.9.0",
     "has_Desktop": true,
     "has_Maxwell3d": true,
     "has_Maxwell2d": true,
     "pyaedt_distribution_version": "1.9.0",
-    "summary": "PyAEDT 1.9.0 is importable and ansysedt.exe exists. A live Maxwell 3-D session/solve was NOT executed in this run; no Maxwell result is claimed.",
+    "summary": "PyAEDT 1.9.0 is importable, ansysedt.exe exists and the Maxwell3d EddyCurrent API checks passed. No live AEDT session or solve was executed in this probe; no Maxwell result is claimed.",
     "existing_local_evidence": "Sibling project 100W LLC review contains a Maxwell 2026 R1 archive and a reopened-model report (磁件设计与验收.md, 参数交叉校验.json). That is prior project evidence, not a new PM-DOS live run and not reused as a PM-DOS simulation result.",
+    "canonical_status": "INTERFACE_AVAILABLE",
+    "interface_status": "INTERFACE_AVAILABLE",
+    "live_status": "NOT_EXECUTED",
+    "verified_live": false,
+    "maxwell_eddy_current_available": true,
+    "eddy_current_api": {
+      "available": true,
+      "sweep_api_available": true,
+      "core_version": "1.9.0",
+      "api_baseline": "PyAEDT 1.9.0 (pyaedt distribution 1.9.0; module ansys.aedt.core 1.9.0, monolithic layout on Windows/Python 3.13)",
+      "api_checked_dynamically": true,
+      "classes": {
+        "Maxwell3d": true,
+        "Desktop": true,
+        "Maxwell2d": true
+      },
+      "support_classes": {
+        "Modeler3D": true,
+        "SetupMaxwell": true
+      },
+      "signatures": {
+        "Maxwell3d.__init__": {
+          "ok": true,
+          "required_parameters": [
+            "project",
+            "design",
+            "solution_type",
+            "version",
+            "non_graphical",
+            "new_desktop",
+            "close_on_exit"
+          ],
+          "missing_parameters": []
+        },
+        "Desktop.__init__": {
+          "ok": true,
+          "required_parameters": [
+            "version",
+            "non_graphical",
+            "new_desktop",
+            "close_on_exit"
+          ],
+          "missing_parameters": []
+        },
+        "Maxwell3d.create_setup": {
+          "ok": true,
+          "required_parameters": [
+            "name",
+            "setup_type"
+          ],
+          "missing_parameters": []
+        },
+        "Maxwell3d.assign_winding": {
+          "ok": true,
+          "required_parameters": [
+            "assignment",
+            "winding_type",
+            "is_solid",
+            "current",
+            "name"
+          ],
+          "missing_parameters": []
+        },
+        "Maxwell3d.assign_current_density_terminal": {
+          "ok": true,
+          "required_parameters": [
+            "assignment",
+            "current_density_name"
+          ],
+          "missing_parameters": []
+        },
+        "Maxwell3d.assign_material": {
+          "ok": true,
+          "required_parameters": [
+            "assignment",
+            "material"
+          ],
+          "missing_parameters": []
+        },
+        "Maxwell3d.analyze": {
+          "ok": true,
+          "required_parameters": [
+            "setup",
+            "blocking"
+          ],
+          "missing_parameters": []
+        },
+        "Maxwell3d.save_project": {
+          "ok": true,
+          "required_parameters": [
+            "file_name",
+            "overwrite"
+          ],
+          "missing_parameters": []
+        },
+        "Maxwell3d.release_desktop": {
+          "ok": true,
+          "required_parameters": [
+            "close_projects",
+            "close_desktop"
+          ],
+          "missing_parameters": []
+        }
+      },
+      "support_signatures": {
+        "Modeler3D.create_box": {
+          "ok": true,
+          "required_parameters": [
+            "origin",
+            "sizes",
+            "name",
+            "material"
+          ],
+          "missing_parameters": []
+        },
+        "Modeler3D.create_region": {
+          "ok": true,
+          "required_parameters": [
+            "pad_value",
+            "pad_type",
+            "name"
+          ],
+          "missing_parameters": []
+        }
+      },
+      "setup_template": {
+        "ok": true,
+        "required_keys": [
+          "Enabled",
+          "MaximumPasses",
+          "MinimumPasses",
+          "PercentError",
+          "Frequency"
+        ],
+        "missing_keys": []
+      },
+      "sweep_signature": {
+        "ok": true,
+        "required_parameters": [
+          "sweep_type",
+          "start_frequency",
+          "stop_frequency",
+          "step_size",
+          "units",
+          "clear",
+          "save_all_fields"
+        ],
+        "missing_parameters": []
+      },
+      "missing": [],
+      "reason": "ok",
+      "solve_executed": false
+    },
+    "schema_version": "maxwell_probe_v012",
+    "probe_timestamp_utc": "2026-12-28T03:22:57.314843+00:00",
+    "v012_probe": {
+      "status": "INTERFACE_AVAILABLE",
+      "interface_status": "INTERFACE_AVAILABLE",
+      "live_status": "NOT_EXECUTED",
+      "live_solve_executed": false,
+      "verified_live": false,
+      "ansys_aedt_core_importable": true,
+      "ansys_aedt_core_version": "1.9.0",
+      "pyaedt_distribution_version": "1.9.0",
+      "ansysedt_paths": [
+        "D:\\Ansys\\ANSYS Inc\\v261\\AnsysEM\\ansysedt.exe"
+      ],
+      "automation_mode": "PyAEDT (ansys.aedt.core) interface probe only",
+      "capability": "M08_Maxwell3D"
+    },
     "scaffold_script": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\adapters\\maxwell\\maxwell_via_scaffold_UNVERIFIED.py",
     "scaffold_note": "UNVERIFIED scaffold only; not executed, not a solver result."
   },
   "plecs": {
     "capability": "M09_PLECS",
+    "schema_version": "plecs_probe_v012",
+    "generated_at": "2026-12-28T03:22:57+00:00",
     "status": "INSTALLED_UNVERIFIED_AUTOMATION",
     "live_simulation_executed": false,
     "executables": [
@@ -126,6 +305,473 @@
       ],
       "gate": "A PLECS waveform may be used by the data factory only after a run manifest (model hash, solver settings, stop time, version, log hash) is stored."
     },
+    "version": "4.7.5",
+    "installation": {
+      "found": true,
+      "roots_checked": [
+        "D:\\PLECS",
+        "C:\\Program Files\\PLECS",
+        "C:\\Program Files\\Plexim"
+      ],
+      "roots": [
+        {
+          "path": "D:\\PLECS",
+          "exists": true,
+          "executables_found": [
+            "PLECS.exe",
+            "PLECS_server.exe"
+          ]
+        },
+        {
+          "path": "C:\\Program Files\\PLECS",
+          "exists": false,
+          "executables_found": []
+        },
+        {
+          "path": "C:\\Program Files\\Plexim",
+          "exists": false,
+          "executables_found": []
+        }
+      ],
+      "executables": [
+        {
+          "path": "D:\\PLECS\\PLECS.exe",
+          "name": "PLECS.exe",
+          "exists": true,
+          "size_bytes": 81832952,
+          "version": "4.7.5",
+          "version_info": {
+            "available": true,
+            "source": "windows_version_dll",
+            "file_version": "4.7.5.0",
+            "product_version": "4.7.5.0",
+            "file_version_short": "4.7.5",
+            "product_version_short": "4.7.5"
+          }
+        },
+        {
+          "path": "D:\\PLECS\\PLECS_server.exe",
+          "name": "PLECS_server.exe",
+          "exists": true,
+          "size_bytes": 136184,
+          "version": null,
+          "version_info": {
+            "available": false,
+            "source": "windows_version_dll",
+            "error": "no_version_resource",
+            "win32_error": 1813
+          }
+        }
+      ],
+      "executable_paths": [
+        "D:\\PLECS\\PLECS.exe",
+        "D:\\PLECS\\PLECS_server.exe"
+      ],
+      "primary_executable": "D:\\PLECS\\PLECS.exe",
+      "server_executable": "D:\\PLECS\\PLECS_server.exe",
+      "version": "4.7.5",
+      "version_source": "windows_file_versioninfo",
+      "examples_dir_exists": true,
+      "examples_dir": "D:\\PLECS\\examples",
+      "launch_attempted": false
+    },
+    "model_header_parsing": {
+      "supported": true,
+      "engine": "built-in native .plecs text header parser (regex, depth-aware; read-only)",
+      "read_only": true,
+      "file_writes": false,
+      "model_execution": false,
+      "supported_keys": [
+        "Name",
+        "Version",
+        "CircuitModel",
+        "StartTime",
+        "TimeSpan",
+        "Timeout",
+        "Solver",
+        "MaxStep",
+        "InitStep",
+        "FixedStep"
+      ],
+      "self_test_passed": true,
+      "models_inspected": [
+        {
+          "path": "C:\\Users\\19863\\Desktop\\AHB\\100W半桥同步整流LLC\\V1.6_样机验证\\R1.6K_四层同板评审\\04_PLECS\\LLC16K.plecs",
+          "exists": true,
+          "size_bytes": 100882,
+          "Name": "LLC16K",
+          "Version": "4.7",
+          "CircuitModel": "ContStateSpace",
+          "StartTime": "0.0",
+          "TimeSpan": "0.475",
+          "Timeout": "",
+          "Solver": "radau",
+          "MaxStep": "2.0e-7",
+          "InitStep": "1",
+          "FixedStep": "1e-3",
+          "model_hash_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+          "executed": false,
+          "read_only": true,
+          "file_modified": false,
+          "parsed": true,
+          "is_native_plecs_text": true,
+          "header_fields": {
+            "Name": "LLC16K",
+            "Version": "4.7",
+            "CircuitModel": "ContStateSpace",
+            "StartTime": "0.0",
+            "TimeSpan": "0.475",
+            "Timeout": "",
+            "Solver": "radau",
+            "MaxStep": "2.0e-7",
+            "InitStep": "1",
+            "FixedStep": "1e-3",
+            "Refine": "1",
+            "ZCStepSize": "1e-10",
+            "RelTol": "1e-6",
+            "AbsTol": "-1",
+            "TurnOnThreshold": "0",
+            "SyncFixedStepTasks": "2",
+            "UseSingleCommonBaseRate": "2",
+            "LossVariableLimitExceededMsg": "3",
+            "NegativeSwitchLossMsg": "3",
+            "DivisionByZeroMsg": "2",
+            "StiffnessDetectionMsg": "2",
+            "MaxConsecutiveZCs": "1000",
+            "AlgebraicLoopWithStateMachineMsg": "2",
+            "AssertionAction": "1",
+            "InitializationCommands": "% Qfast_A/B are the strong state of SR_A/B, not extra physical devices.\\n",
+            "InitialState": "1",
+            "SystemState": "",
+            "TaskingMode": "1",
+            "TaskConfigurations": "",
+            "CodeGenParameterInlining": "2",
+            "CodeGenFloatingPointFormat": "2",
+            "CodeGenAbsTimeUsageMsg": "3",
+            "CodeGenBaseName": "",
+            "CodeGenOutputDir": "",
+            "CodeGenExtraOpts": "",
+            "CodeGenTarget": "Generic",
+            "CodeGenTargetSettings": "",
+            "ExtendedMatrixPrecision": "1",
+            "MatrixSignificanceCheck": "2",
+            "EnableStateSpaceSplitting": "2",
+            "DisplayStateSpaceSplitting": "1",
+            "DiscretizationMethod": "2",
+            "ExternalModeSettings": "",
+            "AlgebraicLoopMethod": "1",
+            "AlgebraicLoopTolerance": "1e-6",
+            "ScriptsDialogGeometry": "",
+            "ScriptsDialogSplitterPos": "0"
+          },
+          "header_keys": [
+            "Name",
+            "Version",
+            "CircuitModel",
+            "StartTime",
+            "TimeSpan",
+            "Timeout",
+            "Solver",
+            "MaxStep",
+            "InitStep",
+            "FixedStep",
+            "Refine",
+            "ZCStepSize",
+            "RelTol",
+            "AbsTol",
+            "TurnOnThreshold",
+            "SyncFixedStepTasks",
+            "UseSingleCommonBaseRate",
+            "LossVariableLimitExceededMsg",
+            "NegativeSwitchLossMsg",
+            "DivisionByZeroMsg",
+            "StiffnessDetectionMsg",
+            "MaxConsecutiveZCs",
+            "AlgebraicLoopWithStateMachineMsg",
+            "AssertionAction",
+            "InitializationCommands",
+            "InitialState",
+            "SystemState",
+            "TaskingMode",
+            "TaskConfigurations",
+            "CodeGenParameterInlining",
+            "CodeGenFloatingPointFormat",
+            "CodeGenAbsTimeUsageMsg",
+            "CodeGenBaseName",
+            "CodeGenOutputDir",
+            "CodeGenExtraOpts",
+            "CodeGenTarget",
+            "CodeGenTargetSettings",
+            "ExtendedMatrixPrecision",
+            "MatrixSignificanceCheck",
+            "EnableStateSpaceSplitting",
+            "DisplayStateSpaceSplitting",
+            "DiscretizationMethod",
+            "ExternalModeSettings",
+            "AlgebraicLoopMethod",
+            "AlgebraicLoopTolerance",
+            "ScriptsDialogGeometry",
+            "ScriptsDialogSplitterPos"
+          ],
+          "missing_legacy_keys": []
+        }
+      ],
+      "existing_default_sibling_found": true,
+      "notes": [
+        "Only the top-level 'Plecs { ... }' header block is parsed; model equations are never evaluated.",
+        "Parsing a header never marks a model as executed or verified."
+      ]
+    },
+    "rpc": {
+      "source": "windows_registry",
+      "state": "enabled",
+      "enabled": true,
+      "port": 1080,
+      "endpoint": "http://127.0.0.1:1080/RPC2",
+      "host": "127.0.0.1",
+      "path": "/RPC2",
+      "registry_key": "HKCU\\Software\\Plexim\\PLECS4.7",
+      "settings_path": null,
+      "raw": {
+        "XmlRpcEnabled": "true",
+        "XmlRpcPort": 1080
+      },
+      "read_only": true,
+      "config_modified": false,
+      "notes": [
+        "Preferences are read only; this probe never writes PLECS settings.",
+        "Per the PLECS tutorial, PLECS must be restarted after changing the XML-RPC preference.",
+        "RPC connections are only accepted from clients on the same machine (localhost)."
+      ],
+      "candidates_checked": [
+        {
+          "source": "windows_registry",
+          "key": "HKCU\\Software\\Plexim\\PLECS4.7",
+          "found": true,
+          "XmlRpcEnabled": "true",
+          "XmlRpcPort": 1080
+        }
+      ]
+    },
+    "automation": {
+      "engine": "PLECS Standalone XML-RPC over localhost (http://127.0.0.1:<port>/RPC2)",
+      "status": "UNVERIFIED",
+      "verified_live": false,
+      "live_simulation_executed": false,
+      "launch_attempted": false,
+      "network_call_permitted_in_this_probe": false,
+      "rpc_config_state": "enabled",
+      "rpc_config_enabled": true,
+      "rpc_port": 1080,
+      "rpc_endpoint": "http://127.0.0.1:1080/RPC2",
+      "rpc_transport_reachable": false,
+      "live_rpc_probe": {
+        "status": "UNVERIFIED",
+        "verified_live": false,
+        "called": false,
+        "network_call_attempted": false,
+        "connected": false,
+        "response_received": false,
+        "method": "plecs.get",
+        "host": "127.0.0.1",
+        "port": null,
+        "endpoint": null,
+        "timeout_s": null,
+        "timeout_clamped": false,
+        "allow_network_call": false,
+        "http_status": null,
+        "result": null,
+        "fault_code": null,
+        "fault_string": null,
+        "error": "not attempted: allow_network_call=False (offline probe; no network access)",
+        "error_type": "NetworkCallNotAllowed",
+        "live_simulation_executed": false,
+        "reason": "not attempted: allow_network_call=False (offline probe; no network access)"
+      },
+      "documented_commands": [
+        "plecs.load",
+        "plecs.close",
+        "plecs.get",
+        "plecs.set",
+        "plecs.scope",
+        "plecs.simulate",
+        "plecs.analyze"
+      ],
+      "notes": [
+        "No PLECS process was launched by this probe.",
+        "live_simulation_executed=False: no plecs.load/plecs.simulate/plecs.analyze call is made here.",
+        "Official automation path is PLECS Standalone's XML-RPC server over localhost; the RPC preference is disabled by default in PLECS and must be enabled by the user in PLECS Preferences (General tab) with PLECS restarted afterwards.",
+        "Readable preferences report XML-RPC enabled on port 1080; a live connection still requires a running PLECS instance with the server started and explicit allow_network_call=True."
+      ]
+    },
+    "probe_limits": [
+      "read-only probe; PLECS is not started",
+      "no model is modified or executed",
+      "network access is off unless allow_network_call=True",
+      "installed != automation verified; VERIFIED_LIVE requires a real successful RPC result"
+    ],
+    "v012_probe": {
+      "status": "INSTALLED_UNVERIFIED_AUTOMATION",
+      "version": "4.7.5",
+      "live_simulation_executed": false,
+      "installation": {
+        "found": true,
+        "roots_checked": [
+          "D:\\PLECS",
+          "C:\\Program Files\\PLECS",
+          "C:\\Program Files\\Plexim"
+        ],
+        "roots": [
+          {
+            "path": "D:\\PLECS",
+            "exists": true,
+            "executables_found": [
+              "PLECS.exe",
+              "PLECS_server.exe"
+            ]
+          },
+          {
+            "path": "C:\\Program Files\\PLECS",
+            "exists": false,
+            "executables_found": []
+          },
+          {
+            "path": "C:\\Program Files\\Plexim",
+            "exists": false,
+            "executables_found": []
+          }
+        ],
+        "executables": [
+          {
+            "path": "D:\\PLECS\\PLECS.exe",
+            "name": "PLECS.exe",
+            "exists": true,
+            "size_bytes": 81832952,
+            "version": "4.7.5",
+            "version_info": {
+              "available": true,
+              "source": "windows_version_dll",
+              "file_version": "4.7.5.0",
+              "product_version": "4.7.5.0",
+              "file_version_short": "4.7.5",
+              "product_version_short": "4.7.5"
+            }
+          },
+          {
+            "path": "D:\\PLECS\\PLECS_server.exe",
+            "name": "PLECS_server.exe",
+            "exists": true,
+            "size_bytes": 136184,
+            "version": null,
+            "version_info": {
+              "available": false,
+              "source": "windows_version_dll",
+              "error": "no_version_resource",
+              "win32_error": 1813
+            }
+          }
+        ],
+        "executable_paths": [
+          "D:\\PLECS\\PLECS.exe",
+          "D:\\PLECS\\PLECS_server.exe"
+        ],
+        "primary_executable": "D:\\PLECS\\PLECS.exe",
+        "server_executable": "D:\\PLECS\\PLECS_server.exe",
+        "version": "4.7.5",
+        "version_source": "windows_file_versioninfo",
+        "examples_dir_exists": true,
+        "examples_dir": "D:\\PLECS\\examples",
+        "launch_attempted": false
+      },
+      "rpc": {
+        "source": "windows_registry",
+        "state": "enabled",
+        "enabled": true,
+        "port": 1080,
+        "endpoint": "http://127.0.0.1:1080/RPC2",
+        "host": "127.0.0.1",
+        "path": "/RPC2",
+        "registry_key": "HKCU\\Software\\Plexim\\PLECS4.7",
+        "settings_path": null,
+        "raw": {
+          "XmlRpcEnabled": "true",
+          "XmlRpcPort": 1080
+        },
+        "read_only": true,
+        "config_modified": false,
+        "notes": [
+          "Preferences are read only; this probe never writes PLECS settings.",
+          "Per the PLECS tutorial, PLECS must be restarted after changing the XML-RPC preference.",
+          "RPC connections are only accepted from clients on the same machine (localhost)."
+        ],
+        "candidates_checked": [
+          {
+            "source": "windows_registry",
+            "key": "HKCU\\Software\\Plexim\\PLECS4.7",
+            "found": true,
+            "XmlRpcEnabled": "true",
+            "XmlRpcPort": 1080
+          }
+        ]
+      },
+      "automation": {
+        "engine": "PLECS Standalone XML-RPC over localhost (http://127.0.0.1:<port>/RPC2)",
+        "status": "UNVERIFIED",
+        "verified_live": false,
+        "live_simulation_executed": false,
+        "launch_attempted": false,
+        "network_call_permitted_in_this_probe": false,
+        "rpc_config_state": "enabled",
+        "rpc_config_enabled": true,
+        "rpc_port": 1080,
+        "rpc_endpoint": "http://127.0.0.1:1080/RPC2",
+        "rpc_transport_reachable": false,
+        "live_rpc_probe": {
+          "status": "UNVERIFIED",
+          "verified_live": false,
+          "called": false,
+          "network_call_attempted": false,
+          "connected": false,
+          "response_received": false,
+          "method": "plecs.get",
+          "host": "127.0.0.1",
+          "port": null,
+          "endpoint": null,
+          "timeout_s": null,
+          "timeout_clamped": false,
+          "allow_network_call": false,
+          "http_status": null,
+          "result": null,
+          "fault_code": null,
+          "fault_string": null,
+          "error": "not attempted: allow_network_call=False (offline probe; no network access)",
+          "error_type": "NetworkCallNotAllowed",
+          "live_simulation_executed": false,
+          "reason": "not attempted: allow_network_call=False (offline probe; no network access)"
+        },
+        "documented_commands": [
+          "plecs.load",
+          "plecs.close",
+          "plecs.get",
+          "plecs.set",
+          "plecs.scope",
+          "plecs.simulate",
+          "plecs.analyze"
+        ],
+        "notes": [
+          "No PLECS process was launched by this probe.",
+          "live_simulation_executed=False: no plecs.load/plecs.simulate/plecs.analyze call is made here.",
+          "Official automation path is PLECS Standalone's XML-RPC server over localhost; the RPC preference is disabled by default in PLECS and must be enabled by the user in PLECS Preferences (General tab) with PLECS restarted afterwards.",
+          "Readable preferences report XML-RPC enabled on port 1080; a live connection still requires a running PLECS instance with the server started and explicit allow_network_call=True."
+        ]
+      },
+      "probe_limits": [
+        "read-only probe; PLECS is not started",
+        "no model is modified or executed",
+        "network access is off unless allow_network_call=True",
+        "installed != automation verified; VERIFIED_LIVE requires a real successful RPC result"
+      ]
+    },
     "sibling_model_header": {
       "path": "C:\\Users\\19863\\Desktop\\AHB\\100W半桥同步整流LLC\\V1.6_样机验证\\R1.6K_四层同板评审\\04_PLECS\\LLC16K.plecs",
       "exists": true,
@@ -141,7 +787,110 @@
       "InitStep": "1",
       "FixedStep": "1e-3",
       "model_hash_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
-      "executed": false
+      "executed": false,
+      "read_only": true,
+      "file_modified": false,
+      "parsed": true,
+      "is_native_plecs_text": true,
+      "header_fields": {
+        "Name": "LLC16K",
+        "Version": "4.7",
+        "CircuitModel": "ContStateSpace",
+        "StartTime": "0.0",
+        "TimeSpan": "0.475",
+        "Timeout": "",
+        "Solver": "radau",
+        "MaxStep": "2.0e-7",
+        "InitStep": "1",
+        "FixedStep": "1e-3",
+        "Refine": "1",
+        "ZCStepSize": "1e-10",
+        "RelTol": "1e-6",
+        "AbsTol": "-1",
+        "TurnOnThreshold": "0",
+        "SyncFixedStepTasks": "2",
+        "UseSingleCommonBaseRate": "2",
+        "LossVariableLimitExceededMsg": "3",
+        "NegativeSwitchLossMsg": "3",
+        "DivisionByZeroMsg": "2",
+        "StiffnessDetectionMsg": "2",
+        "MaxConsecutiveZCs": "1000",
+        "AlgebraicLoopWithStateMachineMsg": "2",
+        "AssertionAction": "1",
+        "InitializationCommands": "% Qfast_A/B are the strong state of SR_A/B, not extra physical devices.\\n",
+        "InitialState": "1",
+        "SystemState": "",
+        "TaskingMode": "1",
+        "TaskConfigurations": "",
+        "CodeGenParameterInlining": "2",
+        "CodeGenFloatingPointFormat": "2",
+        "CodeGenAbsTimeUsageMsg": "3",
+        "CodeGenBaseName": "",
+        "CodeGenOutputDir": "",
+        "CodeGenExtraOpts": "",
+        "CodeGenTarget": "Generic",
+        "CodeGenTargetSettings": "",
+        "ExtendedMatrixPrecision": "1",
+        "MatrixSignificanceCheck": "2",
+        "EnableStateSpaceSplitting": "2",
+        "DisplayStateSpaceSplitting": "1",
+        "DiscretizationMethod": "2",
+        "ExternalModeSettings": "",
+        "AlgebraicLoopMethod": "1",
+        "AlgebraicLoopTolerance": "1e-6",
+        "ScriptsDialogGeometry": "",
+        "ScriptsDialogSplitterPos": "0"
+      },
+      "header_keys": [
+        "Name",
+        "Version",
+        "CircuitModel",
+        "StartTime",
+        "TimeSpan",
+        "Timeout",
+        "Solver",
+        "MaxStep",
+        "InitStep",
+        "FixedStep",
+        "Refine",
+        "ZCStepSize",
+        "RelTol",
+        "AbsTol",
+        "TurnOnThreshold",
+        "SyncFixedStepTasks",
+        "UseSingleCommonBaseRate",
+        "LossVariableLimitExceededMsg",
+        "NegativeSwitchLossMsg",
+        "DivisionByZeroMsg",
+        "StiffnessDetectionMsg",
+        "MaxConsecutiveZCs",
+        "AlgebraicLoopWithStateMachineMsg",
+        "AssertionAction",
+        "InitializationCommands",
+        "InitialState",
+        "SystemState",
+        "TaskingMode",
+        "TaskConfigurations",
+        "CodeGenParameterInlining",
+        "CodeGenFloatingPointFormat",
+        "CodeGenAbsTimeUsageMsg",
+        "CodeGenBaseName",
+        "CodeGenOutputDir",
+        "CodeGenExtraOpts",
+        "CodeGenTarget",
+        "CodeGenTargetSettings",
+        "ExtendedMatrixPrecision",
+        "MatrixSignificanceCheck",
+        "EnableStateSpaceSplitting",
+        "DisplayStateSpaceSplitting",
+        "DiscretizationMethod",
+        "ExternalModeSettings",
+        "AlgebraicLoopMethod",
+        "AlgebraicLoopTolerance",
+        "ScriptsDialogGeometry",
+        "ScriptsDialogSplitterPos"
+      ],
+      "missing_legacy_keys": []
     }
   },
   "kicad": {
@@ -163,12 +912,35 @@
       "output": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\capability\\kicad_via_coupon.kicad_pcb",
       "saved": true,
       "reloaded_via_count": 20,
-      "reloaded_track_count": 1,
+      "reloaded_track_count": 33,
+      "reloaded_pad_count": 1,
+      "reloaded_silk_text_count": 1,
       "net_count": 2,
-      "annotation": "PM-DOS BENCHMARK-001 RESEARCH COUPON - NOT FOR FABRICATION",
+      "annotation": "PM-DOS BENCHMARK-001\nRESEARCH COUPON\nNOT FOR FABRICATION",
+      "net": "VIA_GROUP",
+      "board_outline_bbox_mm": [
+        -4.6,
+        -6.9164,
+        16.6881,
+        4.8
+      ],
+      "text_height_mm": 1.0,
+      "text_thickness_mm": 0.15,
+      "copper_layers_connected": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "inlet": {
+        "width_mm": 2.0,
+        "pad_size_mm": 2.4,
+        "connected_via_mm": [
+          0.0,
+          1.2
+        ]
+      },
+      "research_only": true,
       "returncode": 0,
-      "stderr_tail": "",
-      "research_only": true
+      "stderr_tail": ""
     },
     "drc": {
       "command": [
@@ -182,24 +954,24 @@
         "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\capability\\kicad_via_coupon.kicad_pcb"
       ],
       "returncode": 0,
-      "stdout_tail": "发现 25 条违规项\n发现 18 个未连接的项目\n保存 DRC 报告到 C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\capability\\kicad_via_coupon_drc.json",
+      "stdout_tail": "发现 0 条违规项\n发现 0 个未连接的项目\n保存 DRC 报告到 C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\capability\\kicad_via_coupon_drc.json",
       "stderr_tail": "",
       "report_exists": true,
-      "violation_count": 25,
-      "unconnected_count": 18,
-      "drc_clean": false,
+      "violation_count": 0,
+      "unconnected_count": 0,
+      "drc_clean": true,
       "other_report_items_count": 0,
       "report_summary": {
-        "date": "2026-12-28T01:36:43",
+        "date": "2026-12-28T11:23:16",
         "kicad_version": "10.0.3",
         "coordinate_units": "mm"
       },
       "note": "DRC result is an EDA-rule check only; not electrical, insulation, thermal or fabrication release. Only drc_clean=True with zero violations/unconnected would be a clean DRC, and even that is not manufacturing release."
     },
-    "drc_clean": false,
-    "pcb_sha256": "d68c7fc76bbfb9ce2b90b91c791f9c79bc522aace92ff34ce587cc9c922ef8fa",
+    "drc_clean": true,
+    "pcb_sha256": "df5eb88f92f24909c965f5ab8d51a3660f5943f407b82606fef318f4d7ffe8b3",
     "capability_status": "VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC",
-    "drc_note": "DRC executed on a research-only via-array coupon without full schematic/pads; violations=25, unconnected=18, drc_clean=False. Capability status means the headless build+DRC interface works; it does NOT mean DRC passed or the board is releasable."
+    "drc_note": "DRC executed on a research-only via-array coupon without full schematic/pads; violations=0, unconnected=0, drc_clean=True. Capability status means the headless build+DRC interface works; it does NOT mean DRC passed or the board is releasable."
   },
   "zotero": {
     "exists": true,
@@ -382,7 +1154,7 @@
     "femm_ac_eddy_current": "NOT_RUN / NOT_SUPPORTED_BY_FEMM_CURRENT_FLOW; only DC 2-D current-flow was executed; AC/3-D copper-loss solver not run",
     "maxwell_pyaedt_live": "NOT_EXECUTED_IN_THIS_RUN; interface detected=INTERFACE_AVAILABLE_NOT_EXECUTED",
     "plecs_live": "NOT_EXECUTED; INSTALLED_UNVERIFIED_AUTOMATION",
-    "kicad_build_and_drc": "VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC; drc_clean=False (violations=25, unconnected=18)",
+    "kicad_build_and_drc": "VERIFIED_LIVE_HEADLESS_BUILD_AND_DRC; drc_clean=True (violations=0, unconnected=0)",
     "zotero_readonly": "VERIFIED_READONLY_CATALOG",
     "openalex_and_literature_workflow": "RECORDED_IN artifacts/literature/literature_learning_summary.json (not produced by this capability script)"
   }

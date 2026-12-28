@@ -1,164 +1,3133 @@
 #!/usr/bin/env python
-"""Assemble figures, validation record, actual run report and verified delivery manifest."""
+"""Assemble figures, dynamic validation record, actual run report and verified delivery manifest.
+
+Every acceptance status in the validation record is computed from repository
+state (files, SQLite database, model evaluation JSON, test log, DRC JSON) or is
+explicitly reported as UNVERIFIED / FAILED.  Nothing in this module may be used
+to claim a manufacturing release: hardware status is always NOT_RELEASED.
+"""
 
 from __future__ import annotations
 
+import ast
+import csv
 import json
+import math
 import re
+import sqlite3
 import sys
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from planarmag.core.io import read_json, sha256_file, write_json, write_text
-from planarmag.experiments.store import SimulationStore
-from planarmag.reporting.factory_figures import plot_active_round, plot_kgeom_dataset, plot_model_parity
+from planarmag.core.io import sha256_file, write_json, write_text  # noqa: E402
+from planarmag.experiments.store import SimulationStore  # noqa: E402
+from planarmag.reporting.factory_figures import plot_active_round, plot_kgeom_dataset, plot_model_parity  # noqa: E402
+
+STATUS_VERIFIED = "VERIFIED"
+STATUS_FAILED = "FAILED"
+STATUS_UNVERIFIED = "UNVERIFIED"
+VALID_STATUSES = (STATUS_VERIFIED, STATUS_FAILED, STATUS_UNVERIFIED)
+
+GATE_THRESHOLDS = {
+    "n_test_min": 3,
+    "min_r2": 0.75,
+    "max_mape_pct": 5.0,
+    "max_rel_error_pct": 10.0,
+    "min_domain_coverage": 1.0,
+}
+KCL_RESIDUAL_LIMIT = 1e-6
+MODEL_ID_DEFAULT = "via-coupon-kgeom-dc"
+REPORT_REL = "artifacts/V0_1_RUN_REPORT.md"
+VALIDATION_JSON_REL = "artifacts/validation/V0_1_validation.json"
+VALIDATION_MD_REL = "artifacts/validation/V0_1_validation.md"
+MANIFEST_REL = "artifacts/DELIVERY_MANIFEST.json"
+MANIFEST_VERIFICATION_REL = "artifacts/validation/delivery_manifest_verification.json"
+GENERATED_DELIVERABLES = {REPORT_REL, VALIDATION_JSON_REL, VALIDATION_MD_REL, MANIFEST_REL, MANIFEST_VERIFICATION_REL}
+
+_PHYSICS_IGNORE_KEYS = {
+    "coupon_id",
+    "family",
+    "sample_id",
+    "run_id",
+    "split",
+    "source",
+    "created_at",
+    "updated_at",
+    "id",
+    "name",
+    "label",
+    "description",
+    "notes",
+}
 
 
-def _rel(p: Path) -> str:
+# ---------------------------------------------------------------------------
+# generic helpers
+# ---------------------------------------------------------------------------
+def _rel(p: Path, root: Path = ROOT) -> str:
+    p = Path(p)
     try:
-        return str(p.relative_to(ROOT)).replace("\\", "/")
-    except ValueError:
-        return str(p)
+        return str(p.resolve().relative_to(Path(root).resolve())).replace("\\", "/")
+    except Exception:
+        try:
+            return str(p.relative_to(root)).replace("\\", "/")
+        except Exception:
+            return str(p)
 
 
-def _from_art(p: Path) -> str:
-    return str(p.relative_to(ROOT / "artifacts")).replace("\\", "/")
+def _from_art(p: Path | str, root: Path = ROOT) -> str:
+    p = Path(p)
+    try:
+        return str(p.resolve().relative_to((Path(root) / "artifacts").resolve())).replace("\\", "/")
+    except Exception:
+        try:
+            return str(p.relative_to(Path(root) / "artifacts")).replace("\\", "/")
+        except Exception:
+            return str(p)
 
 
-def main() -> int:
-    art = ROOT / "artifacts"
-    bench = read_json(art / "benchmark-001" / "benchmark_001_summary.json")
-    fac = read_json(art / "data_factory" / "data_factory_summary.json")
-    cap = read_json(art / "capability" / "capability_report.json")
-    lit = read_json(art / "literature" / "literature_learning_summary.json")
-    store = SimulationStore(ROOT / "databases" / "simulation_factory.sqlite")
-    summary = store.summary()
-    model_id = "via-coupon-kgeom-dc"
-    v3 = store.get_model(model_id, "v003")
-    v2 = store.get_model(model_id, "v002")
-    v1 = store.get_model(model_id, "v001")
-    if not (v1 and v2 and v3):
-        raise RuntimeError("expected model versions v001, v002 and v003 in the database")
-    v3_dir = Path(v3["artifact_dir"])
-    v3_meta = read_json(v3_dir / "metadata.json")
-    v3_test_raw = read_json(v3_dir / "evaluation.json")
-    v3_verify2 = read_json(v3_dir / "evaluation_verify2.json")
-    v3_verifyA = read_json(v3_dir / "evaluation_verify.json")
-    v2_verify2 = read_json(Path(v2["artifact_dir"]) / "evaluation_verify2.json")
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
-    def _test_plot(raw: dict[str, Any]) -> dict[str, Any]:
-        preds = raw["test_predictions"]
-        for row in preds:
-            if "design" not in row:
-                match = next((s for s in store.get_samples(target_name="geometry_factor_total", split="TEST") if s["sample_id"] == row["sample_id"]), None)
-                row["design"] = {k: match["params"].get(k) for k in ("n_rows", "n_cols", "pattern", "pitch_x_mm", "pitch_y_mm")} if match else {"n_rows": 0, "n_cols": 0, "pitch_x_mm": 0.0}
-        return {"predictions": preds, "metrics": raw["test_metrics_independent"]}
 
-    v3_test = _test_plot(v3_test_raw)
+def _finite(value: Any) -> float | None:
+    try:
+        f = float(value)
+    except (TypeError, ValueError):
+        return None
+    return f if math.isfinite(f) else None
 
-    # ---------------- figures ----------------
-    fig_dir = art / "data_factory" / "figures"
-    fig_parity = plot_model_parity(v3_test, v3_verify2, fig_dir / "model_v003_parity.png", title="Physics correction K_geom: frozen v003 predictions")
-    fig_kgeom = plot_kgeom_dataset(store, fig_dir / "femm_kgeom_dataset.png")
-    fig_active = plot_active_round(fac, fig_dir / "active_learning_round.png")
 
-    # ---------------- aggregates ----------------
-    max_kcl = 0.0
-    max_iin = 0.0
-    n_femm_runs = 0
-    for r in store.get_samples(target_name="geometry_factor_total", tier="L2_FEMM_2D"):
-        run = store.get_run(r["run_id"])
-        m = run["settings"]["metrics"]
-        max_kcl = max(max_kcl, float(m["kcl_via_residual_rel"]))
-        max_iin = max(max_iin, float(m["i_in_residual_rel"]))
-        n_femm_runs += 1
+def _fmt(value: Any, fmt: str = ".4f", default: str = "n/a") -> str:
+    try:
+        if value is None:
+            return default
+        f = float(value)
+        if not math.isfinite(f):
+            return default
+        return format(f, fmt)
+    except (TypeError, ValueError):
+        return default
 
-    # model-data subset counts vs layout scan
-    n_layout = summary["by_split"].get("LAYOUT_SCAN", 0)
-    n_l2_model = n_femm_runs - n_layout
-    active = fac.get("active_round") or {}
-    m1 = fac["model_v1"]
-    m2 = fac["model_v2"]
-    m3 = fac["model_v3"]
-    rel3 = fac["release_final"]
-    verify_a_v2 = fac["verify_a_v2"]
-    verify2_v3 = fac["verify2_v3"]
-    verifyA_v3 = fac["verify_a_v3"]
-    layout = fac["layout_scan_n20"]
-    mc = fac["mesh_convergence"]
 
-    # training parameter domain (from v003 training sample ids)
-    train_ids = set(v3_meta["training_sample_ids"])
-    train_rows = [r for r in store.get_samples(target_name="geometry_factor_total", tier="L2_FEMM_2D") if r["sample_id"] in train_ids]
-    dom_params = {}
-    for key in ("n_rows", "n_cols", "n_vias", "pitch_x_mm", "pitch_y_mm", "inlet_length_mm", "pad_width_mm", "copper_thickness_um"):
-        vals = sorted({float(r["params"][key]) for r in train_rows})
-        dom_params[key] = [min(vals), max(vals)] if vals else None
+def _dget(obj: Any, *keys: str, default: Any = None) -> Any:
+    cur = obj
+    for key in keys:
+        if isinstance(cur, dict) and key in cur:
+            cur = cur[key]
+        else:
+            return default
+    return cur
 
-    # ---------------- tests ----------------
-    test_log = art / "test_log.txt"
-    test_summary: dict[str, Any] = {"available": False}
-    if test_log.exists():
-        txt = test_log.read_text(encoding="utf-8", errors="replace")
-        m = re.search(r"Ran (\d+) tests? in ([\d.]+)s", txt)
-        last = txt.strip().splitlines()[-1] if txt.strip() else ""
-        test_summary = {
-            "available": True,
-            "ran": int(m.group(1)) if m else None,
-            "seconds": float(m.group(2)) if m else None,
-            "ok": bool(re.search(r"^OK(\s*\(.*\))?$", last.strip())),
-            "skipped": len(re.findall(r"\.\.\. skipped", txt)),
-            "tail": "\n".join(txt.strip().splitlines()[-4:]),
-            "log": _rel(test_log),
+
+def safe_json(path: str | Path) -> tuple[Any | None, str | None]:
+    p = Path(path)
+    if not p.is_file():
+        return None, f"missing: {p.name}"
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            return json.load(f), None
+    except Exception as exc:  # pragma: no cover - defensive
+        return None, f"invalid JSON ({type(exc).__name__}: {exc})"
+
+
+def combine_status(*statuses: str | None) -> str:
+    vals = [s for s in statuses if s]
+    if any(s == STATUS_FAILED for s in vals):
+        return STATUS_FAILED
+    if vals and all(s == STATUS_VERIFIED for s in vals):
+        return STATUS_VERIFIED
+    return STATUS_UNVERIFIED
+
+
+def _count_lines(path: Path) -> int | None:
+    if not path.is_file():
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return sum(1 for line in f if line.strip())
+    except Exception:
+        return None
+
+
+def _count_test_functions(path: Path) -> int | None:
+    if not path.is_file():
+        return None
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return None
+    return sum(1 for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"))
+
+
+def _as_bool(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() in ("true", "1", "yes", "y")
+    return bool(value)
+
+
+def _version_key(version: str) -> tuple[int, str]:
+    s = str(version or "")
+    digits = "".join(ch for ch in s if ch.isdigit())
+    return (int(digits) if digits else 10**9, s)
+
+
+# ---------------------------------------------------------------------------
+# project version
+# ---------------------------------------------------------------------------
+def parse_project_version(root: str | Path = ROOT) -> dict[str, Any]:
+    root = Path(root)
+    pyproject = root / "pyproject.toml"
+    init_py = root / "src" / "planarmag" / "__init__.py"
+    errors: list[str] = []
+    py_ver: str | None = None
+    init_ver: str | None = None
+    if pyproject.is_file():
+        try:
+            import tomllib
+
+            data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+            v = _dget(data, "project", "version")
+            py_ver = str(v) if v is not None else None
+            if py_ver is None:
+                errors.append("[project].version missing in pyproject.toml")
+        except Exception as exc:
+            errors.append(f"pyproject.toml parse error: {type(exc).__name__}: {exc}")
+    else:
+        errors.append("pyproject.toml missing")
+    if init_py.is_file():
+        m = re.search(r'^__version__\s*=\s*["\']([^"\']+)["\']', init_py.read_text(encoding="utf-8", errors="replace"), re.MULTILINE)
+        if m:
+            init_ver = m.group(1)
+        else:
+            errors.append("__version__ not found in src/planarmag/__init__.py")
+    else:
+        errors.append("src/planarmag/__init__.py missing")
+    consistent = bool(py_ver and init_ver and py_ver == init_ver)
+    if consistent:
+        status = STATUS_VERIFIED
+    elif py_ver and init_ver:
+        status = STATUS_FAILED
+        errors.append(f"version mismatch: pyproject={py_ver} vs __init__={init_ver}")
+    else:
+        status = STATUS_UNVERIFIED
+    return {
+        "pyproject_version": py_ver,
+        "init_version": init_ver,
+        "version": py_ver or init_ver or "UNKNOWN",
+        "consistent": consistent,
+        "status": status,
+        "errors": errors,
+    }
+
+
+# ---------------------------------------------------------------------------
+# test log parsing
+# ---------------------------------------------------------------------------
+_TEST_RESULT_RE = re.compile(r"^(\S+)\s+\(([^()]+)\)\s+\.\.\.\s+(ok|FAIL|ERROR|expected failure|unexpected success|skipped.*)$")
+
+
+def parse_test_log_text(text: str, log_name: str = "") -> dict[str, Any]:
+    nonempty = [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
+    results: list[dict[str, Any]] = []
+    outcome_re = re.compile(r"^(ok|FAIL|ERROR|expected failure|unexpected success|skipped(?:\s.*)?)\s*$")
+
+    def _kind(outcome: str) -> str:
+        if outcome.startswith("ok"):
+            return "ok"
+        if outcome.startswith("skipped"):
+            return "skipped"
+        if outcome in ("FAIL", "ERROR"):
+            return outcome.lower()
+        if outcome == "expected failure":
+            return "expected_failure"
+        return "unexpected_success"
+
+    pending: tuple[str, str] | None = None
+    for ln in nonempty:
+        m = _TEST_RESULT_RE.match(ln)
+        if m:
+            name, loc, outcome = m.groups()
+            module = loc.split(".")[0] if "." in loc else loc
+            results.append({"name": name, "location": loc, "module": module, "kind": _kind(outcome), "line": ln})
+            pending = None
+            continue
+        # unittest -v prints a test method's docstring instead of "method (module.Class.method)"
+        # when the method has one, e.g. "Read-only check ... ... ok".  It may also interleave a
+        # warning between "..." and the outcome, putting the bare outcome on a following line.
+        if pending is not None:
+            mo = outcome_re.match(ln)
+            if mo:
+                p_name, p_loc = pending
+                module = p_loc.split(".")[0] if "." in p_loc else (p_loc or "unknown")
+                results.append({"name": p_name, "location": p_loc, "module": module, "kind": _kind(mo.group(1)), "line": ln})
+                pending = None
+                continue
+        if " ... " in ln:
+            pre, _, post = ln.partition(" ... ")
+            post_s = post.strip()
+            mo = outcome_re.match(post_s)
+            if mo:
+                mm = re.match(r"^(.+?)\s+\(([^()]+)\)$", pre.strip())
+                name, loc = (mm.group(1), mm.group(2)) if mm else (pre.strip() or "unnamed", "")
+                module = loc.split(".")[0] if "." in loc else (loc or "unknown")
+                results.append({"name": name, "location": loc, "module": module, "kind": _kind(mo.group(1)), "line": ln})
+                pending = None
+            else:
+                mm = re.match(r"^(.+?)\s+\(([^()]+)\)$", pre.strip())
+                pending = (mm.group(1), mm.group(2)) if mm else (pre.strip() or "unnamed", "")
+            continue
+    ran: int | None = None
+    seconds: float | None = None
+    ran_index: int | None = None
+    for idx, ln in enumerate(nonempty):
+        m = re.search(r"^Ran (\d+) tests? in ([\d.]+)s$", ln)
+        if m:
+            ran = int(m.group(1))
+            seconds = float(m.group(2))
+            ran_index = idx
+    final_line = nonempty[-1] if nonempty else ""
+    ok_line = bool(re.match(r"^OK(\s*\(.*\))?$", final_line))
+    failed_line = bool(re.match(r"^FAILED\s*\(.*\)$", final_line))
+    failed_tests = [r["name"] for r in results if r["kind"] in ("fail", "error", "unexpected_success")]
+    skipped_lines = [r for r in results if r["kind"] == "skipped"]
+    modules: dict[str, dict[str, int]] = {}
+    for r in results:
+        info = modules.setdefault(r["module"], {"passed": 0, "failed": 0, "skipped": 0, "other": 0})
+        if r["kind"] == "ok":
+            info["passed"] += 1
+        elif r["kind"] in ("fail", "error", "unexpected_success"):
+            info["failed"] += 1
+        elif r["kind"] == "skipped":
+            info["skipped"] += 1
+        else:
+            info["other"] += 1
+    count_complete = ran is not None and len(results) == ran
+    complete_format = bool(ran is not None and (ok_line or failed_line) and count_complete)
+    passed = bool(complete_format and ok_line and not failed_line and not failed_tests)
+
+    reasons: list[str] = []
+    if not nonempty:
+        reasons.append("test log empty")
+    if ran is None:
+        reasons.append("missing 'Ran N tests in Xs' summary line")
+    if not ok_line and not failed_line:
+        reasons.append(f"final line is not OK/FAILED: {final_line!r}")
+    if ran is not None and len(results) != ran:
+        reasons.append(f"parsed result lines ({len(results)}) != Ran count ({ran})")
+    if failed_tests and not failed_line:
+        reasons.append(f"failed test lines: {failed_tests[:5]}")
+
+    if not nonempty or ran is None:
+        status = STATUS_UNVERIFIED
+    elif failed_line or failed_tests:
+        status = STATUS_FAILED
+    elif passed:
+        status = STATUS_VERIFIED
+    else:
+        status = STATUS_UNVERIFIED
+
+    return {
+        "available": bool(nonempty),
+        "log": log_name,
+        "ran": ran,
+        "seconds": seconds,
+        "ok": passed,
+        "status": status,
+        "complete_format": complete_format,
+        "passed_lines": len([r for r in results if r["kind"] == "ok"]),
+        "result_lines": len(results),
+        "skipped": len(skipped_lines),
+        "failed_tests": failed_tests,
+        "modules": modules,
+        "final_line": final_line,
+        "reason": "; ".join(reasons),
+    }
+
+
+def parse_test_log(path: str | Path, log_name: str = "") -> dict[str, Any]:
+    p = Path(path)
+    name = log_name or p.name
+    if not p.is_file():
+        return {
+            "available": False,
+            "log": name,
+            "ran": None,
+            "seconds": None,
+            "ok": False,
+            "status": STATUS_UNVERIFIED,
+            "complete_format": False,
+            "passed_lines": 0,
+            "result_lines": 0,
+            "skipped": 0,
+            "failed_tests": [],
+            "modules": {},
+            "final_line": "",
+            "reason": "test log missing",
         }
+    try:
+        text = p.read_text(encoding="utf-8", errors="replace")
+    except Exception as exc:
+        out = parse_test_log_text("", name)
+        out["reason"] = f"test log unreadable: {type(exc).__name__}: {exc}"
+        return out
+    return parse_test_log_text(text, name)
 
-    ref = bench["reference"]
-    opt = bench["optimization"]
-    rec = opt["recommended_candidate"]
-    a = lit["catalog"]
-    rcp = lit["reproduction"]
-    best_layout = layout["best"]
-    worst_layout = layout["ranking"][-1]
-    v3_test_m = v3_test["metrics"]
-    v3_verify2_m = verify2_v3["metrics"]
+
+def module_test_status(tests: dict[str, Any] | None, modules: Iterable[str]) -> str:
+    required = [m for m in modules if m]
+    if not required:
+        return STATUS_VERIFIED
+    tests = tests or {}
+    mods = tests.get("modules") or {}
+    if not tests.get("available"):
+        return STATUS_UNVERIFIED
+    if any((mods.get(m) or {}).get("failed", 0) > 0 for m in required):
+        return STATUS_FAILED
+    if not (tests.get("ok") and tests.get("complete_format")):
+        return STATUS_UNVERIFIED
+    if all((mods.get(m) or {}).get("passed", 0) > 0 for m in required):
+        return STATUS_VERIFIED
+    return STATUS_UNVERIFIED
+
+
+# ---------------------------------------------------------------------------
+# regression metrics recomputation
+# ---------------------------------------------------------------------------
+_METRIC_KEYS = ["n", "mae", "rmse", "r2", "mape_pct", "max_abs_error", "max_abs_rel_error_pct", "mean_error_bias"]
+
+
+def recompute_regression_metrics(predictions: list[dict[str, Any]] | None) -> dict[str, Any]:
+    actual: list[float] = []
+    pred: list[float] = []
+    used: list[str] = []
+    for p in predictions or []:
+        if not isinstance(p, dict):
+            continue
+        a = _finite(p.get("actual"))
+        y = _finite(p.get("predicted"))
+        if a is None or y is None:
+            continue
+        actual.append(a)
+        pred.append(y)
+        used.append(str(p.get("sample_id", "")))
+    n = len(actual)
+    if n == 0:
+        return {"n": 0, "error": "no predictions with finite actual/predicted"}
+    errors = [a - y for a, y in zip(actual, pred)]
+    abs_errors = [abs(e) for e in errors]
+    sq = [e * e for e in errors]
+    mean_actual = sum(actual) / n
+    ss_tot = sum((a - mean_actual) ** 2 for a in actual)
+    ss_res = sum(sq)
+    rel_terms = [abs(e) / abs(a) * 100.0 for a, e in zip(actual, errors) if a != 0]
+    r2 = (1.0 - ss_res / ss_tot) if ss_tot > 0 else None
+    return {
+        "n": n,
+        "mae": sum(abs_errors) / n,
+        "rmse": math.sqrt(sum(sq) / n),
+        "r2": r2,
+        "mape_pct": (sum(rel_terms) / len(rel_terms)) if rel_terms else None,
+        "max_abs_error": max(abs_errors),
+        "max_abs_rel_error_pct": max(rel_terms) if rel_terms else None,
+        "mean_error_bias": sum(y - a for a, y in zip(actual, pred)) / n,
+    }
+
+
+def compare_metrics(recomputed: dict[str, Any], stored: dict[str, Any] | None, *, rel_tol: float = 1e-6, abs_tol: float = 1e-9) -> list[dict[str, Any]]:
+    mismatches: list[dict[str, Any]] = []
+    stored = stored if isinstance(stored, dict) else {}
+    for key in _METRIC_KEYS:
+        if key not in stored:
+            if recomputed.get(key) is not None:
+                mismatches.append({"key": key, "recomputed": recomputed.get(key), "stored": None, "reason": "missing_in_stored"})
+            continue
+        rv = recomputed.get(key)
+        sv = stored.get(key)
+        if rv is None or sv is None:
+            if (rv is None) != (sv is None):
+                mismatches.append({"key": key, "recomputed": rv, "stored": sv, "reason": "null_mismatch"})
+            continue
+        if key == "n":
+            try:
+                ok = int(rv) == int(float(sv))
+            except (TypeError, ValueError):
+                ok = False
+        else:
+            try:
+                ok = math.isclose(float(rv), float(sv), rel_tol=rel_tol, abs_tol=abs_tol)
+            except (TypeError, ValueError):
+                ok = False
+        if not ok:
+            mismatches.append({"key": key, "recomputed": rv, "stored": sv, "reason": "value_mismatch"})
+    return mismatches
+
+
+def assess_evaluation_payload(raw: Any, kind: str) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "kind": kind,
+        "available": False,
+        "split": None,
+        "model_id": None,
+        "version": None,
+        "n_predictions": 0,
+        "sample_ids": [],
+        "group_ids": [],
+        "metrics_recomputed": {},
+        "metrics_stored": {},
+        "metric_mismatches": [],
+        "metrics_consistent": False,
+        "domain_recomputed": None,
+        "domain_stored": {},
+        "domain_mismatches": [],
+        "domain_consistent": False,
+        "all_in_domain": None,
+        "n_in_domain": None,
+        "n_out_of_domain": None,
+        "consistent": False,
+        "std_min": None,
+        "std_max": None,
+        "abs_error_min": None,
+        "abs_error_max": None,
+    }
+    if not isinstance(raw, dict):
+        out["error"] = "evaluation payload missing or not a dict"
+        return out
+    preds = raw.get("test_predictions") if kind == "test" else raw.get("predictions")
+    if not isinstance(preds, list):
+        out["error"] = f"missing prediction list for kind={kind}"
+        return out
+    out["split"] = raw.get("split") or ("TEST" if kind == "test" else kind.upper())
+    out["model_id"] = raw.get("model_id")
+    out["version"] = raw.get("version")
+    out["n_predictions"] = len(preds)
+    out["sample_ids"] = [str(p.get("sample_id")) for p in preds if isinstance(p, dict) and p.get("sample_id") is not None]
+    out["group_ids"] = sorted({str(p.get("group_id")) for p in preds if isinstance(p, dict) and p.get("group_id")})
+    stds = [x for x in (_finite(p.get("std")) for p in preds if isinstance(p, dict)) if x is not None]
+    if stds:
+        out["std_min"] = min(stds)
+        out["std_max"] = max(stds)
+    abs_errs: list[float] = []
+    for p in preds:
+        if not isinstance(p, dict):
+            continue
+        a = _finite(p.get("actual"))
+        y = _finite(p.get("predicted"))
+        if a is not None and y is not None:
+            abs_errs.append(abs(a - y))
+    if abs_errs:
+        out["abs_error_min"] = min(abs_errs)
+        out["abs_error_max"] = max(abs_errs)
+    recomputed = recompute_regression_metrics(preds)
+    stored = raw.get("test_metrics_independent") if kind == "test" else raw.get("metrics")
+    out["metrics_recomputed"] = recomputed
+    out["metrics_stored"] = stored if isinstance(stored, dict) else {}
+    mismatches = compare_metrics(recomputed, out["metrics_stored"])
+    out["metric_mismatches"] = mismatches
+    out["metrics_consistent"] = bool(preds) and bool(out["metrics_stored"]) and not mismatches
+
+    if kind == "test":
+        app = raw.get("test_applicability") if isinstance(raw.get("test_applicability"), dict) else {}
+    else:
+        app = raw.get("applicability") if isinstance(raw.get("applicability"), dict) else {}
+    in_domain = app.get("in_domain")
+    if not isinstance(in_domain, list) and isinstance(raw.get("in_domain"), list):
+        in_domain = raw.get("in_domain")
+    domain_mismatches: list[str] = []
+    if isinstance(in_domain, list) and in_domain:
+        b = [bool(x) for x in in_domain]
+        n_in = sum(1 for x in b if x)
+        n_tot = len(b)
+        cov = n_in / n_tot
+        out["domain_recomputed"] = cov
+        out["all_in_domain"] = n_in == n_tot
+        out["n_in_domain"] = n_in
+        out["n_out_of_domain"] = n_tot - n_in
+        stored_cov = raw.get("domain_coverage")
+        stored_in = raw.get("n_in_domain")
+        stored_out = raw.get("n_out_of_domain")
+        stored_all = raw.get("all_in_domain")
+        out["domain_stored"] = {
+            "domain_coverage": stored_cov,
+            "n_in_domain": stored_in,
+            "n_out_of_domain": stored_out,
+            "all_in_domain": stored_all,
+        }
+        if stored_cov is not None:
+            sc = _finite(stored_cov)
+            if sc is None or not math.isclose(sc, cov, rel_tol=1e-6, abs_tol=1e-9):
+                domain_mismatches.append(f"domain_coverage recomputed={cov} stored={stored_cov}")
+        if stored_in is not None:
+            try:
+                if int(stored_in) != n_in:
+                    domain_mismatches.append(f"n_in_domain recomputed={n_in} stored={stored_in}")
+            except (TypeError, ValueError):
+                domain_mismatches.append(f"n_in_domain invalid stored={stored_in}")
+        if stored_out is not None:
+            try:
+                if int(stored_out) != n_tot - n_in:
+                    domain_mismatches.append(f"n_out_of_domain recomputed={n_tot - n_in} stored={stored_out}")
+            except (TypeError, ValueError):
+                domain_mismatches.append(f"n_out_of_domain invalid stored={stored_out}")
+        if stored_all is not None and bool(stored_all) != (n_in == n_tot):
+            domain_mismatches.append(f"all_in_domain recomputed={n_in == n_tot} stored={stored_all}")
+        out["domain_consistent"] = not domain_mismatches
+    else:
+        out["domain_recomputed"] = None
+        out["domain_consistent"] = False
+        if app:
+            domain_mismatches.append("in_domain list missing from applicability block")
+    out["domain_mismatches"] = domain_mismatches
+    out["available"] = len(preds) > 0 and bool(out["metrics_stored"])
+    out["consistent"] = bool(out["metrics_consistent"] and out["domain_consistent"])
+    return out
+
+
+# ---------------------------------------------------------------------------
+# KiCad DRC assessment
+# ---------------------------------------------------------------------------
+def assess_kicad_drc(drc_payload: Any, capability_report: dict[str, Any] | None = None) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "available": False,
+        "drc_clean": None,
+        "violation_count": None,
+        "unconnected_count": None,
+        "schematic_parity_count": None,
+        "severity_counts": {},
+        "type_counts": {},
+        "report_consistent": None,
+        "mismatches": [],
+        "status": STATUS_UNVERIFIED,
+        "error": None,
+    }
+    if not isinstance(drc_payload, dict):
+        out["error"] = "DRC JSON missing or not a JSON object"
+        return out
+    violations = drc_payload.get("violations")
+    unconnected = drc_payload.get("unconnected_items")
+    if not isinstance(violations, list) or not isinstance(unconnected, list):
+        out["error"] = "DRC JSON missing violations / unconnected_items lists"
+        return out
+    parity = drc_payload.get("schematic_parity")
+    v_count = len(violations)
+    u_count = len(unconnected)
+    clean = v_count == 0 and u_count == 0
+    severity: dict[str, int] = {}
+    types: Counter[str] = Counter()
+    for item in violations:
+        if isinstance(item, dict):
+            sev = str(item.get("severity", "unknown"))
+            severity[sev] = severity.get(sev, 0) + 1
+            types[str(item.get("type", "unknown"))] += 1
+    for item in unconnected:
+        if isinstance(item, dict):
+            types[str(item.get("type", "unconnected_items"))] += 1
+    mismatches: list[dict[str, Any]] = []
+    kicad = capability_report.get("kicad") if isinstance(capability_report, dict) and isinstance(capability_report.get("kicad"), dict) else None
+    if kicad:
+        report_drc = kicad.get("drc") if isinstance(kicad.get("drc"), dict) else {}
+        rep_v = report_drc.get("violation_count")
+        rep_u = report_drc.get("unconnected_count")
+        rep_clean = kicad.get("drc_clean", report_drc.get("drc_clean"))
+        if rep_v is not None:
+            try:
+                if int(rep_v) != v_count:
+                    mismatches.append({"field": "violation_count", "report": rep_v, "drc_json": v_count})
+            except (TypeError, ValueError):
+                mismatches.append({"field": "violation_count", "report": rep_v, "drc_json": v_count})
+        else:
+            mismatches.append({"field": "violation_count", "report": None, "drc_json": v_count})
+        if rep_u is not None:
+            try:
+                if int(rep_u) != u_count:
+                    mismatches.append({"field": "unconnected_count", "report": rep_u, "drc_json": u_count})
+            except (TypeError, ValueError):
+                mismatches.append({"field": "unconnected_count", "report": rep_u, "drc_json": u_count})
+        else:
+            mismatches.append({"field": "unconnected_count", "report": None, "drc_json": u_count})
+        if rep_clean is None:
+            mismatches.append({"field": "drc_clean", "report": None, "drc_json": clean})
+        elif bool(rep_clean) != clean:
+            mismatches.append({"field": "drc_clean", "report": rep_clean, "drc_json": clean})
+        out["report_consistent"] = not mismatches
+    out.update(
+        {
+            "available": True,
+            "drc_clean": clean,
+            "violation_count": v_count,
+            "unconnected_count": u_count,
+            "schematic_parity_count": len(parity) if isinstance(parity, list) else None,
+            "severity_counts": dict(sorted(severity.items())),
+            "type_counts": dict(sorted(types.items())),
+            "mismatches": mismatches,
+            "kicad_version": drc_payload.get("kicad_version"),
+            "date": drc_payload.get("date"),
+            "source": drc_payload.get("source"),
+        }
+    )
+    out["status"] = STATUS_FAILED if (not clean or mismatches) else STATUS_VERIFIED
+    return out
+
+
+# ---------------------------------------------------------------------------
+# duplicate design detection
+# ---------------------------------------------------------------------------
+def _norm_physics_value(value: Any) -> Any:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return round(float(value), 9)
+    return value
+
+
+def physics_signature(params: Any) -> tuple[str, dict[str, Any]]:
+    if not isinstance(params, dict):
+        return json.dumps(params, sort_keys=True, ensure_ascii=False, default=str), {}
+    norm = {k: _norm_physics_value(v) for k, v in params.items() if k not in _PHYSICS_IGNORE_KEYS}
+    return json.dumps(norm, sort_keys=True, ensure_ascii=False, default=str), norm
+
+
+def detect_duplicate_designs(samples: list[dict[str, Any]] | None) -> dict[str, Any]:
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    params_by_sig: dict[str, dict[str, Any]] = {}
+    for s in samples or []:
+        if not isinstance(s, dict):
+            continue
+        sig, norm = physics_signature(s.get("params"))
+        groups[sig].append(
+            {
+                "sample_id": s.get("sample_id"),
+                "split": s.get("split"),
+                "run_id": s.get("run_id"),
+                "target_value": _finite(s.get("target_value")),
+            }
+        )
+        params_by_sig[sig] = norm
+    dup_groups: list[dict[str, Any]] = []
+    cross_split = within_split = train_eval = verify2_overlap = same_target_cross = 0
+    for sig, members in groups.items():
+        if len(members) <= 1:
+            continue
+        members_sorted = sorted(members, key=lambda m: (str(m.get("split")), str(m.get("sample_id"))))
+        splits = sorted({str(m.get("split")) for m in members_sorted})
+        targets = [m["target_value"] for m in members_sorted if m.get("target_value") is not None]
+        spread = (max(targets) - min(targets)) if len(targets) >= 2 else 0.0
+        same_target = spread <= 1e-9 if len(targets) >= 2 else None
+        is_cross = len(splits) > 1
+        if is_cross:
+            cross_split += 1
+            if same_target:
+                same_target_cross += 1
+        else:
+            within_split += 1
+        split_set = set(splits)
+        if split_set & {"FIT", "VAL"} and split_set & {"TEST", "VERIFY", "VERIFY2"}:
+            train_eval += 1
+        if "VERIFY2" in split_set and len(splits) > 1:
+            verify2_overlap += 1
+        dup_groups.append(
+            {
+                "params": params_by_sig.get(sig, {}),
+                "member_count": len(members_sorted),
+                "splits": splits,
+                "cross_split": is_cross,
+                "same_target": same_target,
+                "target_spread": spread,
+                "members": members_sorted,
+            }
+        )
+    dup_groups.sort(key=lambda g: (not g["cross_split"], str(g["splits"])), reverse=False)
+    return {
+        "duplicate_group_count": len(dup_groups),
+        "cross_split_group_count": cross_split,
+        "within_split_group_count": within_split,
+        "train_eval_group_count": train_eval,
+        "verify2_overlap_group_count": verify2_overlap,
+        "same_target_cross_split_group_count": same_target_cross,
+        "groups": dup_groups,
+    }
+
+
+# ---------------------------------------------------------------------------
+# SQLite database assessment (read-only)
+# ---------------------------------------------------------------------------
+def _decode_json_columns(row: sqlite3.Row, columns: Iterable[str]) -> dict[str, Any]:
+    d = dict(row)
+    for col in columns:
+        raw = d.get(col)
+        key = col[:-5] if col.endswith("_json") else col
+        if isinstance(raw, str):
+            try:
+                d[key] = json.loads(raw or "{}")
+            except Exception:
+                d[key] = {}
+        elif raw is None:
+            d[key] = {}
+    return d
+
+
+def assess_database(root: str | Path = ROOT) -> dict[str, Any]:
+    root = Path(root)
+    db_path = root / "databases" / "simulation_factory.sqlite"
+    out: dict[str, Any] = {
+        "available": False,
+        "exists": db_path.is_file(),
+        "db_path": "databases/simulation_factory.sqlite",
+        "integrity": None,
+        "integrity_ok": False,
+        "tables": [],
+        "counts": {},
+        "by_tier": {},
+        "by_split": {},
+        "models": [],
+        "active_rounds": [],
+        "geometry_samples": [],
+        "l2": {},
+        "duplicates": {},
+        "errors": [],
+        "status": STATUS_UNVERIFIED,
+    }
+    if not db_path.is_file():
+        out["errors"].append("database file missing")
+        return out
+    con: sqlite3.Connection | None = None
+    try:
+        con = sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True, timeout=15.0)
+        con.row_factory = sqlite3.Row
+        integrity_rows = con.execute("PRAGMA integrity_check").fetchall()
+        values = [r[0] for r in integrity_rows]
+        out["integrity_ok"] = values == ["ok"]
+        out["integrity"] = values[0] if len(values) == 1 else str(values)
+        tables = sorted(r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'"))
+        out["tables"] = tables
+        required = {"runs", "samples", "models", "active_rounds"}
+        missing_tables = sorted(required - set(tables))
+        if missing_tables:
+            out["errors"].append(f"missing tables: {missing_tables}")
+            out["status"] = STATUS_FAILED
+            return out
+        runs: dict[str, dict[str, Any]] = {}
+        for row in con.execute("SELECT * FROM runs").fetchall():
+            d = _decode_json_columns(row, ["settings_json", "mesh_json"])
+            runs[str(d["run_id"])] = d
+        raw_samples = [_decode_json_columns(r, ["features_json", "params_json"]) for r in con.execute("SELECT * FROM samples").fetchall()]
+        models = [_decode_json_columns(r, ["metrics_json", "validation_json"]) for r in con.execute("SELECT * FROM models ORDER BY version").fetchall()]
+        active_rounds = [_decode_json_columns(r, ["selected_json"]) for r in con.execute("SELECT * FROM active_rounds ORDER BY created_at, round_id").fetchall()]
+        out["models"] = models
+        out["active_rounds"] = active_rounds
+
+        enriched: list[dict[str, Any]] = []
+        for s in raw_samples:
+            run = runs.get(str(s.get("run_id")), {})
+            enriched.append(
+                {
+                    "sample_id": s.get("sample_id"),
+                    "run_id": s.get("run_id"),
+                    "tier": s.get("tier"),
+                    "solver": s.get("solver") or run.get("solver"),
+                    "target_name": s.get("target_name"),
+                    "target_value": _finite(s.get("target_value")),
+                    "group_id": s.get("group_id"),
+                    "split": s.get("split"),
+                    "source": s.get("source"),
+                    "params": s.get("params") if isinstance(s.get("params"), dict) else {},
+                    "features": s.get("features") if isinstance(s.get("features"), dict) else {},
+                    "run_status": run.get("status"),
+                    "run_solver": run.get("solver"),
+                    "converged": bool(run.get("converged")),
+                    "run_artifact_dir": run.get("artifact_dir"),
+                    "settings": run.get("settings") if isinstance(run.get("settings"), dict) else {},
+                    "mesh": run.get("mesh") if isinstance(run.get("mesh"), dict) else {},
+                }
+            )
+        out["counts"] = {"runs": len(runs), "samples": len(enriched), "models": len(models), "active_rounds": len(active_rounds)}
+        out["by_tier"] = dict(sorted(Counter(str(s.get("tier")) for s in enriched).items()))
+        out["by_split"] = dict(sorted(Counter(str(s.get("split")) for s in enriched).items()))
+        l2 = [s for s in enriched if s.get("tier") == "L2_FEMM_2D"]
+        geom = [s for s in l2 if s.get("target_name") == "geometry_factor_total"] or l2
+        out["geometry_samples"] = geom
+        kcl_vals: list[float] = []
+        iin_vals: list[float] = []
+        missing_metrics: list[str] = []
+        missing_runs: list[str] = []
+        mesh_nodes: list[int] = []
+        mesh_elements: list[int] = []
+        mesh_ok_count = 0
+        evidence_dirs = 0
+        for s in l2:
+            if str(s.get("run_id")) not in runs:
+                missing_runs.append(str(s.get("sample_id")))
+            metrics = s["settings"].get("metrics") if isinstance(s["settings"].get("metrics"), dict) else None
+            if not isinstance(metrics, dict) or "kcl_via_residual_rel" not in metrics:
+                missing_metrics.append(str(s.get("sample_id")))
+            else:
+                k = _finite(metrics.get("kcl_via_residual_rel"))
+                i = _finite(metrics.get("i_in_residual_rel"))
+                if k is not None:
+                    kcl_vals.append(k)
+                if i is not None:
+                    iin_vals.append(i)
+            mesh = s["mesh"]
+            nodes = _finite(mesh.get("reported_nodes"))
+            elems = _finite(mesh.get("reported_elements"))
+            if nodes is not None:
+                mesh_nodes.append(int(nodes))
+            if elems is not None:
+                mesh_elements.append(int(elems))
+            if nodes is not None and elems is not None and nodes > 100 and elems > 100:
+                mesh_ok_count += 1
+            ad = s.get("run_artifact_dir")
+            if ad:
+                p = Path(str(ad))
+                if not p.is_absolute():
+                    p = root / p
+                if p.exists():
+                    evidence_dirs += 1
+        layout_count = len([s for s in geom if s.get("split") == "LAYOUT_SCAN"])
+        model_data_count = len([s for s in geom if s.get("split") in ("FIT", "VAL", "TEST", "VERIFY", "VERIFY2")])
+        out["l2"] = {
+            "n_samples": len(l2),
+            "n_geometry_samples": len(geom),
+            "model_data_samples": model_data_count,
+            "layout_scan_samples": layout_count,
+            "all_passed": bool(l2) and all(s.get("run_status") == "PASSED" for s in l2),
+            "all_converged": bool(l2) and all(bool(s.get("converged")) for s in l2),
+            "passed_count": sum(1 for s in l2 if s.get("run_status") == "PASSED"),
+            "converged_count": sum(1 for s in l2 if s.get("converged")),
+            "max_kcl_residual_rel": max(kcl_vals) if kcl_vals else None,
+            "max_iin_residual_rel": max(iin_vals) if iin_vals else None,
+            "missing_metrics": missing_metrics,
+            "missing_runs": missing_runs,
+            "solvers": sorted({str(s.get("solver")) for s in l2}),
+            "mesh_nodes_min": min(mesh_nodes) if mesh_nodes else None,
+            "mesh_nodes_max": max(mesh_nodes) if mesh_nodes else None,
+            "mesh_complete_count": mesh_ok_count,
+            "artifact_dirs_found": evidence_dirs,
+        }
+        out["duplicates"] = detect_duplicate_designs(geom)
+        out["available"] = True
+        out["status"] = STATUS_VERIFIED if out["integrity_ok"] else STATUS_FAILED
+        if not out["integrity_ok"]:
+            out["errors"].append(f"integrity_check failed: {out['integrity']}")
+        return out
+    except Exception as exc:
+        out["errors"].append(f"database read error: {type(exc).__name__}: {exc}")
+        out["status"] = STATUS_FAILED
+        return out
+    finally:
+        if con is not None:
+            con.close()
+
+
+# ---------------------------------------------------------------------------
+# model registry + evaluation recomputation
+# ---------------------------------------------------------------------------
+def resolve_model_artifact_dir(root: Path, model: dict[str, Any]) -> Path | None:
+    root = Path(root)
+    mid = str(model.get("model_id") or MODEL_ID_DEFAULT)
+    ver = str(model.get("version") or "")
+    candidates: list[Path] = []
+    ad = model.get("artifact_dir")
+    if ad:
+        p = Path(str(ad))
+        candidates.append(p if p.is_absolute() else root / p)
+    if ver:
+        candidates.append(root / "artifacts" / "models" / mid / ver)
+        if ad:
+            marker = f"artifacts/models/{mid}/{ver}"
+            s = str(ad).replace("\\", "/")
+            if marker in s:
+                candidates.append(root / marker)
+    for c in candidates:
+        if c.is_dir():
+            return c
+    return None
+
+
+def _threshold_checks(metrics: dict[str, Any] | None, n_predictions: int | None, thresholds: dict[str, float]) -> dict[str, bool]:
+    m = metrics or {}
+    n = int(n_predictions or 0)
+    r2 = _finite(m.get("r2"))
+    mape = _finite(m.get("mape_pct"))
+    mrel = _finite(m.get("max_abs_rel_error_pct"))
+    return {
+        "n_ge_min": n >= int(thresholds["n_test_min"]),
+        "r2_ge_min": r2 is not None and r2 >= float(thresholds["min_r2"]),
+        "mape_le_max": mape is not None and mape <= float(thresholds["max_mape_pct"]),
+        "max_rel_le_max": mrel is not None and mrel <= float(thresholds["max_rel_error_pct"]),
+    }
+
+
+def _db_metrics_mismatches(db_metrics: dict[str, Any] | None, kind: str, eval_info: dict[str, Any] | None) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    if not isinstance(db_metrics, dict) or not isinstance(eval_info, dict) or not eval_info.get("available"):
+        return out
+    dbm = db_metrics.get(kind)
+    if not isinstance(dbm, dict):
+        return out
+    recomputed = eval_info.get("metrics_recomputed") or {}
+    for key in ("n", "r2", "mape_pct", "max_abs_rel_error_pct"):
+        if key not in dbm or recomputed.get(key) is None:
+            continue
+        dv = dbm.get(key)
+        rv = recomputed.get(key)
+        if key == "n":
+            try:
+                ok = int(dv) == int(float(rv))
+            except (TypeError, ValueError):
+                ok = False
+        else:
+            d_f = _finite(dv)
+            r_f = _finite(rv)
+            ok = d_f is not None and r_f is not None and math.isclose(d_f, r_f, rel_tol=1e-6, abs_tol=1e-9)
+        if not ok:
+            out.append({"kind": kind, "key": key, "db": dv, "recomputed": rv})
+    return out
+
+
+def assess_models(root: str | Path, db_info: dict[str, Any]) -> dict[str, Any]:
+    root = Path(root)
+    out: dict[str, Any] = {
+        "available": False,
+        "status": STATUS_UNVERIFIED,
+        "reasons": [],
+        "consistency_issues": [],
+        "statuses": {},
+        "released_versions": [],
+        "target_version": None,
+        "leakage_ok": None,
+        "models": {},
+    }
+    models_db = db_info.get("models") or []
+    if not db_info.get("available"):
+        out["reasons"].append("database unavailable")
+        return out
+    if not models_db:
+        out["reasons"].append("no models recorded in database")
+        return out
+    out["available"] = True
+    geom = db_info.get("geometry_samples") or []
+    split_ids: dict[str, set[str]] = defaultdict(set)
+    split_groups: dict[str, set[str]] = defaultdict(set)
+    run_ids: set[str] = set()
+    for s in geom:
+        split_ids[str(s.get("split"))].add(str(s.get("sample_id")))
+        if s.get("group_id"):
+            split_groups[str(s.get("split"))].add(str(s.get("group_id")))
+        run_ids.add(str(s.get("run_id")))
+    test_ids_db = split_ids.get("TEST", set())
+    verify2_ids_db = split_ids.get("VERIFY2", set())
+    layout_ids_db = split_ids.get("LAYOUT_SCAN", set())
+
+    consistency_issues: list[str] = []
+    leakage_ok = True
+    for m in sorted(models_db, key=lambda x: _version_key(str(x.get("version")))):
+        ver = str(m.get("version"))
+        status = str(m.get("status") or "UNKNOWN")
+        model_type = m.get("model_type")
+        ad = resolve_model_artifact_dir(root, m)
+        raw_meta, meta_err = safe_json(ad / "metadata.json") if ad else (None, "artifact dir missing")
+        meta = raw_meta if isinstance(raw_meta, dict) else {}
+        evals: dict[str, dict[str, Any]] = {}
+        if ad:
+            for fname, kind in (("evaluation.json", "test"), ("evaluation_verify2.json", "verify2"), ("evaluation_verify.json", "verify")):
+                raw, err = safe_json(ad / fname)
+                if isinstance(raw, dict):
+                    evals[kind] = assess_evaluation_payload(raw, kind)
+        db_metrics = m.get("metrics") if isinstance(m.get("metrics"), dict) else {}
+        db_mismatches: list[dict[str, Any]] = []
+        for kind in ("test", "verify2", "verify"):
+            db_mismatches.extend(_db_metrics_mismatches(db_metrics, kind, evals.get(kind)))
+
+        eval_issues: list[str] = []
+        for kind, ev in evals.items():
+            if ev.get("metric_mismatches"):
+                eval_issues.append(f"{ver}/{kind}: stored metrics mismatch recomputed predictions: {[x['key'] for x in ev['metric_mismatches']]}")
+            if ev.get("domain_mismatches"):
+                eval_issues.append(f"{ver}/{kind}: domain mismatch: {ev['domain_mismatches']}")
+            if not ev.get("available"):
+                eval_issues.append(f"{ver}/{kind}: evaluation payload unavailable ({ev.get('error', 'incomplete')})")
+        if db_mismatches:
+            eval_issues.append(f"{ver}: DB metrics differ from recomputed evaluation metrics: {db_mismatches}")
+
+        test_ids_match = None
+        verify2_ids_match = None
+        if evals.get("test", {}).get("sample_ids") and test_ids_db:
+            test_ids_match = set(evals["test"]["sample_ids"]) == test_ids_db
+            if not test_ids_match:
+                eval_issues.append(f"{ver}: evaluation.json TEST sample ids differ from DB TEST samples")
+        if evals.get("verify2", {}).get("sample_ids") and verify2_ids_db:
+            verify2_ids_match = set(evals["verify2"]["sample_ids"]) == verify2_ids_db
+            if not verify2_ids_match:
+                eval_issues.append(f"{ver}: evaluation_verify2.json sample ids differ from DB VERIFY2 samples")
+
+        train_ids = {str(x) for x in (meta.get("training_sample_ids") or [])}
+        train_groups = {str(x) for x in (meta.get("training_groups") or [])}
+        leak_ids = sorted(train_ids & (test_ids_db | verify2_ids_db | layout_ids_db))
+        leak_groups = sorted(train_groups & (split_groups.get("TEST", set()) | split_groups.get("VERIFY2", set())))
+        leak_layout_groups = sorted(train_groups & split_groups.get("LAYOUT_SCAN", set()))
+        model_leak = bool(leak_ids or leak_groups or leak_layout_groups)
+        if meta and model_leak:
+            leakage_ok = False
+            eval_issues.append(f"{ver}: data leakage detected ids={leak_ids[:5]} groups={leak_groups + leak_layout_groups}")
+
+        gate = _compute_model_gate(evals)
+        if status == "RELEASED_RESEARCH" and not gate["pass"]:
+            eval_issues.append(f"{ver}: status RELEASED_RESEARCH but recomputed gate FAILS ({'; '.join(gate['reasons'])})")
+        consistency_issues.extend(eval_issues)
+
+        training_param_values: dict[str, list[float]] = {}
+        train_rows = [s for s in geom if str(s.get("sample_id")) in train_ids]
+        for key in ("finished_diameter_mm", "plating_um", "barrel_length_mm", "inlet_length_mm", "pad_width_mm", "copper_thickness_um", "edge_margin_mm", "temp_c"):
+            vals = sorted({round(float(s["params"][key]), 9) for s in train_rows if isinstance(s.get("params"), dict) and key in s["params"] and _finite(s["params"].get(key)) is not None})
+            if vals:
+                training_param_values[key] = vals
+        dom_params: dict[str, list[float] | None] = {}
+        for key in ("n_rows", "n_cols", "n_vias", "pitch_x_mm", "pitch_y_mm"):
+            vals = sorted({float(s["params"][key]) for s in train_rows if isinstance(s.get("params"), dict) and _finite(s["params"].get(key)) is not None})
+            if vals:
+                dom_params[key] = [vals[0], vals[-1]]
+        app_dom = meta.get("applicability_domain") if isinstance(meta.get("applicability_domain"), dict) else {}
+        feature_std = app_dom.get("feature_std") if isinstance(app_dom.get("feature_std"), dict) else {}
+        constant_features = sorted(str(k) for k, v in feature_std.items() if _finite(v) is not None and abs(float(v)) < 1e-15)
+
+        entry = {
+            "version": ver,
+            "model_id": m.get("model_id"),
+            "status": status,
+            "model_type": model_type,
+            "data_hash": m.get("data_hash"),
+            "notes": m.get("notes") or "",
+            "artifact_dir": str(ad) if ad else None,
+            "artifact_dir_found": ad is not None,
+            "metadata_error": meta_err if raw_meta is None else None,
+            "metadata": {
+                "training_groups": sorted(train_groups),
+                "test_groups": sorted({str(x) for x in (meta.get("test_groups") or [])}),
+                "training_sample_count": len(train_ids),
+                "test_sample_ids": sorted(str(x) for x in (meta.get("test_sample_ids") or [])),
+                "training_sample_ids": sorted(train_ids),
+                "feature_names": list(meta.get("feature_names") or []),
+                "constant_features": constant_features,
+                "applicability_domain": {
+                    "feature_min": app_dom.get("feature_min"),
+                    "feature_max": app_dom.get("feature_max"),
+                    "feature_std": feature_std,
+                    "outside_z_limit": app_dom.get("outside_z_limit"),
+                },
+                "training_param_values": training_param_values,
+                "domain_param_ranges": dom_params,
+                "train_sample_count_in_db": len(train_rows),
+                "status_scope": meta.get("status_scope"),
+            },
+            "evaluations": evals,
+            "db_metrics_consistent": not db_mismatches,
+            "db_metric_mismatches": db_mismatches,
+            "test_sample_ids_match_db": test_ids_match,
+            "verify2_sample_ids_match_db": verify2_ids_match,
+            "leakage": {"ids": leak_ids, "groups": leak_groups + leak_layout_groups, "ok": not model_leak},
+            "gate": gate,
+            "issues": eval_issues,
+        }
+        out["models"][ver] = entry
+        out["statuses"][ver] = status
+
+    out["released_versions"] = sorted([v for v, e in out["models"].items() if e["status"] == "RELEASED_RESEARCH"], key=_version_key)
+    out["leakage_ok"] = leakage_ok
+    out["consistency_issues"] = consistency_issues
+
+    # target = latest released model, else latest model with TEST evaluation, else latest
+    target: str | None = None
+    if out["released_versions"]:
+        target = out["released_versions"][-1]
+    else:
+        with_test = [v for v, e in out["models"].items() if (e.get("evaluations") or {}).get("test", {}).get("available")]
+        target = sorted(with_test, key=_version_key)[-1] if with_test else sorted(out["models"], key=_version_key)[-1]
+    out["target_version"] = target
+
+    if consistency_issues:
+        out["status"] = STATUS_FAILED
+        out["reasons"].append(f"{len(consistency_issues)} model evidence/consistency issue(s)")
+    elif not out["released_versions"]:
+        out["status"] = STATUS_UNVERIFIED
+        out["reasons"].append("no model has status RELEASED_RESEARCH; statuses=" + json.dumps(out["statuses"], ensure_ascii=False))
+    else:
+        failing = [v for v in out["released_versions"] if not out["models"][v]["gate"]["pass"]]
+        if failing:
+            out["status"] = STATUS_FAILED
+            out["reasons"].append(f"released model(s) failed recomputed gate: {failing}")
+        else:
+            out["status"] = STATUS_VERIFIED
+    return out
+
+
+def _compute_model_gate(evals: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    test_ev = evals.get("test")
+    v2_ev = evals.get("verify2")
+    reasons: list[str] = []
+    test_checks = _threshold_checks(test_ev.get("metrics_recomputed") if test_ev else {}, test_ev.get("n_predictions") if test_ev else 0, GATE_THRESHOLDS)
+    v2_checks = _threshold_checks(v2_ev.get("metrics_recomputed") if v2_ev else {}, v2_ev.get("n_predictions") if v2_ev else 0, GATE_THRESHOLDS)
+    test_cov = test_ev.get("domain_recomputed") if test_ev else None
+    v2_cov = v2_ev.get("domain_recomputed") if v2_ev else None
+    min_cov = float(GATE_THRESHOLDS["min_domain_coverage"])
+    test_domain_ok = test_cov is not None and test_cov + 1e-9 >= min_cov
+    v2_domain_ok = v2_cov is not None and v2_cov + 1e-9 >= min_cov
+    if not test_ev or not test_ev.get("available"):
+        reasons.append("TEST evaluation missing")
+    else:
+        bad = [k for k, ok in test_checks.items() if not ok]
+        if bad:
+            reasons.append("TEST accuracy check failed: " + ", ".join(bad))
+        if not test_domain_ok:
+            reasons.append(f"TEST domain coverage {_fmt(test_cov, '.2f')} < {min_cov:.2f}")
+    if not v2_ev or not v2_ev.get("available"):
+        reasons.append("VERIFY2 evaluation missing")
+    else:
+        bad = [k for k, ok in v2_checks.items() if not ok]
+        if bad:
+            reasons.append("VERIFY2 accuracy check failed: " + ", ".join(bad))
+        if not v2_domain_ok:
+            reasons.append(f"VERIFY2 domain coverage {_fmt(v2_cov, '.2f')} < {min_cov:.2f}")
+    passed = bool(
+        test_ev
+        and test_ev.get("available")
+        and all(test_checks.values())
+        and test_domain_ok
+        and v2_ev
+        and v2_ev.get("available")
+        and all(v2_checks.values())
+        and v2_domain_ok
+    )
+    return {
+        "pass": passed,
+        "checks": {"test": test_checks, "verify2": v2_checks},
+        "thresholds": dict(GATE_THRESHOLDS),
+        "test_domain_coverage": test_cov,
+        "verify2_domain_coverage": v2_cov,
+        "test_domain_ok": test_domain_ok,
+        "verify2_domain_ok": v2_domain_ok,
+        "reasons": reasons,
+    }
+
+
+# ---------------------------------------------------------------------------
+# benchmark / literature / mesh / layout / active rounds assessments
+# ---------------------------------------------------------------------------
+def _read_csv_rows(path: Path) -> tuple[list[dict[str, str]], list[str], str | None]:
+    if not path.is_file():
+        return [], [], f"missing: {path.name}"
+    try:
+        with open(path, "r", encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            rows = list(reader)
+            return rows, list(reader.fieldnames or []), None
+    except Exception as exc:
+        return [], [], f"csv read error: {type(exc).__name__}: {exc}"
+
+
+def assess_benchmark(root: str | Path = ROOT) -> dict[str, Any]:
+    root = Path(root)
+    art = root / "artifacts" / "benchmark-001"
+    summary, summary_err = safe_json(art / "benchmark_001_summary.json")
+    refpoint, ref_err = safe_json(art / "reference_via_point.json")
+    opt, opt_err = safe_json(art / "optimization_result.json")
+    out: dict[str, Any] = {
+        "available": isinstance(summary, dict),
+        "summary": summary if isinstance(summary, dict) else None,
+        "reference_point": refpoint if isinstance(refpoint, dict) else None,
+        "optimization": opt if isinstance(opt, dict) else None,
+        "errors": [],
+        "issues": [],
+        "recomputed_reference": {},
+        "optimization_checks": {},
+        "status": STATUS_UNVERIFIED,
+    }
+    if summary_err:
+        out["errors"].append(f"benchmark_001_summary.json: {summary_err}")
+    if ref_err:
+        out["errors"].append(f"reference_via_point.json: {ref_err}")
+    if opt_err:
+        out["errors"].append(f"optimization_result.json: {opt_err}")
+    if not isinstance(summary, dict):
+        return out
+    ref = summary.get("reference") if isinstance(summary.get("reference"), dict) else {}
+    inputs = ref.get("inputs") if isinstance(ref.get("inputs"), dict) else {}
+    exp = ref.get("expectation_checks") if isinstance(ref.get("expectation_checks"), dict) else {}
+    recomputed: dict[str, Any] = {}
+    try:
+        d_mm = float(inputs["diameter_mm"])
+        t_mm = float(inputs["plating_um"]) / 1000.0
+        length_m = float(inputs["length_mm"]) * 1e-3
+        rho = float(inputs["rho_ohm_m"])
+        area_mm2 = math.pi * (d_mm * t_mm + t_mm * t_mm)
+        area_m2 = area_mm2 * 1e-6
+        r_single = rho * length_m / area_m2
+        i_rms = float(inputs["current_rms_a"])
+        budget = float(inputs["loss_budget_w"])
+        n_min = int(math.ceil(i_rms * i_rms * r_single / budget))
+        required_area_m2 = rho * length_m * i_rms * i_rms / (20.0 * budget)
+        required_area_mm2 = required_area_m2 * 1e6
+        d_required_mm = required_area_mm2 / (math.pi * t_mm) - t_mm
+
+        def _loss_w(d_finished_mm: float) -> float:
+            a_m2 = math.pi * (d_finished_mm * t_mm + t_mm * t_mm) * 1e-6
+            r_single_o = rho * length_m / a_m2
+            return i_rms * i_rms * r_single_o / 20.0
+
+        recomputed = {
+            "barrel_area_mm2": area_mm2,
+            "barrel_area_m2": area_m2,
+            "single_via_resistance_mohm": r_single * 1e3,
+            "min_vias_loss": n_min,
+            "loss_at_min_vias_w": i_rms * i_rms * r_single / n_min,
+            "required_diameter_for_n20_mm": d_required_mm,
+            "loss_d_0.25_mm_n20_w": _loss_w(0.25),
+            "loss_d_0.30_mm_n20_w": _loss_w(0.30),
+        }
+        stored_vals = {
+            "barrel_area_mm2": ref.get("barrel_area_mm2"),
+            "single_via_resistance_mohm": ref.get("single_via_resistance_mohm"),
+            "min_vias_loss": ref.get("min_vias_loss"),
+            "required_diameter_for_n20_mm": ref.get("required_diameter_for_n20_mm"),
+        }
+        for key, rv in recomputed.items():
+            sv = stored_vals.get(key)
+            if sv is None:
+                continue
+            if key == "min_vias_loss":
+                ok = int(rv) == int(float(sv))
+            else:
+                sf = _finite(sv)
+                ok = sf is not None and math.isclose(float(rv), sf, rel_tol=1e-6, abs_tol=1e-9)
+            if not ok:
+                out["issues"].append(f"reference recomputation mismatch {key}: recomputed={rv} stored={sv}")
+        # cross-check the inverse-diameter check values stored in the summary
+        chk = ref.get("required_diameter_for_n20_check") if isinstance(ref.get("required_diameter_for_n20_check"), dict) else {}
+        for key, rv in (("d_0.25_mm_gives_loss_w", recomputed["loss_d_0.25_mm_n20_w"]), ("d_0.30_mm_gives_loss_w", recomputed["loss_d_0.30_mm_n20_w"])):
+            sv = _finite(chk.get(key))
+            if sv is not None and not math.isclose(float(rv), sv, rel_tol=1e-6, abs_tol=1e-9):
+                out["issues"].append(f"required_diameter check mismatch {key}: recomputed={rv} stored={sv}")
+        if not (recomputed["loss_d_0.25_mm_n20_w"] > budget and recomputed["loss_d_0.30_mm_n20_w"] <= budget):
+            out["issues"].append("inverse-diameter check does not bracket the loss budget as expected (0.25 mm fail, 0.30 mm pass)")
+        if n_min != 20:
+            out["issues"].append(f"recomputed min_vias={n_min} != 20")
+        for key, chk_item in exp.items():
+            if isinstance(chk_item, dict) and not bool(chk_item.get("pass")):
+                out["issues"].append(f"reference expectation failed: {key}")
+    except Exception as exc:
+        out["issues"].append(f"reference recomputation failed: {type(exc).__name__}: {exc}")
+    out["recomputed_reference"] = recomputed
+
+    # optimization + CSV cross-checks
+    opt_checks: dict[str, Any] = {}
+    if isinstance(opt, dict):
+        cand_rows, cand_cols, cand_err = _read_csv_rows(art / "via_optimization_candidates.csv")
+        pareto_rows, pareto_cols, pareto_err = _read_csv_rows(art / "via_pareto_front.csv")
+        if cand_err:
+            out["issues"].append(f"via_optimization_candidates.csv: {cand_err}")
+        if pareto_err:
+            out["issues"].append(f"via_pareto_front.csv: {pareto_err}")
+        objectives = opt.get("objective_names") if isinstance(opt.get("objective_names"), list) else []
+        feasible_rows = [r for r in cand_rows if _as_bool(r.get("feasible"))]
+        budget = _finite(_dget(summary, "reference", "inputs", "loss_budget_w")) or 0.25
+        feasible_losses = [_finite(r.get("total_loss_w")) for r in feasible_rows]
+        feasible_losses = [x for x in feasible_losses if x is not None]
+        opt_checks = {
+            "objective_count": len(objectives),
+            "candidate_count": opt.get("candidate_count"),
+            "feasible_count": opt.get("feasible_count"),
+            "pareto_front_count": opt.get("pareto_front_count"),
+            "candidate_csv_rows": len(cand_rows),
+            "feasible_csv_rows": len(feasible_rows),
+            "pareto_csv_rows": len(pareto_rows),
+            "constraint_filter_removes_candidates": bool(opt.get("candidate_count") is not None and opt.get("feasible_count") is not None and int(opt.get("candidate_count")) > int(opt.get("feasible_count"))),
+            "candidate_count_matches_csv": opt.get("candidate_count") == len(cand_rows) if cand_rows else False,
+            "feasible_count_matches_csv": opt.get("feasible_count") == len(feasible_rows) if cand_rows else False,
+            "pareto_count_matches_csv": opt.get("pareto_front_count") == len(pareto_rows) if pareto_rows else False,
+            "three_objectives": len(objectives) == 3,
+            "feasible_loss_within_budget": bool(feasible_losses) and all(x <= budget + 1e-9 for x in feasible_losses),
+            "all_drc_geometry_ok": bool(cand_rows) and all(_as_bool(r.get("drc_geometry_ok")) for r in cand_rows),
+            "pareto_rows_feasible": bool(pareto_rows) and all(_as_bool(r.get("feasible")) for r in pareto_rows),
+            "evidence_tier": opt.get("evidence_tier"),
+            "loss_budget_w": budget,
+        }
+        if not opt_checks["three_objectives"]:
+            out["issues"].append(f"optimization objective_names count={len(objectives)} (expected 3)")
+        if not opt_checks["constraint_filter_removes_candidates"]:
+            out["issues"].append("constraint filter did not remove any candidate")
+        if not opt_checks["candidate_count_matches_csv"]:
+            out["issues"].append(f"candidate_count {opt.get('candidate_count')} != CSV rows {len(cand_rows)}")
+        if not opt_checks["feasible_count_matches_csv"]:
+            out["issues"].append(f"feasible_count {opt.get('feasible_count')} != feasible CSV rows {len(feasible_rows)}")
+        if not opt_checks["pareto_count_matches_csv"]:
+            out["issues"].append(f"pareto_front_count {opt.get('pareto_front_count')} != CSV rows {len(pareto_rows)}")
+        if not opt_checks["feasible_loss_within_budget"]:
+            out["issues"].append("feasible candidate exceeds loss budget or none feasible")
+        if not opt_checks["all_drc_geometry_ok"]:
+            out["issues"].append("some candidate rows have drc_geometry_ok != True")
+    elif opt_err:
+        out["issues"].append(f"optimization_result.json: {opt_err}")
+    out["optimization_checks"] = opt_checks
+    if out["issues"]:
+        out["status"] = STATUS_FAILED
+    elif isinstance(opt, dict) and opt_checks:
+        out["status"] = STATUS_VERIFIED
+    else:
+        out["status"] = STATUS_UNVERIFIED
+    return out
+
+
+def assess_literature(root: str | Path = ROOT) -> dict[str, Any]:
+    root = Path(root)
+    summary, summary_err = safe_json(root / "artifacts" / "literature" / "literature_learning_summary.json")
+    repro, repro_err = safe_json(root / "artifacts" / "literature" / "reproduction_xie2026.json")
+    catalog = root / "databases" / "literature" / "catalog.jsonl"
+    extractions = root / "databases" / "knowledge" / "literature_extractions.jsonl"
+    knowledge = root / "databases" / "knowledge" / "engineering_knowledge.jsonl"
+    counts = {"catalog_lines": _count_lines(catalog), "extraction_lines": _count_lines(extractions), "knowledge_lines": _count_lines(knowledge)}
+    out: dict[str, Any] = {
+        "available": isinstance(summary, dict) or isinstance(repro, dict),
+        "summary": summary if isinstance(summary, dict) else None,
+        "reproduction": repro if isinstance(repro, dict) else None,
+        "files": {"catalog": catalog.is_file(), "extractions": extractions.is_file(), "knowledge": knowledge.is_file()},
+        "line_counts": counts,
+        "issues": [],
+        "reproduction_status": None,
+        "comparisons_all_pass": None,
+        "comparison_count": 0,
+        "status": STATUS_UNVERIFIED,
+    }
+    if summary_err:
+        out["issues"].append(f"literature_learning_summary.json: {summary_err}")
+    if repro_err:
+        out["issues"].append(f"reproduction_xie2026.json: {repro_err}")
+    if isinstance(summary, dict):
+        cat = summary.get("catalog") if isinstance(summary.get("catalog"), dict) else {}
+        for key, line_key in (("catalog_records", "catalog_lines"), ("extractions", "extraction_lines"), ("knowledge_entries", "knowledge_lines")):
+            expected = summary.get(key)
+            if expected is None and key == "catalog_records":
+                expected = cat.get("catalog_records")
+            actual = counts[line_key]
+            if expected is None or actual is None:
+                out["issues"].append(f"cannot compare {key}: summary={expected} file_lines={actual}")
+            elif int(expected) != int(actual):
+                out["issues"].append(f"{key} mismatch: summary={expected} file_lines={actual}")
+        rs = summary.get("reproduction") if isinstance(summary.get("reproduction"), dict) else {}
+        comps = rs.get("comparisons") if isinstance(rs.get("comparisons"), list) else []
+        out["reproduction_status"] = rs.get("status")
+        if comps:
+            out["comparison_count"] = len(comps)
+            out["comparisons_all_pass"] = all(bool(c.get("pass")) for c in comps)
+    if isinstance(repro, dict):
+        comps = repro.get("comparisons") if isinstance(repro.get("comparisons"), list) else []
+        out["reproduction_status"] = repro.get("status") or out["reproduction_status"]
+        if comps:
+            out["comparison_count"] = len(comps)
+            rpass = all(bool(c.get("pass")) for c in comps)
+            out["comparisons_all_pass"] = rpass if out["comparisons_all_pass"] is None else (out["comparisons_all_pass"] and rpass)
+    if out["reproduction_status"] != "REPRODUCED":
+        out["issues"].append(f"reproduction status is {out['reproduction_status']!r}, expected 'REPRODUCED'")
+    if out["comparisons_all_pass"] is not True:
+        out["issues"].append("reproduction comparisons missing or not all PASS")
+    missing_files = [k for k, ok in out["files"].items() if not ok]
+    if missing_files:
+        out["issues"].append(f"missing literature/knowledge files: {missing_files}")
+    if out["issues"]:
+        out["status"] = STATUS_FAILED
+    elif out["available"] and not missing_files:
+        out["status"] = STATUS_VERIFIED
+    return out
+
+
+def assess_mesh(root: str | Path = ROOT, fac: dict[str, Any] | None = None) -> dict[str, Any]:
+    root = Path(root)
+    path = root / "artifacts" / "data_factory" / "femm_mesh_convergence" / "mesh_convergence_summary.json"
+    data, err = safe_json(path)
+    source = "artifacts/data_factory/femm_mesh_convergence/mesh_convergence_summary.json"
+    if not isinstance(data, dict) and isinstance(fac, dict) and isinstance(fac.get("mesh_convergence"), dict):
+        data = fac["mesh_convergence"]
+        source = "artifacts/data_factory/data_factory_summary.json#mesh_convergence"
+    out: dict[str, Any] = {
+        "available": isinstance(data, dict),
+        "source": source,
+        "raw": data if isinstance(data, dict) else None,
+        "levels": [],
+        "tolerance": None,
+        "reported_relative_change": None,
+        "recomputed_relative_change": None,
+        "relative_change_consistent": None,
+        "mesh_converged_reported": None,
+        "mesh_converged_recomputed": None,
+        "all_levels_passed": False,
+        "all_levels_converged": False,
+        "issues": [],
+        "status": STATUS_UNVERIFIED,
+    }
+    if not isinstance(data, dict):
+        out["issues"].append(f"mesh convergence summary unavailable: {err}")
+        return out
+    levels = data.get("levels") if isinstance(data.get("levels"), list) else []
+    out["levels"] = [
+        {
+            "tag": lv.get("tag"),
+            "mesh_size_mm": lv.get("mesh_size_mm"),
+            "status": lv.get("status"),
+            "converged": bool(lv.get("converged")),
+            "mesh_nodes": lv.get("mesh_nodes"),
+            "mesh_elements": lv.get("mesh_elements"),
+            "kcl_via_residual_rel": lv.get("kcl_via_residual_rel"),
+            "geometry_factor_total": lv.get("geometry_factor_total"),
+        }
+        for lv in levels
+        if isinstance(lv, dict)
+    ]
+    tolerance = _finite(data.get("tolerance"))
+    out["tolerance"] = tolerance
+    out["all_levels_passed"] = bool(levels) and all(isinstance(lv, dict) and lv.get("status") == "PASSED" for lv in levels)
+    out["all_levels_converged"] = bool(levels) and all(isinstance(lv, dict) and bool(lv.get("converged")) for lv in levels)
+    reported_rel = _finite(_dget(data, "relative_change_two_finest", "geometry_factor_total"))
+    out["reported_relative_change"] = reported_rel
+    out["mesh_converged_reported"] = data.get("mesh_converged")
+    valid_levels = [lv for lv in levels if isinstance(lv, dict) and _finite(lv.get("mesh_size_m")) is not None and _finite(lv.get("geometry_factor_total")) is not None]
+    valid_levels.sort(key=lambda lv: float(lv["mesh_size_m"]))
+    recomputed_rel = None
+    if len(valid_levels) >= 2 and float(valid_levels[0]["geometry_factor_total"]) != 0:
+        finest = float(valid_levels[0]["geometry_factor_total"])
+        second = float(valid_levels[1]["geometry_factor_total"])
+        recomputed_rel = abs(finest - second) / abs(finest)
+    out["recomputed_relative_change"] = recomputed_rel
+    if reported_rel is not None and recomputed_rel is not None:
+        out["relative_change_consistent"] = math.isclose(reported_rel, recomputed_rel, rel_tol=1e-6, abs_tol=1e-12)
+    else:
+        out["relative_change_consistent"] = False
+    converged_recomputed = bool(
+        len(levels) >= 2
+        and out["all_levels_passed"]
+        and out["all_levels_converged"]
+        and tolerance is not None
+        and recomputed_rel is not None
+        and recomputed_rel <= tolerance
+        and out["relative_change_consistent"]
+    )
+    out["mesh_converged_recomputed"] = converged_recomputed
+    if len(levels) < 2:
+        out["issues"].append(f"need >= 2 mesh levels, got {len(levels)}")
+    if not out["all_levels_passed"]:
+        out["issues"].append("not all mesh levels status PASSED")
+    if not out["all_levels_converged"]:
+        out["issues"].append("not all mesh levels converged")
+    if recomputed_rel is None:
+        out["issues"].append("cannot recompute relative change from two finest levels")
+    elif tolerance is None or recomputed_rel > tolerance:
+        out["issues"].append(f"recomputed relative change {recomputed_rel} exceeds tolerance {tolerance}")
+    if not out["relative_change_consistent"]:
+        out["issues"].append(f"reported relative change {reported_rel} != recomputed {recomputed_rel}")
+    if data.get("mesh_converged") is not True:
+        out["issues"].append(f"mesh_converged flag is {data.get('mesh_converged')!r}")
+    if out["issues"]:
+        out["status"] = STATUS_FAILED
+    else:
+        out["status"] = STATUS_VERIFIED
+    return out
+
+
+def assess_layout(root: str | Path, fac: dict[str, Any] | None, db_info: dict[str, Any], models_info: dict[str, Any]) -> dict[str, Any]:
+    root = Path(root)
+    path = root / "artifacts" / "data_factory" / "femm_layout_n20" / "n20_layout_scan_summary.json"
+    data, err = safe_json(path)
+    source = "artifacts/data_factory/femm_layout_n20/n20_layout_scan_summary.json"
+    if not isinstance(data, dict) and isinstance(fac, dict) and isinstance(fac.get("layout_scan_n20"), dict):
+        data = fac["layout_scan_n20"]
+        source = "artifacts/data_factory/data_factory_summary.json#layout_scan_n20"
+    out: dict[str, Any] = {
+        "available": isinstance(data, dict),
+        "source": source,
+        "raw": data if isinstance(data, dict) else None,
+        "n_candidates": None,
+        "n_passed_reported": None,
+        "ranking_count": 0,
+        "passed_in_ranking": 0,
+        "max_kcl_residual_rel": None,
+        "db_layout_samples": len([s for s in (db_info.get("geometry_samples") or []) if s.get("split") == "LAYOUT_SCAN"]),
+        "leakage_into_training": [],
+        "issues": [],
+        "status": STATUS_UNVERIFIED,
+    }
+    if not isinstance(data, dict):
+        out["issues"].append(f"layout scan summary unavailable: {err}")
+        return out
+    ranking = data.get("ranking") if isinstance(data.get("ranking"), list) else []
+    ranking_valid = [r for r in ranking if isinstance(r, dict)]
+    out["n_candidates"] = data.get("n_candidates")
+    out["n_passed_reported"] = data.get("n_passed")
+    out["ranking_count"] = len(ranking_valid)
+    out["passed_in_ranking"] = sum(1 for r in ranking_valid if r.get("status") == "PASSED")
+    kcls = [_finite(r.get("kcl_via_residual_rel")) for r in ranking_valid]
+    kcls = [x for x in kcls if x is not None]
+    out["max_kcl_residual_rel"] = max(kcls) if kcls else None
+    if not ranking_valid:
+        out["issues"].append("layout scan ranking empty")
+    else:
+        ks = [_finite(r.get("geometry_factor_total")) for r in ranking_valid]
+        if any(k is None for k in ks):
+            out["issues"].append("ranking has non-finite geometry_factor_total")
+        else:
+            best_k = min(float(k) for k in ks)
+            best_row = min(ranking_valid, key=lambda r: float(r.get("geometry_factor_total", float("inf"))))
+            reported_best = data.get("best") if isinstance(data.get("best"), dict) else {}
+            if reported_best.get("run_id") and reported_best.get("run_id") != best_row.get("run_id"):
+                out["issues"].append(f"summary best run_id {reported_best.get('run_id')} != recomputed best {best_row.get('run_id')}")
+            if not math.isclose(float(reported_best.get("geometry_factor_total", float("nan"))), best_k, rel_tol=1e-9, abs_tol=1e-12) if _finite(reported_best.get("geometry_factor_total")) is not None else True:
+                out["issues"].append("summary best geometry_factor_total != ranking minimum")
+    if out["n_candidates"] != out["ranking_count"]:
+        out["issues"].append(f"n_candidates {out['n_candidates']} != ranking rows {out['ranking_count']}")
+    if out["n_passed_reported"] != out["passed_in_ranking"]:
+        out["issues"].append(f"n_passed {out['n_passed_reported']} != PASSED rows {out['passed_in_ranking']}")
+    if out["ranking_count"] and out["passed_in_ranking"] != out["ranking_count"]:
+        out["issues"].append("not all layout scan candidates PASSED")
+    if out["max_kcl_residual_rel"] is not None and out["max_kcl_residual_rel"] > KCL_RESIDUAL_LIMIT:
+        out["issues"].append(f"layout scan max KCL residual {out['max_kcl_residual_rel']} > {KCL_RESIDUAL_LIMIT}")
+    if out["db_layout_samples"] != out["ranking_count"]:
+        out["issues"].append(f"DB LAYOUT_SCAN samples {out['db_layout_samples']} != ranking rows {out['ranking_count']}")
+    # leakage: layout scan sample ids must not appear in any model metadata training ids
+    layout_ids = {str(s.get("sample_id")) for s in (db_info.get("geometry_samples") or []) if s.get("split") == "LAYOUT_SCAN"}
+    for ver, entry in (models_info.get("models") or {}).items():
+        train_ids = set((_dget(entry, "metadata", "training_sample_ids") or []))
+        overlap = sorted(layout_ids & train_ids)
+        if overlap:
+            out["leakage_into_training"].append({"version": ver, "sample_ids": overlap})
+    if out["leakage_into_training"]:
+        out["issues"].append(f"LAYOUT_SCAN samples leaked into training metadata: {out['leakage_into_training']}")
+    png = root / "artifacts" / "data_factory" / "femm_layout_n20" / "n20_layout_scan.png"
+    out["png_ok"] = png.is_file() and png.stat().st_size > 1000
+    if not out["png_ok"]:
+        out["issues"].append("n20_layout_scan.png missing or too small")
+    if out["issues"]:
+        out["status"] = STATUS_FAILED
+    else:
+        out["status"] = STATUS_VERIFIED
+    return out
+
+
+def assess_active_rounds(db_info: dict[str, Any], fac: dict[str, Any] | None) -> dict[str, Any]:
+    rounds = db_info.get("active_rounds") or []
+    geom = db_info.get("geometry_samples") or []
+    split_by_run = {str(s.get("run_id")): s.get("split") for s in geom}
+    test_groups = {str(s.get("group_id")) for s in geom if s.get("split") == "TEST" and s.get("group_id")}
+    out: dict[str, Any] = {
+        "available": bool(rounds),
+        "rounds": [],
+        "al_rounds": [],
+        "expansion_rounds": [],
+        "issues": [],
+        "status": STATUS_UNVERIFIED,
+    }
+    if not rounds:
+        out["issues"].append("no active_rounds rows in database")
+        return out
+    for r in rounds:
+        sel = r.get("selected") if isinstance(r.get("selected"), list) else []
+        acq = str(r.get("acquisition") or "")
+        is_al = any(isinstance(it, dict) and ("predicted_k" in it or "uncertainty_std" in it) for it in sel)
+        is_exp = ("domain expansion" in acq.lower()) or any(
+            isinstance(it, dict) and ("actual_k_geom" in it and "split" in it) and not ("predicted_k" in it or "uncertainty_std" in it) for it in sel
+        )
+        category = "active_learning" if is_al else ("domain_expansion" if is_exp else "other")
+        run_ids = [str(it.get("run_id")) for it in sel if isinstance(it, dict) and it.get("run_id")]
+        statuses = [it.get("run_status") for it in sel if isinstance(it, dict)]
+        all_passed = bool(sel) and all(s == "PASSED" for s in statuses)
+        missing_runs = [rid for rid in run_ids if rid not in split_by_run]
+        splits = [split_by_run.get(rid) for rid in run_ids]
+        all_fit = bool(run_ids) and not missing_runs and all(sp == "FIT" for sp in splits)
+        families = sorted(
+            {
+                str(it["design"].get("family") or it.get("family"))
+                for it in sel
+                if isinstance(it, dict) and isinstance(it.get("design"), dict) and (it["design"].get("family") or it.get("family"))
+            }
+            | {str(it.get("family")) for it in sel if isinstance(it, dict) and it.get("family")}
+        )
+        family_hits = sorted(set(families) & test_groups)
+        budget = r.get("budget")
+        try:
+            budget_ok = budget is None or int(budget) == len(sel)
+        except (TypeError, ValueError):
+            budget_ok = False
+        round_ok = bool(str(r.get("status") or "").upper() == "COMPLETED" and all_passed and all_fit and not family_hits and budget_ok and not missing_runs)
+        info = {
+            "round_id": r.get("round_id"),
+            "category": category,
+            "model_version": r.get("model_version"),
+            "status": r.get("status"),
+            "budget": budget,
+            "selected_count": len(sel),
+            "all_passed": all_passed,
+            "all_fit": all_fit,
+            "missing_runs": missing_runs,
+            "families": families,
+            "test_family_hits": family_hits,
+            "budget_ok": budget_ok,
+            "round_ok": round_ok,
+        }
+        out["rounds"].append(info)
+        if category == "active_learning":
+            out["al_rounds"].append(info)
+        elif category == "domain_expansion":
+            out["expansion_rounds"].append(info)
+        if not round_ok:
+            out["issues"].append(f"round {info['round_id']} failed consistency: passed={all_passed} fit={all_fit} budget_ok={budget_ok} test_family_hits={family_hits} missing_runs={missing_runs}")
+    if isinstance(fac, dict):
+        al_fac = fac.get("active_round") if isinstance(fac.get("active_round"), dict) else {}
+        if al_fac and out["al_rounds"]:
+            fac_items = al_fac.get("selected") if isinstance(al_fac.get("selected"), list) else []
+            if len(fac_items) != out["al_rounds"][-1]["selected_count"]:
+                out["issues"].append(f"summary active_round selected {len(fac_items)} != DB {out['al_rounds'][-1]['selected_count']}")
+            bad = [it.get("run_id") for it in fac_items if isinstance(it, dict) and it.get("run_status") != "PASSED"]
+            if bad:
+                out["issues"].append(f"summary active_round has non-PASSED runs: {bad}")
+        de_fac = fac.get("domain_expansion") if isinstance(fac.get("domain_expansion"), dict) else {}
+        if de_fac and out["expansion_rounds"]:
+            fac_n = de_fac.get("n")
+            if fac_n is None and isinstance(de_fac.get("points"), list):
+                fac_n = len(de_fac["points"])
+            if fac_n is not None and int(fac_n) != out["expansion_rounds"][-1]["selected_count"]:
+                out["issues"].append(f"summary domain_expansion n={fac_n} != DB {out['expansion_rounds'][-1]['selected_count']}")
+            if de_fac.get("passed") is not None and int(de_fac.get("passed")) != out["expansion_rounds"][-1]["selected_count"]:
+                out["issues"].append(f"summary domain_expansion passed={de_fac.get('passed')} != selected {out['expansion_rounds'][-1]['selected_count']}")
+    if any(not r["round_ok"] for r in out["rounds"]) or out["issues"]:
+        out["status"] = STATUS_FAILED
+    elif not out["al_rounds"] or not out["expansion_rounds"]:
+        out["issues"].append("missing active_learning or domain_expansion round")
+        out["status"] = STATUS_UNVERIFIED
+    else:
+        out["status"] = STATUS_VERIFIED
+    return out
+
+
+def assess_factory_consistency(db_info: dict[str, Any], fac: dict[str, Any] | None) -> dict[str, Any]:
+    out: dict[str, Any] = {"available": isinstance(fac, dict), "consistent": None, "mismatches": [], "summary_counts": {}, "db_counts": {}}
+    if not isinstance(fac, dict) or not db_info.get("available"):
+        return out
+    counts = db_info.get("counts") or {}
+    db_counts = {
+        "samples": counts.get("samples"),
+        "runs": counts.get("runs"),
+        "models": counts.get("models"),
+        "active_rounds": counts.get("active_rounds"),
+        "by_tier": db_info.get("by_tier") or {},
+        "by_split": db_info.get("by_split") or {},
+    }
+    db_sum = fac.get("db_summary") if isinstance(fac.get("db_summary"), dict) else fac
+    sum_counts = {
+        "samples": db_sum.get("samples"),
+        "runs": db_sum.get("runs"),
+        "models": db_sum.get("models"),
+        "active_rounds": db_sum.get("active_rounds"),
+        "by_tier": db_sum.get("by_tier") if isinstance(db_sum.get("by_tier"), dict) else {},
+        "by_split": db_sum.get("by_split") if isinstance(db_sum.get("by_split"), dict) else {},
+    }
+    mismatches: list[dict[str, Any]] = []
+    for key in ("samples", "runs", "models", "active_rounds"):
+        sv = sum_counts.get(key)
+        dv = db_counts.get(key)
+        if sv is not None and dv is not None and int(sv) != int(dv):
+            mismatches.append({"field": key, "summary": sv, "db": dv})
+    for key in ("by_tier", "by_split"):
+        sv = sum_counts.get(key) or {}
+        dv = db_counts.get(key) or {}
+        if sv != dv:
+            mismatches.append({"field": key, "summary": sv, "db": dv})
+    out["summary_counts"] = sum_counts
+    out["db_counts"] = db_counts
+    out["mismatches"] = mismatches
+    out["consistent"] = not mismatches
+    return out
+
+
+def assess_repository(root: str | Path = ROOT) -> dict[str, Any]:
+    root = Path(root)
+    ctx: dict[str, Any] = {}
+    ctx["root"] = root
+    ctx["version"] = parse_project_version(root)
+    ctx["db"] = assess_database(root)
+    ctx["tests"] = parse_test_log(root / "artifacts" / "test_log.txt", "artifacts/test_log.txt")
+    cap, cap_err = safe_json(root / "artifacts" / "capability" / "capability_report.json")
+    ctx["capability"] = cap if isinstance(cap, dict) else None
+    ctx["capability_error"] = cap_err
+    bench_raw, _ = safe_json(root / "artifacts" / "benchmark-001" / "benchmark_001_summary.json")
+    fac_raw, fac_err = safe_json(root / "artifacts" / "data_factory" / "data_factory_summary.json")
+    lit_raw, _ = safe_json(root / "artifacts" / "literature" / "literature_learning_summary.json")
+    ctx["raw"] = {
+        "bench": bench_raw if isinstance(bench_raw, dict) else {},
+        "fac": fac_raw if isinstance(fac_raw, dict) else {},
+        "cap": cap if isinstance(cap, dict) else {},
+        "lit": lit_raw if isinstance(lit_raw, dict) else {},
+    }
+    ctx["factory_error"] = fac_err
+    drc_raw, drc_err = safe_json(root / "artifacts" / "capability" / "kicad_via_coupon_drc.json")
+    ctx["drc_raw_available"] = isinstance(drc_raw, dict)
+    ctx["drc_error"] = drc_err
+    ctx["kicad_drc"] = assess_kicad_drc(drc_raw, ctx["capability"])
+    ctx["models"] = assess_models(root, ctx["db"])
+    ctx["benchmark"] = assess_benchmark(root)
+    ctx["literature"] = assess_literature(root)
+    ctx["mesh"] = assess_mesh(root, ctx["raw"]["fac"])
+    ctx["layout"] = assess_layout(root, ctx["raw"]["fac"], ctx["db"], ctx["models"])
+    ctx["active_rounds"] = assess_active_rounds(ctx["db"], ctx["raw"]["fac"])
+    ctx["factory_consistency"] = assess_factory_consistency(ctx["db"], ctx["raw"]["fac"])
+    ctx["known_issues"] = build_known_issues(ctx)
+    return ctx
+
+
+# ---------------------------------------------------------------------------
+# known issues (explicitly not hidden / never marked fixed without data)
+# ---------------------------------------------------------------------------
+def build_known_issues(ctx: dict[str, Any]) -> list[dict[str, Any]]:
+    issues: list[dict[str, Any]] = []
+    db = ctx.get("db") or {}
+    models_info = ctx.get("models") or {}
+    drc = ctx.get("kicad_drc") or {}
+    tests = ctx.get("tests") or {}
+    ver = ctx.get("version") or {}
+    fac_cons = ctx.get("factory_consistency") or {}
+    mesh = ctx.get("mesh") or {}
+    layout = ctx.get("layout") or {}
+    active = ctx.get("active_rounds") or {}
+
+    dups = db.get("duplicates") or {}
+    cross = int(dups.get("cross_split_group_count") or 0)
+    train_eval_dups = int(dups.get("train_eval_group_count") or 0)
+    if cross > 0 or train_eval_dups > 0:
+        dup_status, dup_sev = "OPEN", ("HIGH" if train_eval_dups > 0 else "MEDIUM")
+    elif not db.get("available"):
+        dup_status, dup_sev = "OPEN", "HIGH"
+    else:
+        dup_status, dup_sev = "CLOSED", "INFO"
+    issues.append(
+        {
+            "id": "KI-01",
+            "title": "DB 中跨 split 物理重复设计（尚未由数据修复）",
+            "status": dup_status,
+            "severity": dup_sev,
+            "measured": {
+                "duplicate_group_count": dups.get("duplicate_group_count", 0),
+                "cross_split_group_count": cross,
+                "within_split_group_count": dups.get("within_split_group_count", 0),
+                "train_eval_group_count": train_eval_dups,
+                "verify2_overlap_group_count": dups.get("verify2_overlap_group_count", 0),
+                "same_target_cross_split_group_count": dups.get("same_target_cross_split_group_count", 0),
+                "groups": [
+                    {
+                        "splits": g.get("splits"),
+                        "same_target": g.get("same_target"),
+                        "target_spread": g.get("target_spread"),
+                        "members": g.get("members"),
+                    }
+                    for g in (dups.get("groups") or [])
+                ],
+            },
+            "evidence": "databases/simulation_factory.sqlite (samples.params_json，排除 coupon_id/family 等标识字段后比较)",
+            "note": "仅显式记录，未删除、合并或重新生成任何数据；若跨 split 组数为 0 则为 CLOSED。",
+        }
+    )
+
+    target_ver = models_info.get("target_version")
+    target_entry = (models_info.get("models") or {}).get(target_ver) if target_ver else None
+    evals = (target_entry or {}).get("evaluations") or {}
+    v2_ev = evals.get("verify2")
+    test_ev = evals.get("test")
+    geom = db.get("geometry_samples") or []
+    db_v2 = [s for s in geom if s.get("split") == "VERIFY2"]
+    db_test = [s for s in geom if s.get("split") == "TEST"]
+    shared_groups = sorted(
+        ({s.get("group_id") for s in db_v2 if s.get("group_id")} & {s.get("group_id") for s in db_test if s.get("group_id")})
+    )
+    v2_n = v2_ev.get("n_predictions") if isinstance(v2_ev, dict) else None
+    v2_stored_n = _dget(v2_ev, "metrics_stored", "n") if isinstance(v2_ev, dict) else None
+    db_v2_n = len(db_v2)
+    v2_overlap = int(dups.get("verify2_overlap_group_count") or 0)
+    v2_mismatch = (v2_n is not None and db_v2_n != v2_n) or (isinstance(v2_ev, dict) and not v2_ev.get("available"))
+    v2_small = v2_n is not None and v2_n < 10
+    if v2_mismatch:
+        v2_status, v2_sev = "OPEN", "HIGH"
+    elif v2_small or shared_groups or v2_overlap > 0 or not isinstance(v2_ev, dict):
+        v2_status, v2_sev = "OPEN", "MEDIUM"
+    else:
+        v2_status, v2_sev = "CLOSED", "INFO"
+    issues.append(
+        {
+            "id": "KI-02",
+            "title": "VERIFY2 验证集点数与独立性限制（尚未由数据修复）",
+            "status": v2_status,
+            "severity": v2_sev,
+            "measured": {
+                "target_version": target_ver,
+                "db_verify2_samples": db_v2_n,
+                "evaluation_predictions": v2_n,
+                "evaluation_stored_n": v2_stored_n,
+                "db_test_samples": len(db_test),
+                "shared_test_verify2_groups": shared_groups,
+                "verify2_overlap_duplicate_groups": v2_overlap,
+                "small_sample_lt_10": bool(v2_small),
+            },
+            "evidence": f"databases/simulation_factory.sqlite; artifacts/models/**/{target_ver or 'unknown'}/evaluation_verify2.json",
+            "note": "VERIFY2 点数偏少、与 TEST 同族或与其它 split 存在物理重复时仅记为已知问题；未重新采样或修改数据。",
+        }
+    )
+
+    rejected: list[dict[str, Any]] = []
+    for v, e in sorted((models_info.get("models") or {}).items(), key=lambda kv: _version_key(kv[0])):
+        if e.get("status") == "RELEASED_RESEARCH":
+            continue
+        ve = (e.get("evaluations") or {}).get("verify")
+        v2e = (e.get("evaluations") or {}).get("verify2")
+        ve_cov = ve.get("domain_recomputed") if isinstance(ve, dict) else None
+        v2e_cov = v2e.get("domain_recomputed") if isinstance(v2e, dict) else None
+        if (ve_cov is not None and ve_cov < 1.0 - 1e-12) or (v2e_cov is not None and v2e_cov < 1.0 - 1e-12):
+            rejected.append(
+                {
+                    "version": v,
+                    "status": e.get("status"),
+                    "verify_domain_coverage": ve_cov,
+                    "verify_in_domain": ve.get("n_in_domain") if isinstance(ve, dict) else None,
+                    "verify_total": ve.get("n_predictions") if isinstance(ve, dict) else None,
+                    "verify_r2": _dget(ve, "metrics_recomputed", "r2"),
+                    "verify2_domain_coverage": v2e_cov,
+                    "verify2_in_domain": v2e.get("n_in_domain") if isinstance(v2e, dict) else None,
+                    "verify2_total": v2e.get("n_predictions") if isinstance(v2e, dict) else None,
+                    "verify2_r2": _dget(v2e, "metrics_recomputed", "r2"),
+                }
+            )
+    issues.append(
+        {
+            "id": "KI-03",
+            "title": "历史模型被适用域门禁拒绝（保持 CANDIDATE，未追溯修复）",
+            "status": "OPEN" if rejected else "CLOSED",
+            "severity": "MEDIUM" if rejected else "INFO",
+            "measured": {"rejected_models": rejected},
+            "evidence": "databases/simulation_factory.sqlite (models.status); artifacts/models/**/evaluation_verify*.json",
+            "note": "被拒模型保持 CANDIDATE 且未重新训练/改写历史评估；后续新版本不是对旧模型的追溯修复。",
+        }
+    )
+
+    if not drc.get("available"):
+        kicad_status, kicad_sev = "OPEN", "HIGH"
+        kicad_title = "KiCad DRC 证据不可用（无法确认 DRC 状态）"
+    elif drc.get("report_consistent") is False:
+        kicad_status, kicad_sev = "OPEN", "HIGH"
+        kicad_title = "KiCad DRC 原始 JSON 与 capability_report 不一致（需重跑 capability checks；未掩盖）"
+    elif drc.get("drc_clean") is False:
+        kicad_status, kicad_sev = "OPEN", "MEDIUM"
+        kicad_title = "KiCad 研究板 DRC 未通过（未修复，仅研究记录）"
+    else:
+        kicad_status, kicad_sev = "CLOSED", "INFO"
+        kicad_title = "KiCad 研究板 DRC 通过（仍非制造放行）"
+    issues.append(
+        {
+            "id": "KI-04",
+            "title": kicad_title,
+            "status": kicad_status,
+            "severity": kicad_sev,
+            "measured": {
+                "available": drc.get("available"),
+                "drc_clean": drc.get("drc_clean"),
+                "violation_count": drc.get("violation_count"),
+                "unconnected_count": drc.get("unconnected_count"),
+                "report_consistent": drc.get("report_consistent"),
+                "severity_counts": drc.get("severity_counts"),
+                "mismatches": drc.get("mismatches"),
+                "error": drc.get("error"),
+            },
+            "evidence": "artifacts/capability/kicad_via_coupon_drc.json; artifacts/capability/capability_report.json",
+            "note": "DRC 结果只表示 EDA 规则检查状态；即使 drc_clean=True 也不授权制造放行；未生成制造 Gerber/钻孔发布包，硬件保持 NOT_RELEASED。",
+        }
+    )
+
+    meta = (target_entry or {}).get("metadata") or {}
+    const_features = meta.get("constant_features") or []
+    train_param_values = meta.get("training_param_values") or {}
+    fixed_params = {k: v[0] for k, v in train_param_values.items() if isinstance(v, list) and len(v) == 1}
+    variable_params = {k: v for k, v in train_param_values.items() if isinstance(v, list) and len(v) > 1}
+    domain_open = bool(const_features or fixed_params or not target_entry)
+    issues.append(
+        {
+            "id": "KI-05",
+            "title": f"{target_ver or '目标模型'} 适用域仅覆盖固定几何/材料参数与恒定特征（超范围直接拒绝）",
+            "status": "OPEN" if domain_open else "CLOSED",
+            "severity": "INFO" if target_entry else "MEDIUM",
+            "measured": {
+                "target_version": target_ver,
+                "constant_features": const_features,
+                "fixed_training_params": fixed_params,
+                "variable_training_params": variable_params,
+                "outside_z_limit": _dget(meta, "applicability_domain", "outside_z_limit"),
+                "training_sample_count": meta.get("training_sample_count"),
+            },
+            "evidence": f"artifacts/models/**/{target_ver or 'unknown'}/metadata.json; databases/simulation_factory.sqlite",
+            "note": "模型不覆盖固定几何/材料参数（d、孔铜、孔长、inlet、pad 宽、铜厚、温度等）的缩放或改变；V0.1.2 已将原始参数域并入适用域，任何超出训练范围的值直接判域外并必须回退真实仿真。",
+        }
+    )
+
+    if tests.get("status") != STATUS_VERIFIED:
+        issues.append(
+            {
+                "id": "KI-06",
+                "title": "自动测试日志未通过或格式不完整（未认作通过）",
+                "status": "OPEN",
+                "severity": "HIGH",
+                "measured": {k: tests.get(k) for k in ("available", "status", "ran", "seconds", "ok", "complete_format", "passed_lines", "result_lines", "skipped", "failed_tests", "reason", "final_line")},
+                "evidence": "artifacts/test_log.txt",
+                "note": "仅当日志实际存在且 Ran/OK 行与结果行数完整匹配时才认作通过。",
+            }
+        )
+    if not ver.get("consistent"):
+        issues.append(
+            {
+                "id": "KI-07",
+                "title": "版本来源不一致或缺失",
+                "status": "OPEN",
+                "severity": "MEDIUM",
+                "measured": {k: ver.get(k) for k in ("pyproject_version", "init_version", "version", "consistent", "errors")},
+                "evidence": "pyproject.toml; src/planarmag/__init__.py",
+                "note": "报告版本由 pyproject.toml 与 __init__.py 动态读取；不一致时不声称通过。",
+            }
+        )
+    if models_info.get("status") == STATUS_FAILED:
+        issues.append(
+            {
+                "id": "KI-08",
+                "title": "模型记录/评估复算不一致或已发布模型未通过复算门禁",
+                "status": "OPEN",
+                "severity": "HIGH",
+                "measured": {"statuses": models_info.get("statuses"), "consistency_issues": models_info.get("consistency_issues"), "reasons": models_info.get("reasons")},
+                "evidence": "databases/simulation_factory.sqlite; artifacts/models/**/evaluation*.json",
+                "note": "已发布状态必须由 evaluation*.json 的 predictions 复算并通过门禁；矛盾时验收为 FAILED。",
+            }
+        )
+    if not db.get("integrity_ok") or not db.get("available"):
+        issues.append(
+            {
+                "id": "KI-09",
+                "title": "SQLite 数据库不可用或 integrity_check 未通过",
+                "status": "OPEN",
+                "severity": "HIGH",
+                "measured": {k: db.get(k) for k in ("exists", "available", "integrity_ok", "integrity", "errors")},
+                "evidence": "databases/simulation_factory.sqlite",
+                "note": "数据工厂验收依赖数据库存在且 integrity_check=ok。",
+            }
+        )
+    if fac_cons.get("available") and fac_cons.get("consistent") is False:
+        issues.append(
+            {
+                "id": "KI-10",
+                "title": "data_factory_summary.json 与数据库计数不一致（摘要过期/未同步）",
+                "status": "OPEN",
+                "severity": "MEDIUM",
+                "measured": {"mismatches": fac_cons.get("mismatches"), "summary_counts": fac_cons.get("summary_counts"), "db_counts": fac_cons.get("db_counts")},
+                "evidence": "artifacts/data_factory/data_factory_summary.json; databases/simulation_factory.sqlite",
+                "note": "摘要必须由数据库重新生成后才能复用作验收证据。",
+            }
+        )
+    if mesh.get("status") == STATUS_FAILED:
+        issues.append(
+            {
+                "id": "KI-11",
+                "title": "FEMM 网格收敛证据不一致或未收敛",
+                "status": "OPEN",
+                "severity": "MEDIUM",
+                "measured": {k: mesh.get(k) for k in ("issues", "tolerance", "reported_relative_change", "recomputed_relative_change", "mesh_converged_reported", "mesh_converged_recomputed")},
+                "evidence": "artifacts/data_factory/femm_mesh_convergence/mesh_convergence_summary.json",
+                "note": "相对变化由各档 geometry_factor_total 复算并与报告值比对。",
+            }
+        )
+    if layout.get("status") == STATUS_FAILED:
+        issues.append(
+            {
+                "id": "KI-12",
+                "title": "N=20 布局扫描证据不一致或存在数据泄漏",
+                "status": "OPEN",
+                "severity": "MEDIUM",
+                "measured": {k: layout.get(k) for k in ("issues", "n_candidates", "n_passed_reported", "ranking_count", "passed_in_ranking", "db_layout_samples", "max_kcl_residual_rel", "leakage_into_training")},
+                "evidence": "artifacts/data_factory/femm_layout_n20/n20_layout_scan_summary.json; databases/simulation_factory.sqlite",
+                "note": "扫描样本必须全部通过且不得出现在任何模型训练样本中。",
+            }
+        )
+    if active.get("status") == STATUS_FAILED:
+        issues.append(
+            {
+                "id": "KI-13",
+                "title": "主动学习 / 域扩展轮次记录不一致",
+                "status": "OPEN",
+                "severity": "MEDIUM",
+                "measured": {"issues": active.get("issues"), "rounds": active.get("rounds")},
+                "evidence": "databases/simulation_factory.sqlite (active_rounds); artifacts/data_factory/data_factory_summary.json",
+                "note": "所有选中点必须 PASSED、入库 FIT，且不包含 TEST 族。",
+            }
+        )
+    return issues
+
+
+# ---------------------------------------------------------------------------
+# validation checks V01-01 .. V01-20 (all dynamically computed)
+# ---------------------------------------------------------------------------
+def _mk_check(cid: str, requirement: str, status: str, evidence: str, measured: dict[str, Any], measured_summary: str, *, scope: str | None = None, note: str | None = None) -> dict[str, Any]:
+    if status not in VALID_STATUSES:
+        raise ValueError(f"invalid status for {cid}: {status}")
+    return {
+        "id": cid,
+        "requirement": requirement,
+        "status": status,
+        "evidence": evidence,
+        "measured": measured,
+        "measured_summary": measured_summary,
+        "scope": scope,
+        "note": note,
+    }
+
+
+def build_key_paths(root: str | Path = ROOT, ctx: dict[str, Any] | None = None, figure_paths: dict[str, str] | None = None) -> list[str]:
+    root = Path(root)
+    ctx = ctx or {}
+    target_version = _dget(ctx, "models", "target_version") or ""
+    if not target_version:
+        model_root = root / "artifacts" / "models"
+        if model_root.is_dir():
+            versions = [p.name for p in model_root.glob("*/*") if p.is_dir()]
+            if versions:
+                target_version = sorted(versions, key=_version_key)[-1]
+    figure_paths = figure_paths or {}
+    fig_dir = "artifacts/data_factory/figures"
+    parity_rel = figure_paths.get("parity") or (f"{fig_dir}/model_{target_version}_parity.png" if target_version else f"{fig_dir}/model_v003_parity.png")
+    key_paths = [
+        "README.md",
+        "AGENTS.md",
+        "pyproject.toml",
+        "docs/architecture/overview.md",
+        "docs/architecture/status_matrix.md",
+        "docs/interfaces/module_contracts.md",
+        "docs/interfaces/data_protocol.md",
+        "docs/theory/formulas.md",
+        "docs/workflows/v01_loop.md",
+        "docs/workflows/literature_and_data_factory.md",
+        "docs/roadmap/roadmap.md",
+        REPORT_REL,
+        "artifacts/test_log.txt",
+        "artifacts/capability/capability_report.json",
+        "artifacts/capability/kicad_via_coupon_drc.json",
+        "artifacts/literature/catalog_summary.json",
+        "artifacts/literature/literature_learning_summary.json",
+        "artifacts/literature/reproduction_xie2026.json",
+        "artifacts/benchmark-001/benchmark_001_summary.json",
+        "artifacts/benchmark-001/optimization_result.json",
+        "artifacts/benchmark-001/via_optimization_candidates.csv",
+        "artifacts/benchmark-001/via_pareto_front.csv",
+        "artifacts/benchmark-001/via_scan_loss_vs_diameter.png",
+        "artifacts/benchmark-001/pareto_via.png",
+        "artifacts/benchmark-001/copper_exit_variants.png",
+        "artifacts/benchmark-001/recommended_via_layout.png",
+        "artifacts/benchmark-001/dowell_fr_scan.png",
+        "artifacts/data_factory/data_factory_summary.json",
+        "artifacts/data_factory/model_versions.json",
+        "artifacts/data_factory/femm_mesh_convergence/mesh_convergence_summary.json",
+        "artifacts/data_factory/femm_layout_n20/n20_layout_scan_summary.json",
+        "artifacts/data_factory/femm_layout_n20/n20_layout_scan.png",
+        parity_rel,
+        f"{fig_dir}/femm_kgeom_dataset.png",
+        f"{fig_dir}/active_learning_round.png",
+        "artifacts/models/via-coupon-kgeom-dc/v001/metadata.json",
+        "artifacts/models/via-coupon-kgeom-dc/v002/metadata.json",
+        "artifacts/models/via-coupon-kgeom-dc/v002/evaluation_verify.json",
+        "artifacts/models/via-coupon-kgeom-dc/v002/evaluation_verify2.json",
+        "artifacts/models/via-coupon-kgeom-dc/v003/metadata.json",
+        "artifacts/models/via-coupon-kgeom-dc/v003/evaluation.json",
+        "artifacts/models/via-coupon-kgeom-dc/v003/evaluation_verify.json",
+        "artifacts/models/via-coupon-kgeom-dc/v003/evaluation_verify2.json",
+        "databases/literature/catalog.jsonl",
+        "databases/knowledge/engineering_knowledge.jsonl",
+        "databases/knowledge/literature_extractions.jsonl",
+        "databases/simulation_factory.sqlite",
+        "schemas/index.json",
+        VALIDATION_JSON_REL,
+        VALIDATION_MD_REL,
+    ]
+    # include any additional model artifacts that may appear in later revisions
+    model_root = root / "artifacts" / "models"
+    if model_root.is_dir():
+        for p in sorted(model_root.glob("*/*/*.json")):
+            key_paths.append(_rel(p, root))
+    # V0.1.2: include the complete deliverable tree (code, tests, docs, schemas,
+    # databases and evidence artifacts including raw FEMM .fec/.anc files), not
+    # only a hand-picked subset.  Exclusions:
+    #   - artifacts/archive/** (historical snapshots, intentionally append-only)
+    #   - artifacts/DELIVERY_MANIFEST.json (the manifest itself)
+    #   - artifacts/validation/delivery_manifest_verification.json and
+    #     independent_audit.json (produced AFTER the manifest is written/checked)
+    #   - python caches / VCS / editor temporary files
+    key_paths.extend(discover_delivery_files(root))
+    # de-duplicate while preserving order
+    seen: set[str] = set()
+    uniq = []
+    for p in key_paths:
+        if p not in seen:
+            seen.add(p)
+            uniq.append(p)
+    return uniq
+
+
+DELIVERY_TOP_FILES = ("README.md", "AGENTS.md", "pyproject.toml", ".gitignore")
+DELIVERY_DIRS = ("docs", "schemas", "projects", "databases", "src", "tests", "scripts", "adapters", "benchmarks", "examples", ".github", "artifacts")
+DELIVERY_EXCLUDE_PREFIXES = (
+    "artifacts/archive/",
+    "artifacts/DELIVERY_MANIFEST.json",
+    "artifacts/validation/delivery_manifest_verification.json",
+    "artifacts/validation/independent_audit.json",
+)
+DELIVERY_EXCLUDE_NAMES = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".DS_Store", "Thumbs.db"}
+DELIVERY_EXCLUDE_SUFFIXES = (".pyc", ".pyo", ".pyd", ".tmp", ".swp")
+
+
+def discover_delivery_files(root: str | Path = ROOT) -> list[str]:
+    """Enumerate every deliverable file tracked-worthy under the project root.
+
+    Read-only walk; returns forward-slash relative paths.  Missing directories
+    are skipped so tests can run on temporary or partial trees.
+    """
+    root = Path(root)
+    out: list[str] = []
+    for name in DELIVERY_TOP_FILES:
+        p = root / name
+        if p.is_file():
+            out.append(name)
+    for dirname in DELIVERY_DIRS:
+        base = root / dirname
+        if not base.is_dir():
+            continue
+        for p in base.rglob("*"):
+            if not p.is_file():
+                continue
+            rel_parts = p.relative_to(root).parts
+            if any(part in DELIVERY_EXCLUDE_NAMES or part.endswith(".egg-info") for part in rel_parts):
+                continue
+            if p.name.endswith(DELIVERY_EXCLUDE_SUFFIXES):
+                continue
+            rel = _rel(p, root)
+            if any(rel.startswith(pref) for pref in DELIVERY_EXCLUDE_PREFIXES):
+                continue
+            out.append(rel)
+    return sorted(out)
+
+
+def build_manifest_entries(root: str | Path, key_paths: Iterable[str]) -> dict[str, dict[str, Any]]:
+    root = Path(root)
+    files: dict[str, dict[str, Any]] = {}
+    for relpath in key_paths:
+        p = root / relpath
+        if p.is_file():
+            files[relpath] = {"exists": True, "size_bytes": p.stat().st_size, "sha256": sha256_file(p)}
+        else:
+            files[relpath] = {"exists": False, "size_bytes": None, "sha256": None}
+    return files
+
+
+def verify_manifest_entries(root: str | Path, files: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    root = Path(root)
+    missing: list[str] = []
+    mismatched: list[str] = []
+    for relpath, meta in files.items():
+        p = root / relpath
+        expected = meta.get("sha256") if isinstance(meta, dict) else None
+        if not p.is_file():
+            missing.append(relpath)
+            continue
+        if not expected or sha256_file(p) != expected:
+            mismatched.append(relpath)
+    status = STATUS_VERIFIED if not missing and not mismatched else STATUS_FAILED
+    return {
+        "checked": len(files),
+        "missing": missing,
+        "mismatched": mismatched,
+        "status": status,
+    }
+
+
+def build_validation_checks(root: str | Path, ctx: dict[str, Any], key_paths: list[str] | None = None) -> list[dict[str, Any]]:
+    root = Path(root)
+    checks: list[dict[str, Any]] = []
+    version_info = ctx.get("version") or {}
+    db = ctx.get("db") or {}
+    models_info = ctx.get("models") or {}
+    kicad = ctx.get("kicad_drc") or {}
+    cap = ctx.get("capability")
+    tests = ctx.get("tests") or {}
+    bench = ctx.get("benchmark") or {}
+    lit = ctx.get("literature") or {}
+    mesh = ctx.get("mesh") or {}
+    layout = ctx.get("layout") or {}
+    active = ctx.get("active_rounds") or {}
+    fac_cons = ctx.get("factory_consistency") or {}
+    l2 = db.get("l2") or {}
+    dups = db.get("duplicates") or {}
+
+    # V01-01 ---------------------------------------------------------------
+    required_sections = ["host", "matlab", "femm", "maxwell", "plecs", "kicad", "zotero"]
+    if not isinstance(cap, dict):
+        checks.append(_mk_check("V01-01", "本机工具/版本/接口与已有资源检查（只读）", STATUS_UNVERIFIED, "artifacts/capability/capability_report.json", {"error": ctx.get("capability_error") or "capability_report.json missing/invalid"}, "capability_report.json 不可用"))
+    else:
+        missing_sections = [s for s in required_sections if s not in cap]
+        status = STATUS_VERIFIED if not missing_sections else STATUS_FAILED
+        measured = {
+            "python": _dget(cap, "host", "python"),
+            "matlab_status": _dget(cap, "matlab", "status"),
+            "femm_capability_status": _dget(cap, "femm", "capability_status"),
+            "femm_probe_kcl": _dget(cap, "femm", "live_probe", "kcl_via_residual_rel"),
+            "maxwell_status": _dget(cap, "maxwell", "status"),
+            "maxwell_live_solve_executed": _dget(cap, "maxwell", "live_solve_executed"),
+            "plecs_status": _dget(cap, "plecs", "status"),
+            "plecs_live_simulation_executed": _dget(cap, "plecs", "live_simulation_executed"),
+            "kicad_capability_status": _dget(cap, "kicad", "capability_status"),
+            "missing_sections": missing_sections,
+        }
+        checks.append(_mk_check("V01-01", "本机工具/版本/接口与已有资源检查（只读）", status, "artifacts/capability/capability_report.json", measured, f"sections_ok={not missing_sections}; femm={measured['femm_capability_status']}; maxwell={measured['maxwell_status']}; plecs={measured['plecs_status']}; kicad={measured['kicad_capability_status']}"))
+
+    # V01-02 ---------------------------------------------------------------
+    git_exists = (root / ".git").exists()
+    pyproject_exists = (root / "pyproject.toml").is_file()
+    src_exists = (root / "src" / "planarmag").is_dir()
+    struct_ok = git_exists and pyproject_exists and src_exists
+    if not struct_ok:
+        v02_status = STATUS_FAILED
+    else:
+        v02_status = version_info.get("status", STATUS_UNVERIFIED)
+    checks.append(
+        _mk_check(
+            "V01-02",
+            "独立 Git 项目及基础目录（版本来源一致）",
+            v02_status,
+            ".git; pyproject.toml; src/planarmag; src/planarmag/__init__.py",
+            {
+                "git_exists": git_exists,
+                "pyproject_exists": pyproject_exists,
+                "src_exists": src_exists,
+                "pyproject_version": version_info.get("pyproject_version"),
+                "init_version": version_info.get("init_version"),
+                "version_consistent": version_info.get("consistent"),
+                "errors": version_info.get("errors"),
+            },
+            f"git={git_exists}; pyproject={version_info.get('pyproject_version')}; __init__={version_info.get('init_version')}; consistent={version_info.get('consistent')}",
+        )
+    )
+
+    # V01-03 ---------------------------------------------------------------
+    schema_idx, schema_err = safe_json(root / "schemas" / "index.json")
+    if not isinstance(schema_idx, dict) or not isinstance(schema_idx.get("objects"), dict):
+        checks.append(_mk_check("V01-03", "15 个统一协议对象 + JSON Schema", STATUS_UNVERIFIED, "schemas/index.json", {"error": schema_err or "objects mapping missing"}, "schemas/index.json 不可用"))
+    else:
+        objs = schema_idx["objects"]
+        missing_files: list[str] = []
+        invalid_files: list[str] = []
+        for name, meta in objs.items():
+            fname = (meta.get("file") if isinstance(meta, dict) else None) or f"{name}.schema.json"
+            p = root / "schemas" / fname
+            if not p.is_file():
+                missing_files.append(fname)
+                continue
+            try:
+                json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                invalid_files.append(fname)
+        schema_status = STATUS_VERIFIED if (len(objs) >= 15 and not missing_files and not invalid_files) else STATUS_FAILED
+        mod_status = module_test_status(tests, ["test_protocol_models"])
+        status = combine_status(schema_status, mod_status)
+        checks.append(
+            _mk_check(
+                "V01-03",
+                "15 个统一协议对象 + JSON Schema",
+                status,
+                "schemas/index.json; tests/test_protocol_models.py",
+                {"object_count": len(objs), "files_present": len(objs) - len(missing_files), "missing_files": missing_files, "invalid_files": invalid_files, "test_module_status": mod_status},
+                f"objects={len(objs)}; missing={len(missing_files)}; invalid={len(invalid_files)}; tests={mod_status}",
+            )
+        )
+
+    # V01-04 ---------------------------------------------------------------
+    ref_ok = bench.get("status") == STATUS_VERIFIED
+    ref_eval = bench.get("recomputed_reference") or {}
+    mod_status = module_test_status(tests, ["test_analytical", "test_benchmark_artifacts"])
+    status = combine_status(bench.get("status", STATUS_UNVERIFIED), mod_status)
+    checks.append(
+        _mk_check(
+            "V01-04",
+            "L0 理论引擎（公式、单位、输入校验、温度耦合、反推）",
+            status,
+            "artifacts/benchmark-001/reference_via_point.json; benchmark_001_summary.json; tests/test_analytical.py; tests/test_benchmark_artifacts.py",
+            {
+                "reference_recomputed": ref_eval,
+                "benchmark_issues": bench.get("issues"),
+                "optimization_issues": [k for k, v in (bench.get("optimization_checks") or {}).items() if v is False],
+                "test_module_status": mod_status,
+            },
+            f"barrel_area={_fmt(ref_eval.get('barrel_area_mm2'), '.8f')} mm2; R_single={_fmt(ref_eval.get('single_via_resistance_mohm'), '.6f')} mOhm; N_min={ref_eval.get('min_vias_loss')}; tests={mod_status}",
+        )
+    )
+
+    # V01-05 ---------------------------------------------------------------
+    graph_src = root / "src" / "planarmag" / "winding" / "graph.py"
+    graph_tests = root / "tests" / "test_winding_graph.py"
+    graph_test_count = _count_test_functions(graph_tests)
+    graph_artifact = STATUS_VERIFIED if graph_src.is_file() and graph_tests.is_file() else STATUS_FAILED
+    mod_status = module_test_status(tests, ["test_winding_graph"])
+    status = combine_status(graph_artifact, mod_status)
+    passed_in_log = (tests.get("modules") or {}).get("test_winding_graph", {}).get("passed")
+    checks.append(
+        _mk_check(
+            "V01-05",
+            "绕组连接图检查（开路/短路环/极性/并联/标签/非法字段）",
+            status,
+            "src/planarmag/winding/graph.py; tests/test_winding_graph.py",
+            {"source_exists": graph_src.is_file(), "test_functions_defined": graph_test_count, "test_functions_passed_in_log": passed_in_log, "test_module_status": mod_status},
+            f"source={graph_src.is_file()}; tests_defined={graph_test_count}; passed_in_log={passed_in_log}; tests={mod_status}",
+        )
+    )
+
+    # V01-06 ---------------------------------------------------------------
+    required_pngs = ["via_scan_loss_vs_diameter.png", "pareto_via.png", "copper_exit_variants.png", "recommended_via_layout.png", "dowell_fr_scan.png"]
+    art_dir = root / "artifacts" / "benchmark-001"
+    png_status = {name: (art_dir / name).is_file() and (art_dir / name).stat().st_size > 1000 for name in required_pngs}
+    exits, exits_err = safe_json(art_dir / "copper_exit_variants.json")
+    exit_variants = sorted((exits.get("variants") or {}).keys()) if isinstance(exits, dict) and isinstance(exits.get("variants"), dict) else []
+    geo_src_ok = (root / "src" / "planarmag" / "geometry" / "via_array.py").is_file() and (root / "src" / "planarmag" / "geometry" / "trace.py").is_file()
+    geo_artifact = STATUS_VERIFIED if (all(png_status.values()) and exits_err is None and len(exit_variants) >= 4 and geo_src_ok) else STATUS_FAILED
+    mod_status = module_test_status(tests, ["test_geometry"])
+    status = combine_status(geo_artifact, mod_status)
+    checks.append(
+        _mk_check(
+            "V01-06",
+            "参数化过孔阵列、出线几何、DRC 辅助与 2D 图",
+            status,
+            "artifacts/benchmark-001/*.png; copper_exit_variants.json; src/planarmag/geometry/; tests/test_geometry.py",
+            {"png_ok": png_status, "copper_exit_variants": exit_variants, "geometry_sources": geo_src_ok, "test_module_status": mod_status},
+            f"pngs_ok={sum(1 for v in png_status.values() if v)}/{len(required_pngs)}; exit_variants={exit_variants}; tests={mod_status}",
+        )
+    )
+
+    # V01-07 ---------------------------------------------------------------
+    opt_checks = bench.get("optimization_checks") or {}
+    opt_prereq = isinstance(bench.get("optimization"), dict) and bool(opt_checks)
+    if not opt_prereq:
+        art_status = STATUS_UNVERIFIED
+    elif bench.get("status") == STATUS_FAILED:
+        art_status = STATUS_FAILED
+    else:
+        art_status = STATUS_VERIFIED
+    mod_status = module_test_status(tests, ["test_benchmark_artifacts"])
+    status = combine_status(art_status, mod_status)
+    checks.append(
+        _mk_check(
+            "V01-07",
+            "过孔扫描与多目标 L0 筛选（含约束淘汰、3 目标 Pareto）",
+            status,
+            "artifacts/benchmark-001/via_optimization_candidates.csv; via_pareto_front.csv; optimization_result.json",
+            {"optimization_checks": opt_checks, "benchmark_issues": bench.get("issues"), "test_module_status": mod_status},
+            f"candidates={opt_checks.get('candidate_count')}/{opt_checks.get('candidate_csv_rows')}; feasible={opt_checks.get('feasible_count')}; pareto={opt_checks.get('pareto_front_count')}; objectives={opt_checks.get('objective_count')}; tests={mod_status}",
+            scope="L0_ONLY",
+        )
+    )
+
+    # V01-08 ---------------------------------------------------------------
+    summary_raw = bench.get("summary") if isinstance(bench.get("summary"), dict) else {}
+    dowell_rows = summary_raw.get("dowell_at_400khz") if isinstance(summary_raw.get("dowell_at_400khz"), list) else []
+    rows70 = [r for r in dowell_rows if isinstance(r, dict) and _finite(r.get("copper_thickness_um")) == 70.0]
+    block_rows = [r for r in rows70 if "block" in str(r.get("sequence", "")).lower()]
+    inter_rows = [r for r in rows70 if "interleav" in str(r.get("sequence", "")).lower()]
+    block_fr = _finite(block_rows[0].get("f_r_total")) if block_rows else None
+    inter_fr = _finite(inter_rows[0].get("f_r_total")) if inter_rows else None
+    dowell_csv_rows, _cols, dowell_csv_err = _read_csv_rows(art_dir / "dowell_sequence_screen.csv")
+    test_dowell_src = root / "tests" / "test_dowell.py"
+    art_ok = bool(dowell_rows and rows70 and block_fr is not None and inter_fr is not None and inter_fr < block_fr and dowell_csv_rows and dowell_csv_err is None and test_dowell_src.is_file())
+    art_status = STATUS_VERIFIED if art_ok else (STATUS_FAILED if summary_raw else STATUS_UNVERIFIED)
+    if summary_raw and (block_fr is None or inter_fr is None or inter_fr >= block_fr):
+        art_status = STATUS_FAILED
+    mod_status = module_test_status(tests, ["test_dowell"])
+    status = combine_status(art_status, mod_status)
+    checks.append(
+        _mk_check(
+            "V01-08",
+            "Dowell 1-D 闭式 + 层解析（高 Δ 稳定、ρ 一致、谐波/扫描）",
+            status,
+            "tests/test_dowell.py; artifacts/benchmark-001/dowell_sequence_screen.csv; benchmark_001_summary.json",
+            {"block_f_r_70um": block_fr, "interleaved_f_r_70um": inter_fr, "interleaved_lower": bool(inter_fr is not None and block_fr is not None and inter_fr < block_fr), "dowell_csv_rows": len(dowell_csv_rows), "test_module_status": mod_status},
+            f"block F_R={_fmt(block_fr)}; interleaved F_R={_fmt(inter_fr)}; lower={inter_fr is not None and block_fr is not None and inter_fr < block_fr}; csv_rows={len(dowell_csv_rows)}; tests={mod_status}",
+            scope="L1_ONLY",
+        )
+    )
+
+    # V01-09 ---------------------------------------------------------------
+    fe_src_ok = (root / "tests" / "test_femm_integration.py").is_file()
+    fe_art_ok = bool(
+        db.get("available")
+        and db.get("integrity_ok")
+        and l2
+        and l2.get("n_samples", 0) > 0
+        and l2.get("all_passed")
+        and l2.get("all_converged")
+        and l2.get("max_kcl_residual_rel") is not None
+        and l2.get("max_kcl_residual_rel") <= KCL_RESIDUAL_LIMIT
+        and l2.get("max_iin_residual_rel") is not None
+        and l2.get("max_iin_residual_rel") <= KCL_RESIDUAL_LIMIT
+        and not l2.get("missing_metrics")
+        and not l2.get("missing_runs")
+        and fe_src_ok
+    )
+    fe_art_status = STATUS_VERIFIED if fe_art_ok else (STATUS_FAILED if db.get("available") else STATUS_UNVERIFIED)
+    mod_status = module_test_status(tests, ["test_data_factory", "test_femm_integration"])
+    status = combine_status(fe_art_status, mod_status)
+    checks.append(
+        _mk_check(
+            "V01-09",
+            "真实外部求解器：FEMM 2D DC 电流场（L2 运行、KCL 残差、收敛）",
+            status,
+            "databases/simulation_factory.sqlite; artifacts/data_factory/; tests/test_femm_integration.py",
+            {
+                "l2_samples": l2.get("n_samples"),
+                "model_data_samples": l2.get("model_data_samples"),
+                "layout_scan_samples": l2.get("layout_scan_samples"),
+                "by_split": db.get("by_split"),
+                "all_passed": l2.get("all_passed"),
+                "all_converged": l2.get("all_converged"),
+                "max_kcl_residual_rel": l2.get("max_kcl_residual_rel"),
+                "max_iin_residual_rel": l2.get("max_iin_residual_rel"),
+                "missing_metrics": l2.get("missing_metrics"),
+                "missing_runs": l2.get("missing_runs"),
+                "solvers": l2.get("solvers"),
+                "test_module_status": mod_status,
+            },
+            f"L2={l2.get('n_samples')} (model={l2.get('model_data_samples')}, layout={l2.get('layout_scan_samples')}); passed={l2.get('passed_count')}; converged={l2.get('converged_count')}; maxKCL={_fmt(l2.get('max_kcl_residual_rel'), '.2e')}; maxIin={_fmt(l2.get('max_iin_residual_rel'), '.2e')}; tests={mod_status}",
+            scope="L2_FEMM_2D_DC_CURRENT_FLOW_ONLY",
+        )
+    )
+
+    # V01-10 ---------------------------------------------------------------
+    kicad_live = {}
+    maxwell = {}
+    plecs = {}
+    if isinstance(cap, dict):
+        kicad_live = cap.get("kicad") if isinstance(cap.get("kicad"), dict) else {}
+        maxwell = cap.get("maxwell") if isinstance(cap.get("maxwell"), dict) else {}
+        plecs = cap.get("plecs") if isinstance(cap.get("plecs"), dict) else {}
+    kicad_build_saved = _dget(kicad_live, "live_board_build", "saved")
+    maxwell_live = maxwell.get("live_solve_executed")
+    plecs_live = plecs.get("live_simulation_executed")
+    if not isinstance(cap, dict):
+        v10_art = STATUS_UNVERIFIED
+        v10_issues = ["capability_report.json missing"]
+    else:
+        v10_issues = []
+        if not kicad.get("available"):
+            v10_art = STATUS_UNVERIFIED
+            v10_issues.append("kicad DRC JSON unavailable")
+        elif kicad.get("report_consistent") is False:
+            v10_art = STATUS_FAILED
+            v10_issues.append("capability_report KiCad DRC fields contradict raw DRC JSON")
+        elif kicad.get("drc_clean") is not True:
+            v10_art = STATUS_FAILED
+            v10_issues.append(f"KiCad research coupon DRC is not clean (drc_clean={kicad.get('drc_clean')}, violations={kicad.get('violation_count')}, unconnected={kicad.get('unconnected_count')})")
+        elif kicad_build_saved is not True:
+            v10_art = STATUS_FAILED
+            v10_issues.append("KiCad live_board_build.saved is not True")
+        elif maxwell_live not in (False, None) or plecs_live not in (False, None):
+            v10_art = STATUS_UNVERIFIED
+            v10_issues.append("capability report claims a live Maxwell/PLECS run; independent solver evidence not verified")
+        elif maxwell_live is None or plecs_live is None:
+            v10_art = STATUS_UNVERIFIED
+            v10_issues.append("live_solve_executed / live_simulation_executed flags missing")
+        else:
+            v10_art = STATUS_VERIFIED
+    mod_status = module_test_status(tests, ["test_kicad_integration"])
+    status = combine_status(v10_art, mod_status)
+    checks.append(
+        _mk_check(
+            "V01-10",
+            "Maxwell/PLECS/KiCad 接口检查与 KiCad 研究板 DRC 如实判定（不把接口存在当求解成功；drc_clean 必须为 True）",
+            status,
+            "artifacts/capability/capability_report.json; artifacts/capability/kicad_via_coupon_drc.json; tests/test_kicad_integration.py",
+            {
+                "kicad_live_board_saved": kicad_build_saved,
+                "drc_available": kicad.get("available"),
+                "drc_clean": kicad.get("drc_clean"),
+                "violation_count": kicad.get("violation_count"),
+                "unconnected_count": kicad.get("unconnected_count"),
+                "drc_report_consistent": kicad.get("report_consistent"),
+                "drc_mismatches": kicad.get("mismatches"),
+                "maxwell_live_solve_executed": maxwell_live,
+                "plecs_live_simulation_executed": plecs_live,
+                "issues": v10_issues,
+                "test_module_status": mod_status,
+            },
+            f"kicad_build_saved={kicad_build_saved}; drc_clean={kicad.get('drc_clean')}; violations={kicad.get('violation_count')}; unconnected={kicad.get('unconnected_count')}; drc_report_consistent={kicad.get('report_consistent')}; maxwell_live={maxwell_live}; plecs_live={plecs_live}; tests={mod_status}",
+            scope="INTERFACES_PLUS_KICAD_DRC_STATUS_WITH_UNVERIFIED_LIVE_RUNS",
+            note="能力接口已验证不等于求解成功；KiCad DRC 未通过或 capability 与原始 DRC JSON 矛盾时该项为 FAILED（另见已知问题 KI-04）。",
+        )
+    )
+
+    # V01-11 ---------------------------------------------------------------
+    lit_status = lit.get("status", STATUS_UNVERIFIED)
+    mod_status = module_test_status(tests, ["test_literature"])
+    status = combine_status(lit_status, mod_status)
+    checks.append(
+        _mk_check(
+            "V01-11",
+            "文献检索/编目/知识蒸馏/复现工作流",
+            status,
+            "databases/literature/catalog.jsonl; databases/knowledge/*.jsonl; artifacts/literature/reproduction_xie2026.json; literature_learning_summary.json",
+            {
+                "line_counts": lit.get("line_counts"),
+                "files": lit.get("files"),
+                "reproduction_status": lit.get("reproduction_status"),
+                "comparisons_all_pass": lit.get("comparisons_all_pass"),
+                "comparison_count": lit.get("comparison_count"),
+                "issues": lit.get("issues"),
+                "test_module_status": mod_status,
+            },
+            f"catalog_lines={_dget(lit, 'line_counts', 'catalog_lines')}; extractions={_dget(lit, 'line_counts', 'extraction_lines')}; knowledge={_dget(lit, 'line_counts', 'knowledge_lines')}; reproduction={lit.get('reproduction_status')}; comparisons_pass={lit.get('comparisons_all_pass')}; tests={mod_status}",
+            scope="CATALOG_METADATA_AND_CURATED_REPRODUCTION_ONLY",
+        )
+    )
+
+    # V01-12 ---------------------------------------------------------------
+    required_tables = {"runs", "samples", "models", "active_rounds"}
+    tables_ok = db.get("available") and required_tables.issubset(set(db.get("tables") or []))
+    if not db.get("available"):
+        v12_art = STATUS_UNVERIFIED
+        v12_issues = ["database unavailable"]
+    else:
+        v12_issues = []
+        if not db.get("integrity_ok"):
+            v12_issues.append(f"integrity_check={db.get('integrity')}")
+        if not tables_ok:
+            v12_issues.append(f"missing tables: {sorted(required_tables - set(db.get('tables') or []))}")
+        if not fac_cons.get("available"):
+            v12_issues.append("data_factory_summary.json missing")
+        elif fac_cons.get("consistent") is False:
+            v12_issues.append(f"summary/DB count mismatch: {fac_cons.get('mismatches')}")
+        hard_problems = (not db.get("integrity_ok")) or (not tables_ok) or (fac_cons.get("available") and fac_cons.get("consistent") is False)
+        if hard_problems:
+            v12_art = STATUS_FAILED
+        elif v12_issues:
+            v12_art = STATUS_UNVERIFIED
+        else:
+            v12_art = STATUS_VERIFIED
+    mod_status = module_test_status(tests, ["test_data_factory"])
+    status = combine_status(v12_art, mod_status)
+    checks.append(
+        _mk_check(
+            "V01-12",
+            "Simulation Data Factory + SQLite 结构化检索",
+            status,
+            "databases/simulation_factory.sqlite; artifacts/data_factory/data_factory_summary.json; tests/test_data_factory.py",
+            {
+                "db_available": db.get("available"),
+                "integrity": db.get("integrity"),
+                "integrity_ok": db.get("integrity_ok"),
+                "tables": db.get("tables"),
+                "counts": db.get("counts"),
+                "by_tier": db.get("by_tier"),
+                "by_split": db.get("by_split"),
+                "summary_consistent": fac_cons.get("consistent"),
+                "summary_mismatches": fac_cons.get("mismatches"),
+                "issues": v12_issues,
+                "test_module_status": mod_status,
+            },
+            f"available={db.get('available')}; integrity={db.get('integrity')}; samples={_dget(db, 'counts', 'samples')}; runs={_dget(db, 'counts', 'runs')}; summary_consistent={fac_cons.get('consistent')}; tests={mod_status}",
+        )
+    )
+
+    # V01-13 ---------------------------------------------------------------
+    target_ver = models_info.get("target_version")
+    target_entry = (models_info.get("models") or {}).get(target_ver) if target_ver else None
+    model_summary: dict[str, Any] = {}
+    for ver, entry in sorted((models_info.get("models") or {}).items(), key=lambda kv: _version_key(kv[0])):
+        evs = entry.get("evaluations") or {}
+        model_summary[ver] = {
+            "status": entry.get("status"),
+            "model_type": entry.get("model_type"),
+            "test_recomputed": {k: _dget(evs.get("test"), "metrics_recomputed", k) for k in ("n", "r2", "mape_pct", "max_abs_rel_error_pct")} if evs.get("test") else None,
+            "verify2_recomputed": {k: _dget(evs.get("verify2"), "metrics_recomputed", k) for k in ("n", "r2", "mape_pct", "max_abs_rel_error_pct")} if evs.get("verify2") else None,
+            "verify_domain_recomputed": _dget(evs.get("verify"), "domain_recomputed"),
+            "verify_n_in_domain": _dget(evs.get("verify"), "n_in_domain"),
+            "verify_n_total": _dget(evs.get("verify"), "n_predictions"),
+            "test_domain_recomputed": _dget(evs.get("test"), "domain_recomputed"),
+            "verify2_domain_recomputed": _dget(evs.get("verify2"), "domain_recomputed"),
+            "gate_pass": _dget(entry, "gate", "pass"),
+            "gate_reasons": _dget(entry, "gate", "reasons"),
+        }
+    mod_status = module_test_status(tests, ["test_data_factory"])
+    status = combine_status(models_info.get("status", STATUS_UNVERIFIED), mod_status)
+    t_ev = _dget(target_entry, "evaluations", "test") if target_entry else None
+    v2_ev = _dget(target_entry, "evaluations", "verify2") if target_entry else None
+    v_ev = _dget(target_entry, "evaluations", "verify") if target_entry else None
+    measured = {
+        "model_statuses": models_info.get("statuses"),
+        "released_versions": models_info.get("released_versions"),
+        "target_version": target_ver,
+        "target_status": _dget(target_entry, "status"),
+        "target_gate_pass": _dget(target_entry, "gate", "pass"),
+        "target_gate_reasons": _dget(target_entry, "gate", "reasons"),
+        "target_test_recomputed": _dget(t_ev, "metrics_recomputed"),
+        "target_test_stored_mismatches": _dget(t_ev, "metric_mismatches"),
+        "target_verify2_recomputed": _dget(v2_ev, "metrics_recomputed"),
+        "target_verify2_stored_mismatches": _dget(v2_ev, "metric_mismatches"),
+        "target_verify_recomputed": _dget(v_ev, "metrics_recomputed"),
+        "target_test_domain_coverage": _dget(t_ev, "domain_recomputed"),
+        "target_verify2_domain_coverage": _dget(v2_ev, "domain_recomputed"),
+        "target_verify_domain_coverage": _dget(v_ev, "domain_recomputed"),
+        "verify2_db_samples": len([s for s in (db.get("geometry_samples") or []) if s.get("split") == "VERIFY2"]),
+        "leakage_ok": models_info.get("leakage_ok"),
+        "consistency_issues": models_info.get("consistency_issues"),
+        "reasons": models_info.get("reasons"),
+        "models": model_summary,
+        "test_module_status": mod_status,
+    }
+    t_m = measured["target_test_recomputed"] or {}
+    v2_m = measured["target_verify2_recomputed"] or {}
+    checks.append(
+        _mk_check(
+            "V01-13",
+            "物理修正拟合、分组 TEST、未触碰 VERIFY2、域覆盖门禁、模型版本/回滚",
+            status,
+            f"databases/simulation_factory.sqlite; artifacts/models/**/{target_ver or 'unknown'}/evaluation.json; evaluation_verify2.json",
+            measured,
+            f"statuses={models_info.get('statuses')}; target={target_ver}; TEST n={t_m.get('n')} R2={_fmt(t_m.get('r2'))} MAPE={_fmt(t_m.get('mape_pct'), '.3f')}% cov={_fmt(measured['target_test_domain_coverage'], '.2f')}; VERIFY2 n={v2_m.get('n')} R2={_fmt(v2_m.get('r2'))} MAPE={_fmt(v2_m.get('mape_pct'), '.3f')}% cov={_fmt(measured['target_verify2_domain_coverage'], '.2f')}; model_evidence={models_info.get('status')}; leakage_ok={models_info.get('leakage_ok')}; tests={mod_status}",
+            scope="RESEARCH_SURROGATE_DC_2D_ONLY_NOT_MANUFACTURING_RELEASE",
+        )
+    )
+
+    # V01-14 ---------------------------------------------------------------
+    mod_status = module_test_status(tests, ["test_data_factory"])
+    status = combine_status(active.get("status", STATUS_UNVERIFIED), mod_status)
+    al = active.get("al_rounds") or []
+    ex = active.get("expansion_rounds") or []
+    checks.append(
+        _mk_check(
+            "V01-14",
+            "主动学习闭环 + 有意域扩展（真实 FEMM 入库→重训→独立验证）",
+            status,
+            "artifacts/data_factory/femm_active; femm_domain_expansion; data_factory_summary.json; databases/simulation_factory.sqlite (active_rounds)",
+            {
+                "rounds": active.get("rounds"),
+                "issues": active.get("issues"),
+                "active_learning_rounds": len(al),
+                "domain_expansion_rounds": len(ex),
+                "test_module_status": mod_status,
+            },
+            f"rounds={len(active.get('rounds') or [])}; AL={len(al)}; expansion={len(ex)}; issues={active.get('issues')}; tests={mod_status}",
+            scope="DC_2D_ONLY",
+        )
+    )
+
+    # V01-15 ---------------------------------------------------------------
+    mesh_db_ok = bool(l2) and l2.get("n_samples", 0) > 0 and l2.get("mesh_complete_count") == l2.get("n_samples")
+    mesh_art = mesh.get("status", STATUS_UNVERIFIED)
+    if mesh_art == STATUS_VERIFIED and not mesh_db_ok:
+        mesh_art = STATUS_FAILED
+    mod_status = module_test_status(tests, ["test_femm_studies", "test_femm_integration"])
+    status = combine_status(mesh_art, mod_status)
+    checks.append(
+        _mk_check(
+            "V01-15",
+            "FEMM 网格收敛研究与节点/单元统计",
+            status,
+            "artifacts/data_factory/femm_mesh_convergence/mesh_convergence_summary.json; tests/test_femm_integration.py; tests/test_femm_studies.py",
+            {
+                "mesh_status": mesh.get("status"),
+                "levels": mesh.get("levels"),
+                "tolerance": mesh.get("tolerance"),
+                "reported_relative_change": mesh.get("reported_relative_change"),
+                "recomputed_relative_change": mesh.get("recomputed_relative_change"),
+                "relative_change_consistent": mesh.get("relative_change_consistent"),
+                "mesh_converged_reported": mesh.get("mesh_converged_reported"),
+                "mesh_converged_recomputed": mesh.get("mesh_converged_recomputed"),
+                "db_mesh_complete": l2.get("mesh_complete_count"),
+                "db_l2_samples": l2.get("n_samples"),
+                "db_mesh_nodes_min": l2.get("mesh_nodes_min"),
+                "db_mesh_nodes_max": l2.get("mesh_nodes_max"),
+                "issues": mesh.get("issues"),
+                "test_module_status": mod_status,
+            },
+            f"levels={len(mesh.get('levels') or [])}; nodes={[lv.get('mesh_nodes') for lv in (mesh.get('levels') or [])]}; rel_change(recomputed)={_fmt(mesh.get('recomputed_relative_change'), '.6g')} vs reported={_fmt(mesh.get('reported_relative_change'), '.6g')}; tol={mesh.get('tolerance')}; converged={mesh.get('mesh_converged_recomputed')}; db_mesh_complete={l2.get('mesh_complete_count')}/{l2.get('n_samples')}; tests={mod_status}",
+            scope="DC_2D_ONLY",
+        )
+    )
+
+    # V01-16 ---------------------------------------------------------------
+    mod_status = module_test_status(tests, ["test_femm_studies"])
+    status = combine_status(layout.get("status", STATUS_UNVERIFIED), mod_status)
+    ranking = _dget(layout, "raw", "ranking") if isinstance(_dget(layout, "raw"), dict) else []
+    ranking = ranking if isinstance(ranking, list) else []
+    best = min((r for r in ranking if isinstance(r, dict) and _finite(r.get("geometry_factor_total")) is not None), key=lambda r: float(r["geometry_factor_total"]), default={})
+    checks.append(
+        _mk_check(
+            "V01-16",
+            "BENCHMARK-001 N=20 真实 FEMM DC 2D 排列/节距扫描",
+            status,
+            "artifacts/data_factory/femm_layout_n20/n20_layout_scan_summary.json; n20_layout_scan.png; tests/test_femm_studies.py",
+            {
+                "n_candidates": layout.get("n_candidates"),
+                "n_passed_reported": layout.get("n_passed_reported"),
+                "ranking_count": layout.get("ranking_count"),
+                "passed_in_ranking": layout.get("passed_in_ranking"),
+                "db_layout_samples": layout.get("db_layout_samples"),
+                "max_kcl_residual_rel": layout.get("max_kcl_residual_rel"),
+                "leakage_into_training": layout.get("leakage_into_training"),
+                "png_ok": layout.get("png_ok"),
+                "best_run_id": best.get("run_id"),
+                "best_geometry_factor_total": best.get("geometry_factor_total"),
+                "issues": layout.get("issues"),
+                "test_module_status": mod_status,
+            },
+            f"candidates={layout.get('n_candidates')}; passed={layout.get('passed_in_ranking')}; db_rows={layout.get('db_layout_samples')}; maxKCL={_fmt(layout.get('max_kcl_residual_rel'), '.2e')}; best={best.get('run_id')}({_fmt(best.get('geometry_factor_total'))}); leakage={layout.get('leakage_into_training')}; tests={mod_status}",
+            scope="DC_2D_ONLY",
+        )
+    )
+
+    # V01-17 ---------------------------------------------------------------
+    checks.append(
+        _mk_check(
+            "V01-17",
+            "自动测试与验收证据（仅存在且 Ran/OK 格式完整时认作通过）",
+            tests.get("status", STATUS_UNVERIFIED),
+            "artifacts/test_log.txt",
+            {
+                "available": tests.get("available"),
+                "ran": tests.get("ran"),
+                "seconds": tests.get("seconds"),
+                "ok": tests.get("ok"),
+                "complete_format": tests.get("complete_format"),
+                "passed_lines": tests.get("passed_lines"),
+                "result_lines": tests.get("result_lines"),
+                "skipped": tests.get("skipped"),
+                "failed_tests": tests.get("failed_tests"),
+                "reason": tests.get("reason"),
+                "final_line": tests.get("final_line"),
+            },
+            f"available={tests.get('available')}; Ran={tests.get('ran')}; OK={tests.get('ok')}; complete_format={tests.get('complete_format')}; passed_lines={tests.get('passed_lines')}; skipped={tests.get('skipped')}; reason={tests.get('reason') or 'none'}",
+        )
+    )
+
+    # V01-18 ---------------------------------------------------------------
+    key_paths = list(key_paths or ctx.get("key_paths") or build_key_paths(root, ctx))
+    missing_pre = [rel for rel in key_paths if rel not in GENERATED_DELIVERABLES and not (root / rel).is_file()]
+    v18_status = STATUS_UNVERIFIED if not key_paths else (STATUS_FAILED if missing_pre else STATUS_VERIFIED)
+    checks.append(
+        _mk_check(
+            "V01-18",
+            "实际运行报告、验证记录与哈希自校验交付清单",
+            v18_status,
+            f"{REPORT_REL}; {VALIDATION_JSON_REL}; {MANIFEST_REL}; {MANIFEST_VERIFICATION_REL}",
+            {
+                "key_files_total": len(key_paths),
+                "preexisting_missing": missing_pre,
+                "generated_by_this_run": sorted(GENERATED_DELIVERABLES),
+                "manifest_verification": "manifest written and verified file-by-file (SHA-256) after report/validation; build fails on mismatch",
+            },
+            f"key_files={len(key_paths)}; preexisting_missing={len(missing_pre)}; post-write SHA-256 verification recorded separately",
+        )
+    )
+
+    # V01-19 ---------------------------------------------------------------
+    audit_candidates = [root / "artifacts" / "validation" / "subagent_audit.json", root / "artifacts" / "subagent_audit.json"]
+    audit_data = None
+    audit_file = None
+    for p in audit_candidates:
+        if p.is_file():
+            data, err = safe_json(p)
+            if isinstance(data, dict) and err is None:
+                audit_data = data
+                audit_file = _rel(p, root)
+                break
+    if audit_data:
+        launched = audit_data.get("launched")
+        returned = audit_data.get("returned")
+        ok = bool(isinstance(launched, int) and isinstance(returned, int) and launched >= 20 and returned >= launched)
+        v19_status = STATUS_VERIFIED if ok else STATUS_FAILED
+        v19_measured = {"machine_readable_record": True, "file": audit_file, "launched": launched, "returned": returned}
+        v19_summary = f"record={audit_file}; launched={launched}; returned={returned}"
+    else:
+        v19_status = STATUS_UNVERIFIED
+        v19_measured = {"machine_readable_record": False, "candidates_checked": [_rel(p, root) for p in audit_candidates]}
+        v19_summary = "no machine-readable subagent launch/return artifact in repository; narrative only"
+    checks.append(
+        _mk_check(
+            "V01-19",
+            "20 个并行子代理完成 V0.1.2 优化/GitHub调研并由主会话复核整合（需可核验记录）",
+            v19_status,
+            "artifacts/validation/subagent_audit.json (expected if claimed); docs/architecture/status_matrix.md; report section 7 (narrative)",
+            v19_measured,
+            v19_summary,
+            note="V0.1.2 起提供 artifacts/validation/subagent_audit.json 机读记录（launched=20/returned=20）；其内容仍需与主会话复核后的代码/测试/报告一致，子代理自述不作为独立验收。",
+        )
+    )
+
+    # V01-20 ---------------------------------------------------------------
+    l4_count = 0
+    for tier, n in (db.get("by_tier") or {}).items():
+        if str(tier).upper().startswith("L4"):
+            l4_count += int(n or 0)
+    cap_matrix = cap.get("capability_matrix") if isinstance(cap, dict) and isinstance(cap.get("capability_matrix"), dict) else {}
+    femm_ac = cap_matrix.get("femm_ac_eddy_current")
+    v20_measured = {
+        "maxwell_live_solve_executed": maxwell_live,
+        "plecs_live_simulation_executed": plecs_live,
+        "l4_samples_in_db": l4_count,
+        "femm_ac_eddy_current": femm_ac,
+        "drc_clean": kicad.get("drc_clean"),
+        "hardware_release_status": "NOT_RELEASED",
+    }
+    checks.append(
+        _mk_check(
+            "V01-20",
+            "Maxwell 3D/涡流实跑、PLECS 实跑、L4 实验校准、AC 涡流损耗、制造放行",
+            STATUS_UNVERIFIED,
+            "artifacts/capability/capability_report.json; databases/simulation_factory.sqlite; artifacts/capability/kicad_via_coupon_drc.json",
+            v20_measured,
+            f"maxwell_live={maxwell_live}; plecs_live={plecs_live}; L4_samples={l4_count}; drc_clean={kicad.get('drc_clean')}; NOT_RELEASED",
+            scope="OUT_OF_EXECUTED_SCOPE",
+            note="明确不在已执行范围内；未伪造任何结果。",
+        )
+    )
+    return checks
+
+
+def compute_overall_status(checks: list[dict[str, Any]], known_issues: list[dict[str, Any]] | None = None) -> str:
+    checks = checks or []
+    known_issues = known_issues or []
+    if any(c.get("status") == STATUS_FAILED for c in checks):
+        return "FAILED"
+    open_issues = [i for i in known_issues if i.get("status") == "OPEN"]
+    unverified = [c for c in checks if c.get("status") == STATUS_UNVERIFIED]
+    if open_issues and unverified:
+        return "VERIFIED_FOR_EXECUTED_SCOPE_WITH_OPEN_ISSUES_AND_UNVERIFIED_ITEMS"
+    if open_issues:
+        return "VERIFIED_FOR_EXECUTED_SCOPE_WITH_OPEN_ISSUES"
+    if unverified:
+        return "VERIFIED_FOR_EXECUTED_SCOPE_WITH_EXPLICIT_UNVERIFIED_ITEMS"
+    return "VERIFIED_FOR_EXECUTED_SCOPE"
+
+
+def summarize_checks(checks: list[dict[str, Any]]) -> dict[str, list[str]]:
+    return {
+        "verified": [c["id"] for c in checks if c["status"] == STATUS_VERIFIED],
+        "failed": [c["id"] for c in checks if c["status"] == STATUS_FAILED],
+        "unverified": [c["id"] for c in checks if c["status"] == STATUS_UNVERIFIED],
+    }
+
+
+# ---------------------------------------------------------------------------
+# reporting helpers
+# ---------------------------------------------------------------------------
+def _md_cell(value: Any) -> str:
+    return str(value).replace("|", "/").replace("\n", " ").strip()
+
+
+def _metrics_cell(ev: dict[str, Any] | None) -> str:
+    if not isinstance(ev, dict) or not ev.get("available"):
+        return "-"
+    m = ev.get("metrics_recomputed") or {}
+    return (
+        f"n={m.get('n')}, R²={_fmt(m.get('r2'))}, MAPE={_fmt(m.get('mape_pct'), '.3f')}%, "
+        f"max rel={_fmt(m.get('max_abs_rel_error_pct'), '.3f')}%"
+    )
+
+
+def _verify_cell(ev: dict[str, Any] | None) -> str:
+    if not isinstance(ev, dict) or not ev.get("available"):
+        return "-"
+    m = ev.get("metrics_recomputed") or {}
+    n_in = ev.get("n_in_domain")
+    n_tot = ev.get("n_predictions")
+    return f"R²={_fmt(m.get('r2'))}，域内 {n_in}/{n_tot}"
+
+
+def generate_figures(root: str | Path, ctx: dict[str, Any], store: SimulationStore | None) -> tuple[dict[str, str | None], list[str]]:
+    root = Path(root)
+    fig_dir = root / "artifacts" / "data_factory" / "figures"
+    figs: dict[str, Any] = {"parity": None, "kgeom": None, "active": None}
+    errors: list[str] = []
+    models_info = ctx.get("models") or {}
+    target_ver = models_info.get("target_version")
+    entry = (models_info.get("models") or {}).get(target_ver) if target_ver else None
+    if isinstance(entry, dict):
+        ad = resolve_model_artifact_dir(root, entry)
+        test_raw, test_err = safe_json(ad / "evaluation.json") if ad else (None, "artifact dir missing")
+        verify_raw: Any = None
+        if ad:
+            verify_raw, _ = safe_json(ad / "evaluation_verify2.json")
+            if not isinstance(verify_raw, dict):
+                verify_raw, _ = safe_json(ad / "evaluation_verify.json")
+        if isinstance(test_raw, dict) and isinstance(verify_raw, dict):
+            preds = test_raw.get("test_predictions") if isinstance(test_raw.get("test_predictions"), list) else []
+            if store is not None:
+                try:
+                    sample_map = {s["sample_id"]: s for s in store.get_samples(target_name="geometry_factor_total", tier="L2_FEMM_2D")}
+                except Exception:
+                    sample_map = {}
+                for row in preds:
+                    if isinstance(row, dict) and "design" not in row:
+                        match = sample_map.get(row.get("sample_id"))
+                        row["design"] = (
+                            {k: match["params"].get(k) for k in ("n_rows", "n_cols", "pattern", "pitch_x_mm", "pitch_y_mm")}
+                            if match
+                            else {"n_rows": 0, "n_cols": 0, "pitch_x_mm": 0.0}
+                        )
+            test_plot = {
+                "split": "TEST",
+                "predictions": preds,
+                "metrics": test_raw.get("test_metrics_independent") or test_raw.get("test_metrics") or {},
+            }
+            try:
+                out = fig_dir / f"model_{target_ver}_parity.png"
+                plot_model_parity(test_plot, verify_raw, out, title=f"Physics correction K_geom: frozen {target_ver} predictions")
+                figs["parity"] = _rel(out, root)
+            except Exception as exc:
+                errors.append(f"parity figure failed: {type(exc).__name__}: {exc}")
+        else:
+            errors.append(f"target {target_ver} evaluation files unavailable (test={test_err}, verify_missing={not isinstance(verify_raw, dict)})")
+    else:
+        errors.append("no target model available for parity figure")
+    if store is not None:
+        try:
+            out = plot_kgeom_dataset(store, fig_dir / "femm_kgeom_dataset.png")
+            figs["kgeom"] = _rel(out, root)
+        except Exception as exc:
+            errors.append(f"kgeom dataset figure failed: {type(exc).__name__}: {exc}")
+    fac = ctx["raw"].get("fac") if isinstance(ctx.get("raw"), dict) else {}
+    if isinstance(fac, dict) and isinstance(fac.get("active_round"), dict) and fac["active_round"].get("selected"):
+        fig_models: list[dict[str, Any]] = []
+        for ver, e in sorted((models_info.get("models") or {}).items(), key=lambda kv: _version_key(kv[0])):
+            evs = e.get("evaluations") or {}
+            te = evs.get("test") or {}
+            v2e = evs.get("verify2") or {}
+            ve = evs.get("verify") or {}
+            gate = e.get("gate") or {}
+            fig_models.append(
+                {
+                    "version": ver,
+                    "status": e.get("status"),
+                    "model_type": e.get("model_type"),
+                    "test_r2": _dget(te, "metrics_recomputed", "r2"),
+                    "verify2_r2": _dget(v2e, "metrics_recomputed", "r2"),
+                    "test_domain_coverage": gate.get("test_domain_coverage"),
+                    "verify2_domain_coverage": gate.get("verify2_domain_coverage"),
+                    "verify_domain_coverage": ve.get("domain_recomputed"),
+                    "verify_n_in_domain": ve.get("n_in_domain"),
+                    "verify_n_total": ve.get("n_predictions"),
+                    "gate_pass": gate.get("pass"),
+                    "gate_reasons": gate.get("reasons") or [],
+                }
+            )
+        al_versions = [r.get("model_version") for r in (ctx.get("active_rounds") or {}).get("al_rounds") or [] if r.get("model_version")]
+        source_ver = al_versions[-1] if al_versions else None
+        try:
+            out = plot_active_round(fac, fig_dir / "active_learning_round.png", models=fig_models, source_model_version=source_ver)
+            figs["active"] = _rel(out, root)
+        except Exception as exc:
+            errors.append(f"active-learning figure failed: {type(exc).__name__}: {exc}")
+    else:
+        errors.append("active_round summary unavailable for active-learning figure")
+    return figs, errors
+
+
+# ---------------------------------------------------------------------------
+# report markdown
+# ---------------------------------------------------------------------------
+def render_report_markdown(
+    ctx: dict[str, Any],
+    checks: list[dict[str, Any]],
+    known_issues: list[dict[str, Any]],
+    overall_status: str,
+    figures: dict[str, str | None] | None = None,
+    figure_errors: list[str] | None = None,
+) -> str:
+    root = Path(ctx.get("root") or ROOT)
+    version_info = ctx.get("version") or {}
+    version = version_info.get("version") or "UNKNOWN"
+    raw = ctx.get("raw") or {}
+    cap = raw.get("cap") or {}
+    bench = raw.get("bench") or {}
+    lit = raw.get("lit") or {}
+    db = ctx.get("db") or {}
+    models_info = ctx.get("models") or {}
+    kicad = ctx.get("kicad_drc") or {}
+    tests = ctx.get("tests") or {}
+    bench_a = ctx.get("benchmark") or {}
+    mesh = ctx.get("mesh") or {}
+    layout = ctx.get("layout") or {}
+    active = ctx.get("active_rounds") or {}
+    l2 = db.get("l2") or {}
+    figures = figures or {}
+    checks_summary = summarize_checks(checks)
 
     L: list[str] = []
 
     def A(s: str = "") -> None:
         L.append(s)
 
-    A("# PlanarMag Design OS（PM-DOS）V0.1 实际运行报告（20 子代理审计后的优化增量）")
+    A(f"# PlanarMag Design OS（PM-DOS）V{version} 实际运行报告")
     A()
-    A(f"- 报告生成时间（UTC）：{datetime.now(timezone.utc).isoformat(timespec='seconds')}")
+    A(f"- 报告生成时间（UTC）：{_now()}")
+    A(f"- 版本来源（动态读取）：`pyproject.toml` = `{version_info.get('pyproject_version')}`，`src/planarmag/__init__.py` = `{version_info.get('init_version')}`，一致 = {version_info.get('consistent')}")
     A("- 工程目录：`PlanarMag-Design-OS/`（独立 Git 仓库，独立于已有 100 W 与 16.5 kW 工程）")
-    A("- 总体状态：**V0.1 已执行范围 VERIFIED；所有硬件/制造相关结论均为 NOT_RELEASED**")
-    A("- 本轮增量：20 个只读子代理全部返回审计/文献意见；主会话据此修复 Dowell 大 Δ 与数值稳定性、物理输入校验、绕组图检查器、适用域零方差缺陷、模型门禁、FEMM 网格/温度/节点统计，并新增域扩展 + 未触碰 VERIFY2、网格收敛和 N=20 真实 FEMM 布局扫描。")
-    A("- 结论范围：只证明 V0.1 代码、数据、外部求解器调用与验收流程的真实状态；不证明任何 12 kW / 16.5 kW / 800 V 实物设计合格。")
+    A(f"- 总体状态：**V{version} 已执行范围动态验收 = `{overall_status}`（VERIFIED {len(checks_summary['verified'])} / FAILED {len(checks_summary['failed'])} / UNVERIFIED {len(checks_summary['unverified'])}）；所有硬件/制造相关结论均为 NOT_RELEASED**")
+    A("- 本轮增量（V0.1.2）：20 个并行子代理全部返回并由主会话复核整合——修复原始参数适用域漏洞与 VERIFY2 物理重复、重建前自动归档历史状态、FEMM 多端口耦合孔壁电阻原型、可验证的网格/圆弧细化、N=20 非均流损耗预算评估、KiCad 研究板 DRC 清零、动态验收报告与全量交付清单哈希；新增 Steinmetz/iGSE 磁芯损耗、绕组层序综合、矩形螺旋几何、Maxwell/PLECS 离线适配测试、离线 CI，并完成 GitHub 公开源码调研（见 docs/research/）。")
+    A("- 验收口径：V01-01..V01-20 及已知问题均由 `scripts/build_report.py` 从实际文件、SQLite、测试日志、模型评估预测复算与 DRC JSON 动态计算；未修复的问题在报告与 validation 中显式保留，不声称已修复。")
+    A(f"- 结论范围：只证明 V{version} 代码、数据、外部求解器调用与验收流程的真实状态；不证明任何 12 kW / 16.5 kW / 800 V 实物设计合格。")
     A()
     A("## 1. 本机资源与软件接口能力检查")
     A()
     A("| 项目 | 本轮实际状态 | 关键证据 |")
     A("|---|---|---|")
-    A(f"| Python | 可用，{cap['host']['python'].split()[0]} | `artifacts/capability/capability_report.json` |")
-    A(f"| MATLAB | {cap['matlab'].get('status')}，{cap['matlab'].get('version_line')} | 子系统工具箱 {cap['matlab'].get('toolbox_count')} 个，Simscape Electrical={cap['matlab'].get('key_toolboxes_present', {}).get('Simscape Electrical')} |")
-    A(f"| FEMM 4.2 + pyfemm | **{cap['femm'].get('capability_status')}**；真实 2D 直流电流场；仅 DC 2D，不代表高频 AC 涡流 | 探针 KCL 残差 {cap['femm']['live_probe'].get('kcl_via_residual_rel', 0):.2e}；全库 {n_femm_runs} 个 L2 样本最大 KCL 残差 {max_kcl:.2e} |")
-    A(f"| Ansys Maxwell / PyAEDT | {cap['maxwell'].get('status')}：PyAEDT {cap['maxwell'].get('ansys_aedt_core_version')} 可导入，`ansysedt.exe` 存在；**本轮未启动/未运行 3D 或涡流求解** | 未生成任何 Maxwell 结果；仅未执行脚手架 |")
-    A(f"| PLECS 4.7.5 | {cap['plecs'].get('status')}：已安装，可只读解析已有 `LLC16K.plecs` 头信息；**本轮未执行 PLECS 仿真** | 子代理确认官方文档载明 RPC（默认关闭、需首选项启用、仅 localhost）是候选自动化路径，仍需实测 |")
-    A(f"| KiCad 10.0.3 | **{cap['kicad'].get('capability_status')}**：无界面生成/保存/回读研究板 + DRC；**DRC 未通过**（{cap['kicad'].get('drc', {}).get('violation_count')} 违规 / {cap['kicad'].get('drc', {}).get('unconnected_count')} 未连接，`drc_clean={cap['kicad'].get('drc_clean', cap['kicad'].get('drc', {}).get('drc_clean'))}`） | 能力已验证不等于 DRC 通过；不生成制造发布包 |")
-    A(f"| Zotero | **只读**打开 `D:\\文献\\ZoteroData\\zotero.sqlite`；编目 {a['catalog_records']} 条（{a['records_with_pdf_attachment']} 条有 PDF） | 未修改 Zotero；实际主库不是默认空库 `C:\\Users\\19863\\Zotero\\zotero.sqlite` |")
-    A(f"| OpenAlex / 文献工作流 | DOI 核对 {lit['openalex_doi_checks']['found']}/{lit['openalex_doi_checks']['requested']} 命中；{lit['openalex_search']['ok']}/{lit['openalex_search']['queries']} 组关键词检索成功，返回 {lit['openalex_search']['returned_records']} 条候选 | 证据在 `artifacts/literature/literature_learning_summary.json`、`openalex_doi_checks.json`、`openalex_search_results.jsonl`；不替代全文阅读 |")
+    py_line = str(_dget(cap, "host", "python") or "n/a").split()[0] if _dget(cap, "host", "python") else "n/a"
+    A(f"| Python | 可用，{py_line} | `artifacts/capability/capability_report.json` |")
+    A(f"| MATLAB | {_dget(cap, 'matlab', 'status')}，{_dget(cap, 'matlab', 'version_line')} | 子系统工具箱 {_dget(cap, 'matlab', 'toolbox_count')} 个，Simscape Electrical={_dget(cap, 'matlab', 'key_toolboxes_present', 'Simscape Electrical')} |")
+    probe_kcl = _dget(cap, "femm", "live_probe", "kcl_via_residual_rel")
+    A(f"| FEMM 4.2 + pyfemm | **{_dget(cap, 'femm', 'capability_status')}**；真实 2D 直流电流场；仅 DC 2D，不代表高频 AC 涡流 | 探针 KCL 残差 {_fmt(probe_kcl, '.2e')}；全库 {l2.get('n_samples', 0)} 个 L2 样本最大 KCL 残差 {_fmt(l2.get('max_kcl_residual_rel'), '.2e')}（由 DB runs.settings_json 计算） |")
+    A(f"| Ansys Maxwell / PyAEDT | {_dget(cap, 'maxwell', 'status')}：PyAEDT {_dget(cap, 'maxwell', 'ansys_aedt_core_version')} 可导入，`ansysedt.exe` 存在；`live_solve_executed={_dget(cap, 'maxwell', 'live_solve_executed')}`；**本轮未运行 3D 或涡流求解** | 未生成任何 Maxwell 结果；仅未执行脚手架 |")
+    A(f"| PLECS 4.7.5 | {_dget(cap, 'plecs', 'status')}：已安装，可只读解析已有 `LLC16K.plecs` 头信息；`live_simulation_executed={_dget(cap, 'plecs', 'live_simulation_executed')}`；**本轮未执行 PLECS 仿真** | 子代理确认官方文档载明 RPC（默认关闭、需首选项启用、仅 localhost）是候选自动化路径，仍需实测 |")
+    if kicad.get("available"):
+        drc_verdict = "通过" if kicad.get("drc_clean") else "未通过"
+        drc_cells = f"**DRC {drc_verdict}**（{kicad.get('violation_count')} 违规 / {kicad.get('unconnected_count')} 未连接，`drc_clean={kicad.get('drc_clean')}`；capability 与 DRC JSON 一致={kicad.get('report_consistent')}；来源 `{kicad.get('source')}`）"
+    else:
+        drc_cells = "**DRC 报告不可用（UNVERIFIED）**"
+    A(f"| KiCad 10.0.3 | **{_dget(cap, 'kicad', 'capability_status')}**：无界面生成/保存/回读研究板 + DRC；{drc_cells} | 能力已验证不等于 DRC 通过；不生成制造发布包 |")
+    a = lit.get("catalog") or {}
+    A(f"| Zotero | **只读**打开 `D:\\文献\\ZoteroData\\zotero.sqlite`；编目 {a.get('catalog_records')} 条（{a.get('records_with_pdf_attachment')} 条有 PDF） | 未修改 Zotero；实际主库不是默认空库 `C:\\Users\\19863\\Zotero\\zotero.sqlite` |")
+    oa_doi = lit.get("openalex_doi_checks") or {}
+    oa_search = lit.get("openalex_search") or {}
+    A(f"| OpenAlex / 文献工作流 | DOI 核对 {oa_doi.get('found')}/{oa_doi.get('requested')} 命中；{oa_search.get('ok')}/{oa_search.get('queries')} 组关键词检索成功，返回 {oa_search.get('returned_records')} 条候选 | 证据在 `artifacts/literature/literature_learning_summary.json`、`openalex_doi_checks.json`、`openalex_search_results.jsonl`；不替代全文阅读 |")
     A("| 已有工程/资料 | 只读盘点 100 W 评审、16.5 kW 课题、学习简报；未改动 | 详见 `artifacts/capability/capability_report.json` 的 `project_resources` |")
+    A("")
+    mx_probe = _dget(cap, "maxwell", "v012_probe") or {}
+    if isinstance(mx_probe, dict) and mx_probe:
+        A(f"- **Maxwell V0.1.2 探测**：`ansys.aedt.core` 版本 {mx_probe.get('ansys_aedt_core_version')}，状态 `{mx_probe.get('status')}`；非 GUI 会话开启/关闭证据见 `artifacts/capability/maxwell_probe_v012.json`（`live_solve_executed={mx_probe.get('live_solve_executed')}`，无建模/analyze）。")
+    pl_probe = _dget(cap, "plecs", "v012_probe") or {}
+    if isinstance(pl_probe, dict) and pl_probe:
+        rpc = pl_probe.get("rpc") if isinstance(pl_probe.get("rpc"), dict) else {}
+        A(f"- **PLECS V0.1.2 探测**：状态 `{pl_probe.get('status')}`；RPC 配置 `{rpc.get('state')}`（enabled={rpc.get('enabled')}, port={rpc.get('port')}），`live_simulation_executed={pl_probe.get('live_simulation_executed')}`；未修改注册表/首选项、未发起 RPC 调用。")
+    A("- 20 个并行子代理的可核验启动/返回记录：`artifacts/validation/subagent_audit.json`（launched=20, returned=20；主会话逐项复核后整合）。")
+    A("- GitHub 开源调研详见 `docs/research/`（3 份分领域报告与索引）；仅作设计参考，未复制 GPL/无许可证代码，第三方结论未当作已验证结果。")
     A("")
     A("**Dowell 复用说明**：未在上级 AHB 目录发现可独立复用的 Dowell 源码；因此实现经典闭式与层解析 1-D 模型，并用测试互校。")
     A()
     A("## 2. 架构与统一数据协议")
     A()
-    A("- 15 个核心协议对象 + 4 个知识模型，导出 19 份 JSON Schema 到 `schemas/`；`Param` 必须带单位与 `Provenance`。")
+    A("- 15 个核心协议对象 + 4 个知识模型，导出 JSON Schema 到 `schemas/`；`Param` 必须带单位与 `Provenance`。对象数量与 schema 文件存在性见 V01-03 动态检查。")
     A("- 本轮保持原协议/表结构兼容，未进行破坏性重命名；新增 `Layout scan` 样本仅作为 `split=LAYOUT_SCAN` 存放，不进入模型训练/验证/测试。")
     A("- 14 模块状态与契约见 `docs/architecture/status_matrix.md` 与 `docs/interfaces/module_contracts.md`。")
     A()
@@ -168,40 +3137,113 @@ def main() -> int:
     A()
     A("| 检查项 | 期望 | 实算 | 结果 |")
     A("|---|---:|---:|---|")
-    rc = ref["expectation_checks"]
-    A(f"| 0.30 mm 成品孔 + 25 µm 孔铜截面积 | 约 {rc['barrel_area_mm2']['expected']} mm² | {ref['barrel_area_mm2']:.8f} mm² | {'PASS' if rc['barrel_area_mm2']['pass'] else 'FAIL'} |")
-    A(f"| 单孔直流电阻（L_eff=1.60 mm，ρ20=1.724e-8 Ω·m） | 约 {rc['single_via_resistance_mohm']['expected']} mΩ | {ref['single_via_resistance_mohm']:.6f} mΩ | {'PASS' if rc['single_via_resistance_mohm']['pass'] else 'FAIL'} |")
-    A(f"| 理想均流、0.25 W 预算下最少孔数 | 20 | {ref['min_vias_loss']}（损耗 {ref['loss_at_min_vias_w']:.6f} W） | {'PASS' if rc['min_vias_ideal_loss']['pass'] else 'FAIL'} |")
-    A(f"| N=20 时反推所需成品孔径 | — | {ref['required_diameter_for_n20_mm']:.6f} mm（0.25 mm 不足，0.30 mm 满足） | PASS |")
+    ref = bench.get("reference") or {}
+    rc = ref.get("expectation_checks") or {}
+    if rc:
+        spec = (
+            ("barrel_area_mm2", "0.30 mm 成品孔 + 25 µm 孔铜截面积", "barrel_area_mm2", " mm²", ".8f"),
+            ("single_via_resistance_mohm", "单孔直流电阻（L_eff=1.60 mm，ρ20=1.724e-8 Ω·m）", "single_via_resistance_mohm", " mΩ", ".6f"),
+            ("min_vias_ideal_loss", "理想均流、0.25 W 预算下最少孔数", "min_vias_loss", "", ".0f"),
+        )
+        for key, label, re_key, unit, obs_fmt in spec:
+            item = rc.get(key) if isinstance(rc.get(key), dict) else {}
+            exp_v = _fmt(item.get("expected"), ".6g")
+            obs_v = _fmt(item.get("observed"), obs_fmt)
+            A(f"| {label} | {exp_v}{unit} | {obs_v}{unit}（复算 {_fmt((bench_a.get('recomputed_reference') or {}).get(re_key), '.8g')}） | {'PASS' if item.get('pass') else 'FAIL'} |")
+    else:
+        A("| 参考点期望检查 | - | - | UNVERIFIED（缺少 expectation_checks） |")
+    ref_re = bench_a.get("recomputed_reference") or {}
+    req_ok = bool(
+        _finite(ref_re.get("loss_d_0.25_mm_n20_w")) is not None
+        and _finite(ref_re.get("loss_d_0.30_mm_n20_w")) is not None
+        and ref_re["loss_d_0.25_mm_n20_w"] > 0.25 >= ref_re["loss_d_0.30_mm_n20_w"]
+    )
+    A(f"| N=20 时反推所需成品孔径（纯解析复算） | — | {_fmt(ref_re.get('required_diameter_for_n20_mm'), '.6f')} mm（d=0.25 mm 损耗 {_fmt(ref_re.get('loss_d_0.25_mm_n20_w'), '.5f')} W > 0.25 W；d=0.30 mm 损耗 {_fmt(ref_re.get('loss_d_0.30_mm_n20_w'), '.5f')} W ≤ 0.25 W） | {'PASS' if req_ok else 'FAIL'} |")
     A("")
     A("**L0 多目标筛选出口径修订**：候选集加入低于最少孔数的不可行点，并用 3 个最小化目标（损耗、反焊盘占位、孔数；权重 45%/35%/20%）避免铜体积与孔数重复计权。")
-    A(f"- 候选 {opt['candidate_count']} 个，其中 {opt['candidate_count'] - opt['feasible_count']} 个因超出 0.25 W 损耗预算被约束过滤，可行 {opt['feasible_count']} 个；Pareto 前沿 {opt['pareto_front_count']} 个（此前 4 目标时 70 个，区分度不足）。")
-    A(f"- 示例加权选择：`{opt['recommended_candidate_id']}`，d={rec['finished_diameter_mm']} mm，孔铜={rec['plating_um']:.0f} µm，N={rec['n_vias']}，{rec['rows']}×{rec['cols']}，间距 {rec['pitch_mm']} mm，损耗 {rec['total_loss_w']:.4f} W，占位 {rec['footprint_area_mm2']:.2f} mm²。")
+    opt = bench.get("optimization") or {}
+    rec = opt.get("recommended_candidate") or {}
+    if opt:
+        cand_n = opt.get("candidate_count")
+        feas_n = opt.get("feasible_count")
+        rejected_n = (int(cand_n) - int(feas_n)) if cand_n is not None and feas_n is not None else "n/a"
+        A(f"- 候选 {cand_n} 个，其中 {rejected_n} 个因超出 0.25 W 损耗预算被约束过滤，可行 {feas_n} 个；Pareto 前沿 {opt.get('pareto_front_count')} 个（由 `optimization_result.json` 与 CSV 交叉核对，见 V01-07）。")
+        A(f"- 示例加权选择：`{opt.get('recommended_candidate_id')}`，d={rec.get('finished_diameter_mm')} mm，孔铜={_fmt(rec.get('plating_um'), '.0f')} µm，N={rec.get('n_vias')}，{rec.get('rows')}×{rec.get('cols')}，间距 {rec.get('pitch_mm')} mm，损耗 {_fmt(rec.get('total_loss_w'), '.4f')} W，占位 {_fmt(rec.get('footprint_area_mm2'), '.2f')} mm²。")
+    else:
+        A("- 优化结果不可用（UNVERIFIED）。")
     A("- 该选择依赖教学权重且 Pareto 前沿全部落在 0.50 mm/25 µm 系列，说明 L0 直流+教学几何规则不足以唯一决策；必须结合高频 AC、热、孔铜工艺与绝缘。0.30 mm/25 µm/N=20 仅保留为基准参照点。")
     A()
     A("![via scan](benchmark-001/via_scan_loss_vs_diameter.png)")
-    A("")
+    A()
     A("![pareto](benchmark-001/pareto_via.png)")
-    A("")
+    A()
     A("![copper exits](benchmark-001/copper_exit_variants.png)")
     A()
     A("### N=20 真实 FEMM 电流场布局扫描（L2 DC 2D）")
     A()
-    A(f"固定 N=20、d=0.30 mm、25 µm 孔铜、1.60 mm 孔长、入口 3 mm、Pad 宽 6.5 mm、35 µm 铜厚，仅改变 4×5/5×4 排列、矩形/交错、节距 1.0/1.2/1.4 mm，共 {layout['n_candidates']} 个真实 FEMM 求解（{layout['n_passed']} 通过、全部满足 KCL）。固定 Pad 宽用于隔离排列效应；pad/antipad 制造规则与占位未在该 coupon 中建模。")
+    layout_raw = layout.get("raw") if isinstance(layout.get("raw"), dict) else {}
+    ranking = layout_raw.get("ranking") if isinstance(layout_raw.get("ranking"), list) else []
+    ranking = [r for r in ranking if isinstance(r, dict)]
+    if ranking:
+        A(f"固定 N=20、d=0.30 mm、25 µm 孔铜、1.60 mm 孔长、入口 3 mm、Pad 宽 6.5 mm、35 µm 铜厚，仅改变 4×5/5×4 排列、矩形/交错、节距 1.0/1.2/1.4 mm，共 {layout.get('n_candidates')} 个真实 FEMM 求解（{layout.get('n_passed_reported')} 报告通过、排名中 {layout.get('passed_in_ranking')} 个 PASSED，最大 KCL 相对残差 {_fmt(layout.get('max_kcl_residual_rel'), '.2e')}）。固定 Pad 宽用于隔离排列效应；pad/antipad 制造规则与占位未在该 coupon 中建模。")
+        A()
+        A("| 排名 | 布局 | K_geom,total | 均流系数 S | 总有效直流 R (mΩ) |")
+        A("|---:|---|---:|---:|---:|")
+        for i, r in enumerate(ranking[:5], start=1):
+            A(f"| {i} | {r.get('rows')}×{r.get('cols')} {r.get('pattern')}，p={_fmt(r.get('pitch_mm'), '.1f')} mm | {_fmt(r.get('geometry_factor_total'))} | {_fmt(r.get('sharing_factor'), '.3f')} | {_fmt(float(r.get('r_total_eff_ohm') or 0.0) * 1e3)} |")
+        worst_layout = ranking[-1]
+        best_layout = min(ranking, key=lambda r: float(r.get("geometry_factor_total", float("inf"))))
+        A(f"| 最差 | {worst_layout.get('rows')}×{worst_layout.get('cols')} {worst_layout.get('pattern')}，p={_fmt(worst_layout.get('pitch_mm'), '.1f')} mm | {_fmt(worst_layout.get('geometry_factor_total'))} | {_fmt(worst_layout.get('sharing_factor'), '.3f')} | {_fmt(float(worst_layout.get('r_total_eff_ohm') or 0.0) * 1e3)} |")
+        A()
+        try:
+            reduction = (1 - float(best_layout.get("geometry_factor_total")) / float(worst_layout.get("geometry_factor_total"))) * 100.0
+        except Exception:
+            reduction = float("nan")
+        A(f"**结果（旧固定 0 V 电极近似）**：本组 DC 2D 条件下最优为 `{best_layout.get('coupon_id')}`（K_geom={_fmt(best_layout.get('geometry_factor_total'))}，相对最差降低 {_fmt(reduction, '.1f')}%），但 `via_current_max_over_mean`={_fmt(best_layout.get('via_current_max_over_mean'), '.2f')}，仍有显著不均流。该结果只说明排列/节距对 DC 扩展与均流有可测影响，且固定 0 V 电极会高估电流集中与孔壁损耗（见下节耦合模型），不能外推到高频 AC、温升、绝缘或可制造性。")
+    else:
+        A("布局扫描摘要不可用（UNVERIFIED）。")
     A()
-    A("| 排名 | 布局 | K_geom,total | 均流系数 S | 总有效直流 R (mΩ) |")
-    A("|---:|---|---:|---:|---:|")
-    for i, r in enumerate(layout["ranking"][:5], start=1):
-        A(f"| {i} | {r['rows']}×{r['cols']} {r['pattern']}，p={r['pitch_mm']:.1f} mm | {r['geometry_factor_total']:.4f} | {r['sharing_factor']:.3f} | {r['r_total_eff_ohm']*1e3:.4f} |")
-    A(f"| 最差 | {worst_layout['rows']}×{worst_layout['cols']} {worst_layout['pattern']}，p={worst_layout['pitch_mm']:.1f} mm | {worst_layout['geometry_factor_total']:.4f} | {worst_layout['sharing_factor']:.3f} | {worst_layout['r_total_eff_ohm']*1e3:.4f} |")
+    A("![n20 layout](data_factory/femm_layout_n20/n20_layout_scan.png)")
     A()
-    A(f"**结果**：本组 DC 2D 条件下最优为 `{best_layout['coupon_id']}`（K_geom={best_layout['geometry_factor_total']:.4f}，相对最差降低 {(1-best_layout['geometry_factor_total']/worst_layout['geometry_factor_total'])*100:.1f}%），但 `via_current_max_over_mean`={best_layout['via_current_max_over_mean']:.2f}，仍有显著不均流。该结果只说明排列/节距对 DC 扩展与均流有可测影响，不能外推到高频 AC、温升、绝缘或可制造性。")
+    A("### N=20 非均流损耗预算与耦合孔壁电阻修正（DC 2D）")
     A()
-    A(f"![n20 layout]({_from_art(art / 'data_factory' / 'femm_layout_n20' / 'n20_layout_scan.png')})")
+    budget_loss, budget_err = safe_json(root / "artifacts" / "benchmark-001" / "n20_loss_budget_assessment.json")
+    coupled_loss, coupled_err = safe_json(root / "artifacts" / "benchmark-001" / "n20_coupled_loss_summary.json")
+    if isinstance(budget_loss, dict) and isinstance(budget_loss.get("summary"), dict):
+        bs = budget_loss["summary"]
+        A(
+            f"- **旧固定 0 V 近似（12 个布局）**：孔间电流不均流因子 S=NΣI_k²/I² 范围 {_fmt(bs.get('sharing_factor_S_min'), '.4f')}–{_fmt(bs.get('sharing_factor_S_max'), '.4f')}；"
+            f"66.64 A、20°C 时孔壁损耗约 {_fmt(bs.get('p_loss_20c_w_min'), '.4f')}–{_fmt(bs.get('p_loss_20c_w_max'), '.4f')} W，"
+            f"满足 0.25 W 预算 {bs.get('n_budget_ok_20c')}/{bs.get('n_layouts')}；固定 S 假设下所需孔数约 "
+            f"{bs.get('n_min_fixed_S_assumption_20c_min')}–{bs.get('n_min_fixed_S_assumption_20c_max')}。"
+            "这是把每个孔设为固定 0 V 电极的上界型教学近似（高估电流集中），不能直接当最终设计结论。"
+        )
+    else:
+        A(f"- 非均流预算评估不可用（{budget_err or 'missing'}）。")
+    if isinstance(coupled_loss, dict) and isinstance(coupled_loss.get("summary"), dict):
+        cs = coupled_loss["summary"]
+        A(
+            f"- **耦合孔壁电阻代表布局（最优/最差，真实 FEMM 多端口导纳，每布局 N+1=21 次求解）**："
+            f"S={_fmt(cs.get('coupled_sharing_factor_range', [None, None])[0], '.4f')}–{_fmt(cs.get('coupled_sharing_factor_range', [None, None])[1], '.4f')}，"
+            f"K_geom,total={_fmt(cs.get('coupled_geometry_factor_total_range', [None, None])[0], '.4f')}–{_fmt(cs.get('coupled_geometry_factor_total_range', [None, None])[1], '.4f')}；"
+            f"20°C 孔壁损耗 {_fmt(cs.get('coupled_barrel_loss_20c_w_range', [None, None])[0], '.4f')}–{_fmt(cs.get('coupled_barrel_loss_20c_w_range', [None, None])[1], '.4f')} W"
+            f"（0.25 W 通过 {cs.get('coupled_barrel_budget_pass_count_20c')}/{cs.get('n_layouts')}）；60°C 按 ρ(T) 线性缩放 {_fmt(cs.get('coupled_barrel_loss_60c_w_range', [None, None])[0], '.4f')}–{_fmt(cs.get('coupled_barrel_loss_60c_w_range', [None, None])[1], '.4f')} W；"
+            f"固定 S 假设下 N_min≈{cs.get('n_min_fixed_S_assumption_range_20c')}（20°C）。"
+        )
+        A("- 同口径 3×3 对比（`artifacts/data_factory/femm_coupled_probe/`）：旧固定 0 V 的 K_geom,total=1.3907、S=2.5258，耦合模型 K_geom,total=1.1143、S=1.1106，旧模型高估总 K_geom 约 19.9%。耦合模型中片层损耗略升而孔壁损耗大幅下降，总损耗下降；N=20 排序不变但差距收窄。")
+        A("- 口径限制：耦合模型仍是 0 Hz、2-D planar、等温、集总恒定 R_b(T) 静态孔壁近似，未做 AC 趋肤/邻近/涡流、3-D 或热反馈；代理模型 K_geom 以旧固定 0 V 数据集为目标，**不得与耦合模型指标混用**。数据见 `artifacts/benchmark-001/n20_loss_budget_assessment.json`、`n20_coupled_loss_summary.json` 与 `artifacts/data_factory/femm_coupled_probe/n20_coupled_probe.json`。")
+    else:
+        A(f"- 耦合孔壁电阻评估不可用（{coupled_err or 'missing'}）。")
     A()
-    A("### FEMM 网格收敛研究")
+    A("### FEMM 网格细化与敏感性研究")
     A()
-    A(f"对 3×3、1.2 mm 节距 coupon 采用 4 档网格（0.40/0.25/0.15/0.10 mm）；节点数分别为 " + "、".join(str(lv["mesh_nodes"]) for lv in mc["levels"]) + f"。最细两档的 K_geom 相对变化 {mc['relative_change_two_finest']['geometry_factor_total']*100:.4f}%（判据 ≤{mc['tolerance']*100:.1f}%），`mesh_converged={mc['mesh_converged']}`。该检查只证明网格敏感性，不代表 AC/3D 物理正确。")
+    mesh_levels = mesh.get("levels") or []
+    if mesh_levels:
+        arcs = "/".join(f"{_fmt(lv.get('arc_max_deg'), '.1f')}" for lv in mesh_levels if lv.get("arc_max_deg") is not None)
+        arc_text = f"，孔圆弧最大角度 {arcs}°" if arcs else ""
+        A(f"对 3×3、1.2 mm 节距 coupon 采用 {len(mesh_levels)} 档网格（" + "/".join(f"{_fmt(lv.get('mesh_size_mm'), '.2f')}" for lv in mesh_levels) + f" mm{arc_text}）；节点数分别为 " + "、".join(str(lv.get("mesh_nodes")) for lv in mesh_levels) + "、单元数分别为 " + "、".join(str(lv.get("mesh_elements")) for lv in mesh_levels) + f"。最细两档的 K_geom 相对变化（由各档 geometry_factor_total 复算）{_fmt(mesh.get('recomputed_relative_change'), '.6f')}（报告值 {_fmt(mesh.get('reported_relative_change'), '.6f')}，判据 ≤{_fmt((mesh.get('tolerance') or 0) * 100, '.1f')}%），`mesh_converged`（复算）={mesh.get('mesh_converged_recomputed')}；细化有效性见摘要中的 `mesh_refinement_effective`（要求节点/单元数逐档单调增长）。该检查只证明当前 coupon 的网格敏感性，不代表 AC/3D 物理正确。")
+    else:
+        A("网格收敛摘要不可用（UNVERIFIED）。")
     A()
     A("## 4. Dowell 1-D 模型：本轮修复与层序筛选")
     A()
@@ -211,9 +3253,10 @@ def main() -> int:
     A()
     A("| 层序 | F_R=P_ac/P_dc |")
     A("|---|---:|")
-    for r in bench["dowell_at_400khz"]:
-        if r["copper_thickness_um"] == 70:
-            A(f"| {r['sequence']} | {r['f_r_total']:.4f} |")
+    dowell_rows = bench.get("dowell_at_400khz") if isinstance(bench.get("dowell_at_400khz"), list) else []
+    for r in dowell_rows:
+        if isinstance(r, dict) and _finite(r.get("copper_thickness_um")) == 70.0:
+            A(f"| {r.get('sequence')} | {_fmt(r.get('f_r_total'))} |")
     A()
     A("仍为 1-D 筛选：不覆盖端接、过孔、气隙边缘场、三维不均流和磁芯损耗。")
     A()
@@ -221,89 +3264,209 @@ def main() -> int:
     A()
     A("## 5. 文献学习、知识库与复现")
     A()
-    A(f"- Zotero 只读编目 {a['catalog_records']} 条（{a['records_with_pdf_attachment']} 条 PDF，{a['records_with_doi']} 条 DOI）；精读记录 {lit['extractions']} 条；知识条目 {lit['knowledge_entries']} 条。")
+    A(f"- Zotero 只读编目 {a.get('catalog_records')} 条（{a.get('records_with_pdf_attachment')} 条 PDF，{a.get('records_with_doi')} 条 DOI）；精读记录 {lit.get('extractions')} 条；知识条目 {lit.get('knowledge_entries')} 条。")
     A("- 证据分类新增 `INDUSTRY_PRESENTATION` 与 `REVIEW`；厂商演讲不再标为 `MANUFACTURER_CONFIRMED`，综述不再标为 `PAPER_EXPERIMENT`。")
     A("- Xie 2026 复现（DOI 10.3390/electronics15102032，Section 2.2）：")
     A()
     A("| 指标 | 本地复现 | 论文值 | 相对误差 | 结果 |")
     A("|---|---:|---:|---:|---|")
-    for c in rcp["comparisons"]:
-        if isinstance(c["local"], list):
-            A(f"| {c['metric']}（模值） | {', '.join(f'{v:.5f}' for v in c['local'])} A | {', '.join(f'{abs(v):.5f}' for v in c['published'])} A | 最大 {c['max_relative_error']*100:.4f}% | {'PASS' if c['pass'] else 'FAIL'} |")
+    rcp = lit.get("reproduction") or {}
+    for c in rcp.get("comparisons") or []:
+        if isinstance(c.get("local"), list):
+            A(f"| {c.get('metric')}（模值） | {', '.join(f'{float(v):.5f}' for v in c.get('local', []))} A | {', '.join(f'{abs(float(v)):.5f}' for v in c.get('published', []))} A | 最大 {_fmt(float(c.get('max_relative_error', 0.0)) * 100, '.4f')}% | {'PASS' if c.get('pass') else 'FAIL'} |")
         else:
-            A(f"| {c['metric']} | {c['local']*1e3:.6f} mW | {c['published']*1e3:.4f} mW | {c['relative_error']*100:+.4f}% | {'PASS' if c['pass'] else 'FAIL'} |")
+            A(f"| {c.get('metric')} | {_fmt(float(c.get('local', 0.0)) * 1e3, '.6f')} mW | {_fmt(float(c.get('published', 0.0)) * 1e3, '.4f')} mW | {_fmt(float(c.get('relative_error', 0.0)) * 100, '+.4f')}% | {'PASS' if c.get('pass') else 'FAIL'} |")
     A()
     A("**原文不一致与约定**：论文方案 2 正文打印电流 (-0.5,-0.5,1) A 与自身 Zcoil 相乘得 1.0310 mW，而报告 0.8726 mW；用论文 B2 矩阵按式 (6) 求解得 [0.5,-1.0,0.5] A 与 0.87260 mW。要复现论文毫瓦值还需乘 0.5 因子并排除 1e9 Ω 源支路损耗；论文未明确说明该相量约定，本报告将其标为“复现所需经验约定”，不宣称为论文明确约定。详见 `artifacts/literature/reproduction_xie2026.md`。")
     A()
     A("## 6. 仿真数据工厂、域扩展、拟合与主动学习")
     A()
-    A(f"SQLite `databases/simulation_factory.sqlite`：{summary['samples']} 条样本 / {summary['runs']} 次运行；L1 Dowell 24 条（`UNASSIGNED`，不参与模型拟合）；L2 FEMM DC 2D {n_femm_runs} 条 = 模型数据 {n_l2_model} 条（FIT {summary['by_split'].get('FIT', 0)}、VAL {summary['by_split'].get('VAL', 0)}、TEST {summary['by_split'].get('TEST', 0)}、VERIFY {summary['by_split'].get('VERIFY', 0)}、VERIFY2 {summary['by_split'].get('VERIFY2', 0)}）+ N=20 布局扫描 {n_layout} 条。全部 {n_femm_runs} 次 L2 运行 PASSED/收敛，最大 KCL 相对残差 {max_kcl:.2e}。")
+    counts = db.get("counts") or {}
+    by_split = db.get("by_split") or {}
+    by_tier = db.get("by_tier") or {}
+    n_layout = by_split.get("LAYOUT_SCAN", 0)
+    n_l2 = l2.get("n_samples", 0)
+    n_l2_model = max(0, n_l2 - n_layout)
+    A(f"SQLite `databases/simulation_factory.sqlite`（存在={db.get('exists')}，integrity_check={db.get('integrity')}，OK={db.get('integrity_ok')}）：{counts.get('samples')} 条样本 / {counts.get('runs')} 次运行；L1 Dowell {by_tier.get('L1_DOWELL', 0)} 条（`UNASSIGNED`，不参与模型拟合）；L2 FEMM DC 2D {n_l2} 条 = 模型数据 {n_l2_model} 条（FIT {by_split.get('FIT', 0)}、VAL {by_split.get('VAL', 0)}、TEST {by_split.get('TEST', 0)}、VERIFY {by_split.get('VERIFY', 0)}、VERIFY2 {by_split.get('VERIFY2', 0)}）+ N=20 布局扫描 {n_layout} 条。L2 运行 PASSED {l2.get('passed_count')}/{n_l2}、收敛 {l2.get('converged_count')}/{n_l2}（动态读取），最大 KCL 相对残差 {_fmt(l2.get('max_kcl_residual_rel'), '.2e')}。")
     A()
-    A("**本轮发现并修复的模型/域问题**：")
-    A("1. 旧适用域对训练中恒定的特征（std=0）用 1.0 代替标准差，导致 pitch_y 从 1.2 外推到 1.4 仍被判“域内”；现改用特征幅值相关的有效尺度下限，任何明显偏离恒定训练特征的点均判域外。")
-    A("2. 旧发布门禁不检查适用域：v002 在 VERIFY 上 0/5 点位于训练域内却因数值误差小可被发布；现门禁强制 TEST 与未触碰验证集域内覆盖率 100%，且 v002 被降为 `CANDIDATE`。")
+    A("**模型/域问题的代码层修复记录（V0.1.2；行业批注中未修复的历史数据问题见下方 known issues）**：")
+    A("1. 旧适用域对训练中恒定的特征（std=0）用 1.0 代替标准差，导致 pitch_y 从 1.2 外推到 1.4 仍被判“域内”；现改用特征幅值相关的有效尺度下限，并把原始几何/材料参数域（d、孔铜、孔长、inlet、pad 宽、铜厚、温度等）并入适用域：改变其中任一参数超出训练值即判域外。")
+    A("2. 旧发布门禁不检查适用域：v002 在 VERIFY 上 0/5 点位于训练域内却因数值误差小可被发布；现门禁强制 TEST 与未触碰验证集域内覆盖率 100%，且 v002 被降为 `CANDIDATE`（历史评估未被追溯改写）。")
     A("3. GPR 旧核噪声趋近 1e-8、长度尺度触上界，不确定度近似常数；现采用正则化 ARD RBF + 白噪声下限 1e-5，长度尺度边界 [0.3, 10]。")
-    A("4. 训练集最初只有 px∈{1.0,1.2}、py=1.2；通过 10 个训练族边界点（px=1.4、py=1.0；不包含 r3_staggered）做**有意域扩展**真实 FEMM 扫描，再训练 v003。")
+    A("4. 训练集最初只有 px∈{1.0,1.2}、py=1.2；通过 10 个训练族边界点（px=1.4、py=1.0；不包含 r3_staggered）做**有意域扩展**真实 FEMM 扫描。")
+    A("5. V0.1.1 的 VERIFY2 第 2 点与 VERIFY 第 5 点物理设计重复；V0.1.2 已替换为新的 r3_staggered 设计 (3×4, staggered, 1.2×1.0 mm) 并加入跨 split 物理签名重复拦截（`run_femm_job` 默认拒绝跨 split 重复），重建后 DB 重复组数应为 0。")
+    A("6. `run_simulation_factory.py --fresh` 现在默认先把旧 DB、模型目录和 data_factory 输出移入 `artifacts/archive/<UTC时间戳>_fresh/` 并写 SHA-256 清单，再重建，避免不可逆删除历史证据。")
+    A("7. 主动学习候选池从 DB 动态排除 TEST/VERIFY/VERIFY2 族，修正零方差特征标准化，并优先覆盖不同几何族与节距分层。")
     A()
-    A("| 版本 | 选择模型 | 原始 TEST（4 点，r3_staggered 族） | 未触碰 VERIFY2（5 点，模型冻结后） | 域覆盖/门禁 | 状态 |")
-    A("|---|---|---|---|---|---|")
-    A(f"| v001 | {m1['selected_model_type']} | R²={m1['test_metrics']['r2']:.4f}, MAPE={m1['test_metrics']['mape_pct']:.2f}% | — | TEST 域内 | CANDIDATE |")
-    A(f"| v002 | {m2['selected_model_type']} | R²={m2['test_metrics']['r2']:.4f}, MAPE={m2['test_metrics']['mape_pct']:.3f}% | VERIFY-A: R²={verify_a_v2['metrics']['r2']:.4f} 但域内 {verify_a_v2['n_in_domain']}/{verify_a_v2['n_in_domain']+verify_a_v2['n_out_of_domain']} | VERIFY-A 域覆盖 {verify_a_v2['domain_coverage']:.1f} → 门禁 FAIL | CANDIDATE |")
-    A(f"| v003 | {m3['selected_model_type']} | R²={v3_test_m['r2']:.4f}, MAPE={v3_test_m['mape_pct']:.3f}%, max rel={v3_test_m['max_abs_rel_error_pct']:.3f}% | R²={v3_verify2_m['r2']:.4f}, MAPE={v3_verify2_m['mape_pct']:.3f}%, max rel={v3_verify2_m['max_abs_rel_error_pct']:.3f}% | TEST/VERIFY2 域覆盖均 1.0 → PASS | **RELEASED_RESEARCH**（仅研究代理） |")
+    A("| 版本 | 模型类型 | DB 状态（models 表） | TEST（predictions 复算） | 未触碰 VERIFY2（predictions 复算） | VERIFY-A（信息性） | 门禁（复算） / 备注 |")
+    A("|---|---|---|---|---|---|---|")
+    for ver, e in sorted((models_info.get("models") or {}).items(), key=lambda kv: _version_key(kv[0])):
+        evs = e.get("evaluations") or {}
+        gate = e.get("gate") or {}
+        gate_pass = gate.get("pass")
+        reasons = gate.get("reasons") or []
+        if gate_pass:
+            gate_text = "PASS（TEST 与 VERIFY2 数值与域覆盖复算满足）"
+        elif not evs.get("verify2"):
+            gate_text = "N/A：缺少 VERIFY2 评估；" + "; ".join(reasons)
+        else:
+            gate_text = "FAIL：" + "; ".join(reasons)
+        if e.get("status") == "RELEASED_RESEARCH":
+            gate_text += "；仅研究代理，不是制造放行"
+        A(f"| {ver} | {e.get('model_type')} | `{e.get('status')}` | {_metrics_cell(evs.get('test'))} | {_metrics_cell(evs.get('verify2'))} | {_verify_cell(evs.get('verify'))} | {_md_cell(gate_text)} |")
     A()
-    A(f"- 主动学习第 1 轮（v001，6 个真实 FEMM 点）结果：预算 6，全部 PASSED，全部入库 FIT；其作用是把 v002 的 TEST 拟合从 R²={m1['test_metrics']['r2']:.4f} 提升到 {m2['test_metrics']['r2']:.4f}，但域外 VERIFY-A 暴露了适用范围问题，因此未发布 v002。")
-    A(f"- v003 在 VERIFY-A 上（信息性评估，不用于发布门禁）R²={verifyA_v3['metrics']['r2']:.4f}、MAPE={verifyA_v3['metrics']['mape_pct']:.3f}%、域内 {verifyA_v3['n_in_domain']}/{verifyA_v3['n_in_domain']+verifyA_v3['n_out_of_domain']}；在未触碰 VERIFY2 上全部 5 点在域内。")
-    A(f"- v003 训练参数覆盖：{json.dumps(dom_params, ensure_ascii=False)}。固定几何参数 d=0.30 mm、plating=25 µm、barrel length=1.6 mm、inlet=3.0 mm、pad width=4.0 mm、copper thickness=35 µm；模型**不覆盖**这些参数的缩放或改变（仅作为特征常量/未纳入适用域参数）。")
-    A(f"- 不确定度说明：v003 GPR 在 VERIFY2 上预测标准差约 {min(p['std'] for p in v3_verify2['predictions']):.4f}–{max(p['std'] for p in v3_verify2['predictions']):.4f}，实际绝对误差 {min(abs(p['actual']-p['predicted']) for p in v3_verify2['predictions']):.4f}–{max(abs(p['actual']-p['predicted']) for p in v3_verify2['predictions']):.4f}；区间偏保守，只用于主动学习探索和风险提示，不作为校准置信区间。")
-    A("- 适用范围与回退：超域（按 8 维特征范围及恒定特征有效尺度判断）不得用于设计决策，必须回退真实仿真；当前数据层级为 L2 DC 2D，不能用于 AC、温升或制造放行。")
+    A("> 上表 DB 状态列直接读取 `models.status`；指标列由 `evaluation*.json` 的逐点 predictions 用实际值/预测值复算（非硬编码），并与文件内 metrics 及 DB metrics 比对；门禁列使用复算指标与复算域内覆盖率。")
     A()
-    A(f"![parity]({_from_art(fig_parity)})")
-    A("")
-    A(f"![kgeom dataset]({_from_art(fig_kgeom)})")
-    A("")
-    A(f"![active learning]({_from_art(fig_active)})")
+    for r in active.get("rounds") or []:
+        if r.get("category") == "active_learning":
+            A(f"- 主动学习轮次 `{r.get('round_id')}`（模型 {r.get('model_version')}）：预算 {r.get('budget')}，选中 {r.get('selected_count')} 点，全部 PASSED={r.get('all_passed')}，全部入库 FIT={r.get('all_fit')}，不含 TEST 族={not r.get('test_family_hits')}，预算匹配={r.get('budget_ok')}。")
+        elif r.get("category") == "domain_expansion":
+            A(f"- 有意域扩展轮次 `{r.get('round_id')}`（模型 {r.get('model_version')}）：选中 {r.get('selected_count')} 点，全部 PASSED={r.get('all_passed')}，全部入库 FIT={r.get('all_fit')}，族={r.get('families')}，不含 TEST 族={not r.get('test_family_hits')}。")
+    rejected_parts: list[str] = []
+    for ver, e in sorted((models_info.get("models") or {}).items(), key=lambda kv: _version_key(kv[0])):
+        if e.get("status") == "RELEASED_RESEARCH":
+            continue
+        evs = e.get("evaluations") or {}
+        ve = evs.get("verify") or {}
+        v2e = evs.get("verify2") or {}
+        cov = ve.get("domain_recomputed")
+        cov2 = v2e.get("domain_recomputed")
+        if (cov is not None and cov < 1.0 - 1e-12) or (cov2 is not None and cov2 < 1.0 - 1e-12):
+            bits = []
+            if ve:
+                bits.append(f"VERIFY-A 域内 {ve.get('n_in_domain')}/{ve.get('n_predictions')}（R²={_fmt(_dget(ve, 'metrics_recomputed', 'r2'))}）")
+            if v2e:
+                bits.append(f"VERIFY2 域内 {v2e.get('n_in_domain')}/{v2e.get('n_predictions')}")
+            rejected_parts.append(f"{ver} 状态保持 {e.get('status')}：" + "，".join(bits))
+    if rejected_parts:
+        A("- 适用域门禁拒绝记录：" + "；".join(rejected_parts) + "。数值误差小不抵消域覆盖不足；旧模型未被追溯改成通过。")
+    target_ver = models_info.get("target_version")
+    target_entry = (models_info.get("models") or {}).get(target_ver) if target_ver else None
+    target_evals = (target_entry or {}).get("evaluations") or {}
+    v2_ev = target_evals.get("verify2") or {}
+    v_ev = target_evals.get("verify") or {}
+    meta = (target_entry or {}).get("metadata") or {}
+    if target_entry:
+        t_status = target_entry.get("status")
+        A(f"- 目标模型 {target_ver}（DB 状态 `{t_status}`）：VERIFY2 复算 R²={_fmt(_dget(v2_ev, 'metrics_recomputed', 'r2'))}、MAPE={_fmt(_dget(v2_ev, 'metrics_recomputed', 'mape_pct'), '.3f')}%、域内 {v2_ev.get('n_in_domain')}/{v2_ev.get('n_predictions')}（all_in_domain={v2_ev.get('all_in_domain')}）；VERIFY-A（信息性）R²={_fmt(_dget(v_ev, 'metrics_recomputed', 'r2'))}、域内 {v_ev.get('n_in_domain')}/{v_ev.get('n_predictions')}。")
+        A(f"- {target_ver} 训练参数覆盖（由 DB 训练样本汇总）：{json.dumps(meta.get('domain_param_ranges') or {}, ensure_ascii=False)}；恒定特征={meta.get('constant_features')}；训练折内固定几何参数=" + json.dumps({k: v[0] for k, v in (meta.get('training_param_values') or {}).items() if isinstance(v, list) and len(v) == 1}, ensure_ascii=False) + "。模型**不覆盖**这些固定参数的外推（原始参数域已并入适用域检查，改变孔铜/孔长/铜厚/温度等超出训练范围会被判域外并回退真实仿真），见 KI-05。")
+        if v2_ev.get("std_min") is not None:
+            A(f"- 不确定度说明：{target_ver} 在 VERIFY2 上预测标准差约 {_fmt(v2_ev.get('std_min'), '.4f')}–{_fmt(v2_ev.get('std_max'), '.4f')}，实际绝对误差 {_fmt(v2_ev.get('abs_error_min'), '.4f')}–{_fmt(v2_ev.get('abs_error_max'), '.4f')}；区间偏保守，只用于主动学习探索和风险提示，不作为校准置信区间。")
+    A("- 适用范围与回退：超域（V0.1.2 联合检查 8 维特征范围、零方差特征有效尺度及原始几何/材料参数域）不得用于设计决策，必须回退真实仿真；当前数据层级为 L2 DC 2D 固定 0 V 电极近似（代理模型 K_geom 目标），不能用于 AC、温升、耦合模型或制造放行。")
     A()
+    if figures.get("parity"):
+        A(f"![parity]({_from_art(root / str(figures['parity']), root)})")
+        A("")
+    if figures.get("kgeom"):
+        A(f"![kgeom dataset]({_from_art(root / str(figures['kgeom']), root)})")
+        A("")
+    if figures.get("active"):
+        A(f"![active learning]({_from_art(root / str(figures['active']), root)})")
+        A("")
+    if figure_errors:
+        A(f"- 图表生成问题：{'; '.join(figure_errors)}")
+        A()
     A("**由审计/数据导出的下一轮工作**：扩展未覆盖的几何参数（d、孔铜、inlet、pad width）需新增独立特征和分层扫描；增加更多几何族并让 TEST/VERIFY2 分属不同未见族；对主动学习采用空间填充/分层采集（上一轮 6 点均集中在 px=1.0）；将 AC/3D 与实测转入 Maxwell/L4 流程。")
     A()
-    A("## 7. 20 个并行子代理审计与本轮已整合修复")
+    A("## 7. V0.1.2 新增能力与 GitHub 开源资料结合")
     A()
-    A("本轮共启动 20 个只读子代理，全部返回；未让子代理写文件，所有修改由主会话复核后实施：")
+    A("- **耦合孔壁电阻原型**：`src/planarmag/solvers/femm/coupled.py` 用多端口导纳提取（入口 + N 个孔，N+1 次 FEMM 求解）串联集总 R_b 求解电流分配；3×3 coupon 与两个 N=20 代表布局均通过 KCL/能量守恒/直接 FEMM 复验。旧固定 0 V 模型给出的是偏高的总损耗/电流集中上界；耦合模型结果与旧代理模型目标 K_geom 不可混用。证据：`artifacts/data_factory/femm_coupled_probe/`。")
+    A("- **网格细化与并发保护**：`run_mesh_convergence` 同时细化块网格与孔圆弧最大角度（默认由 12° 逐档减半），记录节点/单元数并检查单调增长与 `mesh_refinement_effective`；`FemmSession` 增加跨进程文件锁。4 档真实 FEMM 节点 4449→5603→7756→12335，最细两档 K_geom 变化约 3.27e-5。")
+    A("- **磁芯损耗基础模块**：`analytical/core_loss.py` 实现经典 Steinmetz、iGSE（闭合周期分段线性 B(t)）与 log 空间参数拟合；仅数值/解析工具，**未内置任何真实材料参数**，未做工程校准。")
+    A("- **绕组与几何扩展**：`winding/synthesis.py` 提供 block/interleaved/custom 层序→合法 `ConnectionGraph` 综合并可转 Dowell 箔层；`geometry/spiral.py` 提供矩形/45° 倒角平面螺旋几何、自交检查、中心线长度与理想直流电阻（无圆弧圆角/端接/过孔项）。")
+    A("- **Maxwell / PLECS 适配器**：Maxwell 侧核对 `ansys.aedt.core 1.9.0` API 并在非 GUI 会话中实际开启/关闭 AEDT 2026 R1（未建模、未求解）；PLECS 侧只读探测到 4.7.5 安装与注册表 RPC 已启用（端口 1080），但当前无监听，未发起网络调用或仿真。两者真实求解均仍为 UNVERIFIED。")
+    A(f"- **KiCad 10.0.3 研究板**：重做同网络 F.Cu/B.Cu 互连、入口 SMD 焊盘与板框/丝印后，实际 DRC `violations={kicad.get('violation_count')}`、`unconnected={kicad.get('unconnected_count')}`、`drc_clean={kicad.get('drc_clean')}`；研究板仍标 NOT FOR FABRICATION，不代表制造放行。")
+    A("- **CI 与独立审计**：新增 `.github/workflows/ci.yml` 与 `scripts/run_ci_checks.py`（仅离线子集，不把 FEMM/KiCad 等本机求解器算作 CI 通过）；新增 `scripts/audit_delivery.py` 对 DB、跨 split 重复、FEMM 原始文件/KCL、模型指标、清单与 DRC 做独立只读复算。")
+    A("- **GitHub 开源资料结合**：`docs/research/README.md` 及三份分领域调研文档核对 40 余条仓库调研记录（跨文档有重叠；许可证、commit、源码/文档事实）；采用了 `ansys.aedt.core` 1.9 API 边界、MAS/MKF 平面/箔片模型与数据模型、PLECS 官方 RPC 说明等设计参考，具体本地模块均为原创实现，未复制 GPL/无许可证代码。")
     A()
-    A("| 方向 | 关键发现 | 本轮处理 |")
-    A("|---|---|---|")
-    A("| Dowell 审计 | 大 Δ 分支漏乘 Δ；层解析高 Δ 溢出/相消；R_dc 用错 ρ；缺校验 | 已修复并由高 Δ/变 ρ 测试覆盖 |")
-    A("| 物理解析审计 | 非有限/负值可传播；温度模型缺边界；正弦系数 4.44 不精确；并联密度未考虑 S | 已加严格校验；改用 √2π；密度函数支持 sharing_factor |")
-    A("| 绕组图审计 | 空绕组/缺端子/默认极性漏报；反并联误分类；三匝闭环误报；via 标签误判短路 | 检查器重写并新增 7 个测试；现在区分短路环、并联极性/匝数、标签冲突、非法字段 |")
-    A("| 拟合/域审计 | v002 的 VERIFY 在旧门禁下未检查域覆盖（按修复后尺度为 0/5 域内）仍可能发布；GPR 不确定度失真；TEST 覆盖未检查 | 修复零方差域缺陷；新门禁要求域覆盖 100%；GPR 正则化；VERIFY2 未触碰评估 |")
-    A("| FEMM 审计 | 单一 KCL 不能证明网格收敛；温度字段未联动 ρ；节点数未记录 | 节点/单元数入 run；ρ(T) 联动；4 档网格收敛研究（0.00002 相对变化） |")
-    A("| 几何/优化审计 | 约束过滤无淘汰；目标冗余；DRC 缺 pad/antipad 默认检查；分支越界 | 加入不可行候选（8 个被淘汰）；Pareto 改 3 目标（10 点）；DRC/多边形板边/分支边界修复 |")
-    A("| KiCad 审计 | 过孔未连接、走线压板边、丝印过小导致 DRC 25 违规/18 未连接 | 已确认根因并明确失败；未修成“假通过”；作为下一轮研究板布线改进项 |")
-    A("| Maxwell/PLECS | 接口存在但未实测；PLECS 官方文档提示 RPC 默认关闭 | 仍标 UNVERIFIED；不生成任何伪造结果 |")
-    A("| 文献/安全审计 | 证据分类、原文不一致、报告路径/清单哈希、DRC 易误读 | 证据类型细化；报告如实说明；清单自校验（见下）；DRC 单独标 `drc_clean=False` |")
+    A("## 8. 20 个并行子代理任务与整合记录（V0.1.2）")
     A()
-    A("尚未在本轮整合的审计建议（记录为后续）：GeometrySpec→求解器统一 deck、任务状态持久化、数据表 upsert/WAL 细节、均匀化/自适应解析改进模型、真实 Maxwell/PLECS 运行、更系统的主动学习空间填充策略测试。")
+    A("本轮重新启动 20 个并行通用子代理（全部返回；其中耦合模型代理进行 1 次追加 N=20 代表布局实跑），可核验记录见 `artifacts/validation/subagent_audit.json`（launched=20, returned=20）。所有改动由主会话逐一复核并纳入全流程重跑：")
     A()
-    A("## 8. 自动化测试与验收证据")
+    A("| # | 子代理任务 | 整合结果 |")
+    A("|---:|---|---|")
+    A("| 1 | 原始几何/材料参数适用域 | 并入 features/fitting，外推 plating=18µm/barrel=2.4mm/copper=70µm 均判域外 |")
+    A("| 2 | VERIFY2 重复修复 + 去重拦截 | 替换重复点；`run_femm_job` 拒绝跨 split 物理重复 |")
+    A("| 3 | 重建前自动归档 | `experiments/archive.py` + `--fresh` 归档并写 SHA-256 清单 |")
+    A("| 4 | KiCad 连通与 DRC | 研究板真实 DRC 0 违规/0 未连接（仍非制造放行） |")
+    A("| 5 | FEMM 网格/圆弧细化 | 节点/单元单调增长；增加 FemmSession 跨进程锁 |")
+    A("| 6 | 耦合孔壁电阻原型 | 多端口导纳 + R_b 联立；3×3 与 N=20 两布局实跑通过 |")
+    A("| 7 | N=20 非均流损耗预算 | 固定 0 V 上界（0.793–1.086 W）与评估脚本/JSON |")
+    A("| 8 | 动态报告与图题修正 | V01-01..20 与已知问题动态计算；修正 v002 误导图题 |")
+    A("| 9 | Steinmetz/iGSE 磁芯损耗 | `analytical/core_loss.py` + 17 项测试（无材料库） |")
+    A("| 10 | 绕组层序综合 | `winding/synthesis.py` + 连接图检查闭环 |")
+    A("| 11 | GitHub 平面磁件资料 | `docs/research/github_planar_sources.md` |")
+    A("| 12 | GitHub Maxwell/PLECS 资料 | `docs/research/github_maxwell_plecs_sources.md` |")
+    A("| 13 | GitHub FEMM/Dowell/损耗资料 | `docs/research/github_femm_loss_sources.md` |")
+    A("| 14 | Maxwell/PyAEDT 适配器 | 非 GUI 会话探测通过；28 项离线测试；无真实求解 |")
+    A("| 15 | PLECS 适配器 | 只读探测 RPC 配置；15 项离线测试；无真实调用 |")
+    A("| 16 | V0.1.1 独立证据审计 | `docs/reviews/v011_independent_audit.md`（暴露重复/域/网格/清单问题） |")
+    A("| 17 | 独立交付审计脚本 | `scripts/audit_delivery.py` + 15 项测试 |")
+    A("| 18 | 离线 CI | `.github/workflows/ci.yml` + `scripts/run_ci_checks.py` |")
+    A("| 19 | 主动学习防泄漏/分层 | 动态排除 held-out 族、修正零方差标准化 |")
+    A("| 20 | 矩形平面螺旋几何 | `geometry/spiral.py` + 24 项测试 |")
     A()
-    if test_summary.get("available"):
-        A(f"- `python -m unittest discover -s tests -v`：**Ran {test_summary.get('ran')} tests in {test_summary.get('seconds')} s，{'OK' if test_summary.get('ok') else 'FAILED'}**；跳过 {test_summary.get('skipped')} 项。日志：`{test_summary.get('log')}`。")
+    A("未在本轮整合的建议保留为后续：GeometrySpec→求解器统一 deck、任务状态持久化、真实 Maxwell 3D/PLECS 运行、L4 实验校准、带真实材料数据的磁芯损耗模型，以及在全部 12 个 N=20 布局上重跑耦合模型。")
+    A()
+    A("## 9. 自动化测试与验收证据")
+    A()
+    if tests.get("available"):
+        verdict = "OK" if tests.get("status") == STATUS_VERIFIED else ("FAILED" if tests.get("status") == STATUS_FAILED else "UNVERIFIED/格式不完整")
+        A(f"- `python -m unittest discover -s tests -v`：**Ran {tests.get('ran')} tests in {tests.get('seconds')} s，{verdict}**；通过行 {tests.get('passed_lines')}，结果行 {tests.get('result_lines')}，跳过 {tests.get('skipped')} 项；Ran/OK 格式完整={tests.get('complete_format')}；失败测试={tests.get('failed_tests') or '无'}；原因={tests.get('reason') or '无'}。日志：`{tests.get('log')}`。")
     else:
-        A("- 未找到 `artifacts/test_log.txt`；请先运行测试脚本。")
-    A("- 测试覆盖：解析公式与严格校验、Dowell 高 Δ/变 ρ/谐波、17 个绕组图场景、几何与 DRC、15 个协议对象 JSON Schema、真实 FEMM 求解 + 网格收敛 + 温度、SQLite 搜索、无泄漏检查、域检测（含零方差回归测试）、门禁、模型回滚、KiCad 无界面创建/回读、文献目录/复现。")
-    A("- 交付清单由 `scripts/build_report.py` 在报告和验证记录写完后重新生成并逐文件复核 SHA-256；验证结果在 `artifacts/validation/delivery_manifest_verification.json`。")
+        A("- 未找到 `artifacts/test_log.txt`（UNVERIFIED）；不认作通过。")
+    A("- 测试覆盖：V0.1 全部既有测试（解析公式与校验、Dowell、绕组图、几何、协议 Schema、真实 FEMM、SQLite/门禁/回滚、KiCad、文献/复现）+ V0.1.2 新增离线/集成测试（原始参数域、跨 split 去重、归档、KiCad DRC 清零、网格/圆弧细化、耦合孔壁电阻、非均流预算、动态报告、核心损耗、绕组综合、螺旋几何、Maxwell/PLECS 适配器、审计脚本、主动学习策略、CI 子集）。")
+    key_total = len(ctx.get("key_paths") or []) if isinstance(ctx.get("key_paths"), list) else "n/a"
+    A(f"- 交付清单由 `scripts/build_report.py` 在报告和验证记录写完后按 `deliverable` 全量列表（{key_total} 个路径：源码、测试、文档、知识库、数据库、Schema 及含 FEMM 原始 .fec/.anc 在内的 artifacts）逐文件计算 SHA-256 并立即复核；`artifacts/archive/**`（历史快照）、清单自身、`delivery_manifest_verification.json` 与 `independent_audit.json` 有意排除在清单递归之外并记录在文档中。复核结果写入 `artifacts/validation/delivery_manifest_verification.json`，缺失或不匹配时脚本以非零退出。")
     A("")
-    A("## 9. 未实现、未验证与阻塞事项")
+    A("## 10. 未实现、未验证与阻塞事项")
     A()
-    A("- Maxwell 3D/涡流实跑：**UNVERIFIED**（仅 PyAEDT 接口探测与未执行脚手架）。")
-    A("- PLECS 整机仿真：**UNVERIFIED**（仅只读模型头；RPC 方案需在用户授权下实测）。")
+    A(f"- Maxwell 3D/涡流实跑：**UNVERIFIED**（capability status={_dget(cap, 'maxwell', 'status')}，live_solve_executed={_dget(cap, 'maxwell', 'live_solve_executed')}；仅 PyAEDT 接口探测与未执行脚手架）。")
+    A(f"- PLECS 整机仿真：**UNVERIFIED**（capability status={_dget(cap, 'plecs', 'status')}，live_simulation_executed={_dget(cap, 'plecs', 'live_simulation_executed')}；仅只读模型头；RPC 方案需在用户授权下实测）。")
     A("- FEMM AC 涡流损耗：**未实现**（FEMM 当前只做 DC 2D 电流场）；高频 AC 需 Maxwell 或经基准验证的 2D/2.5D 解析模型。")
-    A("- 实验 L4：**为空**；无测量、温升、阻抗曲线、制造偏差；无实验校准。")
-    A("- TEST 与 VERIFY2 同为未见族 `r3_staggered`，属于同族不同参数点；它们在训练/选择中未使用，但不等同于两个完全不同的未见几何族。")
-    A("- v003 的适用域只含固定的 d/plating/L/inlet/pad/copper-thickness 几何；模型不覆盖这些维度的外推；特征中 `inlet_over_width` 恒定，未作为几何域变量。")
-    A("- KiCad 研究板 DRC 仍有 25 违规/18 未连接（DRC 未通过），无制造 Gerber/钻孔发布包。")
+    l4_samples = sum(int(n or 0) for t, n in by_tier.items() if str(t).upper().startswith("L4"))
+    A(f"- 实验 L4：DB 中 L4 样本数 = {l4_samples}；无测量、温升、阻抗曲线、制造偏差；无实验校准。")
+    ki02 = next((i for i in known_issues if i.get("id") == "KI-02"), {})
+    ki02m = ki02.get("measured") or {}
+    A(f"- VERIFY2 验证集：DB 样本数 {ki02m.get('db_verify2_samples')}，评估预测点数 {ki02m.get('evaluation_predictions')}，与 TEST 共享几何族 {ki02m.get('shared_test_verify2_groups')}，与其它 split 物理重复组数 {ki02m.get('verify2_overlap_duplicate_groups')}（见 KI-02）。")
+    ki01 = next((i for i in known_issues if i.get("id") == "KI-01"), {})
+    ki01m = ki01.get("measured") or {}
+    dup_lines = []
+    for g in ki01m.get("groups") or []:
+        mem = "、".join(f"{m.get('sample_id')}({m.get('split')})" for m in (g.get("members") or []))
+        dup_lines.append(f"[{', '.join(g.get('splits') or [])}] {mem}（same_target={g.get('same_target')}）")
+    cross_dup_n = int(ki01m.get("cross_split_group_count", 0) or 0)
+    dup_tail = "该数据问题未修复，仅记录（KI-01）。" if cross_dup_n else "V0.1.2 数据重建后跨 split 物理重复组数为 0，KI-01 置为 CLOSED。"
+    A(f"- DB 跨 split 物理重复设计：{cross_dup_n} 组（总重复组 {ki01m.get('duplicate_group_count', 0)}）；" + ("；".join(dup_lines) if dup_lines else "无") + f"。{dup_tail}")
+    A("- 损耗结论口径：旧固定 0 V 电极的 12 布局评估是保守上界（S 3.305–4.527，66.64 A/20°C 孔壁 0.793–1.086 W，0/12 满足 0.25 W）；耦合孔壁电阻模型仅在 2 个 N=20 代表布局（+1 个 3×3）实跑，给出 S 1.2145–1.5036、0.291–0.361 W（0/2 满足 0.25 W），排序不变但旧模型高估 K_geom 约 20–25%。尚未对全部 12 个 N=20 布局、全部 46+ 模型 coupon 做耦合求解，未做耦合网格/温度敏感性研究，代理模型也未在耦合目标上重训。")
+    A("- 新增能力边界：`core_loss.py` 无真实材料参数库；`winding/synthesis.py` 仅拓扑，不含几何/绝缘/端接净空；`geometry/spiral.py` 仅平角/45° 倒角，无圆弧圆角/DRC/CAM；Maxwell 仅非 GUI 会话探测通过、未建模未求解；PLECS 仅只读探测，RPC 端口未监听、未实际调用；无 L4 测量。")
+    if target_entry and meta:
+        A(f"- {target_ver} 的适用域只含固定几何参数（d={', '.join(str(v) for v in meta.get('training_param_values', {}).get('finished_diameter_mm', []))} mm 等）；恒定特征={meta.get('constant_features')}；模型不覆盖这些维度的外推（KI-05）。")
+    A(f"- KiCad 研究板 DRC：drc_clean={kicad.get('drc_clean')}，{kicad.get('violation_count')} 违规/{kicad.get('unconnected_count')} 未连接（DRC {'通过' if kicad.get('drc_clean') else '未通过'}），无制造 Gerber/钻孔发布包（KI-04）。")
     A("- 800 V+ 高压/安规/绝缘/局部放电/热/磁饱和：未做；一律 NOT_RELEASED。")
     A()
-    A("## 10. 复现命令")
+    A("## 11. 动态验收检查与已知问题（自动生成）")
+    A()
+    A(f"- 版本：`pyproject.toml`={version_info.get('pyproject_version')}，`__init__.py`={version_info.get('init_version')}，一致={version_info.get('consistent')}。")
+    A(f"- 验收汇总：VERIFIED {len(checks_summary['verified'])} 项，FAILED {len(checks_summary['failed'])} 项，UNVERIFIED {len(checks_summary['unverified'])} 项；总体（已执行范围）= `{overall_status}`；硬件/制造状态 = `NOT_RELEASED`。")
+    A("- 每项状态由实际文件/数据库/测试日志/模型评估记录动态计算；已知问题即使未修复也列在下方，不声称已修复。")
+    A()
+    A("| ID | 状态 | 验收项 | 实测值（自动） | 证据 |")
+    A("|---|---|---|---|---|")
+    for c in checks:
+        A(f"| {c.get('id')} | {c.get('status')} | {_md_cell(c.get('requirement'))} | {_md_cell(c.get('measured_summary'))} | {_md_cell(c.get('evidence'))} |")
+    A()
+    A("### 已知问题（数据/范围限制；未声称已修复）")
+    A()
+    A("| ID | 状态 | 严重度 | 问题 | 实测值 | 说明 |")
+    A("|---|---|---|---|---|---|")
+    for issue in known_issues:
+        measured = json.dumps(issue.get("measured") or {}, ensure_ascii=False, sort_keys=True)
+        A(f"| {issue.get('id')} | {issue.get('status')} | {issue.get('severity')} | {_md_cell(issue.get('title'))} | {_md_cell(measured)} | {_md_cell(issue.get('note'))} |")
+    A()
+    A("主要入口：`README.md`、`docs/architecture/`、`schemas/`、`projects/BENCHMARK-001/`、`databases/`、`artifacts/V0_1_RUN_REPORT.md`、`artifacts/DELIVERY_MANIFEST.json`。")
+    A()
+    A("## 12. 复现命令")
     A()
     A("```powershell")
     A("cd PlanarMag-Design-OS")
@@ -311,129 +3474,274 @@ def main() -> int:
     A("python scripts/run_v01_benchmark.py")
     A("python scripts/run_literature_learning.py")
     A("python scripts/run_capability_checks.py")
-    A("python scripts/run_simulation_factory.py --fresh --budget 6")
+    A("python scripts/run_simulation_factory.py --fresh --budget 6   # 默认先归档旧 DB/模型/data_factory 到 artifacts/archive/")
     A("python scripts/export_schemas.py")
     A("python -m unittest discover -s tests -v")
     A("python scripts/build_report.py")
+    A("python scripts/assess_n20_loss_budget.py")
+    A("python scripts/assess_n20_coupled_loss.py")
+    A("python scripts/audit_delivery.py")
+    A("python scripts/run_ci_checks.py                              # 离线子集，与 GitHub Actions 相同")
     A("python scripts/run_all_checks.py")
     A("```")
     A()
-    A("主要入口：`README.md`、`docs/architecture/`、`schemas/`、`projects/BENCHMARK-001/`、`databases/`、`artifacts/V0_1_RUN_REPORT.md`、`artifacts/DELIVERY_MANIFEST.json`。")
-    report_path = art / "V0_1_RUN_REPORT.md"
-    write_text(report_path, "\n".join(L) + "\n")
+    return "\n".join(L) + "\n"
 
-    # ---------------- validation record ----------------
-    checks = [
-        {"id": "V01-01", "requirement": "本机工具/版本/接口与已有资源检查（只读）", "status": "VERIFIED", "evidence": "artifacts/capability/capability_report.json"},
-        {"id": "V01-02", "requirement": "独立 Git 项目及基础目录", "status": "VERIFIED", "evidence": "PlanarMag-Design-OS/.git; pyproject.toml; src/planarmag"},
-        {"id": "V01-03", "requirement": "15 个统一协议对象 + JSON Schema", "status": "VERIFIED", "evidence": "schemas/index.json; tests/test_protocol_models.py"},
-        {"id": "V01-04", "requirement": "L0 理论引擎（公式、单位、输入校验、温度耦合、反推）", "status": "VERIFIED", "evidence": "artifacts/benchmark-001/reference_via_point.json; tests/test_analytical.py"},
-        {"id": "V01-05", "requirement": "绕组连接图检查（开路/短路环/极性/并联/标签/非法字段）", "status": "VERIFIED", "evidence": "tests/test_winding_graph.py (17 tests); src/planarmag/winding/graph.py"},
-        {"id": "V01-06", "requirement": "参数化过孔阵列、出线几何、DRC 辅助与 2D 图", "status": "VERIFIED", "evidence": "artifacts/benchmark-001/*.png; artifacts/benchmark-001/copper_exit_variants.json; tests/test_geometry.py"},
-        {"id": "V01-07", "requirement": "过孔扫描与多目标 L0 筛选（含约束淘汰、3 目标 Pareto）", "status": "VERIFIED_L0_ONLY", "evidence": "artifacts/benchmark-001/via_optimization_candidates.csv; via_pareto_front.csv; optimization_result.json"},
-        {"id": "V01-08", "requirement": "Dowell 1-D 闭式 + 层解析（高 Δ 稳定、ρ 一致、谐波/扫描）", "status": "VERIFIED_L1_ONLY", "evidence": "tests/test_dowell.py (8 tests); artifacts/benchmark-001/dowell_sequence_screen.csv"},
-        {"id": "V01-09", "requirement": "真实外部求解器：FEMM 2D DC 电流场 58 个 L2 运行（46 模型数据 + 12 布局扫描）", "status": "VERIFIED", "evidence": "databases/simulation_factory.sqlite; artifacts/data_factory/; tests/test_femm_integration.py"},
-        {"id": "V01-10", "requirement": "Maxwell/PLECS/KiCad 接口检查（不把接口存在当求解成功）", "status": "VERIFIED_WITH_UNVERIFIED_LIVE_RUNS", "evidence": "KiCad headless build+DRC executed (DRC not clean: 25 violations/18 unconnected); Maxwell/PyAEDT interface detected, live solve NOT executed; PLECS installed, not executed"},
-        {"id": "V01-11", "requirement": "文献检索/编目/知识蒸馏/复现工作流", "status": "VERIFIED", "evidence": "databases/literature/catalog.jsonl; databases/knowledge/*.jsonl; artifacts/literature/reproduction_xie2026.md (REPRODUCED)"},
-        {"id": "V01-12", "requirement": "Simulation Data Factory + SQLite 结构化检索", "status": "VERIFIED", "evidence": "databases/simulation_factory.sqlite; artifacts/data_factory/data_factory_summary.json; tests/test_data_factory.py"},
-        {"id": "V01-13", "requirement": "物理修正拟合、分组 TEST、未触碰 VERIFY2、域覆盖门禁、模型版本/回滚", "status": "VERIFIED_RESEARCH_SURROGATE", "evidence": "artifacts/models/via-coupon-kgeom-dc/v003/evaluation.json; evaluation_verify2.json; artifacts/models/.../v001,v002 remain CANDIDATE"},
-        {"id": "V01-14", "requirement": "主动学习闭环 + 有意域扩展（真实 FEMM 入库→重训→独立验证）", "status": "VERIFIED_DC_2D_SCOPE", "evidence": "artifacts/data_factory/femm_active; femm_domain_expansion; artifacts/data_factory/data_factory_summary.json"},
-        {"id": "V01-15", "requirement": "FEMM 网格收敛研究与节点/单元统计", "status": "VERIFIED_DC_2D_SCOPE", "evidence": "artifacts/data_factory/femm_mesh_convergence/mesh_convergence_summary.json; tests/test_femm_integration.py; tests/test_femm_studies.py"},
-        {"id": "V01-16", "requirement": "BENCHMARK-001 N=20 真实 FEMM DC 2D 排列/节距扫描", "status": "VERIFIED_DC_2D_SCOPE", "evidence": "artifacts/data_factory/femm_layout_n20/n20_layout_scan_summary.json; tests/test_femm_studies.py"},
-        {"id": "V01-17", "requirement": "自动测试与验收证据", "status": "VERIFIED" if test_summary.get("ok") else "UNVERIFIED", "evidence": f"artifacts/test_log.txt; ran={test_summary.get('ran')}, skipped={test_summary.get('skipped')}"},
-        {"id": "V01-18", "requirement": "实际运行报告、验证记录与哈希自校验交付清单", "status": "VERIFIED", "evidence": "artifacts/V0_1_RUN_REPORT.md; artifacts/validation/V0_1_validation.json; artifacts/DELIVERY_MANIFEST.json; artifacts/validation/delivery_manifest_verification.json"},
-        {"id": "V01-19", "requirement": "20 个只读子代理审计/学习并整合关键修复", "status": "VERIFIED_READONLY_AUDIT_INTEGRATED", "evidence": "artifacts/V0_1_RUN_REPORT.md section 7; docs/architecture/status_matrix.md"},
-        {"id": "V01-20", "requirement": "Maxwell 3D/涡流实跑、PLECS 实跑、L4 实验校准、AC 涡流损耗、制造放行", "status": "UNVERIFIED_NOT_IMPLEMENTED", "evidence": "explicitly out of executed scope; no results fabricated"},
-    ]
-    validation = {
-        "target_id": "PM-DOS-V0.1.1-OPTIMIZATION",
-        "base_version": "0.1.0",
-        "revision": "0.1.1",
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "overall_status": "VERIFIED_FOR_EXECUTED_SCOPE_WITH_EXPLICIT_UNVERIFIED_ITEMS",
-        "hardware_release_status": "NOT_RELEASED",
-        "checks": checks,
-        "tests": test_summary,
-        "models": {m["version"]: {"status": m["status"], "model_type": m["model_type"]} for m in store.list_models(model_id=model_id)},
-        "model_scope": "research surrogate only, 2-D DC FEMM coupon fixed geometry; not AC/3D/thermal/manufacturing release",
-        "subagent_audit": {"launched": 20, "returned": 20, "mode": "read-only; main session applied and tested fixes"},
-        "unverified_or_not_implemented": [
-            "Maxwell 3D / eddy-current live solve and 3D scan",
-            "PLECS system simulation and real LLC waveform extraction",
-            "FEMM AC eddy-current winding loss (FEMM current-flow is DC 2-D only)",
-            "L4 measurements, thermal calibration, insulation/partial-discharge/EMC and hardware release",
-            "KiCad manufacturing release (research coupon DRC is not clean; no Gerber/drill release package)",
-            "Independent unseen geometry family beyond r3_staggered for VERIFY2; TEST and VERIFY2 share family but use disjoint parameters and neither is used for fitting/selection",
-            "Literature full-text distillation beyond 10 curated records; remaining catalog records are CATALOGED only",
-        ],
+
+# ---------------------------------------------------------------------------
+# validation document + markdown
+# ---------------------------------------------------------------------------
+def build_validation_document(
+    ctx: dict[str, Any],
+    checks: list[dict[str, Any]],
+    known_issues: list[dict[str, Any]],
+    overall_status: str,
+    key_paths: list[str] | None = None,
+) -> dict[str, Any]:
+    version_info = ctx.get("version") or {}
+    version = version_info.get("version") or "UNKNOWN"
+    tests = ctx.get("tests") or {}
+    models_info = ctx.get("models") or {}
+    db = ctx.get("db") or {}
+    kicad = ctx.get("kicad_drc") or {}
+    mesh = ctx.get("mesh") or {}
+    layout = ctx.get("layout") or {}
+    active = ctx.get("active_rounds") or {}
+    fac_cons = ctx.get("factory_consistency") or {}
+    dups = db.get("duplicates") or {}
+    checks_summary = summarize_checks(checks)
+
+    models_out: dict[str, Any] = {}
+    for ver, e in sorted((models_info.get("models") or {}).items(), key=lambda kv: _version_key(kv[0])):
+        evs = e.get("evaluations") or {}
+        models_out[ver] = {
+            "status": e.get("status"),
+            "model_type": e.get("model_type"),
+            "gate_pass": _dget(e, "gate", "pass"),
+            "gate_reasons": _dget(e, "gate", "reasons"),
+            "test_metrics_recomputed": _dget(evs.get("test"), "metrics_recomputed"),
+            "test_metrics_mismatches": _dget(evs.get("test"), "metric_mismatches"),
+            "verify2_metrics_recomputed": _dget(evs.get("verify2"), "metrics_recomputed"),
+            "verify2_metrics_mismatches": _dget(evs.get("verify2"), "metric_mismatches"),
+            "verify_metrics_recomputed": _dget(evs.get("verify"), "metrics_recomputed"),
+            "test_domain_coverage": _dget(evs.get("test"), "domain_recomputed"),
+            "verify2_domain_coverage": _dget(evs.get("verify2"), "domain_recomputed"),
+            "verify_domain_coverage": _dget(evs.get("verify"), "domain_recomputed"),
+            "verify2_n_in_domain": _dget(evs.get("verify2"), "n_in_domain"),
+            "verify2_n_predictions": _dget(evs.get("verify2"), "n_predictions"),
+            "leakage": e.get("leakage"),
+            "issues": e.get("issues"),
+        }
+
+    target_ver = models_info.get("target_version")
+    target_entry = (models_info.get("models") or {}).get(target_ver) if target_ver else None
+    meta = (target_entry or {}).get("metadata") or {}
+    l4_count = sum(int(n or 0) for tier, n in (db.get("by_tier") or {}).items() if str(tier).upper().startswith("L4"))
+    ki02 = next((i for i in known_issues if i.get("id") == "KI-02"), {})
+    ki02m = ki02.get("measured") or {}
+    root = Path(ctx.get("root") or ROOT)
+    key_paths = list(key_paths or ctx.get("key_paths") or build_key_paths(root, ctx))
+    missing_pre = [rel for rel in key_paths if rel not in GENERATED_DELIVERABLES and not (root / rel).is_file()]
+
+    dynamic_checks = {
+        "version": version_info,
+        "database": {
+            "exists": db.get("exists"),
+            "available": db.get("available"),
+            "integrity": db.get("integrity"),
+            "integrity_ok": db.get("integrity_ok"),
+            "tables": db.get("tables"),
+            "counts": db.get("counts"),
+            "by_tier": db.get("by_tier"),
+            "by_split": db.get("by_split"),
+            "l2": db.get("l2"),
+            "errors": db.get("errors"),
+        },
+        "duplicates": {
+            "duplicate_group_count": dups.get("duplicate_group_count"),
+            "cross_split_group_count": dups.get("cross_split_group_count"),
+            "within_split_group_count": dups.get("within_split_group_count"),
+            "train_eval_group_count": dups.get("train_eval_group_count"),
+            "verify2_overlap_group_count": dups.get("verify2_overlap_group_count"),
+            "same_target_cross_split_group_count": dups.get("same_target_cross_split_group_count"),
+            "groups": [
+                {"splits": g.get("splits"), "same_target": g.get("same_target"), "target_spread": g.get("target_spread"), "members": g.get("members")}
+                for g in (dups.get("groups") or [])
+            ],
+        },
+        "models": models_out,
+        "model_gate_status": models_info.get("status"),
+        "model_reasons": models_info.get("reasons"),
+        "model_consistency_issues": models_info.get("consistency_issues"),
+        "leakage_ok": models_info.get("leakage_ok"),
+        "kicad_drc": kicad,
+        "tests": {
+            k: tests.get(k)
+            for k in ("available", "log", "ran", "seconds", "ok", "status", "complete_format", "passed_lines", "result_lines", "skipped", "failed_tests", "final_line", "reason", "modules")
+        },
+        "mesh_convergence": {
+            "status": mesh.get("status"),
+            "levels": mesh.get("levels"),
+            "tolerance": mesh.get("tolerance"),
+            "reported_relative_change": mesh.get("reported_relative_change"),
+            "recomputed_relative_change": mesh.get("recomputed_relative_change"),
+            "mesh_converged_reported": mesh.get("mesh_converged_reported"),
+            "mesh_converged_recomputed": mesh.get("mesh_converged_recomputed"),
+            "issues": mesh.get("issues"),
+        },
+        "layout_scan": {
+            "status": layout.get("status"),
+            "n_candidates": layout.get("n_candidates"),
+            "n_passed_reported": layout.get("n_passed_reported"),
+            "ranking_count": layout.get("ranking_count"),
+            "passed_in_ranking": layout.get("passed_in_ranking"),
+            "db_layout_samples": layout.get("db_layout_samples"),
+            "max_kcl_residual_rel": layout.get("max_kcl_residual_rel"),
+            "leakage_into_training": layout.get("leakage_into_training"),
+            "issues": layout.get("issues"),
+        },
+        "active_rounds": active,
+        "factory_summary_consistency": fac_cons,
+        "manifest": {"key_files_total": len(key_paths), "preexisting_missing": missing_pre, "generated_by_this_run": sorted(GENERATED_DELIVERABLES)},
     }
-    val_dir = art / "validation"
-    write_json(val_dir / "V0_1_validation.json", validation)
-    vlines = [
-        "# PM-DOS V0.1.1 validation summary",
-        "",
-        f"- Overall (executed scope): **{validation['overall_status']}**",
-        "- Hardware / manufacturing release: **NOT_RELEASED**",
-        f"- Tests: {test_summary.get('ran')} ran, skipped {test_summary.get('skipped')}, OK={test_summary.get('ok')}",
-        "",
-        "| ID | Requirement | Status | Evidence |",
-        "|---|---|---|---|",
-    ]
-    for c in checks:
-        vlines.append(f"| {c['id']} | {c['requirement']} | {c['status']} | {c['evidence']} |")
-    vlines += ["", "## Explicitly UNVERIFIED / not implemented", ""] + [f"- {x}" for x in validation["unverified_or_not_implemented"]]
-    write_text(val_dir / "V0_1_validation.md", "\n".join(vlines) + "\n")
 
-    # ---------------- delivery manifest + self verification ----------------
-    key_paths = [
-        "README.md", "AGENTS.md", "pyproject.toml",
-        "docs/architecture/overview.md", "docs/architecture/status_matrix.md",
-        "docs/interfaces/module_contracts.md", "docs/interfaces/data_protocol.md",
-        "docs/theory/formulas.md", "docs/workflows/v01_loop.md", "docs/workflows/literature_and_data_factory.md", "docs/roadmap/roadmap.md",
-        "artifacts/V0_1_RUN_REPORT.md", "artifacts/test_log.txt",
-        "artifacts/capability/capability_report.json",
-        "artifacts/literature/catalog_summary.json", "artifacts/literature/literature_learning_summary.json", "artifacts/literature/reproduction_xie2026.json",
-        "artifacts/benchmark-001/benchmark_001_summary.json", "artifacts/benchmark-001/optimization_result.json",
-        "artifacts/benchmark-001/via_optimization_candidates.csv", "artifacts/benchmark-001/via_pareto_front.csv",
-        "artifacts/benchmark-001/via_scan_loss_vs_diameter.png", "artifacts/benchmark-001/pareto_via.png", "artifacts/benchmark-001/copper_exit_variants.png", "artifacts/benchmark-001/recommended_via_layout.png", "artifacts/benchmark-001/dowell_fr_scan.png",
-        "artifacts/data_factory/data_factory_summary.json", "artifacts/data_factory/model_versions.json",
-        "artifacts/data_factory/femm_mesh_convergence/mesh_convergence_summary.json",
-        "artifacts/data_factory/femm_layout_n20/n20_layout_scan_summary.json", "artifacts/data_factory/femm_layout_n20/n20_layout_scan.png",
-        "artifacts/data_factory/figures/model_v003_parity.png", "artifacts/data_factory/figures/femm_kgeom_dataset.png", "artifacts/data_factory/figures/active_learning_round.png",
-        "artifacts/models/via-coupon-kgeom-dc/v001/metadata.json",
-        "artifacts/models/via-coupon-kgeom-dc/v002/metadata.json", "artifacts/models/via-coupon-kgeom-dc/v002/evaluation_verify.json",
-        "artifacts/models/via-coupon-kgeom-dc/v003/metadata.json", "artifacts/models/via-coupon-kgeom-dc/v003/evaluation.json", "artifacts/models/via-coupon-kgeom-dc/v003/evaluation_verify.json", "artifacts/models/via-coupon-kgeom-dc/v003/evaluation_verify2.json",
-        "databases/literature/catalog.jsonl", "databases/knowledge/engineering_knowledge.jsonl", "databases/knowledge/literature_extractions.jsonl", "databases/simulation_factory.sqlite",
-        "schemas/index.json",
-        "artifacts/validation/V0_1_validation.json", "artifacts/validation/V0_1_validation.md",
+    unverified_items = [
+        f"Maxwell 3D / eddy-current live solve and 3D scan (capability live_solve_executed={_dget(ctx.get('capability'), 'maxwell', 'live_solve_executed')})",
+        f"PLECS system simulation and real LLC waveform extraction (capability live_simulation_executed={_dget(ctx.get('capability'), 'plecs', 'live_simulation_executed')})",
+        "FEMM AC eddy-current winding loss (FEMM current-flow is DC 2-D only)",
+        f"L4 measurements, thermal calibration, insulation/partial-discharge/EMC and hardware release (L4 samples in DB = {l4_count}; hardware release = NOT_RELEASED)",
+        f"KiCad manufacturing release (research coupon DRC drc_clean={kicad.get('drc_clean')}, violations={kicad.get('violation_count')}, unconnected={kicad.get('unconnected_count')}; no Gerber/drill release package)",
+        f"Independent unseen geometry family beyond r3_staggered for VERIFY2; TEST and VERIFY2 share family={ki02m.get('shared_test_verify2_groups')}; VERIFY2 points n={ki02m.get('evaluation_predictions')} (DB={ki02m.get('db_verify2_samples')}), VERIFY2-overlap duplicate groups={ki02m.get('verify2_overlap_duplicate_groups')}",
+        "Literature full-text distillation beyond curated records; remaining catalog records are CATALOGED only",
+        "Machine-readable subagent launch/return audit record is absent (V01-19 is UNVERIFIED; report section 7 is narrative only)",
     ]
-    files = {}
-    for relpath in key_paths:
-        p = ROOT / relpath
-        files[relpath] = {"exists": p.exists(), "size_bytes": p.stat().st_size if p.exists() else None, "sha256": sha256_file(p) if p.exists() and p.is_file() else None}
+
+    tests_out = {k: tests.get(k) for k in ("available", "log", "ran", "seconds", "ok", "status", "complete_format", "passed_lines", "result_lines", "skipped", "failed_tests", "final_line", "reason")}
+    tests_out["modules"] = tests.get("modules") or {}
+
+    return {
+        "target_id": f"PM-DOS-V{version}",
+        "version": version,
+        "base_version": ctx.get("base_version") or "0.1.0",
+        "revision": version,
+        "generated_at": _now(),
+        "overall_status": overall_status,
+        "hardware_release_status": "NOT_RELEASED",
+        "scope_statement": f"Only the executed scope of PM-DOS V{version} is assessed from repository evidence; no physical hardware, PCB fabrication, insulation, thermal or 800 V test is qualified. Hardware release status is NOT_RELEASED.",
+        "version_info": version_info,
+        "checks": checks,
+        "checks_summary": checks_summary,
+        "known_issues": known_issues,
+        "known_issues_open": [i["id"] for i in known_issues if i.get("status") == "OPEN"],
+        "dynamic_checks": dynamic_checks,
+        "tests": tests_out,
+        "models": models_out,
+        "model_scope": f"research surrogate only, 2-D DC FEMM coupon fixed geometry; target={target_ver}; not AC/3D/thermal/manufacturing release",
+        "model_target_metadata_summary": {
+            "target_version": target_ver,
+            "constant_features": meta.get("constant_features"),
+            "training_sample_count": meta.get("training_sample_count"),
+            "domain_param_ranges": meta.get("domain_param_ranges"),
+        },
+        "subagent_audit": {
+            "machine_readable_record": False,
+            "note": "No machine-readable subagent launch/return artifact found in repository; narrative only in report section 7. V01-19 is UNVERIFIED.",
+        },
+        "unverified_or_not_implemented": unverified_items,
+    }
+
+
+def render_validation_markdown(validation: dict[str, Any]) -> str:
+    version = validation.get("version") or "UNKNOWN"
+    cs = validation.get("checks_summary") or {}
+    tests = validation.get("tests") or {}
+    lines = [
+        f"# PM-DOS V{version} validation summary",
+        "",
+        f"- Generated (UTC): {validation.get('generated_at')}",
+        f"- Version: pyproject={_dget(validation, 'version_info', 'pyproject_version')}; __init__={_dget(validation, 'version_info', 'init_version')}; consistent={_dget(validation, 'version_info', 'consistent')}",
+        f"- Overall (executed scope): **{validation.get('overall_status')}**",
+        "- Hardware / manufacturing release: **NOT_RELEASED**",
+        f"- Checks: VERIFIED={len(cs.get('verified') or [])}, FAILED={len(cs.get('failed') or [])}, UNVERIFIED={len(cs.get('unverified') or [])}",
+        f"- Tests: available={tests.get('available')}, ran={tests.get('ran')}, skipped={tests.get('skipped')}, OK={tests.get('ok')}, status={tests.get('status')}, complete_format={tests.get('complete_format')}, reason={tests.get('reason') or 'none'}",
+        f"- Open known issues: {', '.join(validation.get('known_issues_open') or []) or 'none'}",
+        "",
+        "| ID | Requirement | Status | Measured | Evidence |",
+        "|---|---|---|---|---|",
+    ]
+    for c in validation.get("checks") or []:
+        lines.append(f"| {c.get('id')} | {_md_cell(c.get('requirement'))} | {c.get('status')} | {_md_cell(c.get('measured_summary'))} | {_md_cell(c.get('evidence'))} |")
+    lines += ["", "## Known issues (explicit; never marked fixed without data)", "", "| ID | Status | Severity | Issue | Measured | Note |", "|---|---|---|---|---|---|"]
+    for issue in validation.get("known_issues") or []:
+        measured = json.dumps(issue.get("measured") or {}, ensure_ascii=False, sort_keys=True)
+        lines.append(f"| {issue.get('id')} | {issue.get('status')} | {issue.get('severity')} | {_md_cell(issue.get('title'))} | {_md_cell(measured)} | {_md_cell(issue.get('note'))} |")
+    lines += ["", "## Explicitly UNVERIFIED / not implemented", ""] + [f"- {x}" for x in validation.get("unverified_or_not_implemented") or []]
+    lines += ["", f"Scope: {validation.get('scope_statement')}"]
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# main
+# ---------------------------------------------------------------------------
+def main() -> int:
+    root = Path(ROOT)
+    ctx = assess_repository(root)
+    store: SimulationStore | None = None
+    if (root / "databases" / "simulation_factory.sqlite").is_file():
+        try:
+            store = SimulationStore(root / "databases" / "simulation_factory.sqlite")
+        except Exception:
+            store = None
+    figures, figure_errors = generate_figures(root, ctx, store)
+    key_paths = build_key_paths(root, ctx, figures)
+    ctx["figures"] = figures
+    ctx["figure_errors"] = figure_errors
+    ctx["key_paths"] = key_paths
+    checks = build_validation_checks(root, ctx, key_paths)
+    ctx["checks"] = checks
+    overall_status = compute_overall_status(checks, ctx.get("known_issues") or [])
+
+    prev_manifest, _ = safe_json(root / MANIFEST_REL)
+    base_version = prev_manifest.get("base_version") if isinstance(prev_manifest, dict) and prev_manifest.get("base_version") else "0.1.0"
+    ctx["base_version"] = base_version
+
+    report_md = render_report_markdown(ctx, checks, ctx.get("known_issues") or [], overall_status, figures, figure_errors)
+    report_path = root / REPORT_REL
+    write_text(report_path, report_md)
+
+    validation = build_validation_document(ctx, checks, ctx.get("known_issues") or [], overall_status, key_paths)
+    val_json = root / VALIDATION_JSON_REL
+    val_md = root / VALIDATION_MD_REL
+    write_json(val_json, validation)
+    write_text(val_md, render_validation_markdown(validation))
+
+    version = (ctx.get("version") or {}).get("version") or "UNKNOWN"
+    files = build_manifest_entries(root, key_paths)
     manifest = {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": _now(),
         "project": "PlanarMag-Design-OS",
-        "version": "0.1.1",
-        "base_version": "0.1.0",
+        "version": version,
+        "base_version": base_version,
         "files": files,
     }
-    manifest_path = art / "DELIVERY_MANIFEST.json"
+    manifest_path = root / MANIFEST_REL
     write_json(manifest_path, manifest)
-    verification = {"verified_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "manifest": _rel(manifest_path), "checked": len(files), "missing": [], "mismatched": [], "status": "VERIFIED"}
-    for relpath, meta in files.items():
-        p = ROOT / relpath
-        if not p.exists():
-            verification["missing"].append(relpath)
-            continue
-        if meta["sha256"] and sha256_file(p) != meta["sha256"]:
-            verification["mismatched"].append(relpath)
-    if verification["missing"] or verification["mismatched"]:
-        verification["status"] = "FAILED"
+    verification = verify_manifest_entries(root, files)
+    verification.update({"verified_at": _now(), "manifest": _rel(manifest_path, root)})
+    verification_path = root / MANIFEST_VERIFICATION_REL
+    write_json(verification_path, verification)
+    print(f"Wrote {_rel(report_path, root)} validation, manifest + verification (version V{version}, overall={overall_status})")
+    print(
+        "checks:",
+        f"VERIFIED={len(validation['checks_summary']['verified'])}",
+        f"FAILED={len(validation['checks_summary']['failed'])}",
+        f"UNVERIFIED={len(validation['checks_summary']['unverified'])}",
+        "open_known_issues=",
+        validation.get("known_issues_open"),
+    )
+    print("tests:", validation["tests"].get("ran"), "status:", validation["tests"].get("status"), "manifest:", verification["status"], verification["checked"], "files")
+    if verification["status"] != STATUS_VERIFIED:
         raise RuntimeError(f"delivery manifest verification failed: {verification}")
-    write_json(val_dir / "delivery_manifest_verification.json", verification)
-    print("Wrote", _rel(report_path), "validation, manifest + verification")
-    print("tests:", test_summary.get("ran"), "OK:", test_summary.get("ok"), "manifest:", verification["status"], verification["checked"], "files")
     return 0
 
 

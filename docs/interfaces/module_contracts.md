@@ -66,13 +66,13 @@
 - 输入：`GeometrySpec`, `MaterialSpec`, `OperatingPoint`, `SimulationSpec`。
 - 输出：`SimulationResult`（几何/材料/工况版本、求解器/版本、设置、网格、频率、收敛、原始产物哈希）。
 - 必须支持分级：A 理想绕组；B 铜箔叠层；C 出线+过孔；D 完整端接/功率连接；E 电磁热联合；AC 铜损/电感矩阵/寄生电容可由不同求解器完成。
-- V0.1 状态：`INTERFACE_AVAILABLE_NOT_EXECUTED`；`write_unverified_maxwell_script()` 仅生成未验证脚手架，不纳入流水线结果。
+- V0.1.2 状态：`UNVERIFIED_LIVE`；已核对 `ansys.aedt.core 1.9.0` / AEDT 2026 R1 接口并实际开启/关闭非 GUI 会话（无模型、无 analyze）；`build_eddy_current_model()` 仅显式调用时创建最小单铜块模型、永不调用 `analyze`；`write_unverified_maxwell_script()` 脚手架不纳入流水线结果。真实 3D/涡流求解仍为 UNVERIFIED。
 
 ## M09 PLECS 适配器（契约）
 
 - 输入：运行工况、Lm/Lr/Cr/变比/寄生 R_ac 等；输出：工况电流/电压波形、各绕组 RMS、谐波、ZVS 条件、损耗。
 - 运行记录必须包含模型哈希、PLECS 版本、步长/求解器、终止时间与日志哈希。
-- V0.1 状态：仅安装探测与 `.plecs` 头只读解析；未执行任何 PLECS 仿真。
+- V0.1.2 状态：`INSTALLED_UNVERIFIED_AUTOMATION`；安装/版本与 `.plecs` 头只读解析、注册表只读 RPC 配置探测（enabled=True, port=1080）及默认可不联网的短超时客户端；端口未监听、未调用 RPC、未执行任何 PLECS 仿真。
 
 ## M10 优化与代理模型
 
@@ -84,7 +84,7 @@
 ## M11 EDA（KiCad）
 
 - `probe_kicad()`；`export_via_array_board(vias, out_pcb, label, ...)`；`run_drc(pcb_path, report_path)`。
-- 输出研究板明确带 `NOT FOR FABRICATION` 标注；`export_via_array_board` 只做几何/连通研究，不等于完整 PCB 工程。
+- 输出研究板明确带 `NOT FOR FABRICATION` 标注；`export_via_array_board` 只做几何/连通研究，不等于完整 PCB 工程。V0.1.2 研究 coupon 的真实 KiCad 10.0.3 DRC 为 0 违规/0 未连接（`drc_clean=True`），但仍是研究样板。
 - 不修改已有 KiCad/EasyEDA/Altium 工程与内核；不自动发布 Gerber/钻孔制造包。
 
 ## M12 实验反馈（协议）
@@ -104,6 +104,23 @@
 - BENCHMARK-001 目录：`projects/BENCHMARK-001/{project_spec.json, operating_point.json}`；
 - 报告：`artifacts/V0_1_RUN_REPORT.md`、CSV/JSON/PNG、验证 JSON、交付清单 SHA-256 与自校验记录 `artifacts/validation/delivery_manifest_verification.json`。
 - 未实现：多项目设计版本树、DOCX/PPT 自动导出、仿真/实验对比仪表板。
+
+## V0.1.2 增补契约（向后兼容）
+
+- `experiments/features.py`：`RAW_DOMAIN_PARAMS`、`raw_param_vector()`、`physical_design_key()` / `physical_design_hash()`；`experiments/domain.py`：`build_raw_param_domain()`、`check_raw_param_domain()`、`evaluate_domain()`。训练时 metadata 写 `raw_param_domain`；`evaluate_frozen_model()` 旧 metadata 由训练样本重算原始参数域。
+- `experiments/factory.py`：`physical_design_signature()`、`find_physical_duplicates()`；`run_femm_job(..., allow_duplicate=False)` 默认拒绝跨 split 物理重复；`verification2_designs()` 的 5 个点与 TEST/VERIFY/FIT/VAL 全部物理唯一。
+- `experiments/archive.py`：`archive_factory_state(project_root, paths, reason)` 把待清理路径移入 `artifacts/archive/<UTC>_<reason>/` 并写逐文件 SHA-256 清单；`scripts/run_simulation_factory.py --fresh` 默认归档，`--no-archive` 为危险显式选项。
+- `solvers/femm/adapter.py`：`FemmSession` 获取跨进程锁；`run_mesh_convergence(coupon, out_dir, mesh_sizes_m=(...), rel_tol=0.02, arc_max_degs=None, min_refinement_growth=1.25)` 返回每档 `mesh_size_m/arc_max_deg/mesh_nodes/mesh_elements`、`mesh_refinement_effective`、`mesh_converged`；节点/单元必须逐档严格递增。
+- `solvers/femm/coupled.py`：`solve_via_coupon_coupled(...)` / `run_n20_coupled_probe(...)` 多端口导纳提取（N+1 次 FEMM）+ 串联集中 R_b 线性求解，返回 KCL/能量/非负性/直接 FEMM 复验；为 opt-in 原型，默认 adapter/数据工厂仍使用固定 0 V；不改变 `LAYOUT_SCAN` 产物。
+- `optimization/sharing_budget.py`：`assess_n20_loss_budget(scan_csv)` 读取 LAYOUT_SCAN CSV/JSON，输出逐布局 S、20/60°C 孔壁损耗、预算判定、固定 S 假设 N_min；`scripts/assess_n20_loss_budget.py` 与 `assess_n20_coupled_loss.py` 分别生成 `artifacts/benchmark-001/n20_loss_budget_assessment.json` 与 `n20_coupled_loss_summary.json`。
+- `analytical/core_loss.py`：`volumetric_loss_steinmetz`、`core_loss_w`、`steinmetz_k_to_igse_ki`、`igse_volumetric_loss`、`igse_core_loss_w`、`fit_steinmetz`；无内置材料参数，单位约定与限制见 `docs/theory/formulas.md` §9。
+- `winding/synthesis.py`：`WindingLayerConfig`、`build_layer_sequence`、`build_connection_graph`、`synthesize_winding`、`to_foil_layers`；层序模板 block/interleaved/custom；`to_foil_layers` 仅支持每层 1 匝；生成图通过 `check_winding_graph` 检查。
+- `geometry/spiral.py`：`SpiralSpec`、`generate_spiral_winding`、`shoelace_area`、`segments_intersect`、`polygon_is_simple`、`dc_resistance_ohm`、`to_copper_polygons`；支持 square/45° chamfer，不支持圆弧圆角；长度/电阻假设见 `docs/theory/formulas.md` §10。
+- `solvers/maxwell/adapter.py`：`probe_maxwell(deep=False)`、`check_eddy_current_api()`、`minimal_eddy_current_config()`、`eddy_current_api_plan()`、`build_eddy_current_model()`；导入模块为 `ansys.aedt.core`；`build_eddy_current_model` 永不调用 `analyze`；只有真实求解且后验通过才可标 `VERIFIED_LIVE`（当前未发生）。
+- `solvers/plecs/adapter.py`：`probe_plecs()`、`probe_plecs_rpc_config()`、`call_plecs_rpc(..., allow_network_call=False)`；默认不联网；仅 localhost；`live_simulation_executed` 在实现真实仿真前恒为 False。
+- `experiments/active_learning.py`：`collect_heldout_families()`、`filter_candidate_pool_by_heldout()`、`effective_feature_scale()`；`select_active_batch` 动态排除 TEST/VERIFY/VERIFY2 族，输出 `excluded_heldout_families`、`family_coverage`、`selected_by_family/pitch`、`shortfall`；无域内候选返回明确空批次。
+- `scripts/build_report.py`：`discover_delivery_files()` 全量交付树清单（排除 `artifacts/archive/**`、manifest 自身、`delivery_manifest_verification.json`、`independent_audit.json` 及缓存）；V01-01..20 与 KI-01..13 全动态计算；`scripts/audit_delivery.py` 独立只读审计（DB/重复/FEMM 原始哈希/KCL/模型门禁/清单/DRC）；`scripts/run_ci_checks.py` 离线子集（15 模块 202 测试，GitHub Actions 使用同一脚本）。
+- KiCad `kicad_adapter.export_via_array_board`：新 builder 同网络 F.Cu/B.Cu 走线、SMD 入口焊盘、板框按铜/丝印净空自动外扩；V0.1.2 研究板真实 DRC 0 违规/0 未连接、`drc_clean=True`，仍标 NOT FOR FABRICATION 且不生成制造包。
 
 ## V0.1.1 增补契约（向后兼容）
 

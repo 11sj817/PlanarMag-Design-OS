@@ -38,10 +38,14 @@ def main() -> int:
         ("BENCHMARK-001 L0", [py, "scripts/run_v01_benchmark.py"], None),
         ("literature learning", [py, "scripts/run_literature_learning.py"], None),
         ("capability checks", [py, "scripts/run_capability_checks.py"], None),
-        ("simulation data factory + active learning", [py, "scripts/run_simulation_factory.py", "--fresh", "--budget", "6"], None),
+        ("simulation data factory + active learning (archive before rebuild)", [py, "scripts/run_simulation_factory.py", "--fresh", "--budget", "6"], None),
+        ("N=20 nonuniform loss-budget assessment", [py, "scripts/assess_n20_loss_budget.py"], None),
+        ("N=20 coupled-probe loss summary", [py, "scripts/assess_n20_coupled_loss.py"], None),
         ("export JSON schemas", [py, "scripts/export_schemas.py"], None),
         ("unittest suite", [py, "-m", "unittest", "discover", "-s", "tests", "-v"], ART / "test_log.txt"),
-        ("build V0.1 report/validation/manifest", [py, "scripts/build_report.py"], None),
+        ("build dynamic report/validation/manifest", [py, "scripts/build_report.py"], None),
+        ("independent read-only delivery audit", [py, "scripts/audit_delivery.py"], None),
+        ("offline CI subset (GitHub Actions equivalent)", [py, "scripts/run_ci_checks.py"], None),
     ]
     results = []
     for label, cmd, cap in steps:

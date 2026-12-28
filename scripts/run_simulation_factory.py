@@ -30,6 +30,7 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from planarmag.core.io import write_json
+from planarmag.experiments.archive import archive_factory_state
 from planarmag.experiments.factory import (
     run_active_round,
     run_domain_expansion_round,
@@ -58,16 +59,30 @@ def _model_brief(m: dict | None) -> dict | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fresh", action="store_true", help="rebuild project-owned DB and data_factory outputs")
+    ap.add_argument("--fresh", action="store_true", help="rebuild project-owned DB and data_factory outputs (previous state is archived by default)")
     ap.add_argument("--budget", type=int, default=6)
     ap.add_argument("--skip-active", action="store_true")
+    archive_group = ap.add_mutually_exclusive_group()
+    archive_group.add_argument(
+        "--keep-archive",
+        dest="archive",
+        action="store_true",
+        default=True,
+        help="with --fresh, archive existing DB/model/data_factory outputs to artifacts/archive/ before rebuilding (default)",
+    )
+    archive_group.add_argument(
+        "--no-archive",
+        dest="archive",
+        action="store_false",
+        help="with --fresh, delete existing outputs WITHOUT archiving them (destroys previous evidence; not recommended)",
+    )
     args = ap.parse_args()
 
     db_path = ROOT / "databases" / "simulation_factory.sqlite"
     out_root = ROOT / "artifacts" / "data_factory"
     models_root = ROOT / "artifacts" / "models"
     if args.fresh:
-        for p in [
+        fresh_paths = [
             db_path,
             out_root / "dowell_l1",
             out_root / "femm_initial",
@@ -80,7 +95,14 @@ def main() -> int:
             out_root / "data_factory_summary.json",
             out_root / "model_versions.json",
             models_root / MODEL_ID,
-        ]:
+        ]
+        if args.archive:
+            archive_dir = archive_factory_state(ROOT, fresh_paths, reason="fresh")
+            print(f"[archive] Previous factory state archived to {archive_dir}")
+            print(f"[archive] Manifest: {archive_dir / 'archive_manifest.json'}")
+        else:
+            print("[archive] --no-archive set: previous factory state will be deleted WITHOUT archiving")
+        for p in fresh_paths:
             if p.is_file():
                 p.unlink()
             elif p.is_dir():

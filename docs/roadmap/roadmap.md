@@ -2,7 +2,18 @@
 
 本路线用于控制建设节奏，不代表功能已具备。每个版本完成后必须更新验收记录；任何 Maxwell/PLECS/实测数据都必须真实运行/采集并记录失败与边界。
 
-## V0.1.1（当前交付：20 子代理审计后的优化增量）
+## V0.1.2（当前交付：20 个并行子代理实现 + GitHub 开源调研结合）
+
+- 审查修复：原始几何/材料参数域并入适用域（外推 plating/barrel/copper/temp 等判域外）；VERIFY2 物理重复点替换为独立设计 + `run_femm_job` 跨 split 物理重复拦截；重建后跨 split 重复组数 0。
+- 历史保护与审计：`--fresh` 默认归档旧 DB/模型/data_factory 到 `artifacts/archive/<UTC>_fresh/`；`scripts/audit_delivery.py` 独立只读审计；`scripts/build_report.py` 全动态 V01/KI、437 文件 SHA-256 清单。
+- FEMM：4 档块网格+圆弧细化（节点 4449→12335 单调增长、`mesh_refinement_effective=True`）；跨进程文件锁；多端口导纳+串联 R_b 耦合原型（3×3 与 2 个 N=20 布局实跑，旧固定 0 V 高估总 K_geom 约 20–25%，N=20 耦合孔壁损耗 0.291–0.361 W，仍 0/2 满足 0.25 W 预算）。
+- 模型：v003 重建后 TEST R²=0.99856/MAPE=0.228%、独立 VERIFY2（5 点无重复）R²=0.98919/MAPE=0.595%/最大相对误差 1.093%/5/5 域内，保持 `RELEASED_RESEARCH`（仅固定 0 V DC 2D 研究代理）；v002 仍 `CANDIDATE`。
+- 新能力：Steinmetz/iGSE 磁芯损耗元（无材料库）；绕组层序/连接图综合；矩形/45° 倒角平面螺旋几何；主动学习动态排除 held-out 族并分层；Maxwell/PyAEDT 1.9 适配器（非 GUI 会话探测通过，无真实求解）；PLECS 只读探测（RPC 配置可见，端口未监听，无调用）。
+- KiCad 研究板真实 DRC 0 违规/0 未连接（仍非制造放行）。
+- 工程化：GitHub Actions 离线 CI（15 模块 202 测试）；GitHub 3 份开源资料调研（40+ 仓库条目、跨文档有重叠，固定 commit/许可证）并写入 `docs/research/`；仓库为私有 `11sj817/PlanarMag-Design-OS`。
+- 已知/未解决：VERIFY2 仅 5 点且与 TEST 同族（KI-02）；v002 域门禁拒绝（KI-03）；固定参数域限制（KI-05）；耦合模型未覆盖全部布局/未重训代理；真实 Maxwell 3D/PLECS/L4/AC 损耗仍未执行（NOT_RELEASED）。
+
+## V0.1.1（20 子代理审计后的优化增量）
 
 - 修复 Dowell 大 Δ 渐近分支与层解析高 Δ 数值失稳；统一 ρ；补齐严格输入校验；正弦磁通密度改用精确 √2π。
 - 重写绕组图检查器：空绕组、缺端子、默认极性、反并联、三匝闭环、via 标签冲突、非法字段。

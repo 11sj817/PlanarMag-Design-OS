@@ -1,0 +1,177 @@
+{
+  "status": "PASSED",
+  "converged": true,
+  "solver": "FEMM current-flow (csolv) 2-D planar",
+  "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+  "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+  "tier": "L2_FEMM_2D",
+  "coupon": {
+    "coupon_id": "init-r2_staggered-1",
+    "n_rows": 2,
+    "n_cols": 2,
+    "pitch_x_m": 0.0012,
+    "pitch_y_m": 0.0012,
+    "finished_diameter_m": 0.0003,
+    "plating_thickness_m": 2.4999999999999998e-05,
+    "barrel_length_m": 0.0016,
+    "inlet_length_m": 0.003,
+    "pad_width_m": 0.004,
+    "edge_margin_m": 0.0012,
+    "copper_thickness_m": 3.5e-05,
+    "pattern": "staggered",
+    "total_current_a": 1.0,
+    "rho_ohm_m": 1.724e-08,
+    "temp_c": 20.0,
+    "mesh_size_m": 0.00015,
+    "arc_max_deg": 12.0,
+    "precision": 1e-09,
+    "min_angle_deg": 25.0
+  },
+  "geometry": {
+    "length_x_mm": 5.999999999999999,
+    "width_y_mm": 4.0,
+    "depth_mm": 0.034999999999999996,
+    "holes": [
+      {
+        "row": 0,
+        "col": 0,
+        "x_mm": 3.0,
+        "y_mm": 1.4000000000000001
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "x_mm": 4.2,
+        "y_mm": 1.4000000000000001
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "x_mm": 3.6,
+        "y_mm": 2.6
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "x_mm": 4.8,
+        "y_mm": 2.6
+      }
+    ],
+    "bbox_m": {
+      "x_min_m": 0.0,
+      "x_max_m": 0.005999999999999999,
+      "y_min_m": 0.0,
+      "y_max_m": 0.004
+    }
+  },
+  "settings": {
+    "frequency_hz": 0.0,
+    "depth_mm": 0.034999999999999996,
+    "precision": 1e-09,
+    "min_angle_deg": 25.0,
+    "mesh_size_mm": 0.15,
+    "arc_max_deg": 12.0,
+    "conductivity_s_per_m": 58004640.37122969,
+    "rho_effective_ohm_m": 1.724e-08,
+    "temp_c": 20.0,
+    "inlet_conductor": "IN prescribed total current",
+    "via_conductor": "V1..VN fixed 0 V grouped per hole",
+    "outer_other_edges": "natural zero-normal-current",
+    "block_integral_type": 0,
+    "plane": "2D planar"
+  },
+  "problem_info": [
+    0,
+    0,
+    3.5e-05,
+    0.001
+  ],
+  "mesh": {
+    "reported_nodes": 4104,
+    "reported_elements": 7975,
+    "mesh_size_m": 0.00015,
+    "mesh_size_mm": 0.15,
+    "arc_max_deg": 12.0,
+    "note": "node/element counts read from FEMM co_numnodes/co_numelements; mesh-size convergence checked by run_mesh_convergence()"
+  },
+  "analytical": {
+    "n_vias": 4.0,
+    "via_barrel_area_m2": 2.5525440310417068e-08,
+    "single_via_r_dc_ohm": 0.0010806473723684532,
+    "r_sheet_ideal_ohm": 0.0003694285714285715,
+    "r_barrel_ideal_equal_share_ohm": 0.0002701618430921133,
+    "r_total_ideal_equal_share_ohm": 0.0006395904145206848
+  },
+  "metrics": {
+    "p_sheet_w": 0.0004259101966746269,
+    "i_total_a": 1.0,
+    "i_in_a": 1.0,
+    "i_in_residual_rel": 0.0,
+    "kcl_via_residual_rel": 7.593925488436071e-14,
+    "sum_via_current_a": 1.000000000000076,
+    "via_current_mean_a": 0.250000000000019,
+    "via_current_min_a": 0.07100436570009978,
+    "via_current_max_a": 0.5260420050599135,
+    "via_current_std_a": 0.18296988557096,
+    "via_current_max_over_mean": 2.104168020239494,
+    "via_current_min_over_mean": 0.28401746280037754,
+    "sharing_factor": 1.5356476644135215,
+    "r_sheet_eff_ohm": 0.0004259101966746269,
+    "r_sheet_ideal_ohm": 0.0003694285714285715,
+    "geometry_factor_sheet": 1.152889163465734,
+    "r_barrel_eff_ohm": 0.00041487340335805606,
+    "r_barrel_ideal_ohm": 0.0002701618430921133,
+    "r_total_eff_ohm": 0.0008407836000326829,
+    "r_total_ideal_ohm": 0.0006395904145206848,
+    "geometry_factor_total": 1.3145656672524935,
+    "single_via_r_dc_ohm": 0.0010806473723684532,
+    "via_barrel_area_m2": 2.5525440310417068e-08,
+    "via_current_density_max_a_per_m2": 20608537.93950943,
+    "via_current_density_mean_a_per_m2": 9794150.34411738,
+    "elapsed_s": 1.0583738000132143
+  },
+  "via_currents_a": [
+    0.5260420050599135,
+    0.09909446406916186,
+    0.3038591651709007,
+    0.07100436570009978
+  ],
+  "holes": [
+    [
+      0,
+      0,
+      3.0,
+      1.4000000000000001
+    ],
+    [
+      0,
+      1,
+      4.2,
+      1.4000000000000001
+    ],
+    [
+      1,
+      0,
+      3.6,
+      2.6
+    ],
+    [
+      1,
+      1,
+      4.8,
+      2.6
+    ]
+  ],
+  "artifacts": {
+    "femm_input": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_staggered-1\\init-r2_staggered-1.fec",
+    "femm_solution": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_staggered-1\\init-r2_staggered-1.anc",
+    "femm_input_sha256": "e61388e8478708a87251745c43b8755ed10b2eef6ee7f8fe55a4a170ba0a5c38",
+    "femm_solution_sha256": "555022dc223fd552e6e7daaecbeaf239f913cea62c16d62903eb6f4b9641fc49"
+  },
+  "limitations": [
+    "DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss.",
+    "2-D planar sheet: no 3-D via barrel geometry, pad/antipad capacitance or temperature rise.",
+    "Ideal fixed 0 V via electrodes; external interconnect impedance is not included.",
+    "Geometry not manufacturing-released; FEMM/DRC passing does not imply insulation or thermal qualification."
+  ]
+}

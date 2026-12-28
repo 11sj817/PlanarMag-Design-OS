@@ -11,7 +11,13 @@ import joblib
 import numpy as np
 
 from planarmag.core.io import sha256_obj, write_json
-from planarmag.experiments.features import FEATURE_NAMES, TARGET_NAME, feature_vector
+from planarmag.experiments.domain import (
+    build_raw_param_domain,
+    evaluate_domain,
+    raw_param_tolerance_from_meta,
+    resolve_raw_param_domain,
+)
+from planarmag.experiments.features import FEATURE_NAMES, RAW_PARAM_ABS_TOL, TARGET_NAME, feature_vector
 from planarmag.experiments.models import (
     _ConstantPredictor,
     _EnsemblePredictor,
@@ -132,7 +138,23 @@ def train_model_version(
     test_metrics = regression_metrics(y_test, test_pred)
     val_metrics_final = regression_metrics(y_val, val_pred)
 
-    domain = applicability_domain(X_train, FEATURE_NAMES, X_test)
+    # Applicability domain = 8-D feature box AND raw geometry/material parameter box.
+    train_params = [r["params"] for r in fit_rows + val_rows]
+    test_params = [r["params"] for r in test_rows]
+    raw_param_domain = build_raw_param_domain(train_params)
+    domain = evaluate_domain(
+        X_train,
+        FEATURE_NAMES,
+        X_test,
+        train_params=train_params,
+        query_params=test_params,
+        raw_param_domain=raw_param_domain,
+    )
+    applicability_metadata = {
+        k: domain[k] for k in ("feature_min", "feature_max", "feature_mean", "feature_std", "outside_z_limit")
+    }
+    applicability_metadata["raw_param_domain"] = raw_param_domain
+    applicability_metadata["raw_param_abs_tol"] = RAW_PARAM_ABS_TOL
     version = version or next_version(store, model_id)
     artifact_dir = Path(artifact_root) / model_id / version
     artifact_dir.mkdir(parents=True, exist_ok=True)
@@ -166,9 +188,9 @@ def train_model_version(
         "selection_validation_metrics": best_val_metrics,
         "candidate_comparison": comparison,
         "native_std": native_std,
-        "applicability_domain": {
-            k: domain[k] for k in ("feature_min", "feature_max", "feature_mean", "feature_std", "outside_z_limit")
-        },
+        "applicability_domain": applicability_metadata,
+        "raw_param_domain": raw_param_domain,
+        "raw_param_abs_tol": RAW_PARAM_ABS_TOL,
         "seed": seed,
         "sklearn_version": __import__("sklearn").__version__,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -278,10 +300,24 @@ def evaluate_frozen_model(
         _, std = predict_with_std(model, X)
     mean = np.asarray(mean, dtype=float)
     metrics = regression_metrics(y, mean)
-    # domain relative to frozen training settings
-    train_rows = [r for r in store.get_samples(target_name=target_name, tier="L2_FEMM_2D", solver="FEMM_CURRENT_FLOW") if r["sample_id"] in set(meta["training_sample_ids"])]
+    # Domain relative to frozen training settings: 8-D feature box AND raw parameter box.
+    training_ids = set(meta["training_sample_ids"])
+    train_rows = [r for r in store.get_samples(target_name=target_name, tier="L2_FEMM_2D", solver="FEMM_CURRENT_FLOW") if r["sample_id"] in training_ids]
     X_train = np.array([feature_vector(r["params"], feature_names) for r in train_rows], dtype=float)
-    domain = applicability_domain(X_train, feature_names, X, outside_z_limit=float(meta["applicability_domain"].get("outside_z_limit", 1.0)))
+    train_params = [r["params"] for r in train_rows]
+    # Old metadata (pre-V0.1.2) has no raw_param_domain: rebuild it from training_sample_ids.
+    raw_param_domain = resolve_raw_param_domain(meta, train_params)
+    meta_ad = meta.get("applicability_domain") or {}
+    domain = evaluate_domain(
+        X_train,
+        feature_names,
+        X,
+        train_params=train_params,
+        query_params=[r["params"] for r in samples],
+        raw_param_domain=raw_param_domain,
+        outside_z_limit=float(meta_ad.get("outside_z_limit", 1.0)),
+        raw_param_abs_tol=raw_param_tolerance_from_meta(meta),
+    )
     payload = {
         "model_id": model_id,
         "version": version,

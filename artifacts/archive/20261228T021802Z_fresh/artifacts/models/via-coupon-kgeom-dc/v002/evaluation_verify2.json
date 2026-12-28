@@ -1,0 +1,191 @@
+{
+  "model_id": "via-coupon-kgeom-dc",
+  "version": "v002",
+  "split": "VERIFY2",
+  "metrics": {
+    "n": 5,
+    "mae": 0.005871441678705435,
+    "rmse": 0.006432183314384194,
+    "r2": 0.9951611850903661,
+    "mape_pct": 0.41909682098123824,
+    "max_abs_error": 0.00987000539834626,
+    "max_abs_rel_error_pct": 0.7330346132859591,
+    "mean_error_bias": 0.005871441678705435
+  },
+  "domain_coverage": 0.2,
+  "n_in_domain": 1,
+  "n_out_of_domain": 4,
+  "all_in_domain": false,
+  "predictions": [
+    {
+      "sample_id": "sample-verify2-r3_staggered-1-kg",
+      "run_id": "femm-verify2-r3_staggered-1",
+      "group_id": "r3_staggered",
+      "design": {
+        "n_rows": 3,
+        "n_cols": 2,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.0,
+        "pitch_y_mm": 1.0
+      },
+      "actual": 1.3126998421595741,
+      "predicted": 1.3191490995060515,
+      "std": 0.07467817253058819,
+      "abs_error": 0.006449257346477388,
+      "rel_error_pct": 0.49129718305347414
+    },
+    {
+      "sample_id": "sample-verify2-r3_staggered-2-kg",
+      "run_id": "femm-verify2-r3_staggered-2",
+      "group_id": "r3_staggered",
+      "design": {
+        "n_rows": 3,
+        "n_cols": 2,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.2,
+        "pitch_y_mm": 1.0
+      },
+      "actual": 1.346458300802767,
+      "predicted": 1.3563283062011133,
+      "std": 0.08245346749234578,
+      "abs_error": 0.00987000539834626,
+      "rel_error_pct": 0.7330346132859591
+    },
+    {
+      "sample_id": "sample-verify2-r3_staggered-3-kg",
+      "run_id": "femm-verify2-r3_staggered-3",
+      "group_id": "r3_staggered",
+      "design": {
+        "n_rows": 3,
+        "n_cols": 3,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.0,
+        "pitch_y_mm": 1.0
+      },
+      "actual": 1.4695019325841576,
+      "predicted": 1.4765769070872596,
+      "std": 0.07466291395425173,
+      "abs_error": 0.007074974503102016,
+      "rel_error_pct": 0.48145390939775684
+    },
+    {
+      "sample_id": "sample-verify2-r3_staggered-4-kg",
+      "run_id": "femm-verify2-r3_staggered-4",
+      "group_id": "r3_staggered",
+      "design": {
+        "n_rows": 3,
+        "n_cols": 3,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.2,
+        "pitch_y_mm": 1.0
+      },
+      "actual": 1.5090260579678374,
+      "predicted": 1.5119045692633803,
+      "std": 0.0824437984813293,
+      "abs_error": 0.0028785112955429515,
+      "rel_error_pct": 0.19075292175003
+    },
+    {
+      "sample_id": "sample-verify2-r3_staggered-5-kg",
+      "run_id": "femm-verify2-r3_staggered-5",
+      "group_id": "r3_staggered",
+      "design": {
+        "n_rows": 3,
+        "n_cols": 4,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.0,
+        "pitch_y_mm": 1.2
+      },
+      "actual": 1.5504046083755978,
+      "predicted": 1.5534890682256564,
+      "std": 0.036630026267117706,
+      "abs_error": 0.003084459850058563,
+      "rel_error_pct": 0.19894547741897115
+    }
+  ],
+  "applicability": {
+    "outside_z": [
+      3.999999999999999,
+      3.999999999999999,
+      3.999999999999999,
+      3.999999999999999,
+      0.0
+    ],
+    "in_domain": [
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "outside_features": [
+      [
+        "d_over_py"
+      ],
+      [
+        "d_over_py",
+        "px_over_py"
+      ],
+      [
+        "d_over_py"
+      ],
+      [
+        "d_over_py",
+        "px_over_py"
+      ],
+      []
+    ],
+    "feature_min": {
+      "inv_sqrt_n": 0.2886751345948129,
+      "log_n": 0.6931471805599453,
+      "staggered": 0.0,
+      "n_rows": 1.0,
+      "d_over_px": 0.25,
+      "d_over_py": 0.25,
+      "px_over_py": 0.8333333333333334,
+      "inlet_over_width": 0.75
+    },
+    "feature_max": {
+      "inv_sqrt_n": 0.7071067811865475,
+      "log_n": 2.4849066497880004,
+      "staggered": 1.0,
+      "n_rows": 3.0,
+      "d_over_px": 0.3,
+      "d_over_py": 0.25,
+      "px_over_py": 1.0,
+      "inlet_over_width": 0.75
+    },
+    "feature_mean": {
+      "inv_sqrt_n": 0.4440175477864113,
+      "log_n": 1.6889007595983463,
+      "staggered": 0.2727272727272727,
+      "n_rows": 1.9545454545454546,
+      "d_over_px": 0.2727272727272727,
+      "d_over_py": 0.25,
+      "px_over_py": 0.924242424242424,
+      "inlet_over_width": 0.75
+    },
+    "feature_std": {
+      "inv_sqrt_n": 0.1170769111154193,
+      "log_n": 0.5038402273161414,
+      "staggered": 0.4453617714151233,
+      "n_rows": 0.7056443043754556,
+      "d_over_px": 0.024896479886598447,
+      "d_over_py": 0.0,
+      "px_over_py": 0.08298826628866152,
+      "inlet_over_width": 0.0
+    },
+    "feature_scale_effective": {
+      "inv_sqrt_n": 0.1170769111154193,
+      "log_n": 0.5038402273161414,
+      "staggered": 0.4453617714151233,
+      "n_rows": 0.7056443043754556,
+      "d_over_px": 0.024896479886598447,
+      "d_over_py": 0.0125,
+      "px_over_py": 0.08298826628866152,
+      "inlet_over_width": 0.037500000000000006
+    },
+    "outside_z_limit": 1.0
+  },
+  "note": "Frozen model evaluated without refitting on untouched split; research-only correction."
+}

@@ -52,18 +52,26 @@ def probe_kicad() -> dict[str, Any]:
     return out
 
 
+DEFAULT_RESEARCH_LABEL = "PM-DOS BENCHMARK-001\nRESEARCH COUPON\nNOT FOR FABRICATION"
+
+
 def export_via_array_board(
     vias: list[ViaSpec],
     out_pcb: str | Path,
     *,
-    label: str = "PM-DOS BENCHMARK-001 RESEARCH COUPON - NOT FOR FABRICATION",
+    label: str = DEFAULT_RESEARCH_LABEL,
     margin_mm: float = 1.2,
     inlet_width_mm: float | None = None,
 ) -> dict[str, Any]:
     """Create and reload a research-only KiCad board containing the via array.
 
-    The board is deliberately labelled research-only.  DRC is run separately by
-    the caller (if desired) and never converts this file into a released design.
+    All vias share one net and are routed on both F.Cu (row chains) and B.Cu
+    (column chains); the optional inlet feeds from a single-pad terminal through
+    a wide segment and a narrow neck to a real via.  The builder sizes the board
+    outline and silkscreen label band so copper keeps KiCad's default board-edge
+    clearance and the label meets KiCad's default silkscreen text constraints.
+    DRC is run separately by the caller (if desired); a clean DRC is an EDA-rule
+    check only and never converts this file into a released design.
     """
     tools = find_kicad_tools()
     if not tools["kicad_python"]:
@@ -73,23 +81,13 @@ def export_via_array_board(
         raise RuntimeError(f"KiCad builder script not found: {builder}")
     if not vias:
         raise ValueError("vias must be non-empty")
-    xs = [v.x_m * 1e3 for v in vias]
-    ys = [v.y_m * 1e3 for v in vias]
-    max_pad = max((v.pad_diameter_m or v.finished_diameter_m) for v in vias) * 1e3
-    x0, y0 = min(xs) - margin_mm, min(ys) - margin_mm
-    x1, y1 = max(xs) + margin_mm, max(ys) + margin_mm
-    outline = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
-    # inlet marker from left board edge to left-most via row centre (visual only)
-    inlet = None
-    if inlet_width_mm:
-        first_col_x = min(xs)
-        mid_y = 0.5 * (min(ys) + max(ys))
-        inlet = {"x1_mm": x0, "y1_mm": mid_y, "x2_mm": first_col_x - max_pad / 2, "y2_mm": mid_y, "width_mm": inlet_width_mm}
+    if inlet_width_mm is not None and float(inlet_width_mm) <= 0:
+        raise ValueError("inlet_width_mm must be positive when provided")
     spec = {
         "net": "VIA_GROUP",
         "label": label,
-        "board_outline_mm": outline,
-        "outline_bbox_mm": [x0, y0, x1, y1],
+        "margin_mm": float(margin_mm),
+        "inlet_width_mm": None if inlet_width_mm is None else float(inlet_width_mm),
         "vias": [
             {
                 "x_mm": v.x_m * 1e3,
@@ -99,7 +97,6 @@ def export_via_array_board(
             }
             for v in vias
         ],
-        "inlet_segment": inlet,
     }
     out_pcb = Path(out_pcb)
     out_pcb.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,405 @@
+{
+  "status": "PASSED",
+  "converged": true,
+  "solver": "FEMM current-flow (csolv) 2-D planar (direct prescribed-via-potential check)",
+  "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+  "physics": "DC conduction (f=0 Hz); 2-D sheet with via electrodes held at prescribed potentials v_k",
+  "tier": "L2_FEMM_2D",
+  "coupon": {
+    "coupon_id": "layout20-r4c5-staggered-p1.4-coupled-direct",
+    "n_rows": 4,
+    "n_cols": 5,
+    "pitch_x_m": 0.0014,
+    "pitch_y_m": 0.0014,
+    "finished_diameter_m": 0.0003,
+    "plating_thickness_m": 2.4999999999999998e-05,
+    "barrel_length_m": 0.0016,
+    "inlet_length_m": 0.003,
+    "pad_width_m": 0.006500000000000001,
+    "edge_margin_m": 0.0012,
+    "copper_thickness_m": 3.5e-05,
+    "pattern": "staggered",
+    "total_current_a": 1.0,
+    "rho_ohm_m": 1.724e-08,
+    "temp_c": 20.0,
+    "mesh_size_m": 0.00015,
+    "arc_max_deg": 12.0,
+    "precision": 1e-09,
+    "min_angle_deg": 25.0
+  },
+  "geometry": {
+    "length_x_mm": 10.499999999999998,
+    "width_y_mm": 6.500000000000001,
+    "depth_mm": 0.034999999999999996,
+    "holes": [
+      {
+        "row": 0,
+        "col": 0,
+        "x_mm": 3.0,
+        "y_mm": 1.1500000000000004
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "x_mm": 4.4,
+        "y_mm": 1.1500000000000004
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "x_mm": 5.8,
+        "y_mm": 1.1500000000000004
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "x_mm": 7.2,
+        "y_mm": 1.1500000000000004
+      },
+      {
+        "row": 0,
+        "col": 4,
+        "x_mm": 8.6,
+        "y_mm": 1.1500000000000004
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "x_mm": 3.7,
+        "y_mm": 2.5500000000000003
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "x_mm": 5.1000000000000005,
+        "y_mm": 2.5500000000000003
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "x_mm": 6.5,
+        "y_mm": 2.5500000000000003
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "x_mm": 7.8999999999999995,
+        "y_mm": 2.5500000000000003
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "x_mm": 9.299999999999999,
+        "y_mm": 2.5500000000000003
+      },
+      {
+        "row": 2,
+        "col": 0,
+        "x_mm": 3.0,
+        "y_mm": 3.95
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "x_mm": 4.4,
+        "y_mm": 3.95
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "x_mm": 5.8,
+        "y_mm": 3.95
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "x_mm": 7.2,
+        "y_mm": 3.95
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "x_mm": 8.6,
+        "y_mm": 3.95
+      },
+      {
+        "row": 3,
+        "col": 0,
+        "x_mm": 3.7,
+        "y_mm": 5.3500000000000005
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "x_mm": 5.1000000000000005,
+        "y_mm": 5.3500000000000005
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "x_mm": 6.5,
+        "y_mm": 5.3500000000000005
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "x_mm": 7.8999999999999995,
+        "y_mm": 5.3500000000000005
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "x_mm": 9.299999999999999,
+        "y_mm": 5.3500000000000005
+      }
+    ],
+    "bbox_m": {
+      "x_min_m": 0.0,
+      "x_max_m": 0.010499999999999999,
+      "y_min_m": 0.0,
+      "y_max_m": 0.006500000000000001
+    }
+  },
+  "settings": {
+    "frequency_hz": 0.0,
+    "depth_mm": 0.034999999999999996,
+    "precision": 1e-09,
+    "min_angle_deg": 25.0,
+    "mesh_size_mm": 0.15,
+    "arc_max_deg": 12.0,
+    "conductivity_s_per_m": 58004640.37122969,
+    "rho_effective_ohm_m": 1.724e-08,
+    "temp_c": 20.0,
+    "inlet_conductor": "IN prescribed total current",
+    "via_conductor": "V1..VN prescribed voltage v_k from coupled network solution",
+    "outer_other_edges": "natural zero-normal-current",
+    "block_integral_type": 0,
+    "plane": "2D planar"
+  },
+  "prescribed_via_potentials_v": [
+    0.0001365400078829468,
+    7.796490905424399e-05,
+    4.510982882814236e-05,
+    2.7573650781522924e-05,
+    1.9590299776121343e-05,
+    0.00010149961255540592,
+    5.6932308689550595e-05,
+    3.3280962147035444e-05,
+    2.1437687146093167e-05,
+    1.7046049761705304e-05,
+    0.00013619333735133234,
+    7.631218428885963e-05,
+    4.352991773347467e-05,
+    2.6307058897592164e-05,
+    1.845987396381667e-05,
+    0.00010708164851187728,
+    6.059031119460673e-05,
+    3.536811533428896e-05,
+    2.249215192699818e-05,
+    1.7337456542846893e-05
+  ],
+  "problem_info": [
+    0.0,
+    0.0,
+    3.5e-05,
+    0.001
+  ],
+  "mesh": {
+    "reported_nodes": 6009,
+    "reported_elements": 11794,
+    "mesh_size_m": 0.00015,
+    "mesh_size_mm": 0.15,
+    "arc_max_deg": 12.0
+  },
+  "metrics": {
+    "p_sheet_w": 0.0002926083525465158,
+    "i_total_a": 1.0,
+    "i_in_a": 1.0,
+    "i_in_residual_rel": 0.0,
+    "kcl_via_residual_rel": 6.106226635438361e-15,
+    "sum_via_current_a": 0.9999999999999939,
+    "via_current_mean_a": 0.0499999999999997,
+    "via_current_min_a": 0.01577392422131667,
+    "via_current_max_a": 0.1263501965342165,
+    "v_in_v": 0.0003738530021405902,
+    "elapsed_s": 2.1969637000001967
+  },
+  "via_currents_a": [
+    0.1263501965342165,
+    0.07214648464223193,
+    0.04174333828182478,
+    0.02551586344127125,
+    0.01812830001444797,
+    0.09392482242653366,
+    0.05268352114230143,
+    0.03079724524207632,
+    0.0198378191575186,
+    0.01577392422131667,
+    0.1260293975941802,
+    0.07061710067512676,
+    0.04028133399155913,
+    0.0243437957378592,
+    0.01708223647771313,
+    0.09909027796660931,
+    0.05606853145981744,
+    0.0327286367770212,
+    0.02081359054036458,
+    0.0160435836760038
+  ],
+  "via_electrode_voltages_v": [
+    0.0001365400078829469,
+    7.796490905424394e-05,
+    4.51098288281424e-05,
+    2.757365078152292e-05,
+    1.959029977612135e-05,
+    0.0001014996125554059,
+    5.69323086895506e-05,
+    3.328096214703546e-05,
+    2.143768714609316e-05,
+    1.704604976170531e-05,
+    0.0001361933373513322,
+    7.631218428885971e-05,
+    4.352991773347469e-05,
+    2.630705889759216e-05,
+    1.845987396381668e-05,
+    0.0001070816485118773,
+    6.059031119460675e-05,
+    3.536811533428896e-05,
+    2.249215192699818e-05,
+    1.733745654284692e-05
+  ],
+  "holes": [
+    [
+      0,
+      0,
+      3.0,
+      1.1500000000000004
+    ],
+    [
+      0,
+      1,
+      4.4,
+      1.1500000000000004
+    ],
+    [
+      0,
+      2,
+      5.8,
+      1.1500000000000004
+    ],
+    [
+      0,
+      3,
+      7.2,
+      1.1500000000000004
+    ],
+    [
+      0,
+      4,
+      8.6,
+      1.1500000000000004
+    ],
+    [
+      1,
+      0,
+      3.7,
+      2.5500000000000003
+    ],
+    [
+      1,
+      1,
+      5.1000000000000005,
+      2.5500000000000003
+    ],
+    [
+      1,
+      2,
+      6.5,
+      2.5500000000000003
+    ],
+    [
+      1,
+      3,
+      7.8999999999999995,
+      2.5500000000000003
+    ],
+    [
+      1,
+      4,
+      9.299999999999999,
+      2.5500000000000003
+    ],
+    [
+      2,
+      0,
+      3.0,
+      3.95
+    ],
+    [
+      2,
+      1,
+      4.4,
+      3.95
+    ],
+    [
+      2,
+      2,
+      5.8,
+      3.95
+    ],
+    [
+      2,
+      3,
+      7.2,
+      3.95
+    ],
+    [
+      2,
+      4,
+      8.6,
+      3.95
+    ],
+    [
+      3,
+      0,
+      3.7,
+      5.3500000000000005
+    ],
+    [
+      3,
+      1,
+      5.1000000000000005,
+      5.3500000000000005
+    ],
+    [
+      3,
+      2,
+      6.5,
+      5.3500000000000005
+    ],
+    [
+      3,
+      3,
+      7.8999999999999995,
+      5.3500000000000005
+    ],
+    [
+      3,
+      4,
+      9.299999999999999,
+      5.3500000000000005
+    ]
+  ],
+  "artifacts": {
+    "femm_input": "artifacts\\data_factory\\femm_coupled_probe\\n20_raw\\layout20-r4c5-staggered-p1.4\\coupled_direct\\layout20-r4c5-staggered-p1.4-coupled-direct.fec",
+    "femm_solution": "artifacts\\data_factory\\femm_coupled_probe\\n20_raw\\layout20-r4c5-staggered-p1.4\\coupled_direct\\layout20-r4c5-staggered-p1.4-coupled-direct.anc",
+    "femm_input_sha256": "a5486cd2182dcce32af1e2c72097b37f1dbfbe1ddc82a3ac268b04f3733acde3",
+    "femm_solution_sha256": "b51f2fc5a1613e864ac11f42c6c79dcf7eae998b8e27c964b8ba70c644898e0f"
+  },
+  "limitations": [
+    "DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss.",
+    "2-D planar sheet: no 3-D via barrel geometry or pad/antipad capacitance.",
+    "Barrel resistance is a lumped external resistor; this direct check only verifies the sheet solution for prescribed electrode potentials.",
+    "Geometry not manufacturing-released; NOT_RELEASED."
+  ]
+}

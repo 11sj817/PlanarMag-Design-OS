@@ -59,11 +59,37 @@ def _work_summary(w: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _get_with_retries(url: str, *, timeout: float, params: dict[str, Any] | None = None, attempts: int = 3) -> requests.Response:
+    """GET with bounded retries for transient timeouts/connection errors.
+
+    4xx responses are returned immediately (except 429, which is retried).
+    This never fabricates data: if all attempts fail, the last exception is raised.
+    """
+    last_exc: Exception | None = None
+    for attempt in range(max(1, attempts)):
+        try:
+            r = requests.get(url, params=params, headers=DEFAULT_HEADERS, timeout=timeout)
+            if r.status_code == 404:
+                return r
+            if r.status_code == 429 or r.status_code >= 500:
+                last_exc = requests.HTTPError(f"HTTP {r.status_code}")
+                if attempt + 1 < attempts:
+                    time.sleep(1.0 + attempt)
+                    continue
+            r.raise_for_status()
+            return r
+        except requests.RequestException as exc:
+            last_exc = exc
+            if attempt + 1 < attempts:
+                time.sleep(1.0 + attempt)
+    raise last_exc if last_exc is not None else RuntimeError("request failed")
+
+
 def verify_doi_openalex(doi: str, timeout: float = 20.0) -> dict[str, Any]:
     doi = doi.strip()
     url = f"{OPENALEX_BASE}/works/https://doi.org/{doi}"
     try:
-        r = requests.get(url, headers=DEFAULT_HEADERS, timeout=timeout)
+        r = _get_with_retries(url, timeout=timeout)
         if r.status_code == 404:
             return {"doi": doi, "found": False, "status_code": 404, "source": "OpenAlex"}
         r.raise_for_status()
@@ -79,7 +105,7 @@ def search_openalex(query: str, *, rows: int = 5, from_year: int | None = None, 
     if from_year:
         params["filter"] = f"from_publication_date:{from_year}-01-01"
     try:
-        r = requests.get(f"{OPENALEX_BASE}/works", params=params, headers=DEFAULT_HEADERS, timeout=timeout)
+        r = _get_with_retries(f"{OPENALEX_BASE}/works", params=params, timeout=timeout)
         r.raise_for_status()
         data = r.json()
         results = [_work_summary(w) for w in data.get("results", [])]

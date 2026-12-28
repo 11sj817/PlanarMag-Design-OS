@@ -1,16 +1,26 @@
-# Research notes pointer
+# GitHub 开源资料调研索引（2026-12-28）
 
-Curated V0.1 literature distillation lives in structured form:
+本目录是 V0.1.2 期间对 GitHub 公开项目的只读调研记录。所有仓库均通过 GitHub REST API 按 commit SHA 读取元数据/源码/文档；**未克隆、未安装、未直接运行第三方项目，也未复制 GPL/无许可证代码**。作者自述结果均未经 PM-DOS 复现，引用时保留原始 commit 与许可证。
 
-- `../../databases/knowledge/literature_extractions.jsonl` (10 sources)
-- `../../databases/knowledge/engineering_knowledge.jsonl` (14 entries with limitations/status)
-- `../../artifacts/literature/reproduction_xie2026.md` (reproduced case with source inconsistency noted)
-- `../../artifacts/literature/catalog_summary.json` (104 Zotero records, 99 PDFs, topic classification)
-- `../../artifacts/literature/openalex_doi_checks.json` and `openalex_search_results.jsonl`
+| 文档 | 范围 | 主要结论 / 对 PM-DOS 的用途 |
+|---|---|---|
+| [github_planar_sources.md](github_planar_sources.md) | 平面磁件、绕组几何、KiCad 生成、MAS/MKF 数据模型（12 仓库） | `dzimmanck/python-planar-magnetics` 的螺旋/KiCad 导出思路；`upb-lea/kicad_planar_winding_generator` 的矩形窗口参数；MAS 的 `planar`/`foil` 与 PCB 字段；`planar-studio` 的 Pass/Fail/Unknown/Outdated 证据语义。用于新增 `geometry/spiral.py`、`winding/synthesis.py` 的接口设计参考（原创实现）。 |
+| [github_maxwell_plecs_sources.md](github_maxwell_plecs_sources.md) | Maxwell 3D 涡流（PyAEDT 1.9）+ PLECS 自动化（13 仓库） | `ansys/pyaedt-examples` 的 `eddy_current.py` 实际是 Maxwell 2D reduced-matrix 示例，不能直接当 3D 模板；本机 `ansys.aedt.core 1.9.0` 与 AEDT 2026 R1 已核对；PLECS 4.7 使用 localhost RPC（默认禁用）。用于 `solvers/maxwell/adapter.py`、`solvers/plecs/adapter.py` 的接口与状态边界。 |
+| [github_femm_loss_sources.md](github_femm_loss_sources.md) | FEMM、Dowell、平面/箔片损耗模型（15 仓库） | OpenMagnetics MKF（MIT）的平面/箔片损耗模型谱系；MAS 数据字段；Dowell 公开实现比对（`power-design-toolkit` GPL-3.0 只读，公式一致；FBW-open m>1 分支不可当经典参考）；公开标准测试向量未找到，需自建独立交叉验证。 |
 
-Key research conclusions already reflected in code/docs:
-1. Dowell is a 1-D foil screening model; it cannot quantify termination/via/3-D losses.
-2. 2-D/3-D FEA differences become material at MHz-range PCB winding loss (Taylor 2017).
-3. Modular Layer Model (Chen 2016) and impedance-matrix connection method (Xie 2026) motivate separating fixed geometry impedance extraction from connection optimization.
-4. Via thermal optima (Shen 2020) are not electrical AC-resistance optima; they must be separate objectives.
-5. Manufacturer design-rule slides and single-paper observations are context-bound; confirm with actual vendor/standard and record evidence status.
+## 已结合的本地实现（原创代码，非第三方代码复制）
+
+| 本地模块 | 开源调研触发的设计选择 | 复现/验证状态 |
+|---|---|---|
+| `src/planarmag/geometry/spiral.py` | 参考公开平面绕组几何的参数化思路，采用 SI 内部单位、开口中心线、内窗禁布与 45° 倒角近似；不依赖 `shapely`，自实现线段相交/自交检查 | 24 项单测通过；未做 KiCad DRC/制造签核 |
+| `src/planarmag/winding/synthesis.py` | 参考 MAS/MKF 的层序/平面绕组描述，提供 block/interleaved/custom 层序到 `ConnectionGraph` 的确定性综合，并接入 `check_winding_graph` | 24 项单测通过；仅拓扑，不含几何/绝缘/端接净空 |
+| `src/planarmag/analytical/core_loss.py` | 参考 MKF 的 Steinmetz/iGSE 模型谱系，实现经典 Steinmetz、iGSE 与 log 空间参数拟合 | 17 项单测（合成参数）；**无真实材料参数库** |
+| `src/planarmag/solvers/maxwell/adapter.py` | 依据 PyAEDT 1.9.0 本地源码核对修正 API 边界：`ansys.aedt.core` 模块名、`solution_type="EddyCurrent"`、`assign_matrix` 无 `"EddyCurrent"` 键等 | 非 GUI 会话开启/关闭实测通过；**真实 Maxwell 建模/求解未执行（UNVERIFIED_LIVE）** |
+| `src/planarmag/solvers/plecs/adapter.py` | 参考 PLECS 官方 XML-RPC 说明，增加默认不联网的只读探测与可选短超时客户端 | 15 项离线单测通过；真实 RPC/仿真未执行（UNVERIFIED） |
+
+## 许可证与引用原则
+
+1. **MIT / Apache-2.0 / BSD**：可参考并后续复用；若复制/改写第三方代码或数据，必须在文件/文档中保留版权、许可证与 commit 归属。本轮未复制第三方代码。
+2. **GPL-2.0 / GPL-3.0**（如 `power-design-toolkit`、`CoilForge`、`HVplanar`）：仅只读交叉参考，不纳入本仓库代码。
+3. **无许可证 / 非商业许可**（如 `Sunidhi-Satika/Planar_Transformer`、`LaplaceYoung/ansys-aedt-mcp`）：禁止复用代码或数据；仅记录链接与公开事实。
+4. 外部主张以实际读取的 commit 为准；仓库 README 与源码不一致时以源码为准（已有记录，如 MKF 的 Dowell 遗留说明与 MAS 样例字段方向）。所有第三方结论均需在 PM-DOS 中独立复算后才可用于设计判断。

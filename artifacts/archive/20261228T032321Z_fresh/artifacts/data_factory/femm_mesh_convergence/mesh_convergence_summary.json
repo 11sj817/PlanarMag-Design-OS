@@ -1,0 +1,152 @@
+{
+  "coupon_id": "meshconv-r3c3",
+  "status": "PASSED",
+  "mesh_converged": true,
+  "mesh_refinement_effective": true,
+  "mesh_refinement_effective_note": "True only when all levels PASSED, reported FEMM node and element counts strictly increase at every level with finest/coarsest growth >= min_refinement_growth, and at least one refinement control (block mesh size or via-arc max segment angle) became finer. This confirms the controlled refinement actually changed the discretization; it does not independently bound discretization error.",
+  "relative_change_two_finest": {
+    "p_sheet_w": 7.416914621627521e-05,
+    "r_sheet_eff_ohm": 7.416914621627521e-05,
+    "geometry_factor_sheet": 7.416914621635883e-05,
+    "sharing_factor": 0.00016218840674326427,
+    "r_total_eff_ohm": 3.269159632681402e-05,
+    "geometry_factor_total": 3.269159632676098e-05
+  },
+  "key_metrics": [
+    "geometry_factor_total",
+    "geometry_factor_sheet",
+    "sharing_factor"
+  ],
+  "key_metrics_within_tolerance": {
+    "geometry_factor_total": true,
+    "geometry_factor_sheet": true,
+    "sharing_factor": true
+  },
+  "tolerance": 0.02,
+  "criterion": "all levels PASSED/converged; mesh_refinement_effective=true (nodes and elements strictly increase, finest/coarsest growth >= min_refinement_growth); and relative change between the two finest levels <= rel_tol for geometry_factor_total, geometry_factor_sheet and sharing_factor",
+  "refinement_controls": {
+    "mesh_sizes_m_coarse_to_fine": [
+      0.0004,
+      0.00025,
+      0.00015,
+      0.0001
+    ],
+    "arc_max_degs_coarse_to_fine": [
+      12.0,
+      6.0,
+      3.0,
+      1.5
+    ],
+    "default_arc_schedule_used": true,
+    "default_arc_schedule": "coupon.arc_max_deg, /2, /4, ... (default 12 deg coupon: 3 levels 12/6/3 deg; 4 levels 12/6/3/1.5 deg)"
+  },
+  "refinement_check": {
+    "all_levels_passed": true,
+    "node_counts_coarse_to_fine": [
+      4449,
+      5603,
+      7756,
+      12335
+    ],
+    "element_counts_coarse_to_fine": [
+      8678,
+      10992,
+      15291,
+      24450
+    ],
+    "nodes_strictly_increasing": true,
+    "elements_strictly_increasing": true,
+    "node_growth_finest_over_coarsest": 2.7725331535176445,
+    "element_growth_finest_over_coarsest": 2.81746946300991,
+    "min_growth_required": 1.25,
+    "controls_changed": true,
+    "unique_level_tags": true
+  },
+  "levels": [
+    {
+      "mesh_size_m": 0.0004,
+      "mesh_size_mm": 0.4,
+      "arc_max_deg": 12.0,
+      "tag": "mesh400um_arc12deg",
+      "level_coupon_id": "meshconv-r3c3-mesh400um_arc12deg",
+      "status": "PASSED",
+      "converged": true,
+      "mesh_nodes": 4449,
+      "mesh_elements": 8678,
+      "kcl_via_residual_rel": 6.661338147750939e-16,
+      "i_in_residual_rel": 0.0,
+      "p_sheet_w": 0.0003745506712633653,
+      "r_sheet_eff_ohm": 0.0003745506712633653,
+      "geometry_factor_sheet": 1.0138649260802617,
+      "sharing_factor": 2.574479512944463,
+      "r_total_eff_ohm": 0.0006836733958055707,
+      "geometry_factor_total": 1.3966755773339732,
+      "elapsed_s": 1.5696370000950992,
+      "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_mesh_convergence\\mesh400um_arc12deg"
+    },
+    {
+      "mesh_size_m": 0.00025,
+      "mesh_size_mm": 0.25,
+      "arc_max_deg": 6.0,
+      "tag": "mesh250um_arc6deg",
+      "level_coupon_id": "meshconv-r3c3-mesh250um_arc6deg",
+      "status": "PASSED",
+      "converged": true,
+      "mesh_nodes": 5603,
+      "mesh_elements": 10992,
+      "kcl_via_residual_rel": 1.509903313490213e-14,
+      "i_in_residual_rel": 0.0,
+      "p_sheet_w": 0.000374567959686851,
+      "r_sheet_eff_ohm": 0.000374567959686851,
+      "geometry_factor_sheet": 1.013911723823649,
+      "sharing_factor": 2.5745662857260903,
+      "r_total_eff_ohm": 0.0006837011032044408,
+      "geometry_factor_total": 1.3967321807465831,
+      "elapsed_s": 1.362046199850738,
+      "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_mesh_convergence\\mesh250um_arc6deg"
+    },
+    {
+      "mesh_size_m": 0.00015,
+      "mesh_size_mm": 0.15,
+      "arc_max_deg": 3.0,
+      "tag": "mesh150um_arc3deg",
+      "level_coupon_id": "meshconv-r3c3-mesh150um_arc3deg",
+      "status": "PASSED",
+      "converged": true,
+      "mesh_nodes": 7756,
+      "mesh_elements": 15291,
+      "kcl_via_residual_rel": 0.0,
+      "i_in_residual_rel": 0.0,
+      "p_sheet_w": 0.0003745501787661791,
+      "r_sheet_eff_ohm": 0.0003745501787661791,
+      "geometry_factor_sheet": 1.0138635929478936,
+      "sharing_factor": 2.5747216010416962,
+      "r_total_eff_ohm": 0.0006837019712935132,
+      "geometry_factor_total": 1.3967339541647297,
+      "elapsed_s": 1.8665577000938356,
+      "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_mesh_convergence\\mesh150um_arc3deg"
+    },
+    {
+      "mesh_size_m": 0.0001,
+      "mesh_size_mm": 0.1,
+      "arc_max_deg": 1.5,
+      "tag": "mesh100um_arc1p5deg",
+      "level_coupon_id": "meshconv-r3c3-mesh100um_arc1p5deg",
+      "status": "PASSED",
+      "converged": true,
+      "mesh_nodes": 12335,
+      "mesh_elements": 24450,
+      "kcl_via_residual_rel": 6.061817714453355e-14,
+      "i_in_residual_rel": 0.0,
+      "p_sheet_w": 0.00037457796089373,
+      "r_sheet_eff_ohm": 0.00037457796089373,
+      "geometry_factor_sheet": 1.0139387959227029,
+      "sharing_factor": 2.5743040787646887,
+      "r_total_eff_ohm": 0.0006836796207153359,
+      "geometry_factor_total": 1.3966882941948215,
+      "elapsed_s": 2.0453682001680136,
+      "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_mesh_convergence\\mesh100um_arc1p5deg"
+    }
+  ],
+  "physics_scope": "FEMM 2-D DC current-flow only; mesh convergence does not validate AC/3-D physics"
+}

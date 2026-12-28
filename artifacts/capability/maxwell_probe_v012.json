@@ -1,0 +1,223 @@
+{
+  "schema_version": "maxwell_probe_v012",
+  "probe_timestamp_utc": "2026-12-28T01:55:50.845927+00:00",
+  "capability": "M08_Maxwell3D",
+  "status": "UNVERIFIED_LIVE",
+  "status_legacy": "UNVERIFIED_LIVE_SESSION_ONLY",
+  "interface_status": "INTERFACE_AVAILABLE",
+  "live_status": "SESSION_PROBE_ONLY_NO_SOLVE",
+  "deep": true,
+  "live_solve_executed": false,
+  "verified_live": false,
+  "live_session_attempted": true,
+  "live_session": {
+    "attempted": true,
+    "non_graphical": true,
+    "session_opened": true,
+    "closed_cleanly": true,
+    "aedt_version_id": "2026.1",
+    "aedt_process_id": 13828,
+    "aedt_install_dir": "D:/ANSYS/ANSYS Inc/v261/AnsysEM/",
+    "close_on_exit": true,
+    "started_at_utc": "2026-12-28T01:55:39.765890+00:00",
+    "elapsed_s": 11.08,
+    "error": null,
+    "close_error": null
+  },
+  "live_solve_note": "No Maxwell solve (analyze) was executed by this probe. A session/open check is not a solver result; VERIFIED_LIVE requires a completed solve with saved logs, settings, raw results and passing post-checks.",
+  "hardware_release_status": "NOT_RELEASED",
+  "automation_mode": "PyAEDT (ansys.aedt.core) interface probe only",
+  "python": {
+    "executable": "D:\\DevTools\\Python313\\python.exe",
+    "version": "3.13.13 (tags/v3.13.13:01104ce, Apr  7 2026, 19:25:48) [MSC v.1944 64 bit (AMD64)]",
+    "version_info": [
+      3,
+      13,
+      13
+    ]
+  },
+  "ansysedt_paths": [
+    "D:\\Ansys\\ANSYS Inc\\v261\\AnsysEM\\ansysedt.exe"
+  ],
+  "ansysedt": {
+    "path": "D:\\Ansys\\ANSYS Inc\\v261\\AnsysEM\\ansysedt.exe",
+    "exists": true,
+    "file_version": "2026.1.0.1",
+    "product_version": "2026.1.0.0",
+    "aedt_version_major_minor": "2026.1"
+  },
+  "ansys_aedt_core_importable": true,
+  "ansys_aedt_core_version": "1.9.0",
+  "ansys_aedt_core_file": "D:\\DevTools\\Python313\\Lib\\site-packages\\ansys\\aedt\\core\\__init__.py",
+  "ansys_aedt_core_import_error": null,
+  "pyaedt_distribution_version": "1.9.0",
+  "ansys_aedt_core_distribution_version": null,
+  "pyaedt_module_importable": false,
+  "has_Desktop": true,
+  "has_Maxwell3d": true,
+  "has_Maxwell2d": true,
+  "maxwell_eddy_current_available": true,
+  "eddy_current_api": {
+    "available": true,
+    "sweep_api_available": true,
+    "core_version": "1.9.0",
+    "api_baseline": "PyAEDT 1.9.0 (pyaedt distribution 1.9.0; module ansys.aedt.core 1.9.0, monolithic layout on Windows/Python 3.13)",
+    "api_checked_dynamically": true,
+    "classes": {
+      "Maxwell3d": true,
+      "Desktop": true,
+      "Maxwell2d": true
+    },
+    "support_classes": {
+      "Modeler3D": true,
+      "SetupMaxwell": true
+    },
+    "signatures": {
+      "Maxwell3d.__init__": {
+        "ok": true,
+        "required_parameters": [
+          "project",
+          "design",
+          "solution_type",
+          "version",
+          "non_graphical",
+          "new_desktop",
+          "close_on_exit"
+        ],
+        "missing_parameters": []
+      },
+      "Desktop.__init__": {
+        "ok": true,
+        "required_parameters": [
+          "version",
+          "non_graphical",
+          "new_desktop",
+          "close_on_exit"
+        ],
+        "missing_parameters": []
+      },
+      "Maxwell3d.create_setup": {
+        "ok": true,
+        "required_parameters": [
+          "name",
+          "setup_type"
+        ],
+        "missing_parameters": []
+      },
+      "Maxwell3d.assign_winding": {
+        "ok": true,
+        "required_parameters": [
+          "assignment",
+          "winding_type",
+          "is_solid",
+          "current",
+          "name"
+        ],
+        "missing_parameters": []
+      },
+      "Maxwell3d.assign_current_density_terminal": {
+        "ok": true,
+        "required_parameters": [
+          "assignment",
+          "current_density_name"
+        ],
+        "missing_parameters": []
+      },
+      "Maxwell3d.assign_material": {
+        "ok": true,
+        "required_parameters": [
+          "assignment",
+          "material"
+        ],
+        "missing_parameters": []
+      },
+      "Maxwell3d.analyze": {
+        "ok": true,
+        "required_parameters": [
+          "setup",
+          "blocking"
+        ],
+        "missing_parameters": []
+      },
+      "Maxwell3d.save_project": {
+        "ok": true,
+        "required_parameters": [
+          "file_name",
+          "overwrite"
+        ],
+        "missing_parameters": []
+      },
+      "Maxwell3d.release_desktop": {
+        "ok": true,
+        "required_parameters": [
+          "close_projects",
+          "close_desktop"
+        ],
+        "missing_parameters": []
+      }
+    },
+    "support_signatures": {
+      "Modeler3D.create_box": {
+        "ok": true,
+        "required_parameters": [
+          "origin",
+          "sizes",
+          "name",
+          "material"
+        ],
+        "missing_parameters": []
+      },
+      "Modeler3D.create_region": {
+        "ok": true,
+        "required_parameters": [
+          "pad_value",
+          "pad_type",
+          "name"
+        ],
+        "missing_parameters": []
+      }
+    },
+    "setup_template": {
+      "ok": true,
+      "required_keys": [
+        "Enabled",
+        "MaximumPasses",
+        "MinimumPasses",
+        "PercentError",
+        "Frequency"
+      ],
+      "missing_keys": []
+    },
+    "sweep_signature": {
+      "ok": true,
+      "required_parameters": [
+        "sweep_type",
+        "start_frequency",
+        "stop_frequency",
+        "step_size",
+        "units",
+        "clear",
+        "save_all_fields"
+      ],
+      "missing_parameters": []
+    },
+    "missing": [],
+    "reason": "ok",
+    "solve_executed": false
+  },
+  "eddy_current_api_baseline": "PyAEDT 1.9.0 (pyaedt distribution 1.9.0; module ansys.aedt.core 1.9.0, monolithic layout on Windows/Python 3.13)",
+  "pyaedt_detected_aedt_versions": {
+    "installed_versions": {
+      "2026.1": "D:\\ANSYS\\ANSYS Inc\\v261\\AnsysEM",
+      "2026.1AWP": "D:\\ANSYS\\ANSYS Inc\\v261"
+    },
+    "latest_version": "2026.1",
+    "error": null
+  },
+  "summary": "Interface check passed and a minimal non-graphical AEDT session (2026.1) was opened; no project was created, no model was built and NO Maxwell solve was executed. Status is UNVERIFIED_LIVE (session-level evidence only); no Maxwell result is claimed.",
+  "existing_local_evidence": "Sibling project 100W LLC review contains a Maxwell 2026 R1 archive and a reopened-model report (磁件设计与验收.md, 参数交叉校验.json). That is prior project evidence, not a new PM-DOS live run and not reused as a PM-DOS simulation result.",
+  "deep_probe_wall_s": 12.132,
+  "ansysedt_pids_before_deep_probe": [],
+  "ansysedt_pids_after_deep_probe": [],
+  "preexisting_ansysedt_note": "Any PID present both before and after was already running and is not owned by this probe; a session opened by this probe uses aedt_process_id in live_session and was closed via close_desktop()."
+}

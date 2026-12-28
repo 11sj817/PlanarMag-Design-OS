@@ -1,4 +1,4 @@
-# 统一数据协议（V0.1）
+# 统一数据协议（V0.1.2）
 
 代码源：`src/planarmag/core/models.py`；JSON Schema：`schemas/`（由 `scripts/export_schemas.py` 生成）。`schema_version = "0.1.0"`。
 
@@ -43,11 +43,13 @@
 |---|---|---|
 | `L0_THEORY` | 理论/解析 | 过孔/铜箔 L0、Dowell 理论对照、优化筛选 |
 | `L1_DOWELL` | Dowell 层解析 1-D | 24 条 L1 样本（F_R） |
-| `L2_FEMM_2D` | FEMM 2-D 电流场 | 31 条 DC coupon 样本（20 初始 + 6 主动 + 5 验证） |
+| `L2_FEMM_2D` | FEMM 2-D 电流场 | 58 条 DC coupon 样本（46 模型数据：20 初始 + 6 主动 + 5 VERIFY + 10 域扩展 + 5 独立 VERIFY2；另 12 条 LAYOUT_SCAN 工程研究不进入模型） |
 | `L3_MAXWELL_3D` | Maxwell 3-D | 0（未执行） |
 | `L4_EXPERIMENT` | 实测 | 0（未提供） |
 
-FEMM 结果必须附带 `physics = "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically"`，禁止混入 AC 训练集。
+FEMM 结果必须附带 `physics = "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically"`，禁止混入 AC 训练集。默认 L2 数据集与 v003 代理模型目标 K_geom 采用固定 0 V 孔电极近似；`solvers/femm/coupled.py` 的多端口+串联 R_b 耦合结果保存于 `artifacts/data_factory/femm_coupled_probe/`，属独立探针，不得与固定 0 V K_geom 混用。
+
+L0/L1 新增数据：Steinmetz/iGSE 核心损耗（仅合成参数测试，无真实材料数据）与螺旋几何/绕组综合仅作为确定性工具/单元测试，不写入 L2 训练集。
 
 ## 5. SQLite 仿真数据库（`databases/simulation_factory.sqlite`，user_version=1）
 
@@ -65,7 +67,10 @@ active_rounds(round_id PK, target_name, model_id, model_version, acquisition,
 ```
 
 - `split ∈ {FIT, VAL, TEST, VERIFY, VERIFY2, LAYOUT_SCAN, UNASSIGNED}`；`group_id` 为几何族（如 `r3_staggered`）。`LAYOUT_SCAN` 仅用于排列工程研究，禁止进入模型训练/验证/测试；`UNASSIGNED` 当前为 24 条 L1 Dowell 数据。
+- **物理去重（V0.1.2）**：`run_femm_job` 按完整几何+材料+温度参数签名拒绝跨 split 重复设计（`allow_duplicate=True` 仅用于显式审计）；V0.1.2 重建后 VERIFY2 为 5 个独立 `r3_staggered` 设计（含 3×4 staggered 1.2×1.0 mm 新点），跨 split 物理重复组数为 0。
+- **适用域（V0.1.2）**：模型 metadata 含 `raw_param_domain`（12 个原始几何/材料/温度参数的训练 min/max）与 `applicability_domain.feature_*`；评估同时检查 8 维特征域与原始参数域，输出 `applicability.raw_param_in_domain/raw_param_outside/feature_in_domain/in_domain`。旧模型缺 `raw_param_domain` 时由 `training_sample_ids` 重算。
 - `models.validation_json` 中保存 TEST 域覆盖、`verify_evaluation` / `verify2_evaluation` 的逐点预测、指标与适用域结果；`RELEASED_RESEARCH` 要求 TEST 与 `VERIFY2` 均通过精度门禁且域内覆盖率 100%。
+- 历史保护：`run_simulation_factory.py --fresh` 默认先将旧 DB、模型目录和 data_factory 输出移动到 `artifacts/archive/<UTC>_fresh/`，并写 `archive_manifest.json`（逐文件 SHA-256）；`artifacts/validation/subagent_audit.json` 记录 20 个并行子代理启动/返回；`independent_audit.json` 由独立脚本生成（不纳入 manifest 递归）。
 - 结构化检索：`SimulationStore.search_samples(target_name, tier, solver, project_id, param_filters, feature_filters)`；过滤器支持等值或 `[min,max]`，走 SQLite `json_extract`。
 - 模型状态：`CANDIDATE`, `RELEASED_RESEARCH`, `SUPERSEDED`（以及未来 `REJECTED` 等）；`RELEASED_RESEARCH` 不等于制造放行。
 
