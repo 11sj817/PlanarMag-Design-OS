@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "L4_HARDENING_VALIDATION_V018",
+  "generated_at_utc": "2026-12-29T05:23:28.705500+00:00",
+  "status": "VERIFIED_SOFTWARE_BEHAVIOR_ONLY",
+  "scope": "V0.1.8 hardening of planarmag.experiments.l4_measurements: explicit strict/preflight intake modes, formal_acceptance gating, synthetic-record conversion quarantine and audit P3-5 fixes. Software tests only; no real L4 experiment exists and hardware remains NOT_RELEASED.",
+  "hardware_status": "NOT_RELEASED",
+  "real_l4_measurement_count": 0,
+  "real_l4_check": {
+    "database": "databases/simulation_factory.sqlite",
+    "open_mode": "sqlite URI mode=ro + PRAGMA query_only=ON",
+    "database_bytes": 565248,
+    "database_sha256": "3a6a0cc4f241723bb6c4d7831de366e151106985ede21ca98a4786bada284c5c",
+    "tables": [
+      "active_rounds",
+      "models",
+      "runs",
+      "samples"
+    ],
+    "measurements_table_present": false,
+    "sample_columns": [
+      "sample_id",
+      "run_id",
+      "tier",
+      "solver",
+      "target_name",
+      "target_value",
+      "target_unit",
+      "features_json",
+      "params_json",
+      "group_id",
+      "split",
+      "source",
+      "created_at"
+    ],
+    "sample_tier_column": "tier",
+    "sample_tier_counts": {
+      "L1_DOWELL": 24,
+      "L2_FEMM_2D": 58
+    },
+    "sample_count_total": 82,
+    "l4_measurement_rows": 0
+  },
+  "files_binding": {
+    "src/planarmag/experiments/l4_measurements.py": {
+      "bytes": 94986,
+      "sha256": "7d295bb2e5dd0727a80ecbf07918dad57c61165316e4e4cc91dd5e432083cab4"
+    },
+    "tests/test_l4_hardening_v018.py": {
+      "bytes": 28352,
+      "sha256": "289b261fc6a896add4f71bed007fc07c79f4bfcf79abc9a23fc59104b14b0108"
+    },
+    "artifacts/workflows/l4_measurement_intake_example_v016.json": {
+      "bytes": 14611,
+      "sha256": "d8bbc4eb70c11e1e29a9e1c4fbbdd898dfaaff7bdc86927ed078d10c0f4d94df",
+      "modified_by_v018": false,
+      "note": "existing synthetic example artifact untouched; contains_real_measurements=false"
+    }
+  },
+  "test_results": [
+    {
+      "module": "tests.test_l4_measurements",
+      "command": "python -B -m unittest tests.test_l4_measurements -v",
+      "tests_run": 69,
+      "duration_s": 0.464,
+      "failures": 0,
+      "errors": 0,
+      "ok": true
+    },
+    {
+      "module": "tests.test_l4_hardening_v018",
+      "command": "python -B -m unittest tests.test_l4_hardening_v018 -v",
+      "tests_run": 21,
+      "duration_s": 0.126,
+      "failures": 0,
+      "errors": 0,
+      "ok": true
+    }
+  ],
+  "tests_total": 90,
+  "hardening_items": [
+    {
+      "id": "P2-3a",
+      "area": "default preflight mode vs strict acceptance",
+      "change": "validate_l4_record/parse_l4_text/load_l4_records accept strict=False default; results expose mode (preflight|strict), strict, preflight, archive_root_provided, formal_acceptance, acceptance_status and formal_acceptance_blockers (record + IntakeResult + summary/as_dict). strict=True requires explicit archive_root, rejects missing/tampered/size-mismatch/non-file raw files, rejects synthetic records; formal_acceptance true only when strict + archive_root + no errors + every raw file HASH_VERIFIED + non-synthetic. require_formal_acceptance guard and formally_accepted_records accessor added.",
+      "tests": [
+        "tests.test_l4_hardening_v018.TestStrictPreflightBoundary.test_default_without_archive_root_is_explicit_preflight_not_formal",
+        "tests.test_l4_hardening_v018.TestStrictPreflightBoundary.test_preflight_missing_raw_file_ok_is_explicitly_not_accepted",
+        "tests.test_l4_hardening_v018.TestStrictPreflightBoundary.test_preflight_with_present_hash_verified_raw_is_still_not_formal",
+        "tests.test_l4_hardening_v018.TestStrictPreflightBoundary.test_default_parse_and_load_intake_are_marked_preflight",
+        "tests.test_l4_hardening_v018.TestStrictPreflightBoundary.test_strict_with_archive_root_and_hash_verified_raw_is_formal",
+        "tests.test_l4_hardening_v018.TestStrictPreflightBoundary.test_strict_without_archive_root_is_rejected",
+        "tests.test_l4_hardening_v018.TestStrictPreflightBoundary.test_strict_rejects_missing_tampered_size_mismatch_and_directory_entry",
+        "tests.test_l4_hardening_v018.TestStrictPreflightBoundary.test_strict_rejects_synthetic_records_even_with_example_flag",
+        "tests.test_l4_hardening_v018.TestStrictPreflightBoundary.test_example_artifact_stays_synthetic_demo_and_never_formally_accepted"
+      ]
+    },
+    {
+      "id": "P2-3b",
+      "area": "synthetic record conversion boundary",
+      "change": "L4MeasurementRecord.synthetic_tags() detects data_class marker and uppercase SYNTHETIC_* tags in any string field. to_measurement_result(allow_synthetic_demo=False) returns SyntheticRecordQuarantine (NOT a MeasurementResult) for synthetic/tagged records; explicit allow_synthetic_demo=True returns a demo MeasurementResult with source_kind=PENDING_VALIDATION, UNVALIDATED, provenance note marker and conditions synthetic_demo/not_measurement_evidence/synthetic_tags_detected/formal_acceptance=False. Measured clean conversion remains source_kind=MEASUREMENT with explicit direct-conversion/not-formal markers. validate_l4_record rejects synthetic/tagged records by default; inconsistent measured+tag rejected even with allow_synthetic_example=True; strict rejects synthetic; compare_l4_to_reference refuses tagged records unless allow_synthetic_example=True and marks demo rows.",
+      "tests": [
+        "tests.test_l4_hardening_v018.TestSyntheticConversionBoundary.test_synthetic_default_conversion_is_quarantined_not_core_result",
+        "tests.test_l4_hardening_v018.TestSyntheticConversionBoundary.test_synthetic_explicit_demo_conversion_stays_obviously_marked",
+        "tests.test_l4_hardening_v018.TestSyntheticConversionBoundary.test_allow_synthetic_demo_must_be_json_boolean",
+        "tests.test_l4_hardening_v018.TestSyntheticConversionBoundary.test_clean_measured_conversion_unchanged_but_not_formal",
+        "tests.test_l4_hardening_v018.TestSyntheticConversionBoundary.test_contaminated_measured_record_tags_are_detected_and_blocked",
+        "tests.test_l4_hardening_v018.TestSyntheticConversionBoundary.test_example_records_report_demo_comparison_metadata"
+      ]
+    },
+    {
+      "id": "P3-5",
+      "area": "reference/compare/convert details",
+      "change": "Huge integer reference values raise ValueError (no raw OverflowError); mapping key vs inner measurement_id mismatch raises ValueError; reference text fields reject absolute host paths, file URIs and control characters (https URLs allowed); duplicate measurement_id in record sequence raises ValueError; convert_to_si rejects zero/underflow for positive quantities; report units add mK, degF (5/9 K interval) and degC/W with conversion provenance still required; compare report adds source_intake_mode/strict/formal_acceptance/acceptance_status and formal_acceptance_required_for_calibration=True.",
+      "tests": [
+        "tests.test_l4_hardening_v018.TestP3Hardening.test_reference_huge_integer_raises_value_error_not_overflow",
+        "tests.test_l4_hardening_v018.TestP3Hardening.test_reference_mapping_key_must_match_inner_measurement_id",
+        "tests.test_l4_hardening_v018.TestP3Hardening.test_reference_text_host_paths_are_rejected_urls_allowed",
+        "tests.test_l4_hardening_v018.TestP3Hardening.test_duplicate_measurement_id_in_record_sequence_rejected",
+        "tests.test_l4_hardening_v018.TestP3Hardening.test_convert_to_si_rejects_zero_for_positive_quantities",
+        "tests.test_l4_hardening_v018.TestP3Hardening.test_added_report_units_mK_degF_degC_per_W"
+      ]
+    }
+  ],
+  "compatibility_notes": [
+    "Record schema_version 0.1.0 and record_type L4_MEASUREMENT_RECORD_V016 are unchanged; no DB migration.",
+    "Legacy preflight RecordValidation.ok / IntakeResult.ok semantics preserved for existing tests, but formal_acceptance is always False unless strict=True + archive_root + all raw HASH_VERIFIED.",
+    "Synthetic to_measurement_result() default now returns SyntheticRecordQuarantine (not MeasurementResult); callers must opt in with allow_synthetic_demo=True for demo output and must not treat it as measurement evidence.",
+    "Existing synthetic example artifact is untouched and still rejected by measured-data intake; validate_l4_example_artifact reports acceptance_status=SYNTHETIC_EXAMPLE_NOT_MEASUREMENT and formal_acceptance=False.",
+    "Reference mapping with mismatched key/inner measurement_id and references containing host paths now fail closed (ValueError) instead of being silently accepted/echoed."
+  ],
+  "residual_limitations": [
+    "No real L4 measurement exists (DB samples L4=0); tests prove software behavior only. Hardware remains NOT_RELEASED.",
+    "formal_acceptance is a raw-file archive gate only; records stay UNVERIFIED_L4_IMPORT. It does not validate experimental method, calibration adequacy, uncertainty budget accuracy or independent review.",
+    "Strict mode does not elevate non-raw warnings (e.g., missing calibration block, nominal geometry) to errors; downstream review must evaluate them.",
+    "Synthetic detection relies on explicit data_class marker / uppercase SYNTHETIC_* tags, not semantic detection of arbitrary mislabeled prose; it cannot prevent deliberate mislabeling of fabricated data.",
+    "No DB persistence/calibration path is implemented in this module; callers must call require_formal_acceptance / use formally_accepted_records before any future persistence or calibration integration.",
+    "TOCTOU/file locking of the read-only archive root is not implemented; files are hashed once during validation."
+  ],
+  "temporary_work_note": "Work files were confined to <TEMP>/v018_l4_tmp and cleaned after validation."
+}

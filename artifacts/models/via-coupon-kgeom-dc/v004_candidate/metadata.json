@@ -1,0 +1,949 @@
+{
+  "model_id": "via-coupon-kgeom-dc",
+  "version": "v004-candidate",
+  "status": "CANDIDATE_RESEARCH_ONLY",
+  "release_status": "NOT_RELEASED_NOT_PROMOTED",
+  "target_name": "geometry_factor_total",
+  "model_type": "gpr",
+  "hyperparameters": {
+    "kernel": "2.02**2 * RBF(length_scale=[2.94, 10, 8.12, 2.58, 10, 10, 10, 2.47]) + WhiteKernel(noise_level=2.49e-05)",
+    "alpha": 1e-08
+  },
+  "feature_names": [
+    "inv_sqrt_n",
+    "log_n",
+    "staggered_effective",
+    "n_rows",
+    "d_over_px",
+    "d_over_py",
+    "px_over_py",
+    "inlet_over_width"
+  ],
+  "base_feature_names": [
+    "inv_sqrt_n",
+    "log_n",
+    "staggered",
+    "n_rows",
+    "d_over_px",
+    "d_over_py",
+    "px_over_py",
+    "inlet_over_width"
+  ],
+  "feature_transform": "replace raw 'staggered' with 'staggered_effective' = staggered * I(n_rows >= 2); for n_rows == 1 staggered is a geometric no-op and maps to the rect twin feature vector",
+  "physics_equation": "R_dc_eff_pred = R_dc_ideal(params) * K_pred(features); R_dc_ideal = rho*L_inlet/(W*t) + R_via_single/N",
+  "data_hash": "ba26e7251d6a2b0f2e234570dfbcd341df886cc22824d60c108f63e283b45fc6",
+  "training_sample_ids": [
+    "sample-init-r1_rect-1-kg",
+    "sample-init-r1_rect-2-kg",
+    "sample-init-r1_rect-3-kg",
+    "sample-init-r1_rect-4-kg",
+    "sample-init-r2_rect-1-kg",
+    "sample-init-r2_rect-2-kg",
+    "sample-init-r2_rect-3-kg",
+    "sample-init-r2_rect-4-kg",
+    "sample-init-r2_staggered-1-kg",
+    "sample-init-r2_staggered-2-kg",
+    "sample-init-r2_staggered-3-kg",
+    "sample-init-r2_staggered-4-kg",
+    "sample-init-r3_rect-1-kg",
+    "sample-init-r3_rect-2-kg",
+    "sample-init-r3_rect-3-kg",
+    "sample-init-r3_rect-4-kg",
+    "sample-AL-20261228T032346Z-01-kg",
+    "sample-AL-20261228T032346Z-02-kg",
+    "sample-AL-20261228T032346Z-03-kg",
+    "sample-AL-20261228T032346Z-04-kg",
+    "sample-AL-20261228T032346Z-05-kg",
+    "sample-AL-20261228T032346Z-06-kg",
+    "sample-expand-01-kg",
+    "sample-expand-02-kg",
+    "sample-expand-03-kg",
+    "sample-expand-04-kg",
+    "sample-expand-05-kg",
+    "sample-expand-06-kg",
+    "sample-expand-07-kg",
+    "sample-expand-08-kg",
+    "sample-expand-09-kg",
+    "sample-expand-10-kg",
+    "sample-v018-t01-r1c2-rect-p1.3x1.1-kg",
+    "sample-v018-t02-r1c4-rect-p1.1x1.0-kg",
+    "sample-v018-t03-r2c2-rect-p1.3x1.1-kg",
+    "sample-v018-t04-r2c4-rect-p1.1x1.0-kg",
+    "sample-v018-t05-r2c3-staggered-p1.3x1.1-kg",
+    "sample-v018-t06-r2c4-staggered-p1.1x1.0-kg",
+    "sample-v018-t07-r3c2-rect-p1.3x1.1-kg",
+    "sample-v018-t08-r3c4-rect-p1.1x1.0-kg"
+  ],
+  "validation_sample_ids": [
+    "sample-v018-v01-r1c2-staggered-p1.1x1.1-kg",
+    "sample-v018-v02-r1c3-staggered-p1.1x1.0-kg",
+    "sample-v018-v03-r1c3-staggered-p1.3x1.2-kg",
+    "sample-v018-v04-r1c4-staggered-p1.4x1.2-kg"
+  ],
+  "test_sample_ids": [
+    "sample-test-r3_staggered-1-kg",
+    "sample-test-r3_staggered-2-kg",
+    "sample-test-r3_staggered-3-kg",
+    "sample-test-r3_staggered-4-kg",
+    "sample-verify-r3_staggered-1-kg",
+    "sample-verify-r3_staggered-2-kg",
+    "sample-verify-r3_staggered-3-kg",
+    "sample-verify-r3_staggered-4-kg",
+    "sample-verify-r3_staggered-5-kg",
+    "sample-verify2-r3_staggered-1-kg",
+    "sample-verify2-r3_staggered-2-kg",
+    "sample-verify2-r3_staggered-3-kg",
+    "sample-verify2-r3_staggered-4-kg",
+    "sample-verify2-r3_staggered-5-kg",
+    "sample-v018-s01-r3c3-staggered-p1.1x1.1-kg",
+    "sample-v018-s02-r3c4-staggered-p1.3x1.1-kg",
+    "sample-v018-s03-r3c2-staggered-p1.1x1.2-kg",
+    "sample-v018-s04-r3c3-staggered-p1.1x1.0-kg"
+  ],
+  "ood_control_sample_ids": [
+    "sample-v018-o01-r4c2-staggered-p1.1x1.1-kg",
+    "sample-v018-o02-r4c3-staggered-p1.2x1.0-kg"
+  ],
+  "training_groups": [
+    "r1_rect",
+    "r2_rect",
+    "r2_staggered",
+    "r3_rect"
+  ],
+  "validation_groups": [
+    "r1_staggered"
+  ],
+  "test_groups": [
+    "r3_staggered"
+  ],
+  "ood_control_groups": [
+    "r4_staggered"
+  ],
+  "refit_on_validation_or_test": false,
+  "train_metrics": {
+    "n": 40,
+    "mae": 0.00011798397768513214,
+    "rmse": 0.00017003705239919972,
+    "r2": 0.9999981518793205,
+    "mape_pct": 0.00838179576844181,
+    "max_abs_error": 0.0006163937972458733,
+    "max_abs_rel_error_pct": 0.0407847600636571,
+    "mean_error_bias": -8.577567713885515e-08
+  },
+  "validation_metrics_holdout": {
+    "n": 4,
+    "mae": 0.00237402743044135,
+    "rmse": 0.0027214922924803523,
+    "r2": 0.9996474718571422,
+    "mape_pct": 0.16882808054460718,
+    "max_abs_error": 0.004073661024267983,
+    "max_abs_rel_error_pct": 0.2556727975278149,
+    "mean_error_bias": -0.0006522340789926195
+  },
+  "test_metrics_independent": {
+    "n": 18,
+    "mae": 0.0052999894811863,
+    "rmse": 0.00697716389449155,
+    "r2": 0.9955088754709117,
+    "mape_pct": 0.35604027996890714,
+    "max_abs_error": 0.018818078374619684,
+    "max_abs_rel_error_pct": 1.1700206285178338,
+    "mean_error_bias": -0.0009689286336408667
+  },
+  "test_metrics_by_subgroup": {
+    "existing_14_r3_staggered_db_rows": {
+      "n": 14,
+      "coverage": 1.0,
+      "metrics": {
+        "n": 14,
+        "mae": 0.00517852241081862,
+        "rmse": 0.006998141192388874,
+        "r2": 0.9953844905819853,
+        "mape_pct": 0.34896501824891973,
+        "max_abs_error": 0.018818078374619684,
+        "max_abs_rel_error_pct": 1.1700206285178338,
+        "mean_error_bias": -0.0003705854261008953
+      }
+    },
+    "new_4_r3_staggered_points": {
+      "n": 4,
+      "coverage": 1.0,
+      "metrics": {
+        "n": 4,
+        "mae": 0.005725124227473177,
+        "rmse": 0.006903241378334478,
+        "r2": 0.9958992332658987,
+        "mape_pct": 0.3808036959888634,
+        "max_abs_error": 0.011628324454869832,
+        "max_abs_rel_error_pct": 0.7187244234997952,
+        "mean_error_bias": -0.0030631298600307666
+      }
+    }
+  },
+  "selection_validation_metrics": {
+    "n": 4,
+    "mae": 0.00237402743044135,
+    "rmse": 0.0027214922924803523,
+    "r2": 0.9996474718571422,
+    "mape_pct": 0.16882808054460718,
+    "max_abs_error": 0.004073661024267983,
+    "max_abs_rel_error_pct": 0.2556727975278149,
+    "mean_error_bias": -0.0006522340789926195
+  },
+  "candidate_comparison": [
+    {
+      "model_type": "physics_baseline",
+      "alpha": null,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.3827708581704606,
+        "rmse": 0.4092960512794126,
+        "r2": -6.973604406434979,
+        "mape_pct": 26.88074644376883,
+        "max_abs_error": 0.5933103027219018,
+        "max_abs_rel_error_pct": 37.23758653341607,
+        "mean_error_bias": -0.3827708581704606
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.40768923820701775,
+        "rmse": 0.42644441515115655,
+        "r2": -10.624333281974184,
+        "mape_pct": 28.382670144980903,
+        "max_abs_error": 0.6452086051312789,
+        "max_abs_rel_error_pct": 39.21743437998823,
+        "mean_error_bias": -0.40768923820701775
+      },
+      "hyperparams": {
+        "baseline": "K=1 (analytical R_ideal)"
+      }
+    },
+    {
+      "model_type": "ridge_linear",
+      "alpha": 0.01,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.02251436195433637,
+        "rmse": 0.03735291627994729,
+        "r2": 0.933590745551033,
+        "mape_pct": 1.4634210498039522,
+        "max_abs_error": 0.07403133262643569,
+        "max_abs_rel_error_pct": 4.646385107782561,
+        "mean_error_bias": -0.02251436195433637
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.019748113058877775,
+        "rmse": 0.023315301065057418,
+        "r2": 0.9652523653570416,
+        "mape_pct": 1.4244989609198,
+        "max_abs_error": 0.048573751025867695,
+        "max_abs_rel_error_pct": 3.2204912729841606,
+        "mean_error_bias": 4.9960036108132046e-17
+      },
+      "hyperparams": {
+        "alpha": 0.01,
+        "poly_degree": 1
+      }
+    },
+    {
+      "model_type": "ridge_linear",
+      "alpha": 0.1,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.023788808495025238,
+        "rmse": 0.03830467699441848,
+        "r2": 0.9301633843800098,
+        "mape_pct": 1.56187056144944,
+        "max_abs_error": 0.07555940930426797,
+        "max_abs_rel_error_pct": 4.742290888045315,
+        "mean_error_bias": -0.023788808495025238
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.019772705702174986,
+        "rmse": 0.023542030640894024,
+        "r2": 0.9645732728783007,
+        "mape_pct": 1.4245137268648649,
+        "max_abs_error": 0.04894473024977364,
+        "max_abs_rel_error_pct": 3.4171430857805185,
+        "mean_error_bias": 4.4408920985006264e-17
+      },
+      "hyperparams": {
+        "alpha": 0.1,
+        "poly_degree": 1
+      }
+    },
+    {
+      "model_type": "ridge_linear",
+      "alpha": 1.0,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.030351965169946205,
+        "rmse": 0.04792523064604613,
+        "r2": 0.8906778915856488,
+        "mape_pct": 1.9881915467355467,
+        "max_abs_error": 0.09363022639205187,
+        "max_abs_rel_error_pct": 5.876458981787818,
+        "mean_error_bias": -0.029338412409231407
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.02143761040480004,
+        "rmse": 0.02718558775881476,
+        "r2": 0.952758830018459,
+        "mape_pct": 1.534746012876399,
+        "max_abs_error": 0.06141305740933989,
+        "max_abs_rel_error_pct": 4.496970671176318,
+        "mean_error_bias": -2.7755575615628914e-17
+      },
+      "hyperparams": {
+        "alpha": 1.0,
+        "poly_degree": 1
+      }
+    },
+    {
+      "model_type": "ridge_linear",
+      "alpha": 10.0,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.07415556797880968,
+        "rmse": 0.09784910573710677,
+        "r2": 0.5442850275197295,
+        "mape_pct": 5.102082943287573,
+        "max_abs_error": 0.17961334583542632,
+        "max_abs_rel_error_pct": 11.272967075439556,
+        "mean_error_bias": -0.04139812158226813
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.04795961723911071,
+        "rmse": 0.05747159712343562,
+        "r2": 0.788870109042501,
+        "mape_pct": 3.457201603189244,
+        "max_abs_error": 0.12911974350532018,
+        "max_abs_rel_error_pct": 8.83638494758654,
+        "mean_error_bias": -8.326672684688674e-17
+      },
+      "hyperparams": {
+        "alpha": 10.0,
+        "poly_degree": 1
+      }
+    },
+    {
+      "model_type": "ridge_linear",
+      "alpha": 100.0,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.10642306989043632,
+        "rmse": 0.13371665882416767,
+        "r2": 0.14895875480785248,
+        "mape_pct": 7.640253633478711,
+        "max_abs_error": 0.21589342322666338,
+        "max_abs_rel_error_pct": 13.54999229326804,
+        "mean_error_bias": -0.019556725753574866
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.08580135108664275,
+        "rmse": 0.10073990664448333,
+        "r2": 0.3512964433864074,
+        "mape_pct": 6.209994648834649,
+        "max_abs_error": 0.1928796228664742,
+        "max_abs_rel_error_pct": 13.500082885869642,
+        "mean_error_bias": -8.326672684688674e-17
+      },
+      "hyperparams": {
+        "alpha": 100.0,
+        "poly_degree": 1
+      }
+    },
+    {
+      "model_type": "ridge_poly2",
+      "alpha": 0.01,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.01270574720460832,
+        "rmse": 0.01420307211601832,
+        "r2": 0.9903983878258245,
+        "mape_pct": 0.9311307722768499,
+        "max_abs_error": 0.019426792069609622,
+        "max_abs_rel_error_pct": 1.4305970793299225,
+        "mean_error_bias": 0.005163989330426
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.0016104277063589134,
+        "rmse": 0.002135301904149846,
+        "r2": 0.9997085515395242,
+        "mape_pct": 0.11589302255155697,
+        "max_abs_error": 0.005319160748273211,
+        "max_abs_rel_error_pct": 0.39718658829368725,
+        "mean_error_bias": -8.326672684688674e-17
+      },
+      "hyperparams": {
+        "alpha": 0.01,
+        "poly_degree": 2
+      }
+    },
+    {
+      "model_type": "ridge_poly2",
+      "alpha": 0.1,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.023191448894400113,
+        "rmse": 0.026358089410963327,
+        "r2": 0.9669320380359693,
+        "mape_pct": 1.707687018049776,
+        "max_abs_error": 0.039152371236856,
+        "max_abs_rel_error_pct": 2.8831969652832443,
+        "mean_error_bias": 0.011052490038446938
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.0022948435994025406,
+        "rmse": 0.0034391034387911846,
+        "r2": 0.999243979333126,
+        "mape_pct": 0.16458935616711867,
+        "max_abs_error": 0.010743823541157438,
+        "max_abs_rel_error_pct": 0.7597992346974528,
+        "mean_error_bias": -5.551115123125783e-17
+      },
+      "hyperparams": {
+        "alpha": 0.1,
+        "poly_degree": 2
+      }
+    },
+    {
+      "model_type": "ridge_poly2",
+      "alpha": 1.0,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.054397936471045294,
+        "rmse": 0.06423959548587316,
+        "r2": 0.8035802423742765,
+        "mape_pct": 4.010033905038328,
+        "max_abs_error": 0.095093055184587,
+        "max_abs_rel_error_pct": 7.002692288267386,
+        "mean_error_bias": 0.024481591832676508
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.009215729095229613,
+        "rmse": 0.011949873232752576,
+        "r2": 0.9908721228305563,
+        "mape_pct": 0.659891733964974,
+        "max_abs_error": 0.031781441528168086,
+        "max_abs_rel_error_pct": 2.249878144487587,
+        "mean_error_bias": -7.216449660063518e-17
+      },
+      "hyperparams": {
+        "alpha": 1.0,
+        "poly_degree": 2
+      }
+    },
+    {
+      "model_type": "ridge_poly2",
+      "alpha": 10.0,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.09439281793978582,
+        "rmse": 0.105128508704165,
+        "r2": 0.4739578025355091,
+        "mape_pct": 6.7880019481957845,
+        "max_abs_error": 0.14875782064309817,
+        "max_abs_rel_error_pct": 9.336399845590062,
+        "mean_error_bias": 0.00910293669434592
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.03458900686790854,
+        "rmse": 0.042516779319897134,
+        "r2": 0.8844516072886301,
+        "mape_pct": 2.505423452536047,
+        "max_abs_error": 0.09861493630599161,
+        "max_abs_rel_error_pct": 8.004634585190267,
+        "mean_error_bias": -4.4408920985006264e-17
+      },
+      "hyperparams": {
+        "alpha": 10.0,
+        "poly_degree": 2
+      }
+    },
+    {
+      "model_type": "ridge_poly2",
+      "alpha": 100.0,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.10077422913274375,
+        "rmse": 0.12108232506636879,
+        "r2": 0.30218374873646336,
+        "mape_pct": 7.16315840875745,
+        "max_abs_error": 0.20359996724870832,
+        "max_abs_rel_error_pct": 12.778425326246378,
+        "mean_error_bias": -0.015974397140436303
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.07650187172704752,
+        "rmse": 0.08908163832744576,
+        "r2": 0.492752888952356,
+        "mape_pct": 5.540075860274467,
+        "max_abs_error": 0.16562499586663115,
+        "max_abs_rel_error_pct": 13.443882029922074,
+        "mean_error_bias": -3.8857805861880476e-17
+      },
+      "hyperparams": {
+        "alpha": 100.0,
+        "poly_degree": 2
+      }
+    },
+    {
+      "model_type": "gpr",
+      "alpha": null,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.00237402743044135,
+        "rmse": 0.0027214922924803523,
+        "r2": 0.9996474718571422,
+        "mape_pct": 0.16882808054460718,
+        "max_abs_error": 0.004073661024267983,
+        "max_abs_rel_error_pct": 0.2556727975278149,
+        "mean_error_bias": -0.0006522340789926195
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.00011798397768513214,
+        "rmse": 0.00017003705239919972,
+        "r2": 0.9999981518793205,
+        "mape_pct": 0.00838179576844181,
+        "max_abs_error": 0.0006163937972458733,
+        "max_abs_rel_error_pct": 0.0407847600636571,
+        "mean_error_bias": -8.577567713885515e-08
+      },
+      "hyperparams": {
+        "kernel": "2.02**2 * RBF(length_scale=[2.94, 10, 8.12, 2.58, 10, 10, 10, 2.47]) + WhiteKernel(noise_level=2.49e-05)",
+        "alpha": 1e-08
+      }
+    },
+    {
+      "model_type": "bootstrap_ridge_poly2",
+      "alpha": 0.01,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.024468471414386905,
+        "rmse": 0.029053236305403428,
+        "r2": 0.9598238230056705,
+        "mape_pct": 1.8397206504360946,
+        "max_abs_error": 0.044314217038102566,
+        "max_abs_rel_error_pct": 3.263317445327233,
+        "mean_error_bias": 0.015462857098262894
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.0032184852886826152,
+        "rmse": 0.004554349740752561,
+        "r2": 0.9986741452547684,
+        "mape_pct": 0.2279032865968208,
+        "max_abs_error": 0.015379828205562385,
+        "max_abs_rel_error_pct": 1.0013186278263797,
+        "mean_error_bias": 0.00010674554596145081
+      },
+      "hyperparams": {
+        "alpha": 0.01,
+        "poly_degree": 2,
+        "n_bootstrap": 24,
+        "seed": 42
+      }
+    },
+    {
+      "model_type": "bootstrap_ridge_poly2",
+      "alpha": 0.1,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.03400154752632556,
+        "rmse": 0.04027423203559152,
+        "r2": 0.9227970116020818,
+        "mape_pct": 2.527081396800845,
+        "max_abs_error": 0.06011741646226687,
+        "max_abs_rel_error_pct": 4.427071649277596,
+        "mean_error_bias": 0.017505038109186244
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.004851120073764148,
+        "rmse": 0.0067452001806725115,
+        "r2": 0.9970917423654634,
+        "mape_pct": 0.34326933593613695,
+        "max_abs_error": 0.021471137191810596,
+        "max_abs_rel_error_pct": 1.3978992055971131,
+        "mean_error_bias": -0.0005114266894002961
+      },
+      "hyperparams": {
+        "alpha": 0.1,
+        "poly_degree": 2,
+        "n_bootstrap": 24,
+        "seed": 42
+      }
+    },
+    {
+      "model_type": "bootstrap_ridge_poly2",
+      "alpha": 1.0,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.06532470477131597,
+        "rmse": 0.07354444059553525,
+        "r2": 0.7425580753620653,
+        "mape_pct": 4.773806028287073,
+        "max_abs_error": 0.09845388523016507,
+        "max_abs_rel_error_pct": 7.250185216080704,
+        "mean_error_bias": 0.01959586936647567
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.013405989856964135,
+        "rmse": 0.016976060587976762,
+        "r2": 0.9815788379077758,
+        "mape_pct": 0.9498897694350459,
+        "max_abs_error": 0.04797314870142677,
+        "max_abs_rel_error_pct": 3.1043168883029453,
+        "mean_error_bias": -0.001212757015465954
+      },
+      "hyperparams": {
+        "alpha": 1.0,
+        "poly_degree": 2,
+        "n_bootstrap": 24,
+        "seed": 42
+      }
+    },
+    {
+      "model_type": "bootstrap_ridge_poly2",
+      "alpha": 10.0,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.09935995825972144,
+        "rmse": 0.11075702368733717,
+        "r2": 0.41612197670160533,
+        "mape_pct": 7.078883109336961,
+        "max_abs_error": 0.17260593332932417,
+        "max_abs_rel_error_pct": 10.833164954400662,
+        "mean_error_bias": -0.004357242883877843
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.04099772803107327,
+        "rmse": 0.048995791279748825,
+        "r2": 0.8465521730021598,
+        "mape_pct": 2.9546507994917715,
+        "max_abs_error": 0.10964632644248606,
+        "max_abs_rel_error_pct": 8.398413638913068,
+        "mean_error_bias": -0.0023676364288108876
+      },
+      "hyperparams": {
+        "alpha": 10.0,
+        "poly_degree": 2,
+        "n_bootstrap": 24,
+        "seed": 42
+      }
+    },
+    {
+      "model_type": "bootstrap_ridge_poly2",
+      "alpha": 100.0,
+      "val_metrics_r1_staggered": {
+        "n": 4,
+        "mae": 0.10626521992192511,
+        "rmse": 0.12640701804146606,
+        "r2": 0.23946019592819234,
+        "mape_pct": 7.568523530129169,
+        "max_abs_error": 0.21025757742831908,
+        "max_abs_rel_error_pct": 13.196273009038444,
+        "mean_error_bias": -0.01586261895400548
+      },
+      "train_metrics": {
+        "n": 40,
+        "mae": 0.0778136257032008,
+        "rmse": 0.09021391266522549,
+        "r2": 0.4797761858462385,
+        "mape_pct": 5.6217121688947564,
+        "max_abs_error": 0.16719752168599755,
+        "max_abs_rel_error_pct": 13.062773088403615,
+        "mean_error_bias": -0.0030108039629670514
+      },
+      "hyperparams": {
+        "alpha": 100.0,
+        "poly_degree": 2,
+        "n_bootstrap": 24,
+        "seed": 42
+      }
+    }
+  ],
+  "native_std": true,
+  "applicability_domain": {
+    "outside_z_limit": 1.0,
+    "feature_min": {
+      "inv_sqrt_n": 0.2886751345948129,
+      "log_n": 0.6931471805599453,
+      "staggered_effective": 0.0,
+      "n_rows": 1.0,
+      "d_over_px": 0.2142857142857143,
+      "d_over_py": 0.25,
+      "px_over_py": 0.8333333333333334,
+      "inlet_over_width": 0.75
+    },
+    "feature_max": {
+      "inv_sqrt_n": 0.7071067811865475,
+      "log_n": 2.4849066497880004,
+      "staggered_effective": 1.0,
+      "n_rows": 3.0,
+      "d_over_px": 0.3,
+      "d_over_py": 0.3,
+      "px_over_py": 1.2,
+      "inlet_over_width": 0.75
+    },
+    "feature_mean": {
+      "inv_sqrt_n": 0.4393257429343073,
+      "log_n": 1.7018327199321934,
+      "staggered_effective": 0.275,
+      "n_rows": 2.025,
+      "d_over_px": 0.2565996503496503,
+      "d_over_py": 0.2610227272727273,
+      "px_over_py": 1.0306818181818183,
+      "inlet_over_width": 0.75
+    },
+    "feature_std": {
+      "inv_sqrt_n": 0.10887608877219129,
+      "log_n": 0.4694114241755889,
+      "staggered_effective": 0.44651427748729383,
+      "n_rows": 0.6887488656977956,
+      "d_over_px": 0.02988802506120702,
+      "d_over_py": 0.01917426337654351,
+      "px_over_py": 0.1347960189047894,
+      "inlet_over_width": 0.0
+    },
+    "raw_param_domain": {
+      "n_rows": {
+        "min": 1.0,
+        "max": 3.0
+      },
+      "n_cols": {
+        "min": 2.0,
+        "max": 4.0
+      },
+      "pitch_x_mm": {
+        "min": 1.0,
+        "max": 1.4
+      },
+      "pitch_y_mm": {
+        "min": 1.0,
+        "max": 1.2
+      },
+      "finished_diameter_mm": {
+        "min": 0.3,
+        "max": 0.3
+      },
+      "plating_um": {
+        "min": 25.0,
+        "max": 25.0
+      },
+      "barrel_length_mm": {
+        "min": 1.6,
+        "max": 1.6
+      },
+      "inlet_length_mm": {
+        "min": 3.0,
+        "max": 3.0
+      },
+      "pad_width_mm": {
+        "min": 4.0,
+        "max": 4.0
+      },
+      "edge_margin_mm": {
+        "min": 1.2,
+        "max": 1.2
+      },
+      "copper_thickness_um": {
+        "min": 35.0,
+        "max": 35.0
+      },
+      "temp_c": {
+        "min": 20.0,
+        "max": 20.0
+      }
+    },
+    "raw_param_abs_tol": 1e-09,
+    "joint_feature_support": {
+      "schema_version": "1.0",
+      "rule": "degenerate_staggered_n_rows_le_1_equivalent_to_rect_requires_effective_n_rows_le_1_support",
+      "max_n_rows_degenerate": 1,
+      "support_available": true,
+      "n_training_rows": 40,
+      "n_parsed_rows": 40,
+      "n_unparsed_rows": 0,
+      "observed_pattern_n_rows": [
+        {
+          "pattern": "rect",
+          "n_rows": 1,
+          "count": 9
+        },
+        {
+          "pattern": "rect",
+          "n_rows": 2,
+          "count": 10
+        },
+        {
+          "pattern": "rect",
+          "n_rows": 3,
+          "count": 10
+        },
+        {
+          "pattern": "staggered",
+          "n_rows": 2,
+          "count": 11
+        }
+      ],
+      "observed_effective_staggered_n_rows": [
+        {
+          "staggered_effective": 0,
+          "n_rows": 1,
+          "count": 9
+        },
+        {
+          "staggered_effective": 0,
+          "n_rows": 2,
+          "count": 10
+        },
+        {
+          "staggered_effective": 0,
+          "n_rows": 3,
+          "count": 10
+        },
+        {
+          "staggered_effective": 1,
+          "n_rows": 2,
+          "count": 11
+        }
+      ],
+      "effective_n_rows_le_1_supported": true,
+      "effective_n_rows_le_1_support_count": 9,
+      "degenerate_staggered_training_row_count": 0,
+      "degenerate_staggered_resolved_by_rect_twin": true,
+      "source": "inferred_from_effective_training_rows",
+      "note": "Literal (staggered, n_rows<=1) training rows are not required by this candidate rule because the layout equals rect; training rows with n_rows<=1 and staggered_effective=0 provide the effective support. V0.1.7 production gate in experiments/domain.py is unchanged and still rejects unsupported literal degenerate staggered joint features."
+    }
+  },
+  "raw_param_domain": {
+    "n_rows": {
+      "min": 1.0,
+      "max": 3.0
+    },
+    "n_cols": {
+      "min": 2.0,
+      "max": 4.0
+    },
+    "pitch_x_mm": {
+      "min": 1.0,
+      "max": 1.4
+    },
+    "pitch_y_mm": {
+      "min": 1.0,
+      "max": 1.2
+    },
+    "finished_diameter_mm": {
+      "min": 0.3,
+      "max": 0.3
+    },
+    "plating_um": {
+      "min": 25.0,
+      "max": 25.0
+    },
+    "barrel_length_mm": {
+      "min": 1.6,
+      "max": 1.6
+    },
+    "inlet_length_mm": {
+      "min": 3.0,
+      "max": 3.0
+    },
+    "pad_width_mm": {
+      "min": 4.0,
+      "max": 4.0
+    },
+    "edge_margin_mm": {
+      "min": 1.2,
+      "max": 1.2
+    },
+    "copper_thickness_um": {
+      "min": 35.0,
+      "max": 35.0
+    },
+    "temp_c": {
+      "min": 20.0,
+      "max": 20.0
+    }
+  },
+  "raw_param_abs_tol": 1e-09,
+  "joint_feature_support": {
+    "schema_version": "1.0",
+    "rule": "degenerate_staggered_n_rows_le_1_equivalent_to_rect_requires_effective_n_rows_le_1_support",
+    "max_n_rows_degenerate": 1,
+    "support_available": true,
+    "n_training_rows": 40,
+    "n_parsed_rows": 40,
+    "n_unparsed_rows": 0,
+    "observed_pattern_n_rows": [
+      {
+        "pattern": "rect",
+        "n_rows": 1,
+        "count": 9
+      },
+      {
+        "pattern": "rect",
+        "n_rows": 2,
+        "count": 10
+      },
+      {
+        "pattern": "rect",
+        "n_rows": 3,
+        "count": 10
+      },
+      {
+        "pattern": "staggered",
+        "n_rows": 2,
+        "count": 11
+      }
+    ],
+    "observed_effective_staggered_n_rows": [
+      {
+        "staggered_effective": 0,
+        "n_rows": 1,
+        "count": 9
+      },
+      {
+        "staggered_effective": 0,
+        "n_rows": 2,
+        "count": 10
+      },
+      {
+        "staggered_effective": 0,
+        "n_rows": 3,
+        "count": 10
+      },
+      {
+        "staggered_effective": 1,
+        "n_rows": 2,
+        "count": 11
+      }
+    ],
+    "effective_n_rows_le_1_supported": true,
+    "effective_n_rows_le_1_support_count": 9,
+    "degenerate_staggered_training_row_count": 0,
+    "degenerate_staggered_resolved_by_rect_twin": true,
+    "source": "inferred_from_effective_training_rows",
+    "note": "Literal (staggered, n_rows<=1) training rows are not required by this candidate rule because the layout equals rect; training rows with n_rows<=1 and staggered_effective=0 provide the effective support. V0.1.7 production gate in experiments/domain.py is unchanged and still rejects unsupported literal degenerate staggered joint features."
+  },
+  "seed": 42,
+  "sklearn_version": "1.9.1",
+  "created_at": "2026-12-29T05:24:54+00:00",
+  "notes": "Isolated v004 research candidate: staggered_effective feature transform + 8 new boundary training points; held-out families r1_staggered (VAL), r3_staggered (TEST), r4_staggered (OOD control); main DB and frozen v003 untouched.",
+  "status_scope": "CANDIDATE_RESEARCH_ONLY: isolated experiment artifact; NOT inserted in main DB, NOT RELEASED_RESEARCH, no manufacturing/hardware release; DC L2 FEMM 2-D coupon only."
+}

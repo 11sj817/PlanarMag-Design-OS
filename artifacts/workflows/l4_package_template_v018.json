@@ -1,0 +1,666 @@
+{
+  "schema_version": "0.1.0",
+  "artifact_type": "L4_LOW_ENERGY_PACKAGE_TEMPLATE_V018",
+  "artifact_status": "TEMPLATE_NOT_MEASUREMENT",
+  "contains_real_measurements": false,
+  "notice": "TEMPLATE_NOT_MEASUREMENT — 本文件是 V0.1.8 低能量 L4 实验就绪包的空白/占位模板，不是实测数据、不是仪器输出、不是模型结果，也不构成加电、采购、制板或硬件放行授权。所有 <...> 均为待填写占位符；任何加电或实验前必须取得用户书面授权、独立工程评审与实验室 EHS 批准。硬件/制造状态 NOT_RELEASED；截至本模板编写时真实 L4 实测数据仍为 0 条。",
+  "companion_document": "docs/workflows/l4_low_energy_experiment_package_v018.md",
+  "validation_plan": "docs/workflows/l4_validation_plan_v015.md",
+  "intake_spec": "docs/workflows/l4_measurement_intake_v016.md",
+  "intake_module": "src/planarmag/experiments/l4_measurements.py",
+  "validator_script": "scripts/validate_l4_package_v018.py",
+  "hardware_status": "NOT_RELEASED",
+  "energization_authorized": false,
+  "template_status_legend": {
+    "TEMPLATE_NOT_MEASUREMENT": "blank/placeholder template or pending checklist item; never a measurement record",
+    "PENDING": "approval, readiness or evidence not yet obtained",
+    "PLANNED_CONDITION": "test-matrix setpoint expressed as text; not measured data",
+    "SYNTHETIC_EXAMPLE": "only allowed for offline software demonstration in temporary test fixtures, never stored as L4 evidence"
+  },
+
+  "package_cover_template": {
+    "status": "TEMPLATE_NOT_MEASUREMENT",
+    "package_id": "<PACKAGE_ID>",
+    "sop_id": "<SOP_ID>",
+    "package_version": "<SOP_OR_PACKAGE_VERSION>",
+    "test_date_utc": "<ISO-8601_WITH_TIMEZONE>",
+    "operator": "<OPERATOR_NAME_OR_ANON_CODE>",
+    "independent_reviewer": "<REVIEWER_NAME_OR_ANON_CODE>",
+    "lab_and_bench_id": "<LAB_AND_BENCH_ID>",
+    "archive_root_alias": "<L4_ARCHIVE>",
+    "package_manifest_ref": "<ARCHIVE_RELATIVE_MANIFEST_PATH>",
+    "environment_log_ref": "<ARCHIVE_RELATIVE_ENVIRONMENT_LOG_PATH>",
+    "calibration_records_ref": "<ARCHIVE_RELATIVE_CALIBRATION_INDEX_PATH>",
+    "test_log_ref": "<ARCHIVE_RELATIVE_TEST_LOG_PATH>",
+    "pre_energization_checklist_signed": "<true|false>",
+    "notes": "<LIMITS_ANOMALIES_OR_NONE>"
+  },
+
+  "approval_checklist": [
+    {
+      "approval_id": "user_or_project_lead_written_authorization",
+      "required_approval": "User / project lead written authorization for the L4 low-energy phase, sample scope, budget cap and test window; confirms this package is a plan, not a release.",
+      "approver_role": "User / project lead",
+      "evidence_required": "<SIGNED_AUTHORIZATION_REF_AND_DATE>",
+      "approval_state": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "approval_id": "independent_engineering_review",
+      "required_approval": "Independent engineering review of coupon/fixture/test-board/transformer design, laminate stack-up, materials, tolerances, terminal definition and sample registration; all hardware stays NOT_RELEASED until reviewed.",
+      "approver_role": "Independent qualified engineer (not the test executor)",
+      "evidence_required": "<REVIEW_RECORD_REF_AND_DATE>",
+      "approval_state": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "approval_id": "test_plan_and_criteria_freeze",
+      "required_approval": "Freeze the measurement matrix, reduction rules, J1-J10 acceptance/observation criteria, uncertainty gates, calibration/held-out split and stop conditions before seeing any result.",
+      "approver_role": "Engineering review board",
+      "evidence_required": "<FROZEN_PLAN_VERSION_AND_APPROVAL_REF>",
+      "approval_state": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "approval_id": "lab_ehs_approval",
+      "required_approval": "Laboratory/EHS approval of the low-energy envelope (voltage, current, power, stored energy), current limit/fuse/E-stop, heating equipment, fire/burn protection, PPE, operator qualification, no-unattended rule and abnormal/stop procedure.",
+      "approver_role": "Laboratory safety / EHS officer",
+      "evidence_required": "<EHS_APPROVAL_REF_AND_DATE>",
+      "approval_state": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "approval_id": "data_management_approval",
+      "required_approval": "Approve the read-only raw archive location, access permissions, SHA-256 manifest procedure, immutability/derived-file rules and independent reviewer assignment.",
+      "approver_role": "Data owner / project lead",
+      "evidence_required": "<ARCHIVE_POLICY_REF_AND_OWNER>",
+      "approval_state": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "approval_id": "procurement_or_fab_approval_if_needed",
+      "required_approval": "Separate approval required before any purchase, fabrication, PCB order, soldering or external testing; this package authorizes none of them.",
+      "approver_role": "User / project lead",
+      "evidence_required": "<PURCHASE_OR_FAB_APPROVAL_REF_OR_NOT_APPLICABLE>",
+      "approval_state": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "approval_id": "model_or_code_change_approval_if_needed",
+      "required_approval": "Any L4 import, comparison, calibration or model change follows repository review/test/version rules; frozen models, historical artifacts and v003 stay read-only.",
+      "approver_role": "Repository maintainer / reviewer",
+      "evidence_required": "<CHANGE_REVIEW_REF_OR_NOT_APPLICABLE>",
+      "approval_state": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    }
+  ],
+
+  "safety_envelope_proposed": {
+    "status": "TEMPLATE_NOT_MEASUREMENT",
+    "approval_state": "PROPOSED_PENDING_EHS_APPROVAL",
+    "max_open_circuit_voltage_dc_v": 30,
+    "max_open_circuit_voltage_ac_rms_v": 25,
+    "max_continuous_power_w": 5,
+    "max_peak_power_w": 10,
+    "max_peak_duration_s": 10,
+    "proposed_surface_temp_stop_c": 70,
+    "proposed_temperature_rise_stop_k": 40,
+    "max_self_heating_for_rtd_measurement_k": 0.5,
+    "requires_current_limit_and_fast_trip": true,
+    "requires_fuse_or_electronic_breaker": true,
+    "requires_emergency_stop_or_main_disconnect": true,
+    "requires_insulation_mat_and_shield": true,
+    "unattended_operation_prohibited": true,
+    "high_voltage_hipot_or_partial_discharge_in_scope": false,
+    "notes": "所有数值均为待 EHS 审查批准的建议上限（源自 v015 计划 §3.1，非批准值）；任何超限、加热台/温箱使用或更高电压方案必须重新安全审查。禁止带电插拔、湿手操作、无人值守和擅自更改限流/限压设定。"
+  },
+
+  "sample_registration_template": {
+    "registration_status": "TEMPLATE_NOT_MEASUREMENT",
+    "sample_id": "<SAMPLE_ID_UNIQUE>",
+    "coupon_class": "<A_single_foil|B_stack|C_via|D_transformer>",
+    "geometry_basis": "<as_built|nominal>",
+    "geometry_id": "<GEOMETRY_SPEC_ID>",
+    "geometry_version": "<GEOMETRY_VERSION>",
+    "material_id": "<MATERIAL_SPEC_ID>",
+    "material_version": "<MATERIAL_VERSION>",
+    "material_name": "<TRADE_NAME_AND_CONDITION>",
+    "supplier_or_fab_batch": "<LOT_OR_FAB_RECORD_REF>",
+    "nominal_geometry": {
+      "conductor_width_mm": "<NOMINAL_OR_NA>",
+      "conductor_thickness_um": "<NOMINAL_OR_NA>",
+      "measurement_length_mm": "<NOMINAL_OR_NA>",
+      "layer_gap_mm": "<NOMINAL_OR_NA>",
+      "via_finished_diameter_mm": "<NOMINAL_OR_NA>",
+      "via_plating_thickness_um": "<NOMINAL_OR_NA>",
+      "board_thickness_mm": "<NOMINAL_OR_NA>",
+      "turns_and_layers": "<NOMINAL_OR_NA>",
+      "core_material_and_gap": "<NOMINAL_OR_NA>",
+      "surface_finish": "<NOMINAL_OR_NA>"
+    },
+    "as_built_geometry": {
+      "width_mm_points": "<LIST_OF_AT_LEAST_3_MEASURED_VALUES>",
+      "thickness_um_points": "<LIST_OF_AT_LEAST_5_MEASURED_VALUES>",
+      "length_mm_points": "<LIST_OF_MEASURED_VALUES>",
+      "gap_or_stack_mm_points": "<LIST_OF_MEASURED_VALUES_IF_APPLICABLE>",
+      "via_diameter_mm_points": "<WITNESS_COUPON_OR_APPROVED_NDT_VALUES_IF_APPLICABLE>",
+      "via_plating_um_points": "<WITNESS_COUPON_OR_APPROVED_NDT_VALUES_IF_APPLICABLE>",
+      "board_thickness_mm_points": "<LIST_OF_MEASURED_VALUES_IF_APPLICABLE>",
+      "line_width_mm_points": "<LIST_OF_MEASURED_VALUES_IF_APPLICABLE>",
+      "surface_roughness_and_treatment": "<MEASURED_OR_RECORDED>",
+      "metrology_instrument_and_cal": "<MODEL_SERIAL_CAL_DUE>",
+      "measured_at_utc": "<ISO-8601_WITH_TIMEZONE>"
+    },
+    "receipt_checks": {
+      "visual_inspection": "<PASS|FAIL|PENDING>",
+      "terminal_continuity_and_no_short": "<PASS|FAIL|PENDING>",
+      "notes": "<ANOMALIES_OR_NONE>"
+    }
+  },
+
+  "test_matrix": [
+    {
+      "matrix_id": "TM-A-DC",
+      "coupon_class": "A_single_foil",
+      "target_quantity": "r_dc",
+      "measurement_type": "dc_4wire",
+      "frequency_plan": "0 Hz (DC)",
+      "temperature_plan": "room 23 +/- 2 degC; optional 60 degC only if EHS-approved",
+      "repetitions_planned": 5,
+      "additional_boundary": "5/10/20 mm width x 0.5 mm thick, L_meas ~100 mm plus 60 mm control coupon; Kelvin sense inside force pads; forward/reverse plus zero-current offset; >=3 fixture reclamps",
+      "reference_models": "L0 R_dc with as-built w,t,L; L2 only after length/terminal normalization",
+      "criterion_ref": "J1",
+      "priority": "core",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-A-AC-LOW",
+      "coupon_class": "A_single_foil",
+      "target_quantity": "r_ac",
+      "measurement_type": "ac_impedance",
+      "frequency_plan": "100 kHz, 400 kHz",
+      "temperature_plan": "room 23 +/- 2 degC",
+      "repetitions_planned": 3,
+      "additional_boundary": "4TP fixture; OPEN/SHORT compensation per frequency and fixture configuration; low-resistance reference check; sense-position sensitivity once",
+      "reference_models": "M1/M2 FEMM 2-D AC (same width/thickness); M6 same-section cross-check",
+      "criterion_ref": "J3, J4",
+      "priority": "core",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-A-AC-1M",
+      "coupon_class": "A_single_foil",
+      "target_quantity": "r_ac",
+      "measurement_type": "ac_impedance",
+      "frequency_plan": "1 MHz",
+      "temperature_plan": "room 23 +/- 2 degC",
+      "repetitions_planned": 3,
+      "additional_boundary": "fixture residual inductance and phase error dominate; only after 1 MHz repeatability is demonstrated; no hard acceptance gate",
+      "reference_models": "FOIL 1 MHz FEMM 2-D research coupon only (not a production model)",
+      "criterion_ref": "J5",
+      "priority": "exploratory",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-A-RATIO",
+      "coupon_class": "A_single_foil",
+      "target_quantity": "r_ac_over_r_dc",
+      "measurement_type": "ac_impedance",
+      "frequency_plan": "100 kHz, 400 kHz, 1 MHz (derived from paired measurements)",
+      "temperature_plan": "same temperature as paired DC and AC measurements",
+      "repetitions_planned": 3,
+      "additional_boundary": "value_si equals R_ac/R_dc at the same temperature; attach both raw DC and AC files; never mix temperatures",
+      "reference_models": "M1/M2 ratio; M3 Dowell thin-foil reference",
+      "criterion_ref": "J3, J4, J5",
+      "priority": "core",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-B-DC",
+      "coupon_class": "B_stack",
+      "target_quantity": "r_dc",
+      "measurement_type": "dc_4wire",
+      "frequency_plan": "0 Hz (DC)",
+      "temperature_plan": "room 23 +/- 2 degC",
+      "repetitions_planned": 5,
+      "additional_boundary": "B2 (2 x 20x5x0.5 mm, 0.2 mm gap, reverse current) and B4 (4 layers 100x10x0.35 or 0.5 mm); record layer connection and return path",
+      "reference_models": "L0 DC with as-built stack and terminal geometry",
+      "criterion_ref": "J2",
+      "priority": "core",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-B-AC-2L",
+      "coupon_class": "B_stack",
+      "target_quantity": "r_ac",
+      "measurement_type": "ac_impedance",
+      "frequency_plan": "100 kHz, 400 kHz",
+      "temperature_plan": "room 23 +/- 2 degC",
+      "repetitions_planned": 3,
+      "additional_boundary": "B2 reverse current; measured gap near 0.2 mm; return conductor >=50 mm away or explicitly modelled; both 20% and 15% thresholds reported as applicable",
+      "reference_models": "M5 Maxwell 3-D two foils (same geometry/gap); M3 Dowell m=1 reference; M6 boundary",
+      "criterion_ref": "J6",
+      "priority": "core",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-B-AC-4L",
+      "coupon_class": "B_stack",
+      "target_quantity": "r_ac",
+      "measurement_type": "ac_impedance",
+      "frequency_plan": "100 kHz, 400 kHz",
+      "temperature_plan": "room 23 +/- 2 degC",
+      "repetitions_planned": 3,
+      "additional_boundary": "B4 config 1 series same direction; optional config 2 interleaved; no validated 4-layer 3-D model exists yet",
+      "reference_models": "M3 / L1 layer-Dowell trend only; 4-layer 3-D model pending",
+      "criterion_ref": "J6",
+      "priority": "exploratory",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-C-DC-COLD",
+      "coupon_class": "C_via",
+      "target_quantity": "r_dc",
+      "measurement_type": "dc_4wire",
+      "frequency_plan": "0 Hz (DC)",
+      "temperature_plan": "room 23 +/- 2 degC (cold state)",
+      "repetitions_planned": 5,
+      "additional_boundary": "2via, 2x2, 3x3, single-via Kelvin and chain coupons; as-built hole diameter/plating from witness coupon; report total coupon and single-via resistance separately",
+      "reference_models": "L0 barrel plus strip; M8 FEMM 2-D DC (fixed-0V bound and coupled Rb kept separate)",
+      "criterion_ref": "J2",
+      "priority": "core",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-C-DC-HOT",
+      "coupon_class": "C_via",
+      "target_quantity": "r_dc",
+      "measurement_type": "dc_4wire",
+      "frequency_plan": "0 Hz (DC)",
+      "temperature_plan": "60 degC nominal; 85/100 degC optional only after EHS approval and below material limits",
+      "repetitions_planned": 3,
+      "additional_boundary": "self-heating below 0.5 K; thermal soak before reading; thermocouple next to via array; heating/cooling round-trip hysteresis check",
+      "reference_models": "L0 barrel plus strip; M8 FEMM 2-D DC at reported temperature",
+      "criterion_ref": "J2",
+      "priority": "optional",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-C-AC-100K",
+      "coupon_class": "C_via",
+      "target_quantity": "r_ac",
+      "measurement_type": "ac_impedance",
+      "frequency_plan": "100 kHz",
+      "temperature_plan": "room 23 +/- 2 degC",
+      "repetitions_planned": 3,
+      "additional_boundary": "mOhm-level 4TP; same infeed/pad geometry as the modelled coupon; verify P = I_rms^2 * R_s consistency; higher frequencies only after fixture repeatability is proven",
+      "reference_models": "M7 Maxwell 3-D 2via at 100 kHz (UNVERIFIED_LIVE benchmark only)",
+      "criterion_ref": "J7",
+      "priority": "exploratory",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-D-DC",
+      "coupon_class": "D_transformer",
+      "target_quantity": "r_dc",
+      "measurement_type": "dc_4wire",
+      "frequency_plan": "0 Hz (DC)",
+      "temperature_plan": "room 23 +/- 2 degC",
+      "repetitions_planned": 5,
+      "additional_boundary": "each winding measured separately; 4-wire board-edge test pads; low-voltage SELV-class sample only",
+      "reference_models": "L0 R_dc geometry estimate with as-built line width and copper thickness",
+      "criterion_ref": "J2",
+      "priority": "core",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-D-LM",
+      "coupon_class": "D_transformer",
+      "target_quantity": "magnetizing_inductance",
+      "measurement_type": "open_circuit_lcr",
+      "frequency_plan": "10 kHz (1 kHz or 100 kHz trend optional)",
+      "temperature_plan": "room 23 +/- 2 degC",
+      "repetitions_planned": 3,
+      "additional_boundary": "secondary open; low AC level 0.1-1 V rms; note small-signal linearity, DC bias 0 V and frequency dependence",
+      "reference_models": "L0 L_m = AL * N^2 using measured AL/gap; no validated transformer model",
+      "criterion_ref": "J8 note (L_m baseline, 5-10% exploratory)",
+      "priority": "core",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-D-LLEAK",
+      "coupon_class": "D_transformer",
+      "target_quantity": "leakage_inductance",
+      "measurement_type": "short_circuit_lcr",
+      "frequency_plan": "100 kHz, 400 kHz (10 kHz trend optional)",
+      "temperature_plan": "room 23 +/- 2 degC",
+      "repetitions_planned": 3,
+      "additional_boundary": "secondary shorted with a low-impedance bar at winding terminals; zero-inductance baseline; report frequency, level, short-bar residual and primary-referred convention",
+      "reference_models": "No validated L2/L3 transformer leakage model; L4 baseline only",
+      "criterion_ref": "J8 (baseline; repeatability 3-5%)",
+      "priority": "core",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-D-THERM",
+      "coupon_class": "D_transformer",
+      "target_quantity": "temperature_rise",
+      "measurement_type": "temperature_rise",
+      "frequency_plan": "0 Hz (DC heating) or approved low-power AC heating frequency",
+      "temperature_plan": "ambient 23 +/- 2 degC; stop before the approved surface/delta-T threshold",
+      "repetitions_planned": 3,
+      "additional_boundary": "input power at or below approved continuous limit; hot-spot plus ambient thermocouples; thermal imager cross-check; steady state 5-10 min delta-T below 0.5 K; record cooling boundary",
+      "reference_models": "No validated transformer thermal model; L4 baseline only",
+      "criterion_ref": "J9",
+      "priority": "exploratory",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "matrix_id": "TM-D-RTH",
+      "coupon_class": "D_transformer",
+      "target_quantity": "thermal_resistance",
+      "measurement_type": "thermal_resistance",
+      "frequency_plan": "same heating run as TM-D-THERM",
+      "temperature_plan": "same as TM-D-THERM",
+      "repetitions_planned": 3,
+      "additional_boundary": "value_si equals steady-state delta-T divided by steady-state input power; fixture/convection boundary recorded",
+      "reference_models": "L0 thermal sanity only; no validated R_th model",
+      "criterion_ref": "J9",
+      "priority": "exploratory",
+      "row_status": "TEMPLATE_NOT_MEASUREMENT"
+    }
+  ],
+
+  "instrument_fixture_checklist": [
+    {
+      "item_id": "IF-01",
+      "category": "dc_4wire",
+      "requirement": "Nanovoltmeter or high-resolution DMM (uV-level resolution, low-thermal-EMF leads) plus a current source/sourcemeter with adjustable compliance and current limit; force and sense physically separate; polarity reversal supported.",
+      "evidence_to_record": ["model", "serial", "cal_due_utc", "calibration_certificate_ref", "fixture_id", "resolution_and_range"],
+      "readiness": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "item_id": "IF-02",
+      "category": "four_terminal_pair_ac",
+      "requirement": "LCR meter or impedance analyzer covering at least 100 kHz to 1 MHz, capable of mOhm-level series R_s/X_s, with 4-terminal-pair (4TP) fixture and per-frequency OPEN/SHORT (LOAD optional) compensation.",
+      "evidence_to_record": ["model", "serial", "cal_due_utc", "calibration_certificate_ref", "fixture_id", "compensation_log_ref", "level_range"],
+      "readiness": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "item_id": "IF-03",
+      "category": "calibration_references",
+      "requirement": "Calibrated low-resistance reference (1-10 mOhm class shunt) and known inductance reference; reference-check deviation recorded on the same fixture; raw data are not corrected post hoc.",
+      "evidence_to_record": ["reference_id", "calibration_certificate_ref", "cal_due_utc", "measured_deviation", "fixture_id"],
+      "readiness": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "item_id": "IF-04",
+      "category": "temperature_measurement",
+      "requirement": "Calibrated PT100/PT1000 or thermocouple DAQ with at least two channels (hot spot near source and ambient reference) plus IR thermal imager; surface emissivity treatment recorded; thermocouple-imager cross-check.",
+      "evidence_to_record": ["model", "serial", "cal_due_utc", "calibration_certificate_ref", "emissivity_setting", "cross_check_delta"],
+      "readiness": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "item_id": "IF-05",
+      "category": "low_energy_source_and_protection",
+      "requirement": "SELV/limited-energy DC/AC source with adjustable current limit and fast trip; fuse or electronic breaker; emergency stop or main disconnect; insulation mat and shield; no unattended operation.",
+      "evidence_to_record": ["source_model", "source_serial", "current_limit_setting", "fuse_or_breaker_rating", "estop_check_ref"],
+      "readiness": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "item_id": "IF-06",
+      "category": "thermal_conditioning_optional",
+      "requirement": "Controlled oven or hot plate with independent over-temperature cut-off and burn protection; used only after EHS approval; record setpoint, surface temperature and humidity/dew point.",
+      "evidence_to_record": ["model", "serial", "cal_due_utc", "overtemperature_cutoff_setting", "ehs_approval_ref"],
+      "readiness": "PENDING_OPTIONAL",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "item_id": "IF-07",
+      "category": "geometry_metrology",
+      "requirement": "Micrometer (at least 5 points for foil thickness) and caliper/optical measurement; via witness coupon metallography or approved non-destructive method; never section the only electrical coupon before testing.",
+      "evidence_to_record": ["instrument_model", "serial", "cal_due_utc", "witness_coupon_ref", "as_built_geometry_ref"],
+      "readiness": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "item_id": "IF-08",
+      "category": "data_capture_and_archive",
+      "requirement": "Read-only raw archive with UTC timestamps, SHA-256 hashing tool, immutable raw files, test log and calibration certificate index; records contain only archive-relative paths.",
+      "evidence_to_record": ["archive_root_alias", "hash_tool_version", "read_only_policy_ref", "reviewer_assignment_ref"],
+      "readiness": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    },
+    {
+      "item_id": "IF-09",
+      "category": "environment_and_operator",
+      "requirement": "Trained operator under EHS briefing; bench environment log (temperature 15-30 degC, humidity); flammable materials removed; E-stop checked before each session.",
+      "evidence_to_record": ["operator_training_ref", "ehs_briefing_ref", "environment_log_ref", "estop_check_ref"],
+      "readiness": "PENDING",
+      "status": "TEMPLATE_NOT_MEASUREMENT"
+    }
+  ],
+
+  "raw_package_template": {
+    "status": "TEMPLATE_NOT_MEASUREMENT",
+    "archive_root_alias": "<L4_ARCHIVE>",
+    "directory_layout": [
+      "raw/<package_id>/",
+      "records/",
+      "calibration/",
+      "environment/",
+      "thermal/",
+      "logs/",
+      "photos/"
+    ],
+    "file_manifest_fields": ["relative_path", "kind", "size_bytes", "sha256", "description", "captured_at_utc"],
+    "hash_rule": "SHA-256 over exact raw file bytes; 64 lowercase hexadecimal characters; recomputed at package freeze and re-verified at import; mismatch rejects the record.",
+    "immutability_rule": "Raw files are write-once/read-only; unit conversion, temperature conversion, outlier flags and aggregation are separate derived files with rule and operator; original values are preserved.",
+    "path_rule": "Only archive-relative POSIX paths without drive letters, UNC shares, file URIs, leading slash, '..', '.', empty segments or placeholders; no absolute host paths in raw files or records.",
+    "required_calibration_records": [
+      "instrument_calibration_certificate_or_status",
+      "fixture_open_short_load_compensation_record",
+      "low_resistance_and_inductance_reference_check_record"
+    ],
+    "environment_record_fields": ["timestamp_utc", "room_temperature_c", "relative_humidity_rh", "dew_point_c", "bench_id", "notes"],
+    "raw_csv_templates": {
+      "dc_4wire": ["timestamp_utc", "measurement_id", "sample_id", "step_index", "polarity", "current_set_a", "current_measured_a", "voltage_measured_v", "zero_offset_v", "sample_temperature_c", "ambient_temperature_c", "humidity_rh", "duration_s", "operator", "instrument_id", "fixture_id", "notes"],
+      "ac_4tp": ["timestamp_utc", "measurement_id", "sample_id", "step_index", "frequency_hz", "excitation_mode", "level_set", "level_unit", "level_measured", "r_s_ohm", "x_s_ohm", "z_mag_ohm", "phase_deg", "l_eq_h", "compensation_state", "fixture_id", "sample_temperature_c", "ambient_temperature_c", "humidity_rh", "operator", "notes"],
+      "lcr_short_open": ["timestamp_utc", "measurement_id", "sample_id", "step_index", "test_type", "frequency_hz", "ac_level_v_rms", "dc_bias_v", "l_s_h", "r_s_ohm", "q_factor", "short_bar_id", "sample_temperature_c", "fixture_id", "operator", "notes"],
+      "thermal": ["timestamp_utc", "measurement_id", "sample_id", "step_index", "elapsed_s", "t_hot_c", "t_ref_c", "t_ambient_c", "t_thermal_image_c", "emissivity_setting", "power_w", "current_a", "voltage_v", "heating_mode", "steady_state_flag", "operator", "notes"],
+      "environment_log": ["timestamp_utc", "room_temperature_c", "relative_humidity_rh", "dew_point_c", "bench_id", "notes"]
+    },
+    "test_log_fields": ["package_id", "measurement_id", "sample_id", "start_utc", "end_utc", "operator", "independent_reviewer", "instrument_ids", "fixture_ids", "calibration_status", "continuity_short_check", "anomaly_events", "stop_triggered", "stop_reason", "raw_file_list", "pre_energization_checklist_signed"]
+  },
+
+  "stop_conditions": [
+    "Smoke, odor, discoloration, abnormal noise, sparking or visible arcing: de-energize immediately at the emergency stop and do not re-energize.",
+    "Current runaway, unexpected voltage collapse, or fuse/electronic breaker trip: de-energize, record the event and quarantine the sample pending engineering/EHS review.",
+    "Any measured or imaged temperature reaches the EHS-approved surface stop threshold or the approved temperature-rise threshold (proposed: 70 degC surface or 40 K rise, whichever the approved plan sets stricter): stop heating and let cool.",
+    "Resistance change inconsistent with the expected copper temperature coefficient, unstable readings, or sudden jump during a run: stop, check leads/clamps/contacts and record.",
+    "Loose lead, hot connector, damaged insulation, instability of the sample fixture or loss of E-stop readiness: de-energize and fix before continuing.",
+    "Any operator or EHS concern about safety, environment or sample integrity: stop; anomalies are logged in the test log and never hidden."
+  ],
+
+  "acceptance_rejection_criteria": {
+    "status": "TEMPLATE_NOT_MEASUREMENT",
+    "freeze_state": "PROPOSED_PENDING_ENGINEERING_REVIEW",
+    "measurement_system_gate": "Before any model-consistency statement, require U(k=2) <= criterion tolerance / 3 (v015 J10) and recorded Gage repeatability/reproducibility (>=3 fixture reclamps x >=3 readings or equivalent); otherwise data are exploratory UNVERIFIED only.",
+    "data_validity_reject_if": [
+      "raw_files entry missing, absent from archive_root under strict mode, path-escaping, size-mismatched or SHA-256 mismatched",
+      "instrument calibration expired (cal_due_utc before measured_at UTC date) or calibration status unknown",
+      "AC/LCR record without OPEN+SHORT compensation and reference_check pass (warning in intake, rejection for the acceptance package)",
+      "dc_4wire record without forward/reverse reversal and zero-current offset in raw data",
+      "value_si not in SI, missing unit_conversion provenance for non-SI reported units, k=1 uncertainty >= |value_si|, or missing budget_id",
+      "TEMPLATE_NOT_MEASUREMENT or synthetic marker present, unreplaced <PLACEHOLDER>, NaN/Inf, duplicate JSON key or non-finite number",
+      "absolute host path, UNC share, file URI or placeholder in raw_files.path or free text",
+      "self-declared VERIFIED / VALIDATED / REVIEWED verification_status"
+    ],
+    "consistency_criteria_plan_only": "J1-J10 as tabulated in docs/workflows/l4_validation_plan_v015.md section 4.6; none is achieved while real L4 data are 0.",
+    "decision_rules": [
+      "Consistency observation only if |model - meas| <= max(tolerance, U_meas(k=2)) AND U_meas(k=2) <= tolerance/3; report signed and absolute deviation with model version/settings.",
+      "If U_meas(k=2) > tolerance/3, the conclusion is UNVERIFIED (data kept, no pass/fail consistency claim).",
+      "If the gate is satisfied but the deviation exceeds tolerance, record FAILED as-is; no refit, no calibration factor absorbing unexplained residuals and no post-hoc criterion changes.",
+      "All unexplained residuals, excluded steps and anomalies are recorded; independent reviewer checks raw hashes, geometry, formulas, units and code version."
+    ],
+    "never": "No result of this package authorizes energization beyond the approved envelope, manufacturing, insulation/hipot qualification, thermal qualification or hardware release; all hardware stays NOT_RELEASED."
+  },
+
+  "record_quantity_rules": {
+    "r_dc": {"si_unit": "ohm", "measurement_types": ["dc_4wire"], "frequency_rule": "dc", "accepted_reported_units": ["ohm", "mohm", "uohm", "kohm"], "sign": "positive"},
+    "r_ac": {"si_unit": "ohm", "measurement_types": ["ac_impedance"], "frequency_rule": "ac", "accepted_reported_units": ["ohm", "mohm", "uohm", "kohm"], "sign": "positive"},
+    "r_ac_over_r_dc": {"si_unit": "1", "measurement_types": ["ac_impedance"], "frequency_rule": "ac", "accepted_reported_units": ["1", "%"], "sign": "positive"},
+    "leakage_inductance": {"si_unit": "H", "measurement_types": ["short_circuit_lcr"], "frequency_rule": "ac", "accepted_reported_units": ["H", "mH", "uH", "nH"], "sign": "positive"},
+    "magnetizing_inductance": {"si_unit": "H", "measurement_types": ["open_circuit_lcr"], "frequency_rule": "ac", "accepted_reported_units": ["H", "mH", "uH", "nH"], "sign": "positive"},
+    "temperature_rise": {"si_unit": "K", "measurement_types": ["temperature_rise"], "frequency_rule": "any", "accepted_reported_units": ["K", "mK", "degC", "degF"], "sign": "non_negative"},
+    "thermal_resistance": {"si_unit": "K/W", "measurement_types": ["thermal_resistance"], "frequency_rule": "any", "accepted_reported_units": ["K/W", "mK/W", "degC/W"], "sign": "positive"}
+  },
+
+  "l4_record_template": {
+    "schema_version": "0.1.0",
+    "record_type": "L4_MEASUREMENT_RECORD_V016",
+    "data_class": "<MEASURED_L4_OR_OMIT_FOR_DEFAULT>",
+    "measurement_id": "<MEASUREMENT_ID_3_TO_80_CHARS>",
+    "sample_id": "<SAMPLE_ID_MATCHING_COUPON>",
+    "coupon": {
+      "sample_id": "<SAMPLE_ID_MATCHING_TOP_LEVEL>",
+      "coupon_class": "<A_single_foil|B_stack|C_via|D_transformer>",
+      "geometry_id": "<AS_BUILT_GEOMETRY_SPEC_ID>",
+      "geometry_version": "<GEOMETRY_VERSION>",
+      "geometry_basis": "<as_built|nominal>",
+      "material_id": "<MATERIAL_ID>",
+      "material_version": "<MATERIAL_VERSION>",
+      "material_name": "<MATERIAL_NAME_AND_STATE>"
+    },
+    "target_quantity": "<r_dc|r_ac|r_ac_over_r_dc|leakage_inductance|magnetizing_inductance|temperature_rise|thermal_resistance>",
+    "value_si": "<POSITIVE_OR_NON_NEGATIVE_SI_NUMBER>",
+    "unit": "<SI_UNIT_FROM_record_quantity_rules>",
+    "reported_value": "<INSTRUMENT_READING_OR_NULL>",
+    "reported_unit": "<REPORTED_UNIT_OR_NULL>",
+    "unit_conversion": {
+      "from_unit": "<REPORTED_UNIT>",
+      "to_unit": "<SI_UNIT>",
+      "factor": "<EXACT_FACTOR_FROM_QUANTITY_RULES>",
+      "provenance": "<WHY_THE_FACTOR_IS_VALID>"
+    },
+    "uncertainty": {
+      "standard_k1_si": "<STANDARD_UNCERTAINTY_K1_SI_NUMBER>",
+      "coverage_factor": "<COVERAGE_FACTOR_1_TO_10>",
+      "expanded_si": "<COVERAGE_FACTOR_TIMES_STANDARD_K1_SI_OR_NULL>",
+      "method": "<GUM_METHOD_OR_EQUIVALENT>",
+      "budget_id": "<UNCERTAINTY_BUDGET_ID>"
+    },
+    "temperature_k": "<SAMPLE_TEMPERATURE_KELVIN_NUMBER>",
+    "conditions": {
+      "measurement_type": "<MEASUREMENT_TYPE_PER_QUANTITY_RULE>",
+      "frequency_hz": "<NON_NEGATIVE_HZ_NUMBER_0.0_FOR_DC>",
+      "excitation": {
+        "kind": "<current|voltage>",
+        "level": "<POSITIVE_LEVEL_NUMBER>",
+        "unit": "<A_dc|A_rms|A_peak|V_dc|V_rms|V_peak>",
+        "convention": "<dc|rms|peak>",
+        "reversed": "<true|false>"
+      },
+      "calibration": {
+        "open": null,
+        "short": null,
+        "load": null,
+        "reference_check": "<pass|failed|pending>",
+        "notes": "<COMPENSATION_AND_REFERENCE_CHECK_NOTES>"
+      },
+      "sop_id": "<SOP_ID>",
+      "humidity_rh": "<RELATIVE_HUMIDITY_0_TO_100_OR_NULL>",
+      "ambient_temperature_k": "<AMBIENT_KELVIN_NUMBER_OR_NULL>",
+      "repetitions": "<INTEGER_1_TO_1000>",
+      "fixture": "<FIXTURE_ID>",
+      "notes": "<CONDITION_LIMITS_OR_NONE>"
+    },
+    "measured_at": "<ISO-8601_WITH_TIMEZONE>",
+    "operator": "<OPERATOR_NAME_OR_ANON_CODE>",
+    "instrument": {
+      "model": "<INSTRUMENT_MODEL>",
+      "serial": "<INSTRUMENT_SERIAL>",
+      "cal_due_utc": "<YYYY-MM-DD_NOT_BEFORE_MEASURED_AT_UTC_DATE>",
+      "fixture": "<FIXTURE_ID>"
+    },
+    "tier": "L4_EXPERIMENT",
+    "raw_files": [
+      {
+        "kind": "<instrument_csv|instrument_export|test_log|calibration_record|thermal_image|photo|other>",
+        "path": "<ARCHIVE_RELATIVE_POSIX_PATH_WITHOUT_DRIVE_OR_DOTDOT>",
+        "sha256": "<64_LOWERCASE_HEX_SHA256_OF_ACTUAL_FILE>",
+        "size_bytes": "<ACTUAL_FILE_SIZE_BYTES_INTEGER>",
+        "description": "<WHAT_THIS_RAW_FILE_CONTAINS>"
+      }
+    ],
+    "verification_status": "UNVERIFIED_L4_IMPORT",
+    "provenance": {
+      "source_ref": "<TEST_REPORT_OR_RAW_PACKAGE_ID>",
+      "version": "<SOP_OR_PACKAGE_VERSION>",
+      "note": "<REVIEW_STATE_AND_LIMITATIONS>"
+    },
+    "notes": "<LIMITS_ANOMALIES_OR_NONE>"
+  },
+
+  "l4_record_template_notes": [
+    "Every <...> placeholder must be replaced with actual recorded values before import; the template JSON itself is rejected by load_l4_records and must never be written to the database or datasets.",
+    "One record per sample x target_quantity x measurement condition (DC, or one AC frequency and temperature); repetitions counts the raw repeats; attach all raw files of that condition.",
+    "value_si is always SI; engineering units are allowed only in reported_value/reported_unit together with a matching unit_conversion and provenance.",
+    "uncertainty.standard_k1_si is the k=1 standard uncertainty in the same SI unit as value_si; expanded_si, if present, must equal coverage_factor * standard_k1_si; never use 0 as a placeholder for an unevaluated budget.",
+    "raw_files.sha256 must be the lowercase SHA-256 of the actual archived file; path is relative to archive_root; size_bytes must match actual bytes.",
+    "tier must stay L4_EXPERIMENT and verification_status must stay UNVERIFIED_L4_IMPORT; for real data omit data_class or set it to MEASURED_L4.",
+    "reported_unit whitelist is strict and case-sensitive: temperature_rise accepts K, mK, degC and degF (interval semantics; degF factor 5/9), thermal_resistance accepts K/W, mK/W and degC/W; other units such as OHM or absolute degF temperatures are rejected by the intake and must be converted with explicit provenance first."
+  ],
+
+  "strict_import_workflow": {
+    "status": "TEMPLATE_NOT_MEASUREMENT",
+    "execution_state": "NOT_EXECUTED",
+    "hardware_status": "NOT_RELEASED",
+    "step_0_gate": "Do not run any energization or measured-data import until every approval_checklist item is signed and archived; energization_authorized stays false in this template.",
+    "step_1_freeze_raw_package": "Place every raw file under the read-only archive root with UTC timestamps and calibration/environment records; compute lowercase 64-hex SHA-256 and byte size; record only archive-relative POSIX paths.",
+    "step_2_build_records": "Copy l4_record_template per measurement, replace every <...> placeholder with actual measured/recorded values, remove all TEMPLATE_NOT_MEASUREMENT markers from the measured records, keep tier=L4_EXPERIMENT and verification_status=UNVERIFIED_L4_IMPORT.",
+    "step_3_offline_strict_validate": "python scripts/validate_l4_package_v018.py --records <ARCHIVE_RELATIVE_RECORDS_JSONL> --archive-root <L4_ARCHIVE>",
+    "step_4_python_strict_load": "result = load_l4_records(records_path, archive_root=archive_root, require_raw_files_present=True, strict=True); require result.formal_acceptance is True and acceptance_status == STRICT_INTAKE_ACCEPTED_RAW_HASH_VERIFIED, then review all warnings; records stay UNVERIFIED_L4_IMPORT and hardware stays NOT_RELEASED.",
+    "step_5_independent_review": "A reviewer independent of measurement and simulation verifies raw hashes, as-built geometry inputs, unit/RMS conventions, uncertainty budget and calibration records; records remain UNVERIFIED_L4_IMPORT until a separate review process changes status.",
+    "step_6_observation_compare": "compare_l4_to_reference(result, references_si, observation_tolerance_fraction=<APPROVED_TOLERANCE>) with SI references only; output is observation_only=True, calibration_performed=False, model_updated=False, hardware_status=NOT_RELEASED.",
+    "required_strict_preconditions": [
+      "approval_checklist all signed (user, engineering, criteria freeze, EHS, data management)",
+      "archive_root provided, require_raw_files_present=True and strict=True (strict mode; the default preflight mode is not formal acceptance)",
+      "raw_files[].sha256 and size_bytes verified against actual files (HASH_VERIFIED) and result.formal_acceptance is True (require_formal_acceptance passes)",
+      "record contains real measured values only; no TEMPLATE_NOT_MEASUREMENT or synthetic markers; no unreplaced placeholders",
+      "AC/LCR: calibration.open=true, calibration.short=true, reference_check=pass; dc_4wire: excitation.reversed=true; nominal geometry only with reviewer note",
+      "k=1 uncertainty budget filled; k=2 coverage band <= tolerance/3 before any consistency observation (J10 gate)"
+    ],
+    "post_import_invariants": {
+      "intake_mode_required": "strict",
+      "formal_acceptance_status": "STRICT_INTAKE_ACCEPTED_RAW_HASH_VERIFIED",
+      "formal_acceptance_required_for_persist_or_calibration": true,
+      "record_verification_status": "UNVERIFIED_L4_IMPORT",
+      "db_write_performed_by_intake": false,
+      "calibration_performed": false,
+      "model_updated": false,
+      "model_status_changed": false,
+      "hardware_status": "NOT_RELEASED",
+      "verification_status_effect": "NONE_RECORDS_REMAIN_UNVERIFIED_L4_IMPORT"
+    },
+    "forbidden": [
+      "Writing this template, the v016 synthetic example or any synthetic test fixture into databases, datasets, training/calibration sets or L4 evidence.",
+      "Setting verification_status to VERIFIED/VALIDATED/REVIEWED at import.",
+      "Editing raw files in place, using absolute host paths or placeholder hashes.",
+      "Treating observation-only comparison as model validation, calibration, design release or permission to energize hardware."
+    ]
+  },
+
+  "limitations": [
+    "TEMPLATE_NOT_MEASUREMENT: no experiment was executed, no instrument was read, no coupon was built and no power was applied in producing this package.",
+    "Real L4 measurement data in the repository and primary database remain 0; every result in this package is a plan, placeholder or offline software check.",
+    "All hardware, coupons, fixtures and designs remain NOT_RELEASED; nothing here authorizes energization, fabrication, procurement, insulation/hipot testing or manufacturing.",
+    "Measured fields hold placeholder strings, never fabricated numeric values; only proposed safety limits and planned repetition counts are numeric.",
+    "Template and placeholder checks are offline software checks only; they do not execute any experiment, do not modify l4_measurements and do not replace strict intake (strict=True, archive_root, require_raw_files_present=True, formal_acceptance=True)."
+  ]
+}

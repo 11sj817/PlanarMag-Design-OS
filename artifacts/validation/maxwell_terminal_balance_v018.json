@@ -1,0 +1,3056 @@
+{
+  "schema": "maxwell_terminal_balance_v018",
+  "schema_version": "maxwell_terminal_balance_v018_v1",
+  "revision": "V0.1.8",
+  "generated_at_utc": "2026-12-29T06:16:57.555401+00:00",
+  "read_only": true,
+  "read_only_policy": "Read-only: inputs are read once into memory (SHA-256 recorded); no input, old artifact, database or model is modified; AEDT/ansys/pyaedt are never imported or launched.",
+  "hardware_release_status": "NOT_RELEASED",
+  "scope": "Maxwell 3D 2via double-layer copper coupon terminal current / complex power / loss balance evidence audit (existing V0.1.4, V0.1.5, V0.1.6 partial + complete and V0.1.7 low-frequency summaries read-only). Simplified coupon only - NOT a transformer, NOT hardware release.",
+  "overall_status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+  "overall_verdict": "UNVERIFIED",
+  "overall_reason": "INSUFFICIENT_TERMINAL_EVIDENCE: 9 of 9 solved 2via-coupon cases retain no per-terminal complex current, terminal voltage or terminal complex power data; only SolidLoss->R_ac arithmetic and excitation metadata (peak-phasor convention, terminal_props) exist, so KCL / complex power / loss balance cannot be verified from existing summaries. No DC Conduction case exists.",
+  "terminal_balance_verified": false,
+  "thresholds": {
+    "kcl_relative_imbalance_max": 0.01,
+    "terminal_current_magnitude_relative_tol": 0.01,
+    "terminal_power_vs_solid_loss_relative_diff_max": 0.02,
+    "r_from_voltage_vs_r_from_loss_relative_diff_max": 0.01,
+    "reported_resistance_relative_tol": 0.01,
+    "reported_vs_derived_power_relative_tol": 0.02,
+    "convention_factor_relative_tol": 0.01,
+    "net_ampturn_relative_tol": 0.01,
+    "phase_angle_tol_deg": 0.5,
+    "dc_imaginary_relative_tol": 1e-09,
+    "peak_phasor_dc_loss_ratio_target": 0.5,
+    "peak_phasor_dc_loss_ratio_relative_tol": 0.01
+  },
+  "inputs": [
+    {
+      "source_id": "v014_100k_live",
+      "version": "V0.1.4",
+      "role": "primary",
+      "relpath": "artifacts/maxwell_via3d/via3d_live_summary.json",
+      "exists": true,
+      "size_bytes": 38353,
+      "sha256": "2d3e225cab5c6a17745b1f77f196001bba8cc324dc314cfb7b5ffee2d352c496",
+      "schema_version": "maxwell_via3d_live_v1",
+      "declared_status": "UNVERIFIED_LIVE",
+      "verified_live_benchmark": null,
+      "n_cases": 1,
+      "n_solved": 1,
+      "kind": "single_run_summary",
+      "parse_error": null,
+      "read_only_unchanged": true,
+      "sha256_after": "2d3e225cab5c6a17745b1f77f196001bba8cc324dc314cfb7b5ffee2d352c496"
+    },
+    {
+      "source_id": "v015_validation",
+      "version": "V0.1.5",
+      "role": "primary",
+      "relpath": "artifacts/maxwell_via3d_validation/via3d_validation_summary.json",
+      "exists": true,
+      "size_bytes": 130496,
+      "sha256": "ff850b7ad02e4730b177e1b6010755b30dbee7ed0b271e36702dde2c8e148fdd",
+      "schema_version": "maxwell_via3d_validation_v1",
+      "declared_status": "FAILED",
+      "verified_live_benchmark": false,
+      "n_cases": 4,
+      "n_solved": 1,
+      "kind": "campaign_summary",
+      "parse_error": null,
+      "read_only_unchanged": true,
+      "sha256_after": "ff850b7ad02e4730b177e1b6010755b30dbee7ed0b271e36702dde2c8e148fdd"
+    },
+    {
+      "source_id": "v016_partial_attempt",
+      "version": "V0.1.6-partial",
+      "role": "historical_partial_attempt",
+      "relpath": "artifacts/maxwell_via3d_validation_v016/via3d_validation_summary.json",
+      "exists": true,
+      "size_bytes": 118229,
+      "sha256": "6cf97c4273858767e0d31fcd18d329f9b0f2ed3ec236ef0040a1672b7a7791f2",
+      "schema_version": "maxwell_via3d_validation_v1",
+      "declared_status": "UNVERIFIED_LIVE",
+      "verified_live_benchmark": false,
+      "n_cases": 4,
+      "n_solved": 2,
+      "kind": "campaign_summary",
+      "parse_error": null,
+      "read_only_unchanged": true,
+      "sha256_after": "6cf97c4273858767e0d31fcd18d329f9b0f2ed3ec236ef0040a1672b7a7791f2"
+    },
+    {
+      "source_id": "v016_complete",
+      "version": "V0.1.6",
+      "role": "primary",
+      "relpath": "artifacts/maxwell_via3d_validation_v016_complete/via3d_validation_summary.json",
+      "exists": true,
+      "size_bytes": 137955,
+      "sha256": "6b68d517e7d6220101e9b4daa3fab5001c3624721f59ef9064db4cb5f949324d",
+      "schema_version": "maxwell_via3d_validation_v1",
+      "declared_status": "VERIFIED_LIVE_BENCHMARK",
+      "verified_live_benchmark": true,
+      "n_cases": 4,
+      "n_solved": 3,
+      "kind": "campaign_summary",
+      "parse_error": null,
+      "read_only_unchanged": true,
+      "sha256_after": "6b68d517e7d6220101e9b4daa3fab5001c3624721f59ef9064db4cb5f949324d"
+    },
+    {
+      "source_id": "v017_lowfreq",
+      "version": "V0.1.7",
+      "role": "primary",
+      "relpath": "artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.json",
+      "exists": true,
+      "size_bytes": 131688,
+      "sha256": "39e673d267fa06ffa7fa1473ed92e2dd74a8d5aaf4e768cf021f4b7118d1669c",
+      "schema_version": "maxwell_via3d_lowfreq_v017_v1",
+      "declared_status": "UNVERIFIED_LIVE",
+      "verified_live_benchmark": null,
+      "n_cases": 2,
+      "n_solved": 2,
+      "kind": "campaign_summary",
+      "parse_error": null,
+      "read_only_unchanged": true,
+      "sha256_after": "39e673d267fa06ffa7fa1473ed92e2dd74a8d5aaf4e768cf021f4b7118d1669c"
+    }
+  ],
+  "summary": {
+    "sources_total": 5,
+    "sources_found": 5,
+    "sources_parsed": 5,
+    "inputs_read_only_unchanged": true,
+    "cases_total": 15,
+    "cases_solved": 9,
+    "cases_failed": 4,
+    "cases_skipped_or_not_run": 2,
+    "primary_sources_cases_total": 11,
+    "primary_sources_cases_solved": 7,
+    "distinct_solved_physical_points": 6,
+    "duplicate_solved_case_records": 3,
+    "solved_cases_with_terminal_currents": 0,
+    "solved_cases_with_terminal_voltages_or_drop": 0,
+    "solved_cases_with_terminal_complex_power": 0,
+    "solved_cases_with_power_phase_deg": 0,
+    "solved_cases_with_poynting_flux_power": 0,
+    "solved_cases_with_canonical_terminal_block": 0,
+    "solved_cases_with_flat_terminal_fields": 0,
+    "dc_conduction_cases": 0,
+    "multi_conductor_port_cases": 0,
+    "solved_terminal_balance_pass": [],
+    "solved_terminal_balance_fail": [],
+    "solved_terminal_balance_insufficient": [
+      "v014_100k_live:100k_live",
+      "v015_validation:100k_coarse_repro",
+      "v016_partial_attempt:400k_coarse",
+      "v016_partial_attempt:100k_fine",
+      "v016_complete:400k_coarse",
+      "v016_complete:100k_fine",
+      "v016_complete:400k_fine",
+      "v017_lowfreq:100hz_coarse",
+      "v017_lowfreq:1khz_coarse_optional"
+    ],
+    "all_solved_peak_phasor_arithmetic_consistent": true
+  },
+  "gap_summary": {
+    "terminal_evidence_block": {
+      "description": "No canonical 'terminal_evidence' block in results[]/case (per-terminal currents, voltages, complex power, phase); needed for an independent balance evaluation.",
+      "present_in_solved_cases": 0,
+      "missing_in_solved_cases": 9,
+      "missing_in_all_cases": 15
+    },
+    "terminal_currents": {
+      "description": "Per-terminal complex current phasors I_k (peak-phasor A, entering-body sign or declared outward normal) - needed for KCL |sum_k I_k| / I_ref <= 1% and per-terminal magnitude checks.",
+      "present_in_solved_cases": 0,
+      "missing_in_solved_cases": 9,
+      "missing_in_all_cases": 15
+    },
+    "terminal_voltages": {
+      "description": "Per-terminal complex potentials V_k on a common reference, or complex voltage drop V_drop between inlet and outlet - needed for S_in = 0.5*sum_k V_k*conj(I_k) and R_from_V = Re(S_in)/(0.5*I_ref^2).",
+      "present_in_solved_cases": 0,
+      "missing_in_solved_cases": 9,
+      "missing_in_all_cases": 15
+    },
+    "terminal_complex_power": {
+      "description": "Terminal complex power S_terminal = P + jQ (VA, peak-phasor convention S = 0.5*V_drop*conj(I_peak)) - needed to compare Re(S) with SolidLoss within 2%.",
+      "present_in_solved_cases": 0,
+      "missing_in_solved_cases": 9,
+      "missing_in_all_cases": 15
+    },
+    "power_phase_deg": {
+      "description": "Terminal power phase angle angle(S) in degrees (or power factor) - cross-check of the derived complex power phase.",
+      "present_in_solved_cases": 0,
+      "missing_in_solved_cases": 9,
+      "missing_in_all_cases": 15
+    },
+    "kcl_relative_imbalance": {
+      "description": "Recomputed KCL imbalance |sum_k I_k| / I_ref from per-terminal currents (a scalar reported value alone cannot be independently recomputed).",
+      "present_in_solved_cases": 0,
+      "missing_in_solved_cases": 9,
+      "missing_in_all_cases": 15
+    },
+    "via_current_split": {
+      "description": "Optional plan diagnostics: per-via mid-plane currents I_via_0, I_via_1 and via share sum (not a gate).",
+      "present_in_solved_cases": 0,
+      "missing_in_solved_cases": 9,
+      "missing_in_all_cases": 15
+    },
+    "multi_conductor_ports": {
+      "description": "Multi-conductor / multi-winding port data (port_id, turns N, polarity, complex port current) for the net ampere-turn check |sum N*polarity*I| / sum|N*I| <= 1%; not applicable to the 2-terminal single-loop coupon unless the model is extended to multiple windings/ports.",
+      "present_in_solved_cases": 0,
+      "missing_in_solved_cases": 9,
+      "missing_in_all_cases": 15
+    },
+    "poynting_flux_power": {
+      "description": "Optional independent check: closed-surface time-average Poynting flux power over a vacuum box enclosing the copper body; compare with SolidLoss within 2%.",
+      "present_in_solved_cases": 0,
+      "missing_in_solved_cases": 9,
+      "missing_in_all_cases": 15
+    },
+    "dc_conduction_anchor": {
+      "description": "No DC Conduction 1 A excitation case exists in any V0.1.4-V0.1.7 summary. Needed for a certified R_dc and the peak-phasor vs DC loss ratio P_ac(low-f, peak)/P_dc = 0.5*(I_ac/I_dc)^2.",
+      "present_in_solved_cases": 0,
+      "missing_in_solved_cases": 9,
+      "missing_in_all_cases": 15
+    }
+  },
+  "cross_source_consistency": {
+    "duplicate_solved_points": [
+      {
+        "signature": {
+          "frequency_hz": 100000.0,
+          "mesh_max_length_mm": 0.2,
+          "r_ac_ohm": 0.002416328138,
+          "raw_solid_loss_w": 0.001208164069
+        },
+        "cases": [
+          "v014_100k_live:100k_live",
+          "v015_validation:100k_coarse_repro"
+        ],
+        "source_ids": [
+          "v014_100k_live",
+          "v015_validation"
+        ],
+        "values_identical": true,
+        "note": "identical (frequency, mesh, R_ac, SolidLoss) values: duplicate evidence, counted once as a physical point"
+      },
+      {
+        "signature": {
+          "frequency_hz": 100000.0,
+          "mesh_max_length_mm": 0.15,
+          "r_ac_ohm": 0.002415683894,
+          "raw_solid_loss_w": 0.001207841947
+        },
+        "cases": [
+          "v016_partial_attempt:100k_fine",
+          "v016_complete:100k_fine"
+        ],
+        "source_ids": [
+          "v016_complete",
+          "v016_partial_attempt"
+        ],
+        "values_identical": true,
+        "note": "identical (frequency, mesh, R_ac, SolidLoss) values: duplicate evidence, counted once as a physical point"
+      },
+      {
+        "signature": {
+          "frequency_hz": 400000.0,
+          "mesh_max_length_mm": 0.2,
+          "r_ac_ohm": 0.002561313438,
+          "raw_solid_loss_w": 0.001280656719
+        },
+        "cases": [
+          "v016_partial_attempt:400k_coarse",
+          "v016_complete:400k_coarse"
+        ],
+        "source_ids": [
+          "v016_complete",
+          "v016_partial_attempt"
+        ],
+        "values_identical": true,
+        "note": "identical (frequency, mesh, R_ac, SolidLoss) values: duplicate evidence, counted once as a physical point"
+      }
+    ],
+    "distinct_solved_physical_points": 6,
+    "solved_case_records": 9,
+    "notes": [
+      "V0.1.5 optional 100k_coarse_repro reproduces the V0.1.4 100 kHz value exactly; it is duplicate evidence, not an independent point.",
+      "The two solved V0.1.6 first-attempt cases are identical to the V0.1.6 complete campaign cases (same frequency/mesh/R_ac/SolidLoss); they are flagged as duplicates and not counted twice.",
+      "All solved points are EddyCurrent; no DC Conduction case exists in any summary."
+    ]
+  },
+  "cases": [
+    {
+      "case_uid": "v014_100k_live:100k_live",
+      "source_id": "v014_100k_live",
+      "version": "V0.1.4",
+      "source_role": "primary",
+      "source_relpath": "artifacts/maxwell_via3d/via3d_live_summary.json",
+      "source_sha256": "2d3e225cab5c6a17745b1f77f196001bba8cc324dc314cfb7b5ffee2d352c496",
+      "case_id": "100k_live",
+      "frequency_hz": 100000.0,
+      "mesh_level": "coarse",
+      "mesh_max_length_mm": 0.2,
+      "required": true,
+      "solve_status": "SOLVED",
+      "solved": true,
+      "solution_type": "EddyCurrent",
+      "recomputed": {
+        "frequency_hz": 100000.0,
+        "result_frequency_matches_case": true,
+        "raw_solid_loss_w": 0.001208164069,
+        "amplitude_a": 1.0,
+        "amplitude_convention": "peak_phasor_AEDT_assign_current_numeric",
+        "loss_convention": "R_ac = 2*P_solid_w/I_peak^2 (time-average loss, peak phasor)",
+        "r_ac_reported_ohm": 0.002416328138,
+        "r_ac_recomputed_ohm": 0.002416328138,
+        "r_ac_relative_diff": 0.0,
+        "implied_peak_factor_k": 2.0,
+        "expected_peak_factor_k": 2.0,
+        "peak_phasor_consistency": "CONSISTENT",
+        "loss_source_consistency": {
+          "result_raw_solid_loss_w": 0.001208164069,
+          "raw_points_solid_loss_w": 0.001208164069,
+          "postprocess_solid_loss_w": 0.001208164069,
+          "pyaedt_crosscheck_raw_w": 0.001208164069,
+          "max_relative_diff": 0.0,
+          "status": "PASS"
+        },
+        "solve_flags": {
+          "analyze_called": true,
+          "analyze_returned": true,
+          "is_solved": true,
+          "solve_completed": true
+        }
+      },
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: required terminal evidence missing for 4 check(s) (kcl_terminal_current_sum, terminal_current_magnitude_vs_reference, terminal_complex_power_real_vs_solid_loss, resistance_from_voltage_vs_loss)",
+        "solution_mode": "EddyCurrent",
+        "declared_convention_normalized": "peak_phasor",
+        "checks_total": 16,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "kcl_terminal_current_sum",
+          "terminal_current_magnitude_vs_reference",
+          "terminal_complex_power_real_vs_solid_loss",
+          "resistance_from_voltage_vs_loss"
+        ],
+        "missing_fields": [
+          "terminals[] (per-terminal complex currents)",
+          "terminals[].voltage_v or voltage_drop_v"
+        ],
+        "issues": [],
+        "recomputed": {
+          "r_loss_from_solid_loss_ohm": 0.002416328138,
+          "implied_factor_k_from_reported_r": 2.0,
+          "r_reported_vs_loss_relative_diff": 0.0
+        },
+        "checks": [
+          {
+            "id": "input_schema_and_units",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "issues": [],
+              "si_units": true,
+              "finite_values": true,
+              "well_formed_complex": true
+            }
+          },
+          {
+            "id": "convention_declared",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "solution_type": "EddyCurrent",
+              "declared_convention_raw": "peak_phasor_AEDT_assign_current_numeric",
+              "normalized_convention": "peak_phasor",
+              "complex_power_factor": 0.5,
+              "expected_loss_to_resistance_factor_k": 2.0
+            }
+          },
+          {
+            "id": "values_finite_positive",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "excitation_current_a": 1.0,
+              "solid_loss_w": 0.001208164069
+            }
+          },
+          {
+            "id": "r_loss_recompute",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "r_loss_ohm": 0.002416328138,
+              "solid_loss_w": 0.001208164069,
+              "excitation_current_a": 1.0,
+              "factor": 0.5
+            }
+          },
+          {
+            "id": "loss_vs_reported_resistance",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "reported_resistance_ohm": 0.002416328138,
+              "r_loss_ohm": 0.002416328138,
+              "relative_difference": 0.0
+            }
+          },
+          {
+            "id": "peak_rms_convention_consistency",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "declared_convention": "peak_phasor",
+              "expected_factor_k": 2.0,
+              "implied_factor_k": 2.0,
+              "relative_difference": 0.0,
+              "formula": "k = R_reported * I_ref^2 / P_solid"
+            }
+          },
+          {
+            "id": "kcl_terminal_current_sum",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "per-terminal complex current phasors missing; cannot recompute sum(I_k) / I_ref"
+          },
+          {
+            "id": "terminal_current_magnitude_vs_reference",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal current phasors missing"
+          },
+          {
+            "id": "terminal_complex_power_real_vs_solid_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal complex power not derivable: need terminal currents + (terminals[].voltage_v or voltage_drop_v), or reported_complex_power_va"
+          },
+          {
+            "id": "reported_complex_power_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "reported_complex_power_va not supplied (optional cross-check)"
+          },
+          {
+            "id": "resistance_from_voltage_vs_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "needs terminal currents + terminal voltages/voltage_drop_v + valid convention + I_ref + solid_loss_w"
+          },
+          {
+            "id": "terminal_power_phase_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "power_phase_deg not supplied (optional cross-check)"
+          },
+          {
+            "id": "net_ampturn_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no multi-conductor port data (ports[] absent); net ampere-turn check applies only when multi-conductor/multi-winding port evidence is supplied"
+          },
+          {
+            "id": "dc_imaginary_component_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "only applicable to DC Conduction evidence"
+          },
+          {
+            "id": "peak_phasor_vs_dc_loss_ratio",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no dc_reference {solid_loss_w, current_a} supplied (optional low-frequency peak-phasor vs DC cross-check)"
+          },
+          {
+            "id": "poynting_flux_vs_solid_loss",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "poynting_power_w not supplied (optional independent check)"
+          }
+        ]
+      },
+      "evidence_inventory": {
+        "excitation_current_a": true,
+        "excitation_convention": true,
+        "solid_loss_w": true,
+        "reported_r_ac_or_r_dc_ohm": true,
+        "peak_factor2_loss_formula_text": true,
+        "terminal_assignment_metadata_only": true,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": [
+        "terminal current balance / power balance extraction"
+      ]
+    },
+    {
+      "case_uid": "v015_validation:400k_coarse",
+      "source_id": "v015_validation",
+      "version": "V0.1.5",
+      "source_role": "primary",
+      "source_relpath": "artifacts/maxwell_via3d_validation/via3d_validation_summary.json",
+      "source_sha256": "ff850b7ad02e4730b177e1b6010755b30dbee7ed0b271e36702dde2c8e148fdd",
+      "case_id": "400k_coarse",
+      "frequency_hz": 400000.0,
+      "mesh_level": "coarse",
+      "mesh_max_length_mm": 0.2,
+      "required": true,
+      "solve_status": "FAILED",
+      "solved": false,
+      "solution_type": "EddyCurrent",
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: case not solved (solve_status=FAILED); no field solution exists, so terminal currents/voltages/complex power cannot be extracted",
+        "checks_total": 0,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "case_not_solved"
+        ],
+        "missing_fields": [
+          "terminal_currents",
+          "terminal_voltages_or_drop",
+          "terminal_complex_power",
+          "power_phase_deg"
+        ],
+        "issues": [],
+        "checks": [],
+        "recomputed": {}
+      },
+      "recomputed": {
+        "frequency_hz": 400000.0,
+        "solve_status": "FAILED",
+        "not_solved_reason": "runner FAILED at stage 'analyze': RuntimeError: m3d.analyze returned falsy (False)"
+      },
+      "evidence_inventory": {
+        "excitation_current_a": false,
+        "excitation_convention": false,
+        "solid_loss_w": false,
+        "reported_r_ac_or_r_dc_ohm": false,
+        "peak_factor2_loss_formula_text": false,
+        "terminal_assignment_metadata_only": true,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": []
+    },
+    {
+      "case_uid": "v015_validation:100k_fine",
+      "source_id": "v015_validation",
+      "version": "V0.1.5",
+      "source_role": "primary",
+      "source_relpath": "artifacts/maxwell_via3d_validation/via3d_validation_summary.json",
+      "source_sha256": "ff850b7ad02e4730b177e1b6010755b30dbee7ed0b271e36702dde2c8e148fdd",
+      "case_id": "100k_fine",
+      "frequency_hz": 100000.0,
+      "mesh_level": "fine",
+      "mesh_max_length_mm": 0.15,
+      "required": true,
+      "solve_status": "FAILED",
+      "solved": false,
+      "solution_type": "EddyCurrent",
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: case not solved (solve_status=FAILED); no field solution exists, so terminal currents/voltages/complex power cannot be extracted",
+        "checks_total": 0,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "case_not_solved"
+        ],
+        "missing_fields": [
+          "terminal_currents",
+          "terminal_voltages_or_drop",
+          "terminal_complex_power",
+          "power_phase_deg"
+        ],
+        "issues": [],
+        "checks": [],
+        "recomputed": {}
+      },
+      "recomputed": {
+        "frequency_hz": 100000.0,
+        "solve_status": "FAILED",
+        "not_solved_reason": "runner FAILED at stage 'analyze': RuntimeError: m3d.analyze returned falsy (False)"
+      },
+      "evidence_inventory": {
+        "excitation_current_a": false,
+        "excitation_convention": false,
+        "solid_loss_w": false,
+        "reported_r_ac_or_r_dc_ohm": false,
+        "peak_factor2_loss_formula_text": false,
+        "terminal_assignment_metadata_only": true,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": []
+    },
+    {
+      "case_uid": "v015_validation:400k_fine",
+      "source_id": "v015_validation",
+      "version": "V0.1.5",
+      "source_role": "primary",
+      "source_relpath": "artifacts/maxwell_via3d_validation/via3d_validation_summary.json",
+      "source_sha256": "ff850b7ad02e4730b177e1b6010755b30dbee7ed0b271e36702dde2c8e148fdd",
+      "case_id": "400k_fine",
+      "frequency_hz": 400000.0,
+      "mesh_level": "fine",
+      "mesh_max_length_mm": 0.15,
+      "required": true,
+      "solve_status": "FAILED",
+      "solved": false,
+      "solution_type": "EddyCurrent",
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: case not solved (solve_status=FAILED); no field solution exists, so terminal currents/voltages/complex power cannot be extracted",
+        "checks_total": 0,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "case_not_solved"
+        ],
+        "missing_fields": [
+          "terminal_currents",
+          "terminal_voltages_or_drop",
+          "terminal_complex_power",
+          "power_phase_deg"
+        ],
+        "issues": [],
+        "checks": [],
+        "recomputed": {}
+      },
+      "recomputed": {
+        "frequency_hz": 400000.0,
+        "solve_status": "FAILED",
+        "not_solved_reason": "runner FAILED at stage 'analyze': RuntimeError: m3d.analyze returned falsy (False)"
+      },
+      "evidence_inventory": {
+        "excitation_current_a": false,
+        "excitation_convention": false,
+        "solid_loss_w": false,
+        "reported_r_ac_or_r_dc_ohm": false,
+        "peak_factor2_loss_formula_text": false,
+        "terminal_assignment_metadata_only": true,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": []
+    },
+    {
+      "case_uid": "v015_validation:100k_coarse_repro",
+      "source_id": "v015_validation",
+      "version": "V0.1.5",
+      "source_role": "primary",
+      "source_relpath": "artifacts/maxwell_via3d_validation/via3d_validation_summary.json",
+      "source_sha256": "ff850b7ad02e4730b177e1b6010755b30dbee7ed0b271e36702dde2c8e148fdd",
+      "case_id": "100k_coarse_repro",
+      "frequency_hz": 100000.0,
+      "mesh_level": "coarse",
+      "mesh_max_length_mm": 0.2,
+      "required": false,
+      "solve_status": "SOLVED",
+      "solved": true,
+      "solution_type": "EddyCurrent",
+      "recomputed": {
+        "frequency_hz": 100000.0,
+        "result_frequency_matches_case": true,
+        "raw_solid_loss_w": 0.001208164069,
+        "amplitude_a": 1.0,
+        "amplitude_convention": "peak_phasor_AEDT_assign_current_numeric",
+        "loss_convention": "R_ac = 2*P_solid_w/I_peak^2 (time-average loss, peak phasor)",
+        "r_ac_reported_ohm": 0.002416328138,
+        "r_ac_recomputed_ohm": 0.002416328138,
+        "r_ac_relative_diff": 0.0,
+        "implied_peak_factor_k": 2.0,
+        "expected_peak_factor_k": 2.0,
+        "peak_phasor_consistency": "CONSISTENT",
+        "loss_source_consistency": {
+          "result_raw_solid_loss_w": 0.001208164069,
+          "raw_points_solid_loss_w": 0.001208164069,
+          "postprocess_solid_loss_w": 0.001208164069,
+          "pyaedt_crosscheck_raw_w": 0.001208164069,
+          "max_relative_diff": 0.0,
+          "status": "PASS"
+        },
+        "solve_flags": {
+          "analyze_called": true,
+          "analyze_returned": true,
+          "is_solved": true,
+          "solve_completed": true
+        }
+      },
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: required terminal evidence missing for 4 check(s) (kcl_terminal_current_sum, terminal_current_magnitude_vs_reference, terminal_complex_power_real_vs_solid_loss, resistance_from_voltage_vs_loss)",
+        "solution_mode": "EddyCurrent",
+        "declared_convention_normalized": "peak_phasor",
+        "checks_total": 16,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "kcl_terminal_current_sum",
+          "terminal_current_magnitude_vs_reference",
+          "terminal_complex_power_real_vs_solid_loss",
+          "resistance_from_voltage_vs_loss"
+        ],
+        "missing_fields": [
+          "terminals[] (per-terminal complex currents)",
+          "terminals[].voltage_v or voltage_drop_v"
+        ],
+        "issues": [],
+        "recomputed": {
+          "r_loss_from_solid_loss_ohm": 0.002416328138,
+          "implied_factor_k_from_reported_r": 2.0,
+          "r_reported_vs_loss_relative_diff": 0.0
+        },
+        "checks": [
+          {
+            "id": "input_schema_and_units",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "issues": [],
+              "si_units": true,
+              "finite_values": true,
+              "well_formed_complex": true
+            }
+          },
+          {
+            "id": "convention_declared",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "solution_type": "EddyCurrent",
+              "declared_convention_raw": "peak_phasor_AEDT_assign_current_numeric",
+              "normalized_convention": "peak_phasor",
+              "complex_power_factor": 0.5,
+              "expected_loss_to_resistance_factor_k": 2.0
+            }
+          },
+          {
+            "id": "values_finite_positive",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "excitation_current_a": 1.0,
+              "solid_loss_w": 0.001208164069
+            }
+          },
+          {
+            "id": "r_loss_recompute",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "r_loss_ohm": 0.002416328138,
+              "solid_loss_w": 0.001208164069,
+              "excitation_current_a": 1.0,
+              "factor": 0.5
+            }
+          },
+          {
+            "id": "loss_vs_reported_resistance",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "reported_resistance_ohm": 0.002416328138,
+              "r_loss_ohm": 0.002416328138,
+              "relative_difference": 0.0
+            }
+          },
+          {
+            "id": "peak_rms_convention_consistency",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "declared_convention": "peak_phasor",
+              "expected_factor_k": 2.0,
+              "implied_factor_k": 2.0,
+              "relative_difference": 0.0,
+              "formula": "k = R_reported * I_ref^2 / P_solid"
+            }
+          },
+          {
+            "id": "kcl_terminal_current_sum",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "per-terminal complex current phasors missing; cannot recompute sum(I_k) / I_ref"
+          },
+          {
+            "id": "terminal_current_magnitude_vs_reference",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal current phasors missing"
+          },
+          {
+            "id": "terminal_complex_power_real_vs_solid_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal complex power not derivable: need terminal currents + (terminals[].voltage_v or voltage_drop_v), or reported_complex_power_va"
+          },
+          {
+            "id": "reported_complex_power_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "reported_complex_power_va not supplied (optional cross-check)"
+          },
+          {
+            "id": "resistance_from_voltage_vs_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "needs terminal currents + terminal voltages/voltage_drop_v + valid convention + I_ref + solid_loss_w"
+          },
+          {
+            "id": "terminal_power_phase_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "power_phase_deg not supplied (optional cross-check)"
+          },
+          {
+            "id": "net_ampturn_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no multi-conductor port data (ports[] absent); net ampere-turn check applies only when multi-conductor/multi-winding port evidence is supplied"
+          },
+          {
+            "id": "dc_imaginary_component_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "only applicable to DC Conduction evidence"
+          },
+          {
+            "id": "peak_phasor_vs_dc_loss_ratio",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no dc_reference {solid_loss_w, current_a} supplied (optional low-frequency peak-phasor vs DC cross-check)"
+          },
+          {
+            "id": "poynting_flux_vs_solid_loss",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "poynting_power_w not supplied (optional independent check)"
+          }
+        ]
+      },
+      "evidence_inventory": {
+        "excitation_current_a": true,
+        "excitation_convention": true,
+        "solid_loss_w": true,
+        "reported_r_ac_or_r_dc_ohm": true,
+        "peak_factor2_loss_formula_text": true,
+        "terminal_assignment_metadata_only": true,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": []
+    },
+    {
+      "case_uid": "v016_partial_attempt:400k_coarse",
+      "source_id": "v016_partial_attempt",
+      "version": "V0.1.6-partial",
+      "source_role": "historical_partial_attempt",
+      "source_relpath": "artifacts/maxwell_via3d_validation_v016/via3d_validation_summary.json",
+      "source_sha256": "6cf97c4273858767e0d31fcd18d329f9b0f2ed3ec236ef0040a1672b7a7791f2",
+      "case_id": "400k_coarse",
+      "frequency_hz": 400000.0,
+      "mesh_level": "coarse",
+      "mesh_max_length_mm": 0.2,
+      "required": true,
+      "solve_status": "SOLVED",
+      "solved": true,
+      "solution_type": "EddyCurrent",
+      "recomputed": {
+        "frequency_hz": 400000.0,
+        "result_frequency_matches_case": true,
+        "raw_solid_loss_w": 0.001280656719,
+        "amplitude_a": 1.0,
+        "amplitude_convention": "peak_phasor_AEDT_assign_current_numeric",
+        "loss_convention": "R_ac = 2*P_solid_w/I_peak^2 (time-average loss, peak phasor)",
+        "r_ac_reported_ohm": 0.002561313438,
+        "r_ac_recomputed_ohm": 0.002561313438,
+        "r_ac_relative_diff": 0.0,
+        "implied_peak_factor_k": 2.0,
+        "expected_peak_factor_k": 2.0,
+        "peak_phasor_consistency": "CONSISTENT",
+        "loss_source_consistency": {
+          "result_raw_solid_loss_w": 0.001280656719,
+          "raw_points_solid_loss_w": 0.001280656719,
+          "postprocess_solid_loss_w": 0.001280656719,
+          "pyaedt_crosscheck_raw_w": 0.001280656719,
+          "max_relative_diff": 0.0,
+          "status": "PASS"
+        },
+        "solve_flags": {
+          "analyze_called": true,
+          "analyze_returned": true,
+          "is_solved": true,
+          "solve_completed": true
+        }
+      },
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: required terminal evidence missing for 4 check(s) (kcl_terminal_current_sum, terminal_current_magnitude_vs_reference, terminal_complex_power_real_vs_solid_loss, resistance_from_voltage_vs_loss)",
+        "solution_mode": "EddyCurrent",
+        "declared_convention_normalized": "peak_phasor",
+        "checks_total": 16,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "kcl_terminal_current_sum",
+          "terminal_current_magnitude_vs_reference",
+          "terminal_complex_power_real_vs_solid_loss",
+          "resistance_from_voltage_vs_loss"
+        ],
+        "missing_fields": [
+          "terminals[] (per-terminal complex currents)",
+          "terminals[].voltage_v or voltage_drop_v"
+        ],
+        "issues": [],
+        "recomputed": {
+          "r_loss_from_solid_loss_ohm": 0.002561313438,
+          "implied_factor_k_from_reported_r": 2.0,
+          "r_reported_vs_loss_relative_diff": 0.0
+        },
+        "checks": [
+          {
+            "id": "input_schema_and_units",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "issues": [],
+              "si_units": true,
+              "finite_values": true,
+              "well_formed_complex": true
+            }
+          },
+          {
+            "id": "convention_declared",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "solution_type": "EddyCurrent",
+              "declared_convention_raw": "peak_phasor_AEDT_assign_current_numeric",
+              "normalized_convention": "peak_phasor",
+              "complex_power_factor": 0.5,
+              "expected_loss_to_resistance_factor_k": 2.0
+            }
+          },
+          {
+            "id": "values_finite_positive",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "excitation_current_a": 1.0,
+              "solid_loss_w": 0.001280656719
+            }
+          },
+          {
+            "id": "r_loss_recompute",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "r_loss_ohm": 0.002561313438,
+              "solid_loss_w": 0.001280656719,
+              "excitation_current_a": 1.0,
+              "factor": 0.5
+            }
+          },
+          {
+            "id": "loss_vs_reported_resistance",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "reported_resistance_ohm": 0.002561313438,
+              "r_loss_ohm": 0.002561313438,
+              "relative_difference": 0.0
+            }
+          },
+          {
+            "id": "peak_rms_convention_consistency",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "declared_convention": "peak_phasor",
+              "expected_factor_k": 2.0,
+              "implied_factor_k": 2.0,
+              "relative_difference": 0.0,
+              "formula": "k = R_reported * I_ref^2 / P_solid"
+            }
+          },
+          {
+            "id": "kcl_terminal_current_sum",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "per-terminal complex current phasors missing; cannot recompute sum(I_k) / I_ref"
+          },
+          {
+            "id": "terminal_current_magnitude_vs_reference",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal current phasors missing"
+          },
+          {
+            "id": "terminal_complex_power_real_vs_solid_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal complex power not derivable: need terminal currents + (terminals[].voltage_v or voltage_drop_v), or reported_complex_power_va"
+          },
+          {
+            "id": "reported_complex_power_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "reported_complex_power_va not supplied (optional cross-check)"
+          },
+          {
+            "id": "resistance_from_voltage_vs_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "needs terminal currents + terminal voltages/voltage_drop_v + valid convention + I_ref + solid_loss_w"
+          },
+          {
+            "id": "terminal_power_phase_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "power_phase_deg not supplied (optional cross-check)"
+          },
+          {
+            "id": "net_ampturn_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no multi-conductor port data (ports[] absent); net ampere-turn check applies only when multi-conductor/multi-winding port evidence is supplied"
+          },
+          {
+            "id": "dc_imaginary_component_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "only applicable to DC Conduction evidence"
+          },
+          {
+            "id": "peak_phasor_vs_dc_loss_ratio",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no dc_reference {solid_loss_w, current_a} supplied (optional low-frequency peak-phasor vs DC cross-check)"
+          },
+          {
+            "id": "poynting_flux_vs_solid_loss",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "poynting_power_w not supplied (optional independent check)"
+          }
+        ]
+      },
+      "evidence_inventory": {
+        "excitation_current_a": true,
+        "excitation_convention": true,
+        "solid_loss_w": true,
+        "reported_r_ac_or_r_dc_ohm": true,
+        "peak_factor2_loss_formula_text": true,
+        "terminal_assignment_metadata_only": true,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": []
+    },
+    {
+      "case_uid": "v016_partial_attempt:100k_fine",
+      "source_id": "v016_partial_attempt",
+      "version": "V0.1.6-partial",
+      "source_role": "historical_partial_attempt",
+      "source_relpath": "artifacts/maxwell_via3d_validation_v016/via3d_validation_summary.json",
+      "source_sha256": "6cf97c4273858767e0d31fcd18d329f9b0f2ed3ec236ef0040a1672b7a7791f2",
+      "case_id": "100k_fine",
+      "frequency_hz": 100000.0,
+      "mesh_level": "fine",
+      "mesh_max_length_mm": 0.15,
+      "required": true,
+      "solve_status": "SOLVED",
+      "solved": true,
+      "solution_type": "EddyCurrent",
+      "recomputed": {
+        "frequency_hz": 100000.0,
+        "result_frequency_matches_case": true,
+        "raw_solid_loss_w": 0.001207841947,
+        "amplitude_a": 1.0,
+        "amplitude_convention": "peak_phasor_AEDT_assign_current_numeric",
+        "loss_convention": "R_ac = 2*P_solid_w/I_peak^2 (time-average loss, peak phasor)",
+        "r_ac_reported_ohm": 0.002415683894,
+        "r_ac_recomputed_ohm": 0.002415683894,
+        "r_ac_relative_diff": 0.0,
+        "implied_peak_factor_k": 2.0,
+        "expected_peak_factor_k": 2.0,
+        "peak_phasor_consistency": "CONSISTENT",
+        "loss_source_consistency": {
+          "result_raw_solid_loss_w": 0.001207841947,
+          "raw_points_solid_loss_w": 0.001207841947,
+          "postprocess_solid_loss_w": 0.001207841947,
+          "pyaedt_crosscheck_raw_w": 0.001207841947,
+          "max_relative_diff": 0.0,
+          "status": "PASS"
+        },
+        "solve_flags": {
+          "analyze_called": true,
+          "analyze_returned": true,
+          "is_solved": true,
+          "solve_completed": true
+        }
+      },
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: required terminal evidence missing for 4 check(s) (kcl_terminal_current_sum, terminal_current_magnitude_vs_reference, terminal_complex_power_real_vs_solid_loss, resistance_from_voltage_vs_loss)",
+        "solution_mode": "EddyCurrent",
+        "declared_convention_normalized": "peak_phasor",
+        "checks_total": 16,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "kcl_terminal_current_sum",
+          "terminal_current_magnitude_vs_reference",
+          "terminal_complex_power_real_vs_solid_loss",
+          "resistance_from_voltage_vs_loss"
+        ],
+        "missing_fields": [
+          "terminals[] (per-terminal complex currents)",
+          "terminals[].voltage_v or voltage_drop_v"
+        ],
+        "issues": [],
+        "recomputed": {
+          "r_loss_from_solid_loss_ohm": 0.002415683894,
+          "implied_factor_k_from_reported_r": 2.0,
+          "r_reported_vs_loss_relative_diff": 0.0
+        },
+        "checks": [
+          {
+            "id": "input_schema_and_units",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "issues": [],
+              "si_units": true,
+              "finite_values": true,
+              "well_formed_complex": true
+            }
+          },
+          {
+            "id": "convention_declared",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "solution_type": "EddyCurrent",
+              "declared_convention_raw": "peak_phasor_AEDT_assign_current_numeric",
+              "normalized_convention": "peak_phasor",
+              "complex_power_factor": 0.5,
+              "expected_loss_to_resistance_factor_k": 2.0
+            }
+          },
+          {
+            "id": "values_finite_positive",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "excitation_current_a": 1.0,
+              "solid_loss_w": 0.001207841947
+            }
+          },
+          {
+            "id": "r_loss_recompute",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "r_loss_ohm": 0.002415683894,
+              "solid_loss_w": 0.001207841947,
+              "excitation_current_a": 1.0,
+              "factor": 0.5
+            }
+          },
+          {
+            "id": "loss_vs_reported_resistance",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "reported_resistance_ohm": 0.002415683894,
+              "r_loss_ohm": 0.002415683894,
+              "relative_difference": 0.0
+            }
+          },
+          {
+            "id": "peak_rms_convention_consistency",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "declared_convention": "peak_phasor",
+              "expected_factor_k": 2.0,
+              "implied_factor_k": 2.0,
+              "relative_difference": 0.0,
+              "formula": "k = R_reported * I_ref^2 / P_solid"
+            }
+          },
+          {
+            "id": "kcl_terminal_current_sum",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "per-terminal complex current phasors missing; cannot recompute sum(I_k) / I_ref"
+          },
+          {
+            "id": "terminal_current_magnitude_vs_reference",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal current phasors missing"
+          },
+          {
+            "id": "terminal_complex_power_real_vs_solid_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal complex power not derivable: need terminal currents + (terminals[].voltage_v or voltage_drop_v), or reported_complex_power_va"
+          },
+          {
+            "id": "reported_complex_power_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "reported_complex_power_va not supplied (optional cross-check)"
+          },
+          {
+            "id": "resistance_from_voltage_vs_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "needs terminal currents + terminal voltages/voltage_drop_v + valid convention + I_ref + solid_loss_w"
+          },
+          {
+            "id": "terminal_power_phase_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "power_phase_deg not supplied (optional cross-check)"
+          },
+          {
+            "id": "net_ampturn_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no multi-conductor port data (ports[] absent); net ampere-turn check applies only when multi-conductor/multi-winding port evidence is supplied"
+          },
+          {
+            "id": "dc_imaginary_component_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "only applicable to DC Conduction evidence"
+          },
+          {
+            "id": "peak_phasor_vs_dc_loss_ratio",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no dc_reference {solid_loss_w, current_a} supplied (optional low-frequency peak-phasor vs DC cross-check)"
+          },
+          {
+            "id": "poynting_flux_vs_solid_loss",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "poynting_power_w not supplied (optional independent check)"
+          }
+        ]
+      },
+      "evidence_inventory": {
+        "excitation_current_a": true,
+        "excitation_convention": true,
+        "solid_loss_w": true,
+        "reported_r_ac_or_r_dc_ohm": true,
+        "peak_factor2_loss_formula_text": true,
+        "terminal_assignment_metadata_only": true,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": []
+    },
+    {
+      "case_uid": "v016_partial_attempt:400k_fine",
+      "source_id": "v016_partial_attempt",
+      "version": "V0.1.6-partial",
+      "source_role": "historical_partial_attempt",
+      "source_relpath": "artifacts/maxwell_via3d_validation_v016/via3d_validation_summary.json",
+      "source_sha256": "6cf97c4273858767e0d31fcd18d329f9b0f2ed3ec236ef0040a1672b7a7791f2",
+      "case_id": "400k_fine",
+      "frequency_hz": 400000.0,
+      "mesh_level": "fine",
+      "mesh_max_length_mm": 0.15,
+      "required": true,
+      "solve_status": "FAILED",
+      "solved": false,
+      "solution_type": "EddyCurrent",
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: case not solved (solve_status=FAILED); no field solution exists, so terminal currents/voltages/complex power cannot be extracted",
+        "checks_total": 0,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "case_not_solved"
+        ],
+        "missing_fields": [
+          "terminal_currents",
+          "terminal_voltages_or_drop",
+          "terminal_complex_power",
+          "power_phase_deg"
+        ],
+        "issues": [],
+        "checks": [],
+        "recomputed": {}
+      },
+      "recomputed": {
+        "frequency_hz": 400000.0,
+        "solve_status": "FAILED",
+        "not_solved_reason": "runner FAILED at stage 'construct': Exception: Failed to start new AEDT gRPC session on port 0 on machine 127.0.0.1."
+      },
+      "evidence_inventory": {
+        "excitation_current_a": false,
+        "excitation_convention": false,
+        "solid_loss_w": false,
+        "reported_r_ac_or_r_dc_ohm": false,
+        "peak_factor2_loss_formula_text": false,
+        "terminal_assignment_metadata_only": false,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": []
+    },
+    {
+      "case_uid": "v016_partial_attempt:100k_coarse_repro",
+      "source_id": "v016_partial_attempt",
+      "version": "V0.1.6-partial",
+      "source_role": "historical_partial_attempt",
+      "source_relpath": "artifacts/maxwell_via3d_validation_v016/via3d_validation_summary.json",
+      "source_sha256": "6cf97c4273858767e0d31fcd18d329f9b0f2ed3ec236ef0040a1672b7a7791f2",
+      "case_id": "100k_coarse_repro",
+      "frequency_hz": 100000.0,
+      "mesh_level": "coarse",
+      "mesh_max_length_mm": 0.2,
+      "required": false,
+      "solve_status": "SKIPPED_BUDGET",
+      "solved": false,
+      "solution_type": null,
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: case not solved (solve_status=SKIPPED_BUDGET); no field solution exists, so terminal currents/voltages/complex power cannot be extracted",
+        "checks_total": 0,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "case_not_solved"
+        ],
+        "missing_fields": [
+          "terminal_currents",
+          "terminal_voltages_or_drop",
+          "terminal_complex_power",
+          "power_phase_deg"
+        ],
+        "issues": [],
+        "checks": [],
+        "recomputed": {}
+      },
+      "recomputed": {
+        "frequency_hz": 100000.0,
+        "solve_status": "SKIPPED_BUDGET",
+        "not_solved_reason": "skipped: remaining budget 126.4 s - reserve 15 s = 111.4 s < gate 300 s"
+      },
+      "evidence_inventory": {
+        "excitation_current_a": false,
+        "excitation_convention": false,
+        "solid_loss_w": false,
+        "reported_r_ac_or_r_dc_ohm": false,
+        "peak_factor2_loss_formula_text": false,
+        "terminal_assignment_metadata_only": false,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": []
+    },
+    {
+      "case_uid": "v016_complete:400k_coarse",
+      "source_id": "v016_complete",
+      "version": "V0.1.6",
+      "source_role": "primary",
+      "source_relpath": "artifacts/maxwell_via3d_validation_v016_complete/via3d_validation_summary.json",
+      "source_sha256": "6b68d517e7d6220101e9b4daa3fab5001c3624721f59ef9064db4cb5f949324d",
+      "case_id": "400k_coarse",
+      "frequency_hz": 400000.0,
+      "mesh_level": "coarse",
+      "mesh_max_length_mm": 0.2,
+      "required": true,
+      "solve_status": "SOLVED",
+      "solved": true,
+      "solution_type": "EddyCurrent",
+      "recomputed": {
+        "frequency_hz": 400000.0,
+        "result_frequency_matches_case": true,
+        "raw_solid_loss_w": 0.001280656719,
+        "amplitude_a": 1.0,
+        "amplitude_convention": "peak_phasor_AEDT_assign_current_numeric",
+        "loss_convention": "R_ac = 2*P_solid_w/I_peak^2 (time-average loss, peak phasor)",
+        "r_ac_reported_ohm": 0.002561313438,
+        "r_ac_recomputed_ohm": 0.002561313438,
+        "r_ac_relative_diff": 0.0,
+        "implied_peak_factor_k": 2.0,
+        "expected_peak_factor_k": 2.0,
+        "peak_phasor_consistency": "CONSISTENT",
+        "loss_source_consistency": {
+          "result_raw_solid_loss_w": 0.001280656719,
+          "raw_points_solid_loss_w": 0.001280656719,
+          "postprocess_solid_loss_w": 0.001280656719,
+          "pyaedt_crosscheck_raw_w": 0.001280656719,
+          "max_relative_diff": 0.0,
+          "status": "PASS"
+        },
+        "solve_flags": {
+          "analyze_called": true,
+          "analyze_returned": true,
+          "is_solved": true,
+          "solve_completed": true
+        }
+      },
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: required terminal evidence missing for 4 check(s) (kcl_terminal_current_sum, terminal_current_magnitude_vs_reference, terminal_complex_power_real_vs_solid_loss, resistance_from_voltage_vs_loss)",
+        "solution_mode": "EddyCurrent",
+        "declared_convention_normalized": "peak_phasor",
+        "checks_total": 16,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "kcl_terminal_current_sum",
+          "terminal_current_magnitude_vs_reference",
+          "terminal_complex_power_real_vs_solid_loss",
+          "resistance_from_voltage_vs_loss"
+        ],
+        "missing_fields": [
+          "terminals[] (per-terminal complex currents)",
+          "terminals[].voltage_v or voltage_drop_v"
+        ],
+        "issues": [],
+        "recomputed": {
+          "r_loss_from_solid_loss_ohm": 0.002561313438,
+          "implied_factor_k_from_reported_r": 2.0,
+          "r_reported_vs_loss_relative_diff": 0.0
+        },
+        "checks": [
+          {
+            "id": "input_schema_and_units",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "issues": [],
+              "si_units": true,
+              "finite_values": true,
+              "well_formed_complex": true
+            }
+          },
+          {
+            "id": "convention_declared",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "solution_type": "EddyCurrent",
+              "declared_convention_raw": "peak_phasor_AEDT_assign_current_numeric",
+              "normalized_convention": "peak_phasor",
+              "complex_power_factor": 0.5,
+              "expected_loss_to_resistance_factor_k": 2.0
+            }
+          },
+          {
+            "id": "values_finite_positive",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "excitation_current_a": 1.0,
+              "solid_loss_w": 0.001280656719
+            }
+          },
+          {
+            "id": "r_loss_recompute",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "r_loss_ohm": 0.002561313438,
+              "solid_loss_w": 0.001280656719,
+              "excitation_current_a": 1.0,
+              "factor": 0.5
+            }
+          },
+          {
+            "id": "loss_vs_reported_resistance",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "reported_resistance_ohm": 0.002561313438,
+              "r_loss_ohm": 0.002561313438,
+              "relative_difference": 0.0
+            }
+          },
+          {
+            "id": "peak_rms_convention_consistency",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "declared_convention": "peak_phasor",
+              "expected_factor_k": 2.0,
+              "implied_factor_k": 2.0,
+              "relative_difference": 0.0,
+              "formula": "k = R_reported * I_ref^2 / P_solid"
+            }
+          },
+          {
+            "id": "kcl_terminal_current_sum",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "per-terminal complex current phasors missing; cannot recompute sum(I_k) / I_ref"
+          },
+          {
+            "id": "terminal_current_magnitude_vs_reference",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal current phasors missing"
+          },
+          {
+            "id": "terminal_complex_power_real_vs_solid_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal complex power not derivable: need terminal currents + (terminals[].voltage_v or voltage_drop_v), or reported_complex_power_va"
+          },
+          {
+            "id": "reported_complex_power_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "reported_complex_power_va not supplied (optional cross-check)"
+          },
+          {
+            "id": "resistance_from_voltage_vs_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "needs terminal currents + terminal voltages/voltage_drop_v + valid convention + I_ref + solid_loss_w"
+          },
+          {
+            "id": "terminal_power_phase_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "power_phase_deg not supplied (optional cross-check)"
+          },
+          {
+            "id": "net_ampturn_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no multi-conductor port data (ports[] absent); net ampere-turn check applies only when multi-conductor/multi-winding port evidence is supplied"
+          },
+          {
+            "id": "dc_imaginary_component_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "only applicable to DC Conduction evidence"
+          },
+          {
+            "id": "peak_phasor_vs_dc_loss_ratio",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no dc_reference {solid_loss_w, current_a} supplied (optional low-frequency peak-phasor vs DC cross-check)"
+          },
+          {
+            "id": "poynting_flux_vs_solid_loss",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "poynting_power_w not supplied (optional independent check)"
+          }
+        ]
+      },
+      "evidence_inventory": {
+        "excitation_current_a": true,
+        "excitation_convention": true,
+        "solid_loss_w": true,
+        "reported_r_ac_or_r_dc_ohm": true,
+        "peak_factor2_loss_formula_text": true,
+        "terminal_assignment_metadata_only": true,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": []
+    },
+    {
+      "case_uid": "v016_complete:100k_fine",
+      "source_id": "v016_complete",
+      "version": "V0.1.6",
+      "source_role": "primary",
+      "source_relpath": "artifacts/maxwell_via3d_validation_v016_complete/via3d_validation_summary.json",
+      "source_sha256": "6b68d517e7d6220101e9b4daa3fab5001c3624721f59ef9064db4cb5f949324d",
+      "case_id": "100k_fine",
+      "frequency_hz": 100000.0,
+      "mesh_level": "fine",
+      "mesh_max_length_mm": 0.15,
+      "required": true,
+      "solve_status": "SOLVED",
+      "solved": true,
+      "solution_type": "EddyCurrent",
+      "recomputed": {
+        "frequency_hz": 100000.0,
+        "result_frequency_matches_case": true,
+        "raw_solid_loss_w": 0.001207841947,
+        "amplitude_a": 1.0,
+        "amplitude_convention": "peak_phasor_AEDT_assign_current_numeric",
+        "loss_convention": "R_ac = 2*P_solid_w/I_peak^2 (time-average loss, peak phasor)",
+        "r_ac_reported_ohm": 0.002415683894,
+        "r_ac_recomputed_ohm": 0.002415683894,
+        "r_ac_relative_diff": 0.0,
+        "implied_peak_factor_k": 2.0,
+        "expected_peak_factor_k": 2.0,
+        "peak_phasor_consistency": "CONSISTENT",
+        "loss_source_consistency": {
+          "result_raw_solid_loss_w": 0.001207841947,
+          "raw_points_solid_loss_w": 0.001207841947,
+          "postprocess_solid_loss_w": 0.001207841947,
+          "pyaedt_crosscheck_raw_w": 0.001207841947,
+          "max_relative_diff": 0.0,
+          "status": "PASS"
+        },
+        "solve_flags": {
+          "analyze_called": true,
+          "analyze_returned": true,
+          "is_solved": true,
+          "solve_completed": true
+        }
+      },
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: required terminal evidence missing for 4 check(s) (kcl_terminal_current_sum, terminal_current_magnitude_vs_reference, terminal_complex_power_real_vs_solid_loss, resistance_from_voltage_vs_loss)",
+        "solution_mode": "EddyCurrent",
+        "declared_convention_normalized": "peak_phasor",
+        "checks_total": 16,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "kcl_terminal_current_sum",
+          "terminal_current_magnitude_vs_reference",
+          "terminal_complex_power_real_vs_solid_loss",
+          "resistance_from_voltage_vs_loss"
+        ],
+        "missing_fields": [
+          "terminals[] (per-terminal complex currents)",
+          "terminals[].voltage_v or voltage_drop_v"
+        ],
+        "issues": [],
+        "recomputed": {
+          "r_loss_from_solid_loss_ohm": 0.002415683894,
+          "implied_factor_k_from_reported_r": 2.0,
+          "r_reported_vs_loss_relative_diff": 0.0
+        },
+        "checks": [
+          {
+            "id": "input_schema_and_units",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "issues": [],
+              "si_units": true,
+              "finite_values": true,
+              "well_formed_complex": true
+            }
+          },
+          {
+            "id": "convention_declared",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "solution_type": "EddyCurrent",
+              "declared_convention_raw": "peak_phasor_AEDT_assign_current_numeric",
+              "normalized_convention": "peak_phasor",
+              "complex_power_factor": 0.5,
+              "expected_loss_to_resistance_factor_k": 2.0
+            }
+          },
+          {
+            "id": "values_finite_positive",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "excitation_current_a": 1.0,
+              "solid_loss_w": 0.001207841947
+            }
+          },
+          {
+            "id": "r_loss_recompute",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "r_loss_ohm": 0.002415683894,
+              "solid_loss_w": 0.001207841947,
+              "excitation_current_a": 1.0,
+              "factor": 0.5
+            }
+          },
+          {
+            "id": "loss_vs_reported_resistance",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "reported_resistance_ohm": 0.002415683894,
+              "r_loss_ohm": 0.002415683894,
+              "relative_difference": 0.0
+            }
+          },
+          {
+            "id": "peak_rms_convention_consistency",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "declared_convention": "peak_phasor",
+              "expected_factor_k": 2.0,
+              "implied_factor_k": 2.0,
+              "relative_difference": 0.0,
+              "formula": "k = R_reported * I_ref^2 / P_solid"
+            }
+          },
+          {
+            "id": "kcl_terminal_current_sum",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "per-terminal complex current phasors missing; cannot recompute sum(I_k) / I_ref"
+          },
+          {
+            "id": "terminal_current_magnitude_vs_reference",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal current phasors missing"
+          },
+          {
+            "id": "terminal_complex_power_real_vs_solid_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal complex power not derivable: need terminal currents + (terminals[].voltage_v or voltage_drop_v), or reported_complex_power_va"
+          },
+          {
+            "id": "reported_complex_power_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "reported_complex_power_va not supplied (optional cross-check)"
+          },
+          {
+            "id": "resistance_from_voltage_vs_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "needs terminal currents + terminal voltages/voltage_drop_v + valid convention + I_ref + solid_loss_w"
+          },
+          {
+            "id": "terminal_power_phase_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "power_phase_deg not supplied (optional cross-check)"
+          },
+          {
+            "id": "net_ampturn_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no multi-conductor port data (ports[] absent); net ampere-turn check applies only when multi-conductor/multi-winding port evidence is supplied"
+          },
+          {
+            "id": "dc_imaginary_component_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "only applicable to DC Conduction evidence"
+          },
+          {
+            "id": "peak_phasor_vs_dc_loss_ratio",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no dc_reference {solid_loss_w, current_a} supplied (optional low-frequency peak-phasor vs DC cross-check)"
+          },
+          {
+            "id": "poynting_flux_vs_solid_loss",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "poynting_power_w not supplied (optional independent check)"
+          }
+        ]
+      },
+      "evidence_inventory": {
+        "excitation_current_a": true,
+        "excitation_convention": true,
+        "solid_loss_w": true,
+        "reported_r_ac_or_r_dc_ohm": true,
+        "peak_factor2_loss_formula_text": true,
+        "terminal_assignment_metadata_only": true,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": []
+    },
+    {
+      "case_uid": "v016_complete:400k_fine",
+      "source_id": "v016_complete",
+      "version": "V0.1.6",
+      "source_role": "primary",
+      "source_relpath": "artifacts/maxwell_via3d_validation_v016_complete/via3d_validation_summary.json",
+      "source_sha256": "6b68d517e7d6220101e9b4daa3fab5001c3624721f59ef9064db4cb5f949324d",
+      "case_id": "400k_fine",
+      "frequency_hz": 400000.0,
+      "mesh_level": "fine",
+      "mesh_max_length_mm": 0.15,
+      "required": true,
+      "solve_status": "SOLVED",
+      "solved": true,
+      "solution_type": "EddyCurrent",
+      "recomputed": {
+        "frequency_hz": 400000.0,
+        "result_frequency_matches_case": true,
+        "raw_solid_loss_w": 0.001280653432,
+        "amplitude_a": 1.0,
+        "amplitude_convention": "peak_phasor_AEDT_assign_current_numeric",
+        "loss_convention": "R_ac = 2*P_solid_w/I_peak^2 (time-average loss, peak phasor)",
+        "r_ac_reported_ohm": 0.002561306864,
+        "r_ac_recomputed_ohm": 0.002561306864,
+        "r_ac_relative_diff": 0.0,
+        "implied_peak_factor_k": 2.0,
+        "expected_peak_factor_k": 2.0,
+        "peak_phasor_consistency": "CONSISTENT",
+        "loss_source_consistency": {
+          "result_raw_solid_loss_w": 0.001280653432,
+          "raw_points_solid_loss_w": 0.001280653432,
+          "postprocess_solid_loss_w": 0.001280653432,
+          "pyaedt_crosscheck_raw_w": 0.001280653432,
+          "max_relative_diff": 0.0,
+          "status": "PASS"
+        },
+        "solve_flags": {
+          "analyze_called": true,
+          "analyze_returned": true,
+          "is_solved": true,
+          "solve_completed": true
+        }
+      },
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: required terminal evidence missing for 4 check(s) (kcl_terminal_current_sum, terminal_current_magnitude_vs_reference, terminal_complex_power_real_vs_solid_loss, resistance_from_voltage_vs_loss)",
+        "solution_mode": "EddyCurrent",
+        "declared_convention_normalized": "peak_phasor",
+        "checks_total": 16,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "kcl_terminal_current_sum",
+          "terminal_current_magnitude_vs_reference",
+          "terminal_complex_power_real_vs_solid_loss",
+          "resistance_from_voltage_vs_loss"
+        ],
+        "missing_fields": [
+          "terminals[] (per-terminal complex currents)",
+          "terminals[].voltage_v or voltage_drop_v"
+        ],
+        "issues": [],
+        "recomputed": {
+          "r_loss_from_solid_loss_ohm": 0.002561306864,
+          "implied_factor_k_from_reported_r": 2.0,
+          "r_reported_vs_loss_relative_diff": 0.0
+        },
+        "checks": [
+          {
+            "id": "input_schema_and_units",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "issues": [],
+              "si_units": true,
+              "finite_values": true,
+              "well_formed_complex": true
+            }
+          },
+          {
+            "id": "convention_declared",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "solution_type": "EddyCurrent",
+              "declared_convention_raw": "peak_phasor_AEDT_assign_current_numeric",
+              "normalized_convention": "peak_phasor",
+              "complex_power_factor": 0.5,
+              "expected_loss_to_resistance_factor_k": 2.0
+            }
+          },
+          {
+            "id": "values_finite_positive",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "excitation_current_a": 1.0,
+              "solid_loss_w": 0.001280653432
+            }
+          },
+          {
+            "id": "r_loss_recompute",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "r_loss_ohm": 0.002561306864,
+              "solid_loss_w": 0.001280653432,
+              "excitation_current_a": 1.0,
+              "factor": 0.5
+            }
+          },
+          {
+            "id": "loss_vs_reported_resistance",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "reported_resistance_ohm": 0.002561306864,
+              "r_loss_ohm": 0.002561306864,
+              "relative_difference": 0.0
+            }
+          },
+          {
+            "id": "peak_rms_convention_consistency",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "declared_convention": "peak_phasor",
+              "expected_factor_k": 2.0,
+              "implied_factor_k": 2.0,
+              "relative_difference": 0.0,
+              "formula": "k = R_reported * I_ref^2 / P_solid"
+            }
+          },
+          {
+            "id": "kcl_terminal_current_sum",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "per-terminal complex current phasors missing; cannot recompute sum(I_k) / I_ref"
+          },
+          {
+            "id": "terminal_current_magnitude_vs_reference",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal current phasors missing"
+          },
+          {
+            "id": "terminal_complex_power_real_vs_solid_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal complex power not derivable: need terminal currents + (terminals[].voltage_v or voltage_drop_v), or reported_complex_power_va"
+          },
+          {
+            "id": "reported_complex_power_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "reported_complex_power_va not supplied (optional cross-check)"
+          },
+          {
+            "id": "resistance_from_voltage_vs_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "needs terminal currents + terminal voltages/voltage_drop_v + valid convention + I_ref + solid_loss_w"
+          },
+          {
+            "id": "terminal_power_phase_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "power_phase_deg not supplied (optional cross-check)"
+          },
+          {
+            "id": "net_ampturn_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no multi-conductor port data (ports[] absent); net ampere-turn check applies only when multi-conductor/multi-winding port evidence is supplied"
+          },
+          {
+            "id": "dc_imaginary_component_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "only applicable to DC Conduction evidence"
+          },
+          {
+            "id": "peak_phasor_vs_dc_loss_ratio",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no dc_reference {solid_loss_w, current_a} supplied (optional low-frequency peak-phasor vs DC cross-check)"
+          },
+          {
+            "id": "poynting_flux_vs_solid_loss",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "poynting_power_w not supplied (optional independent check)"
+          }
+        ]
+      },
+      "evidence_inventory": {
+        "excitation_current_a": true,
+        "excitation_convention": true,
+        "solid_loss_w": true,
+        "reported_r_ac_or_r_dc_ohm": true,
+        "peak_factor2_loss_formula_text": true,
+        "terminal_assignment_metadata_only": true,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": []
+    },
+    {
+      "case_uid": "v016_complete:100k_coarse_repro",
+      "source_id": "v016_complete",
+      "version": "V0.1.6",
+      "source_role": "primary",
+      "source_relpath": "artifacts/maxwell_via3d_validation_v016_complete/via3d_validation_summary.json",
+      "source_sha256": "6b68d517e7d6220101e9b4daa3fab5001c3624721f59ef9064db4cb5f949324d",
+      "case_id": "100k_coarse_repro",
+      "frequency_hz": 100000.0,
+      "mesh_level": "coarse",
+      "mesh_max_length_mm": 0.2,
+      "required": false,
+      "solve_status": "SKIPPED_BUDGET",
+      "solved": false,
+      "solution_type": null,
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: case not solved (solve_status=SKIPPED_BUDGET); no field solution exists, so terminal currents/voltages/complex power cannot be extracted",
+        "checks_total": 0,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "case_not_solved"
+        ],
+        "missing_fields": [
+          "terminal_currents",
+          "terminal_voltages_or_drop",
+          "terminal_complex_power",
+          "power_phase_deg"
+        ],
+        "issues": [],
+        "checks": [],
+        "recomputed": {}
+      },
+      "recomputed": {
+        "frequency_hz": 100000.0,
+        "solve_status": "SKIPPED_BUDGET",
+        "not_solved_reason": "skipped: remaining budget 303.8 s - reserve 15 s = 288.8 s < gate 300 s"
+      },
+      "evidence_inventory": {
+        "excitation_current_a": false,
+        "excitation_convention": false,
+        "solid_loss_w": false,
+        "reported_r_ac_or_r_dc_ohm": false,
+        "peak_factor2_loss_formula_text": false,
+        "terminal_assignment_metadata_only": false,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": []
+    },
+    {
+      "case_uid": "v017_lowfreq:100hz_coarse",
+      "source_id": "v017_lowfreq",
+      "version": "V0.1.7",
+      "source_role": "primary",
+      "source_relpath": "artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.json",
+      "source_sha256": "39e673d267fa06ffa7fa1473ed92e2dd74a8d5aaf4e768cf021f4b7118d1669c",
+      "case_id": "100hz_coarse",
+      "frequency_hz": 100.0,
+      "mesh_level": "coarse",
+      "mesh_max_length_mm": 0.2,
+      "required": true,
+      "solve_status": "SOLVED",
+      "solved": true,
+      "solution_type": "EddyCurrent",
+      "recomputed": {
+        "frequency_hz": 100.0,
+        "result_frequency_matches_case": true,
+        "raw_solid_loss_w": 0.001193494496,
+        "amplitude_a": 1.0,
+        "amplitude_convention": "peak_phasor_AEDT_assign_current_numeric",
+        "loss_convention": "R_ac = 2*P_solid_w/I_peak^2 (time-average loss, peak phasor)",
+        "r_ac_reported_ohm": 0.002386988992,
+        "r_ac_recomputed_ohm": 0.002386988992,
+        "r_ac_relative_diff": 0.0,
+        "implied_peak_factor_k": 2.0,
+        "expected_peak_factor_k": 2.0,
+        "peak_phasor_consistency": "CONSISTENT",
+        "loss_source_consistency": {
+          "result_raw_solid_loss_w": 0.001193494496,
+          "raw_points_solid_loss_w": 0.001193494496,
+          "postprocess_solid_loss_w": 0.001193494496,
+          "pyaedt_crosscheck_raw_w": 0.001193494496,
+          "max_relative_diff": 0.0,
+          "status": "PASS"
+        },
+        "solve_flags": {
+          "analyze_called": true,
+          "analyze_returned": true,
+          "is_solved": true,
+          "solve_completed": true
+        }
+      },
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: required terminal evidence missing for 4 check(s) (kcl_terminal_current_sum, terminal_current_magnitude_vs_reference, terminal_complex_power_real_vs_solid_loss, resistance_from_voltage_vs_loss)",
+        "solution_mode": "EddyCurrent",
+        "declared_convention_normalized": "peak_phasor",
+        "checks_total": 16,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "kcl_terminal_current_sum",
+          "terminal_current_magnitude_vs_reference",
+          "terminal_complex_power_real_vs_solid_loss",
+          "resistance_from_voltage_vs_loss"
+        ],
+        "missing_fields": [
+          "terminals[] (per-terminal complex currents)",
+          "terminals[].voltage_v or voltage_drop_v"
+        ],
+        "issues": [],
+        "recomputed": {
+          "r_loss_from_solid_loss_ohm": 0.002386988992,
+          "implied_factor_k_from_reported_r": 2.0,
+          "r_reported_vs_loss_relative_diff": 0.0
+        },
+        "checks": [
+          {
+            "id": "input_schema_and_units",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "issues": [],
+              "si_units": true,
+              "finite_values": true,
+              "well_formed_complex": true
+            }
+          },
+          {
+            "id": "convention_declared",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "solution_type": "EddyCurrent",
+              "declared_convention_raw": "peak_phasor_AEDT_assign_current_numeric",
+              "normalized_convention": "peak_phasor",
+              "complex_power_factor": 0.5,
+              "expected_loss_to_resistance_factor_k": 2.0
+            }
+          },
+          {
+            "id": "values_finite_positive",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "excitation_current_a": 1.0,
+              "solid_loss_w": 0.001193494496
+            }
+          },
+          {
+            "id": "r_loss_recompute",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "r_loss_ohm": 0.002386988992,
+              "solid_loss_w": 0.001193494496,
+              "excitation_current_a": 1.0,
+              "factor": 0.5
+            }
+          },
+          {
+            "id": "loss_vs_reported_resistance",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "reported_resistance_ohm": 0.002386988992,
+              "r_loss_ohm": 0.002386988992,
+              "relative_difference": 0.0
+            }
+          },
+          {
+            "id": "peak_rms_convention_consistency",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "declared_convention": "peak_phasor",
+              "expected_factor_k": 2.0,
+              "implied_factor_k": 2.0,
+              "relative_difference": 0.0,
+              "formula": "k = R_reported * I_ref^2 / P_solid"
+            }
+          },
+          {
+            "id": "kcl_terminal_current_sum",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "per-terminal complex current phasors missing; cannot recompute sum(I_k) / I_ref"
+          },
+          {
+            "id": "terminal_current_magnitude_vs_reference",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal current phasors missing"
+          },
+          {
+            "id": "terminal_complex_power_real_vs_solid_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal complex power not derivable: need terminal currents + (terminals[].voltage_v or voltage_drop_v), or reported_complex_power_va"
+          },
+          {
+            "id": "reported_complex_power_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "reported_complex_power_va not supplied (optional cross-check)"
+          },
+          {
+            "id": "resistance_from_voltage_vs_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "needs terminal currents + terminal voltages/voltage_drop_v + valid convention + I_ref + solid_loss_w"
+          },
+          {
+            "id": "terminal_power_phase_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "power_phase_deg not supplied (optional cross-check)"
+          },
+          {
+            "id": "net_ampturn_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no multi-conductor port data (ports[] absent); net ampere-turn check applies only when multi-conductor/multi-winding port evidence is supplied"
+          },
+          {
+            "id": "dc_imaginary_component_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "only applicable to DC Conduction evidence"
+          },
+          {
+            "id": "peak_phasor_vs_dc_loss_ratio",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no dc_reference {solid_loss_w, current_a} supplied (optional low-frequency peak-phasor vs DC cross-check)"
+          },
+          {
+            "id": "poynting_flux_vs_solid_loss",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "poynting_power_w not supplied (optional independent check)"
+          }
+        ]
+      },
+      "evidence_inventory": {
+        "excitation_current_a": true,
+        "excitation_convention": true,
+        "solid_loss_w": true,
+        "reported_r_ac_or_r_dc_ohm": true,
+        "peak_factor2_loss_formula_text": true,
+        "terminal_assignment_metadata_only": true,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": [
+        "terminal current balance (KCL), via current split and terminal voltage/power balance extraction",
+        "RMS-vs-peak excitation confirmation by an independent DC Conduction power comparison"
+      ]
+    },
+    {
+      "case_uid": "v017_lowfreq:1khz_coarse_optional",
+      "source_id": "v017_lowfreq",
+      "version": "V0.1.7",
+      "source_role": "primary",
+      "source_relpath": "artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.json",
+      "source_sha256": "39e673d267fa06ffa7fa1473ed92e2dd74a8d5aaf4e768cf021f4b7118d1669c",
+      "case_id": "1khz_coarse_optional",
+      "frequency_hz": 1000.0,
+      "mesh_level": "coarse",
+      "mesh_max_length_mm": 0.2,
+      "required": false,
+      "solve_status": "SOLVED",
+      "solved": true,
+      "solution_type": "EddyCurrent",
+      "recomputed": {
+        "frequency_hz": 1000.0,
+        "result_frequency_matches_case": true,
+        "raw_solid_loss_w": 0.001193496311,
+        "amplitude_a": 1.0,
+        "amplitude_convention": "peak_phasor_AEDT_assign_current_numeric",
+        "loss_convention": "R_ac = 2*P_solid_w/I_peak^2 (time-average loss, peak phasor)",
+        "r_ac_reported_ohm": 0.002386992622,
+        "r_ac_recomputed_ohm": 0.002386992622,
+        "r_ac_relative_diff": 0.0,
+        "implied_peak_factor_k": 2.0,
+        "expected_peak_factor_k": 2.0,
+        "peak_phasor_consistency": "CONSISTENT",
+        "loss_source_consistency": {
+          "result_raw_solid_loss_w": 0.001193496311,
+          "raw_points_solid_loss_w": 0.001193496311,
+          "postprocess_solid_loss_w": 0.001193496311,
+          "pyaedt_crosscheck_raw_w": 0.001193496311,
+          "max_relative_diff": 0.0,
+          "status": "PASS"
+        },
+        "solve_flags": {
+          "analyze_called": true,
+          "analyze_returned": true,
+          "is_solved": true,
+          "solve_completed": true
+        }
+      },
+      "terminal_balance": {
+        "status": "INSUFFICIENT_TERMINAL_EVIDENCE",
+        "verdict": "UNVERIFIED",
+        "summary": "INSUFFICIENT_TERMINAL_EVIDENCE: required terminal evidence missing for 4 check(s) (kcl_terminal_current_sum, terminal_current_magnitude_vs_reference, terminal_complex_power_real_vs_solid_loss, resistance_from_voltage_vs_loss)",
+        "solution_mode": "EddyCurrent",
+        "declared_convention_normalized": "peak_phasor",
+        "checks_total": 16,
+        "failed_checks": [],
+        "not_evaluable_required_checks": [
+          "kcl_terminal_current_sum",
+          "terminal_current_magnitude_vs_reference",
+          "terminal_complex_power_real_vs_solid_loss",
+          "resistance_from_voltage_vs_loss"
+        ],
+        "missing_fields": [
+          "terminals[] (per-terminal complex currents)",
+          "terminals[].voltage_v or voltage_drop_v"
+        ],
+        "issues": [],
+        "recomputed": {
+          "r_loss_from_solid_loss_ohm": 0.002386992622,
+          "implied_factor_k_from_reported_r": 2.0,
+          "r_reported_vs_loss_relative_diff": 0.0
+        },
+        "checks": [
+          {
+            "id": "input_schema_and_units",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "issues": [],
+              "si_units": true,
+              "finite_values": true,
+              "well_formed_complex": true
+            }
+          },
+          {
+            "id": "convention_declared",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "solution_type": "EddyCurrent",
+              "declared_convention_raw": "peak_phasor_AEDT_assign_current_numeric",
+              "normalized_convention": "peak_phasor",
+              "complex_power_factor": 0.5,
+              "expected_loss_to_resistance_factor_k": 2.0
+            }
+          },
+          {
+            "id": "values_finite_positive",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "excitation_current_a": 1.0,
+              "solid_loss_w": 0.001193496311
+            }
+          },
+          {
+            "id": "r_loss_recompute",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "r_loss_ohm": 0.002386992622,
+              "solid_loss_w": 0.001193496311,
+              "excitation_current_a": 1.0,
+              "factor": 0.5
+            }
+          },
+          {
+            "id": "loss_vs_reported_resistance",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "reported_resistance_ohm": 0.002386992622,
+              "r_loss_ohm": 0.002386992622,
+              "relative_difference": 0.0
+            }
+          },
+          {
+            "id": "peak_rms_convention_consistency",
+            "required": true,
+            "status": "PASS",
+            "observed": {
+              "declared_convention": "peak_phasor",
+              "expected_factor_k": 2.0,
+              "implied_factor_k": 2.0,
+              "relative_difference": 0.0,
+              "formula": "k = R_reported * I_ref^2 / P_solid"
+            }
+          },
+          {
+            "id": "kcl_terminal_current_sum",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "per-terminal complex current phasors missing; cannot recompute sum(I_k) / I_ref"
+          },
+          {
+            "id": "terminal_current_magnitude_vs_reference",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal current phasors missing"
+          },
+          {
+            "id": "terminal_complex_power_real_vs_solid_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "terminal complex power not derivable: need terminal currents + (terminals[].voltage_v or voltage_drop_v), or reported_complex_power_va"
+          },
+          {
+            "id": "reported_complex_power_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "reported_complex_power_va not supplied (optional cross-check)"
+          },
+          {
+            "id": "resistance_from_voltage_vs_loss",
+            "required": true,
+            "status": "NOT_EVALUABLE",
+            "reason": "needs terminal currents + terminal voltages/voltage_drop_v + valid convention + I_ref + solid_loss_w"
+          },
+          {
+            "id": "terminal_power_phase_consistency",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "power_phase_deg not supplied (optional cross-check)"
+          },
+          {
+            "id": "net_ampturn_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no multi-conductor port data (ports[] absent); net ampere-turn check applies only when multi-conductor/multi-winding port evidence is supplied"
+          },
+          {
+            "id": "dc_imaginary_component_zero",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "only applicable to DC Conduction evidence"
+          },
+          {
+            "id": "peak_phasor_vs_dc_loss_ratio",
+            "required": false,
+            "status": "NOT_APPLICABLE",
+            "reason": "no dc_reference {solid_loss_w, current_a} supplied (optional low-frequency peak-phasor vs DC cross-check)"
+          },
+          {
+            "id": "poynting_flux_vs_solid_loss",
+            "required": false,
+            "status": "NOT_EVALUABLE",
+            "reason": "poynting_power_w not supplied (optional independent check)"
+          }
+        ]
+      },
+      "evidence_inventory": {
+        "excitation_current_a": true,
+        "excitation_convention": true,
+        "solid_loss_w": true,
+        "reported_r_ac_or_r_dc_ohm": true,
+        "peak_factor2_loss_formula_text": true,
+        "terminal_assignment_metadata_only": true,
+        "terminal_evidence_block": false,
+        "terminal_currents": false,
+        "terminal_voltages_or_drop": false,
+        "terminal_complex_power": false,
+        "power_phase_deg": false,
+        "multi_conductor_port_data": false,
+        "poynting_flux_power": false,
+        "dc_conduction_case": false,
+        "flat_scalar_terminal_fields": []
+      },
+      "detected_terminal_fields": [],
+      "gaps": [
+        "terminal_evidence_block",
+        "terminal_currents",
+        "terminal_voltages",
+        "terminal_complex_power",
+        "power_phase_deg",
+        "kcl_relative_imbalance",
+        "via_current_split",
+        "multi_conductor_ports",
+        "poynting_flux_power",
+        "dc_conduction_anchor"
+      ],
+      "not_performed_declared": [
+        "terminal current balance (KCL), via current split and terminal voltage/power balance extraction",
+        "RMS-vs-peak excitation confirmation by an independent DC Conduction power comparison"
+      ]
+    }
+  ],
+  "recommended_exports": {
+    "purpose": "Minimum fields a future Maxwell 3D 2via-coupon run must export (SI units, per solved case) so scripts/check_maxwell_terminal_balance_v018.py can verify terminal current, complex power and loss balance instead of returning INSUFFICIENT_TERMINAL_EVIDENCE.",
+    "where_to_record": "Add one 'terminal_evidence' object per solved case (sibling of results[] or inside results[0]) matching canonical_terminal_evidence_schema; keep existing excitation / solid-loss / R_ac fields unchanged.",
+    "eddy_current": {
+      "solution_type": "EddyCurrent (AEDT 2026 R1 runtime category 'AC Magnetic')",
+      "excitation": "1 A numeric assign_current at phase 0 deg on the inlet terminal face; convention 'peak_phasor'.",
+      "fields": [
+        {
+          "field": "solution_type",
+          "unit": "-",
+          "meaning": "'EddyCurrent' (AEDT runtime category 'AC Magnetic')",
+          "existing_summaries": "available"
+        },
+        {
+          "field": "excitation.current_a",
+          "unit": "A",
+          "meaning": "numeric assign_current amplitude (1.0 A)",
+          "existing_summaries": "available (results[].amplitude_a)"
+        },
+        {
+          "field": "excitation.convention",
+          "unit": "-",
+          "meaning": "'peak_phasor' (numeric assign_current is a peak phasor; SolidLoss is time-average W)",
+          "existing_summaries": "available (peak_phasor_AEDT_assign_current_numeric)"
+        },
+        {
+          "field": "solid_loss_w",
+          "unit": "W",
+          "meaning": "time-average SolidLoss from raw .sd SL(<W>) or PyAEDT SI crosscheck",
+          "existing_summaries": "available"
+        },
+        {
+          "field": "reported_resistance_ohm",
+          "unit": "ohm",
+          "meaning": "R_ac reported by runner = 2*P_solid/I_peak^2",
+          "existing_summaries": "available (r_ac_equivalent_ohm)"
+        },
+        {
+          "field": "terminals[].name / role / conductor",
+          "unit": "-",
+          "meaning": "inlet I_in and outlet I_out, face ids, plane, normal, sign convention",
+          "existing_summaries": "assignment metadata only (terminal_props; NOT a solved measurement)"
+        },
+        {
+          "field": "terminals[].current_a",
+          "unit": "A (complex phasor)",
+          "meaning": "complex terminal current entering the conductor body; {real, imag} or {magnitude, phase_deg}; surface integral of normal J over each terminal face",
+          "existing_summaries": "MISSING"
+        },
+        {
+          "field": "terminals[].voltage_v",
+          "unit": "V (complex phasor)",
+          "meaning": "terminal potentials on a common reference, OR voltage_drop_v",
+          "existing_summaries": "MISSING"
+        },
+        {
+          "field": "voltage_drop_v",
+          "unit": "V (complex phasor)",
+          "meaning": "V_drop = V(terminals[0]) - V(terminals[1]) along an explicitly recorded conductor path from inlet to outlet (AC line integral of E is path-dependent: record path waypoints; if no reliable path, record the gap instead of fabricating a voltage)",
+          "existing_summaries": "MISSING"
+        },
+        {
+          "field": "reported_complex_power_va",
+          "unit": "VA (complex)",
+          "meaning": "terminal complex power S = P + jQ = 0.5*V_drop*conj(I_peak)",
+          "existing_summaries": "MISSING"
+        },
+        {
+          "field": "power_phase_deg",
+          "unit": "deg",
+          "meaning": "angle(S) = angle(V_drop) - angle(I_peak)",
+          "existing_summaries": "MISSING"
+        },
+        {
+          "field": "poynting_power_w",
+          "unit": "W",
+          "meaning": "optional independent closed-surface time-average Poynting flux over a vacuum box around the copper",
+          "existing_summaries": "MISSING (optional)"
+        }
+      ],
+      "postprocess_formulas": [
+        "S_in = 0.5 * sum_k( V_k * conj(I_k) )   [peak phasor; I_k entering conductor body, or all outward-normal with S_in = -0.5*sum_k V_k*conj(I_k_out)]",
+        "P_terminal = Re(S_in);  Q_terminal = Im(S_in)",
+        "R_loss = 2 * P_solid / I_peak^2 ;  R_from_V = Re(S_in) / (0.5 * I_ref^2) = Re(V_drop / I_ref)",
+        "X_from_V = Im(S_in) / (0.5 * I_ref^2) = Im(V_drop / I_ref)   [reported, not gated]",
+        "kcl_relative_imbalance = abs(sum_k I_k) / I_ref",
+        "terminal_power_relative_difference = abs(P_terminal - P_solid) / P_solid",
+        "r_relative_difference = abs(R_from_V - R_loss) / R_loss",
+        "power_phase_deg = degrees(atan2(Im(S_in), Re(S_in)))",
+        "implied_factor_k = R_reported * I_ref^2 / P_solid   [2.0 for peak_phasor; 1.0 for rms/dc]"
+      ],
+      "acceptance_thresholds": {
+        "kcl_relative_imbalance": 0.01,
+        "terminal_magnitude_relative_deviation": 0.01,
+        "terminal_power_vs_solid_loss_relative_diff": 0.02,
+        "r_from_voltage_vs_r_from_loss_relative_diff": 0.01,
+        "reported_complex_power_consistency": 0.02,
+        "power_phase_deg": 0.5,
+        "convention_factor_k": 0.01
+      },
+      "extraction_notes": [
+        "V0.1.4-V0.1.7 raw .aedt/.aedtresults files were deleted after SHA-256 manifests; compact summaries alone cannot supply field integrals, so a new solve with field data retained until postprocessing is required (reuse artifacts/maxwell_via_anchor_plan_v016.json, all executed=false).",
+        "Terminal currents: surface integral of normal J over each terminal face; record face ids, plane, normal and sign. Terminal faces border the Region at x=0; resolve face ids at runtime (V0.1.4 observed 10 and 38, reference only).",
+        "Fields-calculator and report expression names are candidates: enumerate them at runtime with m3d.post.available_report_quantities before extracting; do not assume syntax.",
+        "Record complex values as {real, imag} or {magnitude, phase_deg} in SI units; never store mW/mA/mV/mOhm values in *_w/*_a/*_v/*_ohm fields."
+      ]
+    },
+    "dc_conduction": {
+      "solution_type": "DC Conduction (separate solution type; NO case exists in V0.1.4-V0.1.7 summaries)",
+      "excitation": "1 A DC (0 Hz) current excitation; convention 'dc'; no peak/RMS factor, no 0.5 factor, no factor 2 in R = P/I^2.",
+      "fields": [
+        {
+          "field": "solution_type",
+          "unit": "-",
+          "meaning": "'DC Conduction'",
+          "existing_summaries": "MISSING (no DC case)"
+        },
+        {
+          "field": "excitation.current_a",
+          "unit": "A",
+          "meaning": "1.0 A DC excitation amplitude",
+          "existing_summaries": "MISSING"
+        },
+        {
+          "field": "excitation.convention",
+          "unit": "-",
+          "meaning": "'dc'",
+          "existing_summaries": "MISSING"
+        },
+        {
+          "field": "solid_loss_w",
+          "unit": "W",
+          "meaning": "DC ohmic loss (OhmicLoss / DC ohmic SolidLoss; exact report quantity name to be enumerated at runtime)",
+          "existing_summaries": "MISSING"
+        },
+        {
+          "field": "terminals[].current_a",
+          "unit": "A (real)",
+          "meaning": "terminal DC currents entering body; sum must vanish",
+          "existing_summaries": "MISSING"
+        },
+        {
+          "field": "terminals[].voltage_v",
+          "unit": "V (real)",
+          "meaning": "DC terminal potentials on a common reference, or voltage_drop_v = V_in - V_out",
+          "existing_summaries": "MISSING"
+        },
+        {
+          "field": "reported_resistance_ohm",
+          "unit": "ohm",
+          "meaning": "R_dc reported by runner = P_dc/I_dc^2 (equals (V_in - V_out)/I_dc)",
+          "existing_summaries": "MISSING"
+        },
+        {
+          "field": "dc_reference",
+          "unit": "-",
+          "meaning": "carry {solid_loss_w, current_a} into the low-frequency EddyCurrent case for the 0.5 loss-ratio check",
+          "existing_summaries": "MISSING"
+        }
+      ],
+      "postprocess_formulas": [
+        "P_dc = DC ohmic loss (W);  R_dc_from_loss = P_dc / I_dc^2   [NO factor 2]",
+        "R_dc_from_voltage = (V_in - V_out) / I_dc = Re(sum_k V_k conj(I_k)) / I_dc^2",
+        "kcl_relative_imbalance = abs(sum_k I_k) / I_dc",
+        "dc_resistance_consistency = abs(R_dc_from_loss - R_dc_from_voltage) / R_dc <= 1%",
+        "P_ac(low-f, peak phasor) / P_dc = 0.5 * (I_ac / I_dc)^2   -> 0.5 at equal numeric amplitude (PHYS-02)",
+        "R_dc anchor consistency: abs(R_ac(low f) - R_dc) / R_dc <= 1% (LF-01)"
+      ],
+      "notes": [
+        "DC Conduction setup/report quantity names (e.g. OhmicLoss, SolidLoss) are unverified candidates; enumerate at runtime before a live attempt.",
+        "Keep the DC case on the same geometry signature as the EddyCurrent coupon so R_dc and R_ac(low f) are comparable."
+      ]
+    },
+    "series_parallel_ports": {
+      "series": {
+        "rule": "For conductors in series record every terminal pair; each terminal pair of a series path must carry the same complex current (|I_a| = |I_b| = I_ref within 1%, opposite entering signs), terminal voltage drops add: V_drop_total = sum_segments V_drop_k, S_total = sum_segments S_k, and per-conductor net current sum_k I_k = 0.",
+        "required_fields": [
+          "terminals[].current_a (every terminal)",
+          "terminals[].voltage_v or per-segment voltage_drop_v",
+          "ports[] with turns/polarity when a segment is a winding"
+        ]
+      },
+      "parallel": {
+        "rule": "For parallel branches record every branch terminal and the common return: sum_k I_branch_k = I_total complex within 1% (all branches enter at the split node), branch voltage drops are equal within 1%, I_total = excitation.current_a, and S_in = 0.5*I_total*conj(V_drop) is compared with SolidLoss as usual.",
+        "required_fields": [
+          "terminals[].current_a for each branch and return",
+          "terminals[].voltage_v at split/return nodes or voltage_drop_v",
+          "excitation.current_a = total port current"
+        ],
+        "note": "The checker skips the per-terminal |I_k| = I_ref gate when >2 terminals or ports[] are present, and applies KCL sum(I_k)=0 plus the power/voltage-drop checks."
+      },
+      "multi_conductor_net_ampturn": {
+        "rule": "For multi-winding / multi-port models export ports[] with port_id, turns N, polarity (+1/-1), complex port current entering the dotted terminal; gate |sum_p N_p*polarity_p*I_p| / sum_p |N_p*I_p| <= 1%.",
+        "required_fields": [
+          "ports[].port_id",
+          "ports[].turns",
+          "ports[].polarity",
+          "ports[].current_a"
+        ],
+        "applicability": "Not applicable to the existing 2-terminal single-loop coupon; required only when the model has multiple conductors/windings where net MMF balance is expected."
+      }
+    },
+    "peak_phasor_convention": {
+      "declaration": "excitation.convention = 'peak_phasor' for EddyCurrent runs; 'dc' for DC Conduction; 'rms' only if currents are truly RMS-scaled.",
+      "rules": [
+        "Peak phasor: S = 0.5 * V_drop * conj(I_peak); P_solid (time-average) = 0.5 * R_ac * I_peak^2; R_ac = 2*P_solid/I_peak^2; R_from_V = Re(V_drop/I_peak).",
+        "RMS phasor (only if declared rms): S = V_drop * conj(I_rms); R = P_solid/I_rms^2; implied factor k = R*I^2/P_solid = 1.0.",
+        "DC Conduction: real quantities only; P_dc = V_drop*I_dc; R_dc = P_dc/I_dc^2; implied k = 1.0; no factor 2 and no 0.5 factor.",
+        "Low-frequency check: at the same numeric amplitude, time-average P_solid(low-f EddyCurrent, peak phasor) must equal 0.5 * P_dc; if P_ac ~ P_dc, the amplitude was RMS-scaled or the DC factor 2 was misapplied.",
+        "Wrong-DC check: reporting R_dc = 2*P_dc/I_dc^2 (implied k=2 instead of 1) or P_ac(low f, peak) ~ P_dc both indicate factor-2 / RMS-vs-peak mixing; the checker rejects both.",
+        "The config field name current_rms_a is a legacy misnomer; the numeric assign_current amplitude is applied as a peak phasor and SolidLoss is time-averaged (inherited from the validated block benchmark; independent DC Conduction confirmation still missing).",
+        "Never mix 0.5*V*I* with RMS-scaled currents or V*I* with peak currents; the checker flags reported R/S that imply k != expected within 1%."
+      ]
+    },
+    "canonical_terminal_evidence_schema": {
+      "description": "Illustrative balanced 100 kHz, 1 A peak-phasor example (Arithmetic example only, NOT a solver result): SolidLoss=0.0012 W, V_drop=0.0024+j0.0003 V, R_ac=0.0024 ohm, S=0.0012+j0.00015 VA. evaluate_terminal_balance() returns PASS on this object.",
+      "solution_type": "EddyCurrent",
+      "frequency_hz": 100000.0,
+      "excitation": {
+        "current_a": 1.0,
+        "convention": "peak_phasor"
+      },
+      "solid_loss_w": 0.0012,
+      "reported_resistance_ohm": 0.0024,
+      "terminals": [
+        {
+          "name": "I_in",
+          "conductor": "top_copper",
+          "role": "in",
+          "current_a": {
+            "real": 1.0,
+            "imag": 0.0
+          },
+          "voltage_v": {
+            "real": 0.0026,
+            "imag": 0.0004
+          }
+        },
+        {
+          "name": "I_out",
+          "conductor": "top_copper",
+          "role": "out",
+          "current_a": {
+            "real": -1.0,
+            "imag": 0.0
+          },
+          "voltage_v": {
+            "real": 0.0002,
+            "imag": 0.0001
+          }
+        }
+      ],
+      "reported_complex_power_va": {
+        "real": 0.0012,
+        "imag": 0.00015
+      },
+      "power_phase_deg": 7.125016,
+      "ports": [],
+      "dc_reference": null,
+      "units": {
+        "current": "A",
+        "voltage": "V",
+        "power": "W",
+        "resistance": "ohm"
+      }
+    }
+  },
+  "canonical_example_verdict": {
+    "status": "PASS",
+    "verdict": "TERMINAL_BALANCE_PASS",
+    "checks_total": 16,
+    "failed_checks": [],
+    "note": "illustrative arithmetic example only, NOT a solver result; confirms the canonical terminal_evidence schema is accepted by the calculator"
+  },
+  "recommendations": [
+    "Treat terminal current / complex-power / loss balance as UNVERIFIED (INSUFFICIENT_TERMINAL_EVIDENCE) for every V0.1.4-V0.1.7 solved case: no summary retains per-terminal complex currents, terminal voltages, or terminal complex power; only excitation metadata (terminal_props, peak-phasor convention) and SolidLoss->R_ac arithmetic exist.",
+    "Before any new live AEDT run, budget one 100 kHz EddyCurrent solve plus one 1 A DC Conduction solve on the same coupon geometry, keeping field results until postprocessing (reuse artifacts/maxwell_via_anchor_plan_v016.json, all executed=false); enumerate report quantities/fields-calculator syntax at runtime.",
+    "Record a canonical 'terminal_evidence' block per solved case (per-terminal complex currents, terminal voltages or voltage_drop_v with a recorded path, reported S, power_phase_deg, turns/polarity for any multi-conductor ports, dc_reference for the low-frequency ratio) so this checker can return PASS/FAIL instead of INSUFFICIENT_TERMINAL_EVIDENCE.",
+    "Keep SI units in *_a/*_v/*_w/*_ohm fields and label the convention explicitly ('peak_phasor' | 'rms' | 'dc'); never mix 0.5*V*I* with RMS currents or apply the peak factor 2 to DC (P_dc = I^2*R, R_dc = P_dc/I^2).",
+    "For series/parallel/multi-winding extensions export every terminal and port (series carries the same complex current, parallel branch currents sum to the total with equal branch voltage drops, multi-winding net ampere-turn sum N*polarity*I = 0).",
+    "Do not promote the V0.1.6 VERIFIED_LIVE_BENCHMARK status or the V0.1.7 UNVERIFIED_LIVE low-frequency anchor to terminal-balance / power-balance verified: those scopes cover R_ac and mesh convergence of the simplified 2via coupon only. Hardware remains NOT_RELEASED.",
+    "Re-run `python scripts/check_maxwell_terminal_balance_v018.py` (read-only) after new summaries are added; it re-derives balances purely from the retained summary fields and never launches AEDT."
+  ],
+  "residual_limitations": [
+    "Read-only scan of compact summaries only; raw .aedt/.aedtresults field data for V0.1.4-V0.1.7 were deleted after SHA-256 manifests, so no field-level re-extraction was possible. The tool never imported ansys/pyaedt or launched AEDT.",
+    "No DC Conduction summary exists in V0.1.4-V0.1.7: DC 1 A balance checks are implemented in the calculator and verified only on synthetic fixtures, not on solver output.",
+    "The calculator verifies arithmetic / convention consistency of supplied terminal evidence; it cannot detect physically consistent but solver-fabricated data, discretization error of V, or path-dependent voltage ambiguity in EddyCurrent beyond requiring the path to be recorded.",
+    "The first V0.1.6 partial attempt (artifacts/maxwell_via3d_validation_v016/) is included as historical evidence only; its two solved cases duplicate the V0.1.6 complete campaign with identical values and are not independent evidence.",
+    "Terminal assignment metadata (terminal_props: 1.0 A, phase 0 deg, faces 10/38, point-out flags) is excitation setup, not a solved terminal measurement, and is never counted as terminal evidence.",
+    "Passing the synthetic fixture suite proves only the tested calculator behavior on synthetic data; it is not hardware release, transformer-level validation, thermal qualification or proof of solver accuracy.",
+    "Hardware remains NOT_RELEASED; no fabrication, insulation, thermal or energization claim is made."
+  ],
+  "input_errors": []
+}

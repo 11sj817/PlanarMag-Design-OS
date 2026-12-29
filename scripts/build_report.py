@@ -154,6 +154,7 @@ def find_subagent_audit(root: str | Path = ROOT) -> tuple[dict[str, Any] | None,
     """
     root = Path(root)
     candidates = [
+        root / "artifacts" / "validation" / "subagent_audit_v018.json",
         root / "artifacts" / "validation" / "subagent_audit_v017.json",
         root / "artifacts" / "validation" / "subagent_audit_v016.json",
         root / "artifacts" / "validation" / "subagent_audit_v015.json",
@@ -2101,6 +2102,9 @@ def build_known_issues(ctx: dict[str, Any]) -> list[dict[str, Any]]:
     # for the degenerate unseen r1_staggered joint feature combination.
     fam_raw, fam_err = safe_json(root / "artifacts" / "models" / "via-coupon-kgeom-dc" / "independent_family_check_v016.json")
     gate17, _ = safe_json(root / "artifacts" / "models" / "via-coupon-kgeom-dc" / "domain_gate_hardening_v017.json")
+    gate18, _ = safe_json(root / "artifacts" / "models" / "via-coupon-kgeom-dc" / "domain_gate_general_support_v018.json")
+    v004_18, _ = safe_json(root / "artifacts" / "models" / "via-coupon-kgeom-dc" / "v004_candidate" / "evaluation.json")
+    multi18, _ = safe_json(root / "artifacts" / "models" / "via-coupon-kgeom-dc" / "multifamily_femm_check_v018.json")
     if isinstance(fam_raw, dict):
         fam_sum = fam_raw.get("cross_point_summary") or {}
         fam_fail = bool(fam_raw.get("status") == "FAILED" or fam_sum.get("domain_gate_failure"))
@@ -2123,10 +2127,34 @@ def build_known_issues(ctx: dict[str, Any]) -> list[dict[str, Any]]:
             "model_or_db_modified": gate17.get("model_or_db_modified") if isinstance(gate17, dict) else None,
             "retrained": gate17.get("retrained") if isinstance(gate17, dict) else None,
         }
+        g18 = {
+            "status": gate18.get("status") if isinstance(gate18, dict) else None,
+            "status_subtype": gate18.get("status_subtype") if isinstance(gate18, dict) else None,
+            "not_a_model_accuracy_improvement": gate18.get("not_a_model_accuracy_improvement") if isinstance(gate18, dict) else None,
+        }
+        v4 = v004_18 if isinstance(v004_18, dict) else {}
+        v4cmp = v4.get("comparison") if isinstance(v4.get("comparison"), dict) else {}
+        v4_block = {
+            "status": v4.get("status"),
+            "candidate_val_r1_staggered_max_rel_error_pct": v4cmp.get("candidate_val_r1_staggered_max_rel_error_pct"),
+            "v003_val_r1_staggered_max_rel_error_pct": v4cmp.get("v003_val_r1_staggered_max_rel_error_pct"),
+            "ki14_verdict": v4cmp.get("ki14_verdict"),
+            "candidate_test_r3_staggered_metrics": v4cmp.get("candidate_test_r3_staggered_metrics"),
+            "main_db_written": v4.get("main_db_written"),
+            "candidate_promoted": v4.get("candidate_promoted"),
+        }
+        m18s = (multi18.get("summary") or {}) if isinstance(multi18, dict) else {}
+        multi_block = {
+            "status": multi18.get("status") if isinstance(multi18, dict) else None,
+            "n_points": m18s.get("n_points"),
+            "n_femm_verified": m18s.get("n_femm_verified"),
+            "domain_coverage_current_gate": m18s.get("domain_coverage_current_gate"),
+            "marginal_domain_coverage": m18s.get("marginal_domain_coverage"),
+        }
         issues.append(
             {
                 "id": "KI-14",
-                "title": "v003 适用域门禁漏放未见退化族 r1_staggered 的域内大偏差（V0.1.6 发现；V0.1.7 离线门禁加固，模型未重训）",
+                "title": "v003 适用域门禁漏放未见退化族 r1_staggered 的域内大偏差（V0.1.6 发现；V0.1.7/18 离线门禁加固，模型未重训）",
                 "status": "OPEN" if fam_fail else "CLOSED",
                 "severity": "HIGH" if fam_fail else "INFO",
                 "measured": {
@@ -2139,9 +2167,12 @@ def build_known_issues(ctx: dict[str, Any]) -> list[dict[str, Any]]:
                     "gate_loophole_points": fam_sum.get("gate_loophole_points"),
                     "summary_table": fam_table,
                     "gate_hardening_v017": gate_block,
+                    "general_support_gate_v018": g18,
+                    "isolated_v004_candidate": v4_block,
+                    "multifamily_femm_check_v018": multi_block,
                 },
-                "evidence": "artifacts/models/via-coupon-kgeom-dc/independent_family_check_v016.json; artifacts/models/via-coupon-kgeom-dc/domain_gate_hardening_v017.json; docs/research/independent_family_check_v016.md; docs/research/domain_gate_hardening_v017.md",
-                "note": "冻结 v003 的特征域/原始参数域逐特征边界把未见 (n_rows=1, pattern=staggered) 组合判为域内并允许预测，真实 FEMM K_geom 偏差 +4.44%/+4.73%（预注册容限 2%）。V0.1.7 已离线加固域门禁：新增联合特征支持检查，P1/P2 现在 in_domain=false 并回退真实仿真，P3 2×4 rect 对照仍域内，TEST/VERIFY2 域覆盖率保持 1.0；模型/DB/历史评估未改、未重训，物理偏差本身未修复，规则仅覆盖此类退化联合特征，仍保持 OPEN；需更通用联合支持门禁/重训及更多独立族验证。",
+                "evidence": "artifacts/models/via-coupon-kgeom-dc/independent_family_check_v016.json; artifacts/models/via-coupon-kgeom-dc/domain_gate_hardening_v017.json; artifacts/models/via-coupon-kgeom-dc/domain_gate_general_support_v018.json; artifacts/models/via-coupon-kgeom-dc/v004_candidate/evaluation.json; artifacts/models/via-coupon-kgeom-dc/multifamily_femm_check_v018.json; docs/research/independent_family_check_v016.md; docs/research/domain_gate_general_support_v018.md; docs/research/v004_candidate_v018.md",
+                "note": "冻结 v003 的特征域/原始参数域逐特征边界把未见 (n_rows=1, pattern=staggered) 组合判为域内并允许预测，真实 FEMM K_geom 偏差 +4.44%/+4.73%（预注册容限 2%）；V0.1.8 多族 FEMM 又确认 4 个新退化 r1_staggered 点在旧边际门禁下偏差 3.09–4.58%。V0.1.7/V0.1.8 离线加固门禁（通用 pattern/交互区间支持，V0.1.8 规则）使 P1/P2 与新退化点全部 in_domain=false 回退真实仿真，P3/H1–H5/TEST/VERIFY2 覆盖率保持 1.0；v003/主 DB/历史评估未改、未重训。隔离 v004 研究候选（仅 CANDIDATE_RESEARCH_ONLY，未写主 DB/未晋级）在 held-out r1_staggered 4 点最大误差 0.256%（冻结 v003 4.585%）但 r3_staggered 单点 max 1.170% 略高于 v003 1.093%，仍需人工评审/更广泛独立验证。KI-14 仍 OPEN/HIGH；物理偏差未修复，仅门禁阻断。",
             }
         )
     return issues
@@ -2261,6 +2292,20 @@ DELIVERY_EXCLUDE_PREFIXES = (
     "artifacts/DELIVERY_MANIFEST.json",
     "artifacts/validation/delivery_manifest_verification.json",
     "artifacts/validation/independent_audit.json",
+    # concurrent external PM020 experiment workspace/source files, not part of this delivery/commit
+    "artifacts/experiments/PM020-20261229-01a2c024/",
+    "projects/EXPERIMENT-020/",
+    "adapters/kicad/terminal020.py",
+    "scripts/experiment020.py",
+    "src/planarmag/cli.py",
+    "src/planarmag/experiments/campaign.py",
+    "src/planarmag/experiments/campaign_spec.py",
+    "src/planarmag/experiments/foil_matrix.py",
+    "src/planarmag/experiments/llc_window.py",
+    "src/planarmag/experiments/reference6k.py",
+    "src/planarmag/experiments/terminal_checks.py",
+    "src/planarmag/solvers/maxwell/terminal.py",
+    "src/planarmag/solvers/plecs/hot_window.py",
 )
 DELIVERY_EXCLUDE_NAMES = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".DS_Store", "Thumbs.db"}
 DELIVERY_EXCLUDE_SUFFIXES = (".pyc", ".pyo", ".pyd", ".tmp", ".swp")
@@ -2961,7 +3006,7 @@ def build_validation_checks(root: str | Path, ctx: dict[str, Any], key_paths: li
             f"{audit_file or 'artifacts/validation/subagent_audit*.json'} (machine-readable); docs/architecture/status_matrix.md; report section 7/10b",
             v19_measured,
             v19_summary,
-            note="优先读取最新的 artifacts/validation/subagent_audit_v017.json（其次 v016/v015/v014/v013、V0.1.2 基记录）；子代理自述不作为独立验收，主会话复核结果单独记录。",
+            note="优先读取最新的 artifacts/validation/subagent_audit_v018.json（其次 v017/v016/v015/v014/v013、V0.1.2 基记录）；子代理自述不作为独立验收，主会话复核结果单独记录。",
         )
     )
 
@@ -2981,6 +3026,10 @@ def build_validation_checks(root: str | Path, ctx: dict[str, Any], key_paths: li
     plecs_v16_20, _ = safe_json(root / "artifacts" / "plecs_live" / "llc_sim_run_long_v016.json")
     plecs_v17_run, _ = safe_json(root / "artifacts" / "plecs_live" / "llc_sim_run_local_v017.json")
     plecs_v17_sum, _ = safe_json(root / "artifacts" / "plecs_live" / "llc_sim_local_summary_v017.json")
+    via_dc18, _ = safe_json(root / "artifacts" / "maxwell_via3d_dc_v018" / "via3d_dc_summary.json")
+    term18, _ = safe_json(root / "artifacts" / "validation" / "maxwell_terminal_balance_v018.json")
+    map18, _ = safe_json(root / "artifacts" / "plecs_live" / "signal_mapping_v018.json")
+    v004_20, _ = safe_json(root / "artifacts" / "models" / "via-coupon-kgeom-dc" / "v004_candidate" / "evaluation.json")
     plecs_v20_overall = (plecs_v20.get("overall") or {}) if isinstance(plecs_v20, dict) else {}
     lowfreq_cases = {c.get("case_id"): c for c in (via_lowfreq17.get("cases") or []) if isinstance(c, dict)} if isinstance(via_lowfreq17, dict) else {}
     lowfreq_100 = ((lowfreq_cases.get("100hz_coarse") or {}).get("results") or [{}])[0] if lowfreq_cases else {}
@@ -3005,6 +3054,13 @@ def build_validation_checks(root: str | Path, ctx: dict[str, Any], key_paths: li
         "external_plecs_local_v017_result_received": plecs_v17_run.get("simulation_result_received") if isinstance(plecs_v17_run, dict) else None,
         "external_plecs_local_v017_partial_window": plecs_v17_sum.get("partial_window") if isinstance(plecs_v17_sum, dict) else None,
         "external_plecs_local_v017_time_count": _dget(plecs_v17_sum, "output", "time_count"),
+        "external_maxwell_via3d_dc_v018_status": via_dc18.get("status") if isinstance(via_dc18, dict) else None,
+        "external_maxwell_via3d_dc_v018_real_dc_conduction_solved": via_dc18.get("real_dc_conduction_solved") if isinstance(via_dc18, dict) else None,
+        "maxwell_terminal_balance_v018_overall_status": term18.get("overall_status") if isinstance(term18, dict) else None,
+        "plecs_signal_mapping_v018_status": map18.get("status") if isinstance(map18, dict) else None,
+        "plecs_signal_mapping_v018_mapped_columns": _dget(map18, "summary", "mapped_columns"),
+        "plecs_signal_mapping_v018_unknown_columns": _dget(map18, "summary", "unknown_columns"),
+        "v004_candidate_status": v004_20.get("status") if isinstance(v004_20, dict) else None,
         "l4_samples_in_db": l4_count,
         "femm_ac_research_probe_latest_v017_status": femm_ac17_status,
         "capability_femm_ac_eddy_current_probe_field": femm_ac_cap,
@@ -3018,9 +3074,9 @@ def build_validation_checks(root: str | Path, ctx: dict[str, Any], key_paths: li
             STATUS_UNVERIFIED,
             "artifacts/capability/capability_report.json; databases/simulation_factory.sqlite; artifacts/maxwell_via3d_validation_v016_complete/; artifacts/maxwell_via3d_lowfreq_v017/; artifacts/plecs_live/; artifacts/data_factory/femm_ac_probe/",
             v20_measured,
-            f"capability maxwell_live={maxwell_live}; capability plecs_live={plecs_live}; external maxwell via validation V0.1.5={v20_measured['external_maxwell_via3d_validation_status']} V0.1.6={v20_measured['external_maxwell_via3d_validation_v016_status']} V0.1.7-lowfreq={v20_measured['external_maxwell_via3d_lowfreq_v017_status']} (100 Hz R_ac={_fmt(v20_measured['external_maxwell_via3d_lowfreq_v017_100hz_r_ac_mohm'], '.6f')} mΩ, not certified R_dc); external PLECS simulate V0.1.5={v20_measured['external_plecs_simulation_status']} V0.1.6-long={v20_measured['external_plecs_long_v016_status']} V0.1.7-partial={v20_measured['external_plecs_local_v017_summary_status']} ({v20_measured['external_plecs_local_v017_time_count']} time pts, unverified partial window); FEMM AC research probe V0.1.7={femm_ac17_status}; L4_samples={l4_count}; drc_clean={kicad.get('drc_clean')}; NOT_RELEASED (L4/manufacturing/thermal/full-production AC still out of executed scope)",
+            f"capability maxwell_live={maxwell_live}; capability plecs_live={plecs_live}; external maxwell via validation V0.1.5={v20_measured['external_maxwell_via3d_validation_status']} V0.1.6={v20_measured['external_maxwell_via3d_validation_v016_status']} V0.1.7-lowfreq={v20_measured['external_maxwell_via3d_lowfreq_v017_status']} (100 Hz R_ac={_fmt(v20_measured['external_maxwell_via3d_lowfreq_v017_100hz_r_ac_mohm'], '.6f')} mΩ, not certified R_dc) V0.1.8-DC={v20_measured['external_maxwell_via3d_dc_v018_status']} (real_dc_solved={v20_measured['external_maxwell_via3d_dc_v018_real_dc_conduction_solved']}); terminal_balance={v20_measured['maxwell_terminal_balance_v018_overall_status']}; external PLECS simulate V0.1.5={v20_measured['external_plecs_simulation_status']} V0.1.6-long={v20_measured['external_plecs_long_v016_status']} V0.1.7-partial={v20_measured['external_plecs_local_v017_summary_status']} ({v20_measured['external_plecs_local_v017_time_count']} time pts, unverified partial window); PLECS signal map V0.1.8={v20_measured['plecs_signal_mapping_v018_status']} ({v20_measured['plecs_signal_mapping_v018_mapped_columns']}/53, unknown={v20_measured['plecs_signal_mapping_v018_unknown_columns']}); v004_candidate={v20_measured['v004_candidate_status']}; FEMM AC research probe V0.1.7={femm_ac17_status}; L4_samples={l4_count}; drc_clean={kicad.get('drc_clean')}; NOT_RELEASED (L4/manufacturing/thermal/full-production AC still out of executed scope)",
             scope="OUT_OF_EXECUTED_SCOPE",
-            note="明确不在已执行范围内（L4 实验/制造放行/生产级完整模型/热/绝缘/EMC）；V0.1.6 2via 简化 coupon 多频多网格 L3 基准已 VERIFIED_LIVE_BENCHMARK，V0.1.7 100 Hz/1 kHz 低频 EddyCurrent 锚点真实求解但仅 UNVERIFIED_LIVE（准直流、非认证 R_dc），PLECS V0.1.7 首次返回 0.2 ms 局部启动窗口波形（UNVERIFIED，非稳态、未做收敛/能量/信号映射确认），L4=0、硬件 NOT_RELEASED；未伪造任何结果。",
+            note="明确不在已执行范围内（L4 实验/制造放行/生产级完整模型/热/绝缘/EMC）；V0.1.6 2via 简化 coupon 多频多网格 L3 基准已 VERIFIED_LIVE_BENCHMARK，V0.1.7 100 Hz/1 kHz 低频 EddyCurrent 锚点仅 UNVERIFIED_LIVE（准直流、非认证 R_dc），V0.1.8 真实 DC Conduction 因内存门槛<5GB 未启动 AEDT（BLOCKED，无 R_dc）；端子电流/复功率平衡检查判 INSUFFICIENT_TERMINAL_EVIDENCE/UNVERIFIED；PLECS V0.1.7 返回 0.2 ms 局部启动窗口（UNVERIFIED，非稳态），V0.1.8 只读映射 53/53 列（7 列数值互证）+ 运行策略评估；隔离 v004 候选仅 CANDIDATE_RESEARCH_ONLY 未晋级；L4=0、硬件 NOT_RELEASED；未伪造任何结果。",
         )
     )
     return checks
@@ -3211,7 +3267,8 @@ def render_report_markdown(
     A("- 历史增量（V0.1.5）：20 个并行子代理推进——Maxwell 3D 2via 多频/多档网格验证首轮 3 个必需 case 失败（3dedy 异常终止/Memory allocation error），仅可选 100 kHz 粗网格精确复现成功；FEMM 双箔/多层/网格/空气盒扫描；r4_staggered OOD 真实检查；跨模型对比、核心材料/文献/外部数据扩展；PLECS RPC 可达但两次 simulate 超时；清理 ~521 MB。")
     A("- 历史增量（V0.1.6）：20 个并行子代理 + 2 次 bounded follow-up——Maxwell 3D 2via 通过内存感知重试与 `--resume-from` 补跑补齐 100/400 kHz 两档网格（0.20/0.15 mm），达到 **`VERIFIED_LIVE_BENCHMARK`**（400 kHz coarse/fine R_ac=2.56131/2.56131 mΩ；100/400 kHz 网格变化 −0.0267%/−0.00026%；频率趋势 +6.0%/+6.03%；首轮 partial 失败与一次 construct 干扰仍保留、未覆盖）；FEMM 2-D AC 完成 4 层 3 档铜网格+空气网格、双箔 4 档铜网格+空气网格/空气盒、1 MHz 单箔、20/60/100°C 温度扫描；发现并如实记录 v003 域门禁对退化未见族 `r1_staggered` 的域内大偏差漏洞（+4.44%/+4.73%，KI-14 OPEN）；PLECS 在用户授权下完成唯一一次 600 s 长预算尝试仍服务端超时、无波形；新增热阻/LLC FHA/L0-L1 损耗预算/L4 测量导入校验/PLECS 波形分析模块、Dowell-多层对照、外部基准可用性与 3 版文献基准（30 条/23 来源，其中 2 条 L0 复现）。V0.1.6 临时 raw 清理约 1.63 GB（详见报告 §10b 与 artifacts）。")
     A("- 本轮增量（V0.1.7）：20 个并行子代理全部返回（0 follow-up）——修复 KI-14 域门禁漏洞的离线加固（退化联合特征 `staggered=1, n_rows<=1` 判域外并回退真实仿真；P1/P2 由域内改为拒绝，P3 对照仍域内，TEST/VERIFY2 覆盖率保持 1.0，v003/DB 未改未重训）；Maxwell 3D 2via 100 Hz 与可选 1 kHz 低频 EddyCurrent 锚点真实求解（`UNVERIFIED_LIVE` 准直流，100 Hz R_ac=2.386989 mΩ，非认证 R_dc），新增 5 个独立 `r3_staggered` held-out 真实 FEMM 点观测；FEMM 2-D AC 完成 400 kHz 4 层 3 档网格+空气网格、4 层间隙 0.1–0.8 mm 扫描、1 MHz 3 档网格收敛、100°C 25 kHz–1 MHz 宽频扫描；PLECS 通过真正设置 `SolverOpts.TimeSpan=0.2 ms` 首次获得 1001×53 真实返回数据（局部启动窗口，`UNVERIFIED_LIVE_PARTIAL_WAVEFORM`，非稳态）并完成只读运行诊断；新增 L0 瞬态热/过孔阵列模块、LLC FHA+损耗预算+显式热网络示例、N=20 耦合孔壁等温温度缩放；文献基准新增 10 条（累计 40 条/31 来源）、v016 基准 L0 复现记录（1/10 复现 3.466942 mΩ）、FBW 外部趋势分析、OA 片段 v017（逐行 license/caution）、V0.1.6 进度与解析模块独立审计。V0.1.7 记录在案的临时 raw/PDF 清理约 907.64 MB（详见报告 §10c 与 artifacts）。")
-    A("- 验收口径：V01-01..V01-20 及已知问题均由 `scripts/build_report.py` 从实际文件、SQLite、测试日志、模型评估预测复算与 DRC JSON 动态计算；未修复的问题在报告与 validation 中显式保留，不声称已修复。子代理机读记录：`artifacts/validation/subagent_audit_v017.json`（launched=20, returned=20, followups=0）；历史记录 v016/v015/v013/V0.1.2 保留。")
+    A("- 本轮增量（V0.1.8）：20 个并行子代理全部返回（0 follow-up）——KI-14 升级为通用 joint-feature support 门禁（pattern/交互区间/可选精确单元；P1/P2 与新退化族 OOD 回退，P3/H1–H5/TEST/VERIFY2 保持），隔离 v004 研究候选在 held-out `r1_staggered` 4 点最大误差 0.256%（冻结 v003 4.585%，仍 `CANDIDATE_RESEARCH_ONLY` 未写 DB/未晋级），新增 10 点 4 族独立真实 FEMM 观察；Maxwell 3D 2via 真实 DC Conduction 因内存门槛 <5 GB 未启动 AEDT（`BLOCKED`，无 R_dc），端子电流/复功率平衡检查判 `INSUFFICIENT_TERMINAL_EVIDENCE`，完整绕组/磁芯/热扩展完成 dry-run 方案；PLECS 53/53 列信号只读结构映射（7 列数值互证）并完成有界 0.1/0.5 ms 策略评估（未执行 RPC）；`loss_budget`/`llc`/`waveform_analysis`/`l4_measurements`/`thermal`/`thermal_dynamic` P2/P3 边界加固；新增 L4 低能量实验就绪包（未加电）、L0 绝缘/EMC 原型、独立 AC 137 条/耦合 N=20 12 条研究数据集与耦合布局探索候选（`UNVERIFIED_RESEARCH_ONLY`）、文献基准 +10（累计 50 条/38 来源）、OA v018 48 片段（31.08 MB PDF 清理）及独立进度/测试隔离审计。")
+    A("- 验收口径：V01-01..V01-20 及已知问题均由 `scripts/build_report.py` 从实际文件、SQLite、测试日志、模型评估预测复算与 DRC JSON 动态计算；未修复的问题在报告与 validation 中显式保留，不声称已修复。子代理机读记录：`artifacts/validation/subagent_audit_v018.json`（launched=20, returned=20, followups=0）；历史记录 v017/v016/v015/v013/V0.1.2 保留。")
     A(f"- 结论范围：只证明 V{version} 代码、数据、外部求解器调用与验收流程的真实状态；不证明任何 12 kW / 16.5 kW / 800 V 实物设计合格。")
     A()
     A("## 1. 本机资源与软件接口能力检查")
@@ -3223,8 +3280,8 @@ def render_report_markdown(
     A(f"| MATLAB | {_dget(cap, 'matlab', 'status')}，{_dget(cap, 'matlab', 'version_line')} | 子系统工具箱 {_dget(cap, 'matlab', 'toolbox_count')} 个，Simscape Electrical={_dget(cap, 'matlab', 'key_toolboxes_present', 'Simscape Electrical')} |")
     probe_kcl = _dget(cap, "femm", "live_probe", "kcl_via_residual_rel")
     A(f"| FEMM 4.2 + pyfemm | **{_dget(cap, 'femm', 'capability_status')}**；数据工厂为真实 2D DC 电流场；另有独立 2D AC 磁学探针/扫描；V0.1.6 扩展多层网格/双箔收敛/1 MHz/温度扫描，V0.1.7 扩展 400 kHz 网格、间隙扫描、1 MHz 3 档网格与 100°C 宽频（见第 10b/10c 节），不混入 L2 DC 代理数据 | 探针 KCL 残差 {_fmt(probe_kcl, '.2e')}；全库 {l2.get('n_samples', 0)} 个 L2 样本最大 KCL 残差 {_fmt(l2.get('max_kcl_residual_rel'), '.2e')}（由 DB runs.settings_json 计算） |")
-    A(f"| Ansys Maxwell / PyAEDT | {_dget(cap, 'maxwell', 'status')}：PyAEDT {_dget(cap, 'maxwell', 'ansys_aedt_core_version')} 可导入，`ansysedt.exe` 存在（capability 探针未求解）；独立实跑完成单铜板/双铜箔/2via；V0.1.5 2via 首轮 `FAILED` 保留；**V0.1.6 2via 多频/两档网格 campaign 达到 `VERIFIED_LIVE_BENCHMARK`**（简化 coupon）；V0.1.7 补做 100 Hz/1 kHz 低频 EddyCurrent 锚点真实求解但仅 `UNVERIFIED_LIVE`（准直流、非认证 R_dc，见第 10c 节） | `artifacts/maxwell_v012/`、`artifacts/maxwell_via3d/`、`artifacts/maxwell_via3d_validation/`、`artifacts/maxwell_via3d_validation_v016/`、`artifacts/maxwell_via3d_validation_v016_complete/`、`artifacts/maxwell_via3d_lowfreq_v017/`、`artifacts/validation/maxwell_via_validation_v016_summary.json`、`artifacts/validation/maxwell_via_v016_audit.json` |")
-    A(f"| PLECS 4.7.5 | {_dget(cap, 'plecs', 'status')}：已安装，只读解析 `LLC16K.plecs`（95 组件/70 连接/关键 Lr/Lm/Cr）；V0.1.5 RPC 可达、load/close 成功但两次 simulate（75/45 s）服务端超时；V0.1.6 授权唯一一次 600 s 长预算 simulate 仍服务端超时（601.1 s）无波形；**V0.1.7 真正设置 `SolverOpts.TimeSpan=0.2 ms` 后首次返回真实 `Time/Values`（1001 点 × 53 列，15.895 s），仅为局部启动窗口，`UNVERIFIED_LIVE_PARTIAL_WAVEFORM`，非稳态**；`capability live_simulation_executed={_dget(cap, 'plecs', 'live_simulation_executed')}` | `artifacts/plecs_llc16k_structure.json`、`artifacts/plecs_live/llc_sim_live_attempt_summary_v015.json`、`artifacts/plecs_live/llc_sim_run_long_v016.json`、`artifacts/plecs_live/llc_sim_run_local_v017.json`、`artifacts/plecs_live/llc_sim_local_summary_v017.json`、`docs/research/plecs_runtime_diagnosis_v017.md`；源模型 SHA-256 未变，未改注册表/首选项或终止任何 PLECS 进程 |")
+    A(f"| Ansys Maxwell / PyAEDT | {_dget(cap, 'maxwell', 'status')}：PyAEDT {_dget(cap, 'maxwell', 'ansys_aedt_core_version')} 可导入，`ansysedt.exe` 存在（capability 探针未求解）；独立实跑完成单铜板/双铜箔/2via；V0.1.5 2via 首轮 `FAILED` 保留；**V0.1.6 2via 多频/两档网格 campaign 达到 `VERIFIED_LIVE_BENCHMARK`**（简化 coupon）；V0.1.7 100 Hz/1 kHz 低频 EddyCurrent 锚点仅 `UNVERIFIED_LIVE`（准直流、非认证 R_dc）；V0.1.8 真实 DC Conduction 因内存门槛 <5 GB 未启动 AEDT（`BLOCKED`，无 R_dc），端子平衡检查判 `INSUFFICIENT_TERMINAL_EVIDENCE`，绕组/磁芯/热扩展仅 dry-run 方案 | `artifacts/maxwell_v012/`、`artifacts/maxwell_via3d/`、`artifacts/maxwell_via3d_validation/`、`artifacts/maxwell_via3d_validation_v016/`、`artifacts/maxwell_via3d_validation_v016_complete/`、`artifacts/maxwell_via3d_lowfreq_v017/`、`artifacts/maxwell_via3d_dc_v018/`、`artifacts/maxwell_winding_core_plan_v018.json`、`artifacts/validation/maxwell_terminal_balance_v018.json`、`artifacts/validation/maxwell_via_validation_v016_summary.json`、`artifacts/validation/maxwell_via_v016_audit.json` |")
+    A(f"| PLECS 4.7.5 | {_dget(cap, 'plecs', 'status')}：已安装，只读解析 `LLC16K.plecs`（95 组件/70 连接/关键 Lr/Lm/Cr）；V0.1.5 RPC 可达、load/close 成功但两次 simulate（75/45 s）服务端超时；V0.1.6 授权唯一一次 600 s 长预算 simulate 仍服务端超时（601.1 s）无波形；**V0.1.7 真正设置 `SolverOpts.TimeSpan=0.2 ms` 后首次返回真实 `Time/Values`（1001 点 × 53 列，15.895 s），仅为局部启动窗口，`UNVERIFIED_LIVE_PARTIAL_WAVEFORM`，非稳态**；V0.1.8 只读完成 53/53 列结构映射（7 列数值互证）与运行策略评估（未执行 RPC/未改模型）；`capability live_simulation_executed={_dget(cap, 'plecs', 'live_simulation_executed')}` | `artifacts/plecs_llc16k_structure.json`、`artifacts/plecs_live/llc_sim_live_attempt_summary_v015.json`、`artifacts/plecs_live/llc_sim_run_long_v016.json`、`artifacts/plecs_live/llc_sim_run_local_v017.json`、`artifacts/plecs_live/llc_sim_local_summary_v017.json`、`artifacts/plecs_live/signal_mapping_v018.json`、`artifacts/plecs_live/runtime_strategy_v018.json`、`docs/research/plecs_runtime_diagnosis_v017.md`、`docs/research/plecs_strategy_v018.md`；源模型 SHA-256 未变，未改注册表/首选项或终止任何 PLECS 进程 |")
     if kicad.get("available"):
         drc_verdict = "通过" if kicad.get("drc_clean") else "未通过"
         drc_cells = f"**DRC {drc_verdict}**（{kicad.get('violation_count')} 违规 / {kicad.get('unconnected_count')} 未连接，`drc_clean={kicad.get('drc_clean')}`；capability 与 DRC JSON 一致={kicad.get('report_consistent')}；来源 `{kicad.get('source')}`）"
@@ -3245,7 +3302,7 @@ def render_report_markdown(
     if isinstance(pl_probe, dict) and pl_probe:
         rpc = pl_probe.get("rpc") if isinstance(pl_probe.get("rpc"), dict) else {}
         A(f"- **PLECS V0.1.2 探测**：状态 `{pl_probe.get('status')}`；RPC 配置 `{rpc.get('state')}`（enabled={rpc.get('enabled')}, port={rpc.get('port')}），`live_simulation_executed={pl_probe.get('live_simulation_executed')}`；未修改注册表/首选项、未发起 RPC 调用。")
-    A("- 20 个并行子代理的可核验启动/返回记录：`artifacts/validation/subagent_audit_v017.json`（V0.1.7，launched=20, returned=20, followups=0），历史 `subagent_audit_v016.json`、`subagent_audit_v015.json`、`subagent_audit_v013.json`、`subagent_audit.json` 保留（主会话逐项复核后整合）。")
+    A("- 20 个并行子代理的可核验启动/返回记录：`artifacts/validation/subagent_audit_v018.json`（V0.1.8，launched=20, returned=20, followups=0），历史 `subagent_audit_v017.json`、`subagent_audit_v016.json`、`subagent_audit_v015.json`、`subagent_audit_v013.json`、`subagent_audit.json` 保留（主会话逐项复核后整合）。")
     A("- GitHub 开源调研详见 `docs/research/`（V0.1.5 含 25 个仓库定向核对）；仅作设计参考，未复制 GPL/无许可证代码，第三方结论未当作已验证结果。")
     A("")
     A("**Dowell 复用说明**：未在上级 AHB 目录发现可独立复用的 Dowell 源码；因此实现经典闭式与层解析 1-D 模型，并用测试互校。")
@@ -3882,7 +3939,7 @@ def render_report_markdown(
             f"{sid}={_fmt((sec.get('finest_two_abs_rel_change') or 0)*100, '.4f')}%"
             for sid, sec in m1by.items()
         )
-        A(f"- **FEMM 1 MHz 单箔 3 档铜网格收敛（V0.1.7，`{m1m17.get('status')}`）**：12/12 SOLVED（10 必需 + 2 空气网格支撑），截面 3.6×0.07 / 2.56×0.08 / 10×0.5 mm 铜网格 0.010/0.008/0.006 mm 与 0.015/0.010/0.008/0.006 mm；最细两档 |ΔR_ac|：{m1_sec}（均 ≤1%）；6/6 与 V0.1.6 重叠点完全复现（max diff {m1ov.get('max_abs_rel_diff')}）；空气网格最大变化 {_fmt((m1s.get('air_sensitivity') or {}).get('max_relative_difference')*100, '.4f')}%；1 MHz R_ac/R_dc 最细档 1.5197/1.5005/5.8656，KCL/功率/复 V-I 全过；临时 raw {m1raw.get('file_count')} 文件/{m1raw.get('total_bytes')} B 已哈希清理。")
+        A(f"- **FEMM 1 MHz 单箔 3 档铜网格收敛（V0.1.7，`{m1m17.get('status')}`）**：12/12 SOLVED（10 必需 + 2 空气网格支撑），截面 3.6×0.07 / 2.56×0.08 / 10×0.5 mm 铜网格 0.010/0.008/0.006 mm 与 0.015/0.010/0.008/0.006 mm；最细两档 |ΔR_ac|：{m1_sec}（均 ≤1%）；6/6 与 V0.1.6 重叠点完全复现（max diff {m1ov.get('max_abs_rel_diff')}）；空气网格最大变化 {_fmt((m1s.get('air_sensitivity') or {}).get('max_relative_difference')*100, '.4f')}%；1 MHz R_ac/R_dc 最细档（0.006 mm）1.5197/1.5005/5.8652（0.008 mm 次细档 B 截面 5.8656 为 V0.1.6 值），KCL/功率/复 V-I 全过；临时 raw {m1raw.get('file_count')} 文件/{m1raw.get('total_bytes')} B 已哈希清理。")
     fs17, _ = safe_json(root / "artifacts" / "data_factory" / "femm_ac_probe" / "freq_sweep_100c_v017.json")
     if isinstance(fs17, dict):
         fs17s = fs17.get("summary") or {}
@@ -3900,7 +3957,7 @@ def render_report_markdown(
         po = pls17.get("output") or {}
         pr = ((pl17.get("execution") or {}).get("rpc_calls") or [])
         p_elapsed = {str(c.get("method") or "").split(".")[-1]: c.get("elapsed_s") for c in pr if isinstance(c, dict)}
-        A(f"- **PLECS 有界局部窗口首次返回真实数据（V0.1.7，run=`{pl17.get('status')}` / summary=`{pls17.get('status')}`）**：端口 1080 监听；唯一一次对改名临时副本执行，实际发送 `SolverOpts.TimeSpan={pw.get('solver_opts_timespan_s')} s`（`timespan_field_sent={pw.get('solver_opts_timespan_field_sent')}`，模型头窗口 {pw.get('model_header_time_span_s')} s、覆盖完整窗口={pw.get('covers_full_model_header_window')}）；`load` {p_elapsed.get('load')} s / `simulate` {p_elapsed.get('simulate')} s / `close` {p_elapsed.get('close')} s，无 fault；返回 {po.get('time_count')} 时间点（0–{po.get('time_last_s')} s，步长约 2.0e-7 s）× {po.get('signal_count')} 列（Plain 无名称；46 列恒 0、5 列首样本一次跳变、无周期纹波）；`live_simulation_executed={pl17.get('live_simulation_executed')}`、`simulation_result_received={pl17.get('simulation_result_received')}`。状态 `{pls17.get('window_classification')}` / `partial_window={pls17.get('partial_window')}`，**仅 0.2 ms 启动局部窗口，未达稳态、未做收敛/能量/信号映射/精度验证，不能用于损耗/热/应力或放行**；源模型 SHA 未变，临时文件共 580,293 B（JSON 清单 420,221 B + 工作目录 160,072 B）已哈希清理。只读诊断见 `docs/research/plecs_runtime_diagnosis_v017.md`（确认 45 s 尝试也未真正设 TimeSpan；推断瓶颈为 CScript Ts=5 ns ≈ 9,500 万 tick + radau/MaxStep 2e-7）。")
+        A(f"- **PLECS 有界局部窗口首次返回真实数据（V0.1.7，run=`{pl17.get('status')}` / summary=`{pls17.get('status')}`）**：端口 1080 监听；唯一一次对改名临时副本执行，实际发送 `SolverOpts.TimeSpan={pw.get('solver_opts_timespan_s')} s`（`timespan_field_sent={pw.get('solver_opts_timespan_field_sent')}`，模型头窗口 {pw.get('model_header_time_span_s')} s、覆盖完整窗口={pw.get('covers_full_model_header_window')}）；`load` {p_elapsed.get('load')} s / `simulate` {p_elapsed.get('simulate')} s / `close` {p_elapsed.get('close')} s，无 fault；返回 {po.get('time_count')} 时间点（0–{po.get('time_last_s')} s，步长约 2.0e-7 s）× {po.get('signal_count')} 列（Plain 无名称；46 列恒 0、2 列恒 999、5 列首样本一次跳变、无周期纹波）；`live_simulation_executed={pl17.get('live_simulation_executed')}`、`simulation_result_received={pl17.get('simulation_result_received')}`。状态 `{pls17.get('window_classification')}` / `partial_window={pls17.get('partial_window')}`，**仅 0.2 ms 启动局部窗口，未达稳态、未做收敛/能量/信号映射/精度验证，不能用于损耗/热/应力或放行**；源模型 SHA 未变，临时文件共 580,293 B（JSON 清单 420,221 B + 工作目录 160,072 B）已哈希清理。只读诊断见 `docs/research/plecs_runtime_diagnosis_v017.md`（确认 45 s 尝试也未真正设 TimeSpan；推断瓶颈为 CScript Ts=5 ns ≈ 9,500 万 tick + radau/MaxStep 2e-7）。")
     llc17, _ = safe_json(root / "artifacts" / "analytical" / "llc_fha_budget_examples_v017.json")
     if isinstance(llc17, dict):
         ls17 = llc17.get("summary") or {}
@@ -3954,10 +4011,61 @@ def render_report_markdown(
         clean17 += int((oa17.get("cleanup") or {}).get("total_bytes_deleted") or 0)
     A(f"- **空间清理（V0.1.7）**：Maxwell 100 Hz/1 kHz 低频锚点 82 文件/536,484,779 B、FEMM 400 kHz 4 层网格 16 文件/145,614,641 B、4 层间隙 16 文件/93,090,651 B、1 MHz 3 档网格 24 文件/72,815,015 B、100°C 宽频 32 文件/35,863,389 B、v003 追加 held-out 15 文件/2,184,632 B、PLECS 局部窗口 580,293 B（420,221+160,072）、OA v017 PDF 6 文件/21,008,589 B，记录在案合计 **{clean17} B ≈ {_fmt(clean17 / 1e6, '.2f')} MB**；均先记录大小/SHA-256 再删除，仓库仅保留紧凑 JSON/MD/CSV；FEMM 间隙扫描一次未产物中止尝试的临时目录也已删除但无字节清单，未计入上述合计。")
     A()
+    A("### V0.1.8 新增验证、加固、数据与审计（紧凑留存）")
+    A()
+    gate18, _ = safe_json(root / "artifacts" / "models" / "via-coupon-kgeom-dc" / "domain_gate_general_support_v018.json")
+    if isinstance(gate18, dict):
+        g18cov = gate18.get("test_verify2_coverage") or {}
+        A(f"- **通用 joint-feature support 门禁（V0.1.8，`{gate18.get('status')}` / `{gate18.get('status_subtype')}`）**：从训练/验证行提取离散 pattern 支持、退化交错精确支持、活跃交错区间支持与可选严格精确单元约束；P1/P2 r1_staggered 仍 OOD 回退，P3 与 H1–H5 仍域内，v015 r4_staggered 仍由原始/特征盒拒识；TEST/VERIFY2 覆盖率 {_dget(g18cov, 'TEST', 'recomputed_domain_coverage')}/{_dget(g18cov, 'VERIFY2', 'recomputed_domain_coverage')}；v003/主 DB/历史 artifacts 哈希未变。不是模型精度提升、未重训、不关闭 KI-14。")
+    v004_18, _ = safe_json(root / "artifacts" / "models" / "via-coupon-kgeom-dc" / "v004_candidate" / "evaluation.json")
+    if isinstance(v004_18, dict):
+        v4cmp = v004_18.get("comparison") or {}
+        v4cl = v004_18.get("cleanup_manifest") or {}
+        v4ce = v004_18.get("candidate_evaluation") or {}
+        v4test = ((v4ce.get("test_r3_staggered") or {}).get("metrics") if isinstance(v4ce.get("test_r3_staggered"), dict) else {}) or {}
+        A(f"- **隔离 v004 研究候选重训（V0.1.8，`{v004_18.get('status')}` / `{v004_18.get('status_subtype')}`）**：18 个全新设计真实 FEMM 18/18 通过（4 族：训练边界 8、退化 r1_staggered 验证 4、r3_staggered 测试 4、r4_staggered OOD 2；KCL ≤1.09e-13）；临时 raw/隔离 DB {v4cl.get('total_files_listed')} 文件/{v4cl.get('total_bytes_listed')} B 已清理，主 DB/v003 未改。候选以 `staggered_effective=staggered·I(n_rows≥2)` 修复退化交错等价性：held-out r1_staggered 4 点 max rel **{_fmt(v4cmp.get('candidate_val_r1_staggered_max_rel_error_pct'), '.4f')}%**（冻结 v003 {_fmt(v4cmp.get('v003_val_r1_staggered_max_rel_error_pct'), '.4f')}%），r3_staggered 18 点 MAPE {_fmt((v4cmp.get('candidate_test_r3_staggered_metrics') or {}).get('mape_pct'), '.4f')}%/max {_fmt((v4cmp.get('candidate_test_r3_staggered_metrics') or {}).get('max_abs_rel_error_pct'), '.4f')}%（预注册门禁通过，但单点 max 略高于 v003 1.0931%），r4_staggered 对照 100% 拒识。**仅 CANDIDATE_RESEARCH_ONLY，未写主 DB/未晋级/未关闭官方 KI-14**；有限样本/单网格 L2 DC 限制。")
+    held18, _ = safe_json(root / "artifacts" / "models" / "via-coupon-kgeom-dc" / "multifamily_femm_check_v018.json")
+    if isinstance(held18, dict):
+        h18s = held18.get("summary") or {}
+        h18raw = held18.get("raw_cleanup") or {}
+        A(f"- **多族独立 FEMM 检查（V0.1.8，`{held18.get('status')}` / `{held18.get('status_subtype')}`）**：10 个新设计 × 4 族（r1_staggered 4、r4_staggered 2、r2_rect 2、r3_rect 2）全部真实 FEMM PASSED（KCL 7.99e-15…1.09e-13），与 82 DB 样本/v015–v017/互相同唯一；当前门禁覆盖率 {h18s.get('domain_coverage_current_gate')}（r1/r4 全拒；r2/r3_rect 4 点域内 max {_fmt((h18s.get('metrics_in_domain_current_gate') or {}).get('max_abs_rel_error_pct'), '.4f')}%；OOD 点硬预测仅观察，最大 {_fmt((h18s.get('metrics_all_femm_verified_points') or {}).get('max_abs_rel_error_pct'), '.4f')}%）；新退化 r1_staggered 4 点在旧边际门禁下偏差 3.09–4.58%（>2%），当前通用门禁全部拒绝；临时 raw {h18raw.get('total_files')} 文件/{h18raw.get('total_bytes')} B 清理。仅观察非官方 VERIFY2，不关闭 KI-14。")
+    dc18, _ = safe_json(root / "artifacts" / "maxwell_via3d_dc_v018" / "via3d_dc_summary.json")
+    if isinstance(dc18, dict):
+        A(f"- **Maxwell 3D 2via 真实 DC Conduction 尝试（V0.1.8，`{dc18.get('status')}` / `{dc18.get('status_qualifier')}`）**：PyAEDT 1.9/AEDT 2026.1 静态 DC API 核对通过，但受管预检要求可用物理内存 ≥5 GB，等待窗口内可用内存 3.5–4.7 GiB 未达门槛，**未启动 AEDT、未执行 DC 求解**；`real_dc_conduction_solved=false`、`verified_live=false`，无 R_dc/电流/电压/功率/能量结果；独立只读校验 ARTIFACT_CONSISTENT 70/70；临时工程未创建/清理 0 B、无残留进程/旧 summary 未改。后续内存 ≥5 GB 时可运行 `run_maxwell_via_dc_v018.py --execute --run-id v018_live_dc`。")
+    tb18, _ = safe_json(root / "artifacts" / "validation" / "maxwell_terminal_balance_v018.json")
+    if isinstance(tb18, dict):
+        tb18s = tb18.get("summary") or {}
+        A(f"- **Maxwell 端子电流/复功率/损耗平衡检查（V0.1.8，`{tb18.get('overall_status')}` / `{tb18.get('overall_verdict')}`）**：只读扫描 5 份 summary（15 条 case = {tb18s.get('cases_solved')} SOLVED + 失败/跳过），9 个 SOLVED 均**无端子电流/电压/复功率数据**，端子平衡 PASS 0 / FAIL 0 / INSUFFICIENT 9；仅 `R_ac=2·SolidLoss/I_peak²`、k=2、SolidLoss 四路来源独立重算一致；已给出后续 EddyCurrent/DC Conduction 应导出的标准字段/公式/阈值；未启动 AEDT、输入哈希未变。")
+    wply18, _ = safe_json(root / "artifacts" / "maxwell_winding_core_plan_v018.json")
+    if isinstance(wply18, dict):
+        A(f"- **Maxwell 完整绕组/磁芯/热扩展 dry-run 方案（V0.1.8，`{wply18.get('status')}`）**：A 焊盘/反焊盘、B 4 层 2P2S 绕组、C E+E 磁芯、D 热耦合需求分阶段规格，全部 `executed=False`（115 个标志）、32 条预注册门限、规划预算；明确 B 实体螺旋未生成、C 磁材卡为空/CoreLoss 未解、D 非热 FEA；无新求解/无设计放行。")
+    smap18, _ = safe_json(root / "artifacts" / "plecs_live" / "signal_mapping_v018.json")
+    if isinstance(smap18, dict):
+        sm18 = smap18.get("summary") or {}
+        A(f"- **PLECS 53 列信号映射（V0.1.8，只读，`{smap18.get('status')}`）**：按模型 Output Index 结构映射 12 Measurements + 34 Startup_SR OutputFcn + 7 ThermalInputs = 53/53（unknown={sm18.get('unknown_columns')}），其中 {sm18.get('value_corroborated_columns_count')} 列（signal_17/19/34/38/40/43/45）由初值/首 tick 公式数值互证，其余 46 列结构性映射且与全零观测一致；未调用 RPC/未改模型；仍仅为 0.2 ms 局部窗口非稳态，不构成收敛/能量/物理验证。")
+    strat18, _ = safe_json(root / "artifacts" / "plecs_live" / "runtime_strategy_v018.json")
+    if isinstance(strat18, dict):
+        A(f"- **PLECS 运行/步进策略评估（V0.1.8，只读，`{strat18.get('status')}`）**：确定性估算 Ts=5 ns/完整 0.475 s 约 9,500 万 tick、MaxStep 2e-7 至少 237.5 万步；0.1/0.2/0.5/1/2 ms 窗口全部在 Pdel=3.222857 ms 与 Bus_Td=8.522857 ms 之前（仅能验证窗口/步进/耗时）；完整窗口线性外推约 0.6–10.5 h，600 s 内需 ≤6.3 µs/tick 或固定开销占 ≥98.5%；建议先做需批准的有界 0.1 ms 窗口（S1 E1）与 0.5 ms 线性检验，并列出 G1–G8 门禁。未调用 RPC/未改模型。")
+    l4p18, _ = safe_json(root / "artifacts" / "workflows" / "l4_package_template_v018.json")
+    if isinstance(l4p18, dict):
+        A(f"- **L4 低能量实验就绪包（V0.1.8，`{l4p18.get('artifact_status')}`）**：操作手册 + 空白 JSON/CSV 模板（15 计划槽位、7 项审批全部 PENDING、`contains_real_measurements=false`、`energization_authorized=false`）+ 离线校验器；未加电/未执行实验，真实 L4 仍 0，所有样件/制造 `NOT_RELEASED`。")
+    ins18, _ = safe_json(root / "artifacts" / "analytical" / "insulation_emc_examples_v018.json")
+    if isinstance(ins18, dict):
+        i18s = ins18.get("summary") or {}
+        A(f"- **L0 绝缘/EMC 研究原型（V0.1.8）**：`analytical/insulation_emc.py` 6 个显式输入公式（均匀场、clearance/creepage 裕量、平行板电容、双圆线/宽片回流电感近似、共模位移电流），无材料/标准默认值/合规结论；{i18s.get('computed_examples')} 个 illustrative 合成示例 + {i18s.get('rejected_examples')} 个非法输入拒绝；仅 L0 教科书公式算术，非绝缘/局放/EMC/安规签核。")
+    ac18, _ = safe_json(root / "artifacts" / "data_factory" / "ac_coupled_research_v018" / "manifest.json")
+    if isinstance(ac18, dict):
+        ac18s = ac18.get("summary") or {}
+        ac18tr = ac18s.get("total_records") or {}
+        A(f"- **独立 AC/耦合研究数据与候选（V0.1.8）**：只读抽取 FEMM AC 137 条（56 唯一物理 case/103 数值设置，13 来源）+ 耦合 N=20 12 条分文件保存（不混 L2 DC/不训练）；独立耦合布局 12 点探索候选（3 因子 Ridge，K LOOCV MAPE 0.679%/LOFO 1.309%）状态 `UNVERIFIED_RESEARCH_ONLY`、未通过发布门、不写主 DB；仅 12 点无独立验证集。")
+    A(f"- **P2/P3 边界加固（V0.1.8，离线软件）**：`loss_budget`/`llc`（极端电流/几何/sharing_factor/零除/溢出统一拒绝、有限输出，旧78+新14 测试）、`waveform_analysis`（CSV 路径限制在 base_dir/源目录、阻断越界/UNC/符号链接、有限守卫、重复 JSON 键/非标准数字拒绝、基波相位可选，99 测试）、`l4_measurements`（默认明确预检非正式接收，strict 需 archive_root+全部 raw 哈希；合成记录默认隔离，旧69+新21 测试，真实 L4=0）、`thermal`/`thermal_dynamic`（绝对温度>0K、溢出/下溢/极端刚性边界，旧94+新16 测试）；均非实测/求解器/硬件验证。")
+    A(f"- **V0.1.8 文献/数据/审计**：curated v018 新增 10 条（7 新来源；v018 实测 6/仿真 4）→ 累计 **50 条/38 来源**（实测 25/50、仿真 20/50），全部 `CURATED_NOT_REPRODUCED`；OA v018 OpenAlex 8 查询、6 篇/48 条 30 字段片段（16 条许可警告），11 个临时文件 31,083,309 B 已哈希清理；`datasets_validation_v013.json` 预览 32 文件/1040 记录/0 failures/97 warnings；独立 V0.1.7 进度审计（成熟度主观约 28–33%，并纠正 1 MHz 5.8652/PLECS 46+2+5 列等口径）与测试隔离审计（114 模块发现 CRLF/清单/硬编码路径等风险；V0.1.8 已修可移植路径并在整合中处理关键项）。")
+    A("- **空间清理（V0.1.8）**：v004 候选 55 文件/8,247,729 B + 多族 FEMM 30 文件/4,211,030 B + OA v018 11 文件/31,083,309 B = **43,542,068 B ≈ 43.54 MB**（另有各模块零散临时清理未汇总）；均先记录大小/SHA-256 再删除，仓库仅留紧凑 JSON/MD/CSV；无 AEDT/FEMM 进程残留。")
+    A()
     A("## 11. 未实现、未验证与阻塞事项")
     A()
     A("- Maxwell 3D：真实求解数据——单铜板 4 频率、双铜箔 2 频率、2via 双层铜 coupon V0.1.4 100 kHz（UNVERIFIED_LIVE）、V0.1.6 100/400 kHz 两档网格 campaign（**VERIFIED_LIVE_BENCHMARK**，400 kHz coarse/fine R_ac=2.561313/2.561307 mΩ，100 kHz fine=2.415684 mΩ，100/400 kHz 网格变化 −0.0267%/−0.00026%，频率趋势 +6.0%/+6.03%；可选 100k coarse 精确复现因预算跳过；首轮 partial 失败/construct 干扰如实保留；V0.1.7 独立只读审计 VERIFIED_SCOPE_OK 46/0/0）与 V0.1.7 100 Hz/1 kHz 低频 EddyCurrent 锚点（**UNVERIFIED_LIVE** 准直流：100 Hz R_ac=2.386989 mΩ、1 kHz 2.386993 mΩ，均 SOLVED 但非 DC Conduction/非认证 R_dc；单粗网格、无低频网格收敛；相对 ladder 1-D −1.278%、相对 naive −4.932%；清理 536,484,779 B）。仍仅为简化 2via coupon：无焊盘/反焊盘/磁芯/热/完整绕组，未做真实 DC Conduction、端子电流/复功率平衡与场导出，生产级完整模型仍缺。")
-    A("- PLECS 整机仿真：capability status=" + str(_dget(cap, 'plecs', 'status')) + "；端口 1080 可达，RPC `plecs.get`/`load`/`close` 真实响应；V0.1.5 两次有界 simulate（75/45 s）与 V0.1.6 用户授权唯一一次 600 s 长预算 simulate（实际 601.1 s）均被服务端最大运行时限 fault 中止，未返回波形；**V0.1.7 真正设置 `SolverOpts.TimeSpan=0.2 ms` 后 `plecs.simulate` 15.895 s 返回 1001 点 × 53 列（0–0.2 ms 局部启动窗口），`load` 0.450 s / `close` 0.492 s，无 fault，首次获得真实返回数据**。但仅为局部窗口、未达稳态、无周期纹波、Plain 返回无信号名称、46 列恒 0、5 列一次跳变，且未做收敛/能量/精度验证；状态 `UNVERIFIED_LIVE_PARTIAL_WAVEFORM`，不能用于损耗/热/应力或设计结论。`live_simulation_executed=True`（仅该局部窗口）；临时文件 580,293 B 已清理，源模型 SHA 未变、未改注册表/进程。只读诊断推断 CScript `Ts=5 ns` 约 9,500 万 tick + radau/MaxStep 2e-7 是完整窗口瓶颈。LLC16K 结构解析、FHA 解析和波形分析模块不是 PLECS 系统结果。")
+    A("- PLECS 整机仿真：capability status=" + str(_dget(cap, 'plecs', 'status')) + "；端口 1080 可达，RPC `plecs.get`/`load`/`close` 真实响应；V0.1.5 两次有界 simulate（75/45 s）与 V0.1.6 用户授权唯一一次 600 s 长预算 simulate（实际 601.1 s）均被服务端最大运行时限 fault 中止，未返回波形；**V0.1.7 真正设置 `SolverOpts.TimeSpan=0.2 ms` 后 `plecs.simulate` 15.895 s 返回 1001 点 × 53 列（0–0.2 ms 局部启动窗口），`load` 0.450 s / `close` 0.492 s，无 fault，首次获得真实返回数据**。但仅为局部窗口、未达稳态、无周期纹波、Plain 返回无信号名称、46 列恒 0、2 列恒 999、5 列一次跳变，且未做收敛/能量/精度验证；状态 `UNVERIFIED_LIVE_PARTIAL_WAVEFORM`，不能用于损耗/热/应力或设计结论。`live_simulation_executed=True`（仅该局部窗口）；临时文件 580,293 B 已清理，源模型 SHA 未变、未改注册表/进程。只读诊断推断 CScript `Ts=5 ns` 约 9,500 万 tick + radau/MaxStep 2e-7 是完整窗口瓶颈。LLC16K 结构解析、FHA 解析和波形分析模块不是 PLECS 系统结果。")
     A("- FEMM AC：真实跑通单箔 2-D AC 探针、18 组扫描、双铜箔邻近效应、单箔 4 档铜网格、4 层 block/interleaved、空气盒敏感性；V0.1.6 再完成 4 层 3 档铜网格+空气网格、双箔 4 档铜网格+空气网格/空气盒、1 MHz 单箔与 20/60/100°C 温度扫描；**V0.1.7 新增 4 层 400 kHz 3 档铜网格+空气网格（−0.233%/−0.232%）、4 层间隙 0.1–0.8 mm 扫描（block −26.39%、interleaved −14.13%；Dowell 无 gap 依赖）、1 MHz 3 档铜网格（最细两档 0.036%/0.180%/0.0077%，6/6 复现 v016）、100°C 宽频 25 kHz–1 MHz（R_ac/R_dc 1.0152–5.1761，严格单调）**；均为 2-D 孤立/简化研究 coupon，缺少端接/过孔/磁芯/邻近绕组/3-D、自热/热网络与实验校准，尚未接入生产数据工厂/代理训练；不可外推为完整变压器 AC 损耗。")
     A("- v003 代理域门禁问题（KI-14，OPEN/HIGH；V0.1.7 门禁已加固、模型未重训）：独立 FEMM 检查发现未见退化族 `r1_staggered`（n_rows=1, staggered=1）被特征域/原始参数域判为域内并允许硬预测，相对真实 FEMM 误差 +4.44%/+4.73%（预注册容限 2%；2×4 rect 对照 −0.03%）。V0.1.7 离线加固后 P1/P2 判域外并回退真实仿真、P3 仍域内，TEST/VERIFY2 域覆盖保持 1.0，模型/DB/历史评估未改；物理偏差仍在、规则仅覆盖退化 staggered 联合特征，需更通用联合支持门禁/重训与更多独立族验证。V0.1.7 另加 5 个独立 `r3_staggered` held-out 真实 FEMM 观察点（全部域内、误差 ≤0.967%、R²=0.9951、MAPE=0.362%），仅观察、非官方 VERIFY2，不关闭 KI-14。")
     l4_samples = sum(int(n or 0) for t, n in by_tier.items() if str(t).upper().startswith("L4"))
@@ -3977,6 +4085,8 @@ def render_report_markdown(
     A(f"- DB 跨 split 物理重复设计：{cross_dup_n} 组（总重复组 {ki01m.get('duplicate_group_count', 0)}）；" + ("；".join(dup_lines) if dup_lines else "无") + f"。{dup_tail}")
     A("- 损耗结论口径：旧固定 0 V 电极的 12 布局评估是保守上界（S 3.305–4.527，66.64 A/20°C 孔壁 0.793–1.086 W，0/12 满足 0.25 W）；耦合孔壁电阻模型已覆盖全部 12 个 N=20 布局，S=1.2145–1.5036、K_geom=1.1468–1.3287、0.291–0.361 W（0/12 满足 0.25 W，固定 S 的 N_min 24–29），排序不变但旧模型高估 K_geom 约 20–25%。耦合模型尚未覆盖 46 个模型 coupon，也未在耦合目标上重训代理模型；仅最佳布局做了两档耦合网格敏感性检查（变化 0.011–0.019%）。")
     A("- 新增能力边界：`analytical/core_materials.py` 已接入 41 条厂商 Steinmetz 参数，V0.1.5 补充 Ferroxcube 温度多项式实现方边界 [-40, 200]°C（非厂商声明）与重叠/缺口/单点诊断，但无默认材料、越界拒绝/显式外推且来源差异（3C90、N87 反推等）未消除，不能直接当设计放行库；`winding/synthesis.py` 仅拓扑；`geometry/spiral.py` 仅平角/45° 倒角；Maxwell 3D 已求解单铜板/双铜箔/2via coupon，V0.1.6 2via 简化 coupon 多频/两档网格 `VERIFIED_LIVE_BENCHMARK` 与 V0.1.7 100 Hz/1 kHz 低频锚点 `UNVERIFIED_LIVE`（准直流、非认证 R_dc），仍非完整变压器模型/缺端子功率平衡；PLECS 仅 0.2 ms 局部启动窗口返回波形（`UNVERIFIED_LIVE_PARTIAL_WAVEFORM`，非稳态、未做收敛/能量），完整窗口 75/45/600 s 模拟仍超时无波形；FEMM AC 为单箔/双箔/多层 2-D 研究探针（含 v016 网格/1 MHz/温度与 v017 400 kHz 网格/间隙/1 MHz 3 档/100°C 宽频）；V0.1.6 新增 `analytical/thermal.py`、`analytical/llc.py`、`analytical/loss_budget.py`、`experiments/l4_measurements.py`、`solvers/plecs/waveform_analysis.py`，V0.1.7 新增 `analytical/thermal_dynamic.py`、`analytical/system_budget.py` 为 L0/L1 解析或导入/分析工具，未接入闭环预测/设计放行；文献基准累计 40 条/31 来源仅人工核对（v014/v015 20 条中 2 条 L0 热阻复现、1 条 unit/volume sanity；v016 10 条中 1 条过孔桶 DC 电阻 L0 复现 3.466942 mΩ、4 条仅单位 sanity、5 条缺输入；v017 10 条暂不可直接 L0 复现），共 3 条 REPRODUCED_L0，其余未由 PM-DOS 模型复现；L4 仅验证计划与导入校验模块、无真实测量。所有硬件/制造结论保持 NOT_RELEASED。")
+    A("- **V0.1.8 边界更新（Maxwell/PLECS/KI-14/P2-P3）**：Maxwell 3D 2via 真实 DC Conduction 因可用内存 3.5–4.7 GiB <5 GB 门槛未启动 AEDT（`BLOCKED`，无 R_dc）；端子平衡检查判现有 9 个 SOLVED case 均 `INSUFFICIENT_TERMINAL_EVIDENCE`；完整绕组/磁芯/热仅 dry-run 方案（无新求解）。PLECS 只读完成 53/53 列结构映射（7 列数值互证）与运行策略评估（0.1/0.2/0.5/1/2 ms 全在驱动前/母线起坡前；完整窗口外推 0.6–10.5 h，建议先需批准的有界 0.1 ms 窗口；G1–G8 未满足、未调用 RPC）。KI-14 升级为通用 joint-feature support 门禁（P1/P2 与新退化族 OOD、P3/H1–H5/TEST/VERIFY2 保持，v003/DB 未改）；隔离 v004 研究候选在 held-out r1_staggered 4 点 max 0.256%（v003 4.585%）但 r3_staggered 单点 max 1.170% 略高于 v003 1.093%，仅 `CANDIDATE_RESEARCH_ONLY` 未写 DB/未晋级，KI-14 仍 OPEN/HIGH。P2/P3 加固仅软件边界：`loss_budget/llc`、`waveform_analysis`、`l4_measurements`、`thermal/thermal_dynamic`；非实测/求解器/硬件验证。")
+    A("- **V0.1.8 数据/原型/审计边界**：L4 低能量就绪包为空白模板（7 审批 PENDING、未加电、真实 L4=0）；L0 绝缘/EMC 原型仅显式输入教科书公式算术（无标准/材料默认值、非合规）；独立 AC 137 条/耦合 N=20 12 条研究数据集分文件保存（不混 L2 DC/不训练）；耦合布局 12 点探索候选 `UNVERIFIED_RESEARCH_ONLY`（LOOCV/LOFO 报告，无独立验证集、未通过发布门）；curated 累计 50 条/38 来源全部 `CURATED_NOT_REPRODUCED`；OA v018 48 条未整理片段（6 PDF/响应体 31,083,309 B 清理）；独立 V0.1.7 审计成熟度约 28–33%（并纠正 1 MHz 5.8652/PLECS 46+2+5 列口径）；测试隔离审计指出缺 `.gitattributes`/CRLF 清单依赖/硬编码路径等风险，V0.1.8 已修复新模块临时路径与关键跨平台哈希/路径问题，残余风险保留。")
     if target_entry and meta:
         A(f"- {target_ver} 的适用域只含固定几何参数（d={', '.join(str(v) for v in meta.get('training_param_values', {}).get('finished_diameter_mm', []))} mm 等）；恒定特征={meta.get('constant_features')}；模型不覆盖这些维度的外推（KI-05）。")
     A(f"- KiCad 研究板 DRC：drc_clean={kicad.get('drc_clean')}，{kicad.get('violation_count')} 违规/{kicad.get('unconnected_count')} 未连接（DRC {'通过' if kicad.get('drc_clean') else '未通过'}），无制造 Gerber/钻孔发布包（KI-04）。")
@@ -4054,6 +4164,19 @@ def render_report_markdown(
     A("python scripts/analyze_fbw_trends_v017.py")
     A("python scripts/assess_n20_coupled_temperature_v017.py")
     A("python scripts/extract_oa_benchmarks_v017.py")
+    A("# V0.1.8 增量（默认 dry-run/offline；真实求解/网络/实验需显式批准并清理）")
+    A("python scripts/run_v004_candidate_v018.py          # isolated temp DB + real FEMM; main DB/v003 untouched")
+    A("python scripts/run_v018_multifamily_check.py       # 10 new FEMM points, 4 families, observation-only")
+    A("python scripts/run_maxwell_via_dc_v018.py --execute --run-id v018_live_dc   # real DC Conduction; memory gate >=5GB")
+    A("python scripts/check_maxwell_terminal_balance_v018.py")
+    A("python scripts/plan_maxwell_winding_core_v018.py --write-artifacts")
+    A("python scripts/map_plecs_signals_v018.py            # read-only model/CSV mapping, no RPC")
+    A("python scripts/plecs_runtime_strategy_v018.py       # read-only/offline strategy")
+    A("python scripts/build_ac_coupled_dataset_v018.py")
+    A("python scripts/train_coupled_layout_candidate_v018.py")
+    A("python scripts/validate_l4_package_v018.py --summary-only")
+    A("python scripts/extract_oa_benchmarks_v018.py")
+    A("python scripts/audit_test_isolation_v018.py")
     A("```")
     A()
     return "\n".join(L) + "\n"
@@ -4199,7 +4322,12 @@ def build_validation_document(
         f"L4 measurements, thermal calibration, insulation/partial-discharge/EMC and hardware release (L4 samples in DB = {l4_count}; hardware release = NOT_RELEASED; V0.1.5 L4 validation plan, V0.1.6 L4 intake/validation module and V0.1.7 thermal/LLC/N=20 examples contain only synthetic/illustrative or analytical data, no real measurement)",
         f"KiCad manufacturing release (research coupon DRC drc_clean={kicad.get('drc_clean')}, violations={kicad.get('violation_count')}, unconnected={kicad.get('unconnected_count')}; no Gerber/drill release package)",
         f"Independent unseen geometry family beyond r3_staggered for VERIFY2; TEST and VERIFY2 share family={ki02m.get('shared_test_verify2_groups')}; VERIFY2 points n={ki02m.get('evaluation_predictions')} (DB={ki02m.get('db_verify2_samples')}), VERIFY2-overlap duplicate groups={ki02m.get('verify2_overlap_duplicate_groups')}; 5 additional V0.1.7 points are also r3_staggered family and observation-only",
-        "Literature full-text distillation beyond curated records; remaining catalog records are CATALOGED only; 40 curated benchmarks (v014-v017, 31 sources) remain CURATED_NOT_REPRODUCED as a whole: 3 L0 REPRODUCED_L0 across v014-v016, 1 unit/volume sanity, 27 classified not directly reproduced (v014+v015) and v016 1 L0 + 4 unit sanity + 5 missing inputs; v017 rows not yet directly L0-reproduced; FBW external trends and OA snippets remain external/unverified",
+        "Literature full-text distillation beyond curated records; remaining catalog records are CATALOGED only; 50 curated benchmarks (v014-v018, 38 sources) remain CURATED_NOT_REPRODUCED as a whole: 3 L0 REPRODUCED_L0 across v014-v016, 1 unit/volume sanity, 27 classified not directly reproduced (v014+v015) and v016 1 L0 + 4 unit sanity + 5 missing inputs; v017/v018 rows not yet directly L0-reproduced; FBW external trends and OA snippets remain external/unverified",
+        "V0.1.8 Maxwell 3D 2via real DC Conduction: BLOCKED by 5 GB memory gate (available 3.5-4.7 GiB; no AEDT run, no R_dc); terminal current/complex-power balance for existing V0.1.4-V0.1.7 cases: INSUFFICIENT_TERMINAL_EVIDENCE/UNVERIFIED (no terminal V/I data); winding/core/thermal extension is dry-run plan only (all executed=False)",
+        "V0.1.8 PLECS: 53/53 signal mapping is read-only structural (7 columns value-corroborated, 46 structural-only zero-consistent); runtime strategy is planning-only (no RPC); 0.2 ms partial window remains UNVERIFIED/non-steady; full 0.475 s window/steady-state/convergence blocked",
+        "V0.1.8 KI-14: generic joint-support gate rejects degenerate r1_staggered and preserves TEST/VERIFY2 coverage; isolated v004 candidate reaches max 0.256% on held-out r1_staggered (vs v003 4.585%) but is CANDIDATE_RESEARCH_ONLY (not in main DB/not promoted) and r3_staggered pointwise max 1.170% slightly exceeds v003 1.093%; official KI-14 remains OPEN/HIGH",
+        "V0.1.8 L4/thermal/insulation/EMC/AC-coupled: L4 low-energy package is blank template (no energization, real L4=0); insulation/EMC prototype is L0 illustrative arithmetic, not compliance; AC/coupled datasets are separate research-only (not training/production); coupled N=20 layout candidate is UNVERIFIED_RESEARCH_ONLY (12 layouts, no independent validation); hardware remains NOT_RELEASED",
+        "V0.1.8 test isolation audit residual risks: no .gitattributes (CRLF/LF reproducibility), manifest hash depends on Windows working-tree line endings, some legacy tests use raw-byte hash comparisons/fixed paths; V0.1.8 fixed new-module temp paths and key cross-platform hashes, residual risks recorded in docs/reviews/test_isolation_audit_v018.md",
     ]
     if v19_check.get("status") != STATUS_VERIFIED:
         unverified_items.append("Machine-readable subagent launch/return audit record absent or invalid (V01-19 is not VERIFIED)")

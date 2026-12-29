@@ -1,0 +1,4513 @@
+{
+  "schema_version": "plecs_signal_mapping_v018",
+  "generated_at": "2026-12-29T05:25:22+00:00",
+  "status": "MAPPED_ALL_COLUMNS_READ_ONLY_OFFLINE",
+  "summary": {
+    "total_columns": 53,
+    "mapped_columns": 53,
+    "structural_deterministic_columns": 53,
+    "unknown_columns": 0,
+    "value_corroborated_columns_count": 7,
+    "structural_only_zero_columns_count": 46,
+    "confidence_counts": {
+      "STRUCTURAL_ORDER_ZERO_CONSISTENT": 46,
+      "CONFIRMED_STRUCTURAL_AND_VALUE": 7
+    },
+    "value_corroborated_column_numbers": [
+      17,
+      19,
+      34,
+      38,
+      40,
+      43,
+      45
+    ],
+    "confidence_definitions": {
+      "CONFIRMED_STRUCTURAL_AND_VALUE": "structural mapping + exact numeric agreement of the recorded V0.1.7 CSV (9g rounding) and summary (full precision) with values derived from the model startup state / first Ctl=0 tick",
+      "STRUCTURAL_ORDER_ZERO_CONSISTENT": "structural mapping from the same Output/Probe/OutputFcn order; recorded 0-0.2 ms column is constant 0.0, consistent with cold-start zero states and disabled drive / zero bus ramp, but zeros do not independently distinguish lanes",
+      "STRUCTURAL_ORDER_ONLY": "structural mapping without independent numeric corroboration",
+      "STRUCTURAL_VALUE_MISMATCH": "derived model expectation did not match the recorded column (requires review)"
+    },
+    "mapping_basis": [
+      "3 top-level Output terminals Index 1,2,3 (model lines 221-232) match 3 schematic Output components Out(Index 1), Logic(Index 2), Thermal(Index 3)",
+      "Output columns are concatenated in Output Index order 1 -> 3: Out <- Measurements (12 PlecsProbe entries), Logic <- Startup_SR schematic terminal 9 = OutputFcn port 7 (34-lane vector from NumOutputs[7]=34), Thermal <- ThermalInputs (7 PlecsProbe entries); 12+34+7=53 = V0.1.7 CSV signal columns",
+      "Logic lane order is the OutputFcn OutputSignal(7,k) index order k=0..33 from source lines 1117-1128",
+      "7 distinctive columns match exact model-derived values; remaining 46 mapped lanes are all-zero in this truncated 0-0.2 ms startup window"
+    ]
+  },
+  "hardware_release": "NOT_RELEASED",
+  "simulation_status_note": "Read-only static/offline mapping of the V0.1.7 partial-window artifact; no new RPC or PLECS run was performed. V0.1.7 status remains UNVERIFIED_LIVE_PARTIAL_WAVEFORM / PARTIAL_WINDOW_SIMULATION_UNVERIFIED; no convergence, steady-state, energy-balance, accuracy or physical-verification claim is added.",
+  "not_executed": {
+    "rpc_called": false,
+    "plecs_started_or_modified": false,
+    "model_modified": false,
+    "registry_or_preferences_modified": false,
+    "git_commit_or_push": false
+  },
+  "sources": {
+    "model": {
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\100W半桥同步整流LLC\\V1.6_样机验证\\R1.6K_四层同板评审\\04_PLECS\\LLC16K.plecs",
+      "read_only": true,
+      "size_bytes": 100882,
+      "sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+      "mtime_utc": "2026-12-23T08:27:39+00:00",
+      "matches_v017_recorded_source_sha256": true
+    },
+    "structure_json": {
+      "ok": true,
+      "structure_schema_version": "plecs_llc16k_structure_v013",
+      "structure_generated_at": "2026-12-28T03:48:36+00:00",
+      "model_sha256_matches_source": true,
+      "model_size_bytes_matches_source": true,
+      "terminals_match": true,
+      "component_count": 95,
+      "connection_count": 70,
+      "probe_components_checked": 9,
+      "probe_entries_checked": 33,
+      "output_components_checked": 3,
+      "cscript_large_text_fields": {
+        "Parameters": {
+          "chars_raw": 866,
+          "chars_structure": 866,
+          "sha256_match": true,
+          "ok": true
+        },
+        "Declarations": {
+          "chars_raw": 810,
+          "chars_structure": 810,
+          "sha256_match": true,
+          "ok": true
+        },
+        "StartFcn": {
+          "chars_raw": 508,
+          "chars_structure": 508,
+          "sha256_match": true,
+          "ok": true
+        },
+        "OutputFcn": {
+          "chars_raw": 882,
+          "chars_structure": 882,
+          "sha256_match": true,
+          "ok": true
+        },
+        "UpdateFcn": {
+          "chars_raw": 6745,
+          "chars_structure": 6745,
+          "sha256_match": true,
+          "ok": true
+        }
+      },
+      "cscript_parameter_names_match": true,
+      "cscript_num_outputs_match": true,
+      "initialization_values_checked": 167,
+      "initialization_values_match": true,
+      "structure_json_gaps_filled_from_raw_model": [
+        "CScript C bodies (Parameters, Declarations, StartFcn, OutputFcn, UpdateFcn) are stored in structure JSON only as chars/SHA-256/preview; raw .plecs text is required for OutputSignal(7,k) lane expressions and first-tick constants",
+        "InitializationCommands assignments are stored in structure JSON as resolved_values (167); raw text was parsed independently and matched 167/167"
+      ],
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\plecs_llc16k_structure.json",
+      "sha256": "19dae52500ddd0ceee3417030e7114410bb4f9acf85fe836480efa7e290e3b16",
+      "size_bytes": 157822
+    },
+    "waveform_csv_v017": {
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\plecs_live\\llc16k_waveforms_local_v017.csv",
+      "sha256": "6e2b061a9659ae978d2c00907a3ceb0b5a859b98b2dc5ab0a94cd91addcf9246",
+      "size_bytes": 139849,
+      "rows": 1001,
+      "columns": 54,
+      "matches_v017_recorded_sha256": true
+    },
+    "summary_v017": {
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\plecs_live\\llc_sim_local_summary_v017.json",
+      "sha256": "d464564125f10d92df869420f61471b96de5888700e4c1441f416794cc969167",
+      "size_bytes": 33813,
+      "ok": true,
+      "status": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+      "window_classification": "PARTIAL_WINDOW_SIMULATION_UNVERIFIED",
+      "partial_window": true,
+      "hardware_release": "NOT_RELEASED",
+      "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+      "csv_sha256": "6e2b061a9659ae978d2c00907a3ceb0b5a859b98b2dc5ab0a94cd91addcf9246",
+      "signal_count": 53,
+      "output_points": 1001,
+      "per_signal_start_end_min_max_checked": 212,
+      "max_relative_difference_csv_vs_summary": 3.08980123215586e-09
+    },
+    "run_v017": {
+      "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\plecs_live\\llc_sim_run_local_v017.json",
+      "sha256": "5781b253059459743684ec1f6535b5930b9f3310c3a96999ca3170a51a09abc2",
+      "size_bytes": 84837,
+      "ok": true,
+      "run_id": "20261229T021928Z_3032a0",
+      "status": "UNVERIFIED",
+      "live_simulation_executed": true,
+      "physical_verification": "UNVERIFIED"
+    }
+  },
+  "model_header": {
+    "Name": "LLC16K",
+    "Version": "4.7",
+    "CircuitModel": "ContStateSpace",
+    "StartTime": "0.0",
+    "TimeSpan": "0.475",
+    "Timeout": "",
+    "Solver": "radau",
+    "MaxStep": "2.0e-7",
+    "InitStep": "1",
+    "FixedStep": "1e-3",
+    "ZCStepSize": "1e-10",
+    "RelTol": "1e-6",
+    "AbsTol": "-1"
+  },
+  "model_interface": {
+    "format": "native_plecs_text_read_only",
+    "header_terminals": [
+      {
+        "type": "Output",
+        "index": "1",
+        "line": 221,
+        "end_line": 224
+      },
+      {
+        "type": "Output",
+        "index": "2",
+        "line": 225,
+        "end_line": 228
+      },
+      {
+        "type": "Output",
+        "index": "3",
+        "line": 229,
+        "end_line": 232
+      }
+    ],
+    "output_components_in_index_order": [
+      {
+        "index": 1,
+        "output_component": "Out",
+        "width_parameter": -1,
+        "component_line": 939,
+        "component_end_line": 957,
+        "connection_line": 3575,
+        "connection_end_line": 3581,
+        "source_component": "Measurements",
+        "source_type": "PlecsProbe",
+        "source_terminal": 1,
+        "resolved_width": 12,
+        "columns": [
+          1,
+          12
+        ],
+        "source_kind": "PlecsProbe",
+        "probe_count": 12
+      },
+      {
+        "index": 2,
+        "output_component": "Logic",
+        "width_parameter": -1,
+        "component_line": 958,
+        "component_end_line": 976,
+        "connection_line": 3638,
+        "connection_end_line": 3644,
+        "source_component": "Startup_SR",
+        "source_type": "CScript",
+        "source_terminal": 9,
+        "resolved_width": 34,
+        "columns": [
+          13,
+          46
+        ],
+        "source_kind": "CScript",
+        "num_outputs": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          34,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "num_outputs_width_sum": 48,
+        "schematic_source_terminals_sorted": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "terminal_to_port_rule": "ascending Schematic CScript terminals used as connection sources map 1:1 to 0-based OutputFcn port indices",
+        "resolved_port": 7,
+        "outputfcn_sha256": "65f4159a9daae5de3afa07619f757b4500d767560eebe8ea191b7b8ae1d9426f",
+        "outputfcn_value_start_line": 1106,
+        "outputfcn_value_end_line": 1131
+      },
+      {
+        "index": 3,
+        "output_component": "Thermal",
+        "width_parameter": -1,
+        "component_line": 2490,
+        "component_end_line": 2508,
+        "connection_line": 3059,
+        "connection_end_line": 3065,
+        "source_component": "ThermalInputs",
+        "source_type": "PlecsProbe",
+        "source_terminal": 1,
+        "resolved_width": 7,
+        "columns": [
+          47,
+          53
+        ],
+        "source_kind": "PlecsProbe",
+        "probe_count": 7
+      }
+    ],
+    "scope_components_not_part_of_simulate_output": [
+      {
+        "name": "Scope",
+        "line": 1474
+      },
+      {
+        "name": "Tank",
+        "line": 1601
+      },
+      {
+        "name": "Rectifier",
+        "line": 1751
+      },
+      {
+        "name": "Gates",
+        "line": 1901
+      }
+    ],
+    "probe_components": [
+      {
+        "name": "Feedback",
+        "line": 821,
+        "probe_count": 8
+      },
+      {
+        "name": "Measurements",
+        "line": 870,
+        "probe_count": 12
+      },
+      {
+        "name": "mon_Tank0",
+        "line": 1709,
+        "probe_count": 1
+      },
+      {
+        "name": "mon_Tank1",
+        "line": 1723,
+        "probe_count": 1
+      },
+      {
+        "name": "mon_Tank2",
+        "line": 1737,
+        "probe_count": 1
+      },
+      {
+        "name": "mon_Rectifier0",
+        "line": 1859,
+        "probe_count": 1
+      },
+      {
+        "name": "mon_Rectifier1",
+        "line": 1873,
+        "probe_count": 1
+      },
+      {
+        "name": "mon_Rectifier2",
+        "line": 1887,
+        "probe_count": 1
+      },
+      {
+        "name": "ThermalInputs",
+        "line": 2446,
+        "probe_count": 7
+      }
+    ],
+    "cscript_output_terminal_map": [
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 2,
+        "port_index": 0,
+        "width": 1,
+        "destination_components": [
+          "to_GH"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "S(16)"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 3,
+        "port_index": 1,
+        "width": 1,
+        "destination_components": [
+          "to_GL"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "S(17)"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 4,
+        "port_index": 2,
+        "width": 1,
+        "destination_components": [
+          "to_GA"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "S(20)"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 5,
+        "port_index": 3,
+        "width": 1,
+        "destination_components": [
+          "to_GB"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "S(28)"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 6,
+        "port_index": 4,
+        "width": 1,
+        "destination_components": [
+          "to_ADD"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "(CurrentTime>=P(9)&&CurrentTime<P(10))?1:0"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 7,
+        "port_index": 5,
+        "width": 1,
+        "destination_components": [
+          "to_PFM"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "F/1e5"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 8,
+        "port_index": 6,
+        "width": 1,
+        "destination_components": [
+          "to_Trip"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "LOCK"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 9,
+        "port_index": 7,
+        "width": 34,
+        "destination_components": [
+          "Logic"
+        ],
+        "feeds_model_output_component": "Logic",
+        "lane_expressions": [
+          "S(16)",
+          "S(17)",
+          "S(20)",
+          "S(28)",
+          "... (34 lanes total)"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 10,
+        "port_index": 8,
+        "width": 1,
+        "destination_components": [
+          "to_BUS"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "P(56)+(VIN-P(56))*lim((CurrentTime-P(55))/P(54),0.,1.)"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 11,
+        "port_index": 9,
+        "width": 1,
+        "destination_components": [
+          "to_PGA"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "S(20)&&!S(67)"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 12,
+        "port_index": 10,
+        "width": 1,
+        "destination_components": [
+          "to_PGB"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "S(28)&&!S(68)"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 13,
+        "port_index": 11,
+        "width": 1,
+        "destination_components": [
+          "to_EF"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "(!LOCK||(LOCK!=8&&LOCK!=10&&(S(47)==0||CurrentTime-S(47)<135.e-6)))?1:0"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 14,
+        "port_index": 12,
+        "width": 1,
+        "destination_components": [
+          "to_EN30"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "S(93)"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 15,
+        "port_index": 13,
+        "width": 1,
+        "destination_components": [
+          "to_SLEW"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "S(97)"
+        ]
+      },
+      {
+        "cscript_component": "Startup_SR",
+        "terminal": 16,
+        "port_index": 14,
+        "width": 1,
+        "destination_components": [
+          "to_DUMP"
+        ],
+        "feeds_model_output_component": null,
+        "lane_expressions": [
+          "S(96)"
+        ]
+      }
+    ],
+    "output_width_sum": 53,
+    "csv_signal_columns_v017": 53,
+    "width_sum_matches_csv": true
+  },
+  "mapped_signal_names": [
+    "Lr.Inductor current",
+    "Lm.Inductor current",
+    "Bleed.Resistor voltage",
+    "Cr.Capacitor voltage",
+    "QL.Device voltage",
+    "Lm.Inductor voltage",
+    "RwA.Resistor current",
+    "RwB.Resistor current",
+    "V_dc.Source current",
+    "SR_A.MOSFET voltage",
+    "SR_B.MOSFET voltage",
+    "Step_R.Resistor current",
+    "Startup_SR.output[7][0] S(16)",
+    "Startup_SR.output[7][1] S(17)",
+    "Startup_SR.output[7][2] S(20)",
+    "Startup_SR.output[7][3] S(28)",
+    "Startup_SR.output[7][4] F/1e5",
+    "Startup_SR.output[7][5] LOCK",
+    "Startup_SR.output[7][6] REF",
+    "Startup_SR.output[7][7] HOLD",
+    "Startup_SR.output[7][8] CUT",
+    "Startup_SR.output[7][9] SKIP",
+    "Startup_SR.output[7][10] S(38)",
+    "Startup_SR.output[7][11] S(39)",
+    "Startup_SR.output[7][12] S(40)",
+    "Startup_SR.output[7][13] S(41)",
+    "Startup_SR.output[7][14] S(42)",
+    "Startup_SR.output[7][15] S(43)",
+    "Startup_SR.output[7][16] S(44)",
+    "Startup_SR.output[7][17] S(45)",
+    "Startup_SR.output[7][18] S(46)",
+    "Startup_SR.output[7][19] S(47)",
+    "Startup_SR.output[7][20] S(48)",
+    "Startup_SR.output[7][21] S(73)",
+    "Startup_SR.output[7][22] S(74)",
+    "Startup_SR.output[7][23] S(75)",
+    "Startup_SR.output[7][24] S(76)",
+    "Startup_SR.output[7][25] S(77)",
+    "Startup_SR.output[7][26] S(78)",
+    "Startup_SR.output[7][27] S(79)",
+    "Startup_SR.output[7][28] S(80)",
+    "Startup_SR.output[7][29] S(81)",
+    "Startup_SR.output[7][30] S(82)",
+    "Startup_SR.output[7][31] S(83)",
+    "Startup_SR.output[7][32] S(84)",
+    "Startup_SR.output[7][33] S(85)",
+    "R_in.Resistor current",
+    "Cin_bus.Capacitor voltage",
+    "R_ESR.Resistor current",
+    "R106_ESR.Resistor current",
+    "Cdamp.Capacitor voltage",
+    "Load.Resistor voltage",
+    "Load.Resistor current"
+  ],
+  "columns": [
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "Measurements",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 1,
+      "probe_signal_index": 1,
+      "probe_component": "Lr",
+      "probe_path": "",
+      "probe_signal": "Inductor current",
+      "probe_line": 878,
+      "expression": "Lr :: \"Inductor current\"",
+      "signal_name": "Lr.Inductor current",
+      "label": "Lr.Inductor current",
+      "description": "PlecsProbe Measurements probe 1: component Lr, signal 'Inductor current'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 1,
+      "csv_header": "signal_1",
+      "output_index": 1,
+      "output_component": "Out",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe Measurements probe 1 (model line 878): Lr :: 'Inductor current'",
+        "Measurements[1] -> Out[1] (model line 3575); Output Index 1 -> columns 1-12",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          939,
+          957
+        ],
+        "connection": [
+          3575,
+          3581
+        ],
+        "probe": [
+          878,
+          882
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "Measurements",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 2,
+      "probe_signal_index": 1,
+      "probe_component": "Lm",
+      "probe_path": "",
+      "probe_signal": "Inductor current",
+      "probe_line": 883,
+      "expression": "Lm :: \"Inductor current\"",
+      "signal_name": "Lm.Inductor current",
+      "label": "Lm.Inductor current",
+      "description": "PlecsProbe Measurements probe 2: component Lm, signal 'Inductor current'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 2,
+      "csv_header": "signal_2",
+      "output_index": 1,
+      "output_component": "Out",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe Measurements probe 2 (model line 883): Lm :: 'Inductor current'",
+        "Measurements[1] -> Out[1] (model line 3575); Output Index 1 -> columns 1-12",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          939,
+          957
+        ],
+        "connection": [
+          3575,
+          3581
+        ],
+        "probe": [
+          883,
+          887
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "Measurements",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 3,
+      "probe_signal_index": 1,
+      "probe_component": "Bleed",
+      "probe_path": "",
+      "probe_signal": "Resistor voltage",
+      "probe_line": 888,
+      "expression": "Bleed :: \"Resistor voltage\"",
+      "signal_name": "Bleed.Resistor voltage",
+      "label": "Bleed.Resistor voltage",
+      "description": "PlecsProbe Measurements probe 3: component Bleed, signal 'Resistor voltage'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 3,
+      "csv_header": "signal_3",
+      "output_index": 1,
+      "output_component": "Out",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe Measurements probe 3 (model line 888): Bleed :: 'Resistor voltage'",
+        "Measurements[1] -> Out[1] (model line 3575); Output Index 1 -> columns 1-12",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          939,
+          957
+        ],
+        "connection": [
+          3575,
+          3581
+        ],
+        "probe": [
+          888,
+          892
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "Measurements",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 4,
+      "probe_signal_index": 1,
+      "probe_component": "Cr",
+      "probe_path": "",
+      "probe_signal": "Capacitor voltage",
+      "probe_line": 893,
+      "expression": "Cr :: \"Capacitor voltage\"",
+      "signal_name": "Cr.Capacitor voltage",
+      "label": "Cr.Capacitor voltage",
+      "description": "PlecsProbe Measurements probe 4: component Cr, signal 'Capacitor voltage'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 4,
+      "csv_header": "signal_4",
+      "output_index": 1,
+      "output_component": "Out",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe Measurements probe 4 (model line 893): Cr :: 'Capacitor voltage'",
+        "Measurements[1] -> Out[1] (model line 3575); Output Index 1 -> columns 1-12",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          939,
+          957
+        ],
+        "connection": [
+          3575,
+          3581
+        ],
+        "probe": [
+          893,
+          897
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "Measurements",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 5,
+      "probe_signal_index": 1,
+      "probe_component": "QL",
+      "probe_path": "",
+      "probe_signal": "Device voltage",
+      "probe_line": 898,
+      "expression": "QL :: \"Device voltage\"",
+      "signal_name": "QL.Device voltage",
+      "label": "QL.Device voltage",
+      "description": "PlecsProbe Measurements probe 5: component QL, signal 'Device voltage'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 5,
+      "csv_header": "signal_5",
+      "output_index": 1,
+      "output_component": "Out",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe Measurements probe 5 (model line 898): QL :: 'Device voltage'",
+        "Measurements[1] -> Out[1] (model line 3575); Output Index 1 -> columns 1-12",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          939,
+          957
+        ],
+        "connection": [
+          3575,
+          3581
+        ],
+        "probe": [
+          898,
+          902
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "Measurements",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 6,
+      "probe_signal_index": 1,
+      "probe_component": "Lm",
+      "probe_path": "",
+      "probe_signal": "Inductor voltage",
+      "probe_line": 903,
+      "expression": "Lm :: \"Inductor voltage\"",
+      "signal_name": "Lm.Inductor voltage",
+      "label": "Lm.Inductor voltage",
+      "description": "PlecsProbe Measurements probe 6: component Lm, signal 'Inductor voltage'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 6,
+      "csv_header": "signal_6",
+      "output_index": 1,
+      "output_component": "Out",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe Measurements probe 6 (model line 903): Lm :: 'Inductor voltage'",
+        "Measurements[1] -> Out[1] (model line 3575); Output Index 1 -> columns 1-12",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          939,
+          957
+        ],
+        "connection": [
+          3575,
+          3581
+        ],
+        "probe": [
+          903,
+          907
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "Measurements",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 7,
+      "probe_signal_index": 1,
+      "probe_component": "RwA",
+      "probe_path": "",
+      "probe_signal": "Resistor current",
+      "probe_line": 908,
+      "expression": "RwA :: \"Resistor current\"",
+      "signal_name": "RwA.Resistor current",
+      "label": "RwA.Resistor current",
+      "description": "PlecsProbe Measurements probe 7: component RwA, signal 'Resistor current'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 7,
+      "csv_header": "signal_7",
+      "output_index": 1,
+      "output_component": "Out",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe Measurements probe 7 (model line 908): RwA :: 'Resistor current'",
+        "Measurements[1] -> Out[1] (model line 3575); Output Index 1 -> columns 1-12",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          939,
+          957
+        ],
+        "connection": [
+          3575,
+          3581
+        ],
+        "probe": [
+          908,
+          912
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "Measurements",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 8,
+      "probe_signal_index": 1,
+      "probe_component": "RwB",
+      "probe_path": "",
+      "probe_signal": "Resistor current",
+      "probe_line": 913,
+      "expression": "RwB :: \"Resistor current\"",
+      "signal_name": "RwB.Resistor current",
+      "label": "RwB.Resistor current",
+      "description": "PlecsProbe Measurements probe 8: component RwB, signal 'Resistor current'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 8,
+      "csv_header": "signal_8",
+      "output_index": 1,
+      "output_component": "Out",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe Measurements probe 8 (model line 913): RwB :: 'Resistor current'",
+        "Measurements[1] -> Out[1] (model line 3575); Output Index 1 -> columns 1-12",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          939,
+          957
+        ],
+        "connection": [
+          3575,
+          3581
+        ],
+        "probe": [
+          913,
+          917
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "Measurements",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 9,
+      "probe_signal_index": 1,
+      "probe_component": "V_dc",
+      "probe_path": "",
+      "probe_signal": "Source current",
+      "probe_line": 918,
+      "expression": "V_dc :: \"Source current\"",
+      "signal_name": "V_dc.Source current",
+      "label": "V_dc.Source current",
+      "description": "PlecsProbe Measurements probe 9: component V_dc, signal 'Source current'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 9,
+      "csv_header": "signal_9",
+      "output_index": 1,
+      "output_component": "Out",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe Measurements probe 9 (model line 918): V_dc :: 'Source current'",
+        "Measurements[1] -> Out[1] (model line 3575); Output Index 1 -> columns 1-12",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          939,
+          957
+        ],
+        "connection": [
+          3575,
+          3581
+        ],
+        "probe": [
+          918,
+          922
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "Measurements",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 10,
+      "probe_signal_index": 1,
+      "probe_component": "SR_A",
+      "probe_path": "",
+      "probe_signal": "MOSFET voltage",
+      "probe_line": 923,
+      "expression": "SR_A :: \"MOSFET voltage\"",
+      "signal_name": "SR_A.MOSFET voltage",
+      "label": "SR_A.MOSFET voltage",
+      "description": "PlecsProbe Measurements probe 10: component SR_A, signal 'MOSFET voltage'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 10,
+      "csv_header": "signal_10",
+      "output_index": 1,
+      "output_component": "Out",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe Measurements probe 10 (model line 923): SR_A :: 'MOSFET voltage'",
+        "Measurements[1] -> Out[1] (model line 3575); Output Index 1 -> columns 1-12",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          939,
+          957
+        ],
+        "connection": [
+          3575,
+          3581
+        ],
+        "probe": [
+          923,
+          927
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "Measurements",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 11,
+      "probe_signal_index": 1,
+      "probe_component": "SR_B",
+      "probe_path": "",
+      "probe_signal": "MOSFET voltage",
+      "probe_line": 928,
+      "expression": "SR_B :: \"MOSFET voltage\"",
+      "signal_name": "SR_B.MOSFET voltage",
+      "label": "SR_B.MOSFET voltage",
+      "description": "PlecsProbe Measurements probe 11: component SR_B, signal 'MOSFET voltage'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 11,
+      "csv_header": "signal_11",
+      "output_index": 1,
+      "output_component": "Out",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe Measurements probe 11 (model line 928): SR_B :: 'MOSFET voltage'",
+        "Measurements[1] -> Out[1] (model line 3575); Output Index 1 -> columns 1-12",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          939,
+          957
+        ],
+        "connection": [
+          3575,
+          3581
+        ],
+        "probe": [
+          928,
+          932
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "Measurements",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 12,
+      "probe_signal_index": 1,
+      "probe_component": "Step_R",
+      "probe_path": "",
+      "probe_signal": "Resistor current",
+      "probe_line": 933,
+      "expression": "Step_R :: \"Resistor current\"",
+      "signal_name": "Step_R.Resistor current",
+      "label": "Step_R.Resistor current",
+      "description": "PlecsProbe Measurements probe 12: component Step_R, signal 'Resistor current'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 12,
+      "csv_header": "signal_12",
+      "output_index": 1,
+      "output_component": "Out",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe Measurements probe 12 (model line 933): Step_R :: 'Resistor current'",
+        "Measurements[1] -> Out[1] (model line 3575); Output Index 1 -> columns 1-12",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          939,
+          957
+        ],
+        "connection": [
+          3575,
+          3581
+        ],
+        "probe": [
+          933,
+          937
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 0,
+      "vector_width": 34,
+      "expression": "S(16)",
+      "signal_name": "Startup_SR.output[7][0] S(16)",
+      "label": "gh_high_side_gate_drive_state",
+      "meaning": "Disc state S(16)=(PH<.5 && run); high-side gate drive state routed to to_GH (QH).",
+      "c_evidence": [
+        "OutputFcn line 1117",
+        "UpdateFcn line 1276",
+        "to_GH connection line 3589-3595"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,0)=S(16) (gh_high_side_gate_drive_state)",
+      "annotation_matched": true,
+      "column": 13,
+      "csv_header": "signal_13",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,0)=S(16) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 1,
+      "vector_width": 34,
+      "expression": "S(17)",
+      "signal_name": "Startup_SR.output[7][1] S(17)",
+      "label": "gl_low_side_gate_drive_state",
+      "meaning": "Disc state S(17)=(PH>=.5 && run); low-side gate drive state routed to to_GL (QL).",
+      "c_evidence": [
+        "OutputFcn line 1118",
+        "UpdateFcn line 1277",
+        "to_GL connection line 3596-3602"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,1)=S(17) (gl_low_side_gate_drive_state)",
+      "annotation_matched": true,
+      "column": 14,
+      "csv_header": "signal_14",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,1)=S(17) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 2,
+      "vector_width": 34,
+      "expression": "S(20)",
+      "signal_name": "Startup_SR.output[7][2] S(20)",
+      "label": "sr_a_drive_state",
+      "meaning": "SR loop k=0 state S(20) (j=20+8k) latched in UpdateFcn; base S(20) feed to to_GA.",
+      "c_evidence": [
+        "OutputFcn line 1119",
+        "UpdateFcn lines 1285-1316",
+        "to_GA connection line 3603-3609"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,2)=S(20) (sr_a_drive_state)",
+      "annotation_matched": true,
+      "column": 15,
+      "csv_header": "signal_15",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,2)=S(20) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 3,
+      "vector_width": 34,
+      "expression": "S(28)",
+      "signal_name": "Startup_SR.output[7][3] S(28)",
+      "label": "sr_b_drive_state",
+      "meaning": "SR loop k=1 state S(28) (j=20+8k) latched in UpdateFcn; base S(28) feed to to_GB.",
+      "c_evidence": [
+        "OutputFcn line 1120",
+        "UpdateFcn lines 1285-1316",
+        "to_GB connection line 3610-3616"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,3)=S(28) (sr_b_drive_state)",
+      "annotation_matched": true,
+      "column": 16,
+      "csv_header": "signal_16",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,3)=S(28) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 4,
+      "vector_width": 34,
+      "expression": "F/1e5",
+      "signal_name": "Startup_SR.output[7][4] F/1e5",
+      "label": "switching_frequency_f_over_100khz",
+      "meaning": "F/1e5 where F=S(1); Scope PFM axis label is 'f / 100 kHz' (value = frequency / 100 kHz).",
+      "c_evidence": [
+        "OutputFcn line 1121",
+        "Declarations line 1059 (#define F S(1))",
+        "Scope axis line 1513"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,4)=F/1e5 (switching_frequency_f_over_100khz)",
+      "annotation_matched": true,
+      "column": 17,
+      "csv_header": "signal_17",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "single_step_at_index_1",
+        "start": 1.55,
+        "second": 2.07363868,
+        "last": 2.07363868,
+        "min": 1.55,
+        "max": 2.07363868,
+        "distinct_count": 2
+      },
+      "confidence": "CONFIRMED_STRUCTURAL_AND_VALUE",
+      "evidence": [
+        "OutputFcn OutputSignal(7,4)=F/1e5 (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "Value corroboration: expected 1.55 -> 2.0736386837142513 at index 1; CSV (9g) start=1.55, second=2.07363868, last=2.07363868; summary full precision start=1.55, end=2.0736386837142513 -> match",
+        "Derived from model: StartFcn F=FMX=f_max -> F/1e5; first Ctl=0 UpdateFcn tick (v=ir=IN*=0) -> F=207363.86837142514 Hz -> F/1e5=2.0736386837142513"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 5,
+      "vector_width": 34,
+      "expression": "LOCK",
+      "signal_name": "Startup_SR.output[7][5] LOCK",
+      "label": "fault_latch_code",
+      "meaning": "LOCK=S(5) fault/trip latch code; model comment: 1 OC, 2 OV, 4 timeout, 5 load OC, 6 OTP, 7 ADC high, 8 residual, 9 stopped, 10 input.",
+      "c_evidence": [
+        "OutputFcn line 1122",
+        "Declarations line 1063",
+        "model comment line 34"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,5)=LOCK (fault_latch_code)",
+      "annotation_matched": true,
+      "column": 18,
+      "csv_header": "signal_18",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,5)=LOCK (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 6,
+      "vector_width": 34,
+      "expression": "REF",
+      "signal_name": "Startup_SR.output[7][6] REF",
+      "label": "voltage_reference",
+      "meaning": "REF=S(11); StartFcn sets REF=STARTV (0), Ctl=0 UpdateFcn branch sets REF=VSET.",
+      "c_evidence": [
+        "OutputFcn line 1123",
+        "Declarations line 1074",
+        "StartFcn line 1091",
+        "UpdateFcn line 1207"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,6)=REF (voltage_reference)",
+      "annotation_matched": true,
+      "column": 19,
+      "csv_header": "signal_19",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "single_step_at_index_1",
+        "start": 0.0,
+        "second": 12.1091825,
+        "last": 12.1091825,
+        "min": 0.0,
+        "max": 12.1091825,
+        "distinct_count": 2
+      },
+      "confidence": "CONFIRMED_STRUCTURAL_AND_VALUE",
+      "evidence": [
+        "OutputFcn OutputSignal(7,6)=REF (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "Value corroboration: expected 0.0 -> 12.109182537414966 at index 1; CSV (9g) start=0.0, second=12.1091825, last=12.1091825; summary full precision start=0.0, end=12.109182537414966 -> match",
+        "Derived from model: StartFcn REF=STARTV=P(15)=C_v_init -> 0; Ctl=0 UpdateFcn branch line 1207 REF=VSET=P(2)=V_set"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 7,
+      "vector_width": 34,
+      "expression": "HOLD",
+      "signal_name": "Startup_SR.output[7][7] HOLD",
+      "label": "hold_alias_of_vdet",
+      "meaning": "HOLD=S(7); UpdateFcn assigns HOLD=VDET (S(50)).",
+      "c_evidence": [
+        "OutputFcn line 1124",
+        "Declarations line 1065",
+        "UpdateFcn line 1274"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,7)=HOLD (hold_alias_of_vdet)",
+      "annotation_matched": true,
+      "column": 20,
+      "csv_header": "signal_20",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,7)=HOLD (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 8,
+      "vector_width": 34,
+      "expression": "CUT",
+      "signal_name": "Startup_SR.output[7][8] CUT",
+      "label": "cut_flag",
+      "meaning": "CUT=S(9); UpdateFcn resets CUT=0 every tick in the visible code.",
+      "c_evidence": [
+        "OutputFcn line 1125",
+        "Declarations line 1067",
+        "UpdateFcn line 1273"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,8)=CUT (cut_flag)",
+      "annotation_matched": true,
+      "column": 21,
+      "csv_header": "signal_21",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,8)=CUT (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 9,
+      "vector_width": 34,
+      "expression": "SKIP",
+      "signal_name": "Startup_SR.output[7][9] SKIP",
+      "label": "oc_skip_flag",
+      "meaning": "SKIP=S(13); UpdateFcn sets SKIP=(TIMEOC>0.?1:0).",
+      "c_evidence": [
+        "OutputFcn line 1126",
+        "Declarations line 1076",
+        "UpdateFcn line 1274"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,9)=SKIP (oc_skip_flag)",
+      "annotation_matched": true,
+      "column": 22,
+      "csv_header": "signal_22",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,9)=SKIP (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 10,
+      "vector_width": 34,
+      "expression": "S(38)",
+      "signal_name": "Startup_SR.output[7][10] S(38)",
+      "label": "peak_abs_resonant_current",
+      "meaning": "S(38)=max |ir|, ir=IN(0) (Lr current); timestamp stored in S(39).",
+      "c_evidence": [
+        "OutputFcn line 1127 (loop 10+i, S(38+i))",
+        "UpdateFcn line 1144"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,10)=S(38) (peak_abs_resonant_current)",
+      "annotation_matched": true,
+      "column": 23,
+      "csv_header": "signal_23",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,10)=S(38) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 11,
+      "vector_width": 34,
+      "expression": "S(39)",
+      "signal_name": "Startup_SR.output[7][11] S(39)",
+      "label": "time_of_peak_abs_resonant_current",
+      "meaning": "S(39)=t when S(38) was updated (peak |ir| timestamp).",
+      "c_evidence": [
+        "OutputFcn line 1127",
+        "UpdateFcn line 1144"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,11)=S(39) (time_of_peak_abs_resonant_current)",
+      "annotation_matched": true,
+      "column": 24,
+      "csv_header": "signal_24",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,11)=S(39) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 12,
+      "vector_width": 34,
+      "expression": "S(40)",
+      "signal_name": "Startup_SR.output[7][12] S(40)",
+      "label": "max_output_voltage",
+      "meaning": "S(40)=max v, v=IN(1) (Bleed resistor voltage); timestamp stored in S(41).",
+      "c_evidence": [
+        "OutputFcn line 1127",
+        "UpdateFcn line 1145"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,12)=S(40) (max_output_voltage)",
+      "annotation_matched": true,
+      "column": 25,
+      "csv_header": "signal_25",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,12)=S(40) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 13,
+      "vector_width": 34,
+      "expression": "S(41)",
+      "signal_name": "Startup_SR.output[7][13] S(41)",
+      "label": "time_of_max_output_voltage",
+      "meaning": "S(41)=t when S(40) was updated (max v timestamp).",
+      "c_evidence": [
+        "OutputFcn line 1127",
+        "UpdateFcn line 1145"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,13)=S(41) (time_of_max_output_voltage)",
+      "annotation_matched": true,
+      "column": 26,
+      "csv_header": "signal_26",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,13)=S(41) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 14,
+      "vector_width": 34,
+      "expression": "S(42)",
+      "signal_name": "Startup_SR.output[7][14] S(42)",
+      "label": "telemetry_s42_max_neg_min_in2_in3",
+      "meaning": "S(42)=fmax(S(42), -fmin(IN(2),IN(3))) (Feedback inputs IN2=IN RwA, IN3=RwB).",
+      "c_evidence": [
+        "OutputFcn line 1127",
+        "UpdateFcn line 1146"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,14)=S(42) (telemetry_s42_max_neg_min_in2_in3)",
+      "annotation_matched": true,
+      "column": 27,
+      "csv_header": "signal_27",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,14)=S(42) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 15,
+      "vector_width": 34,
+      "expression": "S(43)",
+      "signal_name": "Startup_SR.output[7][15] S(43)",
+      "label": "telemetry_s43_max_in2_in3",
+      "meaning": "S(43)=fmax(S(43), fmax(IN(2),IN(3))).",
+      "c_evidence": [
+        "OutputFcn line 1127",
+        "UpdateFcn line 1147"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,15)=S(43) (telemetry_s43_max_in2_in3)",
+      "annotation_matched": true,
+      "column": 28,
+      "csv_header": "signal_28",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,15)=S(43) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 16,
+      "vector_width": 34,
+      "expression": "S(44)",
+      "signal_name": "Startup_SR.output[7][16] S(44)",
+      "label": "telemetry_s44_gate_overlap_tick_counter",
+      "meaning": "S(44) increments each tick when S(16)*S(17)+S(20)*S(28)>0.",
+      "c_evidence": [
+        "OutputFcn line 1127",
+        "UpdateFcn line 1148"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,16)=S(44) (telemetry_s44_gate_overlap_tick_counter)",
+      "annotation_matched": true,
+      "column": 29,
+      "csv_header": "signal_29",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,16)=S(44) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 17,
+      "vector_width": 34,
+      "expression": "S(45)",
+      "signal_name": "Startup_SR.output[7][17] S(45)",
+      "label": "min_output_voltage",
+      "meaning": "S(45)=running min v (initialized to v when t==0).",
+      "c_evidence": [
+        "OutputFcn line 1127",
+        "UpdateFcn line 1149"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,17)=S(45) (min_output_voltage)",
+      "annotation_matched": true,
+      "column": 30,
+      "csv_header": "signal_30",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,17)=S(45) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 18,
+      "vector_width": 34,
+      "expression": "S(46)",
+      "signal_name": "Startup_SR.output[7][18] S(46)",
+      "label": "max_vdet",
+      "meaning": "S(46)=running max S(50) (VDET).",
+      "c_evidence": [
+        "OutputFcn line 1127",
+        "UpdateFcn line 1150"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,18)=S(46) (max_vdet)",
+      "annotation_matched": true,
+      "column": 31,
+      "csv_header": "signal_31",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,18)=S(46) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 19,
+      "vector_width": 34,
+      "expression": "S(47)",
+      "signal_name": "Startup_SR.output[7][19] S(47)",
+      "label": "lock_timestamp",
+      "meaning": "S(47)=first tick time t when LOCK becomes true.",
+      "c_evidence": [
+        "OutputFcn line 1127",
+        "UpdateFcn line 1151"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,19)=S(47) (lock_timestamp)",
+      "annotation_matched": true,
+      "column": 32,
+      "csv_header": "signal_32",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,19)=S(47) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 20,
+      "vector_width": 34,
+      "expression": "S(48)",
+      "signal_name": "Startup_SR.output[7][20] S(48)",
+      "label": "overcurrent_trip_timestamp",
+      "meaning": "S(48)=first tick time t with |ir|>P(6)=I_trip.",
+      "c_evidence": [
+        "OutputFcn line 1127",
+        "UpdateFcn line 1152"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,20)=S(48) (overcurrent_trip_timestamp)",
+      "annotation_matched": true,
+      "column": 33,
+      "csv_header": "signal_33",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,20)=S(48) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 21,
+      "vector_width": 34,
+      "expression": "S(73)",
+      "signal_name": "Startup_SR.output[7][21] S(73)",
+      "label": "min_output_voltage_after_watch_steady",
+      "meaning": "Initialized 999 in StartFcn; for t>=P(66)=Watch_steady updated as fmin(S(73),v).",
+      "c_evidence": [
+        "OutputFcn line 1128 (loop 21+j, S(73+j))",
+        "StartFcn line 1092",
+        "UpdateFcn line 1137"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,21)=S(73) (min_output_voltage_after_watch_steady)",
+      "annotation_matched": true,
+      "column": 34,
+      "csv_header": "signal_34",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_nonzero",
+        "start": 999.0,
+        "second": 999.0,
+        "last": 999.0,
+        "min": 999.0,
+        "max": 999.0,
+        "distinct_count": 1
+      },
+      "confidence": "CONFIRMED_STRUCTURAL_AND_VALUE",
+      "evidence": [
+        "OutputFcn OutputSignal(7,21)=S(73) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "Value corroboration: expected constant 999.0; CSV (9g) start=999.0, second=999.0, last=999.0; summary full precision start=999.0, end=999.0 -> match",
+        "Derived from model: StartFcn line 1092 S(73)=999; UpdateFcn line 1137 only updates S(73) when t>=P(66)=Watch_steady (0.474 s), outside 0-0.2 ms"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 22,
+      "vector_width": 34,
+      "expression": "S(74)",
+      "signal_name": "Startup_SR.output[7][22] S(74)",
+      "label": "max_output_voltage_after_watch_steady",
+      "meaning": "For t>=P(66)=Watch_steady updated as fmax(S(74),v); starts at 0.",
+      "c_evidence": [
+        "OutputFcn line 1128",
+        "UpdateFcn line 1137"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,22)=S(74) (max_output_voltage_after_watch_steady)",
+      "annotation_matched": true,
+      "column": 35,
+      "csv_header": "signal_35",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,22)=S(74) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 23,
+      "vector_width": 34,
+      "expression": "S(75)",
+      "signal_name": "Startup_SR.output[7][23] S(75)",
+      "label": "max_vds_a",
+      "meaning": "S(75)=running max IN(4) (Feedback input 5: SR_A MOSFET voltage).",
+      "c_evidence": [
+        "OutputFcn line 1128",
+        "UpdateFcn line 1138",
+        "Feedback probes lines 849-853"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,23)=S(75) (max_vds_a)",
+      "annotation_matched": true,
+      "column": 36,
+      "csv_header": "signal_36",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,23)=S(75) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 24,
+      "vector_width": 34,
+      "expression": "S(76)",
+      "signal_name": "Startup_SR.output[7][24] S(76)",
+      "label": "max_vds_b",
+      "meaning": "S(76)=running max IN(5) (Feedback input 6: SR_B MOSFET voltage).",
+      "c_evidence": [
+        "OutputFcn line 1128",
+        "UpdateFcn line 1138",
+        "Feedback probes lines 854-858"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,24)=S(76) (max_vds_b)",
+      "annotation_matched": true,
+      "column": 37,
+      "csv_header": "signal_37",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,24)=S(76) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 25,
+      "vector_width": 34,
+      "expression": "S(77)",
+      "signal_name": "Startup_SR.output[7][25] S(77)",
+      "label": "min_load_scaled_after_watch_step",
+      "meaning": "Initialized 999; for t>=P(67)=Watch_step tracks fmin(S(77), j2) with j2=IN(6)*P(113) (IN6=Load current, P113=R_o).",
+      "c_evidence": [
+        "OutputFcn line 1128",
+        "StartFcn line 1092",
+        "UpdateFcn line 1139",
+        "Parameters list line 1027"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,25)=S(77) (min_load_scaled_after_watch_step)",
+      "annotation_matched": true,
+      "column": 38,
+      "csv_header": "signal_38",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_nonzero",
+        "start": 999.0,
+        "second": 999.0,
+        "last": 999.0,
+        "min": 999.0,
+        "max": 999.0,
+        "distinct_count": 1
+      },
+      "confidence": "CONFIRMED_STRUCTURAL_AND_VALUE",
+      "evidence": [
+        "OutputFcn OutputSignal(7,25)=S(77) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "Value corroboration: expected constant 999.0; CSV (9g) start=999.0, second=999.0, last=999.0; summary full precision start=999.0, end=999.0 -> match",
+        "Derived from model: StartFcn line 1092 S(77)=999; UpdateFcn line 1139 only updates S(77) when t>=P(67)=Watch_step (0.471 s), outside 0-0.2 ms"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 26,
+      "vector_width": 34,
+      "expression": "S(78)",
+      "signal_name": "Startup_SR.output[7][26] S(78)",
+      "label": "max_load_scaled_after_watch_step",
+      "meaning": "For t>=P(67)=Watch_step tracks fmax(S(78), j2) with j2=IN(6)*P(113).",
+      "c_evidence": [
+        "OutputFcn line 1128",
+        "UpdateFcn line 1139"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,26)=S(78) (max_load_scaled_after_watch_step)",
+      "annotation_matched": true,
+      "column": 39,
+      "csv_header": "signal_39",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,26)=S(78) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 27,
+      "vector_width": 34,
+      "expression": "S(79)",
+      "signal_name": "Startup_SR.output[7][27] S(79)",
+      "label": "copy_of_s72_period_state",
+      "meaning": "S(79)=S(72) each tick; StartFcn sets S(72)=P(85)=Rmx=323 (latched/period state).",
+      "c_evidence": [
+        "OutputFcn line 1128",
+        "StartFcn line 1094",
+        "UpdateFcn line 1140"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,27)=S(79) (copy_of_s72_period_state)",
+      "annotation_matched": true,
+      "column": 40,
+      "csv_header": "signal_40",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "single_step_at_index_1",
+        "start": 0.0,
+        "second": 323.0,
+        "last": 323.0,
+        "min": 0.0,
+        "max": 323.0,
+        "distinct_count": 2
+      },
+      "confidence": "CONFIRMED_STRUCTURAL_AND_VALUE",
+      "evidence": [
+        "OutputFcn OutputSignal(7,27)=S(79) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "Value corroboration: expected 0.0 -> 323.0 at index 1; CSV (9g) start=0.0, second=323.0, last=323.0; summary full precision start=0.0, end=323.0 -> match",
+        "Derived from model: StartFcn S(72)=P(85)=Rmx=323; UpdateFcn line 1140 S(79)=S(72) each tick -> first output sample 0, then 323"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 28,
+      "vector_width": 34,
+      "expression": "S(80)",
+      "signal_name": "Startup_SR.output[7][28] S(80)",
+      "label": "copy_of_s67_sr_a_reduced_drive_latch",
+      "meaning": "S(80)=S(67) each tick; S(67) is the SR_A reduced-drive latch (k=0).",
+      "c_evidence": [
+        "OutputFcn line 1128",
+        "UpdateFcn lines 1140, 1296, 1300"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,28)=S(80) (copy_of_s67_sr_a_reduced_drive_latch)",
+      "annotation_matched": true,
+      "column": 41,
+      "csv_header": "signal_41",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,28)=S(80) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 29,
+      "vector_width": 34,
+      "expression": "S(81)",
+      "signal_name": "Startup_SR.output[7][29] S(81)",
+      "label": "copy_of_s68_sr_b_reduced_drive_latch",
+      "meaning": "S(81)=S(68) each tick; S(68) is the SR_B reduced-drive latch (k=1).",
+      "c_evidence": [
+        "OutputFcn line 1128",
+        "UpdateFcn lines 1140, 1296"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,29)=S(81) (copy_of_s68_sr_b_reduced_drive_latch)",
+      "annotation_matched": true,
+      "column": 42,
+      "csv_header": "signal_42",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,29)=S(81) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 30,
+      "vector_width": 34,
+      "expression": "S(82)",
+      "signal_name": "Startup_SR.output[7][30] S(82)",
+      "label": "min_vds_ab",
+      "meaning": "Initialized 999; S(82)=fmin(S(82), fmin(IN(4),IN(5))) (running min of the two SR Vds inputs).",
+      "c_evidence": [
+        "OutputFcn line 1128",
+        "StartFcn line 1093",
+        "UpdateFcn line 1141"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,30)=S(82) (min_vds_ab)",
+      "annotation_matched": true,
+      "column": 43,
+      "csv_header": "signal_43",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "single_step_at_index_1",
+        "start": 999.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 999.0,
+        "distinct_count": 2
+      },
+      "confidence": "CONFIRMED_STRUCTURAL_AND_VALUE",
+      "evidence": [
+        "OutputFcn OutputSignal(7,30)=S(82) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "Value corroboration: expected 999.0 -> 0.0 at index 1; CSV (9g) start=999.0, second=0.0, last=0.0; summary full precision start=999.0, end=0.0 -> match",
+        "Derived from model: StartFcn line 1093 S(82)=999; UpdateFcn line 1141 S(82)=fmin(999,fmin(IN(4),IN(5)))=0 with zero inputs"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 31,
+      "vector_width": 34,
+      "expression": "S(83)",
+      "signal_name": "Startup_SR.output[7][31] S(83)",
+      "label": "adc_measurement_state",
+      "meaning": "S(83)=meas assigned only in the Ctl>=0.5 digital-PFM branch; initial 0.",
+      "c_evidence": [
+        "OutputFcn line 1128",
+        "UpdateFcn line 1238"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,31)=S(83) (adc_measurement_state)",
+      "annotation_matched": true,
+      "column": 44,
+      "csv_header": "signal_44",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,31)=S(83) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 32,
+      "vector_width": 34,
+      "expression": "S(84)",
+      "signal_name": "Startup_SR.output[7][32] S(84)",
+      "label": "not_locked_flag",
+      "meaning": "S(84)=!LOCK each tick.",
+      "c_evidence": [
+        "OutputFcn line 1128",
+        "UpdateFcn line 1142"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,32)=S(84) (not_locked_flag)",
+      "annotation_matched": true,
+      "column": 45,
+      "csv_header": "signal_45",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "single_step_at_index_1",
+        "start": 0.0,
+        "second": 1.0,
+        "last": 1.0,
+        "min": 0.0,
+        "max": 1.0,
+        "distinct_count": 2
+      },
+      "confidence": "CONFIRMED_STRUCTURAL_AND_VALUE",
+      "evidence": [
+        "OutputFcn OutputSignal(7,32)=S(84) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "Value corroboration: expected 0.0 -> 1.0 at index 1; CSV (9g) start=0.0, second=1.0, last=1.0; summary full precision start=0.0, end=1.0 -> match",
+        "Derived from model: S(84) starts 0; UpdateFcn line 1142 S(84)=!LOCK=1 (LOCK remains 0 at cold start)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "CScript",
+      "source_component": "Startup_SR",
+      "source_type": "CScript",
+      "source_port": 7,
+      "schematic_terminal": 9,
+      "vector_index": 33,
+      "vector_width": 34,
+      "expression": "S(85)",
+      "signal_name": "Startup_SR.output[7][33] S(85)",
+      "label": "copy_of_s50_vdet",
+      "meaning": "S(85)=S(50) (VDET copy) each tick.",
+      "c_evidence": [
+        "OutputFcn line 1128",
+        "UpdateFcn line 1142"
+      ],
+      "description": "CScript Startup_SR OutputFcn OutputSignal(7,33)=S(85) (copy_of_s50_vdet)",
+      "annotation_matched": true,
+      "column": 46,
+      "csv_header": "signal_46",
+      "output_index": 2,
+      "output_component": "Logic",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "OutputFcn OutputSignal(7,33)=S(85) (CScript Startup_SR, OutputFcn lines 1106-1131)",
+        "Startup_SR terminal 9 -> Logic (Output Index 2); port 7 width 34 -> columns 13-46",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          958,
+          976
+        ],
+        "connection": [
+          3638,
+          3644
+        ],
+        "csrc_outputfcn": [
+          1106,
+          1131
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "ThermalInputs",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 1,
+      "probe_signal_index": 1,
+      "probe_component": "R_in",
+      "probe_path": "",
+      "probe_signal": "Resistor current",
+      "probe_line": 2454,
+      "expression": "R_in :: \"Resistor current\"",
+      "signal_name": "R_in.Resistor current",
+      "label": "R_in.Resistor current",
+      "description": "PlecsProbe ThermalInputs probe 1: component R_in, signal 'Resistor current'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 47,
+      "csv_header": "signal_47",
+      "output_index": 3,
+      "output_component": "Thermal",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe ThermalInputs probe 1 (model line 2454): R_in :: 'Resistor current'",
+        "ThermalInputs[1] -> Thermal[1] (model line 3059); Output Index 3 -> columns 47-53",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          2490,
+          2508
+        ],
+        "connection": [
+          3059,
+          3065
+        ],
+        "probe": [
+          2454,
+          2458
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "ThermalInputs",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 2,
+      "probe_signal_index": 1,
+      "probe_component": "Cin_bus",
+      "probe_path": "",
+      "probe_signal": "Capacitor voltage",
+      "probe_line": 2459,
+      "expression": "Cin_bus :: \"Capacitor voltage\"",
+      "signal_name": "Cin_bus.Capacitor voltage",
+      "label": "Cin_bus.Capacitor voltage",
+      "description": "PlecsProbe ThermalInputs probe 2: component Cin_bus, signal 'Capacitor voltage'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 48,
+      "csv_header": "signal_48",
+      "output_index": 3,
+      "output_component": "Thermal",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe ThermalInputs probe 2 (model line 2459): Cin_bus :: 'Capacitor voltage'",
+        "ThermalInputs[1] -> Thermal[1] (model line 3059); Output Index 3 -> columns 47-53",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          2490,
+          2508
+        ],
+        "connection": [
+          3059,
+          3065
+        ],
+        "probe": [
+          2459,
+          2463
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "ThermalInputs",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 3,
+      "probe_signal_index": 1,
+      "probe_component": "R_ESR",
+      "probe_path": "",
+      "probe_signal": "Resistor current",
+      "probe_line": 2464,
+      "expression": "R_ESR :: \"Resistor current\"",
+      "signal_name": "R_ESR.Resistor current",
+      "label": "R_ESR.Resistor current",
+      "description": "PlecsProbe ThermalInputs probe 3: component R_ESR, signal 'Resistor current'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 49,
+      "csv_header": "signal_49",
+      "output_index": 3,
+      "output_component": "Thermal",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe ThermalInputs probe 3 (model line 2464): R_ESR :: 'Resistor current'",
+        "ThermalInputs[1] -> Thermal[1] (model line 3059); Output Index 3 -> columns 47-53",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          2490,
+          2508
+        ],
+        "connection": [
+          3059,
+          3065
+        ],
+        "probe": [
+          2464,
+          2468
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "ThermalInputs",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 4,
+      "probe_signal_index": 1,
+      "probe_component": "R106_ESR",
+      "probe_path": "",
+      "probe_signal": "Resistor current",
+      "probe_line": 2469,
+      "expression": "R106_ESR :: \"Resistor current\"",
+      "signal_name": "R106_ESR.Resistor current",
+      "label": "R106_ESR.Resistor current",
+      "description": "PlecsProbe ThermalInputs probe 4: component R106_ESR, signal 'Resistor current'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 50,
+      "csv_header": "signal_50",
+      "output_index": 3,
+      "output_component": "Thermal",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe ThermalInputs probe 4 (model line 2469): R106_ESR :: 'Resistor current'",
+        "ThermalInputs[1] -> Thermal[1] (model line 3059); Output Index 3 -> columns 47-53",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          2490,
+          2508
+        ],
+        "connection": [
+          3059,
+          3065
+        ],
+        "probe": [
+          2469,
+          2473
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "ThermalInputs",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 5,
+      "probe_signal_index": 1,
+      "probe_component": "Cdamp",
+      "probe_path": "",
+      "probe_signal": "Capacitor voltage",
+      "probe_line": 2474,
+      "expression": "Cdamp :: \"Capacitor voltage\"",
+      "signal_name": "Cdamp.Capacitor voltage",
+      "label": "Cdamp.Capacitor voltage",
+      "description": "PlecsProbe ThermalInputs probe 5: component Cdamp, signal 'Capacitor voltage'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 51,
+      "csv_header": "signal_51",
+      "output_index": 3,
+      "output_component": "Thermal",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe ThermalInputs probe 5 (model line 2474): Cdamp :: 'Capacitor voltage'",
+        "ThermalInputs[1] -> Thermal[1] (model line 3059); Output Index 3 -> columns 47-53",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          2490,
+          2508
+        ],
+        "connection": [
+          3059,
+          3065
+        ],
+        "probe": [
+          2474,
+          2478
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "ThermalInputs",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 6,
+      "probe_signal_index": 1,
+      "probe_component": "Load",
+      "probe_path": "",
+      "probe_signal": "Resistor voltage",
+      "probe_line": 2479,
+      "expression": "Load :: \"Resistor voltage\"",
+      "signal_name": "Load.Resistor voltage",
+      "label": "Load.Resistor voltage",
+      "description": "PlecsProbe ThermalInputs probe 6: component Load, signal 'Resistor voltage'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 52,
+      "csv_header": "signal_52",
+      "output_index": 3,
+      "output_component": "Thermal",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe ThermalInputs probe 6 (model line 2479): Load :: 'Resistor voltage'",
+        "ThermalInputs[1] -> Thermal[1] (model line 3059); Output Index 3 -> columns 47-53",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          2490,
+          2508
+        ],
+        "connection": [
+          3059,
+          3065
+        ],
+        "probe": [
+          2479,
+          2483
+        ]
+      }
+    },
+    {
+      "source_kind": "PlecsProbe",
+      "source_component": "ThermalInputs",
+      "source_type": "PlecsProbe",
+      "source_port": 1,
+      "probe_index": 7,
+      "probe_signal_index": 1,
+      "probe_component": "Load",
+      "probe_path": "",
+      "probe_signal": "Resistor current",
+      "probe_line": 2484,
+      "expression": "Load :: \"Resistor current\"",
+      "signal_name": "Load.Resistor current",
+      "label": "Load.Resistor current",
+      "description": "PlecsProbe ThermalInputs probe 7: component Load, signal 'Resistor current'",
+      "c_evidence": [],
+      "annotation_matched": false,
+      "column": 53,
+      "csv_header": "signal_53",
+      "output_index": 3,
+      "output_component": "Thermal",
+      "observed_v017": {
+        "pattern": "constant_zero",
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "distinct_count": 1
+      },
+      "confidence": "STRUCTURAL_ORDER_ZERO_CONSISTENT",
+      "evidence": [
+        "PlecsProbe ThermalInputs probe 7 (model line 2484): Load :: 'Resistor current'",
+        "ThermalInputs[1] -> Thermal[1] (model line 3059); Output Index 3 -> columns 47-53",
+        "CSV 0-0.2 ms: constant 0.0 across all rows (consistent with cold-start zero states, bus ramp 0 before Bus_Td=8.522857 ms and drive disabled before Pdel=3.222857 ms; identical zeros do not independently distinguish this lane)"
+      ],
+      "source_lines": {
+        "output_component": [
+          2490,
+          2508
+        ],
+        "connection": [
+          3059,
+          3065
+        ],
+        "probe": [
+          2484,
+          2488
+        ]
+      }
+    }
+  ],
+  "startup_first_tick_derivation_v018": {
+    "available": true,
+    "logic_port": 7,
+    "first_tick_time_s": 5e-09,
+    "inputs_assumed_zero": true,
+    "inputs_zero_justification": "V_dc driven by bus ramp OutputSignal(8,0)=0 for t<Bus_Td=8.522857 ms; gate drive disabled for t<Pdel=3.222857 ms; window 0-0.2 ms",
+    "guards": {
+      "Ctl_is_0": true,
+      "labHot_is_0": true,
+      "V_DC_in_start_lock_window_42p8_to_52p8": true,
+      "T_tick_lt_Pdel": true,
+      "T_tick_lt_Bus_Td": true,
+      "T_tick_lt_Watch_steady": true,
+      "T_tick_lt_Watch_step": true,
+      "V_DC_gt_Vinitial": true
+    },
+    "intermediate": {
+      "DT_s": 5e-09,
+      "ss": 1.2,
+      "irt": 0.001388888888888889,
+      "F_raw_hz": 207363.86837142514,
+      "F_post_hz": 207363.86837142514,
+      "F_start_hz": 155000.0,
+      "burst": 0,
+      "OPTO": 0.0
+    },
+    "expectations_by_logic_index": {
+      "4": {
+        "pattern": "single_step_at_index_1",
+        "start": 1.55,
+        "post": 2.0736386837142513,
+        "derivation": "StartFcn F=FMX=f_max -> F/1e5; first Ctl=0 UpdateFcn tick (v=ir=IN*=0) -> F=207363.86837142514 Hz -> F/1e5=2.0736386837142513"
+      },
+      "6": {
+        "pattern": "single_step_at_index_1",
+        "start": 0.0,
+        "post": 12.109182537414966,
+        "derivation": "StartFcn REF=STARTV=P(15)=C_v_init -> 0; Ctl=0 UpdateFcn branch line 1207 REF=VSET=P(2)=V_set"
+      },
+      "21": {
+        "pattern": "constant_nonzero",
+        "start": 999.0,
+        "post": 999.0,
+        "derivation": "StartFcn line 1092 S(73)=999; UpdateFcn line 1137 only updates S(73) when t>=P(66)=Watch_steady (0.474 s), outside 0-0.2 ms"
+      },
+      "25": {
+        "pattern": "constant_nonzero",
+        "start": 999.0,
+        "post": 999.0,
+        "derivation": "StartFcn line 1092 S(77)=999; UpdateFcn line 1139 only updates S(77) when t>=P(67)=Watch_step (0.471 s), outside 0-0.2 ms"
+      },
+      "27": {
+        "pattern": "single_step_at_index_1",
+        "start": 0.0,
+        "post": 323.0,
+        "derivation": "StartFcn S(72)=P(85)=Rmx=323; UpdateFcn line 1140 S(79)=S(72) each tick -> first output sample 0, then 323"
+      },
+      "30": {
+        "pattern": "single_step_at_index_1",
+        "start": 999.0,
+        "post": 0.0,
+        "derivation": "StartFcn line 1093 S(82)=999; UpdateFcn line 1141 S(82)=fmin(999,fmin(IN(4),IN(5)))=0 with zero inputs"
+      },
+      "32": {
+        "pattern": "single_step_at_index_1",
+        "start": 0.0,
+        "post": 1.0,
+        "derivation": "S(84) starts 0; UpdateFcn line 1142 S(84)=!LOCK=1 (LOCK remains 0 at cold start)"
+      }
+    }
+  },
+  "parameter_bindings_checked": [
+    {
+      "index": 4,
+      "name": "f_max",
+      "value": 155000.0
+    },
+    {
+      "index": 6,
+      "name": "I_trip",
+      "value": 8.903380526213448
+    },
+    {
+      "index": 54,
+      "name": "Bus_Tr",
+      "value": 0.09984
+    },
+    {
+      "index": 55,
+      "name": "Bus_Td",
+      "value": 0.008522857142857143
+    },
+    {
+      "index": 56,
+      "name": "Vinitial",
+      "value": 0.0
+    },
+    {
+      "index": 66,
+      "name": "Watch_steady",
+      "value": 0.474
+    },
+    {
+      "index": 67,
+      "name": "Watch_step",
+      "value": 0.471
+    },
+    {
+      "index": 85,
+      "name": "Rmx",
+      "value": 323.0
+    },
+    {
+      "index": 87,
+      "name": "BMhi",
+      "value": 350000.0
+    },
+    {
+      "index": 89,
+      "name": "Pdel",
+      "value": 0.003222857142857143
+    },
+    {
+      "index": 113,
+      "name": "R_o",
+      "value": 1.425
+    }
+  ],
+  "value_corroboration": [
+    {
+      "column": 17,
+      "csv_header": "signal_17",
+      "signal_name": "Startup_SR.output[7][4] F/1e5",
+      "expression": "F/1e5",
+      "logic_index": 4,
+      "expected_pattern": "single_step_at_index_1",
+      "expected_start": 1.55,
+      "expected_post": 2.0736386837142513,
+      "observed_csv_start": 1.55,
+      "observed_csv_second": 2.07363868,
+      "observed_csv_last": 2.07363868,
+      "observed_summary_start": 1.55,
+      "observed_summary_end": 2.0736386837142513,
+      "match_csv_9g": true,
+      "match_summary_full_precision": true,
+      "matched": true,
+      "derivation": "StartFcn F=FMX=f_max -> F/1e5; first Ctl=0 UpdateFcn tick (v=ir=IN*=0) -> F=207363.86837142514 Hz -> F/1e5=2.0736386837142513",
+      "plot_ref": "artifacts/plecs_live/llc16k_waveforms_local_v017.csv"
+    },
+    {
+      "column": 19,
+      "csv_header": "signal_19",
+      "signal_name": "Startup_SR.output[7][6] REF",
+      "expression": "REF",
+      "logic_index": 6,
+      "expected_pattern": "single_step_at_index_1",
+      "expected_start": 0.0,
+      "expected_post": 12.109182537414966,
+      "observed_csv_start": 0.0,
+      "observed_csv_second": 12.1091825,
+      "observed_csv_last": 12.1091825,
+      "observed_summary_start": 0.0,
+      "observed_summary_end": 12.109182537414966,
+      "match_csv_9g": true,
+      "match_summary_full_precision": true,
+      "matched": true,
+      "derivation": "StartFcn REF=STARTV=P(15)=C_v_init -> 0; Ctl=0 UpdateFcn branch line 1207 REF=VSET=P(2)=V_set",
+      "plot_ref": "artifacts/plecs_live/llc16k_waveforms_local_v017.csv"
+    },
+    {
+      "column": 34,
+      "csv_header": "signal_34",
+      "signal_name": "Startup_SR.output[7][21] S(73)",
+      "expression": "S(73)",
+      "logic_index": 21,
+      "expected_pattern": "constant_nonzero",
+      "expected_start": 999.0,
+      "expected_post": 999.0,
+      "observed_csv_start": 999.0,
+      "observed_csv_second": 999.0,
+      "observed_csv_last": 999.0,
+      "observed_summary_start": 999.0,
+      "observed_summary_end": 999.0,
+      "match_csv_9g": true,
+      "match_summary_full_precision": true,
+      "matched": true,
+      "derivation": "StartFcn line 1092 S(73)=999; UpdateFcn line 1137 only updates S(73) when t>=P(66)=Watch_steady (0.474 s), outside 0-0.2 ms",
+      "plot_ref": "artifacts/plecs_live/llc16k_waveforms_local_v017.csv"
+    },
+    {
+      "column": 38,
+      "csv_header": "signal_38",
+      "signal_name": "Startup_SR.output[7][25] S(77)",
+      "expression": "S(77)",
+      "logic_index": 25,
+      "expected_pattern": "constant_nonzero",
+      "expected_start": 999.0,
+      "expected_post": 999.0,
+      "observed_csv_start": 999.0,
+      "observed_csv_second": 999.0,
+      "observed_csv_last": 999.0,
+      "observed_summary_start": 999.0,
+      "observed_summary_end": 999.0,
+      "match_csv_9g": true,
+      "match_summary_full_precision": true,
+      "matched": true,
+      "derivation": "StartFcn line 1092 S(77)=999; UpdateFcn line 1139 only updates S(77) when t>=P(67)=Watch_step (0.471 s), outside 0-0.2 ms",
+      "plot_ref": "artifacts/plecs_live/llc16k_waveforms_local_v017.csv"
+    },
+    {
+      "column": 40,
+      "csv_header": "signal_40",
+      "signal_name": "Startup_SR.output[7][27] S(79)",
+      "expression": "S(79)",
+      "logic_index": 27,
+      "expected_pattern": "single_step_at_index_1",
+      "expected_start": 0.0,
+      "expected_post": 323.0,
+      "observed_csv_start": 0.0,
+      "observed_csv_second": 323.0,
+      "observed_csv_last": 323.0,
+      "observed_summary_start": 0.0,
+      "observed_summary_end": 323.0,
+      "match_csv_9g": true,
+      "match_summary_full_precision": true,
+      "matched": true,
+      "derivation": "StartFcn S(72)=P(85)=Rmx=323; UpdateFcn line 1140 S(79)=S(72) each tick -> first output sample 0, then 323",
+      "plot_ref": "artifacts/plecs_live/llc16k_waveforms_local_v017.csv"
+    },
+    {
+      "column": 43,
+      "csv_header": "signal_43",
+      "signal_name": "Startup_SR.output[7][30] S(82)",
+      "expression": "S(82)",
+      "logic_index": 30,
+      "expected_pattern": "single_step_at_index_1",
+      "expected_start": 999.0,
+      "expected_post": 0.0,
+      "observed_csv_start": 999.0,
+      "observed_csv_second": 0.0,
+      "observed_csv_last": 0.0,
+      "observed_summary_start": 999.0,
+      "observed_summary_end": 0.0,
+      "match_csv_9g": true,
+      "match_summary_full_precision": true,
+      "matched": true,
+      "derivation": "StartFcn line 1093 S(82)=999; UpdateFcn line 1141 S(82)=fmin(999,fmin(IN(4),IN(5)))=0 with zero inputs",
+      "plot_ref": "artifacts/plecs_live/llc16k_waveforms_local_v017.csv"
+    },
+    {
+      "column": 45,
+      "csv_header": "signal_45",
+      "signal_name": "Startup_SR.output[7][32] S(84)",
+      "expression": "S(84)",
+      "logic_index": 32,
+      "expected_pattern": "single_step_at_index_1",
+      "expected_start": 0.0,
+      "expected_post": 1.0,
+      "observed_csv_start": 0.0,
+      "observed_csv_second": 1.0,
+      "observed_csv_last": 1.0,
+      "observed_summary_start": 0.0,
+      "observed_summary_end": 1.0,
+      "match_csv_9g": true,
+      "match_summary_full_precision": true,
+      "matched": true,
+      "derivation": "S(84) starts 0; UpdateFcn line 1142 S(84)=!LOCK=1 (LOCK remains 0 at cold start)",
+      "plot_ref": "artifacts/plecs_live/llc16k_waveforms_local_v017.csv"
+    }
+  ],
+  "waveform_v017_analysis": {
+    "rows": 1001,
+    "columns": 54,
+    "signal_columns": 53,
+    "header_ok": true,
+    "time_first_s": 0.0,
+    "time_last_s": 0.0002,
+    "time_monotonic_non_decreasing": true,
+    "time_step_min_s": 1.9999999999997776e-07,
+    "time_step_max_s": 2.0000000000000486e-07,
+    "patterns": {
+      "constant_zero": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        18,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        35,
+        36,
+        37,
+        39,
+        41,
+        42,
+        44,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53
+      ],
+      "constant_nonzero": [
+        {
+          "column": 34,
+          "value": 999.0
+        },
+        {
+          "column": 38,
+          "value": 999.0
+        }
+      ],
+      "single_step_at_index_1": [
+        {
+          "column": 17,
+          "start": 1.55,
+          "second": 2.07363868,
+          "last": 2.07363868
+        },
+        {
+          "column": 19,
+          "start": 0.0,
+          "second": 12.1091825,
+          "last": 12.1091825
+        },
+        {
+          "column": 40,
+          "start": 0.0,
+          "second": 323.0,
+          "last": 323.0
+        },
+        {
+          "column": 43,
+          "start": 999.0,
+          "second": 0.0,
+          "last": 0.0
+        },
+        {
+          "column": 45,
+          "start": 0.0,
+          "second": 1.0,
+          "last": 1.0
+        }
+      ],
+      "varying": []
+    },
+    "pattern_counts": {
+      "constant_zero": 46,
+      "constant_nonzero": 2,
+      "single_step_at_index_1": 5,
+      "varying": 0
+    },
+    "per_column": [
+      {
+        "column": 1,
+        "signal": "signal_1",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 2,
+        "signal": "signal_2",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 3,
+        "signal": "signal_3",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 4,
+        "signal": "signal_4",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 5,
+        "signal": "signal_5",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 6,
+        "signal": "signal_6",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 7,
+        "signal": "signal_7",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 8,
+        "signal": "signal_8",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 9,
+        "signal": "signal_9",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 10,
+        "signal": "signal_10",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 11,
+        "signal": "signal_11",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 12,
+        "signal": "signal_12",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 13,
+        "signal": "signal_13",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 14,
+        "signal": "signal_14",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 15,
+        "signal": "signal_15",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 16,
+        "signal": "signal_16",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 17,
+        "signal": "signal_17",
+        "pattern": "single_step_at_index_1",
+        "distinct_count": 2,
+        "distinct_values": [
+          1.55,
+          2.07363868
+        ],
+        "start": 1.55,
+        "second": 2.07363868,
+        "last": 2.07363868,
+        "min": 1.55,
+        "max": 2.07363868
+      },
+      {
+        "column": 18,
+        "signal": "signal_18",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 19,
+        "signal": "signal_19",
+        "pattern": "single_step_at_index_1",
+        "distinct_count": 2,
+        "distinct_values": [
+          0.0,
+          12.1091825
+        ],
+        "start": 0.0,
+        "second": 12.1091825,
+        "last": 12.1091825,
+        "min": 0.0,
+        "max": 12.1091825
+      },
+      {
+        "column": 20,
+        "signal": "signal_20",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 21,
+        "signal": "signal_21",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 22,
+        "signal": "signal_22",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 23,
+        "signal": "signal_23",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 24,
+        "signal": "signal_24",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 25,
+        "signal": "signal_25",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 26,
+        "signal": "signal_26",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 27,
+        "signal": "signal_27",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 28,
+        "signal": "signal_28",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 29,
+        "signal": "signal_29",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 30,
+        "signal": "signal_30",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 31,
+        "signal": "signal_31",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 32,
+        "signal": "signal_32",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 33,
+        "signal": "signal_33",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 34,
+        "signal": "signal_34",
+        "pattern": "constant_nonzero",
+        "distinct_count": 1,
+        "distinct_values": [
+          999.0
+        ],
+        "start": 999.0,
+        "second": 999.0,
+        "last": 999.0,
+        "min": 999.0,
+        "max": 999.0
+      },
+      {
+        "column": 35,
+        "signal": "signal_35",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 36,
+        "signal": "signal_36",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 37,
+        "signal": "signal_37",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 38,
+        "signal": "signal_38",
+        "pattern": "constant_nonzero",
+        "distinct_count": 1,
+        "distinct_values": [
+          999.0
+        ],
+        "start": 999.0,
+        "second": 999.0,
+        "last": 999.0,
+        "min": 999.0,
+        "max": 999.0
+      },
+      {
+        "column": 39,
+        "signal": "signal_39",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 40,
+        "signal": "signal_40",
+        "pattern": "single_step_at_index_1",
+        "distinct_count": 2,
+        "distinct_values": [
+          0.0,
+          323.0
+        ],
+        "start": 0.0,
+        "second": 323.0,
+        "last": 323.0,
+        "min": 0.0,
+        "max": 323.0
+      },
+      {
+        "column": 41,
+        "signal": "signal_41",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 42,
+        "signal": "signal_42",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 43,
+        "signal": "signal_43",
+        "pattern": "single_step_at_index_1",
+        "distinct_count": 2,
+        "distinct_values": [
+          0.0,
+          999.0
+        ],
+        "start": 999.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 999.0
+      },
+      {
+        "column": 44,
+        "signal": "signal_44",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 45,
+        "signal": "signal_45",
+        "pattern": "single_step_at_index_1",
+        "distinct_count": 2,
+        "distinct_values": [
+          0.0,
+          1.0
+        ],
+        "start": 0.0,
+        "second": 1.0,
+        "last": 1.0,
+        "min": 0.0,
+        "max": 1.0
+      },
+      {
+        "column": 46,
+        "signal": "signal_46",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 47,
+        "signal": "signal_47",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 48,
+        "signal": "signal_48",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 49,
+        "signal": "signal_49",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 50,
+        "signal": "signal_50",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 51,
+        "signal": "signal_51",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 52,
+        "signal": "signal_52",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      {
+        "column": 53,
+        "signal": "signal_53",
+        "pattern": "constant_zero",
+        "distinct_count": 1,
+        "distinct_values": [
+          0.0
+        ],
+        "start": 0.0,
+        "second": 0.0,
+        "last": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    ]
+  },
+  "limitations": [
+    "No new PLECS run or RPC call was performed; this mapping is derived from the read-only model text, the V0.1.3 structure JSON and the recorded V0.1.7 CSV/summary.",
+    "7 of 53 columns are independently corroborated by exact numeric agreement (columns 17, 19, 34, 38, 40, 43, 45); the other 46 columns are structurally mapped and all-zero in the 0-0.2 ms window, so their identity rests on the same ordering rules (Output Index concatenation, probe entry order, OutputFcn lane index) rather than on distinct values.",
+    "The ordering convention (Output Index 1->3 concatenation; PlecsProbe output vector in Probe entry order; CScript output terminal order = OutputFcn port order) is inferred from the model file and confirmed empirically at the block offsets and 7 distinctive lanes; no PLECS documentation or named-output RPC was queried in this read-only round.",
+    "The 0.2 ms window starts at cold start and ends long before drive enable (Pdel=3.222857 ms) and bus ramp start (Bus_Td=8.522857 ms); 46 zero columns are a consequence of that truncated window, not a statement about steady state or model behavior later in the run.",
+    "The V0.1.7 waveforms remain UNVERIFIED for convergence, steady state, energy balance and accuracy; this mapping does not interpret any column as a physical rating or design result. Hardware remains NOT_RELEASED."
+  ],
+  "follow_up_to_confirm_zero_columns_if_required": [
+    "Read-only: if PLECS exposes named model outputs through an approved read-only query/exporter for a uniquely renamed temporary copy, compare the exported name list with this 53-row table (not executed here).",
+    "With separate explicit authorization: a bounded later window that crosses Pdel=3.222857 ms and Bus_Td=8.522857 ms would make additional lanes non-zero and independently checkable; it remains a partial window unless full-run validation criteria are met.",
+    "With separate explicit authorization: a temporary-copy channel-ID experiment (writing distinct marker values to selected probe/signal lanes) could resolve all 53 lanes; it modifies only a temp copy and is not a model-validity run.",
+    "No registry/preferences/process changes, no source-model edits and no RPC are authorized or required for the present static mapping."
+  ]
+}

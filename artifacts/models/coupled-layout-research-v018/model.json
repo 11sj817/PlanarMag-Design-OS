@@ -1,0 +1,146 @@
+{
+  "schema": "coupled_layout_research_candidate_v018_model",
+  "schema_version": "1.0",
+  "candidate_id": "coupled-layout-research-v018",
+  "model_name": "ridge_linear_3factor_alpha1",
+  "status": "UNVERIFIED_RESEARCH_ONLY",
+  "hardware_status": "NOT_RELEASED",
+  "research_only": true,
+  "promotion_eligible": false,
+  "db_registered": false,
+  "model_format": "json_linear_coefficients_no_pickle",
+  "pickle_or_joblib_used": false,
+  "model_type": "standardized_ridge_linear",
+  "alpha": 1.0,
+  "n_effective_parameters": 4,
+  "feature_names": [
+    "pattern_staggered",
+    "col_row_ratio",
+    "pitch_mm"
+  ],
+  "feature_units": {
+    "pattern_staggered": "1",
+    "col_row_ratio": "1",
+    "pitch_mm": "mm"
+  },
+  "feature_definitions": {
+    "pattern_staggered": "1.0 if design.pattern == 'staggered' else 0.0 (0.0 for 'rect')",
+    "col_row_ratio": "design.n_cols / design.n_rows (0.80 for r5c4, 1.25 for r4c5)",
+    "pitch_mm": "design.pitch_x_mm (domain requires pitch_x_mm == pitch_y_mm)"
+  },
+  "target_names": [
+    "geometry_factor_total",
+    "sharing_factor",
+    "p_total_w_at_1a_20c",
+    "p_barrel_w_at_1a_20c"
+  ],
+  "scaler": {
+    "mean": [
+      0.5,
+      1.0250000000000004,
+      1.2
+    ],
+    "scale": [
+      0.5,
+      0.22499999999999995,
+      0.16329931618554516
+    ]
+  },
+  "intercept": {
+    "geometry_factor_total": 1.2273165644276094,
+    "sharing_factor": 1.3459188371388346,
+    "p_total_w_at_1a_20c": 0.0003453337779973342,
+    "p_barrel_w_at_1a_20c": 7.272318273876425e-05
+  },
+  "coefficients_scaled": {
+    "geometry_factor_total": [
+      0.028722323993190788,
+      0.03511046274169356,
+      0.016284777988020586
+    ],
+    "sharing_factor": [
+      0.009120135257355182,
+      0.04888122286108194,
+      0.060877202983888504
+    ],
+    "p_total_w_at_1a_20c": [
+      8.08168727198589e-06,
+      9.879137214674852e-06,
+      4.5820972921307595e-06
+    ],
+    "p_barrel_w_at_1a_20c": [
+      4.927825100741717e-07,
+      2.641168252150145e-06,
+      3.2893394720839745e-06
+    ]
+  },
+  "ideal_resistances_ohm": {
+    "r_sheet_ideal_ohm": 0.00022734065934065936,
+    "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+    "r_total_ideal_ohm": 0.000281373027959082,
+    "single_via_r_dc_ohm": 0.0010806473723684532
+  },
+  "prediction_formula": "for each target t: pred_t = intercept[t] + sum_i coefficients_scaled[t][i] * (feature_i(design) - scaler.mean[i]) / scaler.scale[i]. Power targets satisfy pred_p_total = pred_K * r_total_ideal_ohm and pred_p_barrel = pred_S * r_barrel_ideal_ohm by construction of the 12-row fit.",
+  "applicability_domain": {
+    "domain_id": "coupled_layout_research_v018_observed_factorial_box",
+    "fixed_raw_parameters": {
+      "n_vias": 20,
+      "finished_diameter_mm": 0.3,
+      "plating_um": 25.0,
+      "barrel_length_mm": 1.6,
+      "inlet_length_mm": 3.0,
+      "pad_width_mm": 6.5,
+      "edge_margin_mm": 1.2,
+      "copper_thickness_um": 35.0,
+      "temp_c": 20.0,
+      "total_current_a": 1.0
+    },
+    "raw_parameter_abs_tol": 1e-09,
+    "observed_shapes_n_rows_n_cols": [
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        4
+      ]
+    ],
+    "observed_patterns": [
+      "rect",
+      "staggered"
+    ],
+    "observed_pitch_levels_mm": [
+      1.0,
+      1.2,
+      1.4
+    ],
+    "observed_col_row_ratio_levels": [
+      0.8,
+      1.25
+    ],
+    "feature_bounds": {
+      "pattern_staggered": [
+        0.0,
+        1.0
+      ],
+      "col_row_ratio": [
+        0.8,
+        1.25
+      ],
+      "pitch_mm": [
+        1.0,
+        1.4
+      ]
+    },
+    "pitch_x_must_equal_pitch_y": true,
+    "rule": "In-domain only for the 12 observed factorial combinations: n_vias=20; (n_rows,n_cols) in {(5,4),(4,5)}; pattern in {rect,staggered}; pitch_x_mm == pitch_y_mm in {1.0,1.2,1.4} mm; all fixed raw parameters equal to the 20 degC coupled probe values. Anything else is OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION.",
+    "observed_design_count": 12
+  },
+  "usage_restrictions": [
+    "UNVERIFIED_RESEARCH_ONLY exploratory candidate; not validated for engineering use.",
+    "No prediction is allowed when check_applicability() returns in_domain=False; fall back to real FEMM simulation.",
+    "Never mix with fixed-0 V v003 L2 DC target; never use for AC loss, thermal, 3-D, manufacturing or design release.",
+    "Hardware NOT_RELEASED."
+  ]
+}

@@ -87,3 +87,20 @@
 | `docs/reviews/v016_progress_audit.md`、`docs/reviews/analytical_modules_audit_v017.md` | 独立只读审计 V0.1.6 进度（成熟度主观约 27–32%、证据基础设施 70–75%、物理闭环 15–20%；清单 CRLF 耦合等债）与 5 个 V0.1.6 解析模块（正常域 VERIFIED、243 测试；P2/P3 边界加固项） | 只读；P2/P3（loss_budget 极端输入溢出、waveform summary CSV 越界/inf-nan、L4 默认预检非严格、LLC/thermal 边界等）未在 V0.1.7 修改，列为后续限制 |
 | `artifacts/validation/fbw_external_trends_v017.json/.md` + `artifacts/validation/maxwell_via_v016_audit.json/.md` | FBW 外部 SolidLoss 趋势（2×858 行、0.2 kHz 比值 1.091543–1.092174、1 MHz 近似重复点）；V0.1.6 Maxwell 2via 独立审计 `VERIFIED_SCOPE_OK`（46/0/0，清理对账闭环） | FBW 仅无量纲外部参考 `UNVERIFIED_EXTERNAL_REFERENCE`，不用于 PM-DOS 验证；Maxwell 审计仅简化 coupon 记录级范围 |
 | V0.1.7 仿真/模块/清理摘要 | Maxwell 100 Hz/1 kHz 准直流锚点（`UNVERIFIED_LIVE`，2.386989 mΩ，非认证 R_dc）；FEMM 400 kHz 网格/间隙、1 MHz 3 档、100°C 宽频（均 `VERIFIED_LIVE_AC` 2-D 研究 coupon）；thermal_dynamic/system_budget 示例、N=20 温度缩放；记录清理 907,641,989 B | 详见 `artifacts/V0_1_RUN_REPORT.md` §10c；所有物理结论研究级，硬件 `NOT_RELEASED` |
+
+## V0.1.8 新增（2026-12-29）
+
+| 文档 / 数据 | 内容 | 状态与限制 |
+|---|---|---|
+| `docs/research/domain_gate_general_support_v018.md` + `artifacts/models/via-coupon-kgeom-dc/domain_gate_general_support_v018.json` | 通用 joint-feature support 门禁（pattern/退化与活跃交互区间/可选严格精确单元）；P1/P2 与新退化 r1 OOD，P3/H1–H5/TEST/VERIFY2 覆盖 1.0；v003/DB 未改 | 仅离线门禁，不是模型精度提升；KI-14 仍 OPEN |
+| `docs/research/v004_candidate_v018.md` + `artifacts/models/via-coupon-kgeom-dc/v004_candidate/` | 隔离 v004 候选：18 新真实 FEMM（4 族），staggered_effective+GPR；held-out r1 max 0.256%（v003 4.585%），r3 max 1.170%（v003 1.0931%），r4 OOD 拒识；清理 8,247,729 B | `CANDIDATE_RESEARCH_ONLY`，未写主 DB/未晋级/未正式关闭 KI-14；有限样本/单网格 L2 DC |
+| `docs/research/multifamily_femm_check_v018.md` + `multifamily_femm_check_v018.json` | 10 新设计/4 族真实 FEMM 10/10 PASS；当前门禁覆盖 4/10（r2/r3_rect 域内 max 0.26%）；旧边际退化 r1 3.09–4.58% 现被拒识；清理 4,211,030 B | 观察-only、非官方 VERIFY2，不关闭 KI-14 |
+| `docs/research/ac_coupled_dataset_v018.md` + `artifacts/data_factory/ac_coupled_research_v018/` | 137 条 AC 研究记录（13 来源/56 物理 case/103 数值设置）+ 12 条耦合 N=20 DC 记录分文件；不混 L2 DC/训练 | `RESEARCH_ONLY`，非生产 AC 适配器；缺失字段 null |
+| `docs/research/coupled_layout_candidate_v018.md` + `artifacts/models/coupled-layout-research-v018/` | 12 布局 3 因子 Ridge 探索候选：K LOOCV MAPE 0.679%/LOFO 1.309%；交互/二次过拟合 LOFO 拒绝；域外 fallback | `UNVERIFIED_RESEARCH_ONLY`、未过发布门/不写主 DB；12 点无独立验证/L4 |
+| `docs/research/insulation_emc_prototype_v018.md` + `analytical/insulation_emc.py` + examples | 6 个显式输入 L0 公式（均匀场/裕量/平行板电容/双线回路/宽片回流/共模位移电流）；7 illustrative + 11 拒绝 | 教科书算术，无材料/标准默认值/合规结论；非绝缘/局放/EMC 签核 |
+| `docs/research/plecs_signal_mapping_v018.md` + `signal_mapping_v018.json` | 53/53 列结构映射（12 Measurements + 34 Startup_SR OutputFcn + 7 ThermalInputs）；7 列数值互证、46 列结构性零一致 | 只读/无 RPC/未改模型；0.2 ms 仍非稳态/UNVERIFIED |
+| `docs/research/plecs_strategy_v018.md` + `runtime_strategy_v018.json` | 0.475 s=95M ticks/≥2.375M steps；0.1–2 ms 均驱动/母线起坡前；完整窗口外推 0.6–10.5 h；建议先批准 0.1 ms 有界窗口 | `UNVERIFIED_PLANNING_ONLY`；无 RPC/新波形，G1–G8 未满足 |
+| `docs/research/curated_benchmarks_v018.md` + `curated_benchmark_points_v018.jsonl` | +10 页核点（7 新来源；实测 6/仿真 4）→累计 50 条/38 来源 | 全部 `CURATED_NOT_REPRODUCED`；含 3 条相邻 PCB 部件需 scope 区分 |
+| `docs/research/oa_benchmarks_v018.md` + `oa_benchmark_*_v018.*` | OpenAlex 8 查询、6 篇/48 条 30 字段片段（含逐行 license/caution）；11 临时文件 31,083,309 B 清理 | `UNVERIFIED_SNIPPET_NOT_CURATED`；未捕获矩阵/过孔热/EMC 实测专题 |
+| `docs/reviews/v017_progress_audit.md`、`docs/reviews/test_isolation_audit_v018.md` + JSON | V0.1.7 独立进度审计（成熟度约 28–33%；纠正 1 MHz 5.8652/PLECS 46+2+5 列）；测试隔离审计（114 模块，CRLF/清单/硬编码路径等风险） | 只读；残余 `.gitattributes`/CRLF 清单依赖等风险保留，V0.1.8 修复新模块路径与关键哈希 |
+| 其他 V0.1.8 产物 | `maxwell_via3d_dc_v018/`（BLOCKED 内存门槛 3.5–4.7GiB<5GB，无 R_dc）、`maxwell_terminal_balance_v018.json`（INSUFFICIENT/UNVERIFIED）、`maxwell_winding_core_plan_v018.json`（dry-run）、`l4_package_template_v018.*`（空白模板/无加电/真实 L4=0）、`*_hardening_v018.*`（P2/P3 软件边界） | 详见 `artifacts/V0_1_RUN_REPORT.md` §10d；硬件 `NOT_RELEASED` |

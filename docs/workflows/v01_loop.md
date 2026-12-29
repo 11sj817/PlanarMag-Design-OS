@@ -29,10 +29,10 @@ scripts/run_simulation_factory.py   -> 先归档旧状态到 artifacts/archive/<
 scripts/assess_n20_loss_budget.py   -> artifacts/benchmark-001/n20_loss_budget_assessment.json（固定 0 V 上界）
 scripts/assess_n20_coupled_loss.py  -> artifacts/benchmark-001/n20_coupled_loss_summary.json（耦合探针后处理）
 scripts/export_schemas.py           -> schemas/*
-python -m unittest discover -s tests -v -> artifacts/test_log.txt（V0.1.7：2027 项，17 项 opt-in live FEMM 按设计跳过）
+python -m unittest discover -s tests -v -> artifacts/test_log.txt（V0.1.8：2477 项，18 项 skipped）
 scripts/build_report.py             -> 动态 V01/KI（含 KI-14 门禁加固但仍 OPEN）、报告、validation、全量交付清单 SHA-256（V0.1.7 重新生成）
 scripts/audit_delivery.py           -> artifacts/validation/independent_audit.json（独立只读复算）
-scripts/run_ci_checks.py            -> 离线 CI 子集（V0.1.7：81 模块 1883 测试，GitHub Actions 同脚本）
+scripts/run_ci_checks.py            -> 离线 CI 子集（V0.1.8：96 模块 2247 测试，GitHub Actions 同脚本）
 scripts/run_all_checks.py           -> 全流程串联（遇失败即停止，不掩盖）
 
 # V0.1.3 数据/求解与清理（多为手动或独立运行，避免每次全量重跑）
@@ -41,7 +41,7 @@ scripts/run_coupled_mesh_sensitivity.py -> n20_mesh_sensitivity.json（raw 3.05 
 python -m planarmag.solvers.femm.ac_probe -> femm_ac_probe/ac_magnetics_probe.json（raw 17.32 MB 已清理）
 python -m planarmag.solvers.maxwell.live_benchmark -> artifacts/maxwell_v012/*（raw ~465 MB 已清理）
 scripts/validate_maxwell_results.py --slab-tolerance 0.20 -> artifacts/validation/maxwell_validation_summary.json
-scripts/validate_datasets.py        -> artifacts/validation/datasets_validation_v013.json（V0.1.7：29 文件/976 记录/0 failures/90 warnings）
+scripts/validate_datasets.py        -> artifacts/validation/datasets_validation_v013.json（V0.1.8：32 文件/1040 记录/0 failures/97 warnings）
 scripts/summarize_new_data.py       -> artifacts/validation/new_data_summary.json/.md
 scripts/compact_solver_artifacts.py --audit/--apply -> 临时求解文件哈希清理；规范见 docs/workflows/artifact_retention.md
 
@@ -68,6 +68,15 @@ scripts/reproduce_curated_benchmarks_v017.py   -> artifacts/validation/curated_b
 scripts/analyze_fbw_trends_v017.py             -> artifacts/validation/fbw_external_trends_v017.json（外部趋势参考）
 scripts/assess_n20_coupled_temperature_v017.py -> artifacts/benchmark-001/n20_coupled_temperature_v017.json（等温线性缩放）
 scripts/extract_oa_benchmarks_v017.py          -> datasets/literature/oa_benchmark_*_v017.*（48 片段，逐行 license/caution，PDF 清理）
+
+# V0.1.8 增量（通用门禁/隔离 v004/多族 FEMM、Maxwell DC 预检/端子/方案、PLECS 映射/策略、P2/P3 加固、L4/绝缘 EMC/数据）
+scripts/run_v004_candidate_v018.py / run_v018_multifamily_check.py -> artifacts/models/via-coupon-kgeom-dc/{v004_candidate/,multifamily_femm_check_v018.json}（主 DB/v003 只读）
+scripts/run_maxwell_via_dc_v018.py --execute（需可用内存≥5GB）-> artifacts/maxwell_via3d_dc_v018/（本次 BLOCKED，无 AEDT/R_dc）
+scripts/check_maxwell_terminal_balance_v018.py / plan_maxwell_winding_core_v018.py -> artifacts/validation/maxwell_terminal_balance_v018.json; artifacts/maxwell_winding_core_plan_v018.json（dry-run）
+scripts/map_plecs_signals_v018.py / plecs_runtime_strategy_v018.py -> artifacts/plecs_live/{signal_mapping,runtime_strategy}_v018.json（只读/无 RPC）
+scripts/build_ac_coupled_dataset_v018.py / train_coupled_layout_candidate_v018.py -> artifacts/data_factory/ac_coupled_research_v018/; artifacts/models/coupled-layout-research-v018/
+scripts/validate_l4_package_v018.py --summary-only -> artifacts/workflows/l4_package_template_v018.*（空白模板/无加电/真实 L4=0）
+scripts/extract_oa_benchmarks_v018.py / audit_test_isolation_v018.py -> datasets/literature/oa_benchmark_*_v018.*; artifacts/validation/test_isolation_audit_v018.json
 ```
 
 ## 关卡（Gate）说明

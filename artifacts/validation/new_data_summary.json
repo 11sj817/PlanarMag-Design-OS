@@ -1,23 +1,23 @@
 {
   "schema_version": "new_data_summary_v1",
-  "generated_at": "2026-12-29T03:22:32+00:00",
+  "generated_at": "2026-12-29T06:39:06+00:00",
   "counts": {
-    "total_items": 94,
-    "verified": 39,
-    "unverified": 53,
+    "total_items": 116,
+    "verified": 46,
+    "unverified": 68,
     "not_found": 2,
-    "present_items": 92,
+    "present_items": 114,
     "by_status": {
-      "VERIFIED": 39,
-      "UNVERIFIED": 53,
+      "VERIFIED": 46,
+      "UNVERIFIED": 68,
       "NOT_FOUND": 2
     },
     "by_kind": {
       "ac_model_comparison": 1,
       "core_loss_examples": 1,
       "dataset_json": 14,
-      "dataset_jsonl": 10,
-      "dataset_manifest": 5,
+      "dataset_jsonl": 12,
+      "dataset_manifest": 6,
       "dataset_readme": 1,
       "dowell_femm_comparison": 1,
       "femm_ac_probe": 14,
@@ -30,7 +30,7 @@
       "maxwell_via_validation_summary": 2,
       "misc_presence": 1,
       "ood_family_check": 1,
-      "plecs_live": 10,
+      "plecs_live": 12,
       "plecs_live_attempt_summary": 1,
       "plecs_structure": 1,
       "research_doc": 7,
@@ -41,18 +41,35 @@
       "v017_llc_fha_budget": 1,
       "v017_maxwell_v016_audit": 1,
       "v017_n20_temperature": 1,
-      "v017_thermal_dynamic": 1
+      "v017_thermal_dynamic": 1,
+      "v018_ac_coupled_data": 1,
+      "v018_coupled_candidate": 1,
+      "v018_domain_gate": 1,
+      "v018_insulation_emc": 1,
+      "v018_l4_hardening": 1,
+      "v018_l4_package": 1,
+      "v018_loss_llc_hardening": 1,
+      "v018_maxwell_dc": 1,
+      "v018_maxwell_plan": 1,
+      "v018_maxwell_terminal": 1,
+      "v018_multifamily": 1,
+      "v018_plecs_signal_map": 1,
+      "v018_plecs_strategy": 1,
+      "v018_test_isolation_audit": 1,
+      "v018_thermal_hardening": 1,
+      "v018_v004_candidate": 1,
+      "v018_waveform_hardening": 1
     }
   },
   "cleanup_summary": {
-    "items_with_cleanup_record": 27,
-    "total_files": 859,
-    "total_bytes": 3524173173,
-    "total_mb_decimal": 3524.173,
+    "items_with_cleanup_record": 29,
+    "total_files": 889,
+    "total_bytes": 3528384203,
+    "total_mb_decimal": 3528.384,
     "prior_attempts_files": 34,
     "prior_attempts_bytes": 198762617,
-    "total_bytes_including_prior_attempts": 3722935790,
-    "total_mb_including_prior_attempts": 3722.936,
+    "total_bytes_including_prior_attempts": 3727146820,
+    "total_mb_including_prior_attempts": 3727.147,
     "excluded_aggregate_source_paths": [
       "artifacts/maxwell_via3d_validation_v016/via3d_validation_summary.json",
       "artifacts/plecs_live/llc_sim_run_partial_v015.json",
@@ -313,6 +330,22 @@
         "status": "VERIFIED",
         "files": 15,
         "bytes": 2184632,
+        "ok": true
+      },
+      {
+        "path": "artifacts/models/via-coupon-kgeom-dc/multifamily_femm_check_v018.json",
+        "kind": "v018_multifamily",
+        "status": "VERIFIED",
+        "files": 30,
+        "bytes": 4211030,
+        "ok": true
+      },
+      {
+        "path": "artifacts/maxwell_via3d_dc_v018/via3d_dc_summary.json",
+        "kind": "v018_maxwell_dc",
+        "status": "UNVERIFIED",
+        "files": 0,
+        "bytes": 0,
         "ok": true
       }
     ],
@@ -5278,6 +5311,78 @@
       ]
     },
     {
+      "path": "artifacts/plecs_live/runtime_strategy_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": "LLC16K",
+        "model_info": {
+          "name": "LLC16K"
+        },
+        "version": null,
+        "stop_time_s": null,
+        "execution_flags": {
+          "live_simulation_executed": false
+        },
+        "verified_flags": null,
+        "status_texts": [
+          "UNVERIFIED_PLANNING_ONLY"
+        ],
+        "simulated": false,
+        "counts": null,
+        "metrics": null,
+        "cleanup_record": null,
+        "timestamps": {
+          "generated_at": "2026-12-29T05:34:45+00:00"
+        }
+      },
+      "notes": [
+        "未发现 live_simulation_executed/simulation_executed=true 证据",
+        "状态为未验证/失败: UNVERIFIED_PLANNING_ONLY",
+        "执行标志为 false: live_simulation_executed",
+        "Only one non-zero window (0.2 ms, 15.895 s simulate) has been observed; fixed overhead F and marginal slope cannot be separated from one point; linearity beyond 0.2 ms is unverifi…",
+        "F scenarios 0/2/5/10/15 s are illustrative; F is bounded only by [0, 15.895) s. The 0.475 s estimate range 0.595-10.486 h depends entirely on F and on constant per-tick/step cost.",
+        "Switching-active regime (t > Pdel=3.222857 ms) has never been simulated; switching/event overhead may be higher per unit time than the pre-drive regime, so extrapolations there ar…"
+      ]
+    },
+    {
+      "path": "artifacts/plecs_live/signal_mapping_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": "LLC16K",
+        "model_info": {
+          "name": "LLC16K",
+          "label": "Lr.Inductor current"
+        },
+        "version": null,
+        "stop_time_s": null,
+        "execution_flags": null,
+        "verified_flags": null,
+        "status_texts": [
+          "MAPPED_ALL_COLUMNS_READ_ONLY_OFFLINE"
+        ],
+        "simulated": null,
+        "counts": null,
+        "metrics": null,
+        "cleanup_record": null,
+        "timestamps": {
+          "generated_at": "2026-12-29T05:25:22+00:00",
+          "sources.structure_json.structure_generated_at": "2026-12-28T03:48:36+00:00"
+        }
+      },
+      "notes": [
+        "未发现 live_simulation_executed/simulation_executed=true 证据",
+        "No new PLECS run or RPC call was performed; this mapping is derived from the read-only model text, the V0.1.3 structure JSON and the recorded V0.1.7 CSV/summary.",
+        "7 of 53 columns are independently corroborated by exact numeric agreement (columns 17, 19, 34, 38, 40, 43, 45); the other 46 columns are structurally mapped and all-zero in the 0-…",
+        "The ordering convention (Output Index 1->3 concatenation; PlecsProbe output vector in Probe entry order; CScript output terminal order = OutputFcn port order) is inferred from the…"
+      ]
+    },
+    {
       "path": "artifacts/plecs_live/waveform_analysis_contract_v016.json",
       "exists": true,
       "availability": "AVAILABLE",
@@ -6941,6 +7046,504 @@
       ]
     },
     {
+      "path": "artifacts/models/via-coupon-kgeom-dc/domain_gate_general_support_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_domain_gate",
+      "status": "VERIFIED",
+      "metrics": {
+        "subkind": "v018_domain_gate",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "v018_domain_gate",
+        "limitations": [
+          "Not a model accuracy improvement: the frozen v003 model, its features, metadata and numeric predictions are unchanged (P1 K_pred=1.263540, P2 K_pred=1.644483, P3 K_pred=1.566131, …",
+          "Does not close KI-14 and does not retrain/refit: KI-14 remains OPEN; v016 historical status FAILED is preserved verbatim; no new model version, no promotion/rollback, official v00…"
+        ],
+        "v018_render": {
+          "quantity": "TEST=1.0, VERIFY2=1.0",
+          "key_result": "status=VERIFIED_OFFLINE_GATE_GENERALIZATION; subtype=P1_P2_V015_R4_OOD_REJECTED_P3_H1_H5_IN_DOMAIN_TEST_VERIFY2_COVERAGE_1_0; not_accuracy_improvement=True",
+          "cleanup_note": "离线门禁重放；v003/DB/历史 artifacts 未改"
+        },
+        "quantity": "TEST=1.0, VERIFY2=1.0",
+        "key_result": "status=VERIFIED_OFFLINE_GATE_GENERALIZATION; subtype=P1_P2_V015_R4_OOD_REJECTED_P3_H1_H5_IN_DOMAIN_TEST_VERIFY2_COVERAGE_1_0; not_accuracy_improvement=True",
+        "cleanup_note": "离线门禁重放；v003/DB/历史 artifacts 未改"
+      },
+      "notes": [
+        "通用 joint-feature 支持门禁；P1/P2 OOD、P3/H1-H5/TEST/VERIFY2 保持；非模型精度提升，KI-14 仍 OPEN",
+        "限制: Not a model accuracy improvement: the frozen v003 model, its features, metadata and numeric predictions are unchanged (P1 K_pred=1.263540, P2 K_pred=1.644483, P3 K_pred=1.566131, …",
+        "限制: Does not close KI-14 and does not retrain/refit: KI-14 remains OPEN; v016 historical status FAILED is preserved verbatim; no new model version, no promotion/rollback, official v00…"
+      ]
+    },
+    {
+      "path": "artifacts/models/via-coupon-kgeom-dc/v004_candidate/evaluation.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_v004_candidate",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v018_v004_candidate",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "v018_v004_candidate",
+        "limitations": [
+          "Isolated research-candidate experiment only: the candidate is NOT inserted into the main DB, NOT promoted to RELEASED_RESEARCH, and the frozen v003 model/evaluation/history are un…",
+          "The candidate's KI-14 repair relies on a physics-informed feature transform (staggered_effective = staggered * I(n_rows>=2)) plus 8 new boundary training points in the four traini…"
+        ],
+        "v018_render": {
+          "quantity": "val_r1 max=0.2556727975278149%; test_r3 max=1.1700206285178338%",
+          "key_result": "status=CANDIDATE_RESEARCH_ONLY; KI-14=FIXED_ON_HELD_OUT_VALIDATION_RESEARCH_CANDIDATE_ONLY; v003_val_max=4.584934047521494%; gate_pass=True",
+          "cleanup_note": "真实 FEMM raw/临时 DB 55 文件 / 8247729 B 已清理；主 DB/v003 未改"
+        },
+        "quantity": "val_r1 max=0.2556727975278149%; test_r3 max=1.1700206285178338%",
+        "key_result": "status=CANDIDATE_RESEARCH_ONLY; KI-14=FIXED_ON_HELD_OUT_VALIDATION_RESEARCH_CANDIDATE_ONLY; v003_val_max=4.584934047521494%; gate_pass=True",
+        "cleanup_note": "真实 FEMM raw/临时 DB 55 文件 / 8247729 B 已清理；主 DB/v003 未改"
+      },
+      "notes": [
+        "隔离研究候选（CANDIDATE_RESEARCH_ONLY），未写主 DB/未晋级/未关闭 KI-14；仅 L2 FEMM 2-D DC，样本有限",
+        "限制: Isolated research-candidate experiment only: the candidate is NOT inserted into the main DB, NOT promoted to RELEASED_RESEARCH, and the frozen v003 model/evaluation/history are un…",
+        "限制: The candidate's KI-14 repair relies on a physics-informed feature transform (staggered_effective = staggered * I(n_rows>=2)) plus 8 new boundary training points in the four traini…"
+      ]
+    },
+    {
+      "path": "artifacts/models/via-coupon-kgeom-dc/multifamily_femm_check_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_multifamily",
+      "status": "VERIFIED",
+      "metrics": {
+        "subkind": "v018_multifamily",
+        "cleanup_record": {
+          "files": 30,
+          "bytes": 4211030,
+          "ok": true
+        },
+        "cleanup_ok": true,
+        "title": "v018_multifamily",
+        "limitations": [
+          "Observation-only, NOT official VERIFY2: the 10 new physical designs are not in any DB split, are not used for retraining/refit and do not modify v003 official evaluation/metrics o…",
+          "Only 10 new designs across 4 families (r1_staggered 4 degenerate points, r4_staggered 2 OOD points, r2_rect 2 points, r3_rect 2 points); this is a representative non-exhaustive su…"
+        ],
+        "v018_render": {
+          "quantity": "n=10, FEMM verified=10, current-gate coverage=0.4",
+          "key_result": "status=VERIFIED_MULTIFAMILY_OBSERVATION; max in-domain rel=7.291479143436565%; closes_ki14=False",
+          "cleanup_note": "清理 30 文件 / 4.211 MB (ok=True)"
+        },
+        "quantity": "n=10, FEMM verified=10, current-gate coverage=0.4",
+        "key_result": "status=VERIFIED_MULTIFAMILY_OBSERVATION; max in-domain rel=7.291479143436565%; closes_ki14=False",
+        "cleanup_note": "清理 30 文件 / 4.211 MB (ok=True)"
+      },
+      "notes": [
+        "多族真实 FEMM 观察（4 族 10 点）；退化 r1_staggered 在旧边际门禁下仍有 3.09–4.58% 大偏差、当前通用门禁全拒；非官方 VERIFY2，不关闭 KI-14",
+        "限制: Observation-only, NOT official VERIFY2: the 10 new physical designs are not in any DB split, are not used for retraining/refit and do not modify v003 official evaluation/metrics o…",
+        "限制: Only 10 new designs across 4 families (r1_staggered 4 degenerate points, r4_staggered 2 OOD points, r2_rect 2 points, r3_rect 2 points); this is a representative non-exhaustive su…"
+      ]
+    },
+    {
+      "path": "artifacts/maxwell_via3d_dc_v018/via3d_dc_summary.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_maxwell_dc",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v018_maxwell_dc",
+        "cleanup_record": {
+          "files": 0,
+          "bytes": 0,
+          "ok": true
+        },
+        "cleanup_ok": true,
+        "title": "v018_maxwell_dc",
+        "limitations": [
+          "Simplified coupon only: two 12x3x0.035 mm copper strips + two plated via barrels; NOT a transformer, winding or full PCB stackup.",
+          "Single coarse mesh (0.20 mm max edge inside copper, 150k max elements) identical to V0.1.4/V0.1.7 copper mesh; no multi-level mesh convergence was run (only one DC Conduction atte…"
+        ],
+        "v018_render": {
+          "quantity": "status=BLOCKED; real_dc_solved=False; verified_live=False",
+          "key_result": "reason=Pre-flight BLOCKED before launching AEDT: available physical memory 4.177 GB < gate 5 GB",
+          "cleanup_note": "未启动 AEDT/未创建临时工程（内存门槛阻断）；无 DC 求解/无 R_dc"
+        },
+        "quantity": "status=BLOCKED; real_dc_solved=False; verified_live=False",
+        "key_result": "reason=Pre-flight BLOCKED before launching AEDT: available physical memory 4.177 GB < gate 5 GB",
+        "cleanup_note": "未启动 AEDT/未创建临时工程（内存门槛阻断）；无 DC 求解/无 R_dc"
+      },
+      "notes": [
+        "BLOCKED：可用物理内存 <5GB 门槛，真实 DC Conduction 未执行；无任何 R_dc/电流/功率结果；非求解失败/非验证",
+        "限制: Simplified coupon only: two 12x3x0.035 mm copper strips + two plated via barrels; NOT a transformer, winding or full PCB stackup.",
+        "限制: Single coarse mesh (0.20 mm max edge inside copper, 150k max elements) identical to V0.1.4/V0.1.7 copper mesh; no multi-level mesh convergence was run (only one DC Conduction atte…"
+      ]
+    },
+    {
+      "path": "artifacts/validation/maxwell_terminal_balance_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_maxwell_terminal",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v018_maxwell_terminal",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "v018_maxwell_terminal",
+        "limitations": [],
+        "v018_render": {
+          "quantity": "cases total=15, solved=9, terminal PASS=0",
+          "key_result": "overall=INSUFFICIENT_TERMINAL_EVIDENCE/UNVERIFIED",
+          "cleanup_note": "只读扫描 5 份 summary；无新求解"
+        },
+        "quantity": "cases total=15, solved=9, terminal PASS=0",
+        "key_result": "overall=INSUFFICIENT_TERMINAL_EVIDENCE/UNVERIFIED",
+        "cleanup_note": "只读扫描 5 份 summary；无新求解"
+      },
+      "notes": [
+        "现有 V0.1.4–17 全部 9 个 SOLVED case 无端子电流/电压/复功率数据；仅 R_ac=2P/I² 可独立重算一致；端子平衡 UNVERIFIED"
+      ]
+    },
+    {
+      "path": "artifacts/maxwell_winding_core_plan_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_maxwell_plan",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v018_maxwell_plan",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "v018_maxwell_plan",
+        "limitations": [
+          "PLAN ONLY: zero new solver runs in V0.1.18; every case/operation/gate is unexecuted and evaluated=False; no design release.",
+          "Budgets are planning estimates scaled from 2via coupon history (179100/303940 elements, 2 passes); geometry multipliers are engineering assumptions, not measurements, and process …"
+        ],
+        "v018_render": {
+          "quantity": "status=UNVERIFIED_DRY_RUN_NOT_EXECUTED; new_live_solver_runs=0; executed=False",
+          "key_result": "plan_only=True; solve_executed=False",
+          "cleanup_note": "dry-run 规划；无新求解/无清理清单"
+        },
+        "quantity": "status=UNVERIFIED_DRY_RUN_NOT_EXECUTED; new_live_solver_runs=0; executed=False",
+        "key_result": "plan_only=True; solve_executed=False",
+        "cleanup_note": "dry-run 规划；无新求解/无清理清单"
+      },
+      "notes": [
+        "Maxwell A 焊盘/B 绕组/C 磁芯/D 热耦合分阶段方案与预算/门限，全部 executed=False；实体螺旋/磁材/热求解均未执行",
+        "限制: PLAN ONLY: zero new solver runs in V0.1.18; every case/operation/gate is unexecuted and evaluated=False; no design release.",
+        "限制: Budgets are planning estimates scaled from 2via coupon history (179100/303940 elements, 2 passes); geometry multipliers are engineering assumptions, not measurements, and process …"
+      ]
+    },
+    {
+      "path": "artifacts/plecs_live/signal_mapping_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_plecs_signal_map",
+      "status": "VERIFIED",
+      "metrics": {
+        "subkind": "v018_plecs_signal_map",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "v018_plecs_signal_map",
+        "limitations": [
+          "No new PLECS run or RPC call was performed; this mapping is derived from the read-only model text, the V0.1.3 structure JSON and the recorded V0.1.7 CSV/summary.",
+          "7 of 53 columns are independently corroborated by exact numeric agreement (columns 17, 19, 34, 38, 40, 43, 45); the other 46 columns are structurally mapped and all-zero in the 0-…"
+        ],
+        "v018_render": {
+          "quantity": "mapped=53/53, unknown=0, value-corroborated=7",
+          "key_result": "status=MAPPED_ALL_COLUMNS_READ_ONLY_OFFLINE; structural_only_zero=46",
+          "cleanup_note": "只读解析模型/结构/CSV；未调用 RPC/未改模型/无清理"
+        },
+        "quantity": "mapped=53/53, unknown=0, value-corroborated=7",
+        "key_result": "status=MAPPED_ALL_COLUMNS_READ_ONLY_OFFLINE; structural_only_zero=46",
+        "cleanup_note": "只读解析模型/结构/CSV；未调用 RPC/未改模型/无清理"
+      },
+      "notes": [
+        "53 列结构映射（12 Measurements + 34 Startup_SR OutputFcn + 7 ThermalInputs），7 列数值交叉确认；46 列依赖结构顺序，仍仅为 0.2 ms 局部窗口非稳态",
+        "限制: No new PLECS run or RPC call was performed; this mapping is derived from the read-only model text, the V0.1.3 structure JSON and the recorded V0.1.7 CSV/summary.",
+        "限制: 7 of 53 columns are independently corroborated by exact numeric agreement (columns 17, 19, 34, 38, 40, 43, 45); the other 46 columns are structurally mapped and all-zero in the 0-…"
+      ]
+    },
+    {
+      "path": "artifacts/plecs_live/runtime_strategy_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_plecs_strategy",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v018_plecs_strategy",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "v018_plecs_strategy",
+        "limitations": [
+          "Only one non-zero window (0.2 ms, 15.895 s simulate) has been observed; fixed overhead F and marginal slope cannot be separated from one point; linearity beyond 0.2 ms is unverifi…",
+          "F scenarios 0/2/5/10/15 s are illustrative; F is bounded only by [0, 15.895) s. The 0.475 s estimate range 0.595-10.486 h depends entirely on F and on constant per-tick/step cost."
+        ],
+        "v018_render": {
+          "quantity": "status=UNVERIFIED_PLANNING_ONLY; live_sim_executed=False; rpc_called=False",
+          "key_result": "0.1/0.2/0.5/1/2 ms 均在驱动前/母线起坡前；完整 0.475 s 外推约 0.6–10.5 h；建议先 0.1 ms 有界窗口（需批准）",
+          "cleanup_note": "只读/离线规划；无 RPC/无模型改动/无清理"
+        },
+        "quantity": "status=UNVERIFIED_PLANNING_ONLY; live_sim_executed=False; rpc_called=False",
+        "key_result": "0.1/0.2/0.5/1/2 ms 均在驱动前/母线起坡前；完整 0.475 s 外推约 0.6–10.5 h；建议先 0.1 ms 有界窗口（需批准）",
+        "cleanup_note": "只读/离线规划；无 RPC/无模型改动/无清理"
+      },
+      "notes": [
+        "仅规划与估算，非收敛/稳态/物理验证；G1–G8 门禁未满足，硬件 NOT_RELEASED",
+        "限制: Only one non-zero window (0.2 ms, 15.895 s simulate) has been observed; fixed overhead F and marginal slope cannot be separated from one point; linearity beyond 0.2 ms is unverifi…",
+        "限制: F scenarios 0/2/5/10/15 s are illustrative; F is bounded only by [0, 15.895) s. The 0.475 s estimate range 0.595-10.486 h depends entirely on F and on constant per-tick/step cost."
+      ]
+    },
+    {
+      "path": "artifacts/analytical/insulation_emc_examples_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_insulation_emc",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v018_insulation_emc",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "artifacts/analytical/insulation_emc_examples_v018.json",
+        "limitations": [
+          "L0 research prototype only: explicit caller-supplied inputs and textbook arithmetic; not insulation coordination, not partial-discharge or dielectric-withstand qualification, not …",
+          "No standards/regulatory limit values, material relative permittivities, dielectric strength limits, clearance/creepage tables or altitude/pollution/coating corrections are built i…"
+        ],
+        "v018_render": {
+          "quantity": "computed=7, rejected=11; status=L0_RESEARCH_PROTOTYPE_ONLY",
+          "key_result": "6 个显式输入公式（均匀场/裕量/平行板电容/双圆线/宽片回流/共模位移电流）；illustrative 合成参数",
+          "cleanup_note": "离线 L0 示例；无求解/无清理"
+        },
+        "quantity": "computed=7, rejected=11; status=L0_RESEARCH_PROTOTYPE_ONLY",
+        "key_result": "6 个显式输入公式（均匀场/裕量/平行板电容/双圆线/宽片回流/共模位移电流）；illustrative 合成参数",
+        "cleanup_note": "离线 L0 示例；无求解/无清理"
+      },
+      "notes": [
+        "仅 L0 教科书公式与显式合成示例，非绝缘/局放/EMC/安规签核或放行；无默认材料或标准限值",
+        "限制: L0 research prototype only: explicit caller-supplied inputs and textbook arithmetic; not insulation coordination, not partial-discharge or dielectric-withstand qualification, not …",
+        "限制: No standards/regulatory limit values, material relative permittivities, dielectric strength limits, clearance/creepage tables or altitude/pollution/coating corrections are built i…"
+      ]
+    },
+    {
+      "path": "artifacts/data_factory/ac_coupled_research_v018/manifest.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_ac_coupled_data",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v018_ac_coupled_data",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "v018_ac_coupled_data",
+        "limitations": [
+          "两个文件均为 research-only 快照；硬件状态 NOT_RELEASED，任何结果都不是可制造、绝缘合格、热合格或可安全上电的依据。",
+          "AC 行只来自孤立 2-D 平面 FEMM 时谐研究样本（单箔、两片反向电流箔、四层叠层）；不是生产 AC 适配器，不是完整变压器/绕组模型，不含磁芯/过孔/3-D/端部效应，且不定义训练划分。"
+        ],
+        "v018_render": {
+          "quantity": "AC=137, coupled=12, combined=149",
+          "key_result": "status=RESEARCH_ONLY_EXTRACTION_COMPLETE; separate targets/no L2 DC mixing",
+          "cleanup_note": "只读 artifacts 抽取；无新求解/无临时文件"
+        },
+        "quantity": "AC=137, coupled=12, combined=149",
+        "key_result": "status=RESEARCH_ONLY_EXTRACTION_COMPLETE; separate targets/no L2 DC mixing",
+        "cleanup_note": "只读 artifacts 抽取；无新求解/无临时文件"
+      },
+      "notes": [
+        "独立 AC 与耦合 N=20 研究数据集（research-only，非训练集/非生产 AC 适配器）",
+        "限制: 两个文件均为 research-only 快照；硬件状态 NOT_RELEASED，任何结果都不是可制造、绝缘合格、热合格或可安全上电的依据。",
+        "限制: AC 行只来自孤立 2-D 平面 FEMM 时谐研究样本（单箔、两片反向电流箔、四层叠层）；不是生产 AC 适配器，不是完整变压器/绕组模型，不含磁芯/过孔/3-D/端部效应，且不定义训练划分。"
+      ]
+    },
+    {
+      "path": "artifacts/models/coupled-layout-research-v018/evaluation.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_coupled_candidate",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v018_coupled_candidate",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "v018_coupled_candidate",
+        "limitations": [
+          "Only 12 layouts exist, one FEMM coupled 2-D DC 0 Hz solve per layout; no replicate solves, so pure measurement/mesh/discretisation error cannot be separated from model error.",
+          "Only 3 design factors vary (pattern rect/staggered, col_row_ratio 0.80/1.25 via r5c4/r4c5, pitch 1.0/1.2/1.4 mm); this is a single 2x2x3 full factorial with no variation in N (fix…"
+        ],
+        "v018_render": {
+          "quantity": "status=UNVERIFIED_RESEARCH_ONLY; release_gate_pass=None",
+          "key_result": "12 layouts LOOCV/LOFO; ridge 3-factor K MAPE LOOCV 0.679%/LOFO 1.309%",
+          "cleanup_note": "只读 12 布局数据；无求解/无主 DB 写入"
+        },
+        "quantity": "status=UNVERIFIED_RESEARCH_ONLY; release_gate_pass=None",
+        "key_result": "12 layouts LOOCV/LOFO; ridge 3-factor K MAPE LOOCV 0.679%/LOFO 1.309%",
+        "cleanup_note": "只读 12 布局数据；无求解/无主 DB 写入"
+      },
+      "notes": [
+        "仅 12 点探索性研究候选，UNVERIFIED_RESEARCH_ONLY；无独立验证集/无 L4，不能用于设计/放行",
+        "限制: Only 12 layouts exist, one FEMM coupled 2-D DC 0 Hz solve per layout; no replicate solves, so pure measurement/mesh/discretisation error cannot be separated from model error.",
+        "限制: Only 3 design factors vary (pattern rect/staggered, col_row_ratio 0.80/1.25 via r5c4/r4c5, pitch 1.0/1.2/1.4 mm); this is a single 2x2x3 full factorial with no variation in N (fix…"
+      ]
+    },
+    {
+      "path": "artifacts/workflows/l4_package_template_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_l4_package",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v018_l4_package",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "v018_l4_package",
+        "limitations": [
+          "TEMPLATE_NOT_MEASUREMENT: no experiment was executed, no instrument was read, no coupon was built and no power was applied in producing this package.",
+          "Real L4 measurement data in the repository and primary database remain 0; every result in this package is a plan, placeholder or offline software check."
+        ],
+        "v018_render": {
+          "quantity": "artifact_status=TEMPLATE_NOT_MEASUREMENT; contains_real_measurements=False; energization_authorized=False",
+          "key_result": "7 项审批全部 PENDING；空白模板/15 计划槽位，无任何测量数值",
+          "cleanup_note": "未执行实验/未加电；无清理"
+        },
+        "quantity": "artifact_status=TEMPLATE_NOT_MEASUREMENT; contains_real_measurements=False; energization_authorized=False",
+        "key_result": "7 项审批全部 PENDING；空白模板/15 计划槽位，无任何测量数值",
+        "cleanup_note": "未执行实验/未加电；无清理"
+      },
+      "notes": [
+        "L4 低能量实验就绪包（TEMPLATE_NOT_MEASUREMENT）；真实 L4=0，硬件 NOT_RELEASED",
+        "限制: TEMPLATE_NOT_MEASUREMENT: no experiment was executed, no instrument was read, no coupon was built and no power was applied in producing this package.",
+        "限制: Real L4 measurement data in the repository and primary database remain 0; every result in this package is a plan, placeholder or offline software check."
+      ]
+    },
+    {
+      "path": "artifacts/validation/analytical_hardening_loss_llc_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_loss_llc_hardening",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v018_loss_llc_hardening",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "artifacts/validation/analytical_hardening_loss_llc_v018.json",
+        "limitations": [],
+        "v018_render": {
+          "quantity": "status=RESEARCH_ONLY_NOT_RELEASED",
+          "key_result": "evidence_status=SOFTWARE_BOUNDARY_TESTS_ONLY_L0_L1_NOT_MEASURED; is_measured=False; is_solver=False",
+          "cleanup_note": "离线软件加固；无新求解/无清理清单"
+        },
+        "quantity": "status=RESEARCH_ONLY_NOT_RELEASED",
+        "key_result": "evidence_status=SOFTWARE_BOUNDARY_TESTS_ONLY_L0_L1_NOT_MEASURED; is_measured=False; is_solver=False",
+        "cleanup_note": "离线软件加固；无新求解/无清理清单"
+      },
+      "notes": [
+        "仅离线软件边界加固/测试记录，非实测或求解器证据"
+      ]
+    },
+    {
+      "path": "artifacts/validation/l4_hardening_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_l4_hardening",
+      "status": "VERIFIED",
+      "metrics": {
+        "subkind": "v018_l4_hardening",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "v018_l4_hardening",
+        "limitations": [],
+        "v018_render": {
+          "quantity": "status=VERIFIED_SOFTWARE_BEHAVIOR_ONLY",
+          "key_result": "tests_total=90; scope=V0.1.8 hardening of planarmag.experiments.l4_measurements: explicit strict/preflight intake modes, …",
+          "cleanup_note": "离线软件边界加固；无新求解/无清理清单"
+        },
+        "quantity": "status=VERIFIED_SOFTWARE_BEHAVIOR_ONLY",
+        "key_result": "tests_total=90; scope=V0.1.8 hardening of planarmag.experiments.l4_measurements: explicit strict/preflight intake modes, …",
+        "cleanup_note": "离线软件边界加固；无新求解/无清理清单"
+      },
+      "notes": [
+        "仅软件边界加固/验证，不构成物理测量/热/L4/硬件验证"
+      ]
+    },
+    {
+      "path": "artifacts/validation/thermal_hardening_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_thermal_hardening",
+      "status": "VERIFIED",
+      "metrics": {
+        "subkind": "v018_thermal_hardening",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "artifacts/validation/thermal_hardening_v018.json",
+        "limitations": [
+          "Scope is software boundary hardening of L0 analytical modules only: not a thermal design release, not FEA, not PLECS/experiment/L4 calibration, and not a substitute for hardware t…",
+          "No material, geometry, thermal-capacitance or thermal-resistance defaults were added; conductivity/resistance parameters remain caller-supplied and required. Normal-domain formula…"
+        ],
+        "v018_render": {
+          "quantity": "status=VERIFIED_SOFTWARE_BOUNDARY_HARDENING",
+          "key_result": "tests_total=None; scope=L0 analytical thermal.py / thermal_dynamic.py boundary hardening: absolute temperature, singular/no…",
+          "cleanup_note": "离线软件边界加固；无新求解/无清理清单"
+        },
+        "quantity": "status=VERIFIED_SOFTWARE_BOUNDARY_HARDENING",
+        "key_result": "tests_total=None; scope=L0 analytical thermal.py / thermal_dynamic.py boundary hardening: absolute temperature, singular/no…",
+        "cleanup_note": "离线软件边界加固；无新求解/无清理清单"
+      },
+      "notes": [
+        "仅软件边界加固/验证，不构成物理测量/热/L4/硬件验证",
+        "限制: Scope is software boundary hardening of L0 analytical modules only: not a thermal design release, not FEA, not PLECS/experiment/L4 calibration, and not a substitute for hardware t…",
+        "限制: No material, geometry, thermal-capacitance or thermal-resistance defaults were added; conductivity/resistance parameters remain caller-supplied and required. Normal-domain formula…"
+      ]
+    },
+    {
+      "path": "artifacts/validation/waveform_hardening_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_waveform_hardening",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v018_waveform_hardening",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "artifacts/validation/waveform_hardening_v018.json",
+        "limitations": [],
+        "v018_render": {
+          "quantity": "status=OFFLINE_SOFTWARE_HARDENING_ONLY_NOT_RELEASED",
+          "key_result": "evidence_status=OFFLINE_SOFTWARE_BOUNDARY_TESTS_ONLY_SYNTHETIC_PARSED_UNVERIFIED; is_measured=False; is_solver=False",
+          "cleanup_note": "离线软件加固；无新求解/无清理清单"
+        },
+        "quantity": "status=OFFLINE_SOFTWARE_HARDENING_ONLY_NOT_RELEASED",
+        "key_result": "evidence_status=OFFLINE_SOFTWARE_BOUNDARY_TESTS_ONLY_SYNTHETIC_PARSED_UNVERIFIED; is_measured=False; is_solver=False",
+        "cleanup_note": "离线软件加固；无新求解/无清理清单"
+      },
+      "notes": [
+        "仅离线软件边界加固/测试记录，非实测或求解器证据"
+      ]
+    },
+    {
+      "path": "artifacts/validation/test_isolation_audit_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v018_test_isolation_audit",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v018_test_isolation_audit",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "title": "v018_test_isolation_audit",
+        "limitations": [
+          "Static AST/taint heuristics; dynamic aliasing, helper return flows and runtime monkeypatching may evade detection.",
+          "No tests, solvers, git commands or network calls are executed by this audit."
+        ],
+        "v018_render": {
+          "quantity": "findings_total=1151, emitted=181; high=54, medium=86",
+          "key_result": "summary_status=FINDINGS; categories=float_equality=844, gitattributes=1, hardcoded_paths=87, line_endings_hash=116, repo_write=94, solver_network=5",
+          "cleanup_note": "只读静态审计；无新求解"
+        },
+        "quantity": "findings_total=1151, emitted=181; high=54, medium=86",
+        "key_result": "summary_status=FINDINGS; categories=float_equality=844, gitattributes=1, hardcoded_paths=87, line_endings_hash=116, repo_write=94, solver_network=5",
+        "cleanup_note": "只读静态审计；无新求解"
+      },
+      "notes": [
+        "测试隔离/可移植性审计记录（发现 CRLF/清单/硬编码路径等风险，非验证通过结论）",
+        "限制: Static AST/taint heuristics; dynamic aliasing, helper return flows and runtime monkeypatching may evade detection.",
+        "限制: No tests, solvers, git commands or network calls are executed by this audit."
+      ]
+    },
+    {
       "path": "datasets/core_loss/steinmetz_parameters_v013.jsonl",
       "exists": true,
       "availability": "AVAILABLE",
@@ -7216,6 +7819,62 @@
       ]
     },
     {
+      "path": "datasets/literature/curated_benchmark_points_v018.jsonl",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "dataset_jsonl",
+      "status": "VERIFIED",
+      "metrics": {
+        "bytes": 42364,
+        "lines_total": 10,
+        "blank_lines": 0,
+        "record_count": 10,
+        "invalid_lines": 0,
+        "invalid_line_numbers": null,
+        "nonempty_records": 10,
+        "empty_records": 0,
+        "provenance_records": 10,
+        "fields_sample": [
+          "attachment_key",
+          "case_id",
+          "conditions",
+          "doi",
+          "license_note",
+          "notes",
+          "page",
+          "pdf_filename",
+          "pdf_sha256",
+          "provenance",
+          "quantity",
+          "quote",
+          "retrieved_at",
+          "scope_limits",
+          "source_kind",
+          "source_url",
+          "status",
+          "title",
+          "topic",
+          "unit"
+        ],
+        "provenance_ratio": 1.0,
+        "missing_provenance_records": 0,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": [
+          "attachment_key",
+          "doi",
+          "pdf_sha256",
+          "provenance",
+          "retrieved_at",
+          "source_type",
+          "source_url",
+          "zotero_key"
+        ]
+      },
+      "notes": [
+        "JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确）"
+      ]
+    },
+    {
       "path": "datasets/literature/oa_benchmark_extracts_v015.jsonl",
       "exists": true,
       "availability": "AVAILABLE",
@@ -7276,6 +7935,59 @@
       "status": "VERIFIED",
       "metrics": {
         "bytes": 86919,
+        "lines_total": 48,
+        "blank_lines": 0,
+        "record_count": 48,
+        "invalid_lines": 0,
+        "invalid_line_numbers": null,
+        "nonempty_records": 48,
+        "empty_records": 0,
+        "provenance_records": 48,
+        "fields_sample": [
+          "arxiv_id",
+          "authors",
+          "caution",
+          "doc_ref",
+          "doi",
+          "interpretation_status",
+          "is_preprint",
+          "keyword",
+          "license",
+          "license_note",
+          "oa_url",
+          "openalex_id",
+          "openalex_url",
+          "page",
+          "pdf_bytes",
+          "pdf_deleted",
+          "pdf_sha256",
+          "pdf_url",
+          "publication_type",
+          "quote"
+        ],
+        "provenance_ratio": 1.0,
+        "missing_provenance_records": 0,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": [
+          "doi",
+          "openalex_id",
+          "pdf_sha256",
+          "retrieved_at",
+          "source_type"
+        ]
+      },
+      "notes": [
+        "JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确）"
+      ]
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_extracts_v018.jsonl",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "dataset_jsonl",
+      "status": "VERIFIED",
+      "metrics": {
+        "bytes": 82990,
         "lines_total": 48,
         "blank_lines": 0,
         "record_count": 48,
@@ -8440,6 +9152,54 @@
       ]
     },
     {
+      "path": "datasets/literature/oa_benchmark_manifest_v018.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 157014,
+        "suffix": ".json",
+        "top_level_keys": [
+          "schema_version",
+          "status",
+          "generated_at",
+          "retrieved_at",
+          "source_api",
+          "source_type",
+          "interpretation_status",
+          "purpose",
+          "doc_ref",
+          "parameters",
+          "queries",
+          "excluded_known_candidates",
+          "candidates",
+          "attempt_queue_order",
+          "stop_reason",
+          "downloads",
+          "parse",
+          "counts",
+          "papers",
+          "failures"
+        ],
+        "schema_version": "0.1.8",
+        "status": "OK",
+        "generated_at": "2026-12-29T05:32:39+00:00",
+        "list_counts": {
+          "queries": 8,
+          "excluded_known_candidates": 8,
+          "candidates": 59,
+          "attempt_queue_order": 25,
+          "papers": 6,
+          "failures": 5,
+          "notes": 7
+        }
+      },
+      "notes": [
+        "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+      ]
+    },
+    {
       "path": "datasets/literature/oa_case_manifest_v013.json",
       "exists": true,
       "availability": "AVAILABLE",
@@ -8776,6 +9536,18 @@
       "reason": "未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED, LISTENING, enabled; 执行标志为 false: live_simulation_executed; verified 标志为 false: verified_live"
     },
     {
+      "path": "artifacts/plecs_live/runtime_strategy_v018.json",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "reason": "未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED_PLANNING_ONLY; 执行标志为 false: live_simulation_executed; Only one non-zero window (0.2 ms, 15.895 s simulate) has been observed; fixed overhead F and marginal slope cannot be separated from one point; linearity beyond 0.2 …"
+    },
+    {
+      "path": "artifacts/plecs_live/signal_mapping_v018.json",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "reason": "未发现 live_simulation_executed/simulation_executed=true 证据; No new PLECS run or RPC call was performed; this mapping is derived from the read-only model text, the V0.1.3 structure JSON and the recorded V0.1.7 CSV/summary.; 7 of 53 columns are independently corroborated by exact numeric agreement (col…"
+    },
+    {
       "path": "artifacts/plecs_live/waveform_analysis_contract_v016.json",
       "kind": "plecs_live",
       "status": "UNVERIFIED",
@@ -8834,6 +9606,78 @@
       "kind": "v017_thermal_dynamic",
       "status": "UNVERIFIED",
       "reason": "仅单节点线性恒物性集总模型；瞬态参数为显式合成，仅稳态并联为 curated sanity；非实测/FEA/热签核; 限制: Research-only L0 analytical first-order lumped thermal building blocks, steady-state via-array/series-parallel resistance combinations and worked examples; not a thermal design re…; 限制: The transient model is a single-node first-order l…"
+    },
+    {
+      "path": "artifacts/models/via-coupon-kgeom-dc/v004_candidate/evaluation.json",
+      "kind": "v018_v004_candidate",
+      "status": "UNVERIFIED",
+      "reason": "隔离研究候选（CANDIDATE_RESEARCH_ONLY），未写主 DB/未晋级/未关闭 KI-14；仅 L2 FEMM 2-D DC，样本有限; 限制: Isolated research-candidate experiment only: the candidate is NOT inserted into the main DB, NOT promoted to RELEASED_RESEARCH, and the frozen v003 model/evaluation/history are un…; 限制: The candidate's KI-14 repair reli…"
+    },
+    {
+      "path": "artifacts/maxwell_via3d_dc_v018/via3d_dc_summary.json",
+      "kind": "v018_maxwell_dc",
+      "status": "UNVERIFIED",
+      "reason": "BLOCKED：可用物理内存 <5GB 门槛，真实 DC Conduction 未执行；无任何 R_dc/电流/功率结果；非求解失败/非验证; 限制: Simplified coupon only: two 12x3x0.035 mm copper strips + two plated via barrels; NOT a transformer, winding or full PCB stackup.; 限制: Single coarse mesh (0.20 mm max edge inside copper, 150k max elements) identical to V0.1…"
+    },
+    {
+      "path": "artifacts/validation/maxwell_terminal_balance_v018.json",
+      "kind": "v018_maxwell_terminal",
+      "status": "UNVERIFIED",
+      "reason": "现有 V0.1.4–17 全部 9 个 SOLVED case 无端子电流/电压/复功率数据；仅 R_ac=2P/I² 可独立重算一致；端子平衡 UNVERIFIED"
+    },
+    {
+      "path": "artifacts/maxwell_winding_core_plan_v018.json",
+      "kind": "v018_maxwell_plan",
+      "status": "UNVERIFIED",
+      "reason": "Maxwell A 焊盘/B 绕组/C 磁芯/D 热耦合分阶段方案与预算/门限，全部 executed=False；实体螺旋/磁材/热求解均未执行; 限制: PLAN ONLY: zero new solver runs in V0.1.18; every case/operation/gate is unexecuted and evaluated=False; no design release.; 限制: Budgets are planning estimates scaled from 2via coupon history (179100/303940 elements, 2 p…"
+    },
+    {
+      "path": "artifacts/plecs_live/runtime_strategy_v018.json",
+      "kind": "v018_plecs_strategy",
+      "status": "UNVERIFIED",
+      "reason": "仅规划与估算，非收敛/稳态/物理验证；G1–G8 门禁未满足，硬件 NOT_RELEASED; 限制: Only one non-zero window (0.2 ms, 15.895 s simulate) has been observed; fixed overhead F and marginal slope cannot be separated from one point; linearity beyond 0.2 ms is unverifi…; 限制: F scenarios 0/2/5/10/15 s are illustrative; F is bounded only…"
+    },
+    {
+      "path": "artifacts/analytical/insulation_emc_examples_v018.json",
+      "kind": "v018_insulation_emc",
+      "status": "UNVERIFIED",
+      "reason": "仅 L0 教科书公式与显式合成示例，非绝缘/局放/EMC/安规签核或放行；无默认材料或标准限值; 限制: L0 research prototype only: explicit caller-supplied inputs and textbook arithmetic; not insulation coordination, not partial-discharge or dielectric-withstand qualification, not …; 限制: No standards/regulatory limit values, material relative perm…"
+    },
+    {
+      "path": "artifacts/data_factory/ac_coupled_research_v018/manifest.json",
+      "kind": "v018_ac_coupled_data",
+      "status": "UNVERIFIED",
+      "reason": "独立 AC 与耦合 N=20 研究数据集（research-only，非训练集/非生产 AC 适配器）; 限制: 两个文件均为 research-only 快照；硬件状态 NOT_RELEASED，任何结果都不是可制造、绝缘合格、热合格或可安全上电的依据。; 限制: AC 行只来自孤立 2-D 平面 FEMM 时谐研究样本（单箔、两片反向电流箔、四层叠层）；不是生产 AC 适配器，不是完整变压器/绕组模型，不含磁芯/过孔/3-D/端部效应，且不定义训练划分。"
+    },
+    {
+      "path": "artifacts/models/coupled-layout-research-v018/evaluation.json",
+      "kind": "v018_coupled_candidate",
+      "status": "UNVERIFIED",
+      "reason": "仅 12 点探索性研究候选，UNVERIFIED_RESEARCH_ONLY；无独立验证集/无 L4，不能用于设计/放行; 限制: Only 12 layouts exist, one FEMM coupled 2-D DC 0 Hz solve per layout; no replicate solves, so pure measurement/mesh/discretisation error cannot be separated from model error.; 限制: Only 3 design factors vary (pattern rect/staggered, c…"
+    },
+    {
+      "path": "artifacts/workflows/l4_package_template_v018.json",
+      "kind": "v018_l4_package",
+      "status": "UNVERIFIED",
+      "reason": "L4 低能量实验就绪包（TEMPLATE_NOT_MEASUREMENT）；真实 L4=0，硬件 NOT_RELEASED; 限制: TEMPLATE_NOT_MEASUREMENT: no experiment was executed, no instrument was read, no coupon was built and no power was applied in producing this package.; 限制: Real L4 measurement data in the repository and primary database remain 0; eve…"
+    },
+    {
+      "path": "artifacts/validation/analytical_hardening_loss_llc_v018.json",
+      "kind": "v018_loss_llc_hardening",
+      "status": "UNVERIFIED",
+      "reason": "仅离线软件边界加固/测试记录，非实测或求解器证据"
+    },
+    {
+      "path": "artifacts/validation/waveform_hardening_v018.json",
+      "kind": "v018_waveform_hardening",
+      "status": "UNVERIFIED",
+      "reason": "仅离线软件边界加固/测试记录，非实测或求解器证据"
+    },
+    {
+      "path": "artifacts/validation/test_isolation_audit_v018.json",
+      "kind": "v018_test_isolation_audit",
+      "status": "UNVERIFIED",
+      "reason": "测试隔离/可移植性审计记录（发现 CRLF/清单/硬编码路径等风险，非验证通过结论）; 限制: Static AST/taint heuristics; dynamic aliasing, helper return flows and runtime monkeypatching may evade detection.; 限制: No tests, solvers, git commands or network calls are executed by this audit."
     },
     {
       "path": "datasets/external/mas_examples/copper_wire_material.json",
@@ -8909,6 +9753,12 @@
     },
     {
       "path": "datasets/literature/oa_benchmark_manifest_v017.json",
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_manifest_v018.json",
       "kind": "dataset_manifest",
       "status": "UNVERIFIED",
       "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
@@ -9122,6 +9972,18 @@
       "reason": "未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED, LISTENING, enabled; 执行标志为 false: live_simulation_executed; verified 标志为 false: verified_live"
     },
     {
+      "path": "artifacts/plecs_live/runtime_strategy_v018.json",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "reason": "未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED_PLANNING_ONLY; 执行标志为 false: live_simulation_executed; Only one non-zero window (0.2 ms, 15.895 s simulate) has been observed; fixed overhead F and marginal slope cannot be separated from one point; linearity beyond 0.2 …"
+    },
+    {
+      "path": "artifacts/plecs_live/signal_mapping_v018.json",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "reason": "未发现 live_simulation_executed/simulation_executed=true 证据; No new PLECS run or RPC call was performed; this mapping is derived from the read-only model text, the V0.1.3 structure JSON and the recorded V0.1.7 CSV/summary.; 7 of 53 columns are independently corroborated by exact numeric agreement (col…"
+    },
+    {
       "path": "artifacts/plecs_live/waveform_analysis_contract_v016.json",
       "kind": "plecs_live",
       "status": "UNVERIFIED",
@@ -9180,6 +10042,78 @@
       "kind": "v017_thermal_dynamic",
       "status": "UNVERIFIED",
       "reason": "仅单节点线性恒物性集总模型；瞬态参数为显式合成，仅稳态并联为 curated sanity；非实测/FEA/热签核; 限制: Research-only L0 analytical first-order lumped thermal building blocks, steady-state via-array/series-parallel resistance combinations and worked examples; not a thermal design re…; 限制: The transient model is a single-node first-order l…"
+    },
+    {
+      "path": "artifacts/models/via-coupon-kgeom-dc/v004_candidate/evaluation.json",
+      "kind": "v018_v004_candidate",
+      "status": "UNVERIFIED",
+      "reason": "隔离研究候选（CANDIDATE_RESEARCH_ONLY），未写主 DB/未晋级/未关闭 KI-14；仅 L2 FEMM 2-D DC，样本有限; 限制: Isolated research-candidate experiment only: the candidate is NOT inserted into the main DB, NOT promoted to RELEASED_RESEARCH, and the frozen v003 model/evaluation/history are un…; 限制: The candidate's KI-14 repair reli…"
+    },
+    {
+      "path": "artifacts/maxwell_via3d_dc_v018/via3d_dc_summary.json",
+      "kind": "v018_maxwell_dc",
+      "status": "UNVERIFIED",
+      "reason": "BLOCKED：可用物理内存 <5GB 门槛，真实 DC Conduction 未执行；无任何 R_dc/电流/功率结果；非求解失败/非验证; 限制: Simplified coupon only: two 12x3x0.035 mm copper strips + two plated via barrels; NOT a transformer, winding or full PCB stackup.; 限制: Single coarse mesh (0.20 mm max edge inside copper, 150k max elements) identical to V0.1…"
+    },
+    {
+      "path": "artifacts/validation/maxwell_terminal_balance_v018.json",
+      "kind": "v018_maxwell_terminal",
+      "status": "UNVERIFIED",
+      "reason": "现有 V0.1.4–17 全部 9 个 SOLVED case 无端子电流/电压/复功率数据；仅 R_ac=2P/I² 可独立重算一致；端子平衡 UNVERIFIED"
+    },
+    {
+      "path": "artifacts/maxwell_winding_core_plan_v018.json",
+      "kind": "v018_maxwell_plan",
+      "status": "UNVERIFIED",
+      "reason": "Maxwell A 焊盘/B 绕组/C 磁芯/D 热耦合分阶段方案与预算/门限，全部 executed=False；实体螺旋/磁材/热求解均未执行; 限制: PLAN ONLY: zero new solver runs in V0.1.18; every case/operation/gate is unexecuted and evaluated=False; no design release.; 限制: Budgets are planning estimates scaled from 2via coupon history (179100/303940 elements, 2 p…"
+    },
+    {
+      "path": "artifacts/plecs_live/runtime_strategy_v018.json",
+      "kind": "v018_plecs_strategy",
+      "status": "UNVERIFIED",
+      "reason": "仅规划与估算，非收敛/稳态/物理验证；G1–G8 门禁未满足，硬件 NOT_RELEASED; 限制: Only one non-zero window (0.2 ms, 15.895 s simulate) has been observed; fixed overhead F and marginal slope cannot be separated from one point; linearity beyond 0.2 ms is unverifi…; 限制: F scenarios 0/2/5/10/15 s are illustrative; F is bounded only…"
+    },
+    {
+      "path": "artifacts/analytical/insulation_emc_examples_v018.json",
+      "kind": "v018_insulation_emc",
+      "status": "UNVERIFIED",
+      "reason": "仅 L0 教科书公式与显式合成示例，非绝缘/局放/EMC/安规签核或放行；无默认材料或标准限值; 限制: L0 research prototype only: explicit caller-supplied inputs and textbook arithmetic; not insulation coordination, not partial-discharge or dielectric-withstand qualification, not …; 限制: No standards/regulatory limit values, material relative perm…"
+    },
+    {
+      "path": "artifacts/data_factory/ac_coupled_research_v018/manifest.json",
+      "kind": "v018_ac_coupled_data",
+      "status": "UNVERIFIED",
+      "reason": "独立 AC 与耦合 N=20 研究数据集（research-only，非训练集/非生产 AC 适配器）; 限制: 两个文件均为 research-only 快照；硬件状态 NOT_RELEASED，任何结果都不是可制造、绝缘合格、热合格或可安全上电的依据。; 限制: AC 行只来自孤立 2-D 平面 FEMM 时谐研究样本（单箔、两片反向电流箔、四层叠层）；不是生产 AC 适配器，不是完整变压器/绕组模型，不含磁芯/过孔/3-D/端部效应，且不定义训练划分。"
+    },
+    {
+      "path": "artifacts/models/coupled-layout-research-v018/evaluation.json",
+      "kind": "v018_coupled_candidate",
+      "status": "UNVERIFIED",
+      "reason": "仅 12 点探索性研究候选，UNVERIFIED_RESEARCH_ONLY；无独立验证集/无 L4，不能用于设计/放行; 限制: Only 12 layouts exist, one FEMM coupled 2-D DC 0 Hz solve per layout; no replicate solves, so pure measurement/mesh/discretisation error cannot be separated from model error.; 限制: Only 3 design factors vary (pattern rect/staggered, c…"
+    },
+    {
+      "path": "artifacts/workflows/l4_package_template_v018.json",
+      "kind": "v018_l4_package",
+      "status": "UNVERIFIED",
+      "reason": "L4 低能量实验就绪包（TEMPLATE_NOT_MEASUREMENT）；真实 L4=0，硬件 NOT_RELEASED; 限制: TEMPLATE_NOT_MEASUREMENT: no experiment was executed, no instrument was read, no coupon was built and no power was applied in producing this package.; 限制: Real L4 measurement data in the repository and primary database remain 0; eve…"
+    },
+    {
+      "path": "artifacts/validation/analytical_hardening_loss_llc_v018.json",
+      "kind": "v018_loss_llc_hardening",
+      "status": "UNVERIFIED",
+      "reason": "仅离线软件边界加固/测试记录，非实测或求解器证据"
+    },
+    {
+      "path": "artifacts/validation/waveform_hardening_v018.json",
+      "kind": "v018_waveform_hardening",
+      "status": "UNVERIFIED",
+      "reason": "仅离线软件边界加固/测试记录，非实测或求解器证据"
+    },
+    {
+      "path": "artifacts/validation/test_isolation_audit_v018.json",
+      "kind": "v018_test_isolation_audit",
+      "status": "UNVERIFIED",
+      "reason": "测试隔离/可移植性审计记录（发现 CRLF/清单/硬编码路径等风险，非验证通过结论）; 限制: Static AST/taint heuristics; dynamic aliasing, helper return flows and runtime monkeypatching may evade detection.; 限制: No tests, solvers, git commands or network calls are executed by this audit."
     },
     {
       "path": "datasets/external/mas_examples/copper_wire_material.json",
@@ -9255,6 +10189,12 @@
     },
     {
       "path": "datasets/literature/oa_benchmark_manifest_v017.json",
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_manifest_v018.json",
       "kind": "dataset_manifest",
       "status": "UNVERIFIED",
       "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
@@ -10614,6 +11554,34 @@
       "evidence": "records=10; nonempty=10; provenance=10"
     },
     {
+      "path": "datasets/literature/curated_benchmark_points_v018.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "record_count",
+      "value": 10,
+      "evidence": "records=10; nonempty=10; provenance=10"
+    },
+    {
+      "path": "datasets/literature/curated_benchmark_points_v018.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "nonempty_records",
+      "value": 10,
+      "evidence": "records=10; nonempty=10; provenance=10"
+    },
+    {
+      "path": "datasets/literature/curated_benchmark_points_v018.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_records",
+      "value": 10,
+      "evidence": "records=10; nonempty=10; provenance=10"
+    },
+    {
+      "path": "datasets/literature/curated_benchmark_points_v018.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_ratio",
+      "value": 1.0,
+      "evidence": "records=10; nonempty=10; provenance=10"
+    },
+    {
       "path": "datasets/literature/oa_benchmark_extracts_v015.jsonl",
       "kind": "dataset_jsonl",
       "metric": "record_count",
@@ -10664,6 +11632,34 @@
     },
     {
       "path": "datasets/literature/oa_benchmark_extracts_v017.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_ratio",
+      "value": 1.0,
+      "evidence": "records=48; nonempty=48; provenance=48"
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_extracts_v018.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "record_count",
+      "value": 48,
+      "evidence": "records=48; nonempty=48; provenance=48"
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_extracts_v018.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "nonempty_records",
+      "value": 48,
+      "evidence": "records=48; nonempty=48; provenance=48"
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_extracts_v018.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_records",
+      "value": 48,
+      "evidence": "records=48; nonempty=48; provenance=48"
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_extracts_v018.jsonl",
       "kind": "dataset_jsonl",
       "metric": "provenance_ratio",
       "value": 1.0,

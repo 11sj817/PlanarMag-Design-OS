@@ -1,0 +1,448 @@
+{
+  "schema_version": "analytical_hardening_loss_llc_v018",
+  "artifact": "artifacts/validation/analytical_hardening_loss_llc_v018.json",
+  "artifact_markdown": "artifacts/validation/analytical_hardening_loss_llc_v018.md",
+  "generated_on": "2026-12-29",
+  "module": "planarmag.analytical.loss_budget; planarmag.analytical.llc",
+  "scope": "Boundary hardening of loss_budget.py and llc.py (audit P2/P3 items) with software unit tests only.",
+  "model_level": "L0/L1 analytical research calculations (ideal FHA, Dowell 1-D foil, lumped DC via/bar, Steinmetz core) - NOT measured, NOT solver/PLECS/FEM evidence, NOT hardware validation",
+  "evidence_status": "SOFTWARE_BOUNDARY_TESTS_ONLY_L0_L1_NOT_MEASURED",
+  "is_measured_evidence": false,
+  "is_solver_evidence": false,
+  "solver_executed": false,
+  "database_modified": false,
+  "old_artifacts_regenerated": false,
+  "status": "RESEARCH_ONLY_NOT_RELEASED",
+  "hardware_status": "NOT_RELEASED",
+  "disclaimer": "Software hardening of L0/L1 analytical modules only. Passing tests verify the tested code paths, not physical accuracy, measurement validity, solver convergence, insulation, thermal qualification or hardware release; hardware remains NOT_RELEASED.",
+  "fixed_items": [
+    {
+      "id": "LB-H1",
+      "module": "planarmag.analytical.loss_budget",
+      "audit_ref": "P2-1 extreme via/bar currents (conductor.py:128, loss_budget.py:784) + foil path",
+      "fix": "Pre-check squared foil currents; wrap via/bar geometry, resistance, loss and foil engine calls so OverflowError/ZeroDivisionError/FloatingPointError become ValueError; validate every row/derived/aggregate/summary numeric field as finite (and positive where physically required). Huge Python ints also convert to ValueError.",
+      "after_behavior": "Extreme currents (1e200/1e308), extreme geometry/counts and huge ints are rejected with ValueError; no OverflowError or non-finite result escapes.",
+      "tests": [
+        "test_extreme_via_and_bar_currents_raise_value_error",
+        "test_extreme_foil_currents_and_huge_integers_raise_value_error",
+        "test_extreme_geometry_and_counts_raise_value_error"
+      ]
+    },
+    {
+      "id": "LB-H2",
+      "module": "planarmag.analytical.loss_budget",
+      "audit_ref": "P2-1 sharing_factor=1e308 produced inf peak current density",
+      "fix": "Validate via area, single resistance, loss, per-via loss, current, mean density and sharing-adjusted peak density as positive finite before returning; final recursive finite check covers the full result and as_dict().",
+      "after_behavior": "sharing_factor values that overflow a derived field (e.g. 1e308, 1e305 for the reference geometry) raise ValueError. Large but representable values (e.g. 1e200) still compute finite results with the existing >1.0 warning.",
+      "tests": [
+        "test_extreme_sharing_factor_rejected_not_nonfinite",
+        "test_as_dict_rejects_nonfinite_internal_numbers"
+      ]
+    },
+    {
+      "id": "LB-H3",
+      "module": "planarmag.analytical.loss_budget",
+      "audit_ref": "P3-2 foil closure absolute tolerance floor 1e-6 A/m",
+      "fix": "Closure tolerance is now relative only: 1e-9 * sum(|I_layer|/width_m); the same helper supplies the provenance tolerance. Zero/non-finite/underflowed sheet currents are rejected.",
+      "after_behavior": "Single foils with 1e-9/1e-6/1e-5 A at 1 m width are rejected with ValueError; an exactly balanced tiny pair remains valid and reports a relative-only tolerance (2e-18 A/m for +/-1e-9 A).",
+      "tests": [
+        "test_foil_closure_has_no_absolute_tiny_current_floor",
+        "test_normal_domain_values_and_metadata_unchanged"
+      ]
+    },
+    {
+      "id": "LB-H4",
+      "module": "planarmag.analytical.loss_budget",
+      "audit_ref": "P3-2 sharing_factor=1.0 default warning/assumption",
+      "fix": "Preserved default 1.0 semantics and warning behavior so existing tests and stored artifacts stay compatible; clarified the ideal-equal-sharing assumption in the ViaGroupSpec docstring (runtime limitations/provenance text already state it and were not altered).",
+      "after_behavior": "Default sharing_factor=1.0 still emits no sharing_factor warning; >1.0 still warns; limitations and provenance note remain explicit. This remains a documented assumption, not a layout-derived quantity.",
+      "tests": [
+        "test_default_sharing_factor_warning_semantics_preserved"
+      ]
+    },
+    {
+      "id": "LB-H5",
+      "module": "planarmag.analytical.loss_budget",
+      "audit_ref": "P3-2 output_voltage_v * output_current_a semantics",
+      "fix": "Documented in compute_loss_budget that V*I is RMS multiplied directly as unity-power-factor equivalent real power (DC/unity-PF); non-resistive AC loads should pass output_power_w. No formula or mode-key change.",
+      "after_behavior": "voltage_times_current mode and output_mode/inputs.output unchanged; ordinary examples numerically identical.",
+      "tests": [
+        "test_normal_domain_values_and_metadata_unchanged"
+      ]
+    },
+    {
+      "id": "LB-H6",
+      "module": "planarmag.analytical.loss_budget",
+      "audit_ref": "P2-1 as_dict all-numbers-finite claim",
+      "fix": "Added recursive finite-number validation to LossBudgetResult.as_dict() and after compute_loss_budget() assembly.",
+      "after_behavior": "Normal and boundary-accepted outputs serialize with json.dumps(allow_nan=False); internally tampered/constructed non-finite payloads raise ValueError from as_dict().",
+      "tests": [
+        "test_as_dict_rejects_nonfinite_internal_numbers",
+        "test_extreme_sharing_factor_rejected_not_nonfinite"
+      ]
+    },
+    {
+      "id": "LLC-H1",
+      "module": "planarmag.analytical.llc",
+      "audit_ref": "P3-1 llc_fha_tank_parameters ZeroDivisionError / fp=0 / k=inf / zr=inf",
+      "fix": "Wrap tank normalization arithmetic and require fr_hz, fp_hz, k_ratio and zr_ohm to be positive finite (not just finite); huge int inputs convert OverflowError to ValueError. as_dict validates finiteness.",
+      "after_behavior": "Underflowing lr*cr, overflowing (lr+lm)*cr, k->inf and zr->inf cases raise ValueError; normal fr/fp/k/Zr values are unchanged.",
+      "tests": [
+        "test_tank_parameters_reject_extremes_with_value_error",
+        "test_tank_parameters_normal_and_as_dict_guard"
+      ]
+    },
+    {
+      "id": "LLC-H2",
+      "module": "planarmag.analytical.llc",
+      "audit_ref": "P3-1 gain_complex (-0+0j), omega*cr ZeroDivisionError, non-finite tank/point fields",
+      "fix": "Validate omega, omega*Lr, omega*Lm and omega*Cr as positive finite; check Z_p and Z_in finiteness/non-zero before division; catch complex arithmetic OverflowError/ZeroDivisionError; public gain_complex rejects zero/non-finite |H|; point checks positive q/fn/omega/rms fundamental and catches ac_load_power_w **2 overflow; final recursive finite check covers point result and as_dict().",
+      "after_behavior": "Tiny fsw gains, omega*cr underflow, huge fsw, extreme tank values and huge ints raise ValueError instead of 0j/ZeroDivisionError/non-finite fields; normal-domain values and as_dict() are bit-identical to before.",
+      "tests": [
+        "test_gain_complex_rejects_zero_gain_and_nonfinite_impedance",
+        "test_point_rejects_underflow_overflow_without_zero_division",
+        "test_normal_domain_result_and_as_dict_finiteness"
+      ]
+    }
+  ],
+  "before_after_cases": [
+    {
+      "case_id": "LB-BA1",
+      "module": "loss_budget",
+      "audit_ref": "P2-1",
+      "input": "compute_via_group_loss(total_current_rms_a=1e200)",
+      "before": {
+        "status": "raised",
+        "exception_type": "OverflowError",
+        "message": "(34, 'Result too large')"
+      },
+      "after": {
+        "status": "raised",
+        "exception_type": "ValueError",
+        "message": "via_group 'vg': via loss arithmetic failed for extreme inputs: (34, 'Result too large')"
+      }
+    },
+    {
+      "case_id": "LB-BA2",
+      "module": "loss_budget",
+      "audit_ref": "P2-1",
+      "input": "compute_copper_bar_loss(current_per_bar_rms_a=1e200)",
+      "before": {
+        "status": "raised",
+        "exception_type": "OverflowError",
+        "message": "(34, 'Result too large')"
+      },
+      "after": {
+        "status": "raised",
+        "exception_type": "ValueError",
+        "message": "copper_bar 'bar': bar loss/current-density arithmetic failed for extreme inputs: (34, 'Result too large')"
+      }
+    },
+    {
+      "case_id": "LB-BA3",
+      "module": "loss_budget",
+      "audit_ref": "P2-1 (also foil path)",
+      "input": "compute_foil_layer_loss(balanced +/-1e200 A)",
+      "before": {
+        "status": "raised",
+        "exception_type": "OverflowError",
+        "message": "(34, 'Result too large')"
+      },
+      "after": {
+        "status": "raised",
+        "exception_type": "ValueError",
+        "message": "foil_layers[0].current_rms_a=1e+200 squared magnitude is not a positive finite float (overflow or underflow)"
+      }
+    },
+    {
+      "case_id": "LB-BA4",
+      "module": "loss_budget",
+      "audit_ref": "P2-1 / sharing_factor",
+      "input": "compute_via_group_loss(I=20 A, sharing_factor=1e308)",
+      "before": {
+        "status": "returned",
+        "fields": {
+          "loss_w": "7.102014531205475e+306",
+          "sharing_adjusted_peak_current_density_a_per_m2": "inf",
+          "average_current_density_a_per_m2": "97941503.44116637"
+        }
+      },
+      "after": {
+        "status": "raised",
+        "exception_type": "ValueError",
+        "message": "via_group 'vg': derived field sharing_adjusted_peak_current_density_a_per_m2 is non-finite or non-positive: inf"
+      }
+    },
+    {
+      "case_id": "LB-BA5",
+      "module": "loss_budget",
+      "audit_ref": "P3-2 / closure floor",
+      "input": "compute_loss_budget(single foil width=1 m, I=1e-9 A)",
+      "before": {
+        "status": "returned",
+        "fields": {
+          "copper_foil_layer_count": "1"
+        }
+      },
+      "after": {
+        "status": "raised",
+        "exception_type": "ValueError",
+        "message": "foil layer currents do not close the 1-D magnetic window: sum(I_layer / width_m) = 1e-09 A/m exceeds tolerance 1e-18 A/m; signed layer currents must satisfy sum(I_layer/width_m)=0 (e.g. forward and return layers)"
+      }
+    },
+    {
+      "case_id": "LLC-BA1",
+      "module": "llc",
+      "audit_ref": "P3-1 / tank",
+      "input": "llc_fha_tank_parameters(1e-200, 1e-200, 1e-200)",
+      "before": {
+        "status": "raised",
+        "exception_type": "ZeroDivisionError",
+        "message": "float division by zero"
+      },
+      "after": {
+        "status": "raised",
+        "exception_type": "ValueError",
+        "message": "LLC tank normalization is not representable for the supplied lr_h/lm_h/cr_f (overflow/underflow): float division by zero"
+      }
+    },
+    {
+      "case_id": "LLC-BA2",
+      "module": "llc",
+      "audit_ref": "P3-1 / tank",
+      "input": "llc_fha_tank_parameters(1e308, 1e308, 1e-308)",
+      "before": {
+        "status": "returned",
+        "fields": {
+          "fr_hz": "0.15915494309189537",
+          "fp_hz": "0.0",
+          "k_ratio": "1.0",
+          "zr_ohm": "inf"
+        }
+      },
+      "after": {
+        "status": "raised",
+        "exception_type": "ValueError",
+        "message": "fp_hz must be positive finite (overflow/underflow or invalid operating point), got 0.0"
+      }
+    },
+    {
+      "case_id": "LLC-BA3",
+      "module": "llc",
+      "audit_ref": "P3-1 / tank",
+      "input": "llc_fha_tank_parameters(1e-308, 1e308, 1.0)",
+      "before": {
+        "status": "returned",
+        "fields": {
+          "fr_hz": "1.5915494309189536e+153",
+          "fp_hz": "1.5915494309189536e-155",
+          "k_ratio": "inf",
+          "zr_ohm": "1e-154"
+        }
+      },
+      "after": {
+        "status": "raised",
+        "exception_type": "ValueError",
+        "message": "k_ratio must be positive finite (overflow/underflow or invalid operating point), got inf"
+      }
+    },
+    {
+      "case_id": "LLC-BA4",
+      "module": "llc",
+      "audit_ref": "P3-1 / 0j gain",
+      "input": "llc_fha_gain_complex(SYN, fsw=1e-300)",
+      "before": {
+        "status": "returned",
+        "value": "(-0+0j)"
+      },
+      "after": {
+        "status": "raised",
+        "exception_type": "ValueError",
+        "message": "gain_magnitude underflowed to zero or is non-finite; operating point is not representable"
+      }
+    },
+    {
+      "case_id": "LLC-BA5",
+      "module": "llc",
+      "audit_ref": "P3-1 / point underflow",
+      "input": "llc_fha_point(lr=100uH, lm=500uH, cr=1e-300 F, fsw=1e-300 Hz, n=4, 400V, 12.5ohm)",
+      "before": {
+        "status": "raised",
+        "exception_type": "ZeroDivisionError",
+        "message": "float division by zero"
+      },
+      "after": {
+        "status": "raised",
+        "exception_type": "ValueError",
+        "message": "fn underflowed to zero; operating point is not representable: 0.0"
+      }
+    },
+    {
+      "case_id": "LLC-BA6",
+      "module": "llc",
+      "audit_ref": "P3-1 / omega*cr underflow",
+      "input": "llc_fha_point(lr=1e150, lm=1e150, cr=1e-150, fsw=1e-300 Hz, n=4, 400V, 12.5ohm)",
+      "before": {
+        "status": "raised",
+        "exception_type": "ZeroDivisionError",
+        "message": "float division by zero"
+      },
+      "after": {
+        "status": "raised",
+        "exception_type": "ValueError",
+        "message": "omega*Cr is non-finite or underflowed to zero for this operating point: 0.0"
+      }
+    }
+  ],
+  "normal_domain_compatibility": {
+    "loss_budget_reference": {
+      "description": "Reference v016-style illustrative budget (PC95 100 kHz/0.1 T/100 C, 4x70 um foil 10 A, 8 vias 20 A, 2 bars 10 A, output 200 W)",
+      "before_total_loss_w": "4.834770163019836",
+      "after_total_loss_w": "4.834770163019836",
+      "before_efficiency": "0.9763967310863676",
+      "after_efficiency": "0.9763967310863676",
+      "as_dict_exact_equal": true,
+      "warnings_exact_equal": true
+    },
+    "llc_fha_reference": {
+      "description": "Synthetic full-bridge LLC at resonance (100 uH, 500 uH, 100 nF, n=4, 400 V, 12.5 ohm, fsw=fr)",
+      "before_as_dict_exact_equal": true,
+      "fr_hz": "50329.212104487044",
+      "gain_magnitude": "0.9999999999999998",
+      "output_voltage_v": "99.99999999999997",
+      "output_power_w": "799.9999999999995"
+    },
+    "llc16k_static_illustrative_reference": {
+      "description": "LLC16K static-structure illustrative FHA input at 125 kHz (half bridge, center tapped) - not a PLECS result",
+      "before_as_dict_exact_equal": true,
+      "output_voltage_v": "11.840908344427007",
+      "resonant_current_rms_a": "4.804089481299055",
+      "output_power_w": "98.3909546814885"
+    }
+  },
+  "api_compatibility": {
+    "signatures_changed": false,
+    "default_values_changed": false,
+    "return_schema_or_keys_changed": false,
+    "unit_labels_changed": false,
+    "normal_domain_values_changed": false,
+    "normal_domain_warnings_changed": false,
+    "new_validation_failures_are_value_error": true,
+    "notes": "Existing tool-version constants and module-level text constants are unchanged; accepted normal-domain results preserve exact JSON content. Old artifacts were only read/recomputed by tests, never regenerated."
+  },
+  "protected_artifacts": {
+    "artifacts/analytical/loss_budget_examples_v016.json": {
+      "sha256": "bd2124280f3348659f55ce999eb6dc1af9fb0ac7356f2c6894288d0e105864de",
+      "matches_v017_audit_prefix": true,
+      "modified_by_this_task": false
+    },
+    "artifacts/analytical/llc_fha_examples_v016.json": {
+      "sha256": "1831c0ecb65ae1520715e9427fc45af0e29504fed1554788f1315bb56aa21b8b",
+      "matches_v017_audit_prefix": true,
+      "modified_by_this_task": false
+    },
+    "artifacts/analytical/llc_fha_budget_examples_v017.json": {
+      "sha256": "27c09e6142839d7c61818c9aea425a115e89654aca05d7cf0af023d01425c521",
+      "modified_by_this_task": false
+    },
+    "datasets/core_loss/steinmetz_parameters_v013.jsonl": {
+      "sha256": "42c40c8e60b8eb20df1ba19ce3cdf6ab89c4293d9abe401ca8f5b233d4dc5553",
+      "modified_by_this_task": false
+    }
+  },
+  "files": {
+    "src/planarmag/analytical/loss_budget.py": {
+      "sha256_before": "75bfd0455cc019c920ec3c31a7ea83926fe90f6cf3b9226a7eff10942e2af00a",
+      "sha256_after": "66852d749041325353a8a596417d0f28d2d007e5b0306b496384d0ecfdbf6cc1",
+      "bytes_after": 61201
+    },
+    "src/planarmag/analytical/llc.py": {
+      "sha256_before": "5bb57f19dd052d5537b56dea6907537d12e80d7ffbb174c22a680435e994e28d",
+      "sha256_after": "30f45325548bf2239c5455695d1e957423ce53dde4f86b6dd30f7f8559672f26",
+      "bytes_after": 26494
+    },
+    "tests/test_analytical_hardening_v018.py": {
+      "sha256_after": "2e1e0f7fe7aa1dbceae0b4e358686eaf9e5f0cd13cad2e2194c93e2e310763cb",
+      "bytes_after": 20916
+    }
+  },
+  "tests": {
+    "environment": {
+      "python": "3.13.13",
+      "platform": "Windows",
+      "flags": "python -B with PYTHONDONTWRITEBYTECODE=1",
+      "solver_or_database_used": false
+    },
+    "baseline_before_changes": {
+      "command": "python -B -m unittest tests.test_loss_budget tests.test_llc_analytical tests.test_llc_fha_budget_v017",
+      "tests_run": 78,
+      "passed": 78,
+      "failures": 0,
+      "errors": 0
+    },
+    "after_changes": {
+      "per_module": {
+        "tests.test_loss_budget": {
+          "tests_run": 32,
+          "passed": 32,
+          "failures": 0,
+          "errors": 0
+        },
+        "tests.test_llc_analytical": {
+          "tests_run": 24,
+          "passed": 24,
+          "failures": 0,
+          "errors": 0
+        },
+        "tests.test_llc_fha_budget_v017": {
+          "tests_run": 22,
+          "passed": 22,
+          "failures": 0,
+          "errors": 0
+        },
+        "tests.test_analytical_hardening_v018": {
+          "tests_run": 14,
+          "passed": 14,
+          "failures": 0,
+          "errors": 0,
+          "note": "14 test methods containing many subtests"
+        }
+      },
+      "old_modules_combined": {
+        "tests_run": 78,
+        "passed": 78,
+        "failures": 0,
+        "errors": 0
+      },
+      "combined_all_four_modules": {
+        "command": "python -B -m unittest tests.test_loss_budget tests.test_llc_analytical tests.test_llc_fha_budget_v017 tests.test_analytical_hardening_v018",
+        "tests_run": 92,
+        "passed": 92,
+        "failures": 0,
+        "errors": 0
+      }
+    },
+    "not_run": [
+      "full repository test suite",
+      "scripts/run_ci_checks.py",
+      "any FEMM/Maxwell/PLECS/KiCad/solver",
+      "any hardware/thermal/insulation test"
+    ]
+  },
+  "residual_limitations": [
+    "L0/L1 analytical research calculations only: no measurement (L4), no solver/PLECS/FEM validation and no hardware release; hardware remains NOT_RELEASED.",
+    "conductor.py and the Dowell engine were not modified (outside assigned files): direct calls to their public functions with extreme values can still raise OverflowError/ZeroDivisionError; loss_budget.py validates and converts those failures at its own boundary.",
+    "Foil closure tolerance remains relative 1e-9 * sum(|I_layer|/width_m); a stack with relative residual <= 1e-9 is accepted by design, while zero current per layer remains rejected.",
+    "Very large but representable sharing_factor values (e.g. 1e200 for the reference geometry) are accepted with a warning if every derived field is finite; no physical upper bound on sharing_factor is invented, and >1.0 remains a user scalar not derived from a layout solve.",
+    "Default sharing_factor=1.0 emits no warning to preserve existing tests/artifacts; it remains an ideal equal-sharing assumption documented in limitations/provenance.",
+    "output_voltage_v * output_current_a remains P_out = V*I (unity power factor / DC equivalent); using it for non-resistive AC loads can overestimate efficiency; pass real output_power_w instead.",
+    "Extreme magnitudes that still produce positive finite floats (e.g. balanced 1e-9 A foils, or frequency 1e-300 Hz with allow_extrapolation=True) can compute finite arithmetic; finiteness rejection does not make such operating points physically meaningful or validated.",
+    "Existing physical model assumptions/limitations are unchanged: Dowell 1-D foil, lumped DC I2R via/bar (no skin/proximity), classical sinusoidal Steinmetz core loss, no thermal/leakage/termination/gap-fringing terms.",
+    "Only the four named test modules were run locally; full-suite/CI and downstream integration (e.g. system_budget/reporting) were not revalidated beyond the three legacy modules."
+  ],
+  "reproduction": [
+    "python -B -m unittest tests.test_loss_budget tests.test_llc_analytical tests.test_llc_fha_budget_v017 tests.test_analytical_hardening_v018",
+    "Set PYTHONDONTWRITEBYTECODE=1 to avoid bytecode writes; tests are offline and read-only.",
+    "Before-state values were captured with read-only copies of the original two modules in a temporary directory outside the repository; the temporary directory was removed after artifact generation."
+  ]
+}

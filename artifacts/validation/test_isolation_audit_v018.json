@@ -1,0 +1,3723 @@
+{
+  "schema": "test_isolation_audit_v018",
+  "schema_version": "1.0",
+  "audit_revision": "V0.1.8",
+  "tool_version": "1.0.0",
+  "generated_at_utc": "2026-12-29T06:03:40+00:00",
+  "root": ".",
+  "hardware_release_status": "NOT_RELEASED",
+  "read_only": true,
+  "tests_executed_by_audit": false,
+  "scope": {
+    "tests_glob": "tests/test_*.py",
+    "modules_scanned": 114,
+    "ci_offline_modules_listed": 81,
+    "excluded_listed": 14,
+    "unlisted_modules": [
+      "test_analytical_hardening_v018",
+      "test_audit_test_isolation_v018",
+      "test_build_ac_coupled_dataset_v018",
+      "test_check_maxwell_terminal_balance_v018",
+      "test_coupled_layout_candidate_v018",
+      "test_curated_benchmark_points_v018",
+      "test_domain_joint_support_v018",
+      "test_insulation_emc_v018",
+      "test_l4_hardening_v018",
+      "test_l4_package_template_v018",
+      "test_map_plecs_signals_v018",
+      "test_maxwell_via_dc_v018",
+      "test_maxwell_winding_core_plan_v018",
+      "test_multifamily_femm_check_v018",
+      "test_oa_benchmark_extraction_v018",
+      "test_plecs_runtime_strategy_v018",
+      "test_plecs_waveform_hardening_v018",
+      "test_thermal_hardening_v018",
+      "test_v004_candidate_v018"
+    ],
+    "static_methods": [
+      "ast",
+      "regex",
+      "read_only_tree_hash"
+    ],
+    "tests_executed": false
+  },
+  "summary": {
+    "status": "FINDINGS",
+    "findings_total": 1151,
+    "findings_emitted": 181,
+    "findings_truncated": true,
+    "by_severity": {
+      "high": 54,
+      "medium": 86,
+      "low": 965,
+      "info": 46
+    },
+    "by_category": {
+      "float_equality": 844,
+      "gitattributes": 1,
+      "hardcoded_paths": 87,
+      "line_endings_hash": 116,
+      "repo_write": 94,
+      "solver_network": 5,
+      "temp_cleanup": 4
+    },
+    "by_rule": {
+      "float_high_precision_assert": 674,
+      "gitattributes_missing": 1,
+      "live_solver_availability_gated": 5,
+      "manifest_eol_dependent_hash": 1,
+      "manifest_hash_mismatch": 1,
+      "posix_windows_temp_dir_pollution": 14,
+      "raw_byte_hash_line_ending_sensitive": 42,
+      "raw_byte_hash_on_repo_text": 47,
+      "raw_hash_literal_crlf_only": 25,
+      "shared_host_temp_scan": 4,
+      "sqlite_connect_unclassified": 1,
+      "store_mutation_unclassified": 3,
+      "store_open_unclassified": 1,
+      "strict_float_equality": 170,
+      "windows_abs_path_in_fs": 27,
+      "windows_path_literal_occurrences": 46,
+      "write_target_unclassified": 89
+    },
+    "by_ci_scope": {
+      "ci": 908,
+      "excluded_or_unlisted": 243
+    },
+    "high_or_medium_rules": [
+      "gitattributes_missing",
+      "live_solver_availability_gated",
+      "manifest_eol_dependent_hash",
+      "manifest_hash_mismatch",
+      "posix_windows_temp_dir_pollution",
+      "raw_byte_hash_line_ending_sensitive",
+      "raw_byte_hash_on_repo_text",
+      "raw_hash_literal_crlf_only",
+      "windows_abs_path_in_fs"
+    ],
+    "raw_hash_text_call_sites": 89,
+    "scanned_files": [
+      "tests/test_ac_crosscheck.py",
+      "tests/test_active_learning_policy.py",
+      "tests/test_additional_heldout_check_v017.py",
+      "tests/test_analytical.py",
+      "tests/test_analytical_hardening_v018.py",
+      "tests/test_analyze_external_benchmarks_v016.py",
+      "tests/test_analyze_fbw_trends_v017.py",
+      "tests/test_archive.py",
+      "tests/test_assess_n20_coupled_temperature_v017.py",
+      "tests/test_audit_delivery.py",
+      "tests/test_audit_maxwell_via_v016.py",
+      "tests/test_audit_test_isolation_v018.py",
+      "tests/test_benchmark_artifacts.py",
+      "tests/test_build_ac_coupled_dataset_v018.py",
+      "tests/test_check_maxwell_terminal_balance_v018.py",
+      "tests/test_compact_solver_artifacts.py",
+      "tests/test_compare_ac_models.py",
+      "tests/test_compare_dowell_femm_scan.py",
+      "tests/test_compare_multilayer_dowell_v016.py",
+      "tests/test_core_loss.py",
+      "tests/test_core_loss_dataset.py",
+      "tests/test_core_loss_examples.py",
+      "tests/test_core_materials.py",
+      "tests/test_coupled_layout_candidate_v018.py",
+      "tests/test_coupled_mesh_sensitivity.py",
+      "tests/test_coupled_n20_full.py",
+      "tests/test_curated_benchmark_points.py",
+      "tests/test_curated_benchmark_points_v015.py",
+      "tests/test_curated_benchmark_points_v016.py",
+      "tests/test_curated_benchmark_points_v017.py",
+      "tests/test_curated_benchmark_points_v018.py",
+      "tests/test_data_factory.py",
+      "tests/test_domain_joint_support_v017.py",
+      "tests/test_domain_joint_support_v018.py",
+      "tests/test_domain_raw.py",
+      "tests/test_dowell.py",
+      "tests/test_eddy_analytical.py",
+      "tests/test_external_datasets.py",
+      "tests/test_external_planar3d_data.py",
+      "tests/test_factory_dedup.py",
+      "tests/test_femm_ac_1mhz_mesh_v017.py",
+      "tests/test_femm_ac_1mhz_probe_v016.py",
+      "tests/test_femm_ac_airbox_sensitivity.py",
+      "tests/test_femm_ac_foil_scan.py",
+      "tests/test_femm_ac_freq_sweep_100c_v017.py",
+      "tests/test_femm_ac_mesh_convergence.py",
+      "tests/test_femm_ac_multilayer.py",
+      "tests/test_femm_ac_multilayer_gap_v017.py",
+      "tests/test_femm_ac_multilayer_mesh_400k_v017.py",
+      "tests/test_femm_ac_multilayer_mesh_v016.py",
+      "tests/test_femm_ac_probe.py",
+      "tests/test_femm_ac_temperature_v016.py",
+      "tests/test_femm_ac_two_foil.py",
+      "tests/test_femm_ac_two_foil_convergence_v016.py",
+      "tests/test_femm_coupled.py",
+      "tests/test_femm_integration.py",
+      "tests/test_femm_mesh_refined.py",
+      "tests/test_femm_studies.py",
+      "tests/test_geometry.py",
+      "tests/test_geometry_spiral.py",
+      "tests/test_independent_family_check_v016.py",
+      "tests/test_insulation_emc_v018.py",
+      "tests/test_kicad_integration.py",
+      "tests/test_l4_hardening_v018.py",
+      "tests/test_l4_measurements.py",
+      "tests/test_l4_package_template_v018.py",
+      "tests/test_literature.py",
+      "tests/test_llc_analytical.py",
+      "tests/test_llc_fha_budget_v017.py",
+      "tests/test_loss_budget.py",
+      "tests/test_map_plecs_signals_v018.py",
+      "tests/test_maxwell_adapter_unit.py",
+      "tests/test_maxwell_live_benchmark.py",
+      "tests/test_maxwell_models3d.py",
+      "tests/test_maxwell_planar3d_runner.py",
+      "tests/test_maxwell_via3d_runner.py",
+      "tests/test_maxwell_via_anchor_plan.py",
+      "tests/test_maxwell_via_dc_v018.py",
+      "tests/test_maxwell_via_live_script.py",
+      "tests/test_maxwell_via_lowfreq_v017.py",
+      "tests/test_maxwell_via_validation.py",
+      "tests/test_maxwell_via_validation_script.py",
+      "tests/test_maxwell_winding_core_plan_v018.py",
+      "tests/test_multifamily_femm_check_v018.py",
+      "tests/test_oa_benchmark_extraction_v015.py",
+      "tests/test_oa_benchmark_extraction_v017.py",
+      "tests/test_oa_benchmark_extraction_v018.py",
+      "tests/test_oa_case_extraction.py",
+      "tests/test_ood_family_check.py",
+      "tests/test_openalex_planar_collect.py",
+      "tests/test_plecs_adapter_unit.py",
+      "tests/test_plecs_live_probe.py",
+      "tests/test_plecs_llc_local_v017.py",
+      "tests/test_plecs_llc_long_v016.py",
+      "tests/test_plecs_llc_sim_script.py",
+      "tests/test_plecs_runtime_strategy_v018.py",
+      "tests/test_plecs_structure.py",
+      "tests/test_plecs_waveform_analysis.py",
+      "tests/test_plecs_waveform_hardening_v018.py",
+      "tests/test_protocol_models.py",
+      "tests/test_report_builder.py",
+      "tests/test_reproduce_curated_benchmarks_v016.py",
+      "tests/test_reproduce_curated_benchmarks_v017.py",
+      "tests/test_sharing_budget.py",
+      "tests/test_summarize_new_data.py",
+      "tests/test_thermal.py",
+      "tests/test_thermal_dynamic_v017.py",
+      "tests/test_thermal_hardening_v018.py",
+      "tests/test_v004_candidate_v018.py",
+      "tests/test_validate_datasets.py",
+      "tests/test_validate_maxwell_results.py",
+      "tests/test_winding_graph.py",
+      "tests/test_winding_synthesis.py",
+      "tests/test_zotero_numeric_mining.py"
+    ],
+    "per_file": [
+      {
+        "file": "tests/test_ac_crosscheck.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 11,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_active_learning_policy.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 7,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_additional_heldout_check_v017.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 12,
+        "high": 2,
+        "medium": 2
+      },
+      {
+        "file": "tests/test_analytical.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 2,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_analytical_hardening_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 3,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_analyze_external_benchmarks_v016.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 9,
+        "high": 1,
+        "medium": 4
+      },
+      {
+        "file": "tests/test_analyze_fbw_trends_v017.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 13,
+        "high": 3,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_archive.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 5,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_assess_n20_coupled_temperature_v017.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 5,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_audit_delivery.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 5,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_audit_maxwell_via_v016.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 1,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_audit_test_isolation_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_benchmark_artifacts.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_build_ac_coupled_dataset_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 17,
+        "high": 1,
+        "medium": 2
+      },
+      {
+        "file": "tests/test_check_maxwell_terminal_balance_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 9,
+        "high": 0,
+        "medium": 4
+      },
+      {
+        "file": "tests/test_compact_solver_artifacts.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 9,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_compare_ac_models.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 7,
+        "high": 0,
+        "medium": 2
+      },
+      {
+        "file": "tests/test_compare_dowell_femm_scan.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 6,
+        "high": 1,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_compare_multilayer_dowell_v016.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 26,
+        "high": 1,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_core_loss.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 3,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_core_loss_dataset.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_core_loss_examples.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 1,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_core_materials.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 3,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_coupled_layout_candidate_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 5,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_coupled_mesh_sensitivity.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 11,
+        "high": 1,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_coupled_n20_full.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 2,
+        "high": 0,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_curated_benchmark_points.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 1,
+        "high": 0,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_curated_benchmark_points_v015.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 1,
+        "high": 0,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_curated_benchmark_points_v016.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 1,
+        "high": 0,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_curated_benchmark_points_v017.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 1,
+        "high": 0,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_curated_benchmark_points_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 1,
+        "high": 0,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_data_factory.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 2,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_domain_joint_support_v017.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 17,
+        "high": 7,
+        "medium": 3
+      },
+      {
+        "file": "tests/test_domain_joint_support_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 16,
+        "high": 5,
+        "medium": 2
+      },
+      {
+        "file": "tests/test_domain_raw.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_dowell.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_eddy_analytical.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 2,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_external_datasets.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 4,
+        "high": 1,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_external_planar3d_data.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 9,
+        "high": 2,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_factory_dedup.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_femm_ac_1mhz_mesh_v017.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 34,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_femm_ac_1mhz_probe_v016.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 30,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_femm_ac_airbox_sensitivity.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 17,
+        "high": 2,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_femm_ac_foil_scan.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 11,
+        "high": 1,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_femm_ac_freq_sweep_100c_v017.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 44,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_femm_ac_mesh_convergence.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 37,
+        "high": 1,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_femm_ac_multilayer.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 31,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_femm_ac_multilayer_gap_v017.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 20,
+        "high": 1,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_femm_ac_multilayer_mesh_400k_v017.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 30,
+        "high": 2,
+        "medium": 3
+      },
+      {
+        "file": "tests/test_femm_ac_multilayer_mesh_v016.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 24,
+        "high": 2,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_femm_ac_probe.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 2,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_femm_ac_temperature_v016.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 43,
+        "high": 2,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_femm_ac_two_foil.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 21,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_femm_ac_two_foil_convergence_v016.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 55,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_femm_coupled.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 3,
+        "high": 0,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_femm_integration.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 4,
+        "high": 0,
+        "medium": 2
+      },
+      {
+        "file": "tests/test_femm_mesh_refined.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_femm_studies.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_geometry.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_geometry_spiral.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 23,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_independent_family_check_v016.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 7,
+        "high": 1,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_insulation_emc_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 12,
+        "high": 0,
+        "medium": 2
+      },
+      {
+        "file": "tests/test_kicad_integration.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 4,
+        "high": 0,
+        "medium": 4
+      },
+      {
+        "file": "tests/test_l4_hardening_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 5,
+        "high": 0,
+        "medium": 3
+      },
+      {
+        "file": "tests/test_l4_measurements.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 1,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_l4_package_template_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 3,
+        "high": 0,
+        "medium": 2
+      },
+      {
+        "file": "tests/test_literature.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 1,
+        "high": 0,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_llc_analytical.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 5,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_llc_fha_budget_v017.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 13,
+        "high": 1,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_loss_budget.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 18,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_map_plecs_signals_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 1,
+        "high": 0,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_maxwell_adapter_unit.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 1,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_maxwell_live_benchmark.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 11,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_maxwell_models3d.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 41,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_maxwell_planar3d_runner.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 27,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_maxwell_via3d_runner.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 13,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_maxwell_via_anchor_plan.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 18,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_maxwell_via_dc_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 18,
+        "high": 0,
+        "medium": 4
+      },
+      {
+        "file": "tests/test_maxwell_via_live_script.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 6,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_maxwell_via_lowfreq_v017.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 21,
+        "high": 0,
+        "medium": 4
+      },
+      {
+        "file": "tests/test_maxwell_via_validation.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 6,
+        "high": 0,
+        "medium": 5
+      },
+      {
+        "file": "tests/test_maxwell_via_validation_script.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 25,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_maxwell_winding_core_plan_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 13,
+        "high": 0,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_multifamily_femm_check_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 18,
+        "high": 2,
+        "medium": 2
+      },
+      {
+        "file": "tests/test_oa_benchmark_extraction_v015.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 6,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_oa_benchmark_extraction_v017.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 6,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_oa_benchmark_extraction_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 6,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_oa_case_extraction.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 4,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_ood_family_check.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 7,
+        "high": 1,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_openalex_planar_collect.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_plecs_adapter_unit.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 1,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_plecs_live_probe.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 2,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_plecs_llc_local_v017.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 4,
+        "high": 0,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_plecs_llc_long_v016.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 7,
+        "high": 0,
+        "medium": 2
+      },
+      {
+        "file": "tests/test_plecs_llc_sim_script.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 12,
+        "high": 0,
+        "medium": 2
+      },
+      {
+        "file": "tests/test_plecs_runtime_strategy_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 15,
+        "high": 0,
+        "medium": 4
+      },
+      {
+        "file": "tests/test_plecs_structure.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 1,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_plecs_waveform_analysis.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 27,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_plecs_waveform_hardening_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 9,
+        "high": 0,
+        "medium": 5
+      },
+      {
+        "file": "tests/test_protocol_models.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_report_builder.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_reproduce_curated_benchmarks_v016.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 5,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_reproduce_curated_benchmarks_v017.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 6,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_sharing_budget.py",
+        "in_ci": false,
+        "excluded": true,
+        "findings": 2,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_summarize_new_data.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_thermal.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 18,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_thermal_dynamic_v017.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 15,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_thermal_hardening_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 5,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_v004_candidate_v018.py",
+        "in_ci": false,
+        "excluded": false,
+        "findings": 6,
+        "high": 1,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_validate_datasets.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 4,
+        "high": 0,
+        "medium": 1
+      },
+      {
+        "file": "tests/test_validate_maxwell_results.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_winding_graph.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_winding_synthesis.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 0,
+        "high": 0,
+        "medium": 0
+      },
+      {
+        "file": "tests/test_zotero_numeric_mining.py",
+        "in_ci": true,
+        "excluded": false,
+        "findings": 11,
+        "high": 0,
+        "medium": 3
+      }
+    ]
+  },
+  "checks": {
+    "gitattributes": {
+      "exists": false,
+      "has_text_auto": false,
+      "has_eol_lf": false,
+      "git_config_core_autocrlf": null
+    },
+    "line_endings": {
+      "text_files": 806,
+      "lf_only": 601,
+      "crlf_only": 197,
+      "mixed": 0,
+      "no_newline": 8,
+      "archive_files_skipped": 418,
+      "by_area": {
+        "artifacts": {
+          "lf_only": 234,
+          "crlf_only": 192,
+          "mixed": 0,
+          "no_newline": 0
+        },
+        "databases": {
+          "lf_only": 7,
+          "crlf_only": 0,
+          "mixed": 0,
+          "no_newline": 0
+        },
+        "datasets": {
+          "lf_only": 47,
+          "crlf_only": 1,
+          "mixed": 0,
+          "no_newline": 0
+        },
+        "docs": {
+          "lf_only": 57,
+          "crlf_only": 2,
+          "mixed": 0,
+          "no_newline": 0
+        },
+        "src": {
+          "lf_only": 72,
+          "crlf_only": 0,
+          "mixed": 0,
+          "no_newline": 7
+        },
+        "scripts": {
+          "lf_only": 71,
+          "crlf_only": 1,
+          "mixed": 0,
+          "no_newline": 0
+        },
+        "tests": {
+          "lf_only": 113,
+          "crlf_only": 1,
+          "mixed": 0,
+          "no_newline": 1
+        }
+      },
+      "crlf_text_files_total": 197
+    },
+    "delivery_manifest": {
+      "exists": true,
+      "entries": 765,
+      "checked_text_entries": 746,
+      "raw_match": 739,
+      "lf_match": 546,
+      "crlf_only_hash_count": 193,
+      "lf_only_hash_count": 0,
+      "mismatch_or_missing": 7,
+      "crlf_only_examples": [
+        {
+          "path": "adapters/maxwell/maxwell_via_scaffold_UNVERIFIED.py",
+          "crlf_bytes": 5560,
+          "lf_bytes": 5446
+        },
+        {
+          "path": "artifacts/analytical/thermal_examples_v016.json",
+          "crlf_bytes": 33309,
+          "lf_bytes": 32719
+        },
+        {
+          "path": "artifacts/analytical/thermal_examples_v016.md",
+          "crlf_bytes": 23351,
+          "lf_bytes": 23141
+        },
+        {
+          "path": "artifacts/benchmark-001/dowell_sequence_screen.csv",
+          "crlf_bytes": 2566,
+          "lf_bytes": 2541
+        },
+        {
+          "path": "artifacts/benchmark-001/foil_width_initial_table.csv",
+          "crlf_bytes": 2939,
+          "lf_bytes": 2920
+        },
+        {
+          "path": "artifacts/benchmark-001/via_diameter_plating_table.csv",
+          "crlf_bytes": 1452,
+          "lf_bytes": 1441
+        },
+        {
+          "path": "artifacts/benchmark-001/via_optimization_candidates.csv",
+          "crlf_bytes": 30185,
+          "lf_bytes": 30103
+        },
+        {
+          "path": "artifacts/benchmark-001/via_pareto_front.csv",
+          "crlf_bytes": 4112,
+          "lf_bytes": 4101
+        }
+      ]
+    },
+    "deliverable_side_effects": {
+      "files_referencing_manifest_report_or_test_log": [
+        {
+          "file": "tests/test_audit_delivery.py",
+          "reference_lines": 7,
+          "first_line": 27
+        },
+        {
+          "file": "tests/test_audit_test_isolation_v018.py",
+          "reference_lines": 5,
+          "first_line": 12
+        },
+        {
+          "file": "tests/test_maxwell_winding_core_plan_v018.py",
+          "reference_lines": 3,
+          "first_line": 62
+        },
+        {
+          "file": "tests/test_report_builder.py",
+          "reference_lines": 1,
+          "first_line": 487
+        },
+        {
+          "file": "tests/test_summarize_new_data.py",
+          "reference_lines": 3,
+          "first_line": 23
+        }
+      ],
+      "direct_repo_write_findings": 0,
+      "unsafe_script_invocation_findings": 0,
+      "verified_safe_patterns": [
+        "readonly_real_root_audit",
+        "report_builder_no_main_write",
+        "temp_redirected_script_outputs"
+      ]
+    },
+    "solver_network": {
+      "direct_sdk_import_findings": 0,
+      "unmocked_network_findings": 0,
+      "live_solver_findings": 5,
+      "optin_gated_files": 10
+    },
+    "integrity": {
+      "before_tree_sha256": "45da7831fc53d8923e1adb66845138ac8e5f6673205406cda687ac718db70e33",
+      "after_tree_sha256": "45da7831fc53d8923e1adb66845138ac8e5f6673205406cda687ac718db70e33",
+      "before_file_count": 1258,
+      "after_file_count": 1258,
+      "changed_count": 0,
+      "added_count": 0,
+      "removed_count": 0,
+      "changed": [],
+      "added": [],
+      "removed": [],
+      "drift": false,
+      "snapshot_before_created_at_utc": "2026-12-29T06:03:40+00:00",
+      "scan_readonly": true,
+      "note": "Protected tree hashed before and after this static scan only; no tests were executed by this script."
+    }
+  },
+  "verified_mitigations": {
+    "readonly_sqlite_uri": [
+      {
+        "file": "tests/test_additional_heldout_check_v017.py",
+        "lines": [
+          182,
+          205,
+          382
+        ],
+        "evidence": "mode=ro&immutable=1 URI / PRAGMA query_only"
+      },
+      {
+        "file": "tests/test_domain_joint_support_v017.py",
+        "lines": [
+          82
+        ],
+        "evidence": "mode=ro&immutable=1 URI / PRAGMA query_only"
+      },
+      {
+        "file": "tests/test_domain_joint_support_v018.py",
+        "lines": [
+          102
+        ],
+        "evidence": "mode=ro&immutable=1 URI / PRAGMA query_only"
+      },
+      {
+        "file": "tests/test_domain_raw.py",
+        "lines": [
+          85
+        ],
+        "evidence": "mode=ro&immutable=1 URI / PRAGMA query_only"
+      },
+      {
+        "file": "tests/test_factory_dedup.py",
+        "lines": [
+          41
+        ],
+        "evidence": "mode=ro&immutable=1 URI / PRAGMA query_only"
+      },
+      {
+        "file": "tests/test_independent_family_check_v016.py",
+        "lines": [
+          247,
+          340
+        ],
+        "evidence": "mode=ro&immutable=1 URI / PRAGMA query_only"
+      },
+      {
+        "file": "tests/test_multifamily_femm_check_v018.py",
+        "lines": [
+          142,
+          169
+        ],
+        "evidence": "mode=ro&immutable=1 URI / PRAGMA query_only"
+      },
+      {
+        "file": "tests/test_v004_candidate_v018.py",
+        "lines": [
+          125,
+          152
+        ],
+        "evidence": "mode=ro&immutable=1 URI / PRAGMA query_only"
+      }
+    ],
+    "temp_model_copy_frozen_eval": [
+      {
+        "file": "tests/test_data_factory.py",
+        "line": 168,
+        "evidence": "shutil.copytree + artifact_dir redirect in TestStoreAndFactory"
+      },
+      {
+        "file": "tests/test_domain_joint_support_v017.py",
+        "line": 708,
+        "evidence": "shutil.copytree + artifact_dir redirect in TestV017ArtifactConsistency"
+      },
+      {
+        "file": "tests/test_domain_raw.py",
+        "line": 377,
+        "evidence": "shutil.copytree + artifact_dir redirect in TestFrozenEvaluationTempCopy"
+      },
+      {
+        "file": "tests/test_domain_raw.py",
+        "line": 403,
+        "evidence": "shutil.copytree + artifact_dir redirect in TestFrozenEvaluationTempCopy"
+      },
+      {
+        "file": "tests/test_domain_raw.py",
+        "line": 458,
+        "evidence": "shutil.copytree + artifact_dir redirect in TestFrozenEvaluationTempCopy"
+      }
+    ],
+    "lf_normalized_hash": [
+      {
+        "file": "tests/test_ac_crosscheck.py",
+        "lines": [
+          532,
+          533
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_assess_n20_coupled_temperature_v017.py",
+        "lines": [
+          207,
+          760
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_audit_test_isolation_v018.py",
+        "lines": [
+          322
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_compare_ac_models.py",
+        "lines": [
+          904
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_curated_benchmark_points_v017.py",
+        "lines": [
+          427
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_curated_benchmark_points_v018.py",
+        "lines": [
+          466
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_femm_ac_two_foil.py",
+        "lines": [
+          803
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_femm_ac_two_foil_convergence_v016.py",
+        "lines": [
+          1534
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_map_plecs_signals_v018.py",
+        "lines": [
+          797
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_maxwell_via_dc_v018.py",
+        "lines": [
+          68
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_maxwell_via_lowfreq_v017.py",
+        "lines": [
+          66
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_maxwell_via_validation_script.py",
+        "lines": [
+          1764
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_plecs_llc_local_v017.py",
+        "lines": [
+          826
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_plecs_llc_long_v016.py",
+        "lines": [
+          655
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_reproduce_curated_benchmarks_v016.py",
+        "lines": [
+          79
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_reproduce_curated_benchmarks_v017.py",
+        "lines": [
+          91
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_thermal.py",
+        "lines": [
+          684,
+          769
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      },
+      {
+        "file": "tests/test_thermal_dynamic_v017.py",
+        "lines": [
+          140
+        ],
+        "evidence": "sha256 computed over LF-normalized bytes (CRLF/CR -> LF)"
+      }
+    ],
+    "hash_variant_candidates": [
+      {
+        "file": "tests/test_compare_ac_models.py",
+        "lines": [
+          906,
+          907
+        ],
+        "evidence": "compares stored hash against raw/LF/CRLF variants"
+      },
+      {
+        "file": "tests/test_femm_ac_two_foil.py",
+        "lines": [
+          805,
+          806
+        ],
+        "evidence": "compares stored hash against raw/LF/CRLF variants"
+      },
+      {
+        "file": "tests/test_femm_ac_two_foil_convergence_v016.py",
+        "lines": [
+          1536,
+          1537
+        ],
+        "evidence": "compares stored hash against raw/LF/CRLF variants"
+      },
+      {
+        "file": "tests/test_map_plecs_signals_v018.py",
+        "lines": [
+          798
+        ],
+        "evidence": "compares stored hash against raw/LF/CRLF variants"
+      },
+      {
+        "file": "tests/test_maxwell_via_dc_v018.py",
+        "lines": [
+          66,
+          1139,
+          1158,
+          1180
+        ],
+        "evidence": "compares stored hash against raw/LF/CRLF variants"
+      },
+      {
+        "file": "tests/test_maxwell_via_lowfreq_v017.py",
+        "lines": [
+          64,
+          1112,
+          1131,
+          1157
+        ],
+        "evidence": "compares stored hash against raw/LF/CRLF variants"
+      },
+      {
+        "file": "tests/test_maxwell_via_validation_script.py",
+        "lines": [
+          1766,
+          1767
+        ],
+        "evidence": "compares stored hash against raw/LF/CRLF variants"
+      },
+      {
+        "file": "tests/test_plecs_llc_local_v017.py",
+        "lines": [
+          828
+        ],
+        "evidence": "compares stored hash against raw/LF/CRLF variants"
+      },
+      {
+        "file": "tests/test_plecs_llc_long_v016.py",
+        "lines": [
+          657
+        ],
+        "evidence": "compares stored hash against raw/LF/CRLF variants"
+      },
+      {
+        "file": "tests/test_thermal.py",
+        "lines": [
+          774
+        ],
+        "evidence": "compares stored hash against raw/LF/CRLF variants"
+      },
+      {
+        "file": "tests/test_thermal_dynamic_v017.py",
+        "lines": [
+          1049
+        ],
+        "evidence": "compares stored hash against raw/LF/CRLF variants"
+      }
+    ],
+    "optin_solver_gates": [
+      {
+        "file": "tests/test_femm_ac_1mhz_mesh_v017.py",
+        "scopes": [
+          "TestLiveFemm1MHzMeshV017.test_live_study_opt_in@1638"
+        ],
+        "evidence": "live solver tests gated by PMDOS_* env == '1'"
+      },
+      {
+        "file": "tests/test_femm_ac_airbox_sensitivity.py",
+        "scopes": [
+          "TestAirboxLiveOptIn.test_real_femm_single_case_two_boxes_in_temp_only@1158"
+        ],
+        "evidence": "live solver tests gated by PMDOS_* env == '1'"
+      },
+      {
+        "file": "tests/test_femm_ac_foil_scan.py",
+        "scopes": [
+          "TestFoilScanLiveOptIn.test_real_femm_single_case_runs_in_temp_only@778"
+        ],
+        "evidence": "live solver tests gated by PMDOS_* env == '1'"
+      },
+      {
+        "file": "tests/test_femm_ac_mesh_convergence.py",
+        "scopes": [
+          "TestMeshConvergenceLiveOptIn.test_real_femm_mesh_convergence_runs_in_temp_only@1352"
+        ],
+        "evidence": "live solver tests gated by PMDOS_* env == '1'"
+      },
+      {
+        "file": "tests/test_femm_ac_multilayer.py",
+        "scopes": [
+          "TestMultilayerLiveOptIn.test_real_femm_primary_pair_runs_in_temp_only@1315"
+        ],
+        "evidence": "live solver tests gated by PMDOS_* env == '1'"
+      },
+      {
+        "file": "tests/test_femm_ac_multilayer_gap_v017.py",
+        "scopes": [
+          "TestMultilayerGapLiveOptIn.test_real_femm_two_gap_cases_run_in_temp_only@1670"
+        ],
+        "evidence": "live solver tests gated by PMDOS_* env == '1'"
+      },
+      {
+        "file": "tests/test_femm_ac_multilayer_mesh_400k_v017.py",
+        "scopes": [
+          "TestMultilayerMesh400kLiveOptIn.test_real_femm_one_400khz_copper_level_runs_in_temp_only@1918"
+        ],
+        "evidence": "live solver tests gated by PMDOS_* env == '1'"
+      },
+      {
+        "file": "tests/test_femm_ac_multilayer_mesh_v016.py",
+        "scopes": [
+          "TestMultilayerMeshLiveOptIn.test_real_femm_two_copper_levels_run_in_temp_only@1894"
+        ],
+        "evidence": "live solver tests gated by PMDOS_* env == '1'"
+      },
+      {
+        "file": "tests/test_femm_ac_probe.py",
+        "scopes": [
+          "TestFemmAcProbeLiveOptIn.test_real_femm_ac_probe_runs_in_temp_only@408"
+        ],
+        "evidence": "live solver tests gated by PMDOS_* env == '1'"
+      },
+      {
+        "file": "tests/test_femm_mesh_refined.py",
+        "scopes": [
+          "TestFemmMeshRefinedInterface.test_real_femm_refined_3x3_run@139"
+        ],
+        "evidence": "live solver tests gated by PMDOS_* env == '1'"
+      }
+    ],
+    "portable_windows_temp_guard": [
+      {
+        "file": "tests/test_map_plecs_signals_v018.py",
+        "evidence": "Windows temp path guarded by .drive / os.name / sys.platform"
+      }
+    ],
+    "safe_store_mutation": [
+      {
+        "file": "tests/test_data_factory.py",
+        "line": 195,
+        "evidence": "rollback_model on temp copy"
+      },
+      {
+        "file": "tests/test_domain_raw.py",
+        "line": 426,
+        "evidence": "train_model_version on temp copy"
+      }
+    ],
+    "readonly_real_root_audit": [
+      {
+        "file": "tests/test_audit_delivery.py",
+        "line": 926,
+        "evidence": "audit.run_audit(ROOT, db_path=<temp copy>) is read-only for the real root; only writes when --output is explicitly passed"
+      }
+    ],
+    "report_builder_no_main_write": [
+      {
+        "file": "tests/test_report_builder.py",
+        "evidence": "test_report_builder imports pure helpers only; never calls build_report.main() or subprocess on real root (temp fixtures only)"
+      }
+    ],
+    "temp_redirected_script_outputs": [
+      {
+        "file": "tests/test_summarize_new_data.py",
+        "line": 2554,
+        "evidence": "real-root summarize_new_data run redirects --json-out/--md-out into TemporaryDirectory"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "TIS-001",
+      "severity": "high",
+      "category": "gitattributes",
+      "rule": "gitattributes_missing",
+      "file": ".gitattributes",
+      "line": 0,
+      "in_ci": true,
+      "evidence": ".gitattributes absent; 197 text files are CRLF-only, 601 LF-only, 0 mixed; manifest CRLF-dependent hashes=193; .git/config core.autocrlf=None",
+      "recommendation": "Add .gitattributes (e.g. '* text=auto eol=lf' plus '*.sqlite binary', '*.joblib binary', '*.png binary') and regenerate DELIVERY_MANIFEST / stored hashes from LF bytes; otherwise hashes differ between Windows and Linux checkouts."
+    },
+    {
+      "id": "TIS-002",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "manifest_eol_dependent_hash",
+      "file": "artifacts/DELIVERY_MANIFEST.json",
+      "line": 0,
+      "in_ci": true,
+      "evidence": "193 of 746 text entries record CRLF-byte hashes (examples: adapters/maxwell/maxwell_via_scaffold_UNVERIFIED.py, artifacts/analytical/thermal_examples_v016.json, artifa...",
+      "recommendation": "Normalize hashing to LF bytes in build_report/audit_delivery or enforce LF checkout via .gitattributes and regenerate the manifest from LF content."
+    },
+    {
+      "id": "TIS-003",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_hash_literal_crlf_only",
+      "file": "tests/test_additional_heldout_check_v017.py",
+      "line": 290,
+      "in_ci": false,
+      "evidence": "literal 97fab781bb94... matches CRLF working-tree bytes of artifacts/models/via-coupon-kgeom-dc/v003/metadata.json but not LF bytes (mitigated_by_variants=False)",
+      "recommendation": "Pin LF via .gitattributes and store LF-normalized digests, or compare against raw/LF/CRLF variants (as test_plecs_llc_* / test_maxwell_via_lowfreq_v017 do)."
+    },
+    {
+      "id": "TIS-004",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_additional_heldout_check_v017.py",
+      "line": 301,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / name) compared=True; sha = sha256_file(MODEL_DIR / name)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-005",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_additional_heldout_check_v017.py",
+      "line": 953,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / name) compared=True; self.assertEqual(sha256_file(MODEL_DIR / name), EXPECTED_OFFICIAL_HASH",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-006",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_analyze_external_benchmarks_v016.py",
+      "line": 572,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (MANIFEST_JSON = ROOT / 'datasets' / 'external' / 'planar3d_benchmarks_) compared=True; self.assertEqual(digest, sha256_file(MANIFEST_JSON))",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-007",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_analyze_fbw_trends_v017.py",
+      "line": 370,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (MANIFEST_JSON = ROOT / 'datasets' / 'external' / 'planar3d_benchmarks_) compared=True; self.assertEqual(digest, sha256_file(MANIFEST_JSON))",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-008",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_analyze_fbw_trends_v017.py",
+      "line": 574,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (MANIFEST_JSON = ROOT / 'datasets' / 'external' / 'planar3d_benchmarks_) compared=True; self.assertEqual(self.report[\"source\"][\"manifest\"]...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-009",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_analyze_fbw_trends_v017.py",
+      "line": 575,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (README = EXT_DIR / 'planar3d' / 'sources' / 'FBW-open' / 'data_README.) compared=True; self.assertEqual(self.report[\"source\"][\"files\"][\"d...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-010",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_build_ac_coupled_dataset_v018.py",
+      "line": 192,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (SCRIPT = ROOT / 'scripts' / 'build_ac_coupled_dataset_v018.py') compared=True; self.assertEqual(_sha256_file(SCRIPT), self.manifest[\"buil...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-011",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_hash_literal_crlf_only",
+      "file": "tests/test_check_maxwell_terminal_balance_v018.py",
+      "line": 63,
+      "in_ci": false,
+      "evidence": "literal b10695c68e8b... matches CRLF working-tree bytes of artifacts/maxwell_via3d/via3d_live_summary.json but not LF bytes (mitigated_by_variants=False)",
+      "recommendation": "Pin LF via .gitattributes and store LF-normalized digests, or compare against raw/LF/CRLF variants (as test_plecs_llc_* / test_maxwell_via_lowfreq_v017 do)."
+    },
+    {
+      "id": "TIS-012",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_hash_literal_crlf_only",
+      "file": "tests/test_check_maxwell_terminal_balance_v018.py",
+      "line": 64,
+      "in_ci": false,
+      "evidence": "literal e5c343dcf01f... matches CRLF working-tree bytes of artifacts/maxwell_via3d_validation/via3d_validation_summary.json but not LF bytes (mitigated_by_variants=False)",
+      "recommendation": "Pin LF via .gitattributes and store LF-normalized digests, or compare against raw/LF/CRLF variants (as test_plecs_llc_* / test_maxwell_via_lowfreq_v017 do)."
+    },
+    {
+      "id": "TIS-013",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_hash_literal_crlf_only",
+      "file": "tests/test_check_maxwell_terminal_balance_v018.py",
+      "line": 65,
+      "in_ci": false,
+      "evidence": "literal 45944431820d... matches CRLF working-tree bytes of artifacts/maxwell_via3d_validation_v016/via3d_validation_summary.json but not LF bytes (mitigated_by_variant...",
+      "recommendation": "Pin LF via .gitattributes and store LF-normalized digests, or compare against raw/LF/CRLF variants (as test_plecs_llc_* / test_maxwell_via_lowfreq_v017 do)."
+    },
+    {
+      "id": "TIS-014",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_hash_literal_crlf_only",
+      "file": "tests/test_check_maxwell_terminal_balance_v018.py",
+      "line": 66,
+      "in_ci": false,
+      "evidence": "literal 47c023e6beee... matches CRLF working-tree bytes of artifacts/maxwell_via3d_validation_v016_complete/via3d_validation_summary.json but not LF bytes (mitigated_b...",
+      "recommendation": "Pin LF via .gitattributes and store LF-normalized digests, or compare against raw/LF/CRLF variants (as test_plecs_llc_* / test_maxwell_via_lowfreq_v017 do)."
+    },
+    {
+      "id": "TIS-015",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_hash_literal_crlf_only",
+      "file": "tests/test_check_maxwell_terminal_balance_v018.py",
+      "line": 67,
+      "in_ci": false,
+      "evidence": "literal 78b4ffbeb328... matches CRLF working-tree bytes of artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.json but not LF bytes (mitigated_by_variants=False)",
+      "recommendation": "Pin LF via .gitattributes and store LF-normalized digests, or compare against raw/LF/CRLF variants (as test_plecs_llc_* / test_maxwell_via_lowfreq_v017 do)."
+    },
+    {
+      "id": "TIS-016",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_compare_dowell_femm_scan.py",
+      "line": 604,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (SCAN_JSON = ROOT / 'artifacts' / 'data_factory' / 'femm_ac_probe' / 'f) compared=True; cls.source_sha = _sha256_file(SCAN_JSON)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-017",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_compare_multilayer_dowell_v016.py",
+      "line": 1153,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (SCAN_JSON = ROOT / 'artifacts' / 'data_factory' / 'femm_ac_probe' / 'm) compared=True; cls.source_sha = _sha256_file(SCAN_JSON)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-018",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_coupled_mesh_sensitivity.py",
+      "line": 576,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (N20_PROBE = PROBE_DIR / 'n20_coupled_probe.json') compared=True; self.assertEqual(_sha256_file(N20_PROBE), sp[\"sha256_after\"])",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-019",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_hash_literal_crlf_only",
+      "file": "tests/test_curated_benchmark_points_v017.py",
+      "line": 65,
+      "in_ci": true,
+      "evidence": "literal ce8eda8aad57... matches CRLF working-tree bytes of datasets/literature/curated_benchmark_points_v014.jsonl but not LF bytes (mitigated_by_variants=False)",
+      "recommendation": "Pin LF via .gitattributes and store LF-normalized digests, or compare against raw/LF/CRLF variants (as test_plecs_llc_* / test_maxwell_via_lowfreq_v017 do)."
+    },
+    {
+      "id": "TIS-020",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_hash_literal_crlf_only",
+      "file": "tests/test_curated_benchmark_points_v018.py",
+      "line": 71,
+      "in_ci": false,
+      "evidence": "literal ce8eda8aad57... matches CRLF working-tree bytes of datasets/literature/curated_benchmark_points_v014.jsonl but not LF bytes (mitigated_by_variants=False)",
+      "recommendation": "Pin LF via .gitattributes and store LF-normalized digests, or compare against raw/LF/CRLF variants (as test_plecs_llc_* / test_maxwell_via_lowfreq_v017 do)."
+    },
+    {
+      "id": "TIS-021",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_domain_joint_support_v017.py",
+      "line": 537,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (ART16 = ROOT / 'artifacts' / 'models' / MODEL_ID / 'independent_family) compared=True; self.assertEqual(ref[\"source_sha256\"], sha256_file...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-022",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_domain_joint_support_v017.py",
+      "line": 585,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / filename) compared=True; self.assertEqual(entry[\"evaluation_file_sha256\"], sha256_file(MODEL_DI",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-023",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_domain_joint_support_v017.py",
+      "line": 614,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / name) compared=True; actual = sha256_file(MODEL_DIR / name)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-024",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_domain_joint_support_v017.py",
+      "line": 625,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / 'metadata.json') compared=True; self.assertEqual(integrity[\"metadata_sha256\"], sha256_file(MODEL_DIR /",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-025",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_domain_joint_support_v017.py",
+      "line": 656,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (ART16 = ROOT / 'artifacts' / 'models' / MODEL_ID / 'independent_family) compared=True; self.assertEqual(hist[\"sha256_before\"], sha256_fil...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-026",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_domain_joint_support_v017.py",
+      "line": 657,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (ART16 = ROOT / 'artifacts' / 'models' / MODEL_ID / 'independent_family) compared=True; self.assertEqual(hist[\"sha256_after\"], sha256_file...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-027",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_domain_joint_support_v017.py",
+      "line": 729,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / 'evaluation_verify2.json') compared=True; self.assertEqual(sha256_file(MODEL_DIR / \"evaluation_verify2.json\"), s",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-028",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_domain_joint_support_v018.py",
+      "line": 612,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / 'evaluation_verify.json') compared=True; self.assertEqual(self.art18[\"v003_integrity\"][\"v003_files\"][\"evaluatio",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-029",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_domain_joint_support_v018.py",
+      "line": 652,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (DOMAIN_PY = ROOT / 'src' / 'planarmag' / 'experiments' / 'domain.py') compared=True; self.assertEqual(rule[\"implementation\"][\"module_sha2...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-030",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_domain_joint_support_v018.py",
+      "line": 794,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / name) compared=True; actual = sha256_file(MODEL_DIR / name)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-031",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_domain_joint_support_v018.py",
+      "line": 807,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / 'metadata.json') compared=True; self.assertEqual(v[\"metadata_sha256\"], sha256_file(MODEL_DIR / \"metada",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-032",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_domain_joint_support_v018.py",
+      "line": 848,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (ART17 = ROOT / 'artifacts' / 'models' / MODEL_ID / 'domain_gate_harden) compared=True; self.assertEqual(d[\"v017_gate_comparison\"][\"histor...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-033",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_external_datasets.py",
+      "line": 597,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (EXT / 'README.md') compared=True; self.assertEqual(self.by_path[\"README.md\"][\"sha256\"], _sha256(EXT / \"R",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-034",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_external_planar3d_data.py",
+      "line": 444,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (MANIFEST_PATH = EXT / 'planar3d_benchmarks_v015.json') compared=True; self.assertEqual(report[\"files\"][0][\"sha256\"], _sha256_file(MANIFEST_P",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-035",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_external_planar3d_data.py",
+      "line": 709,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (EXT / 'planar3d/README.md') compared=True; self.assertEqual(self.local_files[\"planar3d/README.md\"][\"sha256\"], _sh",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-036",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_femm_ac_airbox_sensitivity.py",
+      "line": 802,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (V014_JSON = ARTIFACT_DIR / 'foil_scan_v014.json') compared=True; self.assertEqual(bref[\"sha256_after\"], _sha256_file(V014_JSON))",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-037",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_femm_ac_airbox_sensitivity.py",
+      "line": 804,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (V014_MD = ARTIFACT_DIR / 'foil_scan_v014.md') compared=True; self.assertEqual(bref[\"md_sha256_after\"], _sha256_file(V014_MD))",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-038",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_femm_ac_foil_scan.py",
+      "line": 457,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (BASELINE_JSON = ARTIFACT_DIR / 'ac_magnetics_probe.json') compared=True; self.assertEqual(bref[\"sha256_after\"], _sha256_file(BASELINE_JSON))",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-039",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_femm_ac_mesh_convergence.py",
+      "line": 1267,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (V014_JSON = ARTIFACT_DIR / 'foil_scan_v014.json') compared=True; self.assertEqual(vref[\"sha256_after\"], _sha256_file(V014_JSON))",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-040",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_femm_ac_multilayer_gap_v017.py",
+      "line": 1164,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (ROOT / 'scripts' / 'run_femm_ac_multilayer.py') compared=True; self.assertEqual(reused[\"v015_script_sha256\"], _sha256_file(ROOT / \"sc",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-041",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_femm_ac_multilayer_mesh_400k_v017.py",
+      "line": 1379,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (V015_JSON = ARTIFACT_DIR / 'multilayer_scan_v015.json') compared=True; actual_v015 = _sha256_file(V015_JSON)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-042",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_femm_ac_multilayer_mesh_400k_v017.py",
+      "line": 1410,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (ROOT / 'scripts' / 'run_femm_ac_multilayer.py') compared=True; self.assertEqual(reused[\"v015_script_sha256\"], _sha256_file(ROOT / \"sc",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-043",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_femm_ac_multilayer_mesh_v016.py",
+      "line": 1399,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (V015_JSON = ARTIFACT_DIR / 'multilayer_scan_v015.json') compared=True; actual_v015 = _sha256_file(V015_JSON)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-044",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_femm_ac_multilayer_mesh_v016.py",
+      "line": 1423,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (ROOT / 'scripts' / 'run_femm_ac_multilayer.py') compared=True; self.assertEqual(reused[\"v015_script_sha256\"], _sha256_file(ROOT / \"sc",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-045",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_femm_ac_temperature_v016.py",
+      "line": 1302,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (V014_JSON = ARTIFACT_DIR / 'foil_scan_v014.json') compared=True; self.assertEqual(ref[\"sha256_after\"], _sha256_file(V014_JSON))",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-046",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_femm_ac_temperature_v016.py",
+      "line": 1304,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (V014_MD = ARTIFACT_DIR / 'foil_scan_v014.md') compared=True; self.assertEqual(ref[\"md_sha256_after\"], _sha256_file(V014_MD))",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-047",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_independent_family_check_v016.py",
+      "line": 194,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / 'metadata.json') compared=True; meta_sha = sha256_file(MODEL_DIR / \"metadata.json\")",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-048",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_llc_fha_budget_v017.py",
+      "line": 1429,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (DATASET_PATH = ROOT / 'datasets' / 'core_loss' / 'steinmetz_parameters) compared=True; self.assertEqual(hashlib.sha256(DATASET_PATH.read_...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-049",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_hash_literal_crlf_only",
+      "file": "tests/test_multifamily_femm_check_v018.py",
+      "line": 59,
+      "in_ci": false,
+      "evidence": "literal 97fab781bb94... matches CRLF working-tree bytes of artifacts/models/via-coupon-kgeom-dc/v003/metadata.json but not LF bytes (mitigated_by_variants=False)",
+      "recommendation": "Pin LF via .gitattributes and store LF-normalized digests, or compare against raw/LF/CRLF variants (as test_plecs_llc_* / test_maxwell_via_lowfreq_v017 do)."
+    },
+    {
+      "id": "TIS-050",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_multifamily_femm_check_v018.py",
+      "line": 301,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / 'metadata.json') compared=True; self.assertEqual(sha256_file(MODEL_DIR / \"metadata.json\"), EXPECTED_ME",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-051",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_multifamily_femm_check_v018.py",
+      "line": 307,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / name) compared=True; self.assertEqual(sha256_file(MODEL_DIR / name), expected_hash)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-052",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_ood_family_check.py",
+      "line": 279,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / 'metadata.json') compared=True; self.assertEqual(v[\"metadata_sha256\"], sha256_file(MODEL_DIR / \"metada",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-053",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_hash_literal_crlf_only",
+      "file": "tests/test_v004_candidate_v018.py",
+      "line": 64,
+      "in_ci": false,
+      "evidence": "literal 97fab781bb94... matches CRLF working-tree bytes of artifacts/models/via-coupon-kgeom-dc/v003/metadata.json but not LF bytes (mitigated_by_variants=False)",
+      "recommendation": "Pin LF via .gitattributes and store LF-normalized digests, or compare against raw/LF/CRLF variants (as test_plecs_llc_* / test_maxwell_via_lowfreq_v017 do)."
+    },
+    {
+      "id": "TIS-054",
+      "severity": "high",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_line_ending_sensitive",
+      "file": "tests/test_v004_candidate_v018.py",
+      "line": 361,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (META_PATH = ART_DIR / 'metadata.json') compared=True; self.assertEqual(cand_files[\"metadata.json\"][\"sha256\"], sha256_file(ME",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-055",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_additional_heldout_check_v017.py",
+      "line": 43,
+      "in_ci": false,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode\\\\femm_v003_extra_tmp') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-056",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_check_maxwell_terminal_balance_v018.py",
+      "line": 71,
+      "in_ci": false,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode\\\\v018_terminal_tmp') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-057",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "posix_windows_temp_dir_pollution",
+      "file": "tests/test_check_maxwell_terminal_balance_v018.py",
+      "line": 95,
+      "in_ci": false,
+      "evidence": "_TEMP_BASE.mkdir() on Windows absolute temp path D:\\Temp\\19863\\opencode\\v018_terminal_tmp creates a literal relative directory tree inside the repo on Linux/macOS (par...",
+      "recommendation": "Use tempfile.TemporaryDirectory() without a hard-coded Windows dir= (or guard with `if os.name == 'nt'` / `Path(temp_root).drive` and clean up the base directory)."
+    },
+    {
+      "id": "TIS-058",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "posix_windows_temp_dir_pollution",
+      "file": "tests/test_check_maxwell_terminal_balance_v018.py",
+      "line": 96,
+      "in_ci": false,
+      "evidence": "TemporaryDirectory(dir=..._TEMP_BASE...) uses a hard-coded Windows path without an os.name/drive guard.",
+      "recommendation": "Use tempfile.TemporaryDirectory() default temp dir on POSIX, or guard Windows-specific paths explicitly."
+    },
+    {
+      "id": "TIS-059",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_coupled_n20_full.py",
+      "line": 33,
+      "in_ci": true,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode\\\\femm_n20_full') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-060",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_femm_ac_multilayer_mesh_400k_v017.py",
+      "line": 267,
+      "in_ci": true,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode\\\\femm_ac_multilayer_400k_tmp') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-061",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_independent_family_check_v016.py",
+      "line": 39,
+      "in_ci": false,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode\\\\femm_independent_family_tmp') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-062",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_l4_hardening_v018.py",
+      "line": 35,
+      "in_ci": false,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode\\\\v018_l4_tmp') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-063",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "posix_windows_temp_dir_pollution",
+      "file": "tests/test_l4_hardening_v018.py",
+      "line": 39,
+      "in_ci": false,
+      "evidence": "TEMP_ROOT.mkdir() on Windows absolute temp path D:\\Temp\\19863\\opencode\\v018_l4_tmp creates a literal relative directory tree inside the repo on Linux/macOS (parents ar...",
+      "recommendation": "Use tempfile.TemporaryDirectory() without a hard-coded Windows dir= (or guard with `if os.name == 'nt'` / `Path(temp_root).drive` and clean up the base directory)."
+    },
+    {
+      "id": "TIS-064",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "posix_windows_temp_dir_pollution",
+      "file": "tests/test_l4_hardening_v018.py",
+      "line": 40,
+      "in_ci": false,
+      "evidence": "TemporaryDirectory(dir=...TEMP_ROOT...) uses a hard-coded Windows path without an os.name/drive guard.",
+      "recommendation": "Use tempfile.TemporaryDirectory() default temp dir on POSIX, or guard Windows-specific paths explicitly."
+    },
+    {
+      "id": "TIS-065",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_literature.py",
+      "line": 48,
+      "in_ci": false,
+      "evidence": "Path('D:\\\\文献\\\\ZoteroData\\\\zotero.sqlite') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-066",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_map_plecs_signals_v018.py",
+      "line": 28,
+      "in_ci": false,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode\\\\v018_plmap_tmp') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-067",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_maxwell_winding_core_plan_v018.py",
+      "line": 68,
+      "in_ci": false,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode\\\\v018_winding_plan_tmp') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-068",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_multifamily_femm_check_v018.py",
+      "line": 53,
+      "in_ci": false,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode\\\\v018_multifamily_tmp') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-069",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_ood_family_check.py",
+      "line": 28,
+      "in_ci": false,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode\\\\femm_ood_check_tmp') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-070",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_plecs_llc_local_v017.py",
+      "line": 30,
+      "in_ci": true,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-071",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_plecs_llc_long_v016.py",
+      "line": 31,
+      "in_ci": true,
+      "evidence": "Path('C:\\\\Users\\\\19863\\\\Desktop\\\\AHB\\\\100W半桥同步整流LLC\\\\V1.6_样机验证\\\\R1.6K_四层同板评审\\\\04_PLECS\\\\LLC16K.') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-072",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_plecs_llc_long_v016.py",
+      "line": 34,
+      "in_ci": true,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-073",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_plecs_llc_sim_script.py",
+      "line": 375,
+      "in_ci": true,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-074",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_plecs_llc_sim_script.py",
+      "line": 1710,
+      "in_ci": true,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-075",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_plecs_runtime_strategy_v018.py",
+      "line": 26,
+      "in_ci": false,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode\\\\v018_plstrat_tmp') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-076",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_plecs_runtime_strategy_v018.py",
+      "line": 27,
+      "in_ci": false,
+      "evidence": "Path('C:\\\\Users\\\\19863\\\\Desktop\\\\AHB\\\\100W半桥同步整流LLC\\\\V1.6_样机验证\\\\R1.6K_四层同板评审\\\\04_PLECS\\\\LLC16K.') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-077",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "posix_windows_temp_dir_pollution",
+      "file": "tests/test_plecs_runtime_strategy_v018.py",
+      "line": 606,
+      "in_ci": false,
+      "evidence": "TEMP_PARENT.mkdir() on Windows absolute temp path D:\\Temp\\19863\\opencode\\v018_plstrat_tmp creates a literal relative directory tree inside the repo on Linux/macOS (par...",
+      "recommendation": "Use tempfile.TemporaryDirectory() without a hard-coded Windows dir= (or guard with `if os.name == 'nt'` / `Path(temp_root).drive` and clean up the base directory)."
+    },
+    {
+      "id": "TIS-078",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "posix_windows_temp_dir_pollution",
+      "file": "tests/test_plecs_runtime_strategy_v018.py",
+      "line": 607,
+      "in_ci": false,
+      "evidence": "TemporaryDirectory(dir=...TEMP_PARENT...) uses a hard-coded Windows path without an os.name/drive guard.",
+      "recommendation": "Use tempfile.TemporaryDirectory() default temp dir on POSIX, or guard Windows-specific paths explicitly."
+    },
+    {
+      "id": "TIS-079",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_plecs_waveform_hardening_v018.py",
+      "line": 30,
+      "in_ci": false,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode\\\\v018_wave_tmp') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-080",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "posix_windows_temp_dir_pollution",
+      "file": "tests/test_plecs_waveform_hardening_v018.py",
+      "line": 126,
+      "in_ci": false,
+      "evidence": "TEMP_BASE.mkdir() on Windows absolute temp path D:\\Temp\\19863\\opencode\\v018_wave_tmp creates a literal relative directory tree inside the repo on Linux/macOS (parents ...",
+      "recommendation": "Use tempfile.TemporaryDirectory() without a hard-coded Windows dir= (or guard with `if os.name == 'nt'` / `Path(temp_root).drive` and clean up the base directory)."
+    },
+    {
+      "id": "TIS-081",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "posix_windows_temp_dir_pollution",
+      "file": "tests/test_plecs_waveform_hardening_v018.py",
+      "line": 127,
+      "in_ci": false,
+      "evidence": "TemporaryDirectory(dir=...TEMP_BASE...) uses a hard-coded Windows path without an os.name/drive guard.",
+      "recommendation": "Use tempfile.TemporaryDirectory() default temp dir on POSIX, or guard Windows-specific paths explicitly."
+    },
+    {
+      "id": "TIS-082",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "posix_windows_temp_dir_pollution",
+      "file": "tests/test_plecs_waveform_hardening_v018.py",
+      "line": 572,
+      "in_ci": false,
+      "evidence": "TEMP_BASE.mkdir() on Windows absolute temp path D:\\Temp\\19863\\opencode\\v018_wave_tmp creates a literal relative directory tree inside the repo on Linux/macOS (parents ...",
+      "recommendation": "Use tempfile.TemporaryDirectory() without a hard-coded Windows dir= (or guard with `if os.name == 'nt'` / `Path(temp_root).drive` and clean up the base directory)."
+    },
+    {
+      "id": "TIS-083",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "posix_windows_temp_dir_pollution",
+      "file": "tests/test_plecs_waveform_hardening_v018.py",
+      "line": 574,
+      "in_ci": false,
+      "evidence": "TemporaryDirectory(dir=...TEMP_BASE...) uses a hard-coded Windows path without an os.name/drive guard.",
+      "recommendation": "Use tempfile.TemporaryDirectory() default temp dir on POSIX, or guard Windows-specific paths explicitly."
+    },
+    {
+      "id": "TIS-084",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_v004_candidate_v018.py",
+      "line": 57,
+      "in_ci": false,
+      "evidence": "Path('D:\\\\Temp\\\\19863\\\\opencode\\\\v018_v004_tmp') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-085",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_zotero_numeric_mining.py",
+      "line": 41,
+      "in_ci": true,
+      "evidence": "Path('D:\\\\文献\\\\ZoteroData\\\\zotero.sqlite') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-086",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_zotero_numeric_mining.py",
+      "line": 42,
+      "in_ci": true,
+      "evidence": "Path('D:\\\\文献\\\\ZoteroData\\\\storage') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-087",
+      "severity": "medium",
+      "category": "hardcoded_paths",
+      "rule": "windows_abs_path_in_fs",
+      "file": "tests/test_zotero_numeric_mining.py",
+      "line": 371,
+      "in_ci": true,
+      "evidence": "Path('D:\\\\文献\\\\ZoteroData\\\\zotero.sqlite') uses a Windows absolute path",
+      "recommendation": "Build fixture/temp paths from tempfile.TemporaryDirectory()/Path(__file__).resolve().parents[1] instead of hard-coded drive paths."
+    },
+    {
+      "id": "TIS-088",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "manifest_hash_mismatch",
+      "file": "artifacts/DELIVERY_MANIFEST.json",
+      "line": 0,
+      "in_ci": true,
+      "evidence": "7 manifest text entries match neither raw nor LF-normalized bytes",
+      "recommendation": "Regenerate the manifest after material changes and after choosing the canonical line-ending policy."
+    },
+    {
+      "id": "TIS-089",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_additional_heldout_check_v017.py",
+      "line": 288,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / 'metadata.json') compared=False; meta_sha = sha256_file(MODEL_DIR / \"metadata.json\")",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-090",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_analyze_external_benchmarks_v016.py",
+      "line": 973,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (MANIFEST_JSON = ROOT / 'datasets' / 'external' / 'planar3d_benchmarks_) compared=False; cls.manifest_raw_before = sha256_file(MANIFEST_JSON)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-091",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_analyze_external_benchmarks_v016.py",
+      "line": 983,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (MANIFEST_JSON = ROOT / 'datasets' / 'external' / 'planar3d_benchmarks_) compared=False; assert sha256_file(MANIFEST_JSON) == cls.manifest...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-092",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_analyze_external_benchmarks_v016.py",
+      "line": 1407,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (MANIFEST_JSON = ROOT / 'datasets' / 'external' / 'planar3d_benchmarks_) compared=False; before = sha256_file(MANIFEST_JSON)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-093",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_analyze_external_benchmarks_v016.py",
+      "line": 1429,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (MANIFEST_JSON = ROOT / 'datasets' / 'external' / 'planar3d_benchmarks_) compared=False; self.assertEqual(sha256_file(MANIFEST_JSON), before)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-094",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_build_ac_coupled_dataset_v018.py",
+      "line": 865,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (DOCS_PATH = ROOT / 'docs' / 'research' / 'ac_coupled_dataset_v018.md') compared=False; docs_before = _sha256_file(DOCS_PATH)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-095",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_build_ac_coupled_dataset_v018.py",
+      "line": 889,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (DOCS_PATH = ROOT / 'docs' / 'research' / 'ac_coupled_dataset_v018.md') compared=False; self.assertEqual(_sha256_file(DOCS_PATH), docs_bef...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-096",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_check_maxwell_terminal_balance_v018.py",
+      "line": 580,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (OUT_JSON = ROOT / 'artifacts' / 'validation' / 'maxwell_terminal_balan) compared=False; cls.artifact_hash_before = _sha256(OUT_JSON)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-097",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_compare_ac_models.py",
+      "line": 1004,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (ARTIFACT_JSON = cmp.DEFAULT_JSON) compared=False; art_before = _sha256(ARTIFACT_JSON)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-098",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_compare_ac_models.py",
+      "line": 1023,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (ARTIFACT_JSON = cmp.DEFAULT_JSON) compared=False; self.assertEqual(_sha256(ARTIFACT_JSON), art_before)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-099",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_compare_dowell_femm_scan.py",
+      "line": 895,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (SCAN_JSON = ROOT / 'artifacts' / 'data_factory' / 'femm_ac_probe' / 'f) compared=False; self.assertEqual(_sha256_file(SCAN_JSON), self.so...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-100",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_compare_multilayer_dowell_v016.py",
+      "line": 1649,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (SCAN_JSON = ROOT / 'artifacts' / 'data_factory' / 'femm_ac_probe' / 'm) compared=False; self.assertEqual(_sha256_file(SCAN_JSON), self.so...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-101",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_curated_benchmark_points.py",
+      "line": 341,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (DATASET_PATH = ROOT / 'datasets' / 'literature' / 'curated_benchmark_p) compared=False; validator.hashlib.sha256(DATASET_PATH.read_bytes(...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-102",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_curated_benchmark_points_v015.py",
+      "line": 395,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (DATASET_PATH = ROOT / 'datasets' / 'literature' / 'curated_benchmark_p) compared=False; validator.hashlib.sha256(DATASET_PATH.read_bytes(...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-103",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_curated_benchmark_points_v016.py",
+      "line": 467,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (DATASET_PATH = ROOT / 'datasets' / 'literature' / 'curated_benchmark_p) compared=False; validator.hashlib.sha256(DATASET_PATH.read_bytes(...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-104",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_curated_benchmark_points_v017.py",
+      "line": 543,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (DATASET_PATH = ROOT / 'datasets' / 'literature' / 'curated_benchmark_p) compared=False; validator.hashlib.sha256(DATASET_PATH.read_bytes(...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-105",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_curated_benchmark_points_v018.py",
+      "line": 585,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (DATASET_PATH = ROOT / 'datasets' / 'literature' / 'curated_benchmark_p) compared=False; validator.hashlib.sha256(DATASET_PATH.read_bytes(...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-106",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_domain_joint_support_v017.py",
+      "line": 602,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (MODEL_DIR / 'evaluation_verify.json') compared=False; sha256_file(MODEL_DIR / \"evaluation_verify.json\"),",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-107",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_domain_joint_support_v017.py",
+      "line": 677,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (ARTIFACT = ROOT / 'artifacts' / 'models' / MODEL_ID / 'domain_gate_har) compared=False; art_before = sha256_file(ARTIFACT)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-108",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_domain_joint_support_v017.py",
+      "line": 685,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (ARTIFACT = ROOT / 'artifacts' / 'models' / MODEL_ID / 'domain_gate_har) compared=False; self.assertEqual(sha256_file(ARTIFACT), art_before)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-109",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_domain_joint_support_v018.py",
+      "line": 873,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (ARTIFACT = ROOT / 'artifacts' / 'models' / MODEL_ID / 'domain_gate_gen) compared=False; art_before = sha256_file(ARTIFACT)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-110",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_domain_joint_support_v018.py",
+      "line": 881,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (ARTIFACT = ROOT / 'artifacts' / 'models' / MODEL_ID / 'domain_gate_gen) compared=False; self.assertEqual(sha256_file(ARTIFACT), art_before)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-111",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_femm_ac_multilayer_gap_v017.py",
+      "line": 1166,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (ROOT / 'scripts' / 'run_femm_ac_multilayer_gap_v017.py') compared=False; reused[\"v017_script_sha256\"], _sha256_file(ROOT / \"scripts\" / \"r...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-112",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_femm_ac_multilayer_mesh_400k_v017.py",
+      "line": 1412,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (ROOT / 'scripts' / 'run_femm_ac_multilayer_mesh_v016.py') compared=False; reused[\"v016_script_sha256\"], _sha256_file(ROOT / \"scripts\" / \"...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-113",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_femm_ac_multilayer_mesh_400k_v017.py",
+      "line": 1415,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (ROOT / 'scripts' / 'run_femm_ac_multilayer_mesh_400k_v017.py') compared=False; reused[\"v017_script_sha256\"], _sha256_file(ROOT / \"scripts...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-114",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_femm_ac_multilayer_mesh_v016.py",
+      "line": 1425,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (ROOT / 'scripts' / 'run_femm_ac_multilayer_mesh_v016.py') compared=False; reused[\"v016_script_sha256\"], _sha256_file(ROOT / \"scripts\" / \"...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-115",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_insulation_emc_v018.py",
+      "line": 1268,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (ARTIFACT_JSON = ROOT / 'artifacts' / 'analytical' / 'insulation_emc_ex) compared=False; hashlib.sha256(ARTIFACT_JSON.read_bytes()).hexdig...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-116",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_insulation_emc_v018.py",
+      "line": 1272,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (ARTIFACT_MD = ROOT / 'artifacts' / 'analytical' / 'insulation_emc_exam) compared=False; hashlib.sha256(ARTIFACT_MD.read_bytes()).hexdiges...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-117",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_kicad_integration.py",
+      "line": 60,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (COUPON_DRC = CAPABILITY_DIR / 'kicad_via_coupon_drc.json') compared=False; drc_hash_before = _sha256(COUPON_DRC)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-118",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_kicad_integration.py",
+      "line": 89,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (COUPON_DRC = CAPABILITY_DIR / 'kicad_via_coupon_drc.json') compared=False; self.assertEqual(_sha256(COUPON_DRC), drc_hash_before, \"DRC ch...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-119",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_l4_package_template_v018.py",
+      "line": 612,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (TEMPLATE_PATH = ROOT / 'artifacts' / 'workflows' / 'l4_package_templat) compared=False; template_sha_before = hashlib.sha256(TEMPLATE_PAT...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-120",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_l4_package_template_v018.py",
+      "line": 689,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (TEMPLATE_PATH = ROOT / 'artifacts' / 'workflows' / 'l4_package_templat) compared=False; template_sha_after = hashlib.sha256(TEMPLATE_PATH...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-121",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_maxwell_via_dc_v018.py",
+      "line": 1145,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (SUMMARY_PATH = ARTIFACT_DIR / dc.SUMMARY_JSON_NAME) compared=False; before_hash = _sha256(SUMMARY_PATH)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-122",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_maxwell_via_dc_v018.py",
+      "line": 1146,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (SUMMARY_MD_PATH = ARTIFACT_DIR / dc.SUMMARY_MD_NAME) compared=False; before_md_hash = _sha256(SUMMARY_MD_PATH) if SUMMARY_MD_PATH.is_file()",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-123",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_maxwell_via_dc_v018.py",
+      "line": 1153,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (SUMMARY_PATH = ARTIFACT_DIR / dc.SUMMARY_JSON_NAME) compared=False; self.assertEqual(_sha256(SUMMARY_PATH), before_hash, \"validator must b",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-124",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_maxwell_via_dc_v018.py",
+      "line": 1154,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (SUMMARY_MD_PATH = ARTIFACT_DIR / dc.SUMMARY_MD_NAME) compared=False; self.assertEqual(_sha256(SUMMARY_MD_PATH), before_md_hash)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-125",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_maxwell_via_lowfreq_v017.py",
+      "line": 1118,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (SUMMARY_PATH = ARTIFACT_DIR / lf.SUMMARY_JSON_NAME) compared=False; before_hash = _sha256(SUMMARY_PATH)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-126",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_maxwell_via_lowfreq_v017.py",
+      "line": 1119,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (SUMMARY_MD_PATH = ARTIFACT_DIR / lf.SUMMARY_MD_NAME) compared=False; before_md_hash = _sha256(SUMMARY_MD_PATH) if SUMMARY_MD_PATH.is_file()",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-127",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_maxwell_via_lowfreq_v017.py",
+      "line": 1126,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (SUMMARY_PATH = ARTIFACT_DIR / lf.SUMMARY_JSON_NAME) compared=False; self.assertEqual(_sha256(SUMMARY_PATH), before_hash, \"validator must b",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-128",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_maxwell_via_lowfreq_v017.py",
+      "line": 1127,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (SUMMARY_MD_PATH = ARTIFACT_DIR / lf.SUMMARY_MD_NAME) compared=False; self.assertEqual(_sha256(SUMMARY_MD_PATH), before_md_hash)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-129",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_maxwell_via_validation.py",
+      "line": 609,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (DEFAULT_OUTPUT = ROOT / 'artifacts' / 'validation' / 'maxwell_via_vali) compared=False; default_before = _sha256(DEFAULT_OUTPUT) if DEFAU...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-130",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_maxwell_via_validation.py",
+      "line": 664,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (DEFAULT_OUTPUT = ROOT / 'artifacts' / 'validation' / 'maxwell_via_vali) compared=False; self.assertEqual(_sha256(DEFAULT_OUTPUT), default...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-131",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_maxwell_via_validation.py",
+      "line": 1220,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (REAL_V014_SUMMARY = ROOT / 'artifacts' / 'maxwell_via3d' / 'via3d_live) compared=False; before_hash = _sha256(REAL_V014_SUMMARY)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-132",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_maxwell_via_validation.py",
+      "line": 1241,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (REAL_V014_SUMMARY = ROOT / 'artifacts' / 'maxwell_via3d' / 'via3d_live) compared=False; self.assertEqual(_sha256(REAL_V014_SUMMARY), befo...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-133",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_maxwell_via_validation.py",
+      "line": 1251,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (REAL_V014_SUMMARY = ROOT / 'artifacts' / 'maxwell_via3d' / 'via3d_live) compared=False; self.assertEqual(_sha256(REAL_V014_SUMMARY), befo...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-134",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_multifamily_femm_check_v018.py",
+      "line": 751,
+      "in_ci": false,
+      "evidence": "raw-byte sha256 on text path (DOMAIN_PY = ROOT / 'src' / 'planarmag' / 'experiments' / 'domain.py') compared=False; current_sha = sha256_file(DOMAIN_PY)",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-135",
+      "severity": "medium",
+      "category": "line_endings_hash",
+      "rule": "raw_byte_hash_on_repo_text",
+      "file": "tests/test_validate_datasets.py",
+      "line": 143,
+      "in_ci": true,
+      "evidence": "raw-byte sha256 on text path (DEFAULT_ARTIFACT = ROOT / 'artifacts' / 'validation' / 'datasets_valid) compared=False; return hashlib.sha256(DEFAULT_ARTIFACT.read_bytes...",
+      "recommendation": "Normalize line endings before hashing (raw.replace(b'\\r\\n', b'\\n').replace(b'\\r', b'\\n')) or accept LF/CRLF variants; pin LF via .gitattributes and regenerate stored hashes from LF bytes."
+    },
+    {
+      "id": "TIS-136",
+      "severity": "medium",
+      "category": "solver_network",
+      "rule": "live_solver_availability_gated",
+      "file": "tests/test_femm_coupled.py",
+      "line": 318,
+      "in_ci": false,
+      "evidence": "test_real_femm_coupled_3x3_coupon: FemmSession, extract_port_conductance_matrix, solve_via_coupon (with FemmSession() as session: # owns the shared FEMM lock)",
+      "recommendation": "Gate live solver integration tests behind an explicit env flag (e.g. @unittest.skipUnless(os.environ.get('PMDOS_RUN_...') == '1')) and keep them out of CI."
+    },
+    {
+      "id": "TIS-137",
+      "severity": "medium",
+      "category": "solver_network",
+      "rule": "live_solver_availability_gated",
+      "file": "tests/test_femm_integration.py",
+      "line": 19,
+      "in_ci": false,
+      "evidence": "test_real_femm_current_flow_coupon: solve_via_coupon (res = solve_via_coupon(coupon, tmp))",
+      "recommendation": "Gate live solver integration tests behind an explicit env flag (e.g. @unittest.skipUnless(os.environ.get('PMDOS_RUN_...') == '1')) and keep them out of CI."
+    },
+    {
+      "id": "TIS-138",
+      "severity": "medium",
+      "category": "solver_network",
+      "rule": "live_solver_availability_gated",
+      "file": "tests/test_femm_integration.py",
+      "line": 46,
+      "in_ci": false,
+      "evidence": "test_real_femm_mesh_convergence_and_temperature: run_mesh_convergence, solve_via_coupon (mc = run_mesh_convergence(coupon, tmp, mesh_sizes_m=(0.30e-3, 0.20e-3, 0.14e-3),)",
+      "recommendation": "Gate live solver integration tests behind an explicit env flag (e.g. @unittest.skipUnless(os.environ.get('PMDOS_RUN_...') == '1')) and keep them out of CI."
+    },
+    {
+      "id": "TIS-139",
+      "severity": "medium",
+      "category": "solver_network",
+      "rule": "live_solver_availability_gated",
+      "file": "tests/test_kicad_integration.py",
+      "line": 46,
+      "in_ci": false,
+      "evidence": "test_headless_board_create_reload: run_drc (drc = run_drc(out, drc_report))",
+      "recommendation": "Gate live solver integration tests behind an explicit env flag (e.g. @unittest.skipUnless(os.environ.get('PMDOS_RUN_...') == '1')) and keep them out of CI."
+    },
+    {
+      "id": "TIS-140",
+      "severity": "medium",
+      "category": "solver_network",
+      "rule": "live_solver_availability_gated",
+      "file": "tests/test_kicad_integration.py",
+      "line": 79,
+      "in_ci": false,
+      "evidence": "test_research_coupon_artifacts_drc_clean: run_drc (drc = run_drc(COUPON_PCB, live_report))",
+      "recommendation": "Gate live solver integration tests behind an explicit env flag (e.g. @unittest.skipUnless(os.environ.get('PMDOS_RUN_...') == '1')) and keep them out of CI."
+    },
+    {
+      "id": "TIS-141",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "float_high_precision_assert",
+      "file": "tests/test_ac_crosscheck.py",
+      "line": 164,
+      "in_ci": true,
+      "evidence": "places=18: self.assertAlmostEqual(s5.rho_ohm_m, 1.0 / 58000000.0, places=18)",
+      "recommendation": "Reduce precision to places<=12 or compare tolerance explicitly; avoid 14-20 decimal absolute assertions on math/NumPy results across Python versions."
+    },
+    {
+      "id": "TIS-142",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "float_high_precision_assert",
+      "file": "tests/test_ac_crosscheck.py",
+      "line": 166,
+      "in_ci": true,
+      "evidence": "places=15: self.assertAlmostEqual(s5.r_dc_analytic_ohm, 0.00013793103448275863, places=15)",
+      "recommendation": "Reduce precision to places<=12 or compare tolerance explicitly; avoid 14-20 decimal absolute assertions on math/NumPy results across Python versions."
+    },
+    {
+      "id": "TIS-143",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "float_high_precision_assert",
+      "file": "tests/test_ac_crosscheck.py",
+      "line": 167,
+      "in_ci": true,
+      "evidence": "places=15: self.assertAlmostEqual(specs['w5_d1000'].r_dc_analytic_ohm, 50.0 * s5.r_dc_analytic_ohm, places=15)",
+      "recommendation": "Reduce precision to places<=12 or compare tolerance explicitly; avoid 14-20 decimal absolute assertions on math/NumPy results across Python versions."
+    },
+    {
+      "id": "TIS-144",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "float_high_precision_assert",
+      "file": "tests/test_ac_crosscheck.py",
+      "line": 410,
+      "in_ci": true,
+      "evidence": "places=15: self.assertAlmostEqual(c['r_dc_analytic_ohm'], spec.r_dc_analytic_ohm, places=15)",
+      "recommendation": "Reduce precision to places<=12 or compare tolerance explicitly; avoid 14-20 decimal absolute assertions on math/NumPy results across Python versions."
+    },
+    {
+      "id": "TIS-145",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "float_high_precision_assert",
+      "file": "tests/test_ac_crosscheck.py",
+      "line": 473,
+      "in_ci": true,
+      "evidence": "places=15: self.assertAlmostEqual(row['femm_r_ac_ohm'], c['impedance']['re_ohm'], places=15)",
+      "recommendation": "Reduce precision to places<=12 or compare tolerance explicitly; avoid 14-20 decimal absolute assertions on math/NumPy results across Python versions."
+    },
+    {
+      "id": "TIS-146",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "float_high_precision_assert",
+      "file": "tests/test_ac_crosscheck.py",
+      "line": 475,
+      "in_ci": true,
+      "evidence": "places=15: self.assertAlmostEqual(row['maxwell_r_ac_ohm'], float(mw['r_ac_total_ohm']), places=15)",
+      "recommendation": "Reduce precision to places<=12 or compare tolerance explicitly; avoid 14-20 decimal absolute assertions on math/NumPy results across Python versions."
+    },
+    {
+      "id": "TIS-147",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "float_high_precision_assert",
+      "file": "tests/test_ac_crosscheck.py",
+      "line": 477,
+      "in_ci": true,
+      "evidence": "places=15: self.assertAlmostEqual(row['maxwell_r_dc_ohm'], mw_rdc, places=15)",
+      "recommendation": "Reduce precision to places<=12 or compare tolerance explicitly; avoid 14-20 decimal absolute assertions on math/NumPy results across Python versions."
+    },
+    {
+      "id": "TIS-148",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "float_high_precision_assert",
+      "file": "tests/test_ac_crosscheck.py",
+      "line": 478,
+      "in_ci": true,
+      "evidence": "places=15: self.assertAlmostEqual(row['femm_r_dc_ohm'], spec5.r_dc_analytic_ohm, places=15)",
+      "recommendation": "Reduce precision to places<=12 or compare tolerance explicitly; avoid 14-20 decimal absolute assertions on math/NumPy results across Python versions."
+    },
+    {
+      "id": "TIS-149",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "strict_float_equality",
+      "file": "tests/test_ac_crosscheck.py",
+      "line": 482,
+      "in_ci": true,
+      "evidence": "self.assertEqual(row['within_5pct'], abs(rel) <= cc.STRONG_AGREEMENT_TOL)",
+      "recommendation": "Prefer assertAlmostEqual (or exact rational/decimal checks) for computed floats; strict equality can differ across Python/libm/NumPy versions."
+    },
+    {
+      "id": "TIS-150",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "strict_float_equality",
+      "file": "tests/test_ac_crosscheck.py",
+      "line": 483,
+      "in_ci": true,
+      "evidence": "self.assertEqual(row['within_8pct'], abs(rel) <= cc.AGREEMENT_TOL)",
+      "recommendation": "Prefer assertAlmostEqual (or exact rational/decimal checks) for computed floats; strict equality can differ across Python/libm/NumPy versions."
+    },
+    {
+      "id": "TIS-151",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "strict_float_equality",
+      "file": "tests/test_additional_heldout_check_v017.py",
+      "line": 614,
+      "in_ci": false,
+      "evidence": "self.assertEqual(ft['analytical']['n_vias'], float(p['n_vias']))",
+      "recommendation": "Prefer assertAlmostEqual (or exact rational/decimal checks) for computed floats; strict equality can differ across Python/libm/NumPy versions."
+    },
+    {
+      "id": "TIS-152",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "strict_float_equality",
+      "file": "tests/test_additional_heldout_check_v017.py",
+      "line": 755,
+      "in_ci": false,
+      "evidence": "self.assertEqual(hp['abs_error_within_1std'], abs(k_pred - target) <= k_std)",
+      "recommendation": "Prefer assertAlmostEqual (or exact rational/decimal checks) for computed floats; strict equality can differ across Python/libm/NumPy versions."
+    },
+    {
+      "id": "TIS-153",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "strict_float_equality",
+      "file": "tests/test_additional_heldout_check_v017.py",
+      "line": 756,
+      "in_ci": false,
+      "evidence": "self.assertEqual(hp['abs_error_within_2std'], abs(k_pred - target) <= 2.0 * k_std)",
+      "recommendation": "Prefer assertAlmostEqual (or exact rational/decimal checks) for computed floats; strict equality can differ across Python/libm/NumPy versions."
+    },
+    {
+      "id": "TIS-154",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "strict_float_equality",
+      "file": "tests/test_additional_heldout_check_v017.py",
+      "line": 953,
+      "in_ci": false,
+      "evidence": "self.assertEqual(sha256_file(MODEL_DIR / name), EXPECTED_OFFICIAL_HASHES[name], msg=name)",
+      "recommendation": "Prefer assertAlmostEqual (or exact rational/decimal checks) for computed floats; strict equality can differ across Python/libm/NumPy versions."
+    },
+    {
+      "id": "TIS-155",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "strict_float_equality",
+      "file": "tests/test_analytical.py",
+      "line": 81,
+      "in_ci": true,
+      "evidence": "self.assertEqual(n, math.ceil(66.64 / (100000000.0 * via_barrel_area(0.0003, 2.5e-05))))",
+      "recommendation": "Prefer assertAlmostEqual (or exact rational/decimal checks) for computed floats; strict equality can differ across Python/libm/NumPy versions."
+    },
+    {
+      "id": "TIS-156",
+      "severity": "low",
+      "category": "float_equality",
+      "rule": "strict_float_equality",
+      "file": "tests/test_analytical_hardening_v018.py",
+      "line": 252,
+      "in_ci": false,
+      "evidence": "self.assertEqual(res.copper_foil['provenance']['closed_window_tolerance_a_per_m'], 1e-09 * math.fsum((abs(layer.current_rms_a) / layer.width_m for lay",
+      "recommendation": "Prefer assertAlmostEqual (or exact rational/decimal checks) for computed floats; strict equality can differ across Python/libm/NumPy versions."
+    },
+    {
+      "id": "TIS-157",
+      "severity": "low",
+      "category": "repo_write",
+      "rule": "store_open_unclassified",
+      "file": "tests/test_active_learning_policy.py",
+      "line": 106,
+      "in_ci": false,
+      "evidence": "SimulationStore target not statically classified: self.store = SimulationStore(self.db)",
+      "recommendation": "Verify the store path is under a TemporaryDirectory before mutating it."
+    },
+    {
+      "id": "TIS-158",
+      "severity": "low",
+      "category": "repo_write",
+      "rule": "store_mutation_unclassified",
+      "file": "tests/test_active_learning_policy.py",
+      "line": 108,
+      "in_ci": false,
+      "evidence": "upsert_run receiver not statically classified: self.store.upsert_run(",
+      "recommendation": "Confirm the store is a TemporaryDirectory copy; avoid writable access to the delivered DB."
+    },
+    {
+      "id": "TIS-159",
+      "severity": "low",
+      "category": "repo_write",
+      "rule": "store_mutation_unclassified",
+      "file": "tests/test_active_learning_policy.py",
+      "line": 157,
+      "in_ci": false,
+      "evidence": "upsert_model receiver not statically classified: self.store.upsert_model(",
+      "recommendation": "Confirm the store is a TemporaryDirectory copy; avoid writable access to the delivered DB."
+    },
+    {
+      "id": "TIS-160",
+      "severity": "low",
+      "category": "repo_write",
+      "rule": "write_target_unclassified",
+      "file": "tests/test_analyze_fbw_trends_v017.py",
+      "line": 815,
+      "in_ci": true,
+      "evidence": "delete target could not be classified as temp/repo: base / FBW_REL",
+      "recommendation": "Make the temp/real distinction explicit (e.g. write only under TemporaryDirectory) so the audit can prove isolation."
+    },
+    {
+      "id": "TIS-161",
+      "severity": "low",
+      "category": "repo_write",
+      "rule": "write_target_unclassified",
+      "file": "tests/test_analyze_fbw_trends_v017.py",
+      "line": 823,
+      "in_ci": true,
+      "evidence": "write target could not be classified as temp/repo: tab",
+      "recommendation": "Make the temp/real distinction explicit (e.g. write only under TemporaryDirectory) so the audit can prove isolation."
+    },
+    {
+      "id": "TIS-162",
+      "severity": "low",
+      "category": "repo_write",
+      "rule": "write_target_unclassified",
+      "file": "tests/test_analyze_fbw_trends_v017.py",
+      "line": 832,
+      "in_ci": true,
+      "evidence": "write target could not be classified as temp/repo: readme",
+      "recommendation": "Make the temp/real distinction explicit (e.g. write only under TemporaryDirectory) so the audit can prove isolation."
+    },
+    {
+      "id": "TIS-163",
+      "severity": "low",
+      "category": "repo_write",
+      "rule": "write_target_unclassified",
+      "file": "tests/test_analyze_fbw_trends_v017.py",
+      "line": 838,
+      "in_ci": true,
+      "evidence": "write target could not be classified as temp/repo: temp_manifest",
+      "recommendation": "Make the temp/real distinction explicit (e.g. write only under TemporaryDirectory) so the audit can prove isolation."
+    },
+    {
+      "id": "TIS-164",
+      "severity": "low",
+      "category": "repo_write",
+      "rule": "write_target_unclassified",
+      "file": "tests/test_analyze_fbw_trends_v017.py",
+      "line": 850,
+      "in_ci": true,
+      "evidence": "write target could not be classified as temp/repo: tab_path",
+      "recommendation": "Make the temp/real distinction explicit (e.g. write only under TemporaryDirectory) so the audit can prove isolation."
+    },
+    {
+      "id": "TIS-165",
+      "severity": "low",
+      "category": "repo_write",
+      "rule": "write_target_unclassified",
+      "file": "tests/test_analyze_fbw_trends_v017.py",
+      "line": 856,
+      "in_ci": true,
+      "evidence": "write target could not be classified as temp/repo: temp_manifest",
+      "recommendation": "Make the temp/real distinction explicit (e.g. write only under TemporaryDirectory) so the audit can prove isolation."
+    },
+    {
+      "id": "TIS-166",
+      "severity": "low",
+      "category": "repo_write",
+      "rule": "write_target_unclassified",
+      "file": "tests/test_analyze_fbw_trends_v017.py",
+      "line": 874,
+      "in_ci": true,
+      "evidence": "write target could not be classified as temp/repo: temp_manifest",
+      "recommendation": "Make the temp/real distinction explicit (e.g. write only under TemporaryDirectory) so the audit can prove isolation."
+    },
+    {
+      "id": "TIS-167",
+      "severity": "low",
+      "category": "repo_write",
+      "rule": "write_target_unclassified",
+      "file": "tests/test_audit_delivery.py",
+      "line": 862,
+      "in_ci": true,
+      "evidence": "write target could not be classified as temp/repo: anc_files[0]",
+      "recommendation": "Make the temp/real distinction explicit (e.g. write only under TemporaryDirectory) so the audit can prove isolation."
+    },
+    {
+      "id": "TIS-168",
+      "severity": "low",
+      "category": "repo_write",
+      "rule": "store_mutation_unclassified",
+      "file": "tests/test_data_factory.py",
+      "line": 194,
+      "in_ci": false,
+      "evidence": "set_model_status receiver not statically classified: self.store.set_model_status(MODEL_ID, \"v002\", \"SUPERSEDED\", note=\"unit test setup\")",
+      "recommendation": "Confirm the store is a TemporaryDirectory copy; avoid writable access to the delivered DB."
+    },
+    {
+      "id": "TIS-169",
+      "severity": "low",
+      "category": "repo_write",
+      "rule": "sqlite_connect_unclassified",
+      "file": "tests/test_zotero_numeric_mining.py",
+      "line": 116,
+      "in_ci": true,
+      "evidence": "sqlite3.connect target not statically classified: self._con = sqlite3.connect(self.db_path)",
+      "recommendation": "Ensure this connection targets a TemporaryDirectory copy or a mode=ro&immutable=1 URI."
+    },
+    {
+      "id": "TIS-170",
+      "severity": "low",
+      "category": "temp_cleanup",
+      "rule": "shared_host_temp_scan",
+      "file": "tests/test_plecs_llc_local_v017.py",
+      "line": 832,
+      "in_ci": true,
+      "evidence": "TEMP_ROOT.is_dir() inspects a shared host path (D:\\Temp\\19863\\opencode) outside the test's own temp dir",
+      "recommendation": "Prefer scanning only directories created by this test; shared temp-root scans can see other runs' leftovers and skip/fail spuriously."
+    },
+    {
+      "id": "TIS-171",
+      "severity": "low",
+      "category": "temp_cleanup",
+      "rule": "shared_host_temp_scan",
+      "file": "tests/test_plecs_llc_local_v017.py",
+      "line": 836,
+      "in_ci": true,
+      "evidence": "TEMP_ROOT.iterdir() inspects a shared host path (D:\\Temp\\19863\\opencode) outside the test's own temp dir",
+      "recommendation": "Prefer scanning only directories created by this test; shared temp-root scans can see other runs' leftovers and skip/fail spuriously."
+    },
+    {
+      "id": "TIS-172",
+      "severity": "low",
+      "category": "temp_cleanup",
+      "rule": "shared_host_temp_scan",
+      "file": "tests/test_plecs_llc_long_v016.py",
+      "line": 756,
+      "in_ci": true,
+      "evidence": "TEMP_ROOT.is_dir() inspects a shared host path (D:\\Temp\\19863\\opencode) outside the test's own temp dir",
+      "recommendation": "Prefer scanning only directories created by this test; shared temp-root scans can see other runs' leftovers and skip/fail spuriously."
+    },
+    {
+      "id": "TIS-173",
+      "severity": "low",
+      "category": "temp_cleanup",
+      "rule": "shared_host_temp_scan",
+      "file": "tests/test_plecs_llc_long_v016.py",
+      "line": 758,
+      "in_ci": true,
+      "evidence": "TEMP_ROOT.iterdir() inspects a shared host path (D:\\Temp\\19863\\opencode) outside the test's own temp dir",
+      "recommendation": "Prefer scanning only directories created by this test; shared temp-root scans can see other runs' leftovers and skip/fail spuriously."
+    },
+    {
+      "id": "TIS-174",
+      "severity": "info",
+      "category": "hardcoded_paths",
+      "rule": "windows_path_literal_occurrences",
+      "file": "tests/test_additional_heldout_check_v017.py",
+      "line": 0,
+      "in_ci": false,
+      "evidence": "4 Windows/UNC absolute path literals (e.g. L239:D:\\Temp; L240:D:/Temp; L241:D:\\Temp) — usually sanitization/negative fixtures; verify none are real host paths.",
+      "recommendation": "Keep absolute-path literals only in synthetic negative fixtures; assert artifacts do not contain host paths."
+    },
+    {
+      "id": "TIS-175",
+      "severity": "info",
+      "category": "hardcoded_paths",
+      "rule": "windows_path_literal_occurrences",
+      "file": "tests/test_build_ac_coupled_dataset_v018.py",
+      "line": 0,
+      "in_ci": false,
+      "evidence": "3 Windows/UNC absolute path literals (e.g. L643:C:\\Users\\example\\file.json; L644:D:\\Temp\\example\\file.json; L645:\\\\server\\share\\file) — usually sanitization/negative f...",
+      "recommendation": "Keep absolute-path literals only in synthetic negative fixtures; assert artifacts do not contain host paths."
+    },
+    {
+      "id": "TIS-176",
+      "severity": "info",
+      "category": "hardcoded_paths",
+      "rule": "windows_path_literal_occurrences",
+      "file": "tests/test_compare_ac_models.py",
+      "line": 0,
+      "in_ci": true,
+      "evidence": "1 Windows/UNC absolute path literals (e.g. L258:C:/abs/path.json) — usually sanitization/negative fixtures; verify none are real host paths.",
+      "recommendation": "Keep absolute-path literals only in synthetic negative fixtures; assert artifacts do not contain host paths."
+    },
+    {
+      "id": "TIS-177",
+      "severity": "info",
+      "category": "hardcoded_paths",
+      "rule": "windows_path_literal_occurrences",
+      "file": "tests/test_compare_dowell_femm_scan.py",
+      "line": 0,
+      "in_ci": true,
+      "evidence": "4 Windows/UNC absolute path literals (e.g. L639:C:\\\\; L640:D:\\\\; L643:C:\\Users) — usually sanitization/negative fixtures; verify none are real host paths.",
+      "recommendation": "Keep absolute-path literals only in synthetic negative fixtures; assert artifacts do not contain host paths."
+    },
+    {
+      "id": "TIS-178",
+      "severity": "info",
+      "category": "hardcoded_paths",
+      "rule": "windows_path_literal_occurrences",
+      "file": "tests/test_compare_multilayer_dowell_v016.py",
+      "line": 0,
+      "in_ci": true,
+      "evidence": "4 Windows/UNC absolute path literals (e.g. L1188:C:\\\\; L1189:D:\\\\; L1192:C:\\Users) — usually sanitization/negative fixtures; verify none are real host paths.",
+      "recommendation": "Keep absolute-path literals only in synthetic negative fixtures; assert artifacts do not contain host paths."
+    },
+    {
+      "id": "TIS-179",
+      "severity": "info",
+      "category": "hardcoded_paths",
+      "rule": "windows_path_literal_occurrences",
+      "file": "tests/test_core_loss_examples.py",
+      "line": 0,
+      "in_ci": true,
+      "evidence": "2 Windows/UNC absolute path literals (e.g. L551:C:\\Users\\; L552:C:/Users/) — usually sanitization/negative fixtures; verify none are real host paths.",
+      "recommendation": "Keep absolute-path literals only in synthetic negative fixtures; assert artifacts do not contain host paths."
+    },
+    {
+      "id": "TIS-180",
+      "severity": "info",
+      "category": "hardcoded_paths",
+      "rule": "windows_path_literal_occurrences",
+      "file": "tests/test_coupled_layout_candidate_v018.py",
+      "line": 0,
+      "in_ci": false,
+      "evidence": "1 Windows/UNC absolute path literals (e.g. L872:D:\\Temp) — usually sanitization/negative fixtures; verify none are real host paths.",
+      "recommendation": "Keep absolute-path literals only in synthetic negative fixtures; assert artifacts do not contain host paths."
+    },
+    {
+      "id": "TIS-181",
+      "severity": "info",
+      "category": "hardcoded_paths",
+      "rule": "windows_path_literal_occurrences",
+      "file": "tests/test_domain_joint_support_v017.py",
+      "line": 0,
+      "in_ci": false,
+      "evidence": "4 Windows/UNC absolute path literals (e.g. L439:D:\\Temp; L439:D:/Temp; L439:C:\\Users) — usually sanitization/negative fixtures; verify none are real host paths.",
+      "recommendation": "Keep absolute-path literals only in synthetic negative fixtures; assert artifacts do not contain host paths."
+    }
+  ],
+  "limitations": [
+    "Static AST/taint heuristics; dynamic aliasing, helper return flows and runtime monkeypatching may evade detection.",
+    "No tests, solvers, git commands or network calls are executed by this audit.",
+    "Line-ending and manifest checks cover the current working tree; a fresh git checkout may differ without .gitattributes.",
+    "Findings are code/test-isolation risks, not hardware validation; all physical designs remain NOT_RELEASED.",
+    "Finding list is capped (MAX_FINDINGS=120, per-rule cap) to stay compact; summary.by_rule holds full counts."
+  ]
+}

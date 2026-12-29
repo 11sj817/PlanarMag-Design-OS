@@ -1,21 +1,36 @@
-"""L4 low-energy measurement intake, validation and observation-only comparison (V0.1.6).
+"""L4 low-energy measurement intake, validation and observation-only comparison (V0.1.6, hardened V0.1.8).
 
 This module implements the intake gate planned in
 ``docs/workflows/l4_validation_plan_v015.md`` (sections 4.1, 4.2 and 5.2 item 3)
 and specified in ``docs/workflows/l4_measurement_intake_v016.md``.
+V0.1.8 hardening (``docs/workflows/l4_measurement_hardening_v018.md``) keeps the
+record schema at 0.1.0 and adds explicit strict/preflight intake modes,
+``formal_acceptance`` gates, and synthetic-record conversion quarantine.
 
 Non-negotiable rules
 --------------------
 * No L4 measurement data exist in this repository.  This module never
   fabricates measurement values and never writes to the primary database or
   to ``datasets/`` / ``artifacts/`` on import; loading is read-only.
+* Imported records are always ``UNVERIFIED_L4_IMPORT``.  Import can never
+  promote a record to a verified/reviewed state.
+* ``strict=False`` (default) is preflight only: legacy ``ok`` may stay ``True``
+  for schema-valid records with missing/unverified raw files, but results are
+  explicitly marked ``mode='preflight'`` / ``strict=False`` /
+  ``formal_acceptance=False``.  Only ``strict=True`` with an explicit
+  ``archive_root`` and all raw files present and SHA-256 verified can yield
+  ``formal_acceptance=True``; persistence/calibration gates must check it
+  (or call :func:`require_formal_acceptance`) and use
+  ``IntakeResult.formally_accepted_records``.
 * ``MeasurementResult`` (``planarmag.core.models``) is reused unchanged.  The
   richer ``L4MeasurementRecord`` attaches the extra L4 traceability fields
   (target quantity, SI value, k=1 uncertainty, temperature, instrument/operator,
   coupon tie, raw-file SHA-256, verification status) and converts to the core
   protocol object through :meth:`L4MeasurementRecord.to_measurement_result`.
-* Imported records are always ``UNVERIFIED_L4_IMPORT``.  Import can never
-  promote a record to a verified/reviewed state.
+  Synthetic records (``SYNTHETIC_EXAMPLE_NOT_MEASUREMENT`` or any
+  ``SYNTHETIC_*`` tag) are quarantined and never converted to
+  ``MeasurementResult`` unless ``allow_synthetic_demo=True`` is explicitly
+  passed, and that demo result remains obviously marked as not evidence.
 * Comparison with reference model values is observation-only: it computes
   signed relative error and uncertainty-band coverage, and never calibrates,
   refits, promotes a model or releases hardware (hardware stays NOT_RELEASED).
@@ -68,6 +83,25 @@ DEFAULT_VERIFICATION_STATUS = "UNVERIFIED_L4_IMPORT"
 SYNTHETIC_EXAMPLE_MARKER = "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT"
 MEASURED_DATA_CLASS = "MEASURED_L4"
 HARDWARE_STATUS = "NOT_RELEASED"
+
+#: Intake modes.  ``preflight`` is the backwards-compatible default and is
+#: useful for schema checks before raw files are archived, but it can NEVER
+#: grant formal intake acceptance.  ``strict`` requires an explicit
+#: ``archive_root`` and passing hash/size/presence checks for every raw file.
+INTAKE_MODE_PREFLIGHT = "preflight"
+INTAKE_MODE_STRICT = "strict"
+
+#: Formal intake acceptance status (software intake gate only; records remain
+#: ``UNVERIFIED_L4_IMPORT`` and hardware remains ``NOT_RELEASED``).
+ACCEPTANCE_STRICT_FORMAL = "STRICT_INTAKE_ACCEPTED_RAW_HASH_VERIFIED"
+ACCEPTANCE_PREFLIGHT_ONLY = "PREFLIGHT_ONLY_NOT_FORMAL_ACCEPTANCE"
+ACCEPTANCE_SYNTHETIC_DEMO = "SYNTHETIC_EXAMPLE_NOT_MEASUREMENT"
+ACCEPTANCE_REJECTED = "REJECTED"
+
+#: Explicit synthetic tags such as ``SYNTHETIC_EXAMPLE_NOT_MEASUREMENT`` or
+#: ``SYNTHETIC_ONLY``.  Any record carrying such a tag is treated as synthetic
+#: demo material, never as measured L4 evidence.
+_SYNTHETIC_TAG_RE = re.compile(r"\bSYNTHETIC_[A-Z0-9_]+\b")
 
 #: Low-energy bench plausibility window (roughly -100 degC .. +200 degC).
 TEMPERATURE_MIN_K = 173.15
@@ -161,9 +195,10 @@ QUANTITY_SPECS: dict[str, QuantitySpec] = {
     "temperature_rise": QuantitySpec(
         quantity="temperature_rise",
         si_unit="K",
-        # A temperature *difference* in degC equals the same number in K; the
-        # conversion is explicit and carries provenance.
-        units={"K": 1.0, "degC": 1.0},
+        # A temperature *difference* in degC equals the same number in K and
+        # one degF interval equals 5/9 K; the conversion is explicit and
+        # carries provenance (no absolute-temperature offsets here).
+        units={"K": 1.0, "mK": 1e-3, "degC": 1.0, "degF": 5.0 / 9.0},
         measurement_types=frozenset({"temperature_rise"}),
         frequency_rule="any",
         sign="non_negative",
@@ -179,7 +214,7 @@ QUANTITY_SPECS: dict[str, QuantitySpec] = {
     "thermal_resistance": QuantitySpec(
         quantity="thermal_resistance",
         si_unit="K/W",
-        units={"K/W": 1.0, "mK/W": 1e-3},
+        units={"K/W": 1.0, "mK/W": 1e-3, "degC/W": 1.0},
         measurement_types=frozenset({"thermal_resistance"}),
         frequency_rule="any",
         sign="positive",
@@ -346,6 +381,11 @@ def convert_to_si(quantity: str, value: float, unit: str) -> float:
         raise ValueError("converted value is not finite")
     if result < 0.0:
         raise ValueError(f"converted value must be non-negative for L4 target quantity {quantity!r}")
+    if spec.sign == "positive" and not result > 0.0:
+        raise ValueError(
+            f"converted value must be strictly positive for L4 target quantity {quantity!r} "
+            "(zero or underflowed values are rejected; record validation also rejects zero)"
+        )
     return result
 
 
@@ -710,16 +750,84 @@ class L4MeasurementRecord(BaseModel):
                 "(relative standard uncertainty >= 100% is not plausible)"
             )
 
+    # -- synthetic tag detection -------------------------------------------
+
+    def synthetic_tags(self) -> tuple[str, ...]:
+        """Return explicit synthetic tags found in this record (sorted).
+
+        ``data_class == SYNTHETIC_EXAMPLE_NOT_MEASUREMENT`` and any string
+        field containing an uppercase ``SYNTHETIC_*`` tag (for example
+        ``SYNTHETIC_EXAMPLE_NOT_MEASUREMENT`` or ``SYNTHETIC_ONLY``) mark the
+        record as synthetic demo material, never measured L4 evidence.
+        """
+        tags: set[str] = set()
+        if self.data_class == SYNTHETIC_EXAMPLE_MARKER:
+            tags.add(SYNTHETIC_EXAMPLE_MARKER)
+
+        def walk(value: Any) -> None:
+            if isinstance(value, str):
+                tags.update(_SYNTHETIC_TAG_RE.findall(value))
+            elif isinstance(value, Mapping):
+                for key, item in value.items():
+                    if isinstance(key, str):
+                        tags.update(_SYNTHETIC_TAG_RE.findall(key))
+                    walk(item)
+            elif isinstance(value, (list, tuple)):
+                for item in value:
+                    walk(item)
+
+        walk(self.model_dump(mode="json"))
+        return tuple(sorted(tags))
+
     # -- adapter to the core protocol --------------------------------------
 
-    def to_measurement_result(self) -> MeasurementResult:
+    def to_measurement_result(
+        self,
+        *,
+        allow_synthetic_demo: bool = False,
+    ) -> "MeasurementResult | SyntheticRecordQuarantine":
         """Convert to the unchanged core ``MeasurementResult`` protocol object.
 
-        L4-specific fields are attached inside ``conditions`` (which is an open
-        dict in ``MeasurementResult``) and raw files become ``ArtifactRef``
-        entries with mandatory SHA-256.  The provenance is always
-        ``source_kind=MEASUREMENT`` and ``validation_status=UNVALIDATED``.
+        Measured (non-synthetic) records convert exactly as before: L4-specific
+        fields are attached inside ``conditions`` (an open dict in
+        ``MeasurementResult``), raw files become ``ArtifactRef`` entries with
+        mandatory SHA-256, and provenance is ``source_kind=MEASUREMENT``,
+        ``validation_status=UNVALIDATED``.  Direct record conversion does NOT
+        prove strict archive verification; downstream persistence/calibration
+        gates must check ``IntakeResult.formal_acceptance`` from a strict,
+        archive-root-verified intake instead.
+
+        Synthetic records (``SYNTHETIC_EXAMPLE_NOT_MEASUREMENT`` or any
+        ``SYNTHETIC_*`` tag) are NEVER converted to the core
+        :class:`MeasurementResult` by default: a
+        :class:`SyntheticRecordQuarantine` marker is returned instead.  Only an
+        explicit ``allow_synthetic_demo=True`` returns a ``MeasurementResult``
+        for demonstration, and even then provenance uses
+        ``source_kind=PENDING_VALIDATION`` (not ``MEASUREMENT``) and explicit
+        synthetic/not-evidence markers are attached in ``conditions`` and the
+        provenance note.
         """
+        if not isinstance(allow_synthetic_demo, bool):
+            raise ValueError("allow_synthetic_demo must be a JSON boolean")
+        tags = self.synthetic_tags()
+        is_synthetic = bool(tags)
+        if is_synthetic and not allow_synthetic_demo:
+            return SyntheticRecordQuarantine(
+                measurement_id=self.measurement_id,
+                data_class=self.data_class,
+                synthetic_tags=tags,
+                provenance=Provenance(
+                    source_kind=SourceKind.PENDING_VALIDATION,
+                    source_ref=f"l4-intake:{self.measurement_id}",
+                    version="synthetic-example-not-measurement",
+                    validation_status=ValidationStatus.UNVALIDATED,
+                    note=(
+                        f"{SYNTHETIC_EXAMPLE_MARKER}; NOT_A_MEASUREMENT_RESULT; synthetic demo "
+                        "material is quarantined and is not converted to the core MeasurementResult "
+                        "unless allow_synthetic_demo=True; hardware NOT_RELEASED"
+                    ),
+                ),
+            )
         cond = self.conditions
         conditions: dict[str, Any] = {
             "measurement_type": cond.measurement_type,
@@ -742,6 +850,14 @@ class L4MeasurementRecord(BaseModel):
             "data_class": self.data_class,
             "reported_value": self.reported_value,
             "reported_unit": self.reported_unit,
+            "formal_acceptance": False,
+            "formal_acceptance_note": (
+                "direct L4MeasurementRecord.to_measurement_result() conversion does not prove "
+                "strict archive-root raw-file verification; use strict intake formal_acceptance"
+            ),
+            "synthetic_demo": bool(is_synthetic and allow_synthetic_demo),
+            "not_measurement_evidence": bool(is_synthetic),
+            "synthetic_tags_detected": list(tags),
             "l4_intake": {
                 "schema": L4_RECORD_TYPE,
                 "schema_version": self.schema_version,
@@ -749,6 +865,10 @@ class L4MeasurementRecord(BaseModel):
                 "unit_conversion": (
                     self.unit_conversion.model_dump(mode="json") if self.unit_conversion is not None else None
                 ),
+                "formal_acceptance": False,
+                "strict_archive_verification_proven": False,
+                "synthetic_tags_detected": list(tags),
+                "synthetic_demo_allowed": bool(is_synthetic and allow_synthetic_demo),
             },
         }
         for key in (
@@ -782,16 +902,27 @@ class L4MeasurementRecord(BaseModel):
             source_ref = f"l4-intake:{self.measurement_id}"
             version = "l4-intake-v016"
             prov_note = ""
-        note_parts = [
-            f"verification_status={self.verification_status}",
-            "imported by l4_measurements v016; independent review pending; not released",
-        ]
-        if self.data_class == SYNTHETIC_EXAMPLE_MARKER:
-            note_parts.append("data_class=SYNTHETIC_EXAMPLE_NOT_MEASUREMENT")
+        if is_synthetic:
+            note_parts = [
+                f"{SYNTHETIC_EXAMPLE_MARKER}; SYNTHETIC_DEMO_NOT_MEASUREMENT_EVIDENCE",
+                f"verification_status={self.verification_status}",
+                "allow_synthetic_demo=True explicit demonstration conversion; not measurement evidence; "
+                "independent review pending; not released",
+                f"synthetic_tags={','.join(tags)}",
+            ]
+            source_kind = SourceKind.PENDING_VALIDATION
+            version = "synthetic-demo-not-measurement"
+        else:
+            note_parts = [
+                f"verification_status={self.verification_status}",
+                "imported by l4_measurements; independent review pending; not released",
+                "direct record conversion is not strict archive verification; formal acceptance not implied",
+            ]
+            source_kind = SourceKind.MEASUREMENT
         if prov_note:
             note_parts.append(prov_note)
         provenance = Provenance(
-            source_kind=SourceKind.MEASUREMENT,
+            source_kind=source_kind,
             source_ref=source_ref,
             version=version,
             validation_status=ValidationStatus.UNVALIDATED,
@@ -809,6 +940,29 @@ class L4MeasurementRecord(BaseModel):
             raw_artifacts=raw_artifacts,
             provenance=provenance,
         )
+
+
+@dataclass(frozen=True)
+class SyntheticRecordQuarantine:
+    """Quarantine marker for synthetic L4 records (NOT a ``MeasurementResult``).
+
+    Returned by :meth:`L4MeasurementRecord.to_measurement_result` when the
+    record carries a ``SYNTHETIC_*`` tag and ``allow_synthetic_demo`` was not
+    explicitly set to ``True``.  It deliberately carries no measurement values,
+    samples or units, so downstream code cannot treat it as a core measurement
+    object; ``not_measurement_evidence`` is always ``True``.
+    """
+
+    measurement_id: str
+    data_class: str
+    synthetic_tags: tuple[str, ...]
+    provenance: Provenance
+    is_measurement_result: bool = False
+    not_measurement_evidence: bool = True
+    quarantine_reason: str = (
+        "synthetic record cannot be converted to core MeasurementResult unless "
+        "allow_synthetic_demo=True is explicitly requested for demonstration"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -838,19 +992,88 @@ class RecordValidation:
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     raw_file_checks: list[RawFileCheck] = field(default_factory=list)
+    strict: bool = False
+    archive_root_provided: bool = False
 
     @property
     def ok(self) -> bool:
-        """True only when the record parsed, had no errors and raw checks passed."""
+        """True only when the record parsed and had no errors.
+
+        In the default preflight mode (``strict=False``) this legacy flag can
+        be ``True`` even when ``archive_root`` is missing or a raw file is
+        absent/hash-unverified.  It is NOT formal intake acceptance: check
+        :attr:`formal_acceptance` (requires ``strict=True`` and an explicit
+        ``archive_root`` with every raw file ``HASH_VERIFIED``).
+        """
         return self.record is not None and not self.errors
+
+    @property
+    def mode(self) -> str:
+        return INTAKE_MODE_STRICT if self.strict else INTAKE_MODE_PREFLIGHT
+
+    @property
+    def preflight(self) -> bool:
+        return not self.strict
+
+    @property
+    def synthetic_tags(self) -> tuple[str, ...]:
+        return self.record.synthetic_tags() if self.record is not None else ()
+
+    @property
+    def formal_acceptance_blockers(self) -> list[str]:
+        blockers: list[str] = []
+        if not self.strict:
+            blockers.append("strict_mode_disabled_preflight_only")
+        if not self.archive_root_provided:
+            blockers.append("archive_root_not_provided")
+        if self.record is None:
+            blockers.append("record_schema_invalid")
+        if self.errors:
+            blockers.append("record_errors_present")
+        if self.synthetic_tags:
+            blockers.append("synthetic_record_not_measurement")
+        if not self.raw_file_checks:
+            blockers.append("no_raw_file_checks")
+        for check in self.raw_file_checks:
+            if check.status != "HASH_VERIFIED":
+                blockers.append(f"raw_file_not_hash_verified:{check.path}:{check.status}")
+        return blockers
+
+    @property
+    def formal_acceptance(self) -> bool:
+        """True only for strict + archive_root + error-free + all raw hashes verified.
+
+        Synthetic/demo and synthetic-contaminated records are never accepted.
+        This is a software raw-file intake gate only: ``verification_status``
+        stays ``UNVERIFIED_L4_IMPORT`` and hardware stays ``NOT_RELEASED``.
+        """
+        return self.ok and not self.formal_acceptance_blockers
+
+    @property
+    def acceptance_status(self) -> str:
+        if self.formal_acceptance:
+            return ACCEPTANCE_STRICT_FORMAL
+        if self.ok and self.synthetic_tags:
+            return ACCEPTANCE_SYNTHETIC_DEMO
+        if not self.ok:
+            return ACCEPTANCE_REJECTED
+        return ACCEPTANCE_PREFLIGHT_ONLY
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "index": self.index,
             "measurement_id": self.input_measurement_id,
             "ok": self.ok,
+            "mode": self.mode,
+            "strict": self.strict,
+            "preflight": self.preflight,
+            "archive_root_provided": self.archive_root_provided,
+            "formal_acceptance": self.formal_acceptance,
+            "acceptance_status": self.acceptance_status,
+            "formal_acceptance_blockers": list(self.formal_acceptance_blockers),
             "data_class": self.record.data_class if self.record is not None else None,
             "verification_status": self.record.verification_status if self.record is not None else None,
+            "synthetic_tags": list(self.synthetic_tags),
             "errors": list(self.errors),
             "warnings": list(self.warnings),
             "raw_file_checks": [check.as_dict() for check in self.raw_file_checks],
@@ -865,21 +1088,51 @@ class IntakeResult:
     batch_errors: list[str] = field(default_factory=list)
     batch_warnings: list[str] = field(default_factory=list)
     validations: list[RecordValidation] = field(default_factory=list)
+    strict: bool = False
+    archive_root_provided: bool = False
 
     @property
     def records(self) -> list[L4MeasurementRecord]:
-        """Only fully valid records; empty if the batch itself has errors."""
+        """Schema/error-valid records; empty if the batch itself has errors.
+
+        Legacy accessor: in default preflight mode this can include records
+        whose raw files were not verified.  It is not formal acceptance; use
+        :attr:`formally_accepted_records` for persistence/calibration gates.
+        """
         if self.batch_errors:
             return []
         return [v.record for v in self.validations if v.ok and v.record is not None]
 
     @property
     def ok(self) -> bool:
+        """Legacy batch validity flag; preflight mode can still be ``ok``.
+
+        Check :attr:`formal_acceptance` before persisting records or using
+        them for calibration.
+        """
         return not self.batch_errors and bool(self.validations) and all(v.ok for v in self.validations)
+
+    @property
+    def mode(self) -> str:
+        return INTAKE_MODE_STRICT if self.strict else INTAKE_MODE_PREFLIGHT
+
+    @property
+    def preflight(self) -> bool:
+        return not self.strict
 
     @property
     def valid_record_count(self) -> int:
         return len(self.records)
+
+    @property
+    def formally_accepted_records(self) -> list[L4MeasurementRecord]:
+        """Records only when strict archive-root formal acceptance passed.
+
+        Always empty for preflight results (the default), for batches with
+        missing/unverified raw files and for synthetic demo batches.  This is
+        the only record accessor intended for persistence/calibration gates.
+        """
+        return list(self.records) if self.formal_acceptance else []
 
     @property
     def error_count(self) -> int:
@@ -898,11 +1151,69 @@ class IntakeResult:
         records = [v.record for v in self.validations]
         return all(r is not None and r.data_class == SYNTHETIC_EXAMPLE_MARKER for r in records)
 
+    @property
+    def contains_synthetic_records(self) -> bool:
+        return any(v.synthetic_tags for v in self.validations)
+
+    @property
+    def formal_acceptance_blockers(self) -> list[str]:
+        blockers: list[str] = []
+        if not self.strict:
+            blockers.append("strict_mode_disabled_preflight_only")
+        if not self.archive_root_provided:
+            blockers.append("archive_root_not_provided")
+        if not self.validations:
+            blockers.append("no_validations")
+        if self.batch_errors:
+            blockers.append("batch_errors_present")
+        for validation in self.validations:
+            label = validation.input_measurement_id or f"index_{validation.index}"
+            for blocker in validation.formal_acceptance_blockers:
+                blockers.append(f"record[{label}]:{blocker}")
+        if self.contains_synthetic_records:
+            blockers.append("synthetic_records_present")
+        return blockers
+
+    @property
+    def formal_acceptance(self) -> bool:
+        """True only when the whole batch passed strict archive-root verification.
+
+        Requires ``strict=True``, an explicit archive root, no batch/record
+        errors, at least one record and every raw file of every record in
+        status ``HASH_VERIFIED``.  Synthetic records are never formally
+        accepted.  Preflight results (the default) always return ``False``.
+        """
+        return (
+            self.strict
+            and self.archive_root_provided
+            and self.ok
+            and bool(self.validations)
+            and all(validation.formal_acceptance for validation in self.validations)
+        )
+
+    @property
+    def acceptance_status(self) -> str:
+        if self.formal_acceptance:
+            return ACCEPTANCE_STRICT_FORMAL
+        if self.ok and (self.is_synthetic_example or self.contains_synthetic_records):
+            return ACCEPTANCE_SYNTHETIC_DEMO
+        if not self.ok:
+            return ACCEPTANCE_REJECTED
+        return ACCEPTANCE_PREFLIGHT_ONLY
+
     def summary(self) -> dict[str, Any]:
         return {
             "source_name": self.source_name,
             "format": self.format,
             "artifact_status": self.artifact_status,
+            "mode": self.mode,
+            "strict": self.strict,
+            "preflight": self.preflight,
+            "archive_root_provided": self.archive_root_provided,
+            "formal_acceptance": self.formal_acceptance,
+            "acceptance_status": self.acceptance_status,
+            "formal_acceptance_blockers": list(self.formal_acceptance_blockers),
+            "contains_synthetic_records": self.contains_synthetic_records,
             "is_synthetic_example": self.is_synthetic_example,
             "ok": self.ok,
             "record_count": len(self.validations),
@@ -955,6 +1266,7 @@ def _check_raw_files(
     record: L4MeasurementRecord,
     archive_root: str | Path | None,
     require_raw_files_present: bool,
+    strict: bool = False,
 ) -> tuple[list[RawFileCheck], list[str], list[str]]:
     checks: list[RawFileCheck] = []
     errors: list[str] = []
@@ -971,7 +1283,11 @@ def _check_raw_files(
                     size_bytes_declared=raw.size_bytes,
                 )
             )
-            warnings.append(f"raw_files[{raw.path}]: SHA-256 not verified (no archive_root provided)")
+            message = f"raw_files[{raw.path}]: SHA-256 not verified (no archive_root provided)"
+            if strict:
+                errors.append(message + " (strict mode requires archive_root)")
+            else:
+                warnings.append(message)
             continue
         candidate = (root / raw.path).resolve()
         if not candidate.is_relative_to(root):
@@ -999,6 +1315,8 @@ def _check_raw_files(
             message = f"raw_files[{raw.path}]: file absent under archive_root; SHA-256 cannot be verified"
             if require_raw_files_present:
                 errors.append(message + " (require_raw_files_present=True)")
+            elif strict:
+                errors.append(message + " (strict mode requires present raw files)")
             else:
                 warnings.append(message)
             continue
@@ -1046,22 +1364,41 @@ def validate_l4_record(
     require_raw_files_present: bool = False,
     allow_synthetic_example: bool = False,
     index: int = 0,
+    strict: bool = False,
 ) -> RecordValidation:
     """Validate one L4 record mapping.
 
     Schema errors, NaN/Inf, wrong units, missing fields, absolute paths,
-    invalid verification status, non-positive resistance and placeholder
-    hashes are hard errors.  When ``archive_root`` is given, every raw file
-    that exists under that root is hashed and compared with the declared
-    SHA-256; mismatches are hard errors, absent files are warnings unless
-    ``require_raw_files_present=True``.
+    invalid verification status, non-positive resistance, placeholder hashes
+    and synthetic ``SYNTHETIC_*`` tags (unless ``allow_synthetic_example=True``
+    for demo use) are hard errors.
+
+    Modes
+    -----
+    * Default ``strict=False`` (``mode='preflight'``): when ``archive_root`` is
+      given, existing raw files are hashed and mismatches are hard errors;
+      missing files are only warnings unless ``require_raw_files_present=True``.
+      Without ``archive_root`` hashes are not verified (warning).  ``ok`` is a
+      legacy preflight flag: it is **not** formal intake acceptance and
+      ``formal_acceptance`` is always ``False`` in this mode.
+    * ``strict=True`` (``mode='strict'``): an explicit ``archive_root`` is
+      required, every raw file must exist as a regular file under the root
+      with matching SHA-256 (and size if declared), and synthetic records are
+      never accepted.  Only then can ``formal_acceptance`` become ``True``
+      (software raw-file gate only; record status stays
+      ``UNVERIFIED_L4_IMPORT``).
     """
+    if not isinstance(strict, bool):
+        raise ValueError("strict must be a JSON boolean")
+    archive_root_provided = archive_root is not None
     if not isinstance(raw, Mapping):
         return RecordValidation(
             index=index,
             input_measurement_id=None,
             record=None,
             errors=["<record>: must be a JSON object"],
+            strict=strict,
+            archive_root_provided=archive_root_provided,
         )
     input_id = raw.get("measurement_id") if isinstance(raw.get("measurement_id"), str) else None
     try:
@@ -1072,17 +1409,36 @@ def validate_l4_record(
             input_measurement_id=input_id,
             record=None,
             errors=_format_validation_error(exc),
+            strict=strict,
+            archive_root_provided=archive_root_provided,
         )
 
     errors: list[str] = []
     warnings = _collect_record_warnings(record)
-    if record.data_class == SYNTHETIC_EXAMPLE_MARKER and not allow_synthetic_example:
+    tags = record.synthetic_tags()
+    if tags:
+        tag_text = ", ".join(tags)
+        if not allow_synthetic_example:
+            errors.append(
+                f"data_class/tags: {tag_text} record is synthetic example material, "
+                "not measurement data, and cannot be imported as measured L4 data"
+            )
+        elif record.data_class != SYNTHETIC_EXAMPLE_MARKER:
+            errors.append(
+                f"data_class/tags: synthetic tag(s) {tag_text} present but data_class is "
+                f"{record.data_class!r}; inconsistent synthetic demo record"
+            )
+    if strict and tags:
         errors.append(
-            f"data_class: {SYNTHETIC_EXAMPLE_MARKER} records are synthetic examples, "
-            "not measurement data, and cannot be imported as measured L4 data"
+            f"strict intake: synthetic/synthetic-tagged record is not measurement data (tags: {', '.join(tags)})"
         )
 
-    checks, raw_errors, raw_warnings = _check_raw_files(record, archive_root, require_raw_files_present)
+    checks, raw_errors, raw_warnings = _check_raw_files(
+        record,
+        archive_root,
+        require_raw_files_present,
+        strict=strict,
+    )
     errors.extend(raw_errors)
     warnings.extend(raw_warnings)
 
@@ -1093,6 +1449,8 @@ def validate_l4_record(
         errors=errors,
         warnings=warnings,
         raw_file_checks=checks,
+        strict=strict,
+        archive_root_provided=archive_root_provided,
     )
 
 
@@ -1133,6 +1491,8 @@ def _finalize_intake(
     batch_errors: list[str],
     batch_warnings: list[str],
     validations: list[RecordValidation],
+    strict: bool = False,
+    archive_root_provided: bool = False,
 ) -> IntakeResult:
     if not validations and not batch_errors:
         batch_errors.append("no L4 records found")
@@ -1154,6 +1514,8 @@ def _finalize_intake(
         batch_errors=batch_errors,
         batch_warnings=batch_warnings,
         validations=validations,
+        strict=strict,
+        archive_root_provided=archive_root_provided,
     )
 
 
@@ -1166,6 +1528,7 @@ def parse_l4_text(
     allow_synthetic_example: bool = False,
     require_synthetic_example: bool = False,
     source_name: str | None = None,
+    strict: bool = False,
 ) -> IntakeResult:
     """Parse strict JSON/JSONL text into validated L4 records (read-only).
 
@@ -1176,17 +1539,34 @@ def parse_l4_text(
     * NaN/Infinity tokens and duplicate keys are rejected at parse time.
     * The synthetic-example marker is rejected unless
       ``allow_synthetic_example=True`` (used only by the example validator).
+    * ``strict=False`` (default) is preflight only: the result is explicitly
+      marked ``mode='preflight'``, ``preflight=True``,
+      ``formal_acceptance=False`` and can never be treated as formal intake.
+      ``strict=True`` requires an explicit ``archive_root`` and all raw files
+      present with matching SHA-256 before ``formal_acceptance`` can be true.
     """
+    if not isinstance(strict, bool):
+        raise ValueError("strict must be a JSON boolean")
     if fmt not in {"json", "jsonl"}:
         raise ValueError(f"unsupported format {fmt!r}; expected 'json' or 'jsonl'")
     if require_synthetic_example and not allow_synthetic_example:
         raise ValueError("require_synthetic_example needs allow_synthetic_example=True")
 
+    archive_root_provided = archive_root is not None
     batch_errors: list[str] = []
     batch_warnings: list[str] = []
     validations: list[RecordValidation] = []
     artifact_status: str | None = None
     marker_text = SYNTHETIC_EXAMPLE_MARKER
+
+    if strict and archive_root is None:
+        batch_errors.append(
+            "strict mode requires an explicit archive_root for raw-file presence/path/SHA-256 verification"
+        )
+    if strict and allow_synthetic_example:
+        batch_errors.append(
+            "strict measured-data intake cannot be combined with allow_synthetic_example=True"
+        )
 
     if fmt == "json":
         try:
@@ -1199,6 +1579,8 @@ def parse_l4_text(
                 batch_errors=[f"invalid JSON: {exc}"],
                 batch_warnings=[],
                 validations=[],
+                strict=strict,
+                archive_root_provided=archive_root_provided,
             )
 
         raw_records: list[Any] = []
@@ -1266,6 +1648,7 @@ def parse_l4_text(
                     require_raw_files_present=require_raw_files_present,
                     allow_synthetic_example=allow_synthetic_example,
                     index=len(validations),
+                    strict=strict,
                 )
             )
     else:  # jsonl
@@ -1286,6 +1669,8 @@ def parse_l4_text(
                         input_measurement_id=None,
                         record=None,
                         errors=[f"line {lineno}: invalid JSON: {exc}"],
+                        strict=strict,
+                        archive_root_provided=archive_root_provided,
                     )
                 )
                 continue
@@ -1296,6 +1681,8 @@ def parse_l4_text(
                         input_measurement_id=None,
                         record=None,
                         errors=[f"line {lineno}: JSONL line must be a JSON object"],
+                        strict=strict,
+                        archive_root_provided=archive_root_provided,
                     )
                 )
                 continue
@@ -1306,6 +1693,7 @@ def parse_l4_text(
                     require_raw_files_present=require_raw_files_present,
                     allow_synthetic_example=allow_synthetic_example,
                     index=len(validations),
+                    strict=strict,
                 )
             )
         if require_synthetic_example:
@@ -1325,6 +1713,8 @@ def parse_l4_text(
         batch_errors=batch_errors,
         batch_warnings=batch_warnings,
         validations=validations,
+        strict=strict,
+        archive_root_provided=archive_root_provided,
     )
 
 
@@ -1334,12 +1724,18 @@ def load_l4_records(
     archive_root: str | Path | None = None,
     require_raw_files_present: bool = False,
     fmt: Literal["json", "jsonl"] | None = None,
+    strict: bool = False,
 ) -> IntakeResult:
     """Read-only loader for measured L4 records (JSON or JSONL).
 
     Synthetic example artifacts are always rejected by this entry point.
     Format is inferred from the suffix (``.jsonl``/``.ndjson`` -> JSONL,
     anything else -> JSON) unless ``fmt`` is given.
+
+    ``strict=False`` (default) is a preflight/schema check only and never
+    grants formal intake acceptance.  Set ``strict=True`` with an explicit
+    ``archive_root`` and check ``result.formal_acceptance`` before persisting
+    records or using them for calibration.
     """
     file_path = Path(path)
     text = file_path.read_text(encoding="utf-8-sig")
@@ -1353,7 +1749,27 @@ def load_l4_records(
         allow_synthetic_example=False,
         require_synthetic_example=False,
         source_name=file_path.name,
+        strict=strict,
     )
+
+
+def require_formal_acceptance(result: IntakeResult | RecordValidation) -> None:
+    """Guard for downstream accept/persist/calibration paths.
+
+    Raises ``ValueError`` unless ``result.formal_acceptance`` is true, i.e. the
+    validation/intake ran with ``strict=True``, an explicit ``archive_root``,
+    no schema/raw errors and every raw file ``HASH_VERIFIED`` (and was not
+    synthetic).  Preflight results (the default) always fail this guard.
+    """
+    if not isinstance(result, (IntakeResult, RecordValidation)):
+        raise TypeError("result must be an IntakeResult or RecordValidation")
+    if not result.formal_acceptance:
+        blockers = result.formal_acceptance_blockers
+        raise ValueError(
+            "L4 formal intake acceptance is required for accept/persist/calibration paths; "
+            f"record remains {DEFAULT_VERIFICATION_STATUS} and hardware {HARDWARE_STATUS}; "
+            f"blockers: {', '.join(blockers[:8]) or 'unknown'}"
+        )
 
 
 def validate_l4_example_artifact(
@@ -1416,21 +1832,38 @@ _REFERENCE_KEYS = frozenset(
 )
 
 
+def _validate_reference_text(value: Any, name: str, *, required: bool) -> str | None:
+    if value is None:
+        if required:
+            raise ValueError(f"reference {name} must be a non-empty string")
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"reference {name} must be a non-empty string")
+    offenders = _find_host_path_offenders(value)
+    if offenders:
+        raise ValueError(f"reference {name}: " + "; ".join(offenders))
+    return value
+
+
 def _validate_reference(ref: ModelReference) -> ModelReference:
-    if not isinstance(ref.measurement_id, str) or not ref.measurement_id.strip():
-        raise ValueError("reference measurement_id must be a non-empty string")
+    measurement_id = _validate_reference_text(ref.measurement_id, "measurement_id", required=True)
+    assert measurement_id is not None
     try:
         model_value = float(ref.model_value_si) if _is_json_number(ref.model_value_si) else None
     except (OverflowError, ValueError):
         model_value = None
     if model_value is None or not math.isfinite(model_value):
-        raise ValueError(f"reference model_value_si for {ref.measurement_id!r} must be a finite number")
-    if not isinstance(ref.model_id, str) or not ref.model_id.strip():
-        raise ValueError("reference model_id must be a non-empty string")
-    if ref.target_quantity is not None and ref.target_quantity not in QUANTITY_SPECS:
-        raise ValueError(f"reference target_quantity {ref.target_quantity!r} is not supported")
+        raise ValueError(f"reference model_value_si for {measurement_id!r} must be a finite number")
+    model_id = _validate_reference_text(ref.model_id, "model_id", required=True)
+    assert model_id is not None
+    model_version = _validate_reference_text(ref.model_version, "model_version", required=False)
+    source = _validate_reference_text(ref.source, "source", required=False)
+    note = _validate_reference_text(ref.note, "note", required=False)
+    if ref.target_quantity is not None:
+        if not isinstance(ref.target_quantity, str) or ref.target_quantity not in QUANTITY_SPECS:
+            raise ValueError(f"reference target_quantity {ref.target_quantity!r} is not supported")
     if ref.unit is not None:
-        if ref.unit not in SI_UNITS:
+        if not isinstance(ref.unit, str) or ref.unit not in SI_UNITS:
             raise ValueError(
                 f"reference unit {ref.unit!r} must be an SI unit ({', '.join(sorted(SI_UNITS))}); "
                 "convert reference values to SI before comparison"
@@ -1451,15 +1884,15 @@ def _validate_reference(ref: ModelReference) -> ModelReference:
         if model_uncertainty is None or not math.isfinite(model_uncertainty) or model_uncertainty < 0.0:
             raise ValueError("reference model_uncertainty_k1_si must be a finite number >= 0")
     return ModelReference(
-        measurement_id=ref.measurement_id,
+        measurement_id=measurement_id,
         model_value_si=model_value,
-        model_id=ref.model_id,
-        model_version=ref.model_version,
-        source=ref.source,
+        model_id=model_id,
+        model_version=model_version,
+        source=source,
         target_quantity=ref.target_quantity,
         unit=ref.unit,
         model_uncertainty_k1_si=model_uncertainty,
-        note=ref.note,
+        note=note,
     )
 
 
@@ -1469,6 +1902,11 @@ def _reference_from_mapping(data: Mapping[str, Any], default_measurement_id: str
         raise ValueError(f"unknown reference key(s): {', '.join(unknown)}")
     if "measurement_id" in data:
         measurement_id = data["measurement_id"]
+        if default_measurement_id is not None and measurement_id != default_measurement_id:
+            raise ValueError(
+                f"reference mapping key {default_measurement_id!r} does not match inner "
+                f"measurement_id {measurement_id!r}"
+            )
     elif default_measurement_id is not None:
         measurement_id = default_measurement_id
     else:
@@ -1517,7 +1955,7 @@ def _normalize_references(references: Any) -> dict[str, ModelReference]:
             elif _is_json_number(item):
                 add(
                     _validate_reference(
-                        ModelReference(measurement_id=mid, model_value_si=float(item))
+                        ModelReference(measurement_id=mid, model_value_si=item)
                     )
                 )
             else:
@@ -1563,18 +2001,31 @@ def compare_l4_to_reference(
         ``UNVERIFIED_UNCERTAINTY_EXCEEDS_TOLERANCE_GATE`` instead of being
         compared against the tolerance.  No PASS/FAIL acceptance is issued.
     allow_synthetic_example:
-        Synthetic example records are refused unless explicitly set to True for
+        Synthetic example records (``SYNTHETIC_EXAMPLE_NOT_MEASUREMENT`` or
+        any ``SYNTHETIC_*`` tag) are refused unless explicitly set to True for
         demonstration; their rows are marked as not measurement evidence.
+        Reference values must also be free of absolute host paths/file URIs.
 
     The returned report always declares ``observation_only=True``,
     ``calibration_performed=False``, ``model_updated=False`` and
-    ``hardware_status='NOT_RELEASED'``.
+    ``hardware_status='NOT_RELEASED'``.  When an :class:`IntakeResult` is
+    supplied, the report also records its source intake mode/strict/
+    formal_acceptance status as metadata; comparison never grants formal
+    intake acceptance or permits calibration.
     """
     invalid_excluded = 0
     source_intake_ok: bool | None = None
+    source_intake_mode: str | None = None
+    source_intake_strict: bool | None = None
+    source_intake_formal_acceptance: bool | None = None
+    source_intake_acceptance_status: str | None = None
     items: list[L4MeasurementRecord] = []
     if isinstance(records, IntakeResult):
         source_intake_ok = records.ok
+        source_intake_mode = records.mode
+        source_intake_strict = records.strict
+        source_intake_formal_acceptance = records.formal_acceptance
+        source_intake_acceptance_status = records.acceptance_status
         invalid_excluded = sum(1 for v in records.validations if not v.ok)
         items = list(records.records)
     else:
@@ -1589,12 +2040,17 @@ def compare_l4_to_reference(
                 raise TypeError("record sequence items must be L4MeasurementRecord or mappings")
     if not items:
         raise ValueError("no valid L4 records to compare")
+    seen_item_ids: set[str] = set()
+    for item in items:
+        if item.measurement_id in seen_item_ids:
+            raise ValueError(f"duplicate measurement_id {item.measurement_id!r} in records sequence")
+        seen_item_ids.add(item.measurement_id)
 
-    contains_synthetic = any(item.data_class == SYNTHETIC_EXAMPLE_MARKER for item in items)
+    contains_synthetic = any(item.synthetic_tags() for item in items)
     if contains_synthetic and not allow_synthetic_example:
         raise ValueError(
-            f"{SYNTHETIC_EXAMPLE_MARKER} records are not measurement evidence and are refused by "
-            "compare_l4_to_reference; pass allow_synthetic_example=True only for demonstration"
+            f"{SYNTHETIC_EXAMPLE_MARKER} / SYNTHETIC_* tagged records are not measurement evidence and "
+            "are refused by compare_l4_to_reference; pass allow_synthetic_example=True only for demonstration"
         )
 
     if observation_tolerance_fraction is not None:
@@ -1613,7 +2069,8 @@ def compare_l4_to_reference(
     record_ids = {item.measurement_id for item in items}
 
     for record in items:
-        is_synthetic = record.data_class == SYNTHETIC_EXAMPLE_MARKER
+        record_synthetic_tags = record.synthetic_tags()
+        is_synthetic = bool(record_synthetic_tags)
         u1 = record.uncertainty.standard_k1_si
         coverage_factor = record.uncertainty.coverage_factor
         coverage_band = coverage_factor * u1
@@ -1634,6 +2091,7 @@ def compare_l4_to_reference(
             "measured_at": record.measured_at,
             "verification_status": record.verification_status,
             "data_class": record.data_class,
+            "synthetic_tags": list(record_synthetic_tags),
             "not_measurement_evidence": is_synthetic,
             "evidence_status": SYNTHETIC_EXAMPLE_MARKER if is_synthetic else record.verification_status,
             "model_id": None,
@@ -1740,7 +2198,7 @@ def compare_l4_to_reference(
         ],
         "no_reference_rows": list(missing_reference_ids),
         "synthetic_example_rows": [
-            row["measurement_id"] for row in rows if row["data_class"] == SYNTHETIC_EXAMPLE_MARKER
+            row["measurement_id"] for row in rows if row["not_measurement_evidence"]
         ],
     }
 
@@ -1758,6 +2216,11 @@ def compare_l4_to_reference(
         "contains_synthetic_examples": contains_synthetic,
         "observation_tolerance_fraction": observation_tolerance_fraction,
         "source_intake_ok": source_intake_ok,
+        "source_intake_mode": source_intake_mode,
+        "source_intake_strict": source_intake_strict,
+        "source_intake_formal_acceptance": source_intake_formal_acceptance,
+        "source_intake_acceptance_status": source_intake_acceptance_status,
+        "formal_acceptance_required_for_calibration": True,
         "invalid_records_excluded": invalid_excluded,
         "missing_reference_ids": missing_reference_ids,
         "unmatched_reference_ids": [mid for mid in refs if mid not in record_ids],
@@ -1766,6 +2229,9 @@ def compare_l4_to_reference(
         "limitations": [
             "Observation only: this report never calibrates, refits, promotes or releases a model.",
             "Records remain UNVERIFIED_L4_IMPORT; independent review is outside this module.",
+            "Comparison does not replace the intake gate: persistence or calibration requires a "
+            "separate strict=True + archive_root intake with formal_acceptance=True; preflight "
+            "results are not formal acceptance.",
             "Uncertainty coverage compares |model - meas| with coverage_factor * standard_k1_si "
             "from the record; model uncertainty is not folded into the band.",
             "Hardware status remains NOT_RELEASED.",
@@ -1774,9 +2240,15 @@ def compare_l4_to_reference(
 
 
 __all__ = [
+    "ACCEPTANCE_PREFLIGHT_ONLY",
+    "ACCEPTANCE_REJECTED",
+    "ACCEPTANCE_STRICT_FORMAL",
+    "ACCEPTANCE_SYNTHETIC_DEMO",
     "COMPARISON_REPORT_TYPE",
     "DEFAULT_VERIFICATION_STATUS",
     "HARDWARE_STATUS",
+    "INTAKE_MODE_PREFLIGHT",
+    "INTAKE_MODE_STRICT",
     "IntakeResult",
     "L4_BATCH_TYPE",
     "L4_EXAMPLE_ARTIFACT_TYPE",
@@ -1799,11 +2271,13 @@ __all__ = [
     "RawFileCheck",
     "RecordValidation",
     "SYNTHETIC_EXAMPLE_MARKER",
+    "SyntheticRecordQuarantine",
     "TIER_L4",
     "compare_l4_to_reference",
     "convert_to_si",
     "load_l4_records",
     "parse_l4_text",
+    "require_formal_acceptance",
     "validate_l4_example_artifact",
     "validate_l4_record",
 ]

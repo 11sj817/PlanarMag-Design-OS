@@ -1,8 +1,8 @@
-# 模块接口规范（V0.1–V0.1.7）
+# 模块接口规范（V0.1–V0.1.8）
 
 所有模块通过 `planarmag.core.models` 中的协议对象或 SQLite 表交换数据。内部 SI；CLI/报告可用工程单位。每个入口必须有明确输入、输出、单位、异常/失败语义。下表中的“状态”对应 `docs/architecture/status_matrix.md`；`schema_version` 仍为 `0.1.0`，版本增补只做向后兼容扩展。
 
-> 当前口径（V0.1.7）：本文档保留 M01–M14 稳定协议与接口章节，并在文末按版本追加“增补契约”。硬件与制造状态始终为 **NOT_RELEASED**；FEMM 2-D AC 探针、Maxwell 3-D 简化 coupon、L0/L1 解析模块、L4 导入校验与 PLECS 波形解析均为研究/软件级证据，不等同于生产级 AC/热/绝缘/EMC 模型、PLECS 仿真成功、实验验证或制造放行。
+> 当前口径（V0.1.8）：本文档保留 M01–M14 稳定协议与接口章节，并在文末按版本追加“增补契约”。硬件与制造状态始终为 **NOT_RELEASED**；FEMM 2-D AC 探针、Maxwell 3-D 简化 coupon、L0/L1 解析模块、L4 导入校验与 PLECS 波形解析均为研究/软件级证据，不等同于生产级 AC/热/绝缘/EMC 模型、PLECS 仿真成功、实验验证或制造放行。
 
 ## 通用失败语义
 
@@ -192,6 +192,15 @@
 - `experiments/active_learning.py`：`collect_heldout_families()`、`filter_candidate_pool_by_heldout()`、`effective_feature_scale()`；`select_active_batch` 动态排除 TEST/VERIFY/VERIFY2 族，输出 `excluded_heldout_families`、`family_coverage`、`selected_by_family/pitch`、`shortfall`；无域内候选返回明确空批次。
 - `scripts/build_report.py`：`discover_delivery_files()` 全量交付树清单（排除 `artifacts/archive/**`、manifest 自身、`delivery_manifest_verification.json`、`independent_audit.json` 及缓存）；V01-01..20 与 KI 列表全动态计算（V0.1.2 时为 KI-01..13；V0.1.6 当前为 KI-01..05、KI-14）；`scripts/audit_delivery.py` 独立只读审计（DB/重复/FEMM 原始哈希/KCL/模型门禁/清单/DRC）；`scripts/run_ci_checks.py` 离线子集（V0.1.2 时为 15 模块/202 测试；V0.1.6 当前为 67 模块/1526 测试，GitHub Actions 使用同一脚本，实际计数以保存日志为准）。
 - KiCad `kicad_adapter.export_via_array_board`：新 builder 同网络 F.Cu/B.Cu 走线、SMD 入口焊盘、板框按铜/丝印净空自动外扩；V0.1.2 研究板真实 DRC 0 违规/0 未连接、`drc_clean=True`，仍标 NOT FOR FABRICATION 且不生成制造包。
+
+## V0.1.8 增补契约（向后兼容）
+
+- `experiments.domain`：joint-feature support schema 2.0 兼容 v0.1.7 1.0 块；新增 `observed_patterns`/`pattern_support`/`discrete_support_available`/`constraints`/`active_rules` 与结果字段 `joint_feature_active_rules`/`joint_feature_constraints`；规则含 `unobserved_discrete_pattern`、`degenerate_staggered_joint_feature`、`unobserved_interaction_regime`、可选 `require_exact_pattern_n_rows`（默认关以保持 r3_staggered TEST/VERIFY2 覆盖 1.0）；拒绝时 `in_domain=False`、`decision=OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION`、`fallback_to_real_simulation=True`。仅门禁拒识，不改 v003/DB/历史评估。
+- 隔离 v004 候选（`artifacts/models/via-coupon-kgeom-dc/v004_candidate/`）：`CANDIDATE_RESEARCH_ONLY`，不写主 DB、不晋级、不替换 v003；特征为物理启发 `staggered_effective=staggered*I(n_rows>=2)`；输出仅研究记录。多族 FEMM 检查/独立候选均为 observation-only/research-only，不得用于发布/回滚/设计。
+- Maxwell DC/端子/方案：`scripts/run_maxwell_via_dc_v018.py` 受管内存门槛≥5GB，状态 `BLOCKED` 时无 R_dc/无求解结果；`check_maxwell_terminal_balance_v018.py` 对缺失端子证据返回 `INSUFFICIENT_TERMINAL_EVIDENCE`/`UNVERIFIED`（不猜填）；`plan_maxwell_winding_core_v018.py` 全部 `executed=False`。
+- PLECS：`signal_mapping_v018.json` 为只读结构映射（7 列数值互证/46 列结构零一致），不调用 RPC/不改模型；`runtime_strategy_v018.json` 仅规划/估算；0.2 ms 局部窗口仍 `UNVERIFIED_LIVE_PARTIAL_WAVEFORM`，完整窗口/稳态/收敛未验证。
+- 加固模块向后兼容：`loss_budget`/`llc` 极端输入转 `ValueError`、有限输出；`waveform_analysis` 新增可选 `allow_external_waveform_csv=False`/`include_fundamental_phase=False`/`coherence_tol`，CSV summary 引用默认限制在 base_dir/源目录、拒绝越界/UNC/符号链接、非有限派生/重复 JSON key/非法 CSV 数字拒绝；`l4_measurements` 默认 `preflight`（`formal_acceptance=False`），`strict=True` 需 `archive_root` 且 raw 校验通过，合成记录默认隔离仅显式 demo 转换且非实测标记；`thermal`/`thermal_dynamic` 绝对温度>0K、溢出/下溢/刚性边界拒绝或确定性重试。
+- 研究原型/数据：`analytical/insulation_emc.py` 全部输入显式、无默认材料/标准限值/合规结论；`artifacts/workflows/l4_package_template_v018.*` 为空白模板（`TEMPLATE_NOT_MEASUREMENT`，无加电/真实 L4=0）；`artifacts/data_factory/ac_coupled_research_v018/` 为独立 research-only 数据集（不混 L2 DC/不训练）；耦合布局候选 `UNVERIFIED_RESEARCH_ONLY` 未过发布门。
 
 ## V0.1.7 增补契约（向后兼容）
 

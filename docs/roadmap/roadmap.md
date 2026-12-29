@@ -2,7 +2,17 @@
 
 本路线用于控制建设节奏，不代表功能已具备。每个版本完成后必须更新验收记录；任何 Maxwell/PLECS/实测数据都必须真实运行/采集并记录失败与边界。
 
-## V0.1.7（当前交付：KI-14 域门禁离线加固、Maxwell 100 Hz/1 kHz 准直流锚点、FEMM 400 kHz 网格/间隙/1 MHz 3 档/100°C 宽频、PLECS 0.2 ms 局部窗口、L0 瞬态热/LLC 联合示例、40 条基准与审计）
+## V0.1.8（当前交付：通用联合支持门禁、隔离 v004 候选、多族 FEMM、Maxwell DC BLOCKED/端子证据缺口/绕组 dry-run、PLECS 53 列映射与策略、P2/P3 加固、L4 就绪包/绝缘 EMC 原型/AC-耦合研究数据、50 条文献基准与审计）
+
+- **KI-14 / v004 / 多族 FEMM**：`domain.py` 通用 joint-feature support（pattern/退化与活跃交互区间/可选严格精确单元）；P1/P2 与新退化 r1 OOD，P3/H1–H5/TEST/VERIFY2 覆盖 1.0；v003/DB 未改。隔离 v004 候选（18 新真实 FEMM、55 文件/8,247,729 B 清理、主 DB/v003 未改）：held-out r1_staggered max **0.256%**（v003 4.585%）、r3_staggered 18 点 max **1.170%**（v003 1.0931%）、r4 OOD 拒识，`CANDIDATE_RESEARCH_ONLY` 未晋级；多族 FEMM 10 点/4 族 10/10 PASS、当前门禁覆盖 4/10、旧边际退化 r1 3.09–4.58% 现拒识（4,211,030 B 清理）；KI-14 仍 OPEN/HIGH。
+- **Maxwell 3D**：2via 真实 DC Conduction 预检通过但可用内存 3.5–4.7 GiB <5 GB，**未启动 AEDT/无 R_dc**（BLOCKED，70/70 校验，0 B 临时）；端子平衡 9 SOLVED 均无端子 V/I/复功率 → `INSUFFICIENT_TERMINAL_EVIDENCE`；A–D 绕组/磁芯/热 dry-run 方案（115 executed=false、32 门限，无新求解）。内存 ≥5GB 后可重跑 `run_maxwell_via_dc_v018.py --execute`。
+- **PLECS**：53/53 列只读结构映射（12 Measurements + 34 Startup_SR + 7 ThermalInputs；7 列数值互证、46 列结构性零一致）；策略评估 0.475 s=95M ticks/≥2.375M steps，0.1–2 ms 全在驱动/母线起坡前，完整窗口外推 0.6–10.5 h；建议先需批准的 0.1 ms 有界窗口；无 RPC/无模型改动，0.2 ms 仍 UNVERIFIED。
+- **P2/P3 加固**：loss_budget/llc（92 项）、waveform_analysis（99）、l4_measurements（90；strict/preflight/合成隔离；真实 L4=0）、thermal/thermal_dynamic（110）；仅软件边界，非物理验证。
+- **L4/绝缘 EMC/数据/审计**：L4 低能量就绪包空白模板（7 审批 PENDING、无加电）；L0 insulation/emc 显式输入原型（29 测试）；AC 137 + coupled 12 研究数据集分文件；耦合 12 点候选 `UNVERIFIED_RESEARCH_ONLY`；curated +10（累计 50 条/38 来源）；OA v018 48 片段（31,083,309 B 清理）；独立 v017 审计（成熟度约 28–33%）与测试隔离审计（残余 CRLF/`.gitattributes`/清单行尾债务）。
+- V0.1.8 主要记录清理 **43,542,068 B ≈ 43.54 MB**（v004+多族 FEMM+OA；零散模块临时清理未汇总）。
+- 仍未完成：真实 Maxwell DC Conduction（待内存 ≥5GB）、端子电流/复功率平衡真实导出、实体绕组/磁芯/热 FEA；PLECS 需批准的 0.1 ms 有界窗口/G1–G8；KI-14 正式重训/人工评审与更多独立族验证；L4 真实实验/热/绝缘/EMC 验证；AC/耦合数据接入独立代理正式评估。
+
+## V0.1.7（历史：KI-14 域门禁离线加固、Maxwell 100 Hz/1 kHz 准直流锚点、FEMM 400 kHz 网格/间隙/1 MHz 3 档/100°C 宽频、PLECS 0.2 ms 局部窗口、L0 瞬态热/LLC 联合示例、40 条基准与审计）
 
 - **KI-14 域门禁加固 + 追加 held-out**：`experiments/domain.py` 联合特征支持检查拒识未支持的退化 `staggered=1, n_rows<=1`；P1/P2 由域内→`OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION`，P3 2×4 rect 仍域内；硬预测数值不变；TEST/VERIFY2 域覆盖保持 1.0；v003/DB/官方评估哈希未变、未重训；**仅为离线门禁修复，不是模型精度提升，KI-14 仍 OPEN/HIGH**。5 个新非退化 `r3_staggered` held-out 真实 FEMM 点 5/5 PASSED、全部域内、误差 0.144–0.967%（R²=0.9951、MAPE=0.3622%），仅观察非官方 VERIFY2，不关闭 KI-14；清理 2,184,632 B。
 - **Maxwell 3D 2via 低频锚点**：真实 AEDT 100 Hz SOLVED（SolidLoss 0.001193494496 W → R_ac=**2.386988992 mΩ**，179,096 单元/2 passes，能量 0.0282%/Δ0.1007%）+ 可选 1 kHz SOLVED（2.386992622 mΩ），wall 318.75 s ≤700 s；相对 naive/ladder −4.93%/−1.28%，低于 100 kHz 1.21%；状态 **`UNVERIFIED_LIVE`**（100 Hz EddyCurrent 准直流，非 DC Conduction/非认证 R_dc，单粗网格/无低频网格收敛/无端子功率平衡）；临时 82 文件/536,484,779 B 清理、无残留。V0.1.6 2via 独立只读审计 `VERIFIED_SCOPE_OK`（46/0/0），首轮 partial 保留、清理对账闭环。

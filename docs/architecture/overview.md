@@ -1,8 +1,8 @@
-# PM-DOS 架构总览（V0.1.7）
+# PM-DOS 架构总览（V0.1.8）
 
 ## 1. 目标与边界
 
-PM-DOS 面向高频平面变压器的长期研究：把需求、物理模型、几何、外部求解器、优化、EDA、实验与文献知识接入同一套可追溯数据协议。V0.1 建立骨架与最小闭环；V0.1.2–V0.1.7 在此骨架上追加真实求解与失败证据、FEMM 2-D AC 研究探针、L0/L1 解析模块、L4 导入校验与文献/外部数据，但**尚未成为完整自动平面变压器设计平台**，所有硬件与制造结论保持 **NOT_RELEASED**。V0.1.7 增补：KI-14 离线联合特征门禁加固（未重训/不改 DB）、Maxwell 2via 100 Hz/1 kHz 准直流锚点（`UNVERIFIED_LIVE`）、FEMM 400 kHz 网格/间隙/1 MHz 3 档/100°C 宽频研究 coupon、PLECS 0.2 ms 局部窗口（`UNVERIFIED_LIVE_PARTIAL_WAVEFORM`）、L0 瞬态热/过孔阵列与 LLC FHA 联合示例、N=20 等温温度缩放、40 条文献基准与独立审计。
+PM-DOS 面向高频平面变压器的长期研究：把需求、物理模型、几何、外部求解器、优化、EDA、实验与文献知识接入同一套可追溯数据协议。V0.1 建立骨架与最小闭环；V0.1.2–V0.1.7 在此骨架上追加真实求解与失败证据、FEMM 2-D AC 研究探针、L0/L1 解析模块、L4 导入校验与文献/外部数据，但**尚未成为完整自动平面变压器设计平台**，所有硬件与制造结论保持 **NOT_RELEASED**。V0.1.7 增补：KI-14 离线联合特征门禁加固（未重训/不改 DB）、Maxwell 2via 100 Hz/1 kHz 准直流锚点（`UNVERIFIED_LIVE`）、FEMM 400 kHz 网格/间隙/1 MHz 3 档/100°C 宽频研究 coupon、PLECS 0.2 ms 局部窗口（`UNVERIFIED_LIVE_PARTIAL_WAVEFORM`）、L0 瞬态热/过孔阵列与 LLC FHA 联合示例、N=20 等温温度缩放、40 条文献基准与独立审计。V0.1.8 增补：通用 joint-feature support 门禁、隔离 v004 研究候选（未写 DB/未晋级）、多族真实 FEMM 检查、Maxwell DC Conduction 因内存门槛 `BLOCKED`（无 R_dc）/端子平衡证据缺口/绕组磁芯热 dry-run、PLECS 53 列只读映射与运行策略、P2/P3 边界加固、L4 空白就绪包、L0 绝缘/EMC 原型、独立 AC/耦合研究数据集与耦合探索候选、50 条文献基准与测试隔离审计；硬件仍 `NOT_RELEASED`。
 
 当前可执行闭环（截至 V0.1.6）：
 
@@ -82,10 +82,10 @@ PM-DOS 面向高频平面变压器的长期研究：把需求、物理模型、�
 ### 6.2 已知限制与运维注意
 
 - **硬件与制造**：所有物理设计保持 **NOT_RELEASED**；任何求解收敛、DRC 通过、基准复现或代理研究状态都不授权制造、绝缘鉴定、热鉴定或加电测试。
-- **KI-14（OPEN/HIGH；V0.1.7 门禁已加固）**：v003 适用域门禁在退化未见族 `r1_staggered` 上漏放域内大偏差（+4.44%/+4.73%）；V0.1.7 离线联合特征支持检查已使 P1/P2 判域外并回退真实仿真、P3 仍域内、TEST/VERIFY2 覆盖保持 1.0，但模型/DB 未改未重训、物理偏差仍在且规则仅覆盖该退化联合特征；需更通用联合支持门禁/重训及独立复验；5 个追加 `r3_staggered` held-out 真实 FEMM 观察点（误差 ≤0.967%）不关闭 KI-14；KI-02/KI-03/KI-05 亦仍 OPEN。
-- **Maxwell**：`VERIFIED_LIVE_BENCHMARK` 仅覆盖简化 2via 双层铜 coupon 的 100/400 kHz 两档网格基准（V0.1.6 独立审计 VERIFIED_SCOPE_OK）；V0.1.7 100 Hz/1 kHz 低频 EddyCurrent 锚点真实 SOLVED（100 Hz R_ac=2.386989 mΩ）但仅 `UNVERIFIED_LIVE` 准直流、非 DC Conduction/非认证 R_dc，单粗网格、无端子功率平衡；V0.1.5 失败记录与 V0.1.6 partial 首轮只读保留；`planar3d_runner`/`via_anchor_plan` 仅 dry-run。
+- **KI-14（OPEN/HIGH；V0.1.8 通用门禁已加固）**：v003 适用域门禁在退化未见族 `r1_staggered` 上漏放域内大偏差（+4.44%/+4.73%）；V0.1.8 通用 joint-feature support 框架（pattern/退化与活跃交互区间/可选严格精确单元）使 P1/P2 与新退化 r1 点全部 OOD/fallback，P3/H1–H5/TEST/VERIFY2 保持覆盖 1.0；v003/DB 未改未重训，物理偏差仍在。隔离 v004 候选（18 新真实 FEMM，held-out r1 max 0.256% vs v003 4.585%，r3 max 1.170% vs 1.0931%，r4 OOD 拒识）仅 `CANDIDATE_RESEARCH_ONLY`、未写主 DB/未晋级/未正式关闭 KI-14；仍待人工评审/正式重训与更多独立族验证；KI-02/KI-03/KI-05 亦仍 OPEN。
+- **Maxwell**：`VERIFIED_LIVE_BENCHMARK` 仅覆盖简化 2via 双层铜 coupon 的 100/400 kHz 两档网格基准（V0.1.6 独立审计 VERIFIED_SCOPE_OK）；V0.1.7 100 Hz/1 kHz 低频 EddyCurrent 锚点真实 SOLVED（100 Hz R_ac=2.386989 mΩ）但仅 `UNVERIFIED_LIVE` 准直流、非 DC Conduction/非认证 R_dc；**V0.1.8 真实 DC Conduction 因可用内存 3.5–4.7 GiB <5 GB 未启动 AEDT（`BLOCKED`，无 R_dc）**；端子平衡检查判现有 9 SOLVED case `INSUFFICIENT_TERMINAL_EVIDENCE`；绕组/磁芯/热扩展仅 A–D dry-run 方案（全部 executed=False）；V0.1.5 失败记录与 V0.1.6 partial 首轮只读保留。
 - **FEMM AC**：所有 AC 结果均为孤立 2-D 研究 coupon（有限宽边缘拥挤；无磁芯/过孔/端接/3-D/自热）；V0.1.7 增补 400 kHz 4 层网格/间隙扫描、1 MHz 3 档网格与 100°C 宽频；多层绝对值低于 Dowell（Dowell 1-D 亦无 gap 依赖）的开放边界归因未场验证；网格/空气盒/间隙研究只覆盖各自 case；未进入数据工厂/代理/优化。
-- **PLECS**：75 s/45 s/600 s 三次完整窗口 `simulate` 均服务端 `-34000` 超时无波形（live_simulation_executed=false）；V0.1.7 真正有界 `SolverOpts.TimeSpan=0.2 ms` 在 15.895 s 返回 1001×53 局部启动窗口数据，但 `UNVERIFIED_LIVE_PARTIAL_WAVEFORM`、非稳态、无周期纹波/信号映射/收敛/能量验证，不可用于损耗/热/应力/放行；只读诊断推断 CScript Ts=5 ns/MaxStep 2e-7 为主要瓶颈；未改注册表/首选项、未终止用户进程。
-- **L4/热/绝缘/EMC**：无真实 L4 测量、无绝缘/局放/EMC/机械验证；V0.1.7 瞬态热/过孔阵列与 LLC FHA+显式 1-D 热网络示例为 L0/illustrative，N=20 温度缩放为 0 Hz 等温后处理，T 为输入非热预测，均非实测/FEA/热签核；V0.1.6 解析模块审计 P2/P3 边界加固项（loss_budget 极端输入溢出、waveform summary CSV 路径越界/inf-nan、L4 默认预检非严格等）尚未修改。
-- **数据与可复现性**：临时原始求解文件（`.aedt/.aedtresults/.fem/.ans` 等）按逐文件 SHA-256 清单清理后不可恢复，仅紧凑 JSON/MD/CSV 可查；V0.1.6 清理 1,628,296,671 B，V0.1.7 记录清理 907,641,989 B（含 OA PDF 21,008,589 B；一次间隙中止尝试临时目录无字节清单未计入）；历史 tracked V0.1/V0.1.2 证据与 `artifacts/archive/**` 不追溯删除。
+- **PLECS**：75 s/45 s/600 s 三次完整窗口 `simulate` 均服务端 `-34000` 超时无波形；V0.1.7 真正有界 `SolverOpts.TimeSpan=0.2 ms` 在 15.895 s 返回 1001×53 局部启动窗口数据（`UNVERIFIED_LIVE_PARTIAL_WAVEFORM`，非稳态）；V0.1.8 只读完成 53/53 列结构映射（7 列数值互证，46 列结构性零一致；无 RPC/未改模型）与运行策略（0.1–2 ms 均驱动/母线起坡前，完整窗口外推 0.6–10.5 h；建议先需批准 0.1 ms 有界窗口；G1–G8 未满足）；不可用于损耗/热/应力/放行。
+- **L4/热/绝缘/EMC**：无真实 L4 测量、无绝缘/局放/EMC/机械验证；V0.1.8 L4 低能量就绪包为空白模板（7 审批 PENDING、无加电，真实 L4=0）；L0 绝缘/EMC 原型仅显式输入教科书公式算术（无材料/标准默认值、非合规）；热/LLC/N20 示例为 L0/illustrative/等温后处理；P2/P3 加固仅软件边界，非实测/求解器验证。
+- **数据与可复现性**：临时原始求解文件按逐文件 SHA-256 清单清理后不可恢复，仅紧凑 JSON/MD/CSV 可查；V0.1.6 清理 1,628,296,671 B，V0.1.7 记录清理 907,641,989 B，V0.1.8 主要记录清理 43,542,068 B；测试隔离审计提示缺 `.gitattributes`/CRLF 清单依赖等跨平台残余风险；历史 tracked V0.1/V0.1.2 证据与 `artifacts/archive/**` 不追溯删除。
 - **交付/CI**：交付清单基于 Windows 工作树字节（行尾敏感），托管 CI（GitHub Actions 3.11/3.13）结果需推送后确认；任何变更后须重新生成 `artifacts/test_log.txt`、`artifacts/validation/V0_1_validation.*`、`artifacts/DELIVERY_MANIFEST.json` 并重跑 `scripts/audit_delivery.py`。

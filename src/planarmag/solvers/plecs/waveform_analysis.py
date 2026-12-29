@@ -128,10 +128,39 @@ def _require_finite_real(value: Any, name: str) -> float:
         raise WaveformValidationError(
             f"{name} must be a finite real number (got {type(value).__name__}: {value!r})"
         )
-    number = float(value)
+    try:
+        number = float(value)
+    except OverflowError as exc:
+        raise WaveformValidationError(f"{name} is out of finite float range (got {value!r})") from exc
     if not math.isfinite(number):
         raise WaveformValidationError(f"{name} must be finite (got {value!r})")
     return number
+
+
+def _require_finite_derived(value: float, name: str) -> float:
+    """Reject a non-finite derived statistic/field instead of emitting JSON NaN/Infinity."""
+    if not math.isfinite(value):
+        raise WaveformValidationError(
+            f"derived value {name} is not finite ({value!r}); input magnitude or time span "
+            "exceeds the safe numeric range for offline waveform analysis"
+        )
+    return value
+
+
+def _assert_finite_tree(value: Any, path: str) -> None:
+    """Defensive last line: never return a document containing NaN/Infinity floats."""
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise WaveformValidationError(
+                f"{path} contains a non-finite number ({value!r}); refusing non-strict-JSON output"
+            )
+        return
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            _assert_finite_tree(item, f"{path}.{key}")
+    elif isinstance(value, (list, tuple)):
+        for index, item in enumerate(value):
+            _assert_finite_tree(item, f"{path}[{index}]")
 
 
 def _require_positive_int(value: Any, name: str, minimum: int, maximum: int) -> int:
@@ -170,7 +199,12 @@ def _coerce_series(values: Any, name: str, *, max_len: int | None = None) -> lis
             raise WaveformValidationError(
                 f"{name}[{index}] must be a finite real number (got {type(item).__name__}: {item!r})"
             )
-        number = float(item)
+        try:
+            number = float(item)
+        except OverflowError as exc:
+            raise WaveformValidationError(
+                f"{name}[{index}] is out of finite float range ({item!r})"
+            ) from exc
         if not math.isfinite(number):
             raise WaveformValidationError(f"{name}[{index}] is not finite ({item!r})")
         out.append(number)
@@ -226,15 +260,51 @@ def _validate_power_rel_tol(value: Any) -> float:
 
 def _time_stats_from_valid(t: list[float], uniformity_rel_tol: float) -> dict[str, Any]:
     n = len(t)
-    diffs = [t[index + 1] - t[index] for index in range(n - 1)]
+    try:
+        diffs = [t[index + 1] - t[index] for index in range(n - 1)]
+    except (OverflowError, ValueError) as exc:
+        raise WaveformValidationError(f"time differences could not be computed: {exc}") from exc
+    for index, diff in enumerate(diffs):
+        if not math.isfinite(diff) or diff <= 0.0:
+            raise WaveformValidationError(
+                f"time interval {index}->{index + 1} is not a finite positive difference "
+                f"({diff!r}); time span exceeds the safe numeric range"
+            )
     interval_count = len(diffs)
-    dt_mean = (t[-1] - t[0]) / float(interval_count)
+    duration = _require_finite_derived(t[-1] - t[0], "time.duration_s")
+    if not (duration > 0.0):
+        raise WaveformValidationError("time duration must be > 0")
+    dt_mean = _require_finite_derived(duration / float(interval_count), "time.dt_mean_s")
+    if not (dt_mean > 0.0):
+        raise WaveformValidationError("time dt_mean_s must be > 0")
     dt_min = min(diffs)
     dt_max = max(diffs)
-    variance = sum((diff - dt_mean) ** 2 for diff in diffs) / float(interval_count)
-    dt_std = math.sqrt(max(0.0, variance))
-    rel_deviation_max = max(abs(diff - dt_mean) for diff in diffs) / dt_mean
+    try:
+        variance_sum = 0.0
+        for diff in diffs:
+            delta = diff - dt_mean
+            term = delta * delta
+            if not math.isfinite(term):
+                raise WaveformValidationError(
+                    "derived value time.dt_std_s is not finite; time spacing variance overflowed"
+                )
+            variance_sum += term
+            if not math.isfinite(variance_sum):
+                raise WaveformValidationError(
+                    "derived value time.dt_std_s is not finite; time spacing variance overflowed"
+                )
+        variance = variance_sum / float(interval_count)
+        dt_std = _require_finite_derived(math.sqrt(max(0.0, variance)), "time.dt_std_s")
+    except OverflowError as exc:
+        raise WaveformValidationError(
+            f"derived value time.dt_std_s is not finite; time spacing variance overflowed: {exc}"
+        ) from exc
+    rel_deviation_max = _require_finite_derived(
+        max(abs(diff - dt_mean) for diff in diffs) / dt_mean, "time.dt_rel_deviation_max"
+    )
     is_uniform = rel_deviation_max <= uniformity_rel_tol
+    mean_sample_rate_hz = _require_finite_derived(1.0 / dt_mean, "time.mean_sample_rate_hz")
+    mean_nyquist_hz = _require_finite_derived(0.5 / dt_mean, "time.mean_nyquist_hz")
     return {
         "sample_count": n,
         "interval_count": interval_count,
@@ -248,8 +318,8 @@ def _time_stats_from_valid(t: list[float], uniformity_rel_tol: float) -> dict[st
         "dt_rel_deviation_max": rel_deviation_max,
         "is_uniform": is_uniform,
         "uniformity_rel_tol": uniformity_rel_tol,
-        "mean_sample_rate_hz": 1.0 / dt_mean,
-        "mean_nyquist_hz": 0.5 / dt_mean,
+        "mean_sample_rate_hz": mean_sample_rate_hz,
+        "mean_nyquist_hz": mean_nyquist_hz,
     }
 
 
@@ -271,7 +341,19 @@ def compute_time_stats(
 def _trapz_slice(values: Sequence[float], t: Sequence[float], start: int, end: int) -> float:
     total = 0.0
     for index in range(start, end - 1):
-        total += 0.5 * (values[index] + values[index + 1]) * (t[index + 1] - t[index])
+        dt = t[index + 1] - t[index]
+        pair_sum = values[index] + values[index + 1]
+        term = 0.5 * pair_sum * dt
+        if not (math.isfinite(dt) and math.isfinite(pair_sum) and math.isfinite(term)):
+            raise WaveformValidationError(
+                f"trapezoidal integration produced a non-finite term at interval {index}; "
+                "sample magnitude or time span exceeds the safe numeric range"
+            )
+        total += term
+        if not math.isfinite(total):
+            raise WaveformValidationError(
+                f"trapezoidal integration accumulated a non-finite total at interval {index}"
+            )
     return total
 
 
@@ -308,13 +390,18 @@ def _select_window_indices(
     """Sample-aligned window selection (no resampling; uniform grids stay uniform)."""
     window, fraction = _validate_window_args(steady_state_window_s, drop_initial_fraction)
     n = len(t)
+    total_duration = _require_finite_derived(t[-1] - t[0], "analysis_window.total_duration_s")
+    if not (total_duration > 0.0):
+        raise WaveformValidationError("time duration must be > 0")
     if window is None:
         if fraction == 0.0:
             start_index, end_index = 0, n
             mode = "full"
             requested: Any = None
         else:
-            cutoff = t[0] + fraction * (t[-1] - t[0])
+            cutoff = _require_finite_derived(
+                t[0] + fraction * total_duration, "analysis_window.cutoff_s"
+            )
             start_index = bisect.bisect_left(t, cutoff)
             if n - start_index < 2:
                 raise WaveformValidationError(
@@ -345,7 +432,9 @@ def _select_window_indices(
         "retained_sample_count": end_index - start_index,
         "t_start_s": t[start_index],
         "t_end_s": t[end_index - 1],
-        "duration_s": t[end_index - 1] - t[start_index],
+        "duration_s": _require_finite_derived(
+            t[end_index - 1] - t[start_index], "analysis_window.duration_s"
+        ),
     }
     return start_index, end_index, info
 
@@ -392,6 +481,10 @@ def _fft_magnitudes(samples: Sequence[float]) -> tuple[list[float], int]:
                 w_r, w_i = w_r * w_step_r - w_i * w_step_i, w_r * w_step_i + w_i * w_step_r
         length <<= 1
     magnitudes = [math.hypot(re[k], im[k]) for k in range(m // 2 + 1)]
+    if any(not math.isfinite(value) for value in magnitudes):
+        raise WaveformValidationError(
+            "automatic fundamental FFT magnitudes overflowed the finite float range"
+        )
     return magnitudes, m
 
 
@@ -408,7 +501,9 @@ def _dft_magnitude_uniform(samples: Sequence[float], frequency_hz: float, dt: fl
         if (index & 255) == 255:
             angle = omega * float(index + 1)
             z_r, z_i = math.cos(angle), math.sin(angle)
-    return math.hypot(acc_r, acc_i)
+    return _require_finite_derived(
+        math.hypot(acc_r, acc_i), "harmonics.auto_fundamental.dft_magnitude"
+    )
 
 
 def _maximize_dft_magnitude(
@@ -441,10 +536,23 @@ def _auto_fundamental(
 ) -> tuple[float | None, str | None, str | None]:
     """Spectral peak estimate of the fundamental: zero-padded FFT + golden-section refinement."""
     n = len(y)
-    mean = math.fsum(y) / float(n)
-    detrended = [value - mean for value in y]
-    scale = max(1.0, max(abs(value) for value in y))
-    rms_ac = math.sqrt(math.fsum(value * value for value in detrended) / float(n))
+    try:
+        mean = _require_finite_derived(math.fsum(y) / float(n), "harmonics.auto_fundamental.mean")
+        detrended = [value - mean for value in y]
+        for index, value in enumerate(detrended):
+            if not math.isfinite(value):
+                raise WaveformValidationError(
+                    f"automatic fundamental search detrending overflowed at sample {index}"
+                )
+        scale = max(1.0, max(abs(value) for value in y))
+        square_sum = math.fsum(value * value for value in detrended)
+        rms_ac = _require_finite_derived(
+            math.sqrt(square_sum / float(n)), "harmonics.auto_fundamental.rms_ac"
+        )
+    except OverflowError as exc:
+        raise WaveformValidationError(
+            f"automatic fundamental search numeric overflow: {exc}"
+        ) from exc
     if rms_ac <= 1e-12 * scale:
         return None, None, "no_ac_component"
     # Hann window suppresses negative-frequency image / leakage bias in the frequency estimate.
@@ -459,15 +567,22 @@ def _auto_fundamental(
         if magnitudes[k] > best:
             best = magnitudes[k]
             k_peak = k
-    bin_hz = 1.0 / (float(m) * dt)
-    f_coarse = float(k_peak) * bin_hz
-    half_span = 2.0 / (float(n) * dt)
+    bin_hz = _require_finite_derived(
+        1.0 / (float(m) * dt), "harmonics.auto_fundamental.bin_hz"
+    )
+    f_coarse = _require_finite_derived(
+        float(k_peak) * bin_hz, "harmonics.auto_fundamental.f_coarse_hz"
+    )
+    half_span = _require_finite_derived(
+        2.0 / (float(n) * dt), "harmonics.auto_fundamental.half_span_hz"
+    )
     f_lo = max(f_coarse - half_span, 0.25 * bin_hz)
     f_hi = min(f_coarse + half_span, nyquist_hz * (1.0 - 1e-9))
     if f_hi <= f_lo:
         estimate = min(max(f_coarse, 0.25 * bin_hz), nyquist_hz * (1.0 - 1e-9))
     else:
         estimate = _maximize_dft_magnitude(windowed, f_lo, f_hi, dt)
+    estimate = _require_finite_derived(estimate, "harmonics.auto_fundamental.estimate_hz")
     return estimate, "auto_fft_peak", None
 
 
@@ -481,20 +596,32 @@ def _fourier_coefficients(
 ) -> list[tuple[float, float]]:
     """Trapezoidal Fourier coefficients (a_k, b_k) for k=1..k_max of the mean-removed signal."""
     n = len(y_ac)
-    duration = t_win[-1] - t_win[0]
+    duration = _require_finite_derived(t_win[-1] - t_win[0], "harmonics.duration_s")
+    factor = _require_finite_derived(2.0 * (dt / duration), "harmonics.fourier_factor")
     coefficients: list[tuple[float, float]] = []
     for k in range(1, k_max + 1):
-        omega = 2.0 * math.pi * k * f0
+        omega = _require_finite_derived(
+            2.0 * math.pi * float(k) * f0, f"harmonics[{k}].omega_rad_s"
+        )
         sum_cos = 0.0
         sum_sin = 0.0
         for index in range(n):
             weight = 0.5 if (index == 0 or index == n - 1) else 1.0
             phase = omega * (t_win[index] - t_ref)
+            if not math.isfinite(phase):
+                raise WaveformValidationError(
+                    f"harmonics[{k}] Fourier phase overflowed at sample {index}"
+                )
             value = weight * y_ac[index]
             sum_cos += value * math.cos(phase)
             sum_sin += value * math.sin(phase)
-        factor = 2.0 * dt / duration
-        coefficients.append((factor * sum_cos, factor * sum_sin))
+        if not (math.isfinite(sum_cos) and math.isfinite(sum_sin)):
+            raise WaveformValidationError(
+                f"harmonics[{k}] Fourier accumulation overflowed the finite float range"
+            )
+        a_k = _require_finite_derived(factor * sum_cos, f"harmonics[{k}].cosine_coefficient")
+        b_k = _require_finite_derived(factor * sum_sin, f"harmonics[{k}].sine_coefficient")
+        coefficients.append((a_k, b_k))
     return coefficients
 
 
@@ -506,8 +633,9 @@ def _harmonics_skeleton(
     sample_rate_hz: float | None,
     nyquist_hz: float | None,
     uniformity_rel_tol: float,
+    include_fundamental_phase: bool = False,
 ) -> dict[str, Any]:
-    return {
+    out = {
         "available": False,
         "thd": None,
         "thd_percent": None,
@@ -534,6 +662,9 @@ def _harmonics_skeleton(
         "reason": None,
         "warnings": [],
     }
+    if include_fundamental_phase:
+        out["fundamental_phase_rad"] = None
+    return out
 
 
 def _compute_harmonics_core(
@@ -544,15 +675,32 @@ def _compute_harmonics_core(
     max_harmonic: int,
     coherence_tol: float,
     uniformity_rel_tol: float,
+    include_fundamental_phase: bool = False,
 ) -> dict[str, Any]:
     n = len(t_win)
-    duration = t_win[-1] - t_win[0]
-    diffs = [t_win[index + 1] - t_win[index] for index in range(n - 1)]
-    dt_mean = duration / float(n - 1)
-    rel_deviation = max(abs(diff - dt_mean) for diff in diffs) / dt_mean
+    duration = _require_finite_derived(t_win[-1] - t_win[0], "harmonics.duration_s")
+    try:
+        diffs = [t_win[index + 1] - t_win[index] for index in range(n - 1)]
+    except (OverflowError, ValueError) as exc:
+        raise WaveformValidationError(f"harmonics time differences failed: {exc}") from exc
+    for index, diff in enumerate(diffs):
+        if not math.isfinite(diff) or diff <= 0.0:
+            raise WaveformValidationError(
+                f"harmonics time interval {index}->{index + 1} is not a finite positive "
+                f"difference ({diff!r})"
+            )
+    dt_mean = _require_finite_derived(
+        duration / float(n - 1), "harmonics.dt_mean_s"
+    )
+    if not (dt_mean > 0.0):
+        raise WaveformValidationError("harmonics dt_mean_s must be > 0")
+    max_deviation = max(abs(diff - dt_mean) for diff in diffs)
+    rel_deviation = _require_finite_derived(
+        max_deviation / dt_mean, "harmonics.dt_rel_deviation_max"
+    )
     is_uniform = rel_deviation <= uniformity_rel_tol
-    sample_rate = 1.0 / dt_mean
-    nyquist = 0.5 * sample_rate
+    sample_rate = _require_finite_derived(1.0 / dt_mean, "harmonics.sample_rate_hz")
+    nyquist = _require_finite_derived(0.5 * sample_rate, "harmonics.nyquist_hz")
     out = _harmonics_skeleton(
         max_harmonic=max_harmonic,
         coherence_tol=coherence_tol,
@@ -560,6 +708,7 @@ def _compute_harmonics_core(
         sample_rate_hz=sample_rate,
         nyquist_hz=nyquist,
         uniformity_rel_tol=uniformity_rel_tol,
+        include_fundamental_phase=include_fundamental_phase,
     )
     if fundamental_hz is not None:
         out["fundamental_hz"] = fundamental_hz
@@ -609,7 +758,7 @@ def _compute_harmonics_core(
         ]
         return out
 
-    periods = duration * f0
+    periods = _require_finite_derived(duration * f0, "harmonics.periods_in_window")
     out["periods_in_window"] = periods
     if periods < 1.0 - 1e-9:
         out["reason"] = "fewer_than_one_period"
@@ -619,8 +768,16 @@ def _compute_harmonics_core(
         ]
         return out
 
-    n_cycles = round(periods)
-    coherent = abs(periods - n_cycles) <= coherence_tol
+    try:
+        n_cycles = round(periods)
+        deviation_cycles = abs(periods - n_cycles)
+    except (OverflowError, ValueError) as exc:
+        raise WaveformValidationError(
+            f"harmonics period count exceeds the safe numeric range: {exc}"
+        ) from exc
+    coherent = _require_finite_derived(
+        float(deviation_cycles), "harmonics.period_deviation_cycles"
+    ) <= coherence_tol
     out["coherent_sampling"] = coherent
     if not coherent:
         warnings.append(
@@ -629,14 +786,43 @@ def _compute_harmonics_core(
             "set to None (re-analyze over an integer-period window)"
         )
 
-    dc = _trapz_slice(y_win, t_win, 0, n) / duration
-    y_ac = [value - dc for value in y_win]
-    rms_ac = math.sqrt(max(0.0, _trapz_slice([value * value for value in y_ac], t_win, 0, n) / duration))
+    dc = _require_finite_derived(
+        _trapz_slice(y_win, t_win, 0, n) / duration, "harmonics.dc_component"
+    )
+    y_ac: list[float] = []
+    for index, value in enumerate(y_win):
+        ac_value = value - dc
+        if not math.isfinite(ac_value):
+            raise WaveformValidationError(
+                f"harmonics mean removal overflowed at sample {index}"
+            )
+        y_ac.append(ac_value)
+    ac_squares: list[float] = []
+    for index, value in enumerate(y_ac):
+        square = value * value
+        if not math.isfinite(square):
+            raise WaveformValidationError(
+                f"harmonics AC sample square is not finite at sample {index}; magnitude exceeds "
+                "the safe numeric range"
+            )
+        ac_squares.append(square)
+    rms_ac = _require_finite_derived(
+        math.sqrt(
+            max(0.0, _trapz_slice(ac_squares, t_win, 0, n) / duration)
+        ),
+        "harmonics.rms_ac",
+    )
     out["dc_component"] = dc
 
-    ratio = nyquist / f0
-    ratio_int = round(ratio)
-    if abs(ratio - ratio_int) <= 1e-9 * max(1.0, ratio):
+    ratio = _require_finite_derived(nyquist / f0, "harmonics.nyquist_to_fundamental_ratio")
+    try:
+        ratio_int = round(ratio)
+        ratio_deviation = abs(ratio - ratio_int)
+    except (OverflowError, ValueError) as exc:
+        raise WaveformValidationError(
+            f"harmonics Nyquist ratio exceeds the safe numeric range: {exc}"
+        ) from exc
+    if ratio_deviation <= 1e-9 * max(1.0, ratio):
         k_nyquist = ratio_int - 1
     else:
         k_nyquist = int(math.floor(ratio))
@@ -647,25 +833,45 @@ def _compute_harmonics_core(
             f"no harmonic of {f0:.6g} Hz lies strictly below Nyquist ({nyquist:.6g} Hz)"
         ]
         return out
+    max_harmonic_frequency_hz = _require_finite_derived(
+        float(k_eval) * f0, "harmonics.max_evaluated_frequency_hz"
+    )
 
     coefficients = _fourier_coefficients(t_win, y_ac, dt_mean, f0, k_eval, t_win[0])
     a1, b1 = coefficients[0]
-    amplitude_1 = math.hypot(a1, b1)
+    amplitude_1 = _require_finite_derived(
+        math.hypot(a1, b1), "harmonics.fundamental_amplitude"
+    )
     out["fundamental_amplitude"] = amplitude_1
-    out["fundamental_amplitude_rms"] = amplitude_1 / math.sqrt(2.0)
+    out["fundamental_amplitude_rms"] = _require_finite_derived(
+        amplitude_1 / math.sqrt(2.0), "harmonics.fundamental_amplitude_rms"
+    )
     out["harmonics_evaluated_max_order"] = k_eval
+    negligible_fundamental = (
+        amplitude_1 <= FUNDAMENTAL_MIN_RELATIVE_AMPLITUDE * rms_ac or amplitude_1 <= 1e-15
+    )
+    if include_fundamental_phase:
+        out["fundamental_phase_rad"] = (
+            None if negligible_fundamental else math.atan2(b1, a1)
+        )
 
-    if amplitude_1 <= FUNDAMENTAL_MIN_RELATIVE_AMPLITUDE * rms_ac or amplitude_1 <= 1e-15:
+    if negligible_fundamental:
         harmonics = []
         for k in range(2, k_eval + 1):
             a_k, b_k = coefficients[k - 1]
-            amp = math.hypot(a_k, b_k)
+            amp = _require_finite_derived(
+                math.hypot(a_k, b_k), f"harmonics[{k}].amplitude"
+            )
             harmonics.append(
                 {
                     "order": k,
-                    "frequency_hz": k * f0,
+                    "frequency_hz": _require_finite_derived(
+                        float(k) * f0, f"harmonics[{k}].frequency_hz"
+                    ),
                     "amplitude": amp,
-                    "amplitude_rms": amp / math.sqrt(2.0),
+                    "amplitude_rms": _require_finite_derived(
+                        amp / math.sqrt(2.0), f"harmonics[{k}].amplitude_rms"
+                    ),
                     "relative_to_fundamental": None,
                     "phase_rad": math.atan2(b_k, a_k) if amp > 0.0 else 0.0,
                 }
@@ -683,15 +889,32 @@ def _compute_harmonics_core(
     harmonic_squares = 0.0
     for k in range(2, k_eval + 1):
         a_k, b_k = coefficients[k - 1]
-        amp = math.hypot(a_k, b_k)
-        harmonic_squares += amp * amp
+        amp = _require_finite_derived(
+            math.hypot(a_k, b_k), f"harmonics[{k}].amplitude"
+        )
+        square = amp * amp
+        if not math.isfinite(square):
+            raise WaveformValidationError(
+                f"harmonics[{k}] amplitude square is not finite; THD cannot be computed safely"
+            )
+        harmonic_squares += square
+        if not math.isfinite(harmonic_squares):
+            raise WaveformValidationError(
+                "harmonics THD sum of squares overflowed the finite float range"
+            )
         harmonics.append(
             {
                 "order": k,
-                "frequency_hz": k * f0,
+                "frequency_hz": _require_finite_derived(
+                    float(k) * f0, f"harmonics[{k}].frequency_hz"
+                ),
                 "amplitude": amp,
-                "amplitude_rms": amp / math.sqrt(2.0),
-                "relative_to_fundamental": amp / amplitude_1,
+                "amplitude_rms": _require_finite_derived(
+                    amp / math.sqrt(2.0), f"harmonics[{k}].amplitude_rms"
+                ),
+                "relative_to_fundamental": _require_finite_derived(
+                    amp / amplitude_1, f"harmonics[{k}].relative_to_fundamental"
+                ),
                 "phase_rad": math.atan2(b_k, a_k) if amp > 0.0 else 0.0,
             }
         )
@@ -707,11 +930,11 @@ def _compute_harmonics_core(
     if k_eval < max_harmonic:
         warnings.append(
             f"THD band limited by Nyquist: harmonics 2..{k_eval} evaluated (bandwidth "
-            f"{k_eval * f0:.6g} Hz, Nyquist {nyquist:.6g} Hz, requested max_harmonic {max_harmonic})"
+            f"{max_harmonic_frequency_hz:.6g} Hz, Nyquist {nyquist:.6g} Hz, requested max_harmonic {max_harmonic})"
         )
-    if k_eval * f0 > 0.5 * nyquist:
+    if max_harmonic_frequency_hz > 0.5 * nyquist:
         warnings.append(
-            f"near-Nyquist harmonics: highest evaluated harmonic {k_eval * f0:.6g} Hz exceeds "
+            f"near-Nyquist harmonics: highest evaluated harmonic {max_harmonic_frequency_hz:.6g} Hz exceeds "
             f"half the Nyquist frequency ({0.5 * nyquist:.6g} Hz = fs/4, fewer than 4 samples per "
             "period); trapezoidal projection of near-Nyquist harmonics is poorly resolved"
         )
@@ -720,10 +943,12 @@ def _compute_harmonics_core(
         out["warnings"] = warnings
         return out
 
-    thd = math.sqrt(harmonic_squares) / amplitude_1
+    thd = _require_finite_derived(
+        math.sqrt(harmonic_squares) / amplitude_1, "harmonics.thd"
+    )
     out["thd"] = thd
-    out["thd_percent"] = thd * 100.0
-    out["thd_bandwidth_hz"] = k_eval * f0
+    out["thd_percent"] = _require_finite_derived(thd * 100.0, "harmonics.thd_percent")
+    out["thd_bandwidth_hz"] = max_harmonic_frequency_hz
     out["warnings"] = warnings
     return out
 
@@ -739,13 +964,17 @@ def compute_harmonics(
     coherence_tol: float = DEFAULT_COHERENCE_TOL,
     uniformity_rel_tol: float = DEFAULT_UNIFORMITY_REL_TOL,
     max_samples: int = DEFAULT_MAX_SAMPLES,
+    include_fundamental_phase: bool = False,
 ) -> dict[str, Any]:
     """Harmonic amplitudes and THD for a uniformly sampled signal.
 
     Never raises for insufficient sampling quality: returns ``available=False`` or
     ``thd=None`` together with a ``reason`` and ``warnings``.  Invalid inputs (non-finite,
     non-monotonic time, length mismatch, negative/zero ``fundamental_hz``, bad
-    ``max_harmonic``) raise :class:`WaveformValidationError`.
+    ``max_harmonic``) raise :class:`WaveformValidationError`.  With
+    ``include_fundamental_phase=True`` the result adds ``fundamental_phase_rad`` (same
+    convention as the per-harmonic ``phase_rad``; ``None`` when the fundamental is
+    unavailable or negligible).  Default output keys are unchanged.
     """
     limit = _require_positive_int(max_samples, "max_samples", 2, MAX_SAMPLES_LIMIT)
     max_order = _require_positive_int(max_harmonic, "max_harmonic", 2, MAX_HARMONIC_LIMIT)
@@ -754,6 +983,11 @@ def compute_harmonics(
     tol_uni = _validate_uniformity_tol(uniformity_rel_tol)
     if not (math.isfinite(tol_uni) and tol_uni > 0):
         raise WaveformValidationError("uniformity_rel_tol must be finite and > 0")
+    if not isinstance(include_fundamental_phase, bool):
+        raise WaveformValidationError(
+            "include_fundamental_phase must be a bool "
+            f"(got {type(include_fundamental_phase).__name__}: {include_fundamental_phase!r})"
+        )
     t = _validate_time(time, limit, tol_uni)
     y = _coerce_series(signal, "signal", max_len=limit)
     if len(y) != len(t):
@@ -768,6 +1002,7 @@ def compute_harmonics(
         max_harmonic=max_order,
         coherence_tol=tol_coh,
         uniformity_rel_tol=tol_uni,
+        include_fundamental_phase=include_fundamental_phase,
     )
 
 
@@ -778,12 +1013,28 @@ def compute_harmonics(
 
 def _signal_stats(t_win: list[float], y_win: list[float]) -> dict[str, Any]:
     n = len(y_win)
-    duration = t_win[-1] - t_win[0]
-    mean = _trapz_slice(y_win, t_win, 0, n) / duration
-    squares = [value * value for value in y_win]
-    rms = math.sqrt(max(0.0, _trapz_slice(squares, t_win, 0, n) / duration))
+    duration = _require_finite_derived(t_win[-1] - t_win[0], "signal.duration_s")
+    if not (duration > 0.0):
+        raise WaveformValidationError("signal analysis window duration must be > 0")
+    mean = _require_finite_derived(
+        _trapz_slice(y_win, t_win, 0, n) / duration, "signal.mean"
+    )
+    squares: list[float] = []
+    for index, value in enumerate(y_win):
+        square = value * value
+        if not math.isfinite(square):
+            raise WaveformValidationError(
+                f"signal sample square is not finite at window index {index} (value={value!r}); "
+                "signal magnitude exceeds the safe numeric range"
+            )
+        squares.append(square)
+    rms = _require_finite_derived(
+        math.sqrt(max(0.0, _trapz_slice(squares, t_win, 0, n) / duration)),
+        "signal.rms",
+    )
     y_min = min(y_win)
     y_max = max(y_win)
+    peak_to_peak = _require_finite_derived(y_max - y_min, "signal.peak_to_peak")
     return {
         "sample_count": n,
         "mean": mean,
@@ -791,7 +1042,7 @@ def _signal_stats(t_win: list[float], y_win: list[float]) -> dict[str, Any]:
         "rms": rms,
         "min": y_min,
         "max": y_max,
-        "peak_to_peak": y_max - y_min,
+        "peak_to_peak": peak_to_peak,
         "first": y_win[0],
         "last": y_win[-1],
     }
@@ -808,24 +1059,70 @@ def _power_energy_from_slices(
     reference_power: list[float] | None,
     reference_power_label: str | None,
     rel_tol: float,
+    coherence_tol: float = DEFAULT_COHERENCE_TOL,
 ) -> dict[str, Any]:
     n = len(t_win)
-    duration = t_win[-1] - t_win[0]
-    instantaneous = [v_win[index] * i_win[index] for index in range(n)]
+    duration = _require_finite_derived(t_win[-1] - t_win[0], "power.duration_s")
+    if not (duration > 0.0):
+        raise WaveformValidationError("power analysis window duration must be > 0")
+    instantaneous: list[float] = []
+    for index in range(n):
+        product = v_win[index] * i_win[index]
+        if not math.isfinite(product):
+            raise WaveformValidationError(
+                f"instantaneous power v*i is not finite at window index {index}; voltage/current "
+                "magnitude exceeds the safe numeric range"
+            )
+        instantaneous.append(product)
     energy = _trapz_slice(instantaneous, t_win, 0, n)
-    average_power = energy / duration
-    v_rms = math.sqrt(max(0.0, _trapz_slice([value * value for value in v_win], t_win, 0, n) / duration))
-    i_rms = math.sqrt(max(0.0, _trapz_slice([value * value for value in i_win], t_win, 0, n) / duration))
-    apparent = v_rms * i_rms
-    power_factor = average_power / apparent if apparent > 0.0 else None
+    average_power = _require_finite_derived(
+        energy / duration, "power.average_power_w"
+    )
+
+    def _rms_of(series: list[float], label: str) -> float:
+        squares: list[float] = []
+        for index, value in enumerate(series):
+            square = value * value
+            if not math.isfinite(square):
+                raise WaveformValidationError(
+                    f"{label} sample square is not finite at window index {index}; magnitude "
+                    "exceeds the safe numeric range"
+                )
+            squares.append(square)
+        return _require_finite_derived(
+            math.sqrt(max(0.0, _trapz_slice(squares, t_win, 0, n) / duration)),
+            label,
+        )
+
+    v_rms = _rms_of(v_win, "power.rms_voltage")
+    i_rms = _rms_of(i_win, "power.rms_current")
+    apparent = _require_finite_derived(v_rms * i_rms, "power.apparent_power_va")
+    if apparent > 0.0:
+        power_factor = _require_finite_derived(
+            average_power / apparent, "power.power_factor"
+        )
+    else:
+        power_factor = None
     warnings: list[str] = []
     periods = None
     energy_per_cycle = None
     if period_hz is not None:
-        periods = duration * period_hz
-        energy_per_cycle = average_power / period_hz
-        nearest = round(periods)
-        if abs(periods - nearest) > DEFAULT_COHERENCE_TOL:
+        periods = _require_finite_derived(
+            duration * period_hz, "power.periods_in_window"
+        )
+        energy_per_cycle = _require_finite_derived(
+            average_power / period_hz, "power.energy_per_cycle_j"
+        )
+        try:
+            nearest = round(periods)
+            deviation_cycles = abs(periods - nearest)
+        except (OverflowError, ValueError) as exc:
+            raise WaveformValidationError(
+                f"power period count exceeds the safe numeric range: {exc}"
+            ) from exc
+        if _require_finite_derived(
+            float(deviation_cycles), "power.period_deviation_cycles"
+        ) > coherence_tol:
             warnings.append(
                 f"period_hz={period_hz:.6g} Hz does not give an integer number of cycles in the "
                 f"window ({periods:.6g}); energy_per_cycle_j assumes steady-state periodicity"
@@ -833,15 +1130,27 @@ def _power_energy_from_slices(
     consistency = None
     if reference_power is not None:
         reference_energy = _trapz_slice(reference_power, t_win, 0, n)
-        difference = energy - reference_energy
+        difference = _require_finite_derived(
+            energy - reference_energy, "power.consistency_check.energy_difference_j"
+        )
         denominator = max(abs(energy), abs(reference_energy))
-        relative_difference = 0.0 if denominator == 0.0 else abs(difference) / denominator
+        relative_difference = (
+            0.0
+            if denominator == 0.0
+            else _require_finite_derived(
+                abs(difference) / denominator,
+                "power.consistency_check.relative_difference",
+            )
+        )
         within_tolerance = relative_difference <= rel_tol
         consistency = {
             "check": "trapezoidal_integral_agreement_v_times_i_vs_reference_power",
             "reference_power_signal": reference_power_label or "reference_power",
             "reference_power_energy_j": reference_energy,
-            "reference_average_power_w": reference_energy / duration,
+            "reference_average_power_w": _require_finite_derived(
+                reference_energy / duration,
+                "power.consistency_check.reference_average_power_w",
+            ),
             "energy_difference_j": difference,
             "relative_difference": relative_difference,
             "rel_tol": rel_tol,
@@ -895,6 +1204,7 @@ def compute_power_energy(
     rel_tol: float = DEFAULT_POWER_REL_TOL,
     uniformity_rel_tol: float = DEFAULT_UNIFORMITY_REL_TOL,
     max_samples: int = DEFAULT_MAX_SAMPLES,
+    coherence_tol: float = DEFAULT_COHERENCE_TOL,
 ) -> dict[str, Any]:
     """Trapezoidal ``v*i`` energy and average power (plus optional reference-power check)."""
     limit = _require_positive_int(max_samples, "max_samples", 2, MAX_SAMPLES_LIMIT)
@@ -902,6 +1212,7 @@ def compute_power_energy(
     if not (math.isfinite(tol_uni) and tol_uni > 0):
         raise WaveformValidationError("uniformity_rel_tol must be finite and > 0")
     tol_rel = _validate_power_rel_tol(rel_tol)
+    tol_coh = _validate_coherence_tol(coherence_tol)
     f_period = _validate_optional_positive_frequency(period_hz, "period_hz")
     t = _validate_time(time, limit, tol_uni)
     v = _coerce_series(voltage, "voltage", max_len=limit)
@@ -929,8 +1240,10 @@ def compute_power_energy(
         reference_power=ref[start_index:end_index] if ref is not None else None,
         reference_power_label="reference_power" if ref is not None else None,
         rel_tol=tol_rel,
+        coherence_tol=tol_coh,
     )
     out["analysis_window"] = window_info
+    _assert_finite_tree(out, "power document")
     return out
 
 
@@ -960,6 +1273,7 @@ def _analyze(
     power_rel_tol: Any = DEFAULT_POWER_REL_TOL,
     max_samples: Any = DEFAULT_MAX_SAMPLES,
     max_signals: Any = DEFAULT_MAX_SIGNALS,
+    include_fundamental_phase: Any = False,
 ) -> dict[str, Any]:
     if status not in STATUS_NOTES:
         raise WaveformValidationError(f"unknown analysis status: {status!r}")
@@ -975,7 +1289,13 @@ def _analyze(
     f_period = _validate_optional_positive_frequency(period_hz, "period_hz")
     if not isinstance(harmonics, bool):
         raise WaveformValidationError(f"harmonics must be a bool (got {type(harmonics).__name__}: {harmonics!r})")
+    if not isinstance(include_fundamental_phase, bool):
+        raise WaveformValidationError(
+            "include_fundamental_phase must be a bool "
+            f"(got {type(include_fundamental_phase).__name__}: {include_fundamental_phase!r})"
+        )
     harmonics_flag = harmonics
+    phase_flag = include_fundamental_phase
 
     pair: tuple[str, str] | None = None
     if power_pair is not None:
@@ -994,6 +1314,7 @@ def _analyze(
         raise WaveformValidationError("reference_power is only used together with power_pair")
 
     t = _validate_time(time, limit, tol_uni)
+    time_stats = _time_stats_from_valid(t, tol_uni)
 
     if not isinstance(signal_map, Mapping):
         raise WaveformValidationError("signals must be a mapping of signal name -> 1-D numeric sequence")
@@ -1055,6 +1376,7 @@ def _analyze(
                 max_harmonic=max_order,
                 coherence_tol=tol_coh,
                 uniformity_rel_tol=tol_uni,
+                include_fundamental_phase=phase_flag,
             )
             for warning in harm["warnings"]:
                 dynamic_warnings.append(f"signal '{name}': {warning}")
@@ -1076,7 +1398,13 @@ def _analyze(
             reference_power=reference_values[start_index:end_index] if reference_values is not None else None,
             reference_power_label=reference_label,
             rel_tol=tol_power,
+            coherence_tol=tol_coh,
         )
+        if v_name == i_name:
+            dynamic_warnings.append(
+                f"power '{v_name}'*'{i_name}': identical voltage and current signal name; the "
+                "product is a squared-trace numerical check, not a voltage-current power pairing"
+            )
         for warning in power_out["warnings"]:
             dynamic_warnings.append(f"power '{v_name}'*'{i_name}': {warning}")
 
@@ -1099,13 +1427,13 @@ def _analyze(
         checks.append("power_pair_energy_and_reference_check")
     checks.extend(extra_checks)
 
-    return {
+    doc = {
         "schema_version": MODULE_SCHEMA_VERSION,
         "status": status,
         "status_note": status_note,
         "analysis_kind": "offline_waveform_statistics_harmonics_and_trapezoidal_energy_check",
         "waveform_parsed": True,
-        "time": _time_stats_from_valid(t, tol_uni),
+        "time": time_stats,
         "analysis_window": window_info,
         "signals": signals_out,
         "power": power_out,
@@ -1121,6 +1449,8 @@ def _analyze(
         "limits": list(LIMITATIONS),
         "warnings": [status_note] + dynamic_warnings + list(LIMITATIONS),
     }
+    _assert_finite_tree(doc, "analysis document")
+    return doc
 
 
 def analyze_waveform(
@@ -1141,11 +1471,14 @@ def analyze_waveform(
     power_rel_tol: float = DEFAULT_POWER_REL_TOL,
     max_samples: int = DEFAULT_MAX_SAMPLES,
     max_signals: int = DEFAULT_MAX_SIGNALS,
+    include_fundamental_phase: bool = False,
 ) -> dict[str, Any]:
     """Analyze caller-supplied in-memory waveforms (status is always ``SYNTHETIC_ONLY``).
 
     ``signals`` is either one 1-D sequence (named ``signal_name``) or a mapping
     ``{name: 1-D sequence}``.  Invalid input raises :class:`WaveformValidationError`.
+    ``include_fundamental_phase=True`` opts into the extra harmonics field
+    ``fundamental_phase_rad``; default output keys match the V0.1.6 contract.
     """
     if signals is None:
         raise WaveformValidationError("signals must be provided (a 1-D sequence or a mapping name -> sequence)")
@@ -1173,6 +1506,7 @@ def analyze_waveform(
         power_rel_tol=power_rel_tol,
         max_samples=max_samples,
         max_signals=max_signals,
+        include_fundamental_phase=include_fundamental_phase,
     )
 
 
@@ -1183,6 +1517,22 @@ def analyze_waveform(
 
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _parse_strict_csv_number(token: str, label: str, raw_cell: str) -> float:
+    """Parse a plain decimal/scientific CSV number, rejecting Python-only forms like 1_0."""
+    if not token or "_" in token:
+        raise WaveformValidationError(f"CSV {label} is not numeric: {raw_cell!r}")
+    for character in token:
+        if character not in "0123456789+-.eE":
+            raise WaveformValidationError(f"CSV {label} is not numeric: {raw_cell!r}")
+    try:
+        value = float(token)
+    except ValueError as exc:
+        raise WaveformValidationError(f"CSV {label} is not numeric: {raw_cell!r}") from exc
+    if not math.isfinite(value):
+        raise WaveformValidationError(f"CSV {label} is not finite: {raw_cell!r}")
+    return value
 
 
 def parse_plecs_waveform_csv_text(
@@ -1202,11 +1552,13 @@ def parse_plecs_waveform_csv_text(
     power_rel_tol: float = DEFAULT_POWER_REL_TOL,
     max_samples: int = DEFAULT_MAX_SAMPLES,
     max_signals: int = DEFAULT_MAX_SIGNALS,
+    include_fundamental_phase: bool = False,
 ) -> dict[str, Any]:
     """Parse the compact waveform CSV written by ``scripts/run_plecs_llc_sim.py``.
 
     Expected header: ``time_s,signal_1,...,signal_N`` (comma separated, ``.9g`` numbers).
-    Returns an analysis document with ``status="PARSED_UNVERIFIED"``.
+    Numeric cells must be plain decimal/scientific numbers (Python-only forms such as
+    ``1_0`` are rejected).  Returns an analysis document with ``status="PARSED_UNVERIFIED"``.
     """
     if not isinstance(text, str):
         raise WaveformValidationError("CSV text must be a string")
@@ -1253,16 +1605,11 @@ def parse_plecs_waveform_csv_text(
         parsed: list[float] = []
         for column_index, cell in enumerate(row):
             token = cell.strip()
-            try:
-                value = float(token)
-            except ValueError as exc:
-                raise WaveformValidationError(
-                    f"CSV row {row_number} column {header[column_index]!r} is not numeric: {cell!r}"
-                ) from exc
-            if not math.isfinite(value):
-                raise WaveformValidationError(
-                    f"CSV row {row_number} column {header[column_index]!r} is not finite: {cell!r}"
-                )
+            value = _parse_strict_csv_number(
+                token,
+                f"row {row_number} column {header[column_index]!r}",
+                cell,
+            )
             parsed.append(value)
         times.append(parsed[0])
         for index in range(len(names)):
@@ -1310,6 +1657,7 @@ def parse_plecs_waveform_csv_text(
         power_rel_tol=power_rel_tol,
         max_samples=literal_limit,
         max_signals=signal_limit,
+        include_fundamental_phase=include_fundamental_phase,
     )
     if not doc["time"]["is_uniform"]:
         doc["warnings"].insert(
@@ -1348,9 +1696,25 @@ def _reject_json_constant(token: str) -> Any:
     raise WaveformValidationError(f"non-finite JSON constant {token!r} is not allowed")
 
 
+def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise WaveformValidationError(
+                f"duplicate JSON object key {key!r} is not allowed (the later value would "
+                "silently override the earlier value)"
+            )
+        result[key] = value
+    return result
+
+
 def _json_loads_strict(text: str) -> Any:
     try:
-        return json.loads(text, parse_constant=_reject_json_constant)
+        return json.loads(
+            text,
+            parse_constant=_reject_json_constant,
+            object_pairs_hook=_reject_duplicate_json_keys,
+        )
     except WaveformValidationError:
         raise
     except Exception as exc:
@@ -1360,7 +1724,7 @@ def _json_loads_strict(text: str) -> Any:
 def _strict_json_clone(value: Any, label: str) -> Any:
     try:
         text = json.dumps(value, ensure_ascii=False, allow_nan=False)
-        return json.loads(text, parse_constant=_reject_json_constant)
+        return _json_loads_strict(text)
     except WaveformValidationError:
         raise
     except (TypeError, ValueError) as exc:
@@ -1372,7 +1736,10 @@ def _json_number(value: Any, label: str) -> float:
         raise WaveformValidationError(
             f"{label} must be a JSON number (got {type(value).__name__}: {value!r})"
         )
-    number = float(value)
+    try:
+        number = float(value)
+    except OverflowError as exc:
+        raise WaveformValidationError(f"{label} is out of finite float range ({value!r})") from exc
     if not math.isfinite(number):
         raise WaveformValidationError(f"{label} is not finite ({value!r})")
     return number
@@ -1455,20 +1822,250 @@ def _looks_like_summary(obj: Mapping[str, Any]) -> bool:
     return "result_shape" in obj and "waveform_csv" in obj
 
 
-def _resolve_csv_path(raw_path: str, *, base_dir: Any, source_name: str | None) -> Path | None:
-    candidate = Path(raw_path)
-    candidates: list[Path] = []
+def _is_unc_or_device_path(raw_path: str) -> bool:
+    stripped = raw_path.strip()
+    return stripped.startswith("\\\\") or stripped.startswith("//")
+
+
+def _is_within_root(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return False
+    return True
+
+
+def _collect_allowed_csv_roots(
+    base_dir: Any, source_name: str | None
+) -> tuple[list[Path], list[str]]:
+    roots: list[Path] = []
+    labels: list[str] = []
+    if base_dir is not None:
+        try:
+            base_candidate = Path(base_dir)
+        except (TypeError, OSError, ValueError) as exc:
+            raise WaveformValidationError(f"base_dir is not a valid path: {exc}") from exc
+        if _is_unc_or_device_path(str(base_candidate)):
+            raise WaveformValidationError(
+                "UNC/device base_dir paths are not allowed for waveform CSV resolution"
+            )
+        try:
+            root = base_candidate.resolve(strict=False)
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise WaveformValidationError(
+                f"base_dir could not be resolved: {type(exc).__name__}: {exc}"
+            ) from exc
+        roots.append(root)
+        labels.append("base_dir")
+    if isinstance(source_name, str) and source_name.strip() and not _is_unc_or_device_path(source_name):
+        try:
+            source_path = Path(source_name)
+        except (OSError, ValueError):
+            source_path = None
+        if source_path is not None:
+            parent = source_path.parent
+            if parent != Path(".") and str(parent) not in ("", "."):
+                try:
+                    root = parent.resolve(strict=False)
+                except (OSError, RuntimeError, ValueError) as exc:
+                    raise WaveformValidationError(
+                        f"source_name parent could not be resolved: {type(exc).__name__}: {exc}"
+                    ) from exc
+                if all(root != existing for existing in roots):
+                    roots.append(root)
+                    labels.append("source_name_parent")
+    return roots, labels
+
+
+def _resolve_csv_path_detailed(
+    raw_path: str,
+    *,
+    base_dir: Any,
+    source_name: str | None,
+    allow_external: bool = False,
+    allow_legacy_absolute_no_anchor: bool = False,
+) -> dict[str, Any]:
+    """Resolve a summary-referenced CSV path inside base_dir/source parent only.
+
+    Relative paths are resolved against each allowed root; absolute paths and
+    symlink/junction targets are canonicalized and must stay inside an allowed root
+    unless ``allow_external=True`` explicitly opts in. UNC/device paths are always
+    rejected. The returned record is plain strict-JSON metadata with the resolution
+    result/rejection reason and never contains a Path object.
+    """
+    record: dict[str, Any] = {
+        "requested_path": raw_path if isinstance(raw_path, str) else None,
+        "allowed_roots": [],
+        "allowed_root_labels": [],
+        "allow_external_waveform_csv": bool(allow_external),
+        "opt_in_used": False,
+        "legacy_unanchored_absolute": False,
+        "resolved": False,
+        "resolved_path": None,
+        "status": "invalid_path",
+        "reason": "",
+    }
+    if not isinstance(raw_path, str) or not raw_path.strip():
+        record["status"] = "missing_path"
+        record["reason"] = "waveform_csv.path is missing or empty"
+        return record
+    if "\x00" in raw_path:
+        record["status"] = "invalid_path"
+        record["reason"] = "waveform_csv.path contains a NUL character"
+        return record
+    if _is_unc_or_device_path(raw_path):
+        record["status"] = "rejected_unc_or_device_path"
+        record["reason"] = "UNC/device paths are rejected for summary-referenced waveform CSV files"
+        return record
+    try:
+        roots, labels = _collect_allowed_csv_roots(base_dir, source_name)
+    except WaveformValidationError as exc:
+        record["status"] = "invalid_allowed_base"
+        record["reason"] = str(exc)
+        return record
+    record["allowed_roots"] = [str(root) for root in roots]
+    record["allowed_root_labels"] = labels
+    try:
+        candidate = Path(raw_path)
+    except (OSError, ValueError) as exc:
+        record["status"] = "invalid_path"
+        record["reason"] = f"waveform_csv.path is not a valid path: {type(exc).__name__}: {exc}"
+        return record
+    raw_candidates: list[tuple[Path, str]] = []
     if candidate.is_absolute():
-        candidates.append(candidate)
+        raw_candidates.append((candidate, "absolute_path"))
     else:
-        if base_dir is not None:
-            candidates.append(Path(base_dir) / candidate)
-        if isinstance(source_name, str) and source_name.strip():
-            candidates.append(Path(source_name).parent / candidate)
-        candidates.append(candidate)
-    for path in candidates:
-        if path.is_file():
-            return path
+        for root, label in zip(roots, labels):
+            raw_candidates.append((root / candidate, label))
+    saw_outside = False
+    saw_not_found = False
+    resolution_error: str | None = None
+    for raw_candidate, label in raw_candidates:
+        try:
+            resolved_candidate = raw_candidate.resolve(strict=False)
+        except (OSError, RuntimeError, ValueError) as exc:
+            resolution_error = f"{type(exc).__name__}: {exc}"
+            continue
+        if not any(_is_within_root(resolved_candidate, root) for root in roots):
+            saw_outside = True
+            continue
+        try:
+            is_file = resolved_candidate.is_file()
+        except OSError as exc:
+            resolution_error = f"{type(exc).__name__}: {exc}"
+            continue
+        if is_file:
+            record.update(
+                {
+                    "resolved": True,
+                    "resolved_path": str(resolved_candidate),
+                    "status": "resolved",
+                    "reason": f"resolved to an existing file inside allowed root ({label})",
+                }
+            )
+            return record
+        saw_not_found = True
+    if allow_external:
+        try:
+            resolved_external = candidate.resolve(strict=False)
+        except (OSError, RuntimeError, ValueError) as exc:
+            resolution_error = f"{type(exc).__name__}: {exc}"
+            resolved_external = None
+        if resolved_external is not None:
+            try:
+                external_is_file = resolved_external.is_file()
+            except OSError as exc:
+                external_is_file = False
+                resolution_error = f"{type(exc).__name__}: {exc}"
+            if external_is_file:
+                record.update(
+                    {
+                        "resolved": True,
+                        "resolved_path": str(resolved_external),
+                        "status": "resolved_external_opt_in",
+                        "opt_in_used": True,
+                        "reason": (
+                            "resolved outside allowed roots under explicit "
+                            "allow_external_waveform_csv=True opt-in"
+                        ),
+                    }
+                )
+                return record
+            saw_not_found = True
+    if roots and saw_outside:
+        record["status"] = "rejected_outside_allowed_base"
+        record["reason"] = (
+            "resolved waveform CSV path lies outside the allowed base_dir/source parent(s); "
+            "relative '..', absolute, symlink/junction or drive/root escapes are blocked "
+            "(pass allow_external_waveform_csv=True to explicitly opt in)"
+        )
+        return record
+    if (
+        allow_legacy_absolute_no_anchor
+        and not roots
+        and candidate.is_absolute()
+        and base_dir is None
+        and source_name is None
+    ):
+        # Legacy compatibility: direct parse_plecs_result_json(dict) calls without any
+        # base_dir/source_name anchor historically resolved absolute paths. Keep that
+        # case working but flag it explicitly; loader/text/anchored calls stay confined.
+        try:
+            resolved_legacy = candidate.resolve(strict=False)
+            legacy_is_file = resolved_legacy.is_file()
+        except (OSError, RuntimeError, ValueError) as exc:
+            resolution_error = f"{type(exc).__name__}: {exc}"
+            legacy_is_file = False
+        if legacy_is_file:
+            record.update(
+                {
+                    "resolved": True,
+                    "resolved_path": str(resolved_legacy),
+                    "status": "resolved_legacy_absolute_no_base_anchor",
+                    "opt_in_used": False,
+                    "legacy_unanchored_absolute": True,
+                    "reason": (
+                        "no base_dir/source_name anchor was provided; legacy absolute-path "
+                        "resolution kept for direct API compatibility and flagged as unconfined"
+                    ),
+                }
+            )
+            return record
+    if not roots:
+        record["status"] = "rejected_no_allowed_base"
+        record["reason"] = (
+            "no allowed base_dir or source_name parent is available; relative waveform CSV paths "
+            "are not resolved against the current working directory (provide base_dir or pass "
+            "allow_external_waveform_csv=True explicitly)"
+        )
+        return record
+    if saw_not_found:
+        record["status"] = "not_found"
+        record["reason"] = "no readable regular waveform CSV file was found inside the allowed base"
+        return record
+    record["status"] = "unresolvable"
+    record["reason"] = resolution_error or "waveform CSV path could not be resolved inside the allowed base"
+    return record
+
+
+def _resolve_csv_path(
+    raw_path: str,
+    *,
+    base_dir: Any,
+    source_name: str | None,
+    allow_external: bool = False,
+    allow_legacy_absolute_no_anchor: bool = False,
+) -> Path | None:
+    """Backward-compatible Path-or-None wrapper around :func:`_resolve_csv_path_detailed`."""
+    record = _resolve_csv_path_detailed(
+        raw_path,
+        base_dir=base_dir,
+        source_name=source_name,
+        allow_external=allow_external,
+        allow_legacy_absolute_no_anchor=allow_legacy_absolute_no_anchor,
+    )
+    if record["resolved"] and record["resolved_path"]:
+        return Path(record["resolved_path"])
     return None
 
 
@@ -1493,7 +2090,10 @@ def _summary_csv_consistency(
         value = mapping.get(key)
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             return None
-        number = float(value)
+        try:
+            number = float(value)
+        except OverflowError:
+            return None
         return number if math.isfinite(number) else None
 
     def _combine(checks: list[bool | None]) -> bool | None:
@@ -1501,7 +2101,13 @@ def _summary_csv_consistency(
         return all(available) if available else None
 
     def _close(a: float, b: float) -> bool:
-        return abs(a - b) <= max(1e-12, 1e-6 * max(abs(a), abs(b)))
+        if not (math.isfinite(a) and math.isfinite(b)):
+            return False
+        difference = abs(a - b)
+        if not math.isfinite(difference):
+            return False
+        bound = max(1e-12, 1e-6 * max(abs(a), abs(b)))
+        return math.isfinite(bound) and difference <= bound
 
     rows_shape = _int_value(result_shape, "csv_rows")
     rows_csv_meta = _int_value(waveform_csv, "rows")
@@ -1566,6 +2172,8 @@ def _parse_summary_json(
     source_name: str | None,
     base_dir: Any,
     resolve_waveform_csv: bool,
+    allow_external_waveform_csv: bool,
+    allow_legacy_absolute_no_anchor: bool,
     max_samples: int,
     max_signals: int,
     analysis_options: dict[str, Any],
@@ -1577,15 +2185,44 @@ def _parse_summary_json(
     csv_path_raw = waveform_csv.get("path") if isinstance(waveform_csv, dict) else None
     resolved: Path | None = None
     note: str
+
+    def _base_resolution(status: str, reason: str) -> dict[str, Any]:
+        return {
+            "requested_path": csv_path_raw if isinstance(csv_path_raw, str) else None,
+            "allowed_roots": [],
+            "allowed_root_labels": [],
+            "allow_external_waveform_csv": bool(allow_external_waveform_csv),
+            "opt_in_used": False,
+            "legacy_unanchored_absolute": False,
+            "resolved": False,
+            "resolved_path": None,
+            "status": status,
+            "reason": reason,
+        }
+
     if not resolve_waveform_csv:
         note = "resolve_waveform_csv=False: the CSV referenced by the summary is not read"
+        resolution_record = _base_resolution("not_requested", note)
     elif not isinstance(waveform_csv, dict):
         note = "summary has no waveform_csv mapping; the compact summary JSON does not embed Time/Values"
+        resolution_record = _base_resolution("no_waveform_csv_mapping", note)
     elif not isinstance(csv_path_raw, str) or not csv_path_raw.strip():
         note = "summary waveform_csv.path is missing or empty"
+        resolution_record = _base_resolution("missing_path", note)
     else:
-        resolved = _resolve_csv_path(csv_path_raw, base_dir=base_dir, source_name=source_name)
-        note = f"waveform_csv path is not readable/resolvable: {csv_path_raw!r}"
+        resolution_record = _resolve_csv_path_detailed(
+            csv_path_raw,
+            base_dir=base_dir,
+            source_name=source_name,
+            allow_external=allow_external_waveform_csv,
+            allow_legacy_absolute_no_anchor=allow_legacy_absolute_no_anchor,
+        )
+        if resolution_record["resolved"] and resolution_record["resolved_path"]:
+            resolved = Path(resolution_record["resolved_path"])
+        note = (
+            f"waveform_csv path is not readable/resolvable: {csv_path_raw!r} "
+            f"[{resolution_record['status']}: {resolution_record['reason']}]"
+        )
 
     source = dict(source_base)
     source["format"] = "plecs_compact_result_json_v015_summary_only"
@@ -1613,6 +2250,7 @@ def _parse_summary_json(
         doc["source"]["simulation_window"] = summary.get("simulation_window")
         doc["source"]["source_verification_status"] = verification_status
         doc["source"]["resolved_waveform_csv_path"] = str(resolved)
+        doc["source"]["waveform_csv_path_resolution"] = resolution_record
         doc["source"]["waveform_csv_metadata_from_summary"] = (
             _strict_json_clone(waveform_csv, "waveform_csv metadata")
             if isinstance(waveform_csv, dict)
@@ -1629,6 +2267,18 @@ def _parse_summary_json(
             f"parsed compact PLECS result summary JSON (schema {schema_version!r}, run_id={obj.get('run_id')!r}) "
             "and resolved its waveform CSV; parser status stays PARSED_UNVERIFIED"
         ]
+        if resolution_record["legacy_unanchored_absolute"]:
+            insert_warnings.append(
+                "no base_dir/source_name anchor was provided; absolute waveform_csv.path was "
+                "resolved in legacy unconfined mode (use load_plecs_result_json or pass base_dir "
+                "for path confinement); parser status stays PARSED_UNVERIFIED"
+            )
+        if resolution_record["opt_in_used"]:
+            insert_warnings.append(
+                "external waveform CSV path was resolved only because "
+                "allow_external_waveform_csv=True was explicitly passed; parser status stays "
+                "PARSED_UNVERIFIED"
+            )
         if verification_status not in (None, "UNVERIFIED"):
             insert_warnings.append(
                 f"source summary reports verification_status={verification_status!r}; this parser "
@@ -1637,6 +2287,7 @@ def _parse_summary_json(
         insert_warnings.extend(consistency_warnings)
         for offset, warning in enumerate(insert_warnings):
             doc["warnings"].insert(1 + offset, warning)
+        _assert_finite_tree(doc, "summary+waveform document")
         return doc
 
     status_note = STATUS_NOTES[STATUS_PARSED_UNVERIFIED]
@@ -1650,7 +2301,8 @@ def _parse_summary_json(
         "metadata_only: summary per_signal_stats (if present) are writer-reported values and were "
         "not re-computed from waveform samples"
     )
-    return {
+    source["waveform_csv_path_resolution"] = resolution_record
+    doc = {
         "schema_version": MODULE_SCHEMA_VERSION,
         "status": STATUS_PARSED_UNVERIFIED,
         "status_note": status_note,
@@ -1675,6 +2327,8 @@ def _parse_summary_json(
         "limits": list(LIMITATIONS),
         "warnings": warnings + list(LIMITATIONS),
     }
+    _assert_finite_tree(doc, "summary metadata-only document")
+    return doc
 
 
 def parse_plecs_result_json(
@@ -1696,12 +2350,30 @@ def parse_plecs_result_json(
     power_rel_tol: float = DEFAULT_POWER_REL_TOL,
     max_samples: int = DEFAULT_MAX_SAMPLES,
     max_signals: int = DEFAULT_MAX_SIGNALS,
+    include_fundamental_phase: bool = False,
+    allow_external_waveform_csv: bool = False,
 ) -> dict[str, Any]:
     """Parse PLECS JSON: raw ``{Time, Values}``, wrapped ``{result: {Time, Values}}`` or
     the compact ``plecs_llc_sim_result_v015`` summary JSON (optionally resolving its CSV).
+
+    Summary-referenced CSV paths are confined to ``base_dir`` (or the ``source_name``
+    parent, when provided) after canonicalization; absolute/``..``/symlink/junction/UNC
+    escapes become ``waveform_parsed=False`` metadata-only documents with a resolution
+    record/warning. Pass ``allow_external_waveform_csv=True`` to explicitly opt in to a
+    path outside those roots (UNC/device paths remain rejected).
     """
     literal_limit = _require_positive_int(max_samples, "max_samples", 2, MAX_SAMPLES_LIMIT)
     signal_limit = _require_positive_int(max_signals, "max_signals", 1, MAX_SIGNALS_LIMIT)
+    if not isinstance(include_fundamental_phase, bool):
+        raise WaveformValidationError(
+            "include_fundamental_phase must be a bool "
+            f"(got {type(include_fundamental_phase).__name__}: {include_fundamental_phase!r})"
+        )
+    if not isinstance(allow_external_waveform_csv, bool):
+        raise WaveformValidationError(
+            "allow_external_waveform_csv must be a bool "
+            f"(got {type(allow_external_waveform_csv).__name__}: {allow_external_waveform_csv!r})"
+        )
     input_sha: str | None = None
     if isinstance(data, dict):
         obj: Any = data
@@ -1742,6 +2414,7 @@ def parse_plecs_result_json(
         "period_hz": period_hz,
         "reference_power": reference_power,
         "power_rel_tol": power_rel_tol,
+        "include_fundamental_phase": include_fundamental_phase,
     }
 
     if not isinstance(obj, dict):
@@ -1801,6 +2474,8 @@ def parse_plecs_result_json(
             source_name=source_name,
             base_dir=base_dir,
             resolve_waveform_csv=resolve_waveform_csv,
+            allow_external_waveform_csv=allow_external_waveform_csv,
+            allow_legacy_absolute_no_anchor=isinstance(data, dict),
             max_samples=literal_limit,
             max_signals=signal_limit,
             analysis_options=analysis_options,
@@ -1816,7 +2491,9 @@ def load_plecs_result_json(path: str | Path, **kwargs: Any) -> dict[str, Any]:
     """Read a PLECS result/raw JSON file from disk (read-only) and parse it.
 
     For compact summary JSON, relative ``waveform_csv.path`` values are resolved against
-    ``base_dir`` (default: the JSON file's directory) when ``resolve_waveform_csv`` is true.
+    ``base_dir`` (default: the JSON file's directory) when ``resolve_waveform_csv`` is true,
+    and only paths resolving inside ``base_dir`` are read unless
+    ``allow_external_waveform_csv=True`` is explicitly passed.
     """
     file_path = Path(path)
     if not file_path.is_file():

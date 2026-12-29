@@ -1,0 +1,3188 @@
+{
+ "schema_version": "plecs_runtime_strategy_v018",
+ "generated_at": "2026-12-29T05:34:45+00:00",
+ "artifact_version": "v018",
+ "status": "UNVERIFIED_PLANNING_ONLY",
+ "planning_only": true,
+ "live_simulation_executed": false,
+ "rpc_called": false,
+ "plecs_interacted": false,
+ "model_modified": false,
+ "source_model_read_only": true,
+ "physical_verification": "UNVERIFIED",
+ "hardware_release": "NOT_RELEASED",
+ "scope": "Offline evaluation of next PLECS strategies for LLC16K using only read-only structure JSON and recorded v015/v016/v017 artifacts. No RPC, no PLECS process, no model copy/modification and no live simulation were performed.",
+ "non_claims": [
+  "This artifact is planning only; it is not a simulation result, not convergence/accuracy/energy-balance evidence and not signal-mapping evidence.",
+  "All counts/steps beyond observed v017 numbers are arithmetic; time ranges for unobserved windows are conditional scenarios, not predictions or guarantees.",
+  "Partial windows 0.1-2 ms lie in the pre-drive, zero-bus-ramp startup region; they cannot demonstrate switching, SR timing, steady state, loss or hardware behaviour.",
+  "Hardware and manufacturing remain NOT_RELEASED."
+ ],
+ "evidence_inputs": [
+  {
+   "path": "artifacts/plecs_llc16k_structure.json",
+   "size_bytes": 157822,
+   "sha256": "19dae52500ddd0ceee3417030e7114410bb4f9acf85fe836480efa7e290e3b16",
+   "read_only": true
+  },
+  {
+   "path": "artifacts/plecs_live/llc_sim_run_local_v017.json",
+   "size_bytes": 84837,
+   "sha256": "5781b253059459743684ec1f6535b5930b9f3310c3a96999ca3170a51a09abc2",
+   "read_only": true
+  },
+  {
+   "path": "artifacts/plecs_live/llc_sim_local_summary_v017.json",
+   "size_bytes": 33813,
+   "sha256": "d464564125f10d92df869420f61471b96de5888700e4c1441f416794cc969167",
+   "read_only": true
+  },
+  {
+   "path": "artifacts/plecs_live/llc16k_waveforms_local_v017.csv",
+   "size_bytes": 139849,
+   "sha256": "6e2b061a9659ae978d2c00907a3ceb0b5a859b98b2dc5ab0a94cd91addcf9246",
+   "read_only": true
+  },
+  {
+   "path": "artifacts/plecs_live/llc_sim_run_long_v016.json",
+   "size_bytes": 36766,
+   "sha256": "de2b661d6b07383eb3895e1ae2f9d42bc9bf9241811a59ccf40b8be18d0de800",
+   "read_only": true
+  },
+  {
+   "path": "artifacts/plecs_live/llc_sim_run_v015.json",
+   "size_bytes": 35928,
+   "sha256": "bada58e50fac90968303f1912597a28d8b03e620347bdb6f53a21e45499d3eb3",
+   "read_only": true
+  },
+  {
+   "path": "artifacts/plecs_live/llc_sim_run_partial_v015.json",
+   "size_bytes": 81922,
+   "sha256": "4cfba38b2836cc15bf1aff72dd121a9055b296e0dbcead25bc849061c78ea9a7",
+   "read_only": true
+  },
+  {
+   "path": "scripts/run_plecs_llc_sim.py",
+   "size_bytes": 98350,
+   "sha256": "ddd25b398a2b8efe01b4f71335279c53217aabf829434bcef1923e28fded4e6f",
+   "read_only": true
+  }
+ ],
+ "source_facts": {
+  "source_model": {
+   "basename": "LLC16K.plecs",
+   "location": "external read-only source model (host path intentionally omitted)",
+   "size_bytes": 100882,
+   "sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+   "mtime_utc_from_structure": "2026-12-23T08:27:39+00:00",
+   "read_only": true,
+   "modified_by_v018": false
+  },
+  "header": {
+   "Name": "LLC16K",
+   "Version": "4.7",
+   "CircuitModel": "ContStateSpace",
+   "StartTime": "0.0",
+   "TimeSpan_s": 0.475,
+   "Timeout_header": "",
+   "Solver": "radau",
+   "MaxStep_s": 2e-07,
+   "InitStep_raw": "1",
+   "FixedStep_raw": "1e-3",
+   "Refine_raw": "1",
+   "ZCStepSize_s": 1e-10,
+   "RelTol": 1e-06,
+   "AbsTol_raw": "-1",
+   "MaxConsecutiveZCs": 1000,
+   "SyncFixedStepTasks_raw": "2",
+   "UseSingleCommonBaseRate_raw": "2",
+   "TaskingMode_raw": "1",
+   "DiscretizationMethod_raw": "2",
+   "EnableStateSpaceSplitting_raw": "2",
+   "ExtendedMatrixPrecision_raw": "1",
+   "MatrixSignificanceCheck_raw": "2",
+   "AlgebraicLoopMethod_raw": "1",
+   "AlgebraicLoopTolerance": 1e-06,
+   "InitialState_raw": "1",
+   "note_on_raw_enums": "Raw enum values are recorded as found; their PLECS 4.7.5 internal semantics are UNVERIFIED (U)."
+  },
+  "timing_parameters": {
+   "T_tick_s": 5e-09,
+   "Pdel_s": 0.003222857142857143,
+   "earliest_drive_bound_s": 0.003223007142857143,
+   "Bus_Td_s": 0.008522857142857143,
+   "Bus_Tr_s": 0.09984,
+   "bus_ramp_end_s": 0.10836285714285714,
+   "Watch_step_s": 0.471,
+   "Watch_steady_s": 0.474,
+   "t_dead_s": 1.5e-07,
+   "SR_on_s": 1.7e-07,
+   "SR_off_s": 3.5e-08,
+   "SR_blank_s": 6.5e-07,
+   "SR_min_s": 4.75e-07,
+   "Start_delay_s": 0.0012,
+   "t_add_s": 1.0,
+   "t_remove_s": 2.0,
+   "V_DC_V": 48.0,
+   "V_set_V": 12.109182537414966,
+   "Vinitial_V": 0.0,
+   "R_o_ohm": 1.425,
+   "R_extra_ohm": 1.5999,
+   "f_min_Hz": 114678.89908256881,
+   "f_max_Hz": 155000.0,
+   "fSeed_Hz": 125000.0,
+   "piSeed_Hz": 125000.0,
+   "Ctl": 0.0,
+   "labHot": 0.0,
+   "I_cut": 999.0
+  },
+  "cscript": {
+   "name": "Startup_SR",
+   "line_range": [
+    977,
+    1340
+   ],
+   "num_inputs": 8,
+   "num_outputs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    34,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "num_outputs_width_sum": 48,
+   "num_cont_states": 0,
+   "num_disc_states": 125,
+   "num_zc_signals": 0,
+   "direct_feedthrough": 0,
+   "ts_expr": "T_tick",
+   "ts_resolved_s": 5e-09,
+   "parameter_count": 130,
+   "large_text_fields": {
+    "Declarations": {
+     "chars": 810,
+     "sha256": "b856a8ce30701ad4d1827a3f250986de2c9dedc61baec4dc3ce90568b18815d2",
+     "value_lines": [
+      1045,
+      1082
+     ]
+    },
+    "StartFcn": {
+     "chars": 508,
+     "sha256": "29bba77b063b42dc74d829c46bb6f7ee00af27ad70a79d8a492d53191661de65",
+     "value_lines": [
+      1083,
+      1103
+     ]
+    },
+    "OutputFcn": {
+     "chars": 882,
+     "sha256": "65f4159a9daae5de3afa07619f757b4500d767560eebe8ea191b7b8ae1d9426f",
+     "value_lines": [
+      1104,
+      1133
+     ]
+    },
+    "UpdateFcn": {
+     "chars": 6745,
+     "sha256": "5d7936638981c7409dc2402ee6cacd8fc62f63b6b566936d7bfa05c24ecc76b0",
+     "value_lines": [
+      1134,
+      1319
+     ]
+    }
+   },
+   "decoded_static_text_proxy": {
+    "note": "Static token counts from a read-only decode of source lines 1046-1317 (comments included); text proxies only, not executed operation counts.",
+    "update_fcn": {
+     "exp": 1,
+     "fmin": 8,
+     "fmax": 16,
+     "fabs": 4,
+     "floor": 2,
+     "for": 1,
+     "if": 56,
+     "else": 11,
+     "divide": 72,
+     "multiply": 78,
+     "and_and": 46,
+     "or_or": 11
+    },
+    "output_fcn": {
+     "for": 2,
+     "if": 0,
+     "divide": 3,
+     "OutputSignal_calls_textual": 26,
+     "and_and": 5,
+     "or_or": 2
+    }
+   }
+  },
+  "circuit": {
+   "components": 95,
+   "connections": 70,
+   "type_counts": {
+    "Ammeter": 1,
+    "CScript": 1,
+    "Capacitor": 11,
+    "Diode": 2,
+    "From": 16,
+    "Goto": 14,
+    "Inductor": 4,
+    "Mosfet": 8,
+    "MosfetWithDiode": 2,
+    "Output": 3,
+    "PlecsProbe": 9,
+    "Resistor": 16,
+    "Scope": 4,
+    "Transformer": 1,
+    "VoltageSource": 2,
+    "Voltmeter": 1
+   },
+   "transformers": [
+    {
+     "name": "T1",
+     "line": 363,
+     "windings_expr": "[1 2]",
+     "windings_evaluated": [
+      1,
+      2
+     ],
+     "n_expr": "[1 1/na3 1/nb3]",
+     "n_evaluated": [
+      1,
+      0.44499310060260033,
+      0.44625133514899695
+     ],
+     "n_kind": "vector_evaluated",
+     "polarity": "+",
+     "lm_expr": "inf",
+     "im0_expr": "0",
+     "note": "n_evaluated is simple arithmetic over InitializationCommands values, not a simulation result."
+    }
+   ],
+   "initialization_parameter_count": 167,
+   "continuous_state_dimension": "UNKNOWN (not present in structure JSON; engine.json count not used)",
+   "resonant_elements": {
+    "Lr_H": 3.443879520879055e-06,
+    "C_r_F": 3.3e-07,
+    "f_r_Hz": 149292.91117634947,
+    "L_m_H": 1.1970800954476011e-05,
+    "C_o_F": 0.00066,
+    "ESR_ohm": 0.005333333333333333,
+    "Qsec_F": 3.279910342671477e-09,
+    "C_pole_F": 1.8e-09
+   }
+  },
+  "snubbers": {
+   "Rsn1_ohm": 1.8,
+   "Csn1_F": 3.3e-10,
+   "tau1_s": 5.94e-10,
+   "corner_freq1_Hz": 267937614.63282046,
+   "Rsn2_ohm": 0.5,
+   "Csn2_F": 1.64e-09,
+   "tau2_s": 8.2e-10,
+   "corner_freq2_Hz": 194091394.01450652
+  }
+ },
+ "observed_runs": [
+  {
+   "id": "v015_full_75s",
+   "artifact": "artifacts/plecs_live/llc_sim_run_v015.json",
+   "status": "FAILED",
+   "block_code": "FAILED_RPC_SIMULATE",
+   "requested_window": "OutputTimes 1001 pts 0.0..0.475 s (model header TimeSpan)",
+   "timespan_field_sent": false,
+   "solver_timeout_s": 75.0,
+   "simulate_elapsed_s": 76.067,
+   "fault_code": -34000,
+   "waveforms_received": false
+  },
+  {
+   "id": "v015_partial_45s",
+   "artifact": "artifacts/plecs_live/llc_sim_run_partial_v015.json",
+   "status": "FAILED",
+   "block_code": "FAILED_RPC_SIMULATE",
+   "requested_window": "recorded time_span_s=0.005, OutputTimes 2501 pts 0.0..0.005 s; SolverOpts has NO TimeSpan so the model header 0.475 s is solved (I, documented in diagnosis)",
+   "timespan_field_sent": false,
+   "solver_timeout_s": 45.0,
+   "simulate_elapsed_s": 45.74,
+   "fault_code": -34000,
+   "waveforms_received": false
+  },
+  {
+   "id": "v016_long_600s",
+   "artifact": "artifacts/plecs_live/llc_sim_run_long_v016.json",
+   "status": "FAILED",
+   "block_code": "FAILED_RPC_SIMULATE",
+   "requested_window": "model header TimeSpan=0.475 s, OutputTimes 1001 pts 0.0..0.475 s",
+   "timespan_field_sent": false,
+   "solver_timeout_s": 600.0,
+   "simulate_elapsed_s": 601.128,
+   "wall_elapsed_s": 602.175,
+   "fault_code": -34000,
+   "waveforms_received": false
+  },
+  {
+   "id": "v017_local_0p2ms",
+   "artifact": "artifacts/plecs_live/llc_sim_run_local_v017.json",
+   "status": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+   "window_classification": "PARTIAL_WINDOW_SIMULATION_UNVERIFIED",
+   "requested_window": "explicit SolverOpts.TimeSpan=0.0002 s, OutputTimes 1001 pts 0.0..0.0002 s",
+   "timespan_field_sent": true,
+   "solver_opts_timespan_s": 0.0002,
+   "solver_timeout_s": 150.0,
+   "simulate_elapsed_s": 15.895,
+   "load_elapsed_s": 0.45,
+   "close_elapsed_s": 0.492,
+   "wall_elapsed_s": 17.043,
+   "fault_code": null,
+   "waveforms_received": true,
+   "output_points": 1001,
+   "signal_count": 53,
+   "time_first_s": 0.0,
+   "time_last_s": 0.0002,
+   "time_step_min_s": 1.9999999999997776e-07,
+   "time_step_max_s": 2.0000000000000486e-07,
+   "validation_flags": {
+    "convergence_checked": false,
+    "steady_state_checked": false,
+    "energy_balance_checked": false,
+    "accuracy_checked": false,
+    "startup_transient_complete_checked": false
+   },
+   "partial_window": true,
+   "physical_verification": "UNVERIFIED",
+   "hardware_release": "NOT_RELEASED"
+  }
+ ],
+ "deterministic_scaling": {
+  "ts_s": 5e-09,
+  "max_step_s": 2e-07,
+  "ratio_MaxStep_over_Ts": 40.0,
+  "formulas": {
+   "ticks": "N_tick = T / Ts, Ts = 5e-9 s",
+   "maxstep_step_floor": "N_step_floor = T / MaxStep, MaxStep = 2e-7 s",
+   "cycles_nominal": "N_cycle = T * f for f in {114678.899, 125000, 155000} Hz (fixed-frequency reference only)"
+  },
+  "windows": [
+   {
+    "id": "W_0p1ms",
+    "window_s": 0.0001,
+    "role": "planned_E1",
+    "note": "smallest planned truly bounded window; cheapest second point to separate fixed overhead F from marginal slope",
+    "ticks_T_over_Ts": 20000,
+    "maxstep_step_floor_T_over_MaxStep": 500,
+    "cycles_at_fmin": 11.47,
+    "cycles_at_125k": 12.5,
+    "cycles_at_fmax": 15.5,
+    "drive_enabled_any": false,
+    "drive_enabled_duration_s": 0.0,
+    "bus_ramp_started": false,
+    "bus_ramp_progress": 0.0,
+    "covers_watch_steady": false,
+    "covers_full_header_window": false,
+    "phase_class": "PRE_DRIVE_BUS_ZERO",
+    "predicted_simulate_s_range_F0_to_F15": [
+     7.9475,
+     15.4475
+    ],
+    "predicted_wall_s_range_F0_to_F15": [
+     9.0955,
+     16.5955
+    ]
+   },
+   {
+    "id": "W_0p2ms",
+    "window_s": 0.0002,
+    "role": "observed_v017_reference",
+    "note": "only live-returned window so far (v017); baseline for all scaling estimates",
+    "ticks_T_over_Ts": 40000,
+    "maxstep_step_floor_T_over_MaxStep": 1000,
+    "cycles_at_fmin": 22.94,
+    "cycles_at_125k": 25.0,
+    "cycles_at_fmax": 31.0,
+    "drive_enabled_any": false,
+    "drive_enabled_duration_s": 0.0,
+    "bus_ramp_started": false,
+    "bus_ramp_progress": 0.0,
+    "covers_watch_steady": false,
+    "covers_full_header_window": false,
+    "phase_class": "PRE_DRIVE_BUS_ZERO",
+    "predicted_simulate_s_range_F0_to_F15": [
+     15.895,
+     15.895
+    ],
+    "predicted_wall_s_range_F0_to_F15": [
+     17.043,
+     17.043
+    ]
+   },
+   {
+    "id": "W_0p5ms",
+    "window_s": 0.0005,
+    "role": "planned_E2",
+    "note": "linearity check at 2.5x the observed window; still pre-drive",
+    "ticks_T_over_Ts": 100000,
+    "maxstep_step_floor_T_over_MaxStep": 2500,
+    "cycles_at_fmin": 57.34,
+    "cycles_at_125k": 62.5,
+    "cycles_at_fmax": 77.5,
+    "drive_enabled_any": false,
+    "drive_enabled_duration_s": 0.0,
+    "bus_ramp_started": false,
+    "bus_ramp_progress": 0.0,
+    "covers_watch_steady": false,
+    "covers_full_header_window": false,
+    "phase_class": "PRE_DRIVE_BUS_ZERO",
+    "predicted_simulate_s_range_F0_to_F15": [
+     17.2375,
+     39.7375
+    ],
+    "predicted_wall_s_range_F0_to_F15": [
+     18.3855,
+     40.8855
+    ]
+   },
+   {
+    "id": "W_1ms",
+    "window_s": 0.001,
+    "role": "planned_E3",
+    "note": "linearity check at 5x; requires extended socket flag; still pre-drive",
+    "ticks_T_over_Ts": 200000,
+    "maxstep_step_floor_T_over_MaxStep": 5000,
+    "cycles_at_fmin": 114.68,
+    "cycles_at_125k": 125.0,
+    "cycles_at_fmax": 155.0,
+    "drive_enabled_any": false,
+    "drive_enabled_duration_s": 0.0,
+    "bus_ramp_started": false,
+    "bus_ramp_progress": 0.0,
+    "covers_watch_steady": false,
+    "covers_full_header_window": false,
+    "phase_class": "PRE_DRIVE_BUS_ZERO",
+    "predicted_simulate_s_range_F0_to_F15": [
+     19.475,
+     79.475
+    ],
+    "predicted_wall_s_range_F0_to_F15": [
+     20.623,
+     80.623
+    ]
+   },
+   {
+    "id": "W_2ms",
+    "window_s": 0.002,
+    "role": "planned_E4_optional",
+    "note": "linearity check at 10x; still pre-drive; expensive under F near 0",
+    "ticks_T_over_Ts": 400000,
+    "maxstep_step_floor_T_over_MaxStep": 10000,
+    "cycles_at_fmin": 229.36,
+    "cycles_at_125k": 250.0,
+    "cycles_at_fmax": 310.0,
+    "drive_enabled_any": false,
+    "drive_enabled_duration_s": 0.0,
+    "bus_ramp_started": false,
+    "bus_ramp_progress": 0.0,
+    "covers_watch_steady": false,
+    "covers_full_header_window": false,
+    "phase_class": "PRE_DRIVE_BUS_ZERO",
+    "predicted_simulate_s_range_F0_to_F15": [
+     23.95,
+     158.95
+    ],
+    "predicted_wall_s_range_F0_to_F15": [
+     25.098,
+     160.098
+    ]
+   },
+   {
+    "id": "REF_5ms",
+    "window_s": 0.005,
+    "role": "reference_not_planned",
+    "note": "enters <=1.78 ms of drive-enabled region (t >= Pdel) but bus ramp has not started; not in v018 budget",
+    "ticks_T_over_Ts": 1000000,
+    "maxstep_step_floor_T_over_MaxStep": 25000,
+    "cycles_at_fmin": 573.39,
+    "cycles_at_125k": 625.0,
+    "cycles_at_fmax": 775.0,
+    "drive_enabled_any": true,
+    "drive_enabled_duration_s": 0.001777143,
+    "bus_ramp_started": false,
+    "bus_ramp_progress": 0.0,
+    "covers_watch_steady": false,
+    "covers_full_header_window": false,
+    "phase_class": "DRIVE_STARTED_BUS_ZERO",
+    "predicted_simulate_s_range_F0_to_F15": null,
+    "predicted_wall_s_range_F0_to_F15": null
+   },
+   {
+    "id": "REF_bus_ramp_end",
+    "window_s": 0.10836285714285714,
+    "role": "reference_not_planned",
+    "note": "end of Bus_Td+Bus_Tr ramp; required coverage for startup-transient completion (G2)",
+    "ticks_T_over_Ts": 21672571.429,
+    "maxstep_step_floor_T_over_MaxStep": 541814.286,
+    "cycles_at_fmin": 12426.93,
+    "cycles_at_125k": 13545.36,
+    "cycles_at_fmax": 16796.24,
+    "drive_enabled_any": true,
+    "drive_enabled_duration_s": 0.10514,
+    "bus_ramp_started": true,
+    "bus_ramp_progress": 1.0,
+    "covers_watch_steady": false,
+    "covers_full_header_window": false,
+    "phase_class": "POST_RAMP_PRE_WATCH",
+    "predicted_simulate_s_range_F0_to_F15": null,
+    "predicted_wall_s_range_F0_to_F15": null
+   },
+   {
+    "id": "REF_watch_step",
+    "window_s": 0.471,
+    "role": "reference_not_planned",
+    "note": "model observation window Watch_step",
+    "ticks_T_over_Ts": 94200000,
+    "maxstep_step_floor_T_over_MaxStep": 2355000,
+    "cycles_at_fmin": 54013.76,
+    "cycles_at_125k": 58875.0,
+    "cycles_at_fmax": 73005.0,
+    "drive_enabled_any": true,
+    "drive_enabled_duration_s": 0.467777143,
+    "bus_ramp_started": true,
+    "bus_ramp_progress": 1.0,
+    "covers_watch_steady": false,
+    "covers_full_header_window": false,
+    "phase_class": "WATCH_STEP_ACTIVE",
+    "predicted_simulate_s_range_F0_to_F15": null,
+    "predicted_wall_s_range_F0_to_F15": null
+   },
+   {
+    "id": "REF_watch_steady",
+    "window_s": 0.474,
+    "role": "reference_not_planned",
+    "note": "model observation window Watch_steady",
+    "ticks_T_over_Ts": 94800000,
+    "maxstep_step_floor_T_over_MaxStep": 2370000,
+    "cycles_at_fmin": 54357.8,
+    "cycles_at_125k": 59250.0,
+    "cycles_at_fmax": 73470.0,
+    "drive_enabled_any": true,
+    "drive_enabled_duration_s": 0.470777143,
+    "bus_ramp_started": true,
+    "bus_ramp_progress": 1.0,
+    "covers_watch_steady": true,
+    "covers_full_header_window": false,
+    "phase_class": "WATCH_STEADY_ACTIVE",
+    "predicted_simulate_s_range_F0_to_F15": null,
+    "predicted_wall_s_range_F0_to_F15": null
+   },
+   {
+    "id": "REF_full_0p475s",
+    "window_s": 0.475,
+    "role": "full_model_header_reference",
+    "note": "model header TimeSpan; NOT approved for any v018 run",
+    "ticks_T_over_Ts": 95000000,
+    "maxstep_step_floor_T_over_MaxStep": 2375000,
+    "cycles_at_fmin": 54472.48,
+    "cycles_at_125k": 59375.0,
+    "cycles_at_fmax": 73625.0,
+    "drive_enabled_any": true,
+    "drive_enabled_duration_s": 0.471777143,
+    "bus_ramp_started": true,
+    "bus_ramp_progress": 1.0,
+    "covers_watch_steady": true,
+    "covers_full_header_window": true,
+    "phase_class": "FULL_MODEL_HEADER_WINDOW",
+    "predicted_simulate_s_range_F0_to_F15": null,
+    "predicted_wall_s_range_F0_to_F15": null
+   }
+  ]
+ },
+ "cost_model": {
+  "baseline_run": "v017_local_0p2ms",
+  "measured_window_s": 0.0002,
+  "measured_simulate_s": 15.895,
+  "measured_wall_s": 17.043,
+  "load_s": 0.45,
+  "close_s": 0.492,
+  "load_plus_close_s": 0.942,
+  "non_simulate_wall_overhead_s": 1.148,
+  "v017_ticks_in_window": 40000,
+  "v017_maxstep_step_floor_in_window": 1000,
+  "v017_tick_throughput_tick_per_s": 2516.51,
+  "v017_step_throughput_step_per_s": 62.91,
+  "implied_tick_cost_full_window_upper_us": 397.38,
+  "implied_maxstep_step_cost_full_window_upper_ms": 15.895,
+  "linear_model": "t_sim(T; F) = F + (t_sim(0.2ms) - F) * (T / 0.2ms); F in [0, 0.2ms simulate elapsed) is the unknown fixed per-call overhead inside plecs.simulate (initialization/code generation/compile etc.).",
+  "F_scenario_note": "F = 0, 2, 5, 10, 15 s are illustrative conditional scenarios, not measured values. Only one non-zero window (0.2 ms) has been observed, so F and the marginal slope are not separately identifiable.",
+  "F_scenarios": {
+   "F=0s": {
+    "fixed_overhead_F_s": 0.0,
+    "slope_s_per_simulated_s": 79475.0,
+    "implied_tick_cost_us_if_tick_bound": 397.38,
+    "implied_maxstep_step_cost_ms_if_step_bound": 15.895,
+    "simulate_s": {
+     "0.0001s": 7.9475,
+     "0.0002s": 15.895,
+     "0.0005s": 39.7375,
+     "0.001s": 79.475,
+     "0.002s": 158.95,
+     "0.475s": 37750.625
+    },
+    "wall_s": {
+     "0.0001s": 9.0955,
+     "0.0002s": 17.043,
+     "0.0005s": 40.8855,
+     "0.001s": 80.623,
+     "0.002s": 160.098,
+     "0.475s": 37751.773
+    },
+    "full_window_h": 10.486
+   },
+   "F=2s": {
+    "fixed_overhead_F_s": 2.0,
+    "slope_s_per_simulated_s": 69475.0,
+    "implied_tick_cost_us_if_tick_bound": 347.38,
+    "implied_maxstep_step_cost_ms_if_step_bound": 13.895,
+    "simulate_s": {
+     "0.0001s": 8.9475,
+     "0.0002s": 15.895,
+     "0.0005s": 36.7375,
+     "0.001s": 71.475,
+     "0.002s": 140.95,
+     "0.475s": 33002.625
+    },
+    "wall_s": {
+     "0.0001s": 10.0955,
+     "0.0002s": 17.043,
+     "0.0005s": 37.8855,
+     "0.001s": 72.623,
+     "0.002s": 142.098,
+     "0.475s": 33003.773
+    },
+    "full_window_h": 9.167
+   },
+   "F=5s": {
+    "fixed_overhead_F_s": 5.0,
+    "slope_s_per_simulated_s": 54475.0,
+    "implied_tick_cost_us_if_tick_bound": 272.38,
+    "implied_maxstep_step_cost_ms_if_step_bound": 10.895,
+    "simulate_s": {
+     "0.0001s": 10.4475,
+     "0.0002s": 15.895,
+     "0.0005s": 32.2375,
+     "0.001s": 59.475,
+     "0.002s": 113.95,
+     "0.475s": 25880.625
+    },
+    "wall_s": {
+     "0.0001s": 11.5955,
+     "0.0002s": 17.043,
+     "0.0005s": 33.3855,
+     "0.001s": 60.623,
+     "0.002s": 115.098,
+     "0.475s": 25881.773
+    },
+    "full_window_h": 7.189
+   },
+   "F=10s": {
+    "fixed_overhead_F_s": 10.0,
+    "slope_s_per_simulated_s": 29475.0,
+    "implied_tick_cost_us_if_tick_bound": 147.38,
+    "implied_maxstep_step_cost_ms_if_step_bound": 5.895,
+    "simulate_s": {
+     "0.0001s": 12.9475,
+     "0.0002s": 15.895,
+     "0.0005s": 24.7375,
+     "0.001s": 39.475,
+     "0.002s": 68.95,
+     "0.475s": 14010.625
+    },
+    "wall_s": {
+     "0.0001s": 14.0955,
+     "0.0002s": 17.043,
+     "0.0005s": 25.8855,
+     "0.001s": 40.623,
+     "0.002s": 70.098,
+     "0.475s": 14011.773
+    },
+    "full_window_h": 3.892
+   },
+   "F=15s": {
+    "fixed_overhead_F_s": 15.0,
+    "slope_s_per_simulated_s": 4475.0,
+    "implied_tick_cost_us_if_tick_bound": 22.37,
+    "implied_maxstep_step_cost_ms_if_step_bound": 0.895,
+    "simulate_s": {
+     "0.0001s": 15.4475,
+     "0.0002s": 15.895,
+     "0.0005s": 17.2375,
+     "0.001s": 19.475,
+     "0.002s": 23.95,
+     "0.475s": 2140.625
+    },
+    "wall_s": {
+     "0.0001s": 16.5955,
+     "0.0002s": 17.043,
+     "0.0005s": 18.3855,
+     "0.001s": 20.623,
+     "0.002s": 25.098,
+     "0.475s": 2141.773
+    },
+    "full_window_h": 0.595
+   }
+  },
+  "full_window_estimate_s_range": [
+   2140.625,
+   37750.625
+  ],
+  "full_window_estimate_h_range": [
+   0.595,
+   10.486
+  ],
+  "full_window_with_wall_overhead_s_range": [
+   2141.77,
+   37751.77
+  ],
+  "full_window_le_600s_requires_F_ge_s": 15.649,
+  "full_window_le_600s_requires_F_ge_fraction_of_simulate": 0.9845,
+  "full_window_600s_note": "Under the linear constant-overhead model, finishing 0.475 s within 600 s would require the unknown fixed overhead F >= this threshold (>= 98.45% of the entire 15.895 s v017 plecs.simulate call). Otherwise the linear prediction exceeds 600 s.",
+  "v016_600s_failure_bound": {
+   "required_avg_tick_throughput_tick_per_s": 158333.3,
+   "required_avg_tick_cost_us": 6.316,
+   "observed_v017_tick_throughput_tick_per_s": 2516.51,
+   "note": "v016 did not complete 0.475 s in 600 s, so full-window effective throughput is below 158,333 tick/s (or the continuous solver alone exceeded 600 s); v017 throughput is for the pre-drive 0.2 ms window only."
+  },
+  "fixed_overhead_estimator_from_0p1ms": {
+   "formula_F_hat_s": "2 * t_sim(0.1ms) - t_sim(0.2ms)",
+   "formula_slope_hat_s_per_s": "(t_sim(0.2ms) - t_sim(0.1ms)) / 0.0001",
+   "predicted_simulate_0p1ms_s_range": [
+    7.9475,
+    15.4475
+   ],
+   "implied_F_hat_s_range_if_linear": [
+    0.0,
+    15.0
+   ],
+   "predicted_0p5ms_from_F_hat": "t_sim(0.5ms) = 2.5 * t_sim(0.2ms) - 1.5 * F_hat",
+   "predicted_0p5ms_s_range": [
+    17.2375,
+    39.7375
+   ],
+   "linearity_residual_heuristic": 0.2
+  }
+ },
+ "parameter_sensitivity": [
+  {
+   "id": "PARAM_01_CSCRIPT_TS",
+   "parameter": "Startup_SR CScript Ts = T_tick = 5e-9 s (fixed-step discrete task)",
+   "baseline": {
+    "T_tick_s": 5e-09,
+    "ts_expr": "T_tick"
+   },
+   "deterministic_counts": {
+    "ticks_per_ms": 200000,
+    "ticks_0p2ms": 40000,
+    "ticks_full_0p475s": 95000000,
+    "maxstep_floor_steps_0p2ms": 1000,
+    "ratio_MaxStep_over_Ts": 40.0,
+    "note": "A MaxStep-limited continuous step spans 40 CScript ticks; total work scales linearly with T for both quantities."
+   },
+   "static_text_proxy": {
+    "note": "Static token counts from a read-only decode of source lines 1046-1317 (comments included); text proxies only, not executed operation counts.",
+    "update_fcn": {
+     "exp": 1,
+     "fmin": 8,
+     "fmax": 16,
+     "fabs": 4,
+     "floor": 2,
+     "for": 1,
+     "if": 56,
+     "else": 11,
+     "divide": 72,
+     "multiply": 78,
+     "and_and": 46,
+     "or_or": 11
+    },
+    "output_fcn": {
+     "for": 2,
+     "if": 0,
+     "divide": 3,
+     "OutputSignal_calls_textual": 26,
+     "and_and": 5,
+     "or_or": 2
+    }
+   },
+   "ablations": [
+    {
+     "id": "A2a_TICK_50NS",
+     "new_T_tick_s": 5e-08,
+     "tick_factor": 10,
+     "ticks_at_0p2ms": 4000,
+     "predicted_simulate_0p2ms_s_if_tick_bound": [
+      1.5895,
+      15.0895
+     ],
+     "unchanged_simulate_0p2ms_if_not_tick_bound_s": 15.895,
+     "timings_below_or_near_new_tick_s": [
+      3.5e-08
+     ],
+     "semantic_caveat": "SR_off (35 ns) is shorter than the 50 ns tick and cannot be represented; research-only cost calibration, never a model result"
+    },
+    {
+     "id": "A2b_TICK_500NS",
+     "new_T_tick_s": 5e-07,
+     "tick_factor": 100,
+     "ticks_at_0p2ms": 400,
+     "predicted_simulate_0p2ms_s_if_tick_bound": [
+      0.159,
+      15.009
+     ],
+     "unchanged_simulate_0p2ms_if_not_tick_bound_s": 15.895,
+     "timings_below_or_near_new_tick_s": [
+      3.5e-08,
+      1.5e-07,
+      1.7e-07,
+      4.75e-07,
+      6.5e-07
+     ],
+     "semantic_caveat": "all sub-microsecond timings collapse to 1-2 ticks; research-only cost calibration, never a model result"
+    }
+   ],
+   "time_effect": "Unknown share of the 15.895 s until A1/A2 are measured. If tick-bound, 10x/100x fewer ticks predicts 1.59-15.09 s / 0.16-15.01 s across F=0..15 s; if runtime is unchanged, tick count is not the binding cost.",
+   "cannot_conclude_without": "A2a/A2b ablation or PLECS scheduler phase accounting; enlarging Ts changes controller/SR timing semantics and cannot be used as a physical model."
+  },
+  {
+   "id": "PARAM_02_MAXSTEP",
+   "parameter": "Solver MaxStep = 2.0e-7 s",
+   "baseline": {
+    "MaxStep_s": 2e-07,
+    "Solver": "radau"
+   },
+   "deterministic_counts": {
+    "step_floor_per_ms": 5000,
+    "step_floor_0p2ms": 1000,
+    "step_floor_full_0p475s": 2375000,
+    "nominal_switching_period_s": [
+     6.452e-06,
+     8.72e-06
+    ],
+    "maxstep_over_switching_period": [
+     0.02294,
+     0.031
+    ]
+   },
+   "ablations": [
+    {
+     "id": "A3a_MAXSTEP_2US",
+     "new_MaxStep_s": 2e-06,
+     "maxstep_factor": 10,
+     "maxstep_step_floor_at_0p2ms": 100,
+     "predicted_simulate_0p2ms_s_if_step_bound": [
+      1.5895,
+      15.0895
+     ],
+     "unchanged_simulate_0p2ms_if_not_step_bound_s": 15.895,
+     "semantic_caveat": "MaxStep ~1/3-1/4 of nominal switching period (6.45-8.72 us); still pre-drive window; research-only cost calibration, never a model result"
+    },
+    {
+     "id": "A3b_MAXSTEP_20US",
+     "new_MaxStep_s": 2e-05,
+     "maxstep_factor": 100,
+     "maxstep_step_floor_at_0p2ms": 10,
+     "predicted_simulate_0p2ms_s_if_step_bound": [
+      0.159,
+      15.009
+     ],
+     "unchanged_simulate_0p2ms_if_not_step_bound_s": 15.895,
+     "semantic_caveat": "MaxStep exceeds nominal switching period; still pre-drive window; only interpretable as cost bound; research-only cost calibration, never a model result"
+    }
+   ],
+   "time_effect": "If accepted steps track the MaxStep cap, 10x/100x relaxation predicts 1.59-15.09 s / 0.16-15.01 s at 0.2 ms; if runtime stays near 15.9 s, the cap is not the binding cost (e.g. discrete-task alignment/sync or other overhead dominates).",
+   "cannot_conclude_without": "A3a/A3b; internal solver step counts/step-size distribution are not present in any returned artifact (OutputTimes spacing is not solver steps)."
+  },
+  {
+   "id": "PARAM_03_SOLVER_RELTOL_ZC",
+   "parameter": "Solver radau, RelTol 1e-6, AbsTol -1 (auto semantics U), ZCStepSize 1e-10 s, MaxConsecutiveZCs 1000",
+   "baseline": {
+    "Solver": "radau",
+    "RelTol": 1e-06,
+    "AbsTol_raw": "-1",
+    "ZCStepSize_s": 1e-10,
+    "ZCStepSize_over_MaxStep": 0.0005,
+    "MaxConsecutiveZCs": 1000
+   },
+   "quantified_facts": {
+    "a_priori_time_factor": null,
+    "why": "Accepted-step count, Newton/Jacobian iterations and zero-crossing event count are not observable from the recorded artifacts; radau is an implicit stiff solver and each accepted step cost cannot be derived from static text.",
+    "zc_activity_in_0p2ms": "No periodic switching ripple was observed in the 53 returned columns; gate drive is disabled before t = Pdel = 3.222857 ms and the bus ramp is 0 V before Bus_Td = 8.522857 ms. Event activity in 0..0.2 ms is therefore expected to be low (I), so ZCStepSize/RelTol ablations in a 0.2 ms window may be insensitive.",
+    "RelTol_ablation": {
+     "id": "A3c_RELTOL_1E4",
+     "new_RelTol": 0.0001,
+     "factor_looser": 100,
+     "predicted_simulate_0p2ms_s_range": [
+      0.5,
+      15.895
+     ],
+     "note": "range is a planning bracket, not an estimate; only measurable by A3c"
+    },
+    "ZCStepSize_ablation": {
+     "id": "A4_ZCSTEP_1E8",
+     "new_ZCStepSize_s": 1e-08,
+     "factor": 100,
+     "status": "DEFERRED",
+     "reason": "no observed switching/zero-crossing activity in 0.2 ms; low information per run; needs a switching-active window (> 3.222857 ms) or solver event counters"
+    }
+   },
+   "solver_alternative_note": "No alternative solver name or option value is proposed here: which solver identifiers PLECS 4.7.5 accepts via SolverOpts/model header is not verified in this repository, and guessing one would be unverifiable. Explicit solvers are in any case unfavourable for 0.594-0.82 ns snubber modes unless those modes are removed (changes physics).",
+   "time_effect": "UNKNOWN a priori; only A3c (RelTol) and a deferred ZC experiment can measure it, and neither can be inferred from existing data."
+  },
+  {
+   "id": "PARAM_04_SNUBBERS",
+   "parameter": "Two SR snubber branches: Rsn1=1.8 ohm, Csn1=330 pF; Rsn2=0.5 ohm, Csn2=1.64 nF",
+   "baseline": {
+    "tau1_s": 5.94e-10,
+    "corner_freq1_Hz": 267937614.6,
+    "tau2_s": 8.2e-10,
+    "corner_freq2_Hz": 194091394.0,
+    "MaxStep_over_tau": [
+     336.7,
+     243.9
+    ],
+    "Ts_over_tau": [
+     8.42,
+     6.1
+    ],
+    "nominal_switching_period_over_tau_range": [
+     7868.0,
+     14680.0
+    ]
+   },
+   "time_effect": "Snubber corner frequencies (267.9 MHz, 194.1 MHz) are ~1.7e3-2.3e3 times the nominal switching frequency (114.7-155 kHz); their time constants 0.594/0.82 ns are 7.9e3-1.47e4 times shorter than the nominal 6.45-8.72 us switching period, and MaxStep is 244-337x the time constants. They can drive implicit-solver stiffness and small steps when excited by switching edges. In the 0..0.2 ms pre-drive window they are probably not excited (I), so their runtime contribution there is likely small; do NOT infer that removing them is harmless or accurate.",
+   "ablations": [
+    {
+     "id": "A5_SNUBBER_SCALE_OR_REMOVE",
+     "status": "DEFERRED",
+     "examples": "scale Rsn/Csn or remove branches in a temp copy",
+     "reason": "changes circuit physics (ringing/voltage stress), unexcited in 0.2 ms pre-drive window; needs switching-active window (> 3.222857 ms) or offline eigenvalue analysis (S3) plus model-author approval"
+    }
+   ],
+   "cannot_conclude_without": "switching-active data or offline linear/eigen analysis; an ablated snubber model is never LLC16K model validation."
+  },
+  {
+   "id": "PARAM_05_CIRCUIT_EVENT_SCALE",
+   "parameter": "Switched circuit scale and event budget",
+   "baseline": {
+    "components": 95,
+    "connections": 70,
+    "type_counts": {
+     "Ammeter": 1,
+     "CScript": 1,
+     "Capacitor": 11,
+     "Diode": 2,
+     "From": 16,
+     "Goto": 14,
+     "Inductor": 4,
+     "Mosfet": 8,
+     "MosfetWithDiode": 2,
+     "Output": 3,
+     "PlecsProbe": 9,
+     "Resistor": 16,
+     "Scope": 4,
+     "Transformer": 1,
+     "VoltageSource": 2,
+     "Voltmeter": 1
+    },
+    "continuous_state_dimension": "UNKNOWN (not present in structure JSON; engine.json count not used)",
+    "resonant_freq_Lr_Cr_Hz": 149292.9,
+    "CScript_disc_states": 125,
+    "CScript_outputs": 48
+   },
+   "quantified_facts": {
+    "full_window_cycles_fmin_fmax": [
+     54472.0,
+     73625.0
+    ],
+    "full_window_cycles_after_Pdel_fmin_fmax": [
+     54103.0,
+     73125.0
+    ],
+    "estimated_switching_edges_full_window_at_4_to_8_per_cycle": [
+     217890.0,
+     589000.0
+    ],
+    "watch_0p471_to_0p475_cycles_fmin_fmax": [
+     458.7,
+     620.0
+    ],
+    "watch_0p474_to_0p475_cycles_fmin_fmax": [
+     114.7,
+     155.0
+    ],
+    "note": "Cycles and switching-edge counts are nominal fixed-frequency estimates using parameter bounds (f_min/f_max); actual frequency, event count and step-size distribution are UNKNOWN until a switching-active run is observed."
+   },
+   "time_effect": "Event overhead scales with switching activity, which is zero in 0..0.2 ms. Any scaling law measured in pre-drive windows is therefore an optimistic lower-bound model for windows that include drive/switching (t > 3.222857 ms) and must not be extrapolated to steady state."
+  }
+ ],
+ "output_sampling": {
+  "script_limits": {
+   "default_output_samples": 1001,
+   "min_output_samples": 2,
+   "max_output_samples": 5000,
+   "compact_csv_max_rows": 2000,
+   "max_rpc_response_bytes": 67108864,
+   "output_format_supported": "Plain (no signal names; positional signal_1..signal_N); MatFile binary not implemented"
+  },
+  "cases": [
+   {
+    "window_label": "0.1ms",
+    "window_s": 0.0001,
+    "samples": 1001,
+    "dt_s": 1.0000000000000001e-07,
+    "samples_per_cycle_at_fmin": 87.2,
+    "samples_per_cycle_at_125k": 80.0,
+    "samples_per_cycle_at_fmax": 64.516
+   },
+   {
+    "window_label": "0.2ms",
+    "window_s": 0.0002,
+    "samples": 1001,
+    "dt_s": 2.0000000000000002e-07,
+    "samples_per_cycle_at_fmin": 43.6,
+    "samples_per_cycle_at_125k": 40.0,
+    "samples_per_cycle_at_fmax": 32.258
+   },
+   {
+    "window_label": "0.5ms",
+    "window_s": 0.0005,
+    "samples": 1001,
+    "dt_s": 5e-07,
+    "samples_per_cycle_at_fmin": 17.44,
+    "samples_per_cycle_at_125k": 16.0,
+    "samples_per_cycle_at_fmax": 12.903
+   },
+   {
+    "window_label": "1ms",
+    "window_s": 0.001,
+    "samples": 1001,
+    "dt_s": 1e-06,
+    "samples_per_cycle_at_fmin": 8.72,
+    "samples_per_cycle_at_125k": 8.0,
+    "samples_per_cycle_at_fmax": 6.452
+   },
+   {
+    "window_label": "2ms",
+    "window_s": 0.002,
+    "samples": 1001,
+    "dt_s": 2e-06,
+    "samples_per_cycle_at_fmin": 4.36,
+    "samples_per_cycle_at_125k": 4.0,
+    "samples_per_cycle_at_fmax": 3.226
+   },
+   {
+    "window_label": "5ms",
+    "window_s": 0.005,
+    "samples": 1001,
+    "dt_s": 5e-06,
+    "samples_per_cycle_at_fmin": 1.744,
+    "samples_per_cycle_at_125k": 1.6,
+    "samples_per_cycle_at_fmax": 1.29
+   },
+   {
+    "window_label": "0.475s",
+    "window_s": 0.475,
+    "samples": 1001,
+    "dt_s": 0.000475,
+    "samples_per_cycle_at_fmin": 0.018,
+    "samples_per_cycle_at_125k": 0.017,
+    "samples_per_cycle_at_fmax": 0.014
+   },
+   {
+    "window_label": "0.1ms",
+    "window_s": 0.0001,
+    "samples": 5000,
+    "dt_s": 2.000400080016003e-08,
+    "samples_per_cycle_at_fmin": 435.913,
+    "samples_per_cycle_at_125k": 399.92,
+    "samples_per_cycle_at_fmax": 322.516
+   },
+   {
+    "window_label": "0.2ms",
+    "window_s": 0.0002,
+    "samples": 5000,
+    "dt_s": 4.000800160032006e-08,
+    "samples_per_cycle_at_fmin": 217.956,
+    "samples_per_cycle_at_125k": 199.96,
+    "samples_per_cycle_at_fmax": 161.258
+   },
+   {
+    "window_label": "0.5ms",
+    "window_s": 0.0005,
+    "samples": 5000,
+    "dt_s": 1.0002000400080016e-07,
+    "samples_per_cycle_at_fmin": 87.183,
+    "samples_per_cycle_at_125k": 79.984,
+    "samples_per_cycle_at_fmax": 64.503
+   },
+   {
+    "window_label": "1ms",
+    "window_s": 0.001,
+    "samples": 5000,
+    "dt_s": 2.0004000800160032e-07,
+    "samples_per_cycle_at_fmin": 43.591,
+    "samples_per_cycle_at_125k": 39.992,
+    "samples_per_cycle_at_fmax": 32.252
+   },
+   {
+    "window_label": "2ms",
+    "window_s": 0.002,
+    "samples": 5000,
+    "dt_s": 4.0008001600320064e-07,
+    "samples_per_cycle_at_fmin": 21.796,
+    "samples_per_cycle_at_125k": 19.996,
+    "samples_per_cycle_at_fmax": 16.126
+   },
+   {
+    "window_label": "5ms",
+    "window_s": 0.005,
+    "samples": 5000,
+    "dt_s": 1.0002000400080016e-06,
+    "samples_per_cycle_at_fmin": 8.718,
+    "samples_per_cycle_at_125k": 7.998,
+    "samples_per_cycle_at_fmax": 6.45
+   },
+   {
+    "window_label": "0.475s",
+    "window_s": 0.475,
+    "samples": 5000,
+    "dt_s": 9.501900380076014e-05,
+    "samples_per_cycle_at_fmin": 0.092,
+    "samples_per_cycle_at_125k": 0.084,
+    "samples_per_cycle_at_fmax": 0.068
+   }
+  ],
+  "alias_findings": {
+   "full_window_1001_samples": "dt = 475 us = 1 sample per ~54-74 switching cycles (f_min..f_max); switching ripple, SR timing and losses cannot be resolved from a full-window 1001-point result.",
+   "full_window_5000_samples": "dt = 95 us = 1 sample per ~11-15 switching cycles even at the script maximum; still insufficient for waveform/ripple/THD metrics.",
+   "dense_steady_state_window_need": "Resolving switching waveforms requires a dense bounded sub-window around the steady-state region once the model can reach it (e.g. >=32 samples per switching period => <=~250 ns spacing at 125 kHz), or a PLECS log/scope-file export; neither is available from the current full-window RPC output plan.",
+   "pre_drive_windows_note": "For pre-drive windows (0.1-2 ms) no switching is present (I), so output sampling is not a physical-resolution issue there; 1001 points keeps the RPC payload constant across the S1 scaling series."
+  }
+ },
+ "signal_observations_v017": {
+  "signals_total": 53,
+  "samples": 1001,
+  "time_window_s": [
+   0.0,
+   0.0002
+  ],
+  "time_step_min_s": 1.9999999999997776e-07,
+  "time_step_max_s": 2.0000000000000486e-07,
+  "time_monotonic_non_decreasing": true,
+  "time_finite_count": 1001,
+  "named_signals": false,
+  "label_scheme": "positional signal_1..signal_N (Plain payload carries no signal names)",
+  "constant_zero_count": 46,
+  "constant_zero_signals": [
+   "signal_1",
+   "signal_2",
+   "signal_3",
+   "signal_4",
+   "signal_5",
+   "signal_6",
+   "signal_7",
+   "signal_8",
+   "signal_9",
+   "signal_10",
+   "signal_11",
+   "signal_12",
+   "signal_13",
+   "signal_14",
+   "signal_15",
+   "signal_16",
+   "signal_18",
+   "signal_20",
+   "signal_21",
+   "signal_22",
+   "signal_23",
+   "signal_24",
+   "signal_25",
+   "signal_26",
+   "signal_27",
+   "signal_28",
+   "signal_29",
+   "signal_30",
+   "signal_31",
+   "signal_32",
+   "signal_33",
+   "signal_35",
+   "signal_36",
+   "signal_37",
+   "signal_39",
+   "signal_41",
+   "signal_42",
+   "signal_44",
+   "signal_46",
+   "signal_47",
+   "signal_48",
+   "signal_49",
+   "signal_50",
+   "signal_51",
+   "signal_52",
+   "signal_53"
+  ],
+  "constant_nonzero": [
+   {
+    "signal": "signal_34",
+    "value": 999.0
+   },
+   {
+    "signal": "signal_38",
+    "value": 999.0
+   }
+  ],
+  "stepped_signals_count": 5,
+  "stepped_signals": [
+   {
+    "signal": "signal_17",
+    "start": 1.55,
+    "end": 2.0736386837142513,
+    "min": 1.55,
+    "max": 2.0736386837142513,
+    "peak_index": 1,
+    "peak_time_s": 2.0000000000000002e-07,
+    "tail_rms_10pct": 2.0736386837142513
+   },
+   {
+    "signal": "signal_19",
+    "start": 0.0,
+    "end": 12.109182537414966,
+    "min": 0.0,
+    "max": 12.109182537414966,
+    "peak_index": 1,
+    "peak_time_s": 2.0000000000000002e-07,
+    "tail_rms_10pct": 12.109182537414966
+   },
+   {
+    "signal": "signal_40",
+    "start": 0.0,
+    "end": 323.0,
+    "min": 0.0,
+    "max": 323.0,
+    "peak_index": 1,
+    "peak_time_s": 2.0000000000000002e-07,
+    "tail_rms_10pct": 323.0
+   },
+   {
+    "signal": "signal_43",
+    "start": 999.0,
+    "end": 0.0,
+    "min": 0.0,
+    "max": 999.0,
+    "peak_index": 0,
+    "peak_time_s": 0.0,
+    "tail_rms_10pct": 0.0
+   },
+   {
+    "signal": "signal_45",
+    "start": 0.0,
+    "end": 1.0,
+    "min": 0.0,
+    "max": 1.0,
+    "peak_index": 1,
+    "peak_time_s": 2.0000000000000002e-07,
+    "tail_rms_10pct": 1.0
+   }
+  ],
+  "periodic_switching_ripple_observed": false,
+  "startup_transient_complete": "UNVERIFIED",
+  "mapping_status": "UNVERIFIED",
+  "unconfirmed_mapping_leads": [
+   "Structure arithmetic: 12 Measurement probes + 34-wide Startup_SR output vector + 7 ThermalInputs probes = 53, equal to the returned signal count; this is a hypothesis only because PLECS terminal ordering could not be confirmed from static JSON.",
+   "Value coincidence: signal_19 end value 12.109182537414966 equals resolved V_set exactly; signal_17 start 1.55 equals f_max/1e5 (155000/1e5); 999.0 matches StartFcn sentinels S(73)=S(77)=S(82)=999 and P(17) I_cut=999. These are leads for model-author confirmation, NOT a signal mapping and NOT to be used as physical quantities.",
+   "F/1e5 after first UpdateFcn can exceed f_max because the C code clamps to P(87)=BMhi=350000 in the Ctl=0 branch; 2.0736386837142513*1e5 = 207,363.87 Hz is plausible as F/1e5 (I) but unconfirmed."
+  ],
+  "gate_context": {
+   "drive_disabled_before_Pdel_s": 0.003222857142857143,
+   "earliest_possible_drive_s": 0.003223007,
+   "bus_ramp_starts_s": 0.008522857142857143,
+   "bus_ramp_full_s": 0.108362857,
+   "cscript_start_state_sentinels": "StartFcn sets S(73)=S(77)=999, S(82)=999, F=FMX, REF=STARTV (C_v_init=0)"
+  }
+ },
+ "strategies": [
+  {
+   "id": "S1_BOUNDED_TIMESPAN",
+   "maps_to_task_item": "a",
+   "priority": 1,
+   "mode": "LIVE_RPC_AFTER_EXPLICIT_APPROVAL",
+   "title": "Truly bounded SolverOpts.TimeSpan scaling series (0.1 / 0.5 / 1 / 2 ms) with unchanged source model",
+   "status_at_v018": "PLANNED_NOT_EXECUTED",
+   "requires_user_approval": true,
+   "experiments": [
+    "E1_span_0p1ms",
+    "E2_span_0p5ms",
+    "E3_span_1ms",
+    "E4_span_2ms"
+   ],
+   "why_first": "Only one live window (0.2 ms, 15.895 s) exists; fixed per-call overhead F and marginal slope are confounded. The 0.1 ms window is the cheapest second point that separates them (F_hat = 2*t0.1 - 15.895). 0.5 ms then checks linearity at 2.5x; 1 ms and 2 ms are conditional tier B.",
+   "purpose": "Measure empirical wall-time vs truly bounded TimeSpan in the pre-drive regime; validate TimeSpan field is honored for each window; characterize startup numerical health and fixed overhead.",
+   "preconditions": [
+    "G0 per-run approval + source SHA-256 unchanged",
+    "127.0.0.1:1080 already listening (checked by script; never started by agent)",
+    "Existing scripts/run_plecs_llc_sim.py unchanged (SHA ddd25b39...)",
+    "SolverOpts.TimeSpan explicitly set and recorded for each partial window"
+   ],
+   "stop_rules": [
+    "Any timeout/fault -> stop the series; record fault and elapsed; no timeout escalation or retry without new approval.",
+    "Timespan missing from recorded SolverOpts or returned time last != requested -> stop; record negative result.",
+    "E2 residual vs F_hat/slope_hat prediction > 20% (planning heuristic) -> stop and reassess linearity before E3/E4.",
+    "Tier B (E3/E4) only after separate approval; E4 skipped by default."
+   ],
+   "can_prove": [
+    "PLECS 4.7.5 honors SolverOpts.TimeSpan for each tested window and returns a bounded Time axis 0..T.",
+    "Empirical t_sim(T) points in 0..2 ms (pre-drive) and, with E1+E2, a measured F_hat/slope_hat for that regime.",
+    "Whether the 0.475 s linear extrapolation remains hours-scale (budget planning) - conditional on constant per-tick/step cost."
+   ],
+   "cannot_prove": [
+    "Any behaviour after t = Pdel = 3.222857 ms (gate drive, switching, SR timing), bus ramp (>= 8.522857 ms), soft-start, steady state (Watch 0.471/0.474 s), convergence, accuracy, energy balance, losses, thermal or hardware readiness.",
+    "Signal identity of the 53 returned columns (mapping UNVERIFIED).",
+    "That the switching regime has the same cost per tick/step as the pre-drive regime."
+   ],
+   "audit_requirements": [
+    "Record planned vs sent SolverOpts (TimeSpan present), full time vector stats, RPC elapsed/wall, source/temp SHA-256, temp cleanup manifest (relative path, bytes, SHA-256), status labels.",
+    "No modification of source LLC16K.plecs, no registry/preferences/process operations, no repository commit/push."
+   ],
+   "budget_summary": {
+    "tier_A": {
+     "experiments": [
+      "E1_span_0p1ms",
+      "E2_span_0p5ms"
+     ],
+     "expected_simulate_s_range": [
+      25.185,
+      55.185
+     ],
+     "plecs_timeout_cap_sum_s": 120.0,
+     "wrapper_wall_cap_sum_s": 270.0,
+     "max_rpc_calls": 6
+    },
+    "tier_B": {
+     "experiments": [
+      "E3_span_1ms",
+      "E4_span_2ms"
+     ],
+     "optional": true,
+     "plecs_timeout_cap_sum_s": 360.0,
+     "wrapper_wall_cap_sum_s": 570.0,
+     "max_rpc_calls": 6
+    }
+   }
+  },
+  {
+   "id": "S4_GUI_MANUAL_TIMING",
+   "maps_to_task_item": "d",
+   "priority": 2,
+   "mode": "GUI_MANUAL_ZERO_RPC_ZERO_AGENT_CONTROL",
+   "title": "User-run PLECS GUI timing/progress observation on a manual temp copy (zero RPC, zero agent process control)",
+   "status_at_v018": "PLANNED_NOT_EXECUTED",
+   "requires_user_approval": true,
+   "why_here": "Zero RPC and low setup cost; can run in parallel with approving S1 or as fallback if RPC is unavailable. Gives an independent t_sim vs wall-time slope and visible solver warnings for the original model settings.",
+   "user_procedure": [
+    "User manually copies the source model into a fresh temp folder under D:/Temp/19863/opencode/ (e.g. plecs_gui_v018_<tag>/) and records source + copy SHA-256; never open/save the source path.",
+    "User opens the COPY in PLECS 4.7.5 GUI, leaves solver settings unchanged (TimeSpan 0.475, radau, MaxStep 2e-7, CScript Ts=5e-9), does not enable RPC for this run.",
+    "User starts simulation manually and records at wall nodes 0/15/30/60/90/120 s: visible simulation time, progress %, step/event counters if shown, CPU/memory, warnings; writes 'not visible' honestly if absent.",
+    "User stops manually at <=120 s or earlier on any abnormal warning/memory growth. Agent never operates GUI, starts/stops/kills PLECS or any process."
+   ],
+   "optional_second_run": {
+    "description": "If S1 E2 (0.5 ms RPC) is not approved or a cross-check is wanted: user makes a second temp copy whose header TimeSpan 0.475 -> 0.0005 is the ONLY change (record unified diff + variant SHA-256), runs it manually in GUI, records wall time to completion.",
+    "label": "GUI_OBSERVATION_NOT_RPC_NOT_SOLVER_VALIDATION"
+   },
+   "budget": {
+    "max_user_gui_wall_s_per_run": 120,
+    "max_runs": 2,
+    "max_user_time_min": 10,
+    "rpc_calls": 0,
+    "agent_gui_or_process_actions": 0
+   },
+   "can_prove": [
+    "Visible GUI progress slope, approximate completion time for a GUI run, presence/absence of visible warnings (e.g. step-size/zero-crossing messages).",
+    "Independent qualitative comparison against v017 RPC throughput."
+   ],
+   "cannot_prove": [
+    "Solver convergence, steady state, energy balance, signal mapping, physical validity or hardware readiness; GUI timing includes plotting overhead and differs from RPC timing.",
+    "Screenshots/notes are diagnostic observations, not verification waveforms."
+   ],
+   "safety_constraints": [
+    "Manual user action only; no RPC; no registry/preferences edits; no PLECS process start/kill by agent; no source model save.",
+    "No unattended or full-window run > 120 s; stop manually on warnings; temp copy cleanup with path/size/SHA-256 manifest or kept only under temp root with manifest."
+   ]
+  },
+  {
+   "id": "S2_ABLATION_TEMP_COPY",
+   "maps_to_task_item": "b",
+   "priority": 3,
+   "mode": "LIVE_RPC_ON_TEMP_COPIES_AFTER_SEPARATE_APPROVAL",
+   "title": "Single-variable temp-copy ablations at fixed 0.2 ms window (research-only cost attribution)",
+   "status_at_v018": "PLANNED_NOT_EXECUTED",
+   "requires_user_approval": true,
+   "experiments": [
+    "A0_repeat_baseline",
+    "A1_stub_cbody",
+    "A2a_tick_50ns",
+    "A2b_tick_500ns",
+    "A3a_maxstep_2us",
+    "A3b_maxstep_20us",
+    "A3c_reltol_1e4"
+   ],
+   "why_here": "Only needed if S1 scaling leaves the bottleneck ambiguous or a cheap runtime path is required. Every variant changes model semantics; none may be cited as LLC16K model validation.",
+   "purpose": "Attribute the 0.2 ms runtime among CScript C-body work (A1), discrete tick count (A2a/A2b), MaxStep/step count (A3a/A3b), error control (A3c), after measuring run-to-run variance (A0).",
+   "single_variable_rules": [
+    "Each variant starts from a fresh temp copy under D:/Temp/19863/opencode/; source LLC16K.plecs is never modified.",
+    "One variable per variant; record source SHA-256, variant SHA-256, line-numbered unified diff, purpose and semantic-change statement BEFORE running.",
+    "Fixed window 0.2 ms (SolverOpts.TimeSpan=0.0002, 1001 OutputTimes), fixed budget per table; any fault stops the variant.",
+    "All results labelled EXPLORATORY_ONLY_NOT_MODEL_VALIDATION; no convergence, loss, thermal or hardware claim."
+   ],
+   "decision_heuristics": {
+    "normalization": "r = t_sim(variant) / t_sim(A0 repeat baseline)",
+    "A0_note": "timing variance is unknown until A0 is measured; if |t(A0)-15.895|/15.895 is large, widen heuristic bands before interpreting.",
+    "A1_stub": "r < 0.5 => C-body work major; r >= 0.8 => not C-body dominated; in between => partial share.",
+    "A2a_tick_10x": "r <= 0.35 => tick-count-driven; r >= 0.8 => not tick-count-driven.",
+    "A3a_maxstep_10x": "r <= 0.35 => MaxStep/step-count-driven; r >= 0.8 => not MaxStep-driven.",
+    "thresholds_are_planning_heuristics_not_tests": true
+   },
+   "deferred_variants": [
+    {
+     "id": "A4_ZCSTEP_1E8",
+     "mutation": "ZCStepSize 1e-10 -> 1e-8",
+     "status": "DEFERRED",
+     "reason": "0.2 ms pre-drive window shows no switching ripple; zero-crossing activity expected low; defer until a switching-active window or solver event counters exist."
+    },
+    {
+     "id": "A5_SNUBBER_SCALE_OR_REMOVE",
+     "mutation": "scale/remove Rsn1/Csn1/Rsn2/Csn2 branches",
+     "status": "DEFERRED",
+     "reason": "changes circuit physics; snubbers are likely unexcited in the pre-drive window; needs switching-active window (>3.222857 ms) or offline eigenvalue analysis and model-author approval."
+    },
+    {
+     "id": "A6_LABHOT_PREDEFINED_IC",
+     "mutation": "explore labHot=1 predefined steady-state initial conditions (source comment line 140)",
+     "status": "DEFERRED_REQUIRES_MODEL_AUTHOR",
+     "reason": "changes initial conditions and bypasses cold-start interlocks; not a substitute for cold-start full-window validation; validity of predefined ICs must be defined by the model author before any budget is considered."
+    }
+   ],
+   "can_prove": [
+    "Empirical sensitivity of wall time to C-body, tick count, MaxStep cap or RelTol in the 0.2 ms pre-drive window (cost attribution only).",
+    "Whether the cost bottleneck is tick/sync-related or continuous-step-related."
+   ],
+   "cannot_prove": [
+    "Any ablated variant is LLC16K; any physical accuracy, convergence, steady-state, losses or hardware conclusion.",
+    "Cost behaviour in switching-active windows (A4/A5 deferred)."
+   ],
+   "budget_summary": {
+    "core": {
+     "experiments": [
+      "A0_repeat_baseline",
+      "A1_stub_cbody",
+      "A2a_tick_50ns",
+      "A3a_maxstep_2us"
+     ],
+     "plecs_timeout_cap_sum_s": 165.0,
+     "wrapper_wall_cap_sum_s": 450.0,
+     "max_rpc_calls": 12
+    },
+    "optional": {
+     "experiments": [
+      "A2b_tick_500ns",
+      "A3b_maxstep_20us",
+      "A3c_reltol_1e4"
+     ],
+     "optional": true,
+     "plecs_timeout_cap_sum_s": 120.0,
+     "wrapper_wall_cap_sum_s": 330.0
+    }
+   }
+  },
+  {
+   "id": "S3_REDUCED_ORDER_BLOCK",
+   "maps_to_task_item": "c",
+   "priority": 4,
+   "mode": "OFFLINE_OR_NEW_FILES_MODEL_AUTHOR_REQUIRED_NO_SOURCE_MODEL_EDIT",
+   "title": "Reduced-order / averaged models, controller C harness and block-wise verification (separate labelled deliverables)",
+   "status_at_v018": "PROPOSED_NOT_STARTED",
+   "requires_user_approval": true,
+   "why_here": "Provides engineering insight that does not depend on making the full 0.475 s PLECS run tractable; runs offline/in parallel but requires new files, external inputs and model-author review. Never merged with LLC16K PLECS results.",
+   "work_packages": [
+    {
+     "id": "B1_CONTROLLER_C_HARNESS",
+     "title": "Standalone C test harness for Startup_SR logic (offline software-logic test only)",
+     "inputs_available": [
+      "Declarations/StartFcn/OutputFcn/UpdateFcn hashes and char counts in structure JSON",
+      "130-parameter list order",
+      "source C text lines 1046-1317 (read-only)"
+     ],
+     "external_inputs_required": [
+      "C compiler toolchain available on the workstation (not assumed installed)",
+      "model-author-confirmed mapping of the 8 CScript inputs (Declarations comment: Ir, Vo, Ia, Ib, VdsA, VdsB, Iload, Istep) and 130-parameter values/initial conditions",
+      "expected latch/trip/gate/SR timing vectors for synthetic tests"
+     ],
+     "checks": [
+      "125 discrete states/StartFcn reset behaviour",
+      "Pdel=3.222857 ms phase freeze, t_dead=150 ns, SR_on=170 ns, SR_off=35 ns, SR_blank=650 ns, SR_min=475 ns, t_trip=50 ns, t_cut=45 ns, OC_delay=120 ns",
+      "OutputFcn 48-scalar output packing",
+      "tick-quantization behaviour at Ts=5 ns"
+     ],
+     "label": "SOFTWARE_LOGIC_TEST_NOT_PLECS_NOT_HARDWARE",
+     "budget": "Offline; no PLECS time; author effort outside v018 live budget.",
+     "can_prove": "C logic consistency under synthetic inputs and 5 ns tick semantics; cannot prove PLECS codegen/execution, circuit interaction, accuracy or hardware behaviour."
+    },
+    {
+     "id": "B2_OFFLINE_STIFFNESS_EIGEN",
+     "title": "Offline linear/eigenvalue stiffness analysis of the pre-drive network",
+     "inputs_available": [
+      "structure JSON component parameters/connections (95 components, 70 connections)",
+      "snubber RC 0.594/0.82 ns, Lr/Cr 149.3 kHz, Qsec/LsA ~11.9 MHz"
+     ],
+     "external_inputs_required": [
+      "model-author-confirmed switch/diode off-state assumptions for 0 <= t < Pdel (gate drive disabled, bus ramp 0 V)",
+      "netlist extraction or model-author netlist export (structure JSON alone not validated as complete circuit netlist)",
+      "transformer/three-winding equivalent definition"
+     ],
+     "checks": [
+      "eigenvalue spread / stiffness ratio",
+      "which elements set fast poles (snubbers, C_pole etc.)",
+      "whether the pre-drive circuit is quiescent, consistent with v017 flat signals"
+     ],
+     "label": "L0_OFFLINE_LINEAR_ANALYSIS_NOT_PLECS",
+     "budget": "Offline; no PLECS time.",
+     "can_prove": "Stiffness structure and candidate fast modes of the assumed linear pre-drive network; cannot prove switching-regime step sizes or PLECS internal cost."
+    },
+    {
+     "id": "B3_FHA_AVERAGED_MODEL",
+     "title": "FHA / state-space averaged or event-driven reduced model for gain/frequency/loss trends",
+     "inputs_available": [
+      "resolved model parameters: V_DC=48 V, V_set=12.109182537414966 V, R_o=1.425 ohm, R_extra=1.5999 ohm, L_m~11.9708 uH, Lr~3.44388 uH, Cr=0.33 uF, f_min..f_max=114.679..155 kHz, existing V0.1.7 analytical FHA budget script"
+     ],
+     "external_inputs_required": [
+      "frozen operating point + loss/thermal assumptions with provenance (L0/L1/L4 kept separate)",
+      "model-author review of reduced-model validity range",
+      "if calibrated against original model: mapped waveforms from a future approved switching-active run"
+     ],
+     "label": "REDUCED_ORDER_L0_NOT_LLC16K_SIMULATION",
+     "budget": "Offline; no PLECS time.",
+     "can_prove": "Ideal/averaged trends (gain vs frequency/load, tank stress estimates, loss budget under stated assumptions); cannot replace LLC16K PLECS verification or hardware measurement."
+    },
+    {
+     "id": "B4_BLOCK_POWER_STAGE",
+     "title": "New block-wise power-stage model with prescribed gate pulses and fixed bus",
+     "inputs_available": [
+      "circuit parameters/snubbers/transformer ratios from structure JSON"
+     ],
+     "external_inputs_required": [
+      "approved new model files (separate name/path; not editing source)",
+      "prescribed gate-pulse definitions from B1 or model author",
+      "bus precharge/initial condition definition",
+      "overlap comparison only where original mapped waveform exists"
+     ],
+     "label": "BLOCK_MODEL_RESEARCH_ONLY_NOT_FULL_MODEL",
+     "budget": "New files + model-author review; any later live run requires its own approval and budget.",
+     "can_prove": "Power-stage tank/rectifier switching and energy relations under fixed gates/bus in its own scope; cannot validate controller/interlocks or cold-start full window."
+    }
+   ],
+   "can_prove": "Scoped offline/L0/block insights with explicit provenance; cannot substitute for LLC16K PLECS convergence or hardware validation.",
+   "cannot_prove": "Original LLC16K full-window behaviour, steady state, losses or hardware readiness without separate approved runs and post-checks."
+  }
+ ],
+ "strategy_execution_order": [
+  {
+   "order": 0,
+   "id": "S0_OFFLINE_V018",
+   "status": "DONE_IN_V018",
+   "note": "This offline estimator + dummy preflight; no RPC."
+  },
+  {
+   "order": 1,
+   "id": "S1_BOUNDED_TIMESPAN",
+   "scope": "tier A E1 0.1 ms -> E2 0.5 ms",
+   "requires_approval": true
+  },
+  {
+   "order": 2,
+   "id": "S4_GUI_MANUAL_TIMING",
+   "scope": "optional parallel zero-RPC user observation",
+   "requires_approval": true
+  },
+  {
+   "order": 3,
+   "id": "S1_BOUNDED_TIMESPAN",
+   "scope": "tier B E3 1 ms -> optional E4 2 ms only if linear and separately approved",
+   "requires_approval": true
+  },
+  {
+   "order": 4,
+   "id": "S2_ABLATION_TEMP_COPY",
+   "scope": "core A0/A1/A2a/A3a only if bottleneck attribution needed",
+   "requires_approval": true
+  },
+  {
+   "order": 5,
+   "id": "S3_REDUCED_ORDER_BLOCK",
+   "scope": "offline/new-files work packages in parallel; model-author inputs required",
+   "requires_approval": true
+  }
+ ],
+ "experiments": [
+  {
+   "id": "E1_span_0p1ms",
+   "strategy": "S1_BOUNDED_TIMESPAN",
+   "tier": "A",
+   "optional": false,
+   "status": "PLANNED_NOT_EXECUTED",
+   "kind": "live_rpc_bounded",
+   "requires_user_approval": true,
+   "window_s": 0.0001,
+   "output_samples": 1001,
+   "output_dt_s": 1.0000000000000001e-07,
+   "sends_timespan_field": true,
+   "predicted_simulate_s_range": [
+    7.9475,
+    15.4475
+   ],
+   "predicted_wall_s_range": [
+    9.0955,
+    16.5955
+   ],
+   "plecs_timeout_s": 45.0,
+   "sim_rpc_timeout_s": 70.0,
+   "extended_timeout_flag_required": false,
+   "wrapper_wall_cap_s": 120.0,
+   "timeout_margin_vs_worst_predicted": 2.913,
+   "socket_minus_plecs_s": 25.0,
+   "max_rpc_calls": 3,
+   "max_retries": 0,
+   "max_simulate_calls": 1,
+   "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+   "temp_root": "D:/Temp/19863/opencode",
+   "temp_copy_policy": "existing script creates unique <MODEL>_PMDOS_<run_id> temp copy, verifies SHA-256, deletes temp dir and records cleanup manifest",
+   "expected_status_on_success": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+   "expected_window_classification": "PARTIAL_WINDOW_SIMULATION_UNVERIFIED",
+   "hardware_release": "NOT_RELEASED",
+   "purpose": "Cheapest second window: together with observed 0.2 ms solves F_hat = 2*t(0.1ms)-15.895 and marginal slope; tests whether wall time scales linearly in the pre-drive regime.",
+   "admission_rule": "First live run to approve after v017. Required before E2/E3/E4.",
+   "stop_rules": [
+    "Any XML-RPC fault/timeout (-34000 etc.) -> record real fault/elapsed, stop the series, do not add timeout or retry without new approval.",
+    "Missing SolverOpts.TimeSpan in recorded params_summary, or returned time axis last value != requested window (tolerance 1e-9 s), or non-monotone/non-finite time -> record negative result and stop.",
+    "Source model SHA-256 before/after must remain 8b416f4b...e78b7; temp copy hash and cleanup manifest must be recorded; otherwise stop and report.",
+    "Returned waveform is labelled UNVERIFIED_LIVE_PARTIAL_WAVEFORM / PARTIAL_WINDOW_SIMULATION_UNVERIFIED; no steady-state/convergence/loss/thermal claim.",
+    "Budget cap reached or user withdraws approval -> stop; cleanup temp dir; no background or unattended runs."
+   ],
+   "planned_outputs": {
+    "run_json": "artifacts/plecs_live/llc_sim_run_partial_v018_span_0p1ms.json",
+    "summary_json": "artifacts/plecs_live/llc_sim_summary_partial_v018_span_0p1ms.json",
+    "waveform_csv": "artifacts/plecs_live/llc16k_waveforms_v018_span_0p1ms.csv"
+   },
+   "variant": null,
+   "research_only_label": null,
+   "command_template": "python scripts/run_plecs_llc_sim.py --allow-rpc --execute --time-span 0.0001 --output-samples 1001 --plecs-timeout 45 --sim-rpc-timeout 70 --output artifacts/plecs_live/llc_sim_run_partial_v018_span_0p1ms.json --long-summary-output artifacts/plecs_live/llc_sim_summary_partial_v018_span_0p1ms.json --long-waveform-output artifacts/plecs_live/llc16k_waveforms_v018_span_0p1ms.csv --long-waveform-max-bytes 150000 --quiet"
+  },
+  {
+   "id": "E2_span_0p5ms",
+   "strategy": "S1_BOUNDED_TIMESPAN",
+   "tier": "A",
+   "optional": false,
+   "status": "PLANNED_NOT_EXECUTED",
+   "kind": "live_rpc_bounded",
+   "requires_user_approval": true,
+   "window_s": 0.0005,
+   "output_samples": 1001,
+   "output_dt_s": 5e-07,
+   "sends_timespan_field": true,
+   "predicted_simulate_s_range": [
+    17.2375,
+    39.7375
+   ],
+   "predicted_wall_s_range": [
+    18.3855,
+    40.8855
+   ],
+   "plecs_timeout_s": 75.0,
+   "sim_rpc_timeout_s": 100.0,
+   "extended_timeout_flag_required": false,
+   "wrapper_wall_cap_s": 150.0,
+   "timeout_margin_vs_worst_predicted": 1.887,
+   "socket_minus_plecs_s": 25.0,
+   "max_rpc_calls": 3,
+   "max_retries": 0,
+   "max_simulate_calls": 1,
+   "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+   "temp_root": "D:/Temp/19863/opencode",
+   "temp_copy_policy": "existing script creates unique <MODEL>_PMDOS_<run_id> temp copy, verifies SHA-256, deletes temp dir and records cleanup manifest",
+   "expected_status_on_success": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+   "expected_window_classification": "PARTIAL_WINDOW_SIMULATION_UNVERIFIED",
+   "hardware_release": "NOT_RELEASED",
+   "purpose": "Linearity check at 2.5x observed window; measures whether t(0.5ms) matches F_hat + slope_hat*0.5ms within the predeclared 20% heuristic residual.",
+   "admission_rule": "Requires E1 returned without fault and residual <= 20%; otherwise stop and diagnose.",
+   "stop_rules": [
+    "Any XML-RPC fault/timeout (-34000 etc.) -> record real fault/elapsed, stop the series, do not add timeout or retry without new approval.",
+    "Missing SolverOpts.TimeSpan in recorded params_summary, or returned time axis last value != requested window (tolerance 1e-9 s), or non-monotone/non-finite time -> record negative result and stop.",
+    "Source model SHA-256 before/after must remain 8b416f4b...e78b7; temp copy hash and cleanup manifest must be recorded; otherwise stop and report.",
+    "Returned waveform is labelled UNVERIFIED_LIVE_PARTIAL_WAVEFORM / PARTIAL_WINDOW_SIMULATION_UNVERIFIED; no steady-state/convergence/loss/thermal claim.",
+    "Budget cap reached or user withdraws approval -> stop; cleanup temp dir; no background or unattended runs."
+   ],
+   "planned_outputs": {
+    "run_json": "artifacts/plecs_live/llc_sim_run_partial_v018_span_0p5ms.json",
+    "summary_json": "artifacts/plecs_live/llc_sim_summary_partial_v018_span_0p5ms.json",
+    "waveform_csv": "artifacts/plecs_live/llc16k_waveforms_v018_span_0p5ms.csv"
+   },
+   "variant": null,
+   "research_only_label": null,
+   "command_template": "python scripts/run_plecs_llc_sim.py --allow-rpc --execute --time-span 0.0005 --output-samples 1001 --plecs-timeout 75 --sim-rpc-timeout 100 --output artifacts/plecs_live/llc_sim_run_partial_v018_span_0p5ms.json --long-summary-output artifacts/plecs_live/llc_sim_summary_partial_v018_span_0p5ms.json --long-waveform-output artifacts/plecs_live/llc16k_waveforms_v018_span_0p5ms.csv --long-waveform-max-bytes 150000 --quiet"
+  },
+  {
+   "id": "E3_span_1ms",
+   "strategy": "S1_BOUNDED_TIMESPAN",
+   "tier": "B",
+   "optional": false,
+   "status": "PLANNED_NOT_EXECUTED",
+   "kind": "live_rpc_bounded",
+   "requires_user_approval": true,
+   "window_s": 0.001,
+   "output_samples": 1001,
+   "output_dt_s": 1e-06,
+   "sends_timespan_field": true,
+   "predicted_simulate_s_range": [
+    19.475,
+    79.475
+   ],
+   "predicted_wall_s_range": [
+    20.623,
+    80.623
+   ],
+   "plecs_timeout_s": 120.0,
+   "sim_rpc_timeout_s": 150.0,
+   "extended_timeout_flag_required": true,
+   "wrapper_wall_cap_s": 210.0,
+   "timeout_margin_vs_worst_predicted": 1.51,
+   "socket_minus_plecs_s": 30.0,
+   "max_rpc_calls": 3,
+   "max_retries": 0,
+   "max_simulate_calls": 1,
+   "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+   "temp_root": "D:/Temp/19863/opencode",
+   "temp_copy_policy": "existing script creates unique <MODEL>_PMDOS_<run_id> temp copy, verifies SHA-256, deletes temp dir and records cleanup manifest",
+   "expected_status_on_success": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+   "expected_window_classification": "PARTIAL_WINDOW_SIMULATION_UNVERIFIED",
+   "hardware_release": "NOT_RELEASED",
+   "purpose": "Linearity check at 5x; first tier requiring --allow-extended-sim-timeout (socket 150 s > 120 s). Still pre-drive (t < Pdel=3.222857 ms).",
+   "admission_rule": "Requires E1 and E2 returned; E2 linearity residual <= 20%; separate user approval for extended flag.",
+   "stop_rules": [
+    "Any XML-RPC fault/timeout (-34000 etc.) -> record real fault/elapsed, stop the series, do not add timeout or retry without new approval.",
+    "Missing SolverOpts.TimeSpan in recorded params_summary, or returned time axis last value != requested window (tolerance 1e-9 s), or non-monotone/non-finite time -> record negative result and stop.",
+    "Source model SHA-256 before/after must remain 8b416f4b...e78b7; temp copy hash and cleanup manifest must be recorded; otherwise stop and report.",
+    "Returned waveform is labelled UNVERIFIED_LIVE_PARTIAL_WAVEFORM / PARTIAL_WINDOW_SIMULATION_UNVERIFIED; no steady-state/convergence/loss/thermal claim.",
+    "Budget cap reached or user withdraws approval -> stop; cleanup temp dir; no background or unattended runs."
+   ],
+   "planned_outputs": {
+    "run_json": "artifacts/plecs_live/llc_sim_run_partial_v018_span_1ms.json",
+    "summary_json": "artifacts/plecs_live/llc_sim_summary_partial_v018_span_1ms.json",
+    "waveform_csv": "artifacts/plecs_live/llc16k_waveforms_v018_span_1ms.csv"
+   },
+   "variant": null,
+   "research_only_label": null,
+   "command_template": "python scripts/run_plecs_llc_sim.py --allow-rpc --execute --time-span 0.001 --output-samples 1001 --plecs-timeout 120 --sim-rpc-timeout 150 --allow-extended-sim-timeout --output artifacts/plecs_live/llc_sim_run_partial_v018_span_1ms.json --long-summary-output artifacts/plecs_live/llc_sim_summary_partial_v018_span_1ms.json --long-waveform-output artifacts/plecs_live/llc16k_waveforms_v018_span_1ms.csv --long-waveform-max-bytes 150000 --quiet"
+  },
+  {
+   "id": "E4_span_2ms",
+   "strategy": "S1_BOUNDED_TIMESPAN",
+   "tier": "B",
+   "optional": true,
+   "status": "PLANNED_NOT_EXECUTED",
+   "kind": "live_rpc_bounded",
+   "requires_user_approval": true,
+   "window_s": 0.002,
+   "output_samples": 1001,
+   "output_dt_s": 2e-06,
+   "sends_timespan_field": true,
+   "predicted_simulate_s_range": [
+    23.95,
+    158.95
+   ],
+   "predicted_wall_s_range": [
+    25.098,
+    160.098
+   ],
+   "plecs_timeout_s": 240.0,
+   "sim_rpc_timeout_s": 270.0,
+   "extended_timeout_flag_required": true,
+   "wrapper_wall_cap_s": 360.0,
+   "timeout_margin_vs_worst_predicted": 1.51,
+   "socket_minus_plecs_s": 30.0,
+   "max_rpc_calls": 3,
+   "max_retries": 0,
+   "max_simulate_calls": 1,
+   "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+   "temp_root": "D:/Temp/19863/opencode",
+   "temp_copy_policy": "existing script creates unique <MODEL>_PMDOS_<run_id> temp copy, verifies SHA-256, deletes temp dir and records cleanup manifest",
+   "expected_status_on_success": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+   "expected_window_classification": "PARTIAL_WINDOW_SIMULATION_UNVERIFIED",
+   "hardware_release": "NOT_RELEASED",
+   "purpose": "Optional 10x linearity check; adds no new physical regime (still t < Pdel) and can cost up to ~160 s simulate; only useful if earlier slope indicates a cheap full-window path or user wants the longest pre-drive point.",
+   "admission_rule": "Requires E1/E2/E3 returned with linear scaling; separate approval; skip by default unless budget is explicitly granted.",
+   "stop_rules": [
+    "Any XML-RPC fault/timeout (-34000 etc.) -> record real fault/elapsed, stop the series, do not add timeout or retry without new approval.",
+    "Missing SolverOpts.TimeSpan in recorded params_summary, or returned time axis last value != requested window (tolerance 1e-9 s), or non-monotone/non-finite time -> record negative result and stop.",
+    "Source model SHA-256 before/after must remain 8b416f4b...e78b7; temp copy hash and cleanup manifest must be recorded; otherwise stop and report.",
+    "Returned waveform is labelled UNVERIFIED_LIVE_PARTIAL_WAVEFORM / PARTIAL_WINDOW_SIMULATION_UNVERIFIED; no steady-state/convergence/loss/thermal claim.",
+    "Budget cap reached or user withdraws approval -> stop; cleanup temp dir; no background or unattended runs."
+   ],
+   "planned_outputs": {
+    "run_json": "artifacts/plecs_live/llc_sim_run_partial_v018_span_2ms.json",
+    "summary_json": "artifacts/plecs_live/llc_sim_summary_partial_v018_span_2ms.json",
+    "waveform_csv": "artifacts/plecs_live/llc16k_waveforms_v018_span_2ms.csv"
+   },
+   "variant": null,
+   "research_only_label": null,
+   "command_template": "python scripts/run_plecs_llc_sim.py --allow-rpc --execute --time-span 0.002 --output-samples 1001 --plecs-timeout 240 --sim-rpc-timeout 270 --allow-extended-sim-timeout --output artifacts/plecs_live/llc_sim_run_partial_v018_span_2ms.json --long-summary-output artifacts/plecs_live/llc_sim_summary_partial_v018_span_2ms.json --long-waveform-output artifacts/plecs_live/llc16k_waveforms_v018_span_2ms.csv --long-waveform-max-bytes 150000 --quiet"
+  },
+  {
+   "id": "A0_repeat_baseline",
+   "strategy": "S2_ABLATION_TEMP_COPY",
+   "tier": "S2_core",
+   "optional": false,
+   "status": "PLANNED_NOT_EXECUTED",
+   "kind": "live_rpc_bounded",
+   "requires_user_approval": true,
+   "window_s": 0.0002,
+   "output_samples": 1001,
+   "output_dt_s": 2.0000000000000002e-07,
+   "sends_timespan_field": true,
+   "predicted_simulate_s_range": [
+    15.895,
+    15.895
+   ],
+   "predicted_wall_s_range": [
+    17.043,
+    17.043
+   ],
+   "plecs_timeout_s": 45.0,
+   "sim_rpc_timeout_s": 70.0,
+   "extended_timeout_flag_required": false,
+   "wrapper_wall_cap_s": 120.0,
+   "timeout_margin_vs_worst_predicted": 2.831,
+   "socket_minus_plecs_s": 25.0,
+   "max_rpc_calls": 3,
+   "max_retries": 0,
+   "max_simulate_calls": 1,
+   "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+   "temp_root": "D:/Temp/19863/opencode",
+   "temp_copy_policy": "existing script creates unique <MODEL>_PMDOS_<run_id> temp copy, verifies SHA-256, deletes temp dir and records cleanup manifest",
+   "expected_status_on_success": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+   "expected_window_classification": "PARTIAL_WINDOW_SIMULATION_UNVERIFIED",
+   "hardware_release": "NOT_RELEASED",
+   "purpose": "Repeat the semantic-identical 0.2 ms copy (unique Name only) to measure run-to-run timing variance before interpreting any ablation.",
+   "admission_rule": "First ablation run if S2 is approved; provides repeatability reference (G6 partial).",
+   "stop_rules": [
+    "Any XML-RPC fault/timeout (-34000 etc.) -> record real fault/elapsed, stop the series, do not add timeout or retry without new approval.",
+    "Missing SolverOpts.TimeSpan in recorded params_summary, or returned time axis last value != requested window (tolerance 1e-9 s), or non-monotone/non-finite time -> record negative result and stop.",
+    "Source model SHA-256 before/after must remain 8b416f4b...e78b7; temp copy hash and cleanup manifest must be recorded; otherwise stop and report.",
+    "Returned waveform is labelled UNVERIFIED_LIVE_PARTIAL_WAVEFORM / PARTIAL_WINDOW_SIMULATION_UNVERIFIED; no steady-state/convergence/loss/thermal claim.",
+    "Budget cap reached or user withdraws approval -> stop; cleanup temp dir; no background or unattended runs.",
+    "Variant must carry source SHA-256, variant SHA-256, line-numbered unified diff and semantic-change statement before execution; otherwise do not run.",
+    "All ablation outputs are EXPLORATORY_ONLY_NOT_MODEL_VALIDATION; they cannot be cited as LLC16K model behaviour, convergence, accuracy or hardware evidence."
+   ],
+   "planned_outputs": {
+    "run_json": "artifacts/plecs_live/llc_sim_run_partial_v018_repeat_baseline.json",
+    "summary_json": "artifacts/plecs_live/llc_sim_summary_partial_v018_repeat_baseline.json",
+    "waveform_csv": "artifacts/plecs_live/llc16k_waveforms_v018_repeat_baseline.csv"
+   },
+   "variant": {
+    "code": "A0",
+    "mutation": "semantic-identical repeat: only the unique Name header/file name rename done by the existing script; no model equation/parameter change",
+    "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+    "variant_sha256": null,
+    "unified_diff": null,
+    "semantic_change_statement": "none (identical model semantics; repeatability baseline)",
+    "research_only": true,
+    "label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+    "note": "A0 needs no mutation diff; the unique-Name temp copy SHA-256 is recorded by the existing script at run time.",
+    "mutation_short": "A0 temp-copy single-variable mutation (see mutation field)"
+   },
+   "research_only_label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+   "command_template": null
+  },
+  {
+   "id": "A1_stub_cbody",
+   "strategy": "S2_ABLATION_TEMP_COPY",
+   "tier": "S2_core",
+   "optional": false,
+   "status": "PLANNED_NOT_EXECUTED",
+   "kind": "live_rpc_bounded",
+   "requires_user_approval": true,
+   "window_s": 0.0002,
+   "output_samples": 1001,
+   "output_dt_s": 2.0000000000000002e-07,
+   "sends_timespan_field": true,
+   "predicted_simulate_s_range": [
+    0.159,
+    15.895
+   ],
+   "predicted_wall_s_range": [
+    1.307,
+    17.043
+   ],
+   "plecs_timeout_s": 45.0,
+   "sim_rpc_timeout_s": 70.0,
+   "extended_timeout_flag_required": false,
+   "wrapper_wall_cap_s": 120.0,
+   "timeout_margin_vs_worst_predicted": 2.831,
+   "socket_minus_plecs_s": 25.0,
+   "max_rpc_calls": 3,
+   "max_retries": 0,
+   "max_simulate_calls": 1,
+   "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+   "temp_root": "D:/Temp/19863/opencode",
+   "temp_copy_policy": "existing script creates unique <MODEL>_PMDOS_<run_id> temp copy, verifies SHA-256, deletes temp dir and records cleanup manifest",
+   "expected_status_on_success": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+   "expected_window_classification": "PARTIAL_WINDOW_SIMULATION_UNVERIFIED",
+   "hardware_release": "NOT_RELEASED",
+   "purpose": "Bound the share of C-body computation: if runtime drops to <50% of A0, per-tick C code is a major cost; if >=80%, it is not.",
+   "admission_rule": "Requires A0 returned; same window/SolverOpts as v017.",
+   "stop_rules": [
+    "Any XML-RPC fault/timeout (-34000 etc.) -> record real fault/elapsed, stop the series, do not add timeout or retry without new approval.",
+    "Missing SolverOpts.TimeSpan in recorded params_summary, or returned time axis last value != requested window (tolerance 1e-9 s), or non-monotone/non-finite time -> record negative result and stop.",
+    "Source model SHA-256 before/after must remain 8b416f4b...e78b7; temp copy hash and cleanup manifest must be recorded; otherwise stop and report.",
+    "Returned waveform is labelled UNVERIFIED_LIVE_PARTIAL_WAVEFORM / PARTIAL_WINDOW_SIMULATION_UNVERIFIED; no steady-state/convergence/loss/thermal claim.",
+    "Budget cap reached or user withdraws approval -> stop; cleanup temp dir; no background or unattended runs.",
+    "Variant must carry source SHA-256, variant SHA-256, line-numbered unified diff and semantic-change statement before execution; otherwise do not run.",
+    "All ablation outputs are EXPLORATORY_ONLY_NOT_MODEL_VALIDATION; they cannot be cited as LLC16K model behaviour, convergence, accuracy or hardware evidence."
+   ],
+   "planned_outputs": {
+    "run_json": "artifacts/plecs_live/llc_sim_run_partial_v018_stub_cbody.json",
+    "summary_json": "artifacts/plecs_live/llc_sim_summary_partial_v018_stub_cbody.json",
+    "waveform_csv": "artifacts/plecs_live/llc16k_waveforms_v018_stub_cbody.csv"
+   },
+   "variant": {
+    "code": "A1",
+    "mutation": "replace Startup_SR UpdateFcn/OutputFcn with minimal constant-output stubs; keep Ts=5e-9, NumDiscStates=125, port widths and all other bytes unchanged",
+    "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+    "variant_sha256": null,
+    "unified_diff": null,
+    "semantic_change_statement": null,
+    "research_only": true,
+    "label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+    "note": "variant_sha256 / unified_diff / semantic_change_statement are intentionally null in this plan; they MUST be filled from the actual temp-copy diff before any run (validator rejects null).",
+    "mutation_short": "A1 temp-copy single-variable mutation (see mutation field)"
+   },
+   "research_only_label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+   "command_template": null
+  },
+  {
+   "id": "A2a_tick_50ns",
+   "strategy": "S2_ABLATION_TEMP_COPY",
+   "tier": "S2_core",
+   "optional": false,
+   "status": "PLANNED_NOT_EXECUTED",
+   "kind": "live_rpc_bounded",
+   "requires_user_approval": true,
+   "window_s": 0.0002,
+   "output_samples": 1001,
+   "output_dt_s": 2.0000000000000002e-07,
+   "sends_timespan_field": true,
+   "predicted_simulate_s_range": [
+    1.5895,
+    15.895
+   ],
+   "predicted_wall_s_range": [
+    2.7375,
+    17.043
+   ],
+   "plecs_timeout_s": 30.0,
+   "sim_rpc_timeout_s": 50.0,
+   "extended_timeout_flag_required": false,
+   "wrapper_wall_cap_s": 90.0,
+   "timeout_margin_vs_worst_predicted": 1.887,
+   "socket_minus_plecs_s": 20.0,
+   "max_rpc_calls": 3,
+   "max_retries": 0,
+   "max_simulate_calls": 1,
+   "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+   "temp_root": "D:/Temp/19863/opencode",
+   "temp_copy_policy": "existing script creates unique <MODEL>_PMDOS_<run_id> temp copy, verifies SHA-256, deletes temp dir and records cleanup manifest",
+   "expected_status_on_success": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+   "expected_window_classification": "PARTIAL_WINDOW_SIMULATION_UNVERIFIED",
+   "hardware_release": "NOT_RELEASED",
+   "purpose": "Test tick-count sensitivity: tick-bound prediction 1.59-15.09 s; if >=80% of A0, tick count is not the binding cost. Semantic break: SR_off=35 ns < 50 ns tick.",
+   "admission_rule": "Requires A0 and A1 reviewed; research-only.",
+   "stop_rules": [
+    "Any XML-RPC fault/timeout (-34000 etc.) -> record real fault/elapsed, stop the series, do not add timeout or retry without new approval.",
+    "Missing SolverOpts.TimeSpan in recorded params_summary, or returned time axis last value != requested window (tolerance 1e-9 s), or non-monotone/non-finite time -> record negative result and stop.",
+    "Source model SHA-256 before/after must remain 8b416f4b...e78b7; temp copy hash and cleanup manifest must be recorded; otherwise stop and report.",
+    "Returned waveform is labelled UNVERIFIED_LIVE_PARTIAL_WAVEFORM / PARTIAL_WINDOW_SIMULATION_UNVERIFIED; no steady-state/convergence/loss/thermal claim.",
+    "Budget cap reached or user withdraws approval -> stop; cleanup temp dir; no background or unattended runs.",
+    "Variant must carry source SHA-256, variant SHA-256, line-numbered unified diff and semantic-change statement before execution; otherwise do not run.",
+    "All ablation outputs are EXPLORATORY_ONLY_NOT_MODEL_VALIDATION; they cannot be cited as LLC16K model behaviour, convergence, accuracy or hardware evidence."
+   ],
+   "planned_outputs": {
+    "run_json": "artifacts/plecs_live/llc_sim_run_partial_v018_tick_50ns.json",
+    "summary_json": "artifacts/plecs_live/llc_sim_summary_partial_v018_tick_50ns.json",
+    "waveform_csv": "artifacts/plecs_live/llc16k_waveforms_v018_tick_50ns.csv"
+   },
+   "variant": {
+    "code": "A2a",
+    "mutation": "only T_tick 5e-9 -> 5e-8 in InitializationCommands (10x coarser discrete tick); all other bytes unchanged",
+    "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+    "variant_sha256": null,
+    "unified_diff": null,
+    "semantic_change_statement": null,
+    "research_only": true,
+    "label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+    "note": "variant_sha256 / unified_diff / semantic_change_statement are intentionally null in this plan; they MUST be filled from the actual temp-copy diff before any run (validator rejects null).",
+    "mutation_short": "A2a temp-copy single-variable mutation (see mutation field)"
+   },
+   "research_only_label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+   "command_template": null
+  },
+  {
+   "id": "A2b_tick_500ns",
+   "strategy": "S2_ABLATION_TEMP_COPY",
+   "tier": "S2_optional",
+   "optional": true,
+   "status": "PLANNED_NOT_EXECUTED",
+   "kind": "live_rpc_bounded",
+   "requires_user_approval": true,
+   "window_s": 0.0002,
+   "output_samples": 1001,
+   "output_dt_s": 2.0000000000000002e-07,
+   "sends_timespan_field": true,
+   "predicted_simulate_s_range": [
+    0.15895,
+    15.895
+   ],
+   "predicted_wall_s_range": [
+    1.3069,
+    17.043
+   ],
+   "plecs_timeout_s": 30.0,
+   "sim_rpc_timeout_s": 50.0,
+   "extended_timeout_flag_required": false,
+   "wrapper_wall_cap_s": 90.0,
+   "timeout_margin_vs_worst_predicted": 1.887,
+   "socket_minus_plecs_s": 20.0,
+   "max_rpc_calls": 3,
+   "max_retries": 0,
+   "max_simulate_calls": 1,
+   "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+   "temp_root": "D:/Temp/19863/opencode",
+   "temp_copy_policy": "existing script creates unique <MODEL>_PMDOS_<run_id> temp copy, verifies SHA-256, deletes temp dir and records cleanup manifest",
+   "expected_status_on_success": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+   "expected_window_classification": "PARTIAL_WINDOW_SIMULATION_UNVERIFIED",
+   "hardware_release": "NOT_RELEASED",
+   "purpose": "Optional 100x tick scaling; only useful if A2a reduced runtime materially (confirms tick-proportional trend). Severely breaks all sub-us timing semantics.",
+   "admission_rule": "Only if A2a time <= 0.35*A0 or user explicitly requests; separate approval.",
+   "stop_rules": [
+    "Any XML-RPC fault/timeout (-34000 etc.) -> record real fault/elapsed, stop the series, do not add timeout or retry without new approval.",
+    "Missing SolverOpts.TimeSpan in recorded params_summary, or returned time axis last value != requested window (tolerance 1e-9 s), or non-monotone/non-finite time -> record negative result and stop.",
+    "Source model SHA-256 before/after must remain 8b416f4b...e78b7; temp copy hash and cleanup manifest must be recorded; otherwise stop and report.",
+    "Returned waveform is labelled UNVERIFIED_LIVE_PARTIAL_WAVEFORM / PARTIAL_WINDOW_SIMULATION_UNVERIFIED; no steady-state/convergence/loss/thermal claim.",
+    "Budget cap reached or user withdraws approval -> stop; cleanup temp dir; no background or unattended runs.",
+    "Variant must carry source SHA-256, variant SHA-256, line-numbered unified diff and semantic-change statement before execution; otherwise do not run.",
+    "All ablation outputs are EXPLORATORY_ONLY_NOT_MODEL_VALIDATION; they cannot be cited as LLC16K model behaviour, convergence, accuracy or hardware evidence."
+   ],
+   "planned_outputs": {
+    "run_json": "artifacts/plecs_live/llc_sim_run_partial_v018_tick_500ns.json",
+    "summary_json": "artifacts/plecs_live/llc_sim_summary_partial_v018_tick_500ns.json",
+    "waveform_csv": "artifacts/plecs_live/llc16k_waveforms_v018_tick_500ns.csv"
+   },
+   "variant": {
+    "code": "A2b",
+    "mutation": "only T_tick 5e-9 -> 5e-7 (100x coarser discrete tick)",
+    "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+    "variant_sha256": null,
+    "unified_diff": null,
+    "semantic_change_statement": null,
+    "research_only": true,
+    "label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+    "note": "variant_sha256 / unified_diff / semantic_change_statement are intentionally null in this plan; they MUST be filled from the actual temp-copy diff before any run (validator rejects null).",
+    "mutation_short": "A2b temp-copy single-variable mutation (see mutation field)"
+   },
+   "research_only_label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+   "command_template": null
+  },
+  {
+   "id": "A3a_maxstep_2us",
+   "strategy": "S2_ABLATION_TEMP_COPY",
+   "tier": "S2_core",
+   "optional": false,
+   "status": "PLANNED_NOT_EXECUTED",
+   "kind": "live_rpc_bounded",
+   "requires_user_approval": true,
+   "window_s": 0.0002,
+   "output_samples": 1001,
+   "output_dt_s": 2.0000000000000002e-07,
+   "sends_timespan_field": true,
+   "predicted_simulate_s_range": [
+    1.5895,
+    15.895
+   ],
+   "predicted_wall_s_range": [
+    2.7375,
+    17.043
+   ],
+   "plecs_timeout_s": 45.0,
+   "sim_rpc_timeout_s": 70.0,
+   "extended_timeout_flag_required": false,
+   "wrapper_wall_cap_s": 120.0,
+   "timeout_margin_vs_worst_predicted": 2.831,
+   "socket_minus_plecs_s": 25.0,
+   "max_rpc_calls": 3,
+   "max_retries": 0,
+   "max_simulate_calls": 1,
+   "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+   "temp_root": "D:/Temp/19863/opencode",
+   "temp_copy_policy": "existing script creates unique <MODEL>_PMDOS_<run_id> temp copy, verifies SHA-256, deletes temp dir and records cleanup manifest",
+   "expected_status_on_success": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+   "expected_window_classification": "PARTIAL_WINDOW_SIMULATION_UNVERIFIED",
+   "hardware_release": "NOT_RELEASED",
+   "purpose": "Test MaxStep/step-count sensitivity: step-bound prediction 1.59-15.09 s; if >=80% of A0, the MaxStep cap is not binding (discrete sync/other overhead dominates).",
+   "admission_rule": "Requires A0 and A1 reviewed; research-only.",
+   "stop_rules": [
+    "Any XML-RPC fault/timeout (-34000 etc.) -> record real fault/elapsed, stop the series, do not add timeout or retry without new approval.",
+    "Missing SolverOpts.TimeSpan in recorded params_summary, or returned time axis last value != requested window (tolerance 1e-9 s), or non-monotone/non-finite time -> record negative result and stop.",
+    "Source model SHA-256 before/after must remain 8b416f4b...e78b7; temp copy hash and cleanup manifest must be recorded; otherwise stop and report.",
+    "Returned waveform is labelled UNVERIFIED_LIVE_PARTIAL_WAVEFORM / PARTIAL_WINDOW_SIMULATION_UNVERIFIED; no steady-state/convergence/loss/thermal claim.",
+    "Budget cap reached or user withdraws approval -> stop; cleanup temp dir; no background or unattended runs.",
+    "Variant must carry source SHA-256, variant SHA-256, line-numbered unified diff and semantic-change statement before execution; otherwise do not run.",
+    "All ablation outputs are EXPLORATORY_ONLY_NOT_MODEL_VALIDATION; they cannot be cited as LLC16K model behaviour, convergence, accuracy or hardware evidence."
+   ],
+   "planned_outputs": {
+    "run_json": "artifacts/plecs_live/llc_sim_run_partial_v018_maxstep_2us.json",
+    "summary_json": "artifacts/plecs_live/llc_sim_summary_partial_v018_maxstep_2us.json",
+    "waveform_csv": "artifacts/plecs_live/llc16k_waveforms_v018_maxstep_2us.csv"
+   },
+   "variant": {
+    "code": "A3a",
+    "mutation": "only header MaxStep 2.0e-7 -> 2.0e-6 (10x larger cap); T_tick stays 5e-9",
+    "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+    "variant_sha256": null,
+    "unified_diff": null,
+    "semantic_change_statement": null,
+    "research_only": true,
+    "label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+    "note": "variant_sha256 / unified_diff / semantic_change_statement are intentionally null in this plan; they MUST be filled from the actual temp-copy diff before any run (validator rejects null).",
+    "mutation_short": "A3a temp-copy single-variable mutation (see mutation field)"
+   },
+   "research_only_label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+   "command_template": null
+  },
+  {
+   "id": "A3b_maxstep_20us",
+   "strategy": "S2_ABLATION_TEMP_COPY",
+   "tier": "S2_optional",
+   "optional": true,
+   "status": "PLANNED_NOT_EXECUTED",
+   "kind": "live_rpc_bounded",
+   "requires_user_approval": true,
+   "window_s": 0.0002,
+   "output_samples": 1001,
+   "output_dt_s": 2.0000000000000002e-07,
+   "sends_timespan_field": true,
+   "predicted_simulate_s_range": [
+    0.15895,
+    15.895
+   ],
+   "predicted_wall_s_range": [
+    1.3069,
+    17.043
+   ],
+   "plecs_timeout_s": 45.0,
+   "sim_rpc_timeout_s": 70.0,
+   "extended_timeout_flag_required": false,
+   "wrapper_wall_cap_s": 120.0,
+   "timeout_margin_vs_worst_predicted": 2.831,
+   "socket_minus_plecs_s": 25.0,
+   "max_rpc_calls": 3,
+   "max_retries": 0,
+   "max_simulate_calls": 1,
+   "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+   "temp_root": "D:/Temp/19863/opencode",
+   "temp_copy_policy": "existing script creates unique <MODEL>_PMDOS_<run_id> temp copy, verifies SHA-256, deletes temp dir and records cleanup manifest",
+   "expected_status_on_success": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+   "expected_window_classification": "PARTIAL_WINDOW_SIMULATION_UNVERIFIED",
+   "hardware_release": "NOT_RELEASED",
+   "purpose": "Optional 100x MaxStep relaxation; only useful if A3a reduced runtime materially. Still pre-drive window; cost calibration only.",
+   "admission_rule": "Only if A3a time <= 0.35*A0 or user explicitly requests; separate approval.",
+   "stop_rules": [
+    "Any XML-RPC fault/timeout (-34000 etc.) -> record real fault/elapsed, stop the series, do not add timeout or retry without new approval.",
+    "Missing SolverOpts.TimeSpan in recorded params_summary, or returned time axis last value != requested window (tolerance 1e-9 s), or non-monotone/non-finite time -> record negative result and stop.",
+    "Source model SHA-256 before/after must remain 8b416f4b...e78b7; temp copy hash and cleanup manifest must be recorded; otherwise stop and report.",
+    "Returned waveform is labelled UNVERIFIED_LIVE_PARTIAL_WAVEFORM / PARTIAL_WINDOW_SIMULATION_UNVERIFIED; no steady-state/convergence/loss/thermal claim.",
+    "Budget cap reached or user withdraws approval -> stop; cleanup temp dir; no background or unattended runs.",
+    "Variant must carry source SHA-256, variant SHA-256, line-numbered unified diff and semantic-change statement before execution; otherwise do not run.",
+    "All ablation outputs are EXPLORATORY_ONLY_NOT_MODEL_VALIDATION; they cannot be cited as LLC16K model behaviour, convergence, accuracy or hardware evidence."
+   ],
+   "planned_outputs": {
+    "run_json": "artifacts/plecs_live/llc_sim_run_partial_v018_maxstep_20us.json",
+    "summary_json": "artifacts/plecs_live/llc_sim_summary_partial_v018_maxstep_20us.json",
+    "waveform_csv": "artifacts/plecs_live/llc16k_waveforms_v018_maxstep_20us.csv"
+   },
+   "variant": {
+    "code": "A3b",
+    "mutation": "only header MaxStep 2.0e-7 -> 2.0e-5 (100x larger cap; exceeds nominal switching period)",
+    "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+    "variant_sha256": null,
+    "unified_diff": null,
+    "semantic_change_statement": null,
+    "research_only": true,
+    "label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+    "note": "variant_sha256 / unified_diff / semantic_change_statement are intentionally null in this plan; they MUST be filled from the actual temp-copy diff before any run (validator rejects null).",
+    "mutation_short": "A3b temp-copy single-variable mutation (see mutation field)"
+   },
+   "research_only_label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+   "command_template": null
+  },
+  {
+   "id": "A3c_reltol_1e4",
+   "strategy": "S2_ABLATION_TEMP_COPY",
+   "tier": "S2_optional",
+   "optional": true,
+   "status": "PLANNED_NOT_EXECUTED",
+   "kind": "live_rpc_bounded",
+   "requires_user_approval": true,
+   "window_s": 0.0002,
+   "output_samples": 1001,
+   "output_dt_s": 2.0000000000000002e-07,
+   "sends_timespan_field": true,
+   "predicted_simulate_s_range": [
+    0.5,
+    15.895
+   ],
+   "predicted_wall_s_range": [
+    1.648,
+    17.043
+   ],
+   "plecs_timeout_s": 45.0,
+   "sim_rpc_timeout_s": 70.0,
+   "extended_timeout_flag_required": false,
+   "wrapper_wall_cap_s": 120.0,
+   "timeout_margin_vs_worst_predicted": 2.831,
+   "socket_minus_plecs_s": 25.0,
+   "max_rpc_calls": 3,
+   "max_retries": 0,
+   "max_simulate_calls": 1,
+   "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+   "temp_root": "D:/Temp/19863/opencode",
+   "temp_copy_policy": "existing script creates unique <MODEL>_PMDOS_<run_id> temp copy, verifies SHA-256, deletes temp dir and records cleanup manifest",
+   "expected_status_on_success": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+   "expected_window_classification": "PARTIAL_WINDOW_SIMULATION_UNVERIFIED",
+   "hardware_release": "NOT_RELEASED",
+   "purpose": "Optional check whether local error control (rather than MaxStep cap) limits step size. Effect unknown a priori; looser RelTol changes accuracy.",
+   "admission_rule": "Only if A3a indicates step-bound behaviour or user explicitly requests; separate approval.",
+   "stop_rules": [
+    "Any XML-RPC fault/timeout (-34000 etc.) -> record real fault/elapsed, stop the series, do not add timeout or retry without new approval.",
+    "Missing SolverOpts.TimeSpan in recorded params_summary, or returned time axis last value != requested window (tolerance 1e-9 s), or non-monotone/non-finite time -> record negative result and stop.",
+    "Source model SHA-256 before/after must remain 8b416f4b...e78b7; temp copy hash and cleanup manifest must be recorded; otherwise stop and report.",
+    "Returned waveform is labelled UNVERIFIED_LIVE_PARTIAL_WAVEFORM / PARTIAL_WINDOW_SIMULATION_UNVERIFIED; no steady-state/convergence/loss/thermal claim.",
+    "Budget cap reached or user withdraws approval -> stop; cleanup temp dir; no background or unattended runs.",
+    "Variant must carry source SHA-256, variant SHA-256, line-numbered unified diff and semantic-change statement before execution; otherwise do not run.",
+    "All ablation outputs are EXPLORATORY_ONLY_NOT_MODEL_VALIDATION; they cannot be cited as LLC16K model behaviour, convergence, accuracy or hardware evidence."
+   ],
+   "planned_outputs": {
+    "run_json": "artifacts/plecs_live/llc_sim_run_partial_v018_reltol_1e4.json",
+    "summary_json": "artifacts/plecs_live/llc_sim_summary_partial_v018_reltol_1e4.json",
+    "waveform_csv": "artifacts/plecs_live/llc16k_waveforms_v018_reltol_1e4.csv"
+   },
+   "variant": {
+    "code": "A3c",
+    "mutation": "only header RelTol 1e-6 -> 1e-4 (100x looser); MaxStep unchanged",
+    "source_model_sha256": "8b416f4b64bcb9bbd43393e3d4b0ef6827192e2fef80083dfcd754b5f41e78b7",
+    "variant_sha256": null,
+    "unified_diff": null,
+    "semantic_change_statement": null,
+    "research_only": true,
+    "label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+    "note": "variant_sha256 / unified_diff / semantic_change_statement are intentionally null in this plan; they MUST be filled from the actual temp-copy diff before any run (validator rejects null).",
+    "mutation_short": "A3c temp-copy single-variable mutation (see mutation field)"
+   },
+   "research_only_label": "EXPLORATORY_ONLY_NOT_MODEL_VALIDATION",
+   "command_template": null
+  }
+ ],
+ "budget_table": {
+  "rows": [
+   {
+    "experiment_id": "E1_span_0p1ms",
+    "strategy": "S1_BOUNDED_TIMESPAN",
+    "tier": "A",
+    "optional": false,
+    "window_s": 0.0001,
+    "output_samples": 1001,
+    "variant_code": null,
+    "predicted_simulate_s_range": [
+     7.9475,
+     15.4475
+    ],
+    "predicted_wall_s_range": [
+     9.0955,
+     16.5955
+    ],
+    "plecs_timeout_s": 45.0,
+    "sim_rpc_timeout_s": 70.0,
+    "extended_timeout_flag_required": false,
+    "wrapper_wall_cap_s": 120.0,
+    "timeout_margin_vs_worst_predicted": 2.913,
+    "max_rpc_calls": 3,
+    "max_retries": 0,
+    "requires_user_approval": true
+   },
+   {
+    "experiment_id": "E2_span_0p5ms",
+    "strategy": "S1_BOUNDED_TIMESPAN",
+    "tier": "A",
+    "optional": false,
+    "window_s": 0.0005,
+    "output_samples": 1001,
+    "variant_code": null,
+    "predicted_simulate_s_range": [
+     17.2375,
+     39.7375
+    ],
+    "predicted_wall_s_range": [
+     18.3855,
+     40.8855
+    ],
+    "plecs_timeout_s": 75.0,
+    "sim_rpc_timeout_s": 100.0,
+    "extended_timeout_flag_required": false,
+    "wrapper_wall_cap_s": 150.0,
+    "timeout_margin_vs_worst_predicted": 1.887,
+    "max_rpc_calls": 3,
+    "max_retries": 0,
+    "requires_user_approval": true
+   },
+   {
+    "experiment_id": "E3_span_1ms",
+    "strategy": "S1_BOUNDED_TIMESPAN",
+    "tier": "B",
+    "optional": false,
+    "window_s": 0.001,
+    "output_samples": 1001,
+    "variant_code": null,
+    "predicted_simulate_s_range": [
+     19.475,
+     79.475
+    ],
+    "predicted_wall_s_range": [
+     20.623,
+     80.623
+    ],
+    "plecs_timeout_s": 120.0,
+    "sim_rpc_timeout_s": 150.0,
+    "extended_timeout_flag_required": true,
+    "wrapper_wall_cap_s": 210.0,
+    "timeout_margin_vs_worst_predicted": 1.51,
+    "max_rpc_calls": 3,
+    "max_retries": 0,
+    "requires_user_approval": true
+   },
+   {
+    "experiment_id": "E4_span_2ms",
+    "strategy": "S1_BOUNDED_TIMESPAN",
+    "tier": "B",
+    "optional": true,
+    "window_s": 0.002,
+    "output_samples": 1001,
+    "variant_code": null,
+    "predicted_simulate_s_range": [
+     23.95,
+     158.95
+    ],
+    "predicted_wall_s_range": [
+     25.098,
+     160.098
+    ],
+    "plecs_timeout_s": 240.0,
+    "sim_rpc_timeout_s": 270.0,
+    "extended_timeout_flag_required": true,
+    "wrapper_wall_cap_s": 360.0,
+    "timeout_margin_vs_worst_predicted": 1.51,
+    "max_rpc_calls": 3,
+    "max_retries": 0,
+    "requires_user_approval": true
+   },
+   {
+    "experiment_id": "A0_repeat_baseline",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "tier": "S2_core",
+    "optional": false,
+    "window_s": 0.0002,
+    "output_samples": 1001,
+    "variant_code": "A0",
+    "predicted_simulate_s_range": [
+     15.895,
+     15.895
+    ],
+    "predicted_wall_s_range": [
+     17.043,
+     17.043
+    ],
+    "plecs_timeout_s": 45.0,
+    "sim_rpc_timeout_s": 70.0,
+    "extended_timeout_flag_required": false,
+    "wrapper_wall_cap_s": 120.0,
+    "timeout_margin_vs_worst_predicted": 2.831,
+    "max_rpc_calls": 3,
+    "max_retries": 0,
+    "requires_user_approval": true
+   },
+   {
+    "experiment_id": "A1_stub_cbody",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "tier": "S2_core",
+    "optional": false,
+    "window_s": 0.0002,
+    "output_samples": 1001,
+    "variant_code": "A1",
+    "predicted_simulate_s_range": [
+     0.159,
+     15.895
+    ],
+    "predicted_wall_s_range": [
+     1.307,
+     17.043
+    ],
+    "plecs_timeout_s": 45.0,
+    "sim_rpc_timeout_s": 70.0,
+    "extended_timeout_flag_required": false,
+    "wrapper_wall_cap_s": 120.0,
+    "timeout_margin_vs_worst_predicted": 2.831,
+    "max_rpc_calls": 3,
+    "max_retries": 0,
+    "requires_user_approval": true
+   },
+   {
+    "experiment_id": "A2a_tick_50ns",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "tier": "S2_core",
+    "optional": false,
+    "window_s": 0.0002,
+    "output_samples": 1001,
+    "variant_code": "A2a",
+    "predicted_simulate_s_range": [
+     1.5895,
+     15.895
+    ],
+    "predicted_wall_s_range": [
+     2.7375,
+     17.043
+    ],
+    "plecs_timeout_s": 30.0,
+    "sim_rpc_timeout_s": 50.0,
+    "extended_timeout_flag_required": false,
+    "wrapper_wall_cap_s": 90.0,
+    "timeout_margin_vs_worst_predicted": 1.887,
+    "max_rpc_calls": 3,
+    "max_retries": 0,
+    "requires_user_approval": true
+   },
+   {
+    "experiment_id": "A2b_tick_500ns",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "tier": "S2_optional",
+    "optional": true,
+    "window_s": 0.0002,
+    "output_samples": 1001,
+    "variant_code": "A2b",
+    "predicted_simulate_s_range": [
+     0.15895,
+     15.895
+    ],
+    "predicted_wall_s_range": [
+     1.3069,
+     17.043
+    ],
+    "plecs_timeout_s": 30.0,
+    "sim_rpc_timeout_s": 50.0,
+    "extended_timeout_flag_required": false,
+    "wrapper_wall_cap_s": 90.0,
+    "timeout_margin_vs_worst_predicted": 1.887,
+    "max_rpc_calls": 3,
+    "max_retries": 0,
+    "requires_user_approval": true
+   },
+   {
+    "experiment_id": "A3a_maxstep_2us",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "tier": "S2_core",
+    "optional": false,
+    "window_s": 0.0002,
+    "output_samples": 1001,
+    "variant_code": "A3a",
+    "predicted_simulate_s_range": [
+     1.5895,
+     15.895
+    ],
+    "predicted_wall_s_range": [
+     2.7375,
+     17.043
+    ],
+    "plecs_timeout_s": 45.0,
+    "sim_rpc_timeout_s": 70.0,
+    "extended_timeout_flag_required": false,
+    "wrapper_wall_cap_s": 120.0,
+    "timeout_margin_vs_worst_predicted": 2.831,
+    "max_rpc_calls": 3,
+    "max_retries": 0,
+    "requires_user_approval": true
+   },
+   {
+    "experiment_id": "A3b_maxstep_20us",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "tier": "S2_optional",
+    "optional": true,
+    "window_s": 0.0002,
+    "output_samples": 1001,
+    "variant_code": "A3b",
+    "predicted_simulate_s_range": [
+     0.15895,
+     15.895
+    ],
+    "predicted_wall_s_range": [
+     1.3069,
+     17.043
+    ],
+    "plecs_timeout_s": 45.0,
+    "sim_rpc_timeout_s": 70.0,
+    "extended_timeout_flag_required": false,
+    "wrapper_wall_cap_s": 120.0,
+    "timeout_margin_vs_worst_predicted": 2.831,
+    "max_rpc_calls": 3,
+    "max_retries": 0,
+    "requires_user_approval": true
+   },
+   {
+    "experiment_id": "A3c_reltol_1e4",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "tier": "S2_optional",
+    "optional": true,
+    "window_s": 0.0002,
+    "output_samples": 1001,
+    "variant_code": "A3c",
+    "predicted_simulate_s_range": [
+     0.5,
+     15.895
+    ],
+    "predicted_wall_s_range": [
+     1.648,
+     17.043
+    ],
+    "plecs_timeout_s": 45.0,
+    "sim_rpc_timeout_s": 70.0,
+    "extended_timeout_flag_required": false,
+    "wrapper_wall_cap_s": 120.0,
+    "timeout_margin_vs_worst_predicted": 2.831,
+    "max_rpc_calls": 3,
+    "max_retries": 0,
+    "requires_user_approval": true
+   }
+  ],
+  "totals": {
+   "S1_tier_A_E1_E2": {
+    "runs": 2,
+    "expected_simulate_sum_s_if_F0_worst": 55.185,
+    "expected_simulate_sum_s_if_F15_best": 25.185,
+    "sum_plecs_timeout_caps_s": 120.0,
+    "sum_wrapper_wall_caps_s": 270.0,
+    "max_rpc_calls": 6
+   },
+   "S1_tier_B_E3_E4_optional": {
+    "runs": 2,
+    "expected_simulate_sum_s_if_F0_worst": 238.425,
+    "expected_simulate_sum_s_if_F15_best": 43.425,
+    "sum_plecs_timeout_caps_s": 360.0,
+    "sum_wrapper_wall_caps_s": 570.0,
+    "max_rpc_calls": 6
+   },
+   "S2_core_A0_A1_A2a_A3a": {
+    "runs": 4,
+    "sum_plecs_timeout_caps_s": 165.0,
+    "sum_wrapper_wall_caps_s": 450.0,
+    "max_rpc_calls": 12
+   },
+   "S2_optional_A2b_A3b_A3c": {
+    "runs": 3,
+    "sum_plecs_timeout_caps_s": 120.0,
+    "sum_wrapper_wall_caps_s": 330.0,
+    "max_rpc_calls": 9
+   },
+   "S4_GUI_manual": {
+    "runs_max": 2,
+    "rpc_calls": 0,
+    "max_gui_wall_s_per_run": 120,
+    "max_user_time_min": 10
+   },
+   "recommended_sequence": [
+    "S1 tier A (E1 -> E2)",
+    "S4 GUI optional parallel/zero-RPC cross-check",
+    "S1 tier B only if linear and separately approved",
+    "S2 core only if bottleneck attribution needed",
+    "S3 offline work packages in parallel (no PLECS time)"
+   ]
+  }
+ },
+ "offline_dummy_preflight": {
+  "description": "Offline dummy preflight: validates planned SolverOpts shapes, timeout margins, flag gates and ablation provenance requirements without any socket, RPC, PLECS or model access.",
+  "rpc_called": false,
+  "plecs_interacted": false,
+  "records": [
+   {
+    "experiment_id": "E1_span_0p1ms",
+    "strategy": "S1_BOUNDED_TIMESPAN",
+    "dummy_status": "DUMMY_OFFLINE_NOT_EXECUTED",
+    "rpc_attempted": false,
+    "simulate_called": false,
+    "live_simulation_executed": false,
+    "solver_opts_preview": {
+     "OutputFormat": "Plain",
+     "SolverOpts": {
+      "Timeout": 45.0,
+      "TimeSpan": 0.0001,
+      "OutputTimes": "<1001 linspace points 0.0..0.0001 s>",
+      "OutputTimesOption": "specified"
+     }
+    },
+    "validator_ok_for_post_approval_execution": true,
+    "validator_violations": [],
+    "note": "Placeholder record built without any socket/RPC/PLECS call; it validates budget/audit rules only and is NOT a simulation result."
+   },
+   {
+    "experiment_id": "E2_span_0p5ms",
+    "strategy": "S1_BOUNDED_TIMESPAN",
+    "dummy_status": "DUMMY_OFFLINE_NOT_EXECUTED",
+    "rpc_attempted": false,
+    "simulate_called": false,
+    "live_simulation_executed": false,
+    "solver_opts_preview": {
+     "OutputFormat": "Plain",
+     "SolverOpts": {
+      "Timeout": 75.0,
+      "TimeSpan": 0.0005,
+      "OutputTimes": "<1001 linspace points 0.0..0.0005 s>",
+      "OutputTimesOption": "specified"
+     }
+    },
+    "validator_ok_for_post_approval_execution": true,
+    "validator_violations": [],
+    "note": "Placeholder record built without any socket/RPC/PLECS call; it validates budget/audit rules only and is NOT a simulation result."
+   },
+   {
+    "experiment_id": "E3_span_1ms",
+    "strategy": "S1_BOUNDED_TIMESPAN",
+    "dummy_status": "DUMMY_OFFLINE_NOT_EXECUTED",
+    "rpc_attempted": false,
+    "simulate_called": false,
+    "live_simulation_executed": false,
+    "solver_opts_preview": {
+     "OutputFormat": "Plain",
+     "SolverOpts": {
+      "Timeout": 120.0,
+      "TimeSpan": 0.001,
+      "OutputTimes": "<1001 linspace points 0.0..0.001 s>",
+      "OutputTimesOption": "specified"
+     }
+    },
+    "validator_ok_for_post_approval_execution": true,
+    "validator_violations": [],
+    "note": "Placeholder record built without any socket/RPC/PLECS call; it validates budget/audit rules only and is NOT a simulation result."
+   },
+   {
+    "experiment_id": "E4_span_2ms",
+    "strategy": "S1_BOUNDED_TIMESPAN",
+    "dummy_status": "DUMMY_OFFLINE_NOT_EXECUTED",
+    "rpc_attempted": false,
+    "simulate_called": false,
+    "live_simulation_executed": false,
+    "solver_opts_preview": {
+     "OutputFormat": "Plain",
+     "SolverOpts": {
+      "Timeout": 240.0,
+      "TimeSpan": 0.002,
+      "OutputTimes": "<1001 linspace points 0.0..0.002 s>",
+      "OutputTimesOption": "specified"
+     }
+    },
+    "validator_ok_for_post_approval_execution": true,
+    "validator_violations": [],
+    "note": "Placeholder record built without any socket/RPC/PLECS call; it validates budget/audit rules only and is NOT a simulation result."
+   },
+   {
+    "experiment_id": "A0_repeat_baseline",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "dummy_status": "DUMMY_OFFLINE_NOT_EXECUTED",
+    "rpc_attempted": false,
+    "simulate_called": false,
+    "live_simulation_executed": false,
+    "solver_opts_preview": {
+     "OutputFormat": "Plain",
+     "SolverOpts": {
+      "Timeout": 45.0,
+      "TimeSpan": 0.0002,
+      "OutputTimes": "<1001 linspace points 0.0..0.0002 s>",
+      "OutputTimesOption": "specified"
+     }
+    },
+    "validator_ok_for_post_approval_execution": true,
+    "validator_violations": [],
+    "note": "Placeholder record built without any socket/RPC/PLECS call; it validates budget/audit rules only and is NOT a simulation result."
+   },
+   {
+    "experiment_id": "A1_stub_cbody",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "dummy_status": "DUMMY_OFFLINE_NOT_EXECUTED",
+    "rpc_attempted": false,
+    "simulate_called": false,
+    "live_simulation_executed": false,
+    "solver_opts_preview": {
+     "OutputFormat": "Plain",
+     "SolverOpts": {
+      "Timeout": 45.0,
+      "TimeSpan": 0.0002,
+      "OutputTimes": "<1001 linspace points 0.0..0.0002 s>",
+      "OutputTimesOption": "specified"
+     }
+    },
+    "validator_ok_for_post_approval_execution": false,
+    "validator_violations": [
+     "REJECTED_MISSING_VARIANT_SHA256",
+     "REJECTED_MISSING_UNIFIED_DIFF",
+     "REJECTED_MISSING_SEMANTIC_CHANGE_STATEMENT"
+    ],
+    "note": "Placeholder record built without any socket/RPC/PLECS call; it validates budget/audit rules only and is NOT a simulation result."
+   },
+   {
+    "experiment_id": "A2a_tick_50ns",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "dummy_status": "DUMMY_OFFLINE_NOT_EXECUTED",
+    "rpc_attempted": false,
+    "simulate_called": false,
+    "live_simulation_executed": false,
+    "solver_opts_preview": {
+     "OutputFormat": "Plain",
+     "SolverOpts": {
+      "Timeout": 30.0,
+      "TimeSpan": 0.0002,
+      "OutputTimes": "<1001 linspace points 0.0..0.0002 s>",
+      "OutputTimesOption": "specified"
+     }
+    },
+    "validator_ok_for_post_approval_execution": false,
+    "validator_violations": [
+     "REJECTED_MISSING_VARIANT_SHA256",
+     "REJECTED_MISSING_UNIFIED_DIFF",
+     "REJECTED_MISSING_SEMANTIC_CHANGE_STATEMENT"
+    ],
+    "note": "Placeholder record built without any socket/RPC/PLECS call; it validates budget/audit rules only and is NOT a simulation result."
+   },
+   {
+    "experiment_id": "A2b_tick_500ns",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "dummy_status": "DUMMY_OFFLINE_NOT_EXECUTED",
+    "rpc_attempted": false,
+    "simulate_called": false,
+    "live_simulation_executed": false,
+    "solver_opts_preview": {
+     "OutputFormat": "Plain",
+     "SolverOpts": {
+      "Timeout": 30.0,
+      "TimeSpan": 0.0002,
+      "OutputTimes": "<1001 linspace points 0.0..0.0002 s>",
+      "OutputTimesOption": "specified"
+     }
+    },
+    "validator_ok_for_post_approval_execution": false,
+    "validator_violations": [
+     "REJECTED_MISSING_VARIANT_SHA256",
+     "REJECTED_MISSING_UNIFIED_DIFF",
+     "REJECTED_MISSING_SEMANTIC_CHANGE_STATEMENT"
+    ],
+    "note": "Placeholder record built without any socket/RPC/PLECS call; it validates budget/audit rules only and is NOT a simulation result."
+   },
+   {
+    "experiment_id": "A3a_maxstep_2us",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "dummy_status": "DUMMY_OFFLINE_NOT_EXECUTED",
+    "rpc_attempted": false,
+    "simulate_called": false,
+    "live_simulation_executed": false,
+    "solver_opts_preview": {
+     "OutputFormat": "Plain",
+     "SolverOpts": {
+      "Timeout": 45.0,
+      "TimeSpan": 0.0002,
+      "OutputTimes": "<1001 linspace points 0.0..0.0002 s>",
+      "OutputTimesOption": "specified"
+     }
+    },
+    "validator_ok_for_post_approval_execution": false,
+    "validator_violations": [
+     "REJECTED_MISSING_VARIANT_SHA256",
+     "REJECTED_MISSING_UNIFIED_DIFF",
+     "REJECTED_MISSING_SEMANTIC_CHANGE_STATEMENT"
+    ],
+    "note": "Placeholder record built without any socket/RPC/PLECS call; it validates budget/audit rules only and is NOT a simulation result."
+   },
+   {
+    "experiment_id": "A3b_maxstep_20us",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "dummy_status": "DUMMY_OFFLINE_NOT_EXECUTED",
+    "rpc_attempted": false,
+    "simulate_called": false,
+    "live_simulation_executed": false,
+    "solver_opts_preview": {
+     "OutputFormat": "Plain",
+     "SolverOpts": {
+      "Timeout": 45.0,
+      "TimeSpan": 0.0002,
+      "OutputTimes": "<1001 linspace points 0.0..0.0002 s>",
+      "OutputTimesOption": "specified"
+     }
+    },
+    "validator_ok_for_post_approval_execution": false,
+    "validator_violations": [
+     "REJECTED_MISSING_VARIANT_SHA256",
+     "REJECTED_MISSING_UNIFIED_DIFF",
+     "REJECTED_MISSING_SEMANTIC_CHANGE_STATEMENT"
+    ],
+    "note": "Placeholder record built without any socket/RPC/PLECS call; it validates budget/audit rules only and is NOT a simulation result."
+   },
+   {
+    "experiment_id": "A3c_reltol_1e4",
+    "strategy": "S2_ABLATION_TEMP_COPY",
+    "dummy_status": "DUMMY_OFFLINE_NOT_EXECUTED",
+    "rpc_attempted": false,
+    "simulate_called": false,
+    "live_simulation_executed": false,
+    "solver_opts_preview": {
+     "OutputFormat": "Plain",
+     "SolverOpts": {
+      "Timeout": 45.0,
+      "TimeSpan": 0.0002,
+      "OutputTimes": "<1001 linspace points 0.0..0.0002 s>",
+      "OutputTimesOption": "specified"
+     }
+    },
+    "validator_ok_for_post_approval_execution": false,
+    "validator_violations": [
+     "REJECTED_MISSING_VARIANT_SHA256",
+     "REJECTED_MISSING_UNIFIED_DIFF",
+     "REJECTED_MISSING_SEMANTIC_CHANGE_STATEMENT"
+    ],
+    "note": "Placeholder record built without any socket/RPC/PLECS call; it validates budget/audit rules only and is NOT a simulation result."
+   }
+  ],
+  "planned_count": 11,
+  "planned_passed_validation": 5,
+  "planned_failed_validation": 6,
+  "note": "S1 plans and the A0 repeat baseline are expected to pass offline policy validation; each mutation ablation (A1, A2a/A2b, A3a/A3b/A3c) is expected to FAIL until real variant_sha256, unified_diff and semantic_change_statement are filled from an actual temp-copy diff (intentional fail-closed provenance gate)."
+ },
+ "preconditions": {
+  "gates": [
+   {
+    "id": "G0_AUTHORIZATION_PROVENANCE",
+    "title": "Explicit per-run authorization, provenance and containment",
+    "required_for": [
+     "any live run",
+     "ablations",
+     "GUI observation"
+    ],
+    "requirement": [
+     "Per-experiment user approval recorded before RPC/GUI run; bounded budget and stop rules from budget table accepted.",
+     "Source model SHA-256 8b416f4b...e78b7 unchanged before/after; unique renamed temp copy; temp dir under approved temp root; cleanup manifest (path, bytes, SHA-256).",
+     "No registry/preferences edits, no PLECS start/stop/kill, no turns on user-open models, no repo commit/push; statuses/labels reported truthfully."
+    ],
+    "current_status": "SATISFIED_FOR_V018_OFFLINE_ONLY / LIVE_RUNS_NOT_APPROVED",
+    "current_evidence": [
+     "v018 script/artifacts are offline-only; v017 source unchanged and 580,293 B temp cleanup recorded"
+    ],
+    "blocking": true
+   },
+   {
+    "id": "G1_SIGNAL_MAPPING",
+    "title": "Confirmed mapping of returned signals to named physical quantities",
+    "required_for": [
+     "any physical interpretation",
+     "energy/power balance",
+     "steady-state assessment",
+     "convergence of physical metrics"
+    ],
+    "requirement": [
+     "Model-author-confirmed mapping of every returned column (currently 53 positional signal_1..signal_53) to component/probe/physical quantity and unit; no guessing by index.",
+     "Mapping verified by independent invariants: e.g. bus-ramp column must be 0 V before Bus_Td=8.522857 ms; gate columns 0 before Pdel=3.222857 ms; steady-state reference equals V_set=12.109182537414966 V."
+    ],
+    "current_status": "UNVERIFIED",
+    "current_evidence": [
+     "v017 Plain payload has no signal names; 53 columns labelled positionally.",
+     "Observed columns: 46 constant 0; [{'signal': 'signal_34', 'value': 999.0}, {'signal': 'signal_38', 'value': 999.0}]; 5 step once at sample index 1 and stay constant (no periodic switching ripple).",
+     "Unconfirmed leads only: 12+34+7=53 structural arithmetic; signal_19 end 12.109182537414966 = V_set; signal_17 start 1.55 = f_max/1e5; 999.0 matches StartFcn sentinels. Not a mapping."
+    ],
+    "how_to_satisfy": [
+     "Obtain named-signal output (e.g. PLECS output format carrying names or model-author mapping export) without guessing; or approved temp-copy named probes; store mapping artifact with checks and model-author sign-off."
+    ],
+    "blocking": true
+   },
+   {
+    "id": "G2_STARTUP_TRANSIENT_COMPLETION",
+    "title": "Startup transient actually completed and periodic steady state reached",
+    "required_for": [
+     "steady state",
+     "full-window claims",
+     "energy balance over steady cycles"
+    ],
+    "requirement": [
+     "Run covers t=0 through at least bus ramp end Bus_Td+Bus_Tr=0.108362857 s and well beyond, into a declared steady-state observation window (model Watch_step=0.471 s, Watch_steady=0.474 s).",
+     "Predeclared cycle-resolved metrics (output voltage mean/ripple, tank current envelope, SR conduction, switching period) show no monotonic drift over consecutive switching cycles within predeclared tolerance; startup sequence matches controller/SR design and model-author review."
+    ],
+    "current_status": "UNVERIFIED",
+    "current_evidence": [
+     "Only 0..0.2 ms exists; no gate drive before Pdel=3.222857 ms; bus ramp output stays 0 V until Bus_Td=8.522857 ms and reaches final at 0.108362857 s.",
+     "All planned v018 windows (0.1/0.2/0.5/1/2 ms) end before Pdel -> cannot satisfy G2; 5 ms would still be pre-bus-ramp.",
+     "Watch 0.471..0.475 s contains ~459-620 nominal cycles; 0.474..0.475 s only ~115-155 cycles (f_min..f_max) - model-author must confirm adequacy."
+    ],
+    "how_to_satisfy": [
+     "A future approved long/full-window run plus mapped signals and transient-settling analysis; model-author confirmation of Watch window adequacy."
+    ],
+    "blocking": true
+   },
+   {
+    "id": "G3_TIMESTEP_AND_SAMPLING_CONVERGENCE",
+    "title": "Step-size/tolerance convergence with adequate output sampling",
+    "required_for": [
+     "convergence claims",
+     "accuracy claims",
+     "loss/energy metrics"
+    ],
+    "requirement": [
+     "Repeat the same declared steady window with tighter settings (at minimum MaxStep 2e-7 -> 1e-7 and RelTol 1e-6 -> 1e-7; CScript Ts 5e-9 -> 2.5e-9 if feasible) and compare predeclared key metrics within predeclared tolerances (means/RMS, peaks, SR timing, switching frequency, energies/losses).",
+     "Output sampling resolves switching ripple in the comparison window (e.g. >= ~32 samples per switching period, predeclared) or a PLECS log-file export is used; OutputTimes spacing is not solver step size."
+    ],
+    "current_status": "UNVERIFIED",
+    "current_evidence": [
+     "Single run only (MaxStep 2e-7, RelTol 1e-6, Ts 5 ns); no solver accepted-step counts, no step log, no repeat/tighter setting.",
+     "Output sampling: with 1001 points over full 0.475 s, dt=475 us (~1 sample per 54-74 cycles); even script max 5000 points gives dt=95 us (~1 sample per 11-15 cycles) - full-window RPC output aliases switching and cannot resolve ripple/THD/SR timing.",
+     "Pre-drive 0.2 ms output spacing was 200 ns (1 sample per ~32-44 cycles if switching existed, but no switching observed)."
+    ],
+    "how_to_satisfy": [
+     "Tractable run path first (S1/S2), then a convergence matrix on a dense steady-state sub-window or log export; declare tolerances before runs."
+    ],
+    "blocking": true
+   },
+   {
+    "id": "G4_NUMERICAL_HEALTH",
+    "title": "Numerically clean solve (no warnings/NaN/ZC-limit/step-too-small)",
+    "required_for": [
+     "any convergence or accuracy claim",
+     "full-window acceptance"
+    ],
+    "requirement": [
+     "Returned time monotone and finite; declared coverage exact; no NaN/Inf in mapped signals; no step-size-too-small, MaxConsecutiveZCs (1000), algebraic-loop or assertion warnings/errors."
+    ],
+    "current_status": "UNVERIFIED",
+    "current_evidence": [
+     "v017: 1001 time points finite, monotone non-decreasing, 0..0.0002 s, no fault; returned step spacing 1.9999999999997776e-7..2.0000000000000486e-7 s is the OutputTimes grid, not solver steps.",
+     "PLECS solver log/warning list, accepted step counts and zero-crossing counts were not captured -> cannot claim numerical health beyond transport/parse success."
+    ],
+    "how_to_satisfy": [
+     "Capture solver log/messages or extend result summary in a future approved script revision; inspect warnings for a switching-active run."
+    ],
+    "blocking": true
+   },
+   {
+    "id": "G5_ENERGY_POWER_BALANCE",
+    "title": "Energy/power balance closes on mapped signals over integer steady cycles",
+    "required_for": [
+     "energy/loss/efficiency claims",
+     "physical validation"
+    ],
+    "requirement": [
+     "Using G1-confirmed voltage/current pairs, integrate v*i over an integer number of steady-state cycles (trapezoidal with declared sampling density); compare input energy with output energy plus every modeled loss term (ESR, Rds(on), diode, snubber, transformer/other modeled losses) within a predeclared tolerance of input power.",
+     "Report residual and omitted loss paths explicitly; no unmodeled loss may be silently absorbed."
+    ],
+    "current_status": "UNVERIFIED",
+    "current_evidence": [
+     "v017 validation_flags.energy_balance_checked=false; no mapped v/i pair; no loss integration; no switching cycles observed."
+    ],
+    "how_to_satisfy": [
+     "After G1/G2/G3/G4; use planarmag.solvers.plecs.waveform_analysis offline helpers only as calculation tools, not as evidence of convergence."
+    ],
+    "blocking": true
+   },
+   {
+    "id": "G6_REPEATABILITY",
+    "title": "Repeatability of runs and metrics",
+    "required_for": [
+     "all quantitative claims",
+     "timing extrapolations"
+    ],
+    "requirement": [
+     "Repeat the same run/model/settings at least twice; key metrics agree within predeclared tolerance; timing variance recorded (used to interpret timing ablations).",
+     "Source/temp hashes and settings identical across repeats; any nondeterminism explained."
+    ],
+    "current_status": "UNVERIFIED",
+    "current_evidence": [
+     "v017 is a single 0.2 ms run; no repeat exists; run-to-run timing noise unknown (planned A0 repeat baseline under S2)."
+    ],
+    "how_to_satisfy": [
+     "A0 repeat (S2) or repeat of one S1 window with separate approval; future full-window repeats."
+    ],
+    "blocking": true
+   },
+   {
+    "id": "G7_PHYSICAL_AND_MODEL_AUTHOR_REVIEW",
+    "title": "Physical plausibility, tier-separated comparison and model-author sign-off",
+    "required_for": [
+     "any statement of physical validation",
+     "design decisions"
+    ],
+    "requirement": [
+     "Startup sequence (UVLO, soft start, gate pulses at Pdel+dead-time, SR timing, protection latches) matches Startup_SR design and model-author expectation.",
+     "Comparison to L0 FHA/analytical or L4 bench measurement is explicitly tiered and scoped; model author signs off on scope/limitations and Watch-window adequacy.",
+     "Any positive result is limited to 'this model, this window, these post-checks'; hardware remains NOT_RELEASED (formal engineering review and low-energy test plan required separately)."
+    ],
+    "current_status": "UNVERIFIED",
+    "current_evidence": [
+     "No switching waveform, no mapped signals, no comparison, no model-author sign-off in v017/v018."
+    ],
+    "how_to_satisfy": [
+     "After G1-G6 on an approved switching/full run; document scope and reviewer."
+    ],
+    "blocking": true
+   },
+   {
+    "id": "G8_FULL_WINDOW_ENTRY",
+    "title": "Additional gate before attempting the full 0.475 s header window again",
+    "required_for": [
+     "any full-window request"
+    ],
+    "requirement": [
+     "S1 scaling measured at least at 0.1 ms and 0.5 ms with linearity residual within the predeclared heuristic; predicted full-window wall time from measured F_hat/slope_hat fits inside a new user-approved hard budget.",
+     "Cost bottleneck understood (A1/A2/A3) or budget explicitly accepted with bounded hard cap; no blind timeout increase.",
+     "Dense steady-state output/logging plan exists (full-window 1001 or 5000 points cannot resolve switching ripple) and G1 signal-mapping plan is defined.",
+     "Separate full-window approval checklist; success would still only open G2-G7 work, not verify steady state or convergence by itself."
+    ],
+    "current_status": "BLOCKED_UNVERIFIED",
+    "current_evidence": [
+     "Only one non-zero window (0.2 ms, 15.895 s); fixed overhead F unknown.",
+     "Under constant-overhead linear model, full window estimates 2,140.6-37,750.6 s simulate (0.595-10.486 h for F=15..0 s); finishing in <=600 s would require fixed overhead F >= 15.649 s (>=98.45% of the whole v017 simulate call).",
+     "v016 full-window 600 s attempt failed with fault -34000 and no waveforms."
+    ],
+    "how_to_satisfy": [
+     "Execute S1 tier A (with approval), interpret scaling, then decide; do not run full window in v018."
+    ],
+    "blocking": true
+   }
+  ],
+  "full_window_verdict": "NOT_READY: full 0.475 s window, steady state and convergence remain UNVERIFIED/BLOCKED; partial pre-drive windows 0.1-2 ms can never satisfy G1-G7.",
+  "conditional_gate_summary": {
+   "required_before_any_physical_interpretation": [
+    "G0",
+    "G1"
+   ],
+   "required_before_steady_state_claim": [
+    "G0",
+    "G1",
+    "G2",
+    "G4",
+    "G6",
+    "G7"
+   ],
+   "required_before_convergence_claim": [
+    "G0",
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G7"
+   ],
+   "required_before_full_window_attempt": [
+    "G0",
+    "G8"
+   ]
+  }
+ },
+ "live_approval": {
+  "per_experiment_checklist": [
+   {
+    "id": "A1",
+    "item": "Experiment ID, window T, exact CLI/command and output paths approved; planned JSON/MD/CSV paths are new and do not overwrite v015-v017 artifacts."
+   },
+   {
+    "id": "A2",
+    "item": "Explicitly authorize RPC (--allow-rpc --execute); acknowledge PLECS 4.7.5 RPC port 1080 must already be listening and is never started/stopped/killed by the agent."
+   },
+   {
+    "id": "A3",
+    "item": "Accept unique renamed temporary copy workflow: source LLC16K.plecs read-only unchanged (SHA 8b416f4b...e78b7), temp copy under D:/Temp/19863/opencode, cleanup manifest with relative path, bytes and SHA-256."
+   },
+   {
+    "id": "A4",
+    "item": "Accept budgets: exact --plecs-timeout, --sim-rpc-timeout, extended-timeout flag (only E3/E4/A-optional when listed), wrapper hard wall cap; single simulate call, zero retries, no blind timeout increase."
+   },
+   {
+    "id": "A5",
+    "item": "Accept stop rules: any fault/timeout (-34000 etc.), missing TimeSpan field, time-axis mismatch/NaN/non-monotonic, source hash drift or cleanup failure stops the series with no escalation."
+   },
+   {
+    "id": "A6",
+    "item": "Accept status labels: UNVERIFIED_LIVE_PARTIAL_WAVEFORM / PARTIAL_WINDOW_SIMULATION_UNVERIFIED; no steady-state, convergence, loss, thermal, stress, accuracy or hardware-release claim; hardware NOT_RELEASED."
+   },
+   {
+    "id": "A7",
+    "item": "For S2 ablations only: approve temp-copy mutations with recorded source SHA-256, variant SHA-256, line-numbered unified diff, semantic-change statement; accept EXPLORATORY_ONLY_NOT_MODEL_VALIDATION and zero model-validation value."
+   },
+   {
+    "id": "A8",
+    "item": "For S4 GUI only: user performs manual run and timing records; agent never operates GUI or processes; <=120 s per run, <=10 min user time, zero RPC, no source save."
+   },
+   {
+    "id": "A9",
+    "item": "Post-run audit accepted: inspect rpc_calls params_summary SolverOpts.TimeSpan, elapsed/wall, time grid, counts, cleanup manifest; record actual budget consumed."
+   }
+  ],
+  "batch_approval_policy": {
+   "S1_tier_A": "Approve E1 and E2 as one bounded batch (max 6 RPC calls, PLECS timeout caps 45+75 s, wrapper caps 120+150 s). Review E1 before running E2 in the same approved batch.",
+   "S1_tier_B": "Separate approval after tier A: E3 and (optional) E4; both need --allow-extended-sim-timeout; E4 skipped unless explicitly granted.",
+   "S2_core": "Separate approval after tier A review (or concurrently if user accepts research-only mutations): A0, A1, A2a, A3a (max 12 RPC calls, caps 165 s PLECS / 450 s wrapper).",
+   "S2_optional": "Separate approval per optional variant based on A0/A2a/A3a outcomes.",
+   "S4_GUI": "User manual, zero RPC; independent of RPC approvals.",
+   "S3_offline": "No PLECS time; requires approval for new files/tools and model-author review; no source model edits."
+  },
+  "prohibitions": [
+   "No RPC, model copy or live run is performed by the v018 offline artifact itself.",
+   "No modification of source LLC16K.plecs or sibling files; no registry/preferences changes; no PLECS launch/termination/signaling; no interaction with user-open models.",
+   "No git commit/push; no overwriting old artifacts (v015/v016/v017) or main DB; no absolute host username paths in new artifacts.",
+   "No hardware, manufacturing, loss, thermal, stress, insulation or design-release claims; hardware stays NOT_RELEASED."
+  ]
+ },
+ "limitations": [
+  "Only one non-zero window (0.2 ms, 15.895 s simulate) has been observed; fixed overhead F and marginal slope cannot be separated from one point; linearity beyond 0.2 ms is unverified.",
+  "F scenarios 0/2/5/10/15 s are illustrative; F is bounded only by [0, 15.895) s. The 0.475 s estimate range 0.595-10.486 h depends entirely on F and on constant per-tick/step cost.",
+  "Switching-active regime (t > Pdel=3.222857 ms) has never been simulated; switching/event overhead may be higher per unit time than the pre-drive regime, so extrapolations there are optimistic lower-bound scenarios.",
+  "53 returned columns are unmapped; observed quiescent signals cannot be interpreted physically; amplitude/units unknown.",
+  "PLECS 4.7.5 internal scheduler semantics (whether continuous solver steps align with discrete ticks; enum meanings of SyncFixedStepTasks=2, UseSingleCommonBaseRate=2, etc.) and continuous state dimension are unknown.",
+  "Timeout budgets use a 1.5x margin over the F=0 worst-case linear estimate; host load or nonlinear solver cost can still exhaust them; stop rules handle such faults without retry.",
+  "Ablation predictions assume one-variable edits take effect without cache/compile artifacts; actual diff/compile/cleanup behavior is unverified; ablations have no model-validation value.",
+  "Output-sampling alias analysis uses parameter-bound nominal frequencies; even the script maximum of 5000 output points over 0.475 s gives only ~1 sample per 11-15 switching cycles, so full-window ripple/convergence metrics need a dense sub-window or log export; actual switching frequency and sampling needs are unverified until a switching-active waveform is mapped.",
+  "All S3 reduced-order/block work requires new files, external inputs (C compiler, netlist/eigen assumptions, model-author sign-off) that are not present in v018; nothing in S3 is a substitute for LLC16K PLECS validation.",
+  "Hardware remains NOT_RELEASED; no loss, thermal, stress, insulation or design-release conclusion is possible from this artifact."
+ ]
+}

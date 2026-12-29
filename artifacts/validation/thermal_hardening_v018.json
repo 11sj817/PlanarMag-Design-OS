@@ -1,0 +1,603 @@
+{
+  "schema_version": "1.0",
+  "artifact": "artifacts/validation/thermal_hardening_v018.json",
+  "release": "V0.1.8",
+  "generated_on": "2026-12-29",
+  "generated_by": "V0.1.8 hardening validation script (temporary, outside repo) executing unittest and hashing owned files; no solver/DB/git operations",
+  "status": "VERIFIED_SOFTWARE_BOUNDARY_HARDENING",
+  "software_checks_passed": true,
+  "hardware_status": "NOT_RELEASED",
+  "scope": "L0 analytical thermal.py / thermal_dynamic.py boundary hardening: absolute temperature, singular/non-finite/overflow/underflow, sequence/segment/via-count limits, old-test and old-artifact compatibility. Not physical/thermal design validation.",
+  "modules": {
+    "thermal": {
+      "path": "src/planarmag/analytical/thermal.py",
+      "functions_covered": [
+        "plane_wall_thermal_resistance",
+        "rectangular_pillar_thermal_resistance",
+        "cylindrical_radial_thermal_resistance",
+        "via_barrel_thermal_resistance",
+        "via_sleeve_thermal_resistance",
+        "thermal_resistance_series",
+        "thermal_resistance_parallel",
+        "thermal_conductance_w_per_k",
+        "temperature_rise_k",
+        "power_from_temperature_rise",
+        "thermal_resistance_from_temperature_rise",
+        "thermal_conductivity_from_resistance",
+        "area_from_thermal_resistance",
+        "solve_thermal_network_1d"
+      ]
+    },
+    "thermal_dynamic": {
+      "path": "src/planarmag/analytical/thermal_dynamic.py",
+      "functions_covered": [
+        "thermal_time_constant_s",
+        "steady_state_temperature_rise_k",
+        "step_response_temperature_rise_k",
+        "step_response_temperature_k",
+        "time_to_temperature_rise_fraction_s",
+        "time_to_temperature_rise_k",
+        "half_life_s",
+        "pulse_energy_j",
+        "pulse_temperature_rise_k",
+        "simulate_piecewise_constant_power",
+        "piecewise_power_temperature_rise_k",
+        "via_array_thermal_resistance",
+        "series_parallel_thermal_resistance"
+      ]
+    }
+  },
+  "files": {
+    "owned_changed_or_new": [
+      {
+        "path": "src/planarmag/analytical/thermal.py",
+        "size_bytes": 37174,
+        "lines": 830,
+        "sha256": "accc75b7fa1f964b9ccf2a957a83f8dae1a5486b05fb3cd4fb20e62a77820b53"
+      },
+      {
+        "path": "src/planarmag/analytical/thermal_dynamic.py",
+        "size_bytes": 35985,
+        "lines": 839,
+        "sha256": "8c504c5a0d56276699eb5e7d6507abf5b2b353f743e8c05550ecef04f5678a89"
+      },
+      {
+        "path": "tests/test_thermal_hardening_v018.py",
+        "size_bytes": 28987,
+        "lines": 506,
+        "sha256": "4cd6823e203caf6c38443f415b121f49b4bb71c1811fc58f066493e1a671fce6"
+      }
+    ],
+    "read_only_reference": [
+      {
+        "path": "artifacts/analytical/thermal_examples_v016.json",
+        "size_bytes": 33309,
+        "lines": 590,
+        "sha256": "7281cfb117f844d0d9d2c8e28af0941ea73e2ae5af32abb4470d51463045dfcd"
+      },
+      {
+        "path": "artifacts/analytical/thermal_examples_v016.md",
+        "size_bytes": 23351,
+        "lines": 210,
+        "sha256": "b88ad321b051f6047347b55425a88fa2aa3886c968cf75f46e506fc8625b45b4"
+      },
+      {
+        "path": "artifacts/analytical/thermal_dynamic_examples_v017.json",
+        "size_bytes": 35109,
+        "lines": 568,
+        "sha256": "09c71768f232b81acde4e184872cc4372247d218e9cce8532b49c147e401aa32"
+      },
+      {
+        "path": "artifacts/analytical/thermal_dynamic_examples_v017.md",
+        "size_bytes": 25336,
+        "lines": 220,
+        "sha256": "dee06a432fd8ed8ce9028c0b5224ddeb7b20c14cdd720440ba006e438e4098d9"
+      },
+      {
+        "path": "tests/test_thermal.py",
+        "size_bytes": 64292,
+        "lines": 1183,
+        "sha256": "f1afd064816640567e5f2b54f3f82ec4d2a547cf44c86d3b9f3b1d9ee38fc849"
+      },
+      {
+        "path": "tests/test_thermal_dynamic_v017.py",
+        "size_bytes": 85441,
+        "lines": 1607,
+        "sha256": "7e2ad23a352dd8af183624104f3d4e368b54eefb3aab39b7664e186430feb921"
+      }
+    ]
+  },
+  "fixes": [
+    {
+      "id": "TH-01",
+      "file": "src/planarmag/analytical/thermal.py",
+      "item": "Fixed-temperature absolute Kelvin boundary validation",
+      "previous_behavior": "solve_thermal_network_1d validated fixed temperatures only as finite; 0 K and negative absolute temperatures (e.g. -10 K) were accepted.",
+      "hardened_behavior": "Fixed boundary temperatures must be finite and strictly > 0 K via _require_absolute_temperature_k; 0, negative, NaN, Inf, bool, str and None raise ValueError (including all-fixed networks).",
+      "tests": [
+        "TestThermalHardening.test_fixed_absolute_temperature_must_be_positive_kelvin"
+      ]
+    },
+    {
+      "id": "TH-02",
+      "file": "src/planarmag/analytical/thermal.py",
+      "item": "Solved unknown-node absolute temperature check",
+      "previous_behavior": "Unknown-node solutions (e.g. fixed 300 K with -1e6 W injection -> -999700 K) and non-positive all-fixed temperatures were returned as node_temperatures_k.",
+      "hardened_behavior": "After solving, every node temperature is checked for finiteness and strict > 0 K before branch heat flows or residuals are evaluated; non-positive/non-finite results raise ValueError.",
+      "tests": [
+        "TestThermalHardening.test_solved_unknown_temperature_must_stay_positive_kelvin"
+      ]
+    },
+    {
+      "id": "TH-03",
+      "file": "src/planarmag/analytical/thermal.py",
+      "item": "Network non-finite / overflow paths unified to ValueError",
+      "previous_behavior": "Only final solution and branch flows were checked; matrix/rhs overflow, non-finite pivots/updates, fsum overflow in total injection/boundary heat and nodal accumulation could leak or produce unclear failures.",
+      "hardened_behavior": "Matrix/rhs finiteness is checked before elimination and solve; elimination checks pivots, factors, updates and back-substitution; math.fsum overflow is caught and converted to ValueError; conductive outflow, total injection, boundary heat out, global/nodal residuals are checked finite. Only ValueError is raised for invalid/overflow networks.",
+      "tests": [
+        "TestThermalHardening.test_singular_floating_and_nonfinite_network_paths_raise_value_error"
+      ]
+    },
+    {
+      "id": "TH-04",
+      "file": "src/planarmag/analytical/thermal.py",
+      "item": "Deterministic row-equilibration fallback for stiff connected networks",
+      "previous_behavior": "A connected network with conductances spanning >~1e13 (e.g. 1e-6 and 1e6 K/W series) tripped the unscaled 1e-13*scale pivot threshold and was rejected as singular/too ill-conditioned.",
+      "hardened_behavior": "The original unscaled partial-pivoted path is attempted first and kept numerically identical for normal networks (including exact reference energy_residual_w artifact equality). If the pivot threshold is hit, one deterministic diagonal row-equilibrated retry is attempted; if the retry is still singular/ill-conditioned, non-finite or fails the existing 1e-7*flow_scale energy-balance residual, ValueError is raised. Moderate 1e12 resistance ratio test passes with balanced flows; extreme 1e24 contrast is still rejected by the residual check rather than returning unbalanced temperatures.",
+      "tests": [
+        "TestThermalHardening.test_stiff_connected_network_runs_equilibrated_fallback_with_balance",
+        "TestThermalHardening.test_original_formula_values_and_reference_network_unchanged"
+      ]
+    },
+    {
+      "id": "TH-05",
+      "file": "src/planarmag/analytical/thermal.py",
+      "item": "Sequence / node-index / huge-integer input contract",
+      "previous_behavior": "thermal_resistance_series/parallel and network power_w/edges accepted mappings by iterating keys; node indices rejected NumPy integers; huge Python ints could raise OverflowError from float conversion.",
+      "hardened_behavior": "Mappings are rejected wherever numeric sequences are required; node indices and n_nodes accept Integral values (e.g. numpy.int64) while still rejecting bool/float/str; huge integers overflowing float conversion raise ValueError via _require_finite. Normal formula functions and all 5 conductivity defaults-free signatures remain unchanged.",
+      "tests": [
+        "TestThermalHardening.test_mapping_inputs_are_rejected_where_sequences_are_required",
+        "TestThermalHardening.test_integral_node_indices_accept_numpy_integers_when_available"
+      ]
+    },
+    {
+      "id": "TD-01",
+      "file": "src/planarmag/analytical/thermal_dynamic.py",
+      "item": "Overflow / underflow unification for R_th, C_th, power and time constants",
+      "previous_behavior": "Steady rise P*R_th could silently underflow to 0.0 for positive P and R_th; huge Python integers could raise OverflowError from float conversion; segment steady rise validation accepted 0.0 for positive power.",
+      "hardened_behavior": "_require_finite converts float-conversion OverflowError to ValueError; thermal_time_constant_s already rejects tau overflow/underflow; steady_state_temperature_rise_k and _validated_segment_steady_rise_k reject overflow and positive-power underflow to zero (zero power legitimately returns 0.0); step response rejects t/tau underflow to zero and non-finite/underflowed positive rise while t/tau overflow saturates to finite P*R_th.",
+      "tests": [
+        "TestThermalDynamicHardening.test_extreme_time_constant_and_steady_boundaries",
+        "TestThermalDynamicHardening.test_step_response_extremes_and_absolute_temperature_boundaries"
+      ]
+    },
+    {
+      "id": "TD-02",
+      "file": "src/planarmag/analytical/thermal_dynamic.py",
+      "item": "Characteristic-time, pulse-energy and pulse-response boundary hardening",
+      "previous_behavior": "Some extremes could leak non-finite values or silently return 0.0: pulse energy overflow/underflow, pulse t_on/tau underflow, and exponential tail underflow at finite time returning exactly 0.0 (contradicting the documented nonzero thermal-memory tail). Ambient > 0 K was already enforced.",
+      "hardened_behavior": "time_to_temperature_rise_fraction_s / time_to_temperature_rise_k continue to require finite positive times (overflow/underflow -> ValueError); pulse_energy_j rejects non-finite or positive-energy underflow to zero; pulse_temperature_rise_k rejects t/tau or t_on/tau underflow, non-finite/underflowing pulse-end rise, and decay underflow to exactly 0.0 at finite time (ValueError); ambient_temperature_k must be finite > 0 K and ambient+rise must stay finite positive; zero time/power still return exactly 0.0; normal values match V0.1.7 tests.",
+      "tests": [
+        "TestThermalDynamicHardening.test_characteristic_time_underflow_and_overflow_paths",
+        "TestThermalDynamicHardening.test_pulse_energy_and_pulse_response_boundaries"
+      ]
+    },
+    {
+      "id": "TD-03",
+      "file": "src/planarmag/analytical/thermal_dynamic.py",
+      "item": "Piecewise-constant power recursion overflow / underflow / numerical stability",
+      "previous_behavior": "Cumulative time overflow was rejected, but dt/tau underflow to zero silently left the rise unchanged, positive-power segment rise/energy underflow could silently become 0.0, cumulative timestamps could fail to advance (e.g. 1e20 s + 1e-20 s), and piecewise_power_temperature_rise_k validated only segments traversed before t_s (late overflowing P*R was ignored at t=0).",
+      "hardened_behavior": "simulate_piecewise_constant_power now rejects dt/tau underflow to zero, non-finite/underflowing positive-power rise, non-finite or positive-power underflowing P*duration, cumulative time overflow, and timestamps that do not strictly advance; long dt/tau overflow saturates to finite steady state. piecewise_power_temperature_rise_k prevalidates all segments' P*R_th up front (even for t_s=0), rejects zero step/tau and positive-power rise underflow, and keeps boundary continuity/values identical for normal inputs. 10000-segment V0.1.7 precision regression passes.",
+      "tests": [
+        "TestThermalDynamicHardening.test_simulate_piecewise_overflow_underflow_and_stability",
+        "TestThermalDynamicHardening.test_piecewise_query_upfront_validation_and_underflow"
+      ]
+    },
+    {
+      "id": "TD-04",
+      "file": "src/planarmag/analytical/thermal_dynamic.py",
+      "item": "Segment sequence length cap and streaming shape validation",
+      "previous_behavior": "PowerSegment sequences were fully materialized with list(segments); no upper bound existed for huge iterables; mappings fell through item-type errors.",
+      "hardened_behavior": "_parse_power_segments streams iterables, rejects str/bytes/Mappings and non-iterables, requires at least one item, and enforces a documented maximum of 100000 segments (ValueError before materializing the output arrays; old 10000-segment tests remain accepted). Generators remain accepted; mappings are rejected.",
+      "tests": [
+        "TestThermalDynamicHardening.test_simulate_piecewise_overflow_underflow_and_stability",
+        "TestThermalDynamicHardening.test_piecewise_query_upfront_validation_and_underflow"
+      ]
+    },
+    {
+      "id": "TD-05",
+      "file": "src/planarmag/analytical/thermal_dynamic.py",
+      "item": "Via-array huge-count handling without branch-list materialization",
+      "previous_behavior": "via_array_thermal_resistance built [single] * n_vias unconditionally, so huge n_vias (e.g. 1e12 / 1e30 / 10**400) could raise MemoryError or OverflowError instead of returning a finite value or ValueError; extras mappings were accepted by key iteration.",
+      "hardened_behavior": "Counts <= 100000 keep the original thermal_resistance_parallel([single]*n + extras) path for exact compatibility. Above 100000 identical branches are combined analytically as n*(1/single) plus validated extra-path conductances with fsum and finite/positive checks; 1e6, 1e12 and 1e100 return finite analytic values within 1e-12 relative tolerance, while 10**400 overflow and extras mappings/empty/zero/non-finite/overflowing conductance raise ValueError. Extras validation applies for huge counts too.",
+      "tests": [
+        "TestThermalDynamicHardening.test_via_array_large_count_and_extra_path_sequences"
+      ]
+    },
+    {
+      "id": "TD-06",
+      "file": "src/planarmag/analytical/thermal_dynamic.py",
+      "item": "Series-parallel mapping rejection and overflow/underflow paths",
+      "previous_behavior": "series_parallel_thermal_resistance accepted outer/group mappings by iterating keys; extreme values could rely on downstream failures without a unified result check.",
+      "hardened_behavior": "Outer sequence and each parallel group reject Mapping/str/bytes; empty groups, overflow and underflow/parallel conductance overflow raise ValueError; generators and normal values remain supported; final result must be finite positive.",
+      "tests": [
+        "TestThermalDynamicHardening.test_series_parallel_mapping_and_overflow_paths"
+      ]
+    },
+    {
+      "id": "TD-07",
+      "file": "tests/test_thermal_hardening_v018.py",
+      "item": "Cross-API extreme-grid invariant test",
+      "previous_behavior": "No systematic invariant test existed that every public thermal_dynamic API either returns finite values or raises ValueError on extreme finite grids.",
+      "hardened_behavior": "New test sweeps extreme R_th/C_th/time/power/large integer/via-count combinations across all 13 public thermal_dynamic functions and asserts only finite results (positive where required) or ValueError, with no leaked non-ValueError exceptions and no inf/nan fields.",
+      "tests": [
+        "TestThermalDynamicHardening.test_all_public_apis_finite_or_value_error_on_extreme_grids"
+      ]
+    }
+  ],
+  "boundary_behaviors": {
+    "thermal_network": {
+      "fixed_temperature_k": "finite real, strictly > 0 K (0, negative, NaN, Inf, bool rejected with ValueError)",
+      "solved_node_temperature_k": "finite and strictly > 0 K; otherwise ValueError",
+      "singular_or_floating_without_boundary": "ValueError",
+      "non_finite_matrix_rhs_branch_flow_outflow_residual": "ValueError (no inf/nan returned)",
+      "stiff_connected_network": "unscaled path first; one row-equilibration fallback; still must pass energy-balance residual check or ValueError",
+      "huge_int_overflow_float": "ValueError",
+      "node_index_types": "Integral (incl. numpy integers) accepted; bool/float/str rejected"
+    },
+    "thermal_dynamic": {
+      "absolute_ambient_temperature_k": "finite strictly > 0 K; ambient+rise must remain finite positive else ValueError",
+      "negative_initial_rise_k": "ValueError (>= 0 required)",
+      "overflow_or_positive_underflow": "ValueError (time constants, steady/step/pulse rises, pulse energy, segment energy, positive-power recursion rise, pulse tail)",
+      "limits_kept_finite": "long t/tau or duration/tau saturation returns finite steady state; zero time/power returns 0.0; long zero-power cooling may approach 0.0",
+      "segment_cap": "100000 segments maximum; 100001 -> ValueError before materialization",
+      "via_array_large_n": ">100000 identical branches analytic without list; finite result or ValueError on float overflow",
+      "mapping_inputs": "ValueError for segments, via extra paths and series/parallel groups",
+      "public_api_contract": "all public APIs return finite values or raise ValueError on extreme grids; no inf/nan"
+    }
+  },
+  "tests": {
+    "environment": {
+      "python_version": "3.13.13",
+      "platform": "win32",
+      "python_dont_write_bytecode": true,
+      "command_prefix": "python -B -m unittest"
+    },
+    "per_module": [
+      {
+        "modules": [
+          "tests.test_thermal"
+        ],
+        "command": "python -B -m unittest tests.test_thermal -v",
+        "returncode": 0,
+        "tests_run": 55,
+        "status": "OK",
+        "failure_summary": null,
+        "skipped_count": 0,
+        "observed_test_names": [
+          "test_cylindrical_radial_formula",
+          "test_cylindrical_radial_invalid_radius_order",
+          "test_cylindrical_radial_log_unit_ratio",
+          "test_via_barrel_differs_from_radial_wall_geometry",
+          "test_via_barrel_fineline_and_area_identity",
+          "test_via_barrel_fineline_printed_area_and_air_parallel",
+          "test_via_barrel_ti_geometry_conversions",
+          "test_area_inverse_round_trip",
+          "test_conductivity_inverse_round_trip",
+          "test_unit_scaling_consistency",
+          "test_module_all_matches_public_objects",
+          "test_module_source_has_no_material_constants_or_i_o",
+          "test_no_material_default_parameters",
+          "test_package_exports",
+          "test_plane_wall_formula",
+          "test_plane_wall_scaling",
+          "test_rectangular_pillar_formula_and_equivalence",
+          "test_conductance",
+          "test_parallel",
+          "test_power_and_resistance_from_rise",
+          "test_series",
+          "test_temperature_rise",
+          "test_curated_examples_have_complete_provenance",
+          "test_dataset_hashes_sizes_and_counts_match_files",
+          "test_fineline_curated_example_recomputes",
+          "test_formulas_units_and_limitations",
+          "test_illustrative_examples_are_flagged_synthetic",
+          "test_illustrative_geometry_helpers_recompute",
+          "test_illustrative_network_recomputes",
+          "test_illustrative_plane_wall_recomputes",
+          "test_inventory_matches_curated_records",
+          "test_markdown_contains_required_content",
+          "test_no_absolute_host_paths",
+          "test_summary_consistent_with_actual_statuses",
+          "test_ti_curated_example_recomputes",
+          "test_top_level_structure_size_and_finite_numbers",
+          "test_all_nodes_fixed_and_zero_power",
+          "test_floating_and_singular_networks_are_rejected",
+          "test_invalid_network_inputs_are_rejected",
+          "test_negative_injection_represents_heat_removal",
+          "test_parallel_duplicate_edges_add_conductance",
+          "test_reference_network_solution",
+          "test_series_chain_equals_series_resistance",
+          "test_single_fixed_node_and_empty_edges",
+          "test_two_boundaries_split_flow_like_parallel_paths",
+          "test_zero_power_equals_uniform_temperature",
+          "test_conductance_and_inverse_validation",
+          "test_cylindrical_radial_rejects_bad_inputs",
+          "test_overflow_is_rejected_with_value_error",
+          "test_plane_wall_rejects_bad_inputs",
+          "test_rectangular_pillar_rejects_bad_inputs",
+          "test_series_parallel_reject_bad_sequences_and_values",
+          "test_temperature_and_inverse_validation",
+          "test_via_barrel_rejects_bad_inputs",
+          "test_zero_area_and_negative_resistance_explicit"
+        ],
+        "output_sha256": "1f04f2392498482a0800456b60fa327171bfdb51bd098c17002feeb0cc7da86b"
+      },
+      {
+        "modules": [
+          "tests.test_thermal_dynamic_v017"
+        ],
+        "command": "python -B -m unittest tests.test_thermal_dynamic_v017 -v",
+        "returncode": 0,
+        "tests_run": 39,
+        "status": "OK",
+        "failure_summary": null,
+        "skipped_count": 0,
+        "observed_test_names": [
+          "test_dataclasses_are_frozen",
+          "test_module_all_matches_public_objects",
+          "test_module_source_has_no_material_constants_or_io",
+          "test_no_material_or_geometry_default_parameters",
+          "test_exact_segment_recursion_matches_closed_form_for_any_split",
+          "test_forward_euler_fine_grid_converges_to_closed_form",
+          "test_initial_rise_thermal_memory",
+          "test_two_segment_recursion_matches_standard_superposition",
+          "test_pulse_temperature_continuity_at_turn_off",
+          "test_single_pulse_closed_form",
+          "test_single_pulse_energy_partition",
+          "test_three_pulse_train_boundaries_memory_and_queries",
+          "test_characteristic_time_monotonicity",
+          "test_half_life_fraction_and_target_rise_times",
+          "test_step_response_closed_form_values_and_limits",
+          "test_time_constant_and_steady_state",
+          "test_curated_examples_provenance_and_no_fabricated_heat_capacity",
+          "test_dataset_hashes_sizes_and_counts_match_files",
+          "test_fineline_curated_combination_recomputes",
+          "test_formulas_units_and_limitations",
+          "test_illustrative_array_example_recomputes",
+          "test_illustrative_examples_are_flagged_synthetic",
+          "test_illustrative_mixed_example_recomputes_and_is_labeled_synthetic",
+          "test_illustrative_pulse_example_recomputes",
+          "test_illustrative_step_example_recomputes",
+          "test_markdown_contains_required_content",
+          "test_no_absolute_host_paths",
+          "test_summary_and_checks_consistent_with_actual_content",
+          "test_ti_curated_combination_recomputes",
+          "test_top_level_structure_size_and_finite_numbers",
+          "test_characteristic_time_functions_reject_bad_inputs",
+          "test_overflow_is_rejected_with_value_error",
+          "test_pulse_and_segment_validation",
+          "test_time_constant_step_and_steady_state_reject_bad_inputs",
+          "test_via_array_and_series_parallel_validation",
+          "test_series_parallel_builder",
+          "test_via_array_matches_thermal_resistance_parallel",
+          "test_via_array_on_curated_fineline_and_ti_values",
+          "test_via_array_with_extra_parallel_paths"
+        ],
+        "output_sha256": "d19b925df3bb0ed1ad749857ae96010bb1b8f2eba4ecf42c1ad04681b9e28591"
+      },
+      {
+        "modules": [
+          "tests.test_thermal_hardening_v018"
+        ],
+        "command": "python -B -m unittest tests.test_thermal_hardening_v018 -v",
+        "returncode": 0,
+        "tests_run": 16,
+        "status": "OK",
+        "failure_summary": null,
+        "skipped_count": 0,
+        "observed_test_names": [
+          "test_all_public_apis_finite_or_value_error_on_extreme_grids",
+          "test_characteristic_time_underflow_and_overflow_paths",
+          "test_extreme_time_constant_and_steady_boundaries",
+          "test_piecewise_query_upfront_validation_and_underflow",
+          "test_pulse_energy_and_pulse_response_boundaries",
+          "test_series_parallel_mapping_and_overflow_paths",
+          "test_simulate_piecewise_overflow_underflow_and_stability",
+          "test_step_response_extremes_and_absolute_temperature_boundaries",
+          "test_via_array_large_count_and_extra_path_sequences",
+          "test_fixed_absolute_temperature_must_be_positive_kelvin",
+          "test_integral_node_indices_accept_numpy_integers_when_available",
+          "test_mapping_inputs_are_rejected_where_sequences_are_required",
+          "test_original_formula_values_and_reference_network_unchanged",
+          "test_singular_floating_and_nonfinite_network_paths_raise_value_error",
+          "test_solved_unknown_temperature_must_stay_positive_kelvin",
+          "test_stiff_connected_network_runs_equilibrated_fallback_with_balance"
+        ],
+        "output_sha256": "bf08e28d318c4039d1a65ed43fe90c887333ae6d58135e438449c8fefb8c9e1f"
+      }
+    ],
+    "combined": {
+      "modules": [
+        "tests.test_thermal",
+        "tests.test_thermal_dynamic_v017",
+        "tests.test_thermal_hardening_v018"
+      ],
+      "command": "python -B -m unittest tests.test_thermal tests.test_thermal_dynamic_v017 tests.test_thermal_hardening_v018 -v",
+      "returncode": 0,
+      "tests_run": 110,
+      "status": "OK",
+      "failure_summary": null,
+      "skipped_count": 0,
+      "observed_test_names": [
+        "test_cylindrical_radial_formula",
+        "test_cylindrical_radial_invalid_radius_order",
+        "test_cylindrical_radial_log_unit_ratio",
+        "test_via_barrel_differs_from_radial_wall_geometry",
+        "test_via_barrel_fineline_and_area_identity",
+        "test_via_barrel_fineline_printed_area_and_air_parallel",
+        "test_via_barrel_ti_geometry_conversions",
+        "test_area_inverse_round_trip",
+        "test_conductivity_inverse_round_trip",
+        "test_unit_scaling_consistency",
+        "test_module_all_matches_public_objects",
+        "test_module_source_has_no_material_constants_or_i_o",
+        "test_no_material_default_parameters",
+        "test_package_exports",
+        "test_plane_wall_formula",
+        "test_plane_wall_scaling",
+        "test_rectangular_pillar_formula_and_equivalence",
+        "test_conductance",
+        "test_parallel",
+        "test_power_and_resistance_from_rise",
+        "test_series",
+        "test_temperature_rise",
+        "test_curated_examples_have_complete_provenance",
+        "test_dataset_hashes_sizes_and_counts_match_files",
+        "test_fineline_curated_example_recomputes",
+        "test_formulas_units_and_limitations",
+        "test_illustrative_examples_are_flagged_synthetic",
+        "test_illustrative_geometry_helpers_recompute",
+        "test_illustrative_network_recomputes",
+        "test_illustrative_plane_wall_recomputes",
+        "test_inventory_matches_curated_records",
+        "test_markdown_contains_required_content",
+        "test_no_absolute_host_paths",
+        "test_summary_consistent_with_actual_statuses",
+        "test_ti_curated_example_recomputes",
+        "test_top_level_structure_size_and_finite_numbers",
+        "test_all_nodes_fixed_and_zero_power",
+        "test_floating_and_singular_networks_are_rejected",
+        "test_invalid_network_inputs_are_rejected",
+        "test_negative_injection_represents_heat_removal",
+        "test_parallel_duplicate_edges_add_conductance",
+        "test_reference_network_solution",
+        "test_series_chain_equals_series_resistance",
+        "test_single_fixed_node_and_empty_edges",
+        "test_two_boundaries_split_flow_like_parallel_paths",
+        "test_zero_power_equals_uniform_temperature",
+        "test_conductance_and_inverse_validation",
+        "test_cylindrical_radial_rejects_bad_inputs",
+        "test_overflow_is_rejected_with_value_error",
+        "test_plane_wall_rejects_bad_inputs",
+        "test_rectangular_pillar_rejects_bad_inputs",
+        "test_series_parallel_reject_bad_sequences_and_values",
+        "test_temperature_and_inverse_validation",
+        "test_via_barrel_rejects_bad_inputs",
+        "test_zero_area_and_negative_resistance_explicit",
+        "test_dataclasses_are_frozen",
+        "test_module_all_matches_public_objects",
+        "test_module_source_has_no_material_constants_or_io",
+        "test_no_material_or_geometry_default_parameters",
+        "test_exact_segment_recursion_matches_closed_form_for_any_split",
+        "test_forward_euler_fine_grid_converges_to_closed_form",
+        "test_initial_rise_thermal_memory",
+        "test_two_segment_recursion_matches_standard_superposition",
+        "test_pulse_temperature_continuity_at_turn_off",
+        "test_single_pulse_closed_form",
+        "test_single_pulse_energy_partition",
+        "test_three_pulse_train_boundaries_memory_and_queries",
+        "test_characteristic_time_monotonicity",
+        "test_half_life_fraction_and_target_rise_times",
+        "test_step_response_closed_form_values_and_limits",
+        "test_time_constant_and_steady_state",
+        "test_curated_examples_provenance_and_no_fabricated_heat_capacity",
+        "test_dataset_hashes_sizes_and_counts_match_files",
+        "test_fineline_curated_combination_recomputes",
+        "test_formulas_units_and_limitations",
+        "test_illustrative_array_example_recomputes",
+        "test_illustrative_examples_are_flagged_synthetic",
+        "test_illustrative_mixed_example_recomputes_and_is_labeled_synthetic",
+        "test_illustrative_pulse_example_recomputes",
+        "test_illustrative_step_example_recomputes",
+        "test_markdown_contains_required_content",
+        "test_no_absolute_host_paths",
+        "test_summary_and_checks_consistent_with_actual_content",
+        "test_ti_curated_combination_recomputes",
+        "test_top_level_structure_size_and_finite_numbers",
+        "test_characteristic_time_functions_reject_bad_inputs",
+        "test_overflow_is_rejected_with_value_error",
+        "test_pulse_and_segment_validation",
+        "test_time_constant_step_and_steady_state_reject_bad_inputs",
+        "test_via_array_and_series_parallel_validation",
+        "test_series_parallel_builder",
+        "test_via_array_matches_thermal_resistance_parallel",
+        "test_via_array_on_curated_fineline_and_ti_values",
+        "test_via_array_with_extra_parallel_paths",
+        "test_all_public_apis_finite_or_value_error_on_extreme_grids",
+        "test_characteristic_time_underflow_and_overflow_paths",
+        "test_extreme_time_constant_and_steady_boundaries",
+        "test_piecewise_query_upfront_validation_and_underflow",
+        "test_pulse_energy_and_pulse_response_boundaries",
+        "test_series_parallel_mapping_and_overflow_paths",
+        "test_simulate_piecewise_overflow_underflow_and_stability",
+        "test_step_response_extremes_and_absolute_temperature_boundaries",
+        "test_via_array_large_count_and_extra_path_sequences",
+        "test_fixed_absolute_temperature_must_be_positive_kelvin",
+        "test_integral_node_indices_accept_numpy_integers_when_available",
+        "test_mapping_inputs_are_rejected_where_sequences_are_required",
+        "test_original_formula_values_and_reference_network_unchanged",
+        "test_singular_floating_and_nonfinite_network_paths_raise_value_error",
+        "test_solved_unknown_temperature_must_stay_positive_kelvin",
+        "test_stiff_connected_network_runs_equilibrated_fallback_with_balance"
+      ],
+      "output_sha256": "484d2396d96939569ab4965acbb6705fb24fa09354bc221e10a4481eaede9ffc"
+    },
+    "new_test_module": "tests/test_thermal_hardening_v018.py",
+    "new_test_count": 16,
+    "old_test_counts": {
+      "tests.test_thermal": 55,
+      "tests.test_thermal_dynamic_v017": 39
+    },
+    "new_test_names": [
+      "test_all_public_apis_finite_or_value_error_on_extreme_grids",
+      "test_characteristic_time_underflow_and_overflow_paths",
+      "test_extreme_time_constant_and_steady_boundaries",
+      "test_piecewise_query_upfront_validation_and_underflow",
+      "test_pulse_energy_and_pulse_response_boundaries",
+      "test_series_parallel_mapping_and_overflow_paths",
+      "test_simulate_piecewise_overflow_underflow_and_stability",
+      "test_step_response_extremes_and_absolute_temperature_boundaries",
+      "test_via_array_large_count_and_extra_path_sequences",
+      "test_fixed_absolute_temperature_must_be_positive_kelvin",
+      "test_integral_node_indices_accept_numpy_integers_when_available",
+      "test_mapping_inputs_are_rejected_where_sequences_are_required",
+      "test_original_formula_values_and_reference_network_unchanged",
+      "test_singular_floating_and_nonfinite_network_paths_raise_value_error",
+      "test_solved_unknown_temperature_must_stay_positive_kelvin",
+      "test_stiff_connected_network_runs_equilibrated_fallback_with_balance"
+    ],
+    "all_executed_tests_passed": true,
+    "failures": 0,
+    "errors": 0,
+    "skips_in_observed_run": 0
+  },
+  "limitations": [
+    "Scope is software boundary hardening of L0 analytical modules only: not a thermal design release, not FEA, not PLECS/experiment/L4 calibration, and not a substitute for hardware thermal review. All physical hardware/designs remain NOT_RELEASED.",
+    "No material, geometry, thermal-capacitance or thermal-resistance defaults were added; conductivity/resistance parameters remain caller-supplied and required. Normal-domain formulas and values are unchanged.",
+    "The nodal-network solver still requires absolute temperatures > 0 K and realistic input scaling: the energy-balance residual threshold 1e-7*flow_scale is unchanged, so an extreme ~1e24 conductance contrast (e.g. 1e-12 K/W + 1e12 K/W in series at ~300 K) is rejected with ValueError rather than returning temperatures whose branch-flow difference cannot be represented accurately in double precision.",
+    "The row-equilibration retry is a single deterministic fallback for stiff connected networks; it is not a general arbitrary-precision solver and does not replace post-solve energy-balance / finite checks.",
+    "Underflow policy rejects mathematically positive quantities that round to 0.0 below double range (e.g. steady/step/pulse rises, pulse/segment energies, time constants, characteristic times, dt/tau steps, and finite-time pulse tails) with ValueError. Zero power, zero elapsed time, zero initial rise, and the limiting long zero-power cooling endpoint may still return exactly 0.0.",
+    "Piecewise power histories are capped at 100000 PowerSegment entries and via arrays above 100000 identical branches use an analytic harmonic sum. The cap/threshold is an implementation guard, not a physical limit. For >100000 via branches the analytic form can differ from a materialized fsum list only by rounding order (validated against the analytic formula to 1e-12 relative tolerance); counts <=100000 keep the original path.",
+    "No full repository test suite, CI script, solver, database or model operation was run in this sub-task; only tests.test_thermal, tests.test_thermal_dynamic_v017 and tests.test_thermal_hardening_v018 were executed. Old tests and existing V0.1.6/V0.1.7 example artifacts were read-only reference and were not rewritten.",
+    "No git commit/push, main DB, v003 model, registry, desktop/user files or user processes were touched. Temporary probe/build outputs were kept outside the repo under <TEMP>/v018_thermal_tmp and removed after artifact generation."
+  ],
+  "unchanged_boundaries": [
+    "No material/geometry defaults introduced",
+    "Normal-domain formulas and closed-form values unchanged (verified by old tests and new spot checks)",
+    "Main SQLite DB not opened/modified; v003 model untouched",
+    "Old testing artifacts and V0.1.6/V0.1.7 example JSON/MD files not modified",
+    "No git commit or push performed",
+    "No desktop/user files, registry, or user processes touched",
+    "No solver/experimental/FEA/PLECS runs performed; L4 remains 0; hardware NOT_RELEASED"
+  ],
+  "reproduction": {
+    "commands": [
+      "python -B -m unittest tests.test_thermal -v",
+      "python -B -m unittest tests.test_thermal_dynamic_v017 -v",
+      "python -B -m unittest tests.test_thermal_hardening_v018 -v",
+      "python -B -m unittest tests.test_thermal tests.test_thermal_dynamic_v017 tests.test_thermal_hardening_v018 -v"
+    ],
+    "notes": "All commands were executed to build this artifact; the test log hashes correspond to the captured verbose unittest output. The test files are read-only with respect to datasets, modules and existing artifacts."
+  }
+}

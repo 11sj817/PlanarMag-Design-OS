@@ -176,7 +176,10 @@ LLC_FHA_LIMITATIONS: tuple[str, ...] = (
 def _positive_finite(name: str, value: Any) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{name} must be a positive finite number, got {value!r}")
-    number = float(value)
+    try:
+        number = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} must be a positive finite number, got {value!r}") from exc
     if not math.isfinite(number) or number <= 0.0:
         raise ValueError(f"{name} must be a positive finite number, got {value!r}")
     return number
@@ -192,6 +195,34 @@ def _ensure_finite(name: str, value: float) -> float:
     if not math.isfinite(value):
         raise ValueError(f"{name} is non-finite (overflow or invalid operating point)")
     return value
+
+
+def _ensure_positive_finite(name: str, value: float) -> float:
+    if not (math.isfinite(value) and value > 0.0):
+        raise ValueError(
+            f"{name} must be positive finite (overflow/underflow or invalid operating point), got {value!r}"
+        )
+    return value
+
+
+def _assert_mapping_finite(value: Any, path: str) -> None:
+    """Recursively reject non-finite floats in result mappings."""
+    if isinstance(value, bool) or value is None or isinstance(value, str):
+        return
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise ValueError(f"{path} contains a non-finite number: {value!r}")
+        return
+    if isinstance(value, int):
+        return
+    if isinstance(value, dict):
+        for key, item in value.items():
+            _assert_mapping_finite(item, f"{path}.{key}")
+        return
+    if isinstance(value, (list, tuple)):
+        for index, item in enumerate(value):
+            _assert_mapping_finite(item, f"{path}[{index}]")
+        return
 
 
 # ---------------------------------------------------------------------------
@@ -212,24 +243,39 @@ class LlcTankParameters:
     zr_ohm: float
 
     def as_dict(self) -> dict[str, float]:
-        return asdict(self)
+        payload = asdict(self)
+        _assert_mapping_finite(payload, "LlcTankParameters")
+        return payload
 
 
 def llc_fha_tank_parameters(lr_h: float, lm_h: float, cr_f: float) -> LlcTankParameters:
-    """Return fr, fp, k = Lm/Lr and Zr = sqrt(Lr/Cr) for positive SI inputs."""
+    """Return fr, fp, k = Lm/Lr and Zr = sqrt(Lr/Cr) for positive SI inputs.
+
+    Extreme magnitudes whose intermediate products overflow/underflow or whose
+    derived fr/fp/k/Zr are not positive finite numbers are rejected with
+    ``ValueError`` instead of leaking ``ZeroDivisionError``/``inf``/``0.0``.
+    """
     lr = _positive_finite("lr_h", lr_h)
     lm = _positive_finite("lm_h", lm_h)
     cr = _positive_finite("cr_f", cr_f)
-    fr = 1.0 / (2.0 * math.pi * math.sqrt(lr * cr))
-    fp = 1.0 / (2.0 * math.pi * math.sqrt((lr + lm) * cr))
+    try:
+        fr = 1.0 / (2.0 * math.pi * math.sqrt(lr * cr))
+        fp = 1.0 / (2.0 * math.pi * math.sqrt((lr + lm) * cr))
+        k_ratio = lm / lr
+        zr = math.sqrt(lr / cr)
+    except (OverflowError, ZeroDivisionError, FloatingPointError) as exc:
+        raise ValueError(
+            "LLC tank normalization is not representable for the supplied lr_h/lm_h/cr_f "
+            f"(overflow/underflow): {exc}"
+        ) from exc
     return LlcTankParameters(
         lr_h=lr,
         lm_h=lm,
         cr_f=cr,
-        fr_hz=_ensure_finite("fr_hz", fr),
-        fp_hz=_ensure_finite("fp_hz", fp),
-        k_ratio=lm / lr,
-        zr_ohm=math.sqrt(lr / cr),
+        fr_hz=_ensure_positive_finite("fr_hz", fr),
+        fp_hz=_ensure_positive_finite("fp_hz", fp),
+        k_ratio=_ensure_positive_finite("k_ratio", k_ratio),
+        zr_ohm=_ensure_positive_finite("zr_ohm", zr),
     )
 
 
@@ -247,9 +293,11 @@ def llc_fha_ac_load_resistance_ohm(
     n = _positive_finite("turns_ratio", turns_ratio)
     r_load = _positive_finite("r_load_ohm", r_load_ohm)
     _choice("rectifier_topology", rectifier_topology, RECTIFIER_TOPOLOGIES)
-    return _ensure_finite(
-        "r_ac_ohm", RECTIFIER_AC_LOAD_FACTOR * n * n * r_load
-    )
+    try:
+        r_ac = RECTIFIER_AC_LOAD_FACTOR * n * n * r_load
+    except OverflowError as exc:
+        raise ValueError(f"r_ac_ohm overflows float range: {exc}") from exc
+    return _ensure_positive_finite("r_ac_ohm", r_ac)
 
 
 def llc_fha_input_fundamental_peak_v(
@@ -262,7 +310,7 @@ def llc_fha_input_fundamental_peak_v(
     """
     vin = _positive_finite("vin_v", vin_v)
     topo = _choice("bridge_topology", bridge_topology, BRIDGE_TOPOLOGIES)
-    return _ensure_finite(
+    return _ensure_positive_finite(
         "input_fundamental_voltage_peak_v",
         BRIDGE_FUNDAMENTAL_PEAK_FACTOR[topo] * vin,
     )
@@ -276,12 +324,58 @@ def _complex_gain(
     cr: float,
     r_ac: float,
 ) -> tuple[complex, complex, complex]:
-    """Return (H, Z_series + Z_p = Z_in, Z_p) using complex impedance division."""
-    z_series = complex(0.0, omega * lr - 1.0 / (omega * cr))
-    z_m = complex(0.0, omega * lm)
-    z_p = (z_m * r_ac) / (z_m + r_ac)
+    """Return (H, Z_series + Z_p = Z_in, Z_p) using complex impedance division.
+
+    All intermediate reactances, impedance components and the quotient are
+    checked for finiteness/non-zero denominators; extreme values raise
+    ``ValueError`` instead of ``ZeroDivisionError`` or non-finite results.
+    """
+    if not (math.isfinite(omega) and omega > 0.0):
+        raise ValueError(
+            f"omega_rad_s must be positive finite for tank evaluation, got {omega!r}"
+        )
+    try:
+        omega_lr = omega * lr
+        omega_lm = omega * lm
+        omega_cr = omega * cr
+    except OverflowError as exc:
+        raise ValueError(f"tank reactance product overflows float range: {exc}") from exc
+    for label, value in (
+        ("omega*Lr", omega_lr),
+        ("omega*Lm", omega_lm),
+        ("omega*Cr", omega_cr),
+    ):
+        if not (math.isfinite(value) and value > 0.0):
+            raise ValueError(
+                f"{label} is non-finite or underflowed to zero for this operating point: {value!r}"
+            )
+    try:
+        z_series_imag = omega_lr - 1.0 / omega_cr
+    except ZeroDivisionError as exc:  # pragma: no cover - guarded by omega_cr > 0
+        raise ValueError("omega*Cr underflowed to zero; Z_series is undefined") from exc
+    if not math.isfinite(z_series_imag):
+        raise ValueError(
+            f"Z_series reactance is non-finite (omega*Lr={omega_lr!r}, omega*Cr={omega_cr!r})"
+        )
+    z_series = complex(0.0, z_series_imag)
+    z_m = complex(0.0, omega_lm)
+    try:
+        z_p = (z_m * r_ac) / (z_m + r_ac)
+    except (ZeroDivisionError, OverflowError) as exc:
+        raise ValueError(f"parallel tank impedance Z_p is invalid: {exc}") from exc
+    if not (math.isfinite(z_p.real) and math.isfinite(z_p.imag)):
+        raise ValueError(f"parallel tank impedance Z_p is non-finite: {z_p!r}")
     z_in = z_series + z_p
-    gain = z_p / z_in
+    if not (math.isfinite(z_in.real) and math.isfinite(z_in.imag)):
+        raise ValueError(f"input impedance Z_in is non-finite: {z_in!r}")
+    if z_in.real == 0.0 and z_in.imag == 0.0:
+        raise ValueError("input impedance Z_in is zero; operating point is not representable")
+    try:
+        gain = z_p / z_in
+    except (ZeroDivisionError, OverflowError) as exc:
+        raise ValueError(f"complex gain division failed for extreme tank values: {exc}") from exc
+    if not (math.isfinite(gain.real) and math.isfinite(gain.imag)):
+        raise ValueError(f"complex gain is non-finite: {gain!r}")
     return gain, z_in, z_p
 
 
@@ -304,9 +398,17 @@ def llc_fha_gain_complex(
     fsw = _positive_finite("fsw_hz", fsw_hz)
     r_ac = llc_fha_ac_load_resistance_ohm(n, r_load, rectifier_topology)
     omega = 2.0 * math.pi * fsw
-    gain, _z_in, _z_p = _complex_gain(omega=omega, lr=lr, lm=lm, cr=cr, r_ac=r_ac)
+    try:
+        gain, _z_in, _z_p = _complex_gain(omega=omega, lr=lr, lm=lm, cr=cr, r_ac=r_ac)
+    except OverflowError as exc:
+        raise ValueError(f"omega_rad_s overflows float range: {exc}") from exc
     _ensure_finite("gain_real", gain.real)
     _ensure_finite("gain_imag", gain.imag)
+    gain_mag = abs(gain)
+    if not (math.isfinite(gain_mag) and gain_mag > 0.0):
+        raise ValueError(
+            "gain_magnitude underflowed to zero or is non-finite; operating point is not representable"
+        )
     return gain
 
 
@@ -370,7 +472,9 @@ class LlcFhaResult:
     ac_load_power_w: float
 
     def as_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        payload = asdict(self)
+        _assert_mapping_finite(payload, "LlcFhaResult")
+        return payload
 
 
 def llc_fha_point(
@@ -405,11 +509,19 @@ def llc_fha_point(
     tank = llc_fha_tank_parameters(lr, lm, cr)
     r_ac = llc_fha_ac_load_resistance_ohm(n, r_load, rectifier)
     q = _ensure_finite("q_factor", tank.zr_ohm / r_ac)
+    if q <= 0.0:
+        raise ValueError(f"q_factor underflowed to zero; operating point is not representable: {q!r}")
     fn = _ensure_finite("fn", fsw / tank.fr_hz)
+    if fn <= 0.0:
+        raise ValueError(f"fn underflowed to zero; operating point is not representable: {fn!r}")
     omega = _ensure_finite("omega_rad_s", 2.0 * math.pi * fsw)
+    if omega <= 0.0:
+        raise ValueError(f"omega_rad_s underflowed to zero; operating point is not representable: {omega!r}")
 
     v_in1_pk = llc_fha_input_fundamental_peak_v(vin, bridge)
-    v_in1_rms = v_in1_pk / math.sqrt(2.0)
+    v_in1_rms = _ensure_positive_finite(
+        "input_fundamental_voltage_rms_v", v_in1_pk / math.sqrt(2.0)
+    )
     k_inv = BRIDGE_DC_GAIN_FACTOR[bridge]
 
     gain, z_in, _z_p = _complex_gain(
@@ -431,11 +543,18 @@ def llc_fha_point(
     v_in1_phasor = complex(v_in1_pk, 0.0)
     v_p1_pk = gain * v_in1_pk
     tank_voltage_peak_v = _ensure_finite("tank_voltage_peak_v", abs(v_p1_pk))
-    i_in_pk = v_in1_phasor / z_in
-    i_m_pk = v_p1_pk / complex(0.0, omega * lm)
-    i_ac_pk = v_p1_pk / r_ac
+    try:
+        i_in_pk = v_in1_phasor / z_in
+        i_m_pk = v_p1_pk / complex(0.0, omega * lm)
+        i_ac_pk = v_p1_pk / r_ac
+    except (ZeroDivisionError, OverflowError) as exc:
+        raise ValueError(f"tank current phasor arithmetic failed for extreme values: {exc}") from exc
 
     z_mag = _ensure_finite("input_impedance_magnitude_ohm", abs(z_in))
+    if z_mag <= 0.0:
+        raise ValueError(
+            f"input_impedance_magnitude_ohm is zero or non-finite: {z_mag!r}"
+        )
     z_re = _ensure_finite("input_impedance_real_ohm", z_in.real)
     z_im = _ensure_finite("input_impedance_imag_ohm", z_in.imag)
     z_phase_rad = math.atan2(z_im, z_re)
@@ -461,9 +580,13 @@ def llc_fha_point(
 
     i_out = _ensure_finite("output_current_a", vo / r_load)
     p_out = _ensure_finite("output_power_w", vo * vo / r_load)
-    p_ac = _ensure_finite("ac_load_power_w", 0.5 * (abs(i_ac_pk) ** 2) * r_ac)
+    try:
+        p_ac_value = 0.5 * (abs(i_ac_pk) ** 2) * r_ac
+    except OverflowError as exc:
+        raise ValueError(f"ac_load_power_w overflows float range: {exc}") from exc
+    p_ac = _ensure_finite("ac_load_power_w", p_ac_value)
 
-    return LlcFhaResult(
+    result = LlcFhaResult(
         lr_h=lr,
         lm_h=lm,
         cr_f=cr,
@@ -509,6 +632,8 @@ def llc_fha_point(
         output_power_w=p_out,
         ac_load_power_w=p_ac,
     )
+    _assert_mapping_finite(result.as_dict(), "llc_fha_result")
+    return result
 
 
 def llc_fha_point_dict(**kwargs: Any) -> dict[str, Any]:

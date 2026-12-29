@@ -35,7 +35,14 @@ All inputs are SI and validated before any result is returned: non-finite
 (NaN/Inf), boolean, wrong-type, non-positive geometry/volume/current, negative
 flux density, non-closing foil ampere-turns, invalid counts and malformed
 output-power specifications are rejected with ``ValueError`` regardless of any
-flag.  Domain-bound violations (core-material frequency/flux/temperature
+flag.  Arithmetic overflow/underflow of derived quantities (for example
+``I**2`` for extreme via/bar currents, non-finite current densities or a
+``sharing_factor`` that drives the peak density out of float range) is also
+converted to ``ValueError``; every number in the returned result and in
+``as_dict()`` is finite.  The closed-window check for the foil stack uses the
+relative tolerance ``1e-9 * sum(|I_layer|/width_m)`` only (no absolute floor),
+so tiny single-foil currents cannot bypass ampere-turn closure.  Domain-bound
+violations (core-material frequency/flux/temperature
 outside the dataset row's declared applicability, and the implementation copper
 temperature bound ``[-40, 200] degC`` for the linear ``rho(T)`` fit) are
 rejected unless ``allow_extrapolation=True`` is passed explicitly; in that case
@@ -287,6 +294,12 @@ class ViaGroupSpec:
 
     ``sharing_factor = N * sum(I_k^2) / I_total^2 >= 1`` (1.0 = ideal equal
     sharing, >1 = user-supplied non-uniform sharing penalty).  DC only.
+
+    The default ``sharing_factor=1.0`` is retained for API/result compatibility
+    and is an explicit ideal-equal-sharing assumption: it is recorded in the
+    result's ``limitations`` and provenance note, but deliberately emits no
+    warning (only values > 1.0 add a warning).  Pass a layout-derived value
+    > 1.0 when current sharing is not known to be equal.
     """
 
     group_id: str
@@ -330,9 +343,15 @@ def _require_bool(name: str, value: Any) -> bool:
 
 
 def _require_real(name: str, value: Any) -> float:
-    if not _is_real_number(value) or not math.isfinite(float(value)):
+    if not _is_real_number(value):
         raise ValueError(f"{name} must be a finite real number, got {value!r}")
-    return float(value)
+    try:
+        number = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} must be a finite real number, got {value!r}") from exc
+    if not math.isfinite(number):
+        raise ValueError(f"{name} must be a finite real number, got {value!r}")
+    return number
 
 
 def _require_positive(name: str, value: Any) -> float:
@@ -365,6 +384,61 @@ def _optional_nonempty_str(name: str, value: Any) -> str | None:
     if value is None:
         return None
     return _require_nonempty_str(name, value)
+
+
+def _assert_all_finite(value: Any, path: str = "result") -> None:
+    """Recursively reject non-finite floats so results stay strict JSON-safe."""
+    if isinstance(value, bool) or value is None or isinstance(value, str):
+        return
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise ValueError(f"{path} contains a non-finite number: {value!r}")
+        return
+    if isinstance(value, int):
+        return
+    if isinstance(value, dict):
+        for key, item in value.items():
+            _assert_all_finite(item, f"{path}.{key}")
+        return
+    if isinstance(value, (list, tuple)):
+        for index, item in enumerate(value):
+            _assert_all_finite(item, f"{path}[{index}]")
+        return
+
+
+def _foil_window_metrics(layers: list[dict[str, Any]]) -> tuple[float, float, float]:
+    """Return (net_k, scale, tolerance) for the closed 1-D foil window.
+
+    The tolerance is purely relative to the sheet-current magnitude scale
+    ``sum(|I_layer| / width_m)``; there is no absolute floor in A/m, so a tiny
+    single foil cannot slip through the closure check.
+    """
+    k_values: list[float] = []
+    for layer in layers:
+        try:
+            k = layer["current_rms_a"] / layer["width_m"]
+        except (OverflowError, ZeroDivisionError) as exc:
+            raise ValueError(
+                f"foil layer {layer['layer_id']!r}: sheet current I/width is invalid: {exc}"
+            ) from exc
+        if not (math.isfinite(k) and k != 0.0):
+            raise ValueError(
+                f"foil layer {layer['layer_id']!r}: sheet current I/width is non-finite or "
+                f"underflowed to zero for I={layer['current_rms_a']!r} A and "
+                f"width={layer['width_m']!r} m"
+            )
+        k_values.append(k)
+    try:
+        net_k = math.fsum(k_values)
+        scale = math.fsum(abs(k) for k in k_values)
+    except (OverflowError, ValueError) as exc:
+        raise ValueError(f"foil sheet-current sum is not representable: {exc}") from exc
+    if not (math.isfinite(net_k) and math.isfinite(scale) and scale > 0.0):
+        raise ValueError(
+            "foil sheet-current sum is non-finite or degenerate: "
+            f"net_k={net_k!r} A/m, scale={scale!r} A/m"
+        )
+    return net_k, scale, 1e-9 * scale
 
 
 def _validate_temperature(
@@ -424,6 +498,17 @@ def _normalize_foil_layers(foil_layers: Any) -> list[dict[str, Any]]:
             raise ValueError(
                 f"{loc}.current_rms_a must be non-zero (signed RMS current), got {spec.current_rms_a!r}"
             )
+        try:
+            squared = current * current
+        except OverflowError as exc:
+            raise ValueError(
+                f"{loc}.current_rms_a={spec.current_rms_a!r} squared magnitude overflows float range"
+            ) from exc
+        if not (math.isfinite(squared) and squared > 0.0):
+            raise ValueError(
+                f"{loc}.current_rms_a={spec.current_rms_a!r} squared magnitude is not a positive "
+                "finite float (overflow or underflow)"
+            )
         layers.append(
             {
                 "layer_id": layer_id,
@@ -434,10 +519,7 @@ def _normalize_foil_layers(foil_layers: Any) -> list[dict[str, Any]]:
             }
         )
 
-    k_values = [layer["current_rms_a"] / layer["width_m"] for layer in layers]
-    net_k = math.fsum(k_values)
-    scale = max(1.0, math.fsum(abs(k) for k in k_values))
-    tolerance = max(1e-6, 1e-9 * scale)
+    net_k, _scale, tolerance = _foil_window_metrics(layers)
     if abs(net_k) > tolerance:
         raise ValueError(
             "foil layer currents do not close the 1-D magnetic window: "
@@ -606,18 +688,53 @@ def _foil_loss_impl(
         )
         for layer in layers
     ]
-    engine_result = foil_layer_sequence_loss(
-        engine_layers, frequency_hz, rho_ohm_m=rho_ohm_m, mu_r=1.0
-    )
+    try:
+        engine_result = foil_layer_sequence_loss(
+            engine_layers, frequency_hz, rho_ohm_m=rho_ohm_m, mu_r=1.0
+        )
+    except ValueError:
+        raise
+    except (OverflowError, ZeroDivisionError, FloatingPointError) as exc:
+        raise ValueError(
+            "foil layer 1-D loss evaluation failed for extreme inputs "
+            f"(overflow/underflow/degenerate arithmetic): {exc}"
+        ) from exc
     rows: list[dict[str, Any]] = []
     for layer, engine_row in zip(layers, engine_result["layers"]):
         length = layer["length_m"]
+        raw_fields = (
+            "h_bottom_a_per_m",
+            "h_top_a_per_m",
+            "p_dc_w_per_m",
+            "p_ac_w_per_m",
+        )
+        for field_name in raw_fields:
+            raw_value = engine_row[field_name]
+            if not (
+                isinstance(raw_value, (int, float))
+                and not isinstance(raw_value, bool)
+                and math.isfinite(float(raw_value))
+            ):
+                raise ValueError(
+                    f"foil layer {layer['layer_id']!r}: engine returned non-finite "
+                    f"{field_name}={raw_value!r}"
+                )
         p_dc_w = engine_row["p_dc_w_per_m"] * length
         p_total_w = engine_row["p_ac_w_per_m"] * length
-        if not (math.isfinite(p_dc_w) and math.isfinite(p_total_w) and p_dc_w > 0.0):
+        if not (
+            math.isfinite(p_dc_w)
+            and math.isfinite(p_total_w)
+            and p_dc_w > 0.0
+            and p_total_w > 0.0
+        ):
             raise ValueError(
                 f"foil layer {layer['layer_id']!r}: non-finite or non-positive 1-D loss "
                 f"(p_dc_w={p_dc_w!r}, p_total_w={p_total_w!r})"
+            )
+        f_r = p_total_w / p_dc_w
+        if not (math.isfinite(f_r) and f_r > 0.0):
+            raise ValueError(
+                f"foil layer {layer['layer_id']!r}: non-finite or non-positive f_r={f_r!r}"
             )
         rows.append(
             {
@@ -632,11 +749,23 @@ def _foil_loss_impl(
                 "p_total_w_per_m": engine_row["p_ac_w_per_m"],
                 "p_dc_w": p_dc_w,
                 "p_total_w": p_total_w,
-                "f_r": p_total_w / p_dc_w,
+                "f_r": f_r,
             }
         )
-    p_dc = math.fsum(row["p_dc_w"] for row in rows)
-    p_total = math.fsum(row["p_total_w"] for row in rows)
+    try:
+        p_dc = math.fsum(row["p_dc_w"] for row in rows)
+        p_total = math.fsum(row["p_total_w"] for row in rows)
+    except OverflowError as exc:
+        raise ValueError(f"foil layer loss sum overflows float range: {exc}") from exc
+    if not (
+        math.isfinite(p_dc)
+        and math.isfinite(p_total)
+        and p_dc > 0.0
+        and p_total > 0.0
+    ):
+        raise ValueError(
+            f"foil loss sum is non-finite or non-positive (p_dc_w={p_dc!r}, p_total_w={p_total!r})"
+        )
     p_excess = p_total - p_dc
     if p_excess < 0.0 and abs(p_excess) <= 1e-12 * max(1.0, p_total):
         p_excess = 0.0  # floating-point roundoff only
@@ -649,21 +778,13 @@ def _foil_loss_impl(
     if not (math.isfinite(f_r_total) and f_r_total > 0.0):
         raise ValueError(f"foil f_r_total is non-finite or non-positive: {f_r_total!r}")
 
+    _net_k, _scale, window_tolerance = _foil_window_metrics(layers)
     provenance = {
         "module": "planarmag.solvers.dowell.engine",
         "function": "foil_layer_sequence_loss",
         "engine_model": engine_result["model"],
         "engine_limitations": engine_result["limitations"],
-        "closed_window_tolerance_a_per_m": max(
-            1e-6,
-            1e-9
-            * max(
-                1.0,
-                math.fsum(
-                    abs(layer["current_rms_a"]) / layer["width_m"] for layer in layers
-                ),
-            ),
-        ),
+        "closed_window_tolerance_a_per_m": window_tolerance,
         "mu_r": 1.0,
         "rho_ohm_m": rho_ohm_m,
         "temperature_c": temperature_c,
@@ -704,32 +825,71 @@ def _via_loss_impl(
     base_warnings: list[str],
     temperature_extrapolated: bool,
 ) -> dict[str, Any]:
-    area = via_barrel_area(group["finished_diameter_m"], group["plating_thickness_m"])
-    single_r = via_dc_resistance(
-        group["finished_diameter_m"],
-        group["plating_thickness_m"],
-        group["barrel_length_m"],
-        rho_ohm_m=rho_ohm_m,
-    )
-    loss_w = parallel_via_loss(
-        group["total_current_rms_a"],
-        group["n_vias"],
-        single_r,
-        sharing_factor=group["sharing_factor"],
-    )
-    current_per_via = group["total_current_rms_a"] / group["n_vias"]
-    mean_j = current_per_via / area
-    peak_j = group["sharing_factor"] * current_per_via / area
+    gid = group["group_id"]
+    try:
+        area = via_barrel_area(group["finished_diameter_m"], group["plating_thickness_m"])
+        single_r = via_dc_resistance(
+            group["finished_diameter_m"],
+            group["plating_thickness_m"],
+            group["barrel_length_m"],
+            rho_ohm_m=rho_ohm_m,
+        )
+    except ValueError:
+        raise
+    except (OverflowError, ZeroDivisionError, FloatingPointError) as exc:
+        raise ValueError(
+            f"via_group {gid!r}: via geometry/resistance arithmetic failed for extreme inputs: {exc}"
+        ) from exc
+    if not (math.isfinite(area) and area > 0.0):
+        raise ValueError(
+            f"via_group {gid!r}: non-finite or non-positive barrel_area_m2={area!r}"
+        )
+    if not (math.isfinite(single_r) and single_r > 0.0):
+        raise ValueError(
+            f"via_group {gid!r}: non-finite or non-positive single_via_resistance_ohm={single_r!r}"
+        )
+    try:
+        loss_w = parallel_via_loss(
+            group["total_current_rms_a"],
+            group["n_vias"],
+            single_r,
+            sharing_factor=group["sharing_factor"],
+        )
+    except ValueError:
+        raise
+    except (OverflowError, ZeroDivisionError, FloatingPointError) as exc:
+        raise ValueError(
+            f"via_group {gid!r}: via loss arithmetic failed for extreme inputs: {exc}"
+        ) from exc
+    if not (math.isfinite(loss_w) and loss_w > 0.0):
+        raise ValueError(
+            f"via_group {gid!r}: non-finite or non-positive loss_w={loss_w!r}"
+        )
+    try:
+        current_per_via = group["total_current_rms_a"] / group["n_vias"]
+        mean_j = current_per_via / area
+        peak_j = group["sharing_factor"] * current_per_via / area
+        loss_per_via = loss_w / group["n_vias"]
+    except (OverflowError, ZeroDivisionError, FloatingPointError) as exc:
+        raise ValueError(
+            f"via_group {gid!r}: derived via current/density arithmetic failed for extreme inputs: {exc}"
+        ) from exc
+    for field_name, value in (
+        ("loss_per_via_w", loss_per_via),
+        ("current_per_via_average_a", current_per_via),
+        ("average_current_density_a_per_m2", mean_j),
+        ("sharing_adjusted_peak_current_density_a_per_m2", peak_j),
+    ):
+        if not (math.isfinite(value) and value > 0.0):
+            raise ValueError(
+                f"via_group {gid!r}: derived field {field_name} is non-finite or non-positive: {value!r}"
+            )
     warnings = list(base_warnings)
     if group["sharing_factor"] > 1.0:
         warnings.append(
             f"via_group {group['group_id']!r}: sharing_factor={group['sharing_factor']!r} > 1.0 "
             "is a user-supplied scalar non-uniform current-sharing penalty, not derived from a "
             "layout solve; peak density is approximated as sharing_factor * mean."
-        )
-    if not (math.isfinite(loss_w) and loss_w > 0.0):
-        raise ValueError(
-            f"via_group {group['group_id']!r}: non-finite or non-positive loss_w={loss_w!r}"
         )
     return {
         "group_id": group["group_id"],
@@ -744,7 +904,7 @@ def _via_loss_impl(
         "barrel_area_m2": area,
         "single_via_resistance_ohm": single_r,
         "loss_w": loss_w,
-        "loss_per_via_w": loss_w / group["n_vias"],
+        "loss_per_via_w": loss_per_via,
         "current_per_via_average_a": current_per_via,
         "average_current_density_a_per_m2": mean_j,
         "sharing_adjusted_peak_current_density_a_per_m2": peak_j,
@@ -778,14 +938,49 @@ def _bar_loss_impl(
     base_warnings: list[str],
     temperature_extrapolated: bool,
 ) -> dict[str, Any]:
-    single_r = foil_dc_resistance(
-        bar["length_m"], bar["width_m"], bar["thickness_m"], rho_ohm_m=rho_ohm_m
-    )
-    loss_per_bar = bar["current_per_bar_rms_a"] ** 2 * single_r
-    loss_w = bar["n_bars"] * loss_per_bar
+    bid = bar["bar_id"]
+    try:
+        single_r = foil_dc_resistance(
+            bar["length_m"], bar["width_m"], bar["thickness_m"], rho_ohm_m=rho_ohm_m
+        )
+    except ValueError:
+        raise
+    except (OverflowError, ZeroDivisionError, FloatingPointError) as exc:
+        raise ValueError(
+            f"copper_bar {bid!r}: bar resistance arithmetic failed for extreme inputs: {exc}"
+        ) from exc
+    if not (math.isfinite(single_r) and single_r > 0.0):
+        raise ValueError(
+            f"copper_bar {bid!r}: non-finite or non-positive single_bar_resistance_ohm={single_r!r}"
+        )
+    try:
+        loss_per_bar = bar["current_per_bar_rms_a"] ** 2 * single_r
+        loss_w = bar["n_bars"] * loss_per_bar
+        total_current = bar["n_bars"] * bar["current_per_bar_rms_a"]
+        current_density = bar["current_per_bar_rms_a"] / (
+            bar["width_m"] * bar["thickness_m"]
+        )
+    except ValueError:
+        raise
+    except (OverflowError, ZeroDivisionError, FloatingPointError) as exc:
+        raise ValueError(
+            f"copper_bar {bid!r}: bar loss/current-density arithmetic failed for extreme inputs: {exc}"
+        ) from exc
+    if not (math.isfinite(loss_per_bar) and loss_per_bar > 0.0):
+        raise ValueError(
+            f"copper_bar {bid!r}: non-finite or non-positive loss_per_bar_w={loss_per_bar!r}"
+        )
     if not (math.isfinite(loss_w) and loss_w > 0.0):
         raise ValueError(
-            f"copper_bar {bar['bar_id']!r}: non-finite or non-positive loss_w={loss_w!r}"
+            f"copper_bar {bid!r}: non-finite or non-positive loss_w={loss_w!r}"
+        )
+    if not (math.isfinite(total_current) and total_current > 0.0):
+        raise ValueError(
+            f"copper_bar {bid!r}: non-finite or non-positive total_current_rms_a={total_current!r}"
+        )
+    if not (math.isfinite(current_density) and current_density > 0.0):
+        raise ValueError(
+            f"copper_bar {bid!r}: non-finite or non-positive current_density_a_per_m2={current_density!r}"
         )
     return {
         "bar_id": bar["bar_id"],
@@ -794,14 +989,13 @@ def _bar_loss_impl(
         "thickness_m": bar["thickness_m"],
         "length_m": bar["length_m"],
         "current_per_bar_rms_a": bar["current_per_bar_rms_a"],
-        "total_current_rms_a": bar["n_bars"] * bar["current_per_bar_rms_a"],
+        "total_current_rms_a": total_current,
         "temperature_c": temperature_c,
         "rho_ohm_m": rho_ohm_m,
         "single_bar_resistance_ohm": single_r,
         "loss_per_bar_w": loss_per_bar,
         "loss_w": loss_w,
-        "current_density_a_per_m2": bar["current_per_bar_rms_a"]
-        / (bar["width_m"] * bar["thickness_m"]),
+        "current_density_a_per_m2": current_density,
         "source_tier": _SOURCE_TIERS["copper_bar"],
         "model": (
             "lumped DC rectangular copper bar: R_bar = rho(T)*L/(w*t); "
@@ -958,7 +1152,7 @@ class LossBudgetResult:
 
     def as_dict(self) -> dict[str, Any]:
         """Return a fresh JSON-safe dictionary (all numbers finite, SI units)."""
-        return {
+        payload = {
             "schema_version": self.schema_version,
             "tool": self.tool,
             "tool_version": self.tool_version,
@@ -980,6 +1174,8 @@ class LossBudgetResult:
             "exclusions": list(self.exclusions),
             "limitations": list(self.limitations),
         }
+        _assert_all_finite(payload, "loss_budget.as_dict")
+        return payload
 
 
 # ---------------------------------------------------------------------------
@@ -1017,9 +1213,15 @@ def compute_loss_budget(
 
     Output power must be supplied either as ``output_power_w`` or as both
     ``output_voltage_v`` and ``output_current_a`` (never both forms, never
-    neither).  ``allow_extrapolation=True`` only overrides domain bounds (core
-    dataset applicability and the copper implementation temperature bound); it
-    never makes a malformed/NaN/negative input valid.
+    neither).  The voltage/current pair is RMS and is multiplied directly as
+    ``P_out = V * I``, i.e. it is interpreted as equivalent real output power
+    at unity power factor (DC or unity-PF equivalent); for a non-resistive AC
+    load pass the already-known real output power via ``output_power_w``
+    instead, otherwise efficiency would be overestimated.  The result records
+    which form was used in ``summary['output_mode']`` and
+    ``inputs['output']``.  ``allow_extrapolation=True`` only overrides domain
+    bounds (core dataset applicability and the copper implementation
+    temperature bound); it never makes a malformed/NaN/negative input valid.
     """
     allow = _require_bool("allow_extrapolation", allow_extrapolation)
 
@@ -1045,18 +1247,25 @@ def compute_loss_budget(
         raise ValueError(f"copper_resistivity returned an invalid rho(T)={rho!r}")
 
     # ---- core loss: explicit material/temperature/B/f through core_materials
-    core_raw = steinmetz_loss_density(
-        material,
-        frequency,
-        b_pk,
-        temperature,
-        record_id=record_id,
-        manufacturer=manufacturer,
-        allow_extrapolation=allow,
-        path=core_dataset_path,
-        records=core_records,
-        verify_status=core_verify_status,
-    )
+    try:
+        core_raw = steinmetz_loss_density(
+            material,
+            frequency,
+            b_pk,
+            temperature,
+            record_id=record_id,
+            manufacturer=manufacturer,
+            allow_extrapolation=allow,
+            path=core_dataset_path,
+            records=core_records,
+            verify_status=core_verify_status,
+        )
+    except ValueError:
+        raise
+    except (OverflowError, ZeroDivisionError, FloatingPointError) as exc:
+        raise ValueError(
+            f"core loss evaluation failed for extreme inputs: {exc}"
+        ) from exc
     pv_w_m3 = float(core_raw["pv_w_m3"])
     p_core = pv_w_m3 * v_core
     if not (math.isfinite(p_core) and p_core >= 0.0):
@@ -1093,9 +1302,21 @@ def compute_loss_budget(
 
     # ---- aggregate arithmetic --------------------------------------------
     foil_loss = foil["p_loss_w"]
-    via_loss = math.fsum(item["loss_w"] for item in via_results)
-    bar_loss = math.fsum(item["loss_w"] for item in bar_results)
-    total_loss = math.fsum([foil_loss, p_core, via_loss, bar_loss])
+    try:
+        via_loss = math.fsum(item["loss_w"] for item in via_results)
+        bar_loss = math.fsum(item["loss_w"] for item in bar_results)
+        total_loss = math.fsum([foil_loss, p_core, via_loss, bar_loss])
+    except OverflowError as exc:
+        raise ValueError(f"loss aggregation overflows float range: {exc}") from exc
+    if not (
+        math.isfinite(via_loss)
+        and via_loss >= 0.0
+        and math.isfinite(bar_loss)
+        and bar_loss >= 0.0
+    ):
+        raise ValueError(
+            f"component loss sum is non-finite or negative (via={via_loss!r}, bar={bar_loss!r})"
+        )
     if not (math.isfinite(total_loss) and total_loss > 0.0):
         raise ValueError(f"total loss is non-finite or non-positive: {total_loss!r}")
     shares = {
@@ -1104,8 +1325,11 @@ def compute_loss_budget(
         "via": via_loss / total_loss,
         "copper_bar": bar_loss / total_loss,
     }
-    share_sum = math.fsum(shares.values())
-    if not math.isclose(share_sum, 1.0, rel_tol=1e-12, abs_tol=1e-12):
+    try:
+        share_sum = math.fsum(shares.values())
+    except (OverflowError, ValueError) as exc:
+        raise ValueError(f"loss share sum is not representable: {exc}") from exc
+    if not (math.isfinite(share_sum) and math.isclose(share_sum, 1.0, rel_tol=1e-12, abs_tol=1e-12)):
         raise ValueError(f"loss shares do not sum to 1 (sum={share_sum!r})")
     input_power = p_out + total_loss
     efficiency = p_out / input_power
@@ -1220,7 +1444,7 @@ def compute_loss_budget(
         },
     }
 
-    return LossBudgetResult(
+    result = LossBudgetResult(
         schema_version=LOSS_BUDGET_SCHEMA_VERSION,
         tool="planarmag.analytical.loss_budget",
         tool_version=LOSS_BUDGET_TOOL_VERSION,
@@ -1241,3 +1465,5 @@ def compute_loss_budget(
         exclusions=EXCLUSIONS,
         limitations=LIMITATIONS,
     )
+    _assert_all_finite(result.as_dict(), "loss_budget_result")
+    return result

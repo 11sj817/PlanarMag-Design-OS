@@ -42,9 +42,14 @@ All numeric inputs must be finite Python/NumPy real numbers (booleans are
 rejected).  Dimensions, areas, conductivities, positive resistances and
 conductances must be strictly positive.  Negative thermal resistances are
 always rejected; zero area / zero conductivity / zero length are rejected.
-Empty series/parallel lists, non-numeric values, ``NaN`` and ``inf`` raise
-``ValueError``.  Non-finite computed results (overflow) also raise
-``ValueError``.
+Absolute temperatures in the nodal network must be finite and strictly
+positive kelvin (``> 0 K``), both for fixed boundaries and for solved unknown
+nodes.  Empty series/parallel lists, mappings where a sequence of numbers is
+required, non-numeric values, ``NaN`` and ``inf`` raise ``ValueError``.
+Non-finite computed results (overflow) also raise ``ValueError``.  The nodal
+solver uses partial-pivoted Gaussian elimination; when the raw matrix is too
+stiff for the unscaled pivot threshold it retries once with row equilibration
+(diagonal scaling) before rejecting the network as singular/ill-conditioned.
 """
 
 from __future__ import annotations
@@ -52,7 +57,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 import math
-from numbers import Real
+from numbers import Integral, Real
 
 from planarmag.analytical.conductor import via_barrel_area
 
@@ -84,7 +89,10 @@ __all__ = [
 def _require_finite(name: str, value: float) -> float:
     if isinstance(value, bool) or not isinstance(value, Real):
         raise ValueError(f"{name} must be a finite real number, got {value!r}")
-    result = float(value)
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} overflows float range, got {value!r}") from exc
     if not math.isfinite(result):
         raise ValueError(f"{name} must be finite, got {value!r}")
     return result
@@ -104,6 +112,15 @@ def _require_nonnegative(name: str, value: float) -> float:
     return result
 
 
+def _require_absolute_temperature_k(name: str, value: float) -> float:
+    result = _require_finite(name, value)
+    if not result > 0.0:
+        raise ValueError(
+            f"{name} is an absolute temperature in kelvin and must be > 0 K, got {value!r}"
+        )
+    return result
+
+
 def _require_finite_result(name: str, value: float) -> float:
     if not (math.isfinite(value) and value > 0.0):
         raise ValueError(f"{name} is non-finite or non-positive for the given inputs (overflow/underflow)")
@@ -111,15 +128,16 @@ def _require_finite_result(name: str, value: float) -> float:
 
 
 def _require_node_index(name: str, value: int, n_nodes: int) -> int:
-    if isinstance(value, bool) or not isinstance(value, int):
+    if isinstance(value, bool) or not isinstance(value, Integral):
         raise ValueError(f"{name} must be an integer node index, got {value!r}")
-    if value < 0 or value >= n_nodes:
+    result = int(value)
+    if result < 0 or result >= n_nodes:
         raise ValueError(f"{name} must be in [0, {n_nodes - 1}], got {value!r}")
-    return value
+    return result
 
 
 def _require_sequence(name: str, values: Sequence[float]) -> list[float]:
-    if isinstance(values, (str, bytes)):
+    if isinstance(values, (str, bytes, Mapping)):
         raise ValueError(f"{name} must be a sequence of finite numbers, got {type(values).__name__}")
     try:
         items = list(values)
@@ -512,13 +530,45 @@ class ThermalNetworkResult:
     energy_residual_w: float
 
 
-def _solve_dense_linear_system(matrix: list[list[float]], rhs: list[float]) -> list[float]:
-    """Deterministic Gaussian elimination with partial pivoting (pure Python)."""
+class _IllConditionedSystem(Exception):
+    """Internal marker: raw partial pivoting hit the conditioning threshold."""
+
+
+def _eliminate_linear_system(
+    matrix: list[list[float]],
+    rhs: list[float],
+    *,
+    equilibrate: bool,
+) -> list[float]:
+    """Deterministic Gaussian elimination with partial pivoting (pure Python).
+
+    ``equilibrate=True`` scales each row by its diagonal before elimination
+    (Jacobi-style row equilibration).  The unscaled path is tried first and
+    kept numerically identical for normal networks; equilibration is only a
+    fallback for stiff but connected systems with extreme conductance ratios.
+    """
     n = len(rhs)
-    if n == 0:
-        return []
     a = [row[:] for row in matrix]
     b = list(rhs)
+    if equilibrate:
+        for i in range(n):
+            diagonal = a[i][i]
+            if not (math.isfinite(diagonal) and diagonal > 0.0):
+                raise ValueError(
+                    "thermal network matrix is singular: every unknown node must be connected "
+                    "to a fixed-temperature boundary through finite-resistance edges"
+                )
+            for j in range(n):
+                scaled = a[i][j] / diagonal
+                if not math.isfinite(scaled):
+                    raise ValueError("thermal network matrix is non-finite after row equilibration")
+                a[i][j] = scaled
+            scaled_rhs = b[i] / diagonal
+            if not math.isfinite(scaled_rhs):
+                raise ValueError(
+                    "thermal network right-hand side is non-finite after row equilibration (overflow)"
+                )
+            b[i] = scaled_rhs
     scale = max(abs(a[i][i]) for i in range(n))
     if not (scale > 0.0 and math.isfinite(scale)):
         raise ValueError(
@@ -527,8 +577,11 @@ def _solve_dense_linear_system(matrix: list[list[float]], rhs: list[float]) -> l
         )
     for col in range(n):
         pivot_row = max(range(col, n), key=lambda row: abs(a[row][col]))
-        if abs(a[pivot_row][col]) <= 1e-13 * scale:
-            raise ValueError(
+        pivot_magnitude = abs(a[pivot_row][col])
+        if not math.isfinite(pivot_magnitude):
+            raise ValueError("thermal network matrix contains a non-finite pivot (overflow)")
+        if pivot_magnitude <= 1e-13 * scale:
+            raise _IllConditionedSystem(
                 "thermal network matrix is singular or too ill-conditioned: every unknown node "
                 "must be connected to a fixed-temperature boundary through finite-resistance edges"
             )
@@ -538,19 +591,57 @@ def _solve_dense_linear_system(matrix: list[list[float]], rhs: list[float]) -> l
         pivot = a[col][col]
         for row in range(col + 1, n):
             factor = a[row][col] / pivot
+            if not math.isfinite(factor):
+                raise ValueError("thermal network solution is non-finite (overflow or ill-conditioned matrix)")
             if factor == 0.0:
                 continue
             a[row][col] = 0.0
             for k in range(col + 1, n):
-                a[row][k] -= factor * a[col][k]
-            b[row] -= factor * b[col]
+                updated = a[row][k] - factor * a[col][k]
+                if not math.isfinite(updated):
+                    raise ValueError("thermal network solution is non-finite (overflow or ill-conditioned matrix)")
+                a[row][k] = updated
+            updated_rhs = b[row] - factor * b[col]
+            if not math.isfinite(updated_rhs):
+                raise ValueError("thermal network solution is non-finite (overflow or ill-conditioned matrix)")
+            b[row] = updated_rhs
     x = [0.0] * n
     for row in range(n - 1, -1, -1):
-        acc = b[row] - math.fsum(a[row][k] * x[k] for k in range(row + 1, n))
-        x[row] = acc / a[row][row]
-        if not math.isfinite(x[row]):
+        try:
+            acc = b[row] - math.fsum(a[row][k] * x[k] for k in range(row + 1, n))
+        except OverflowError as exc:
+            raise ValueError(
+                "thermal network solution is non-finite (overflow or ill-conditioned matrix)"
+            ) from exc
+        if not math.isfinite(acc):
             raise ValueError("thermal network solution is non-finite (overflow or ill-conditioned matrix)")
+        value = acc / a[row][row]
+        if not math.isfinite(value):
+            raise ValueError("thermal network solution is non-finite (overflow or ill-conditioned matrix)")
+        x[row] = value
     return x
+
+
+def _solve_dense_linear_system(matrix: list[list[float]], rhs: list[float]) -> list[float]:
+    """Deterministic Gaussian elimination with partial pivoting (pure Python)."""
+    n = len(rhs)
+    if n == 0:
+        return []
+    if len(matrix) != n or any(len(row) != n for row in matrix):
+        raise ValueError("thermal network matrix dimension does not match the right-hand side")
+    for i in range(n):
+        if not math.isfinite(rhs[i]):
+            raise ValueError("thermal network right-hand side contains non-finite values (overflow)")
+        for j in range(n):
+            if not math.isfinite(matrix[i][j]):
+                raise ValueError("thermal network matrix contains non-finite entries (overflow)")
+    try:
+        return _eliminate_linear_system(matrix, rhs, equilibrate=False)
+    except _IllConditionedSystem as unscaled_error:
+        try:
+            return _eliminate_linear_system(matrix, rhs, equilibrate=True)
+        except _IllConditionedSystem:
+            raise ValueError(str(unscaled_error)) from None
 
 
 def solve_thermal_network_1d(
@@ -570,9 +661,14 @@ def solve_thermal_network_1d(
     * Nodes in ``fixed_temperatures_k`` are ideal Dirichlet temperature
       boundaries at fixed absolute temperature [K]; they may absorb or supply
       any heat flow, so ``power_w[i]`` must be exactly ``0.0`` for fixed nodes.
+      Fixed temperatures must be finite and strictly positive kelvin
+      (``> 0 K``); solved unknown-node temperatures are checked for finiteness
+      and for ``> 0 K`` as well before branch flows are evaluated.
     * Every unknown node must be connected (through edges) to at least one
       fixed-temperature node, otherwise the system is singular and
-      ``ValueError`` is raised.
+      ``ValueError`` is raised.  If the unscaled matrix is too stiff for the
+      pivot threshold, a single row-equilibrated (diagonal-scaled) retry is
+      attempted before rejecting the network.
     * No convection/radiation links, no temperature-dependent resistance, no
       thermal capacitance, no contact/spreading physics beyond edges the caller
       explicitly adds.  A constant resistance to an ambient node crudely
@@ -584,17 +680,18 @@ def solve_thermal_network_1d(
     Returns node temperatures, per-edge heat flows (positive ``node_a ->
     node_b``), boundary heat flow and the energy-balance residual.
     """
-    if isinstance(n_nodes, bool) or not isinstance(n_nodes, int) or n_nodes < 1:
+    if isinstance(n_nodes, bool) or not isinstance(n_nodes, Integral) or int(n_nodes) < 1:
         raise ValueError(f"n_nodes must be an integer >= 1, got {n_nodes!r}")
+    n_nodes = int(n_nodes)
 
     if not isinstance(fixed_temperatures_k, Mapping) or not fixed_temperatures_k:
         raise ValueError("fixed_temperatures_k must be a non-empty mapping of {node_index: temperature_k}")
     fixed: dict[int, float] = {}
     for raw_index, raw_temp in fixed_temperatures_k.items():
         index = _require_node_index("fixed_temperatures_k key", raw_index, n_nodes)
-        fixed[index] = _require_finite(f"fixed_temperatures_k[{index}]", raw_temp)
+        fixed[index] = _require_absolute_temperature_k(f"fixed_temperatures_k[{index}]", raw_temp)
 
-    if isinstance(power_w, (str, bytes)):
+    if isinstance(power_w, (str, bytes, Mapping)):
         raise ValueError("power_w must be a sequence of finite numbers")
     try:
         power_items = list(power_w)
@@ -610,7 +707,7 @@ def solve_thermal_network_1d(
                 "fixed nodes are ideal temperature boundaries"
             )
 
-    if isinstance(edges, (str, bytes)):
+    if isinstance(edges, (str, bytes, Mapping)):
         raise ValueError("edges must be a sequence of ThermalResistanceEdge")
     try:
         edge_items = list(edges)
@@ -659,12 +756,31 @@ def solve_thermal_network_1d(
             rhs[ib] += conductance * fixed[node_a]
         # both fixed: no unknown contribution; branch flow is post-computed
 
+    for row in range(m):
+        if not math.isfinite(rhs[row]):
+            raise ValueError(
+                "thermal network right-hand side is non-finite (overflow in power or conductance * boundary temperature)"
+            )
+        for col in range(m):
+            if not math.isfinite(matrix[row][col]):
+                raise ValueError(
+                    "thermal network matrix contains non-finite entries (overflow in conductance assembly)"
+                )
+
     solution = _solve_dense_linear_system(matrix, rhs)
     temperatures = [0.0] * n_nodes
     for index, temperature in fixed.items():
         temperatures[index] = temperature
     for node, pos in position.items():
         temperatures[node] = solution[pos]
+    for node, temperature in enumerate(temperatures):
+        if not math.isfinite(temperature):
+            raise ValueError(f"thermal network temperature at node {node} is non-finite (overflow)")
+        if not temperature > 0.0:
+            raise ValueError(
+                f"thermal network temperature at node {node} is {temperature!r} K; "
+                "absolute temperatures must be > 0 K"
+            )
 
     branch_flows: list[float] = []
     conductive_outflow = [0.0] * n_nodes  # net heat leaving node through edges
@@ -675,13 +791,26 @@ def solve_thermal_network_1d(
         branch_flows.append(flow)
         conductive_outflow[node_a] += flow
         conductive_outflow[node_b] -= flow
+    for node, outflow in enumerate(conductive_outflow):
+        if not math.isfinite(outflow):
+            raise ValueError(f"thermal network nodal heat accumulation at node {node} is non-finite (overflow)")
 
-    nodal_residuals = [
-        abs(conductive_outflow[node] - powers[node]) for node in unknown_nodes
-    ]
-    total_injection = math.fsum(powers[node] for node in unknown_nodes)
-    boundary_heat_out = -math.fsum(conductive_outflow[node] for node in fixed)
+    nodal_residuals: list[float] = []
+    for node in unknown_nodes:
+        residual = abs(conductive_outflow[node] - powers[node])
+        if not math.isfinite(residual):
+            raise ValueError(f"thermal network nodal energy residual at node {node} is non-finite (overflow)")
+        nodal_residuals.append(residual)
+    try:
+        total_injection = math.fsum(powers[node] for node in unknown_nodes)
+        boundary_heat_out = -math.fsum(conductive_outflow[node] for node in fixed)
+    except OverflowError as exc:
+        raise ValueError("thermal network heat-flow aggregation overflows float range") from exc
+    if not (math.isfinite(total_injection) and math.isfinite(boundary_heat_out)):
+        raise ValueError("thermal network heat-flow aggregation is non-finite (overflow)")
     global_residual = abs(boundary_heat_out - total_injection)
+    if not math.isfinite(global_residual):
+        raise ValueError("thermal network global energy residual is non-finite (overflow)")
     energy_residual = max([global_residual] + nodal_residuals)
     if not math.isfinite(energy_residual):
         raise ValueError("thermal network energy residual is non-finite")

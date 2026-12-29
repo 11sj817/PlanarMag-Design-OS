@@ -5328,6 +5328,189 @@ def _scan_v017_artifacts(root: Path) -> list[dict[str, Any]]:
     return items
 
 
+def _assess_v018_analysis(kind: str, data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    """Compact conservative assessment for V0.1.8 artifacts."""
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    notes: list[str] = []
+    limitations = _limitations_list(data, 2) or []
+    cleanup = _cleanup_record(data)
+    cleanup_note = (
+        f"清理 {cleanup.get('files')} 文件 / {_fmt_mb(cleanup.get('bytes'))} (ok={cleanup.get('ok')})"
+        if cleanup
+        else "无新求解/无清理清单"
+    )
+    qty = "—"
+    key = "—"
+    status = STATUS_UNVERIFIED
+    if kind == "v018_domain_gate":
+        s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        cov = data.get("test_verify2_coverage") if isinstance(data.get("test_verify2_coverage"), dict) else {}
+        status = STATUS_VERIFIED if str(data.get("status") or "").startswith("VERIFIED") else STATUS_UNVERIFIED
+        qty = f"TEST={_dget_safe(cov, 'TEST', 'recomputed_domain_coverage')}, VERIFY2={_dget_safe(cov, 'VERIFY2', 'recomputed_domain_coverage')}"
+        key = f"status={data.get('status')}; subtype={data.get('status_subtype')}; not_accuracy_improvement={data.get('not_a_model_accuracy_improvement')}"
+        cleanup_note = "离线门禁重放；v003/DB/历史 artifacts 未改"
+        notes = ["通用 joint-feature 支持门禁；P1/P2 OOD、P3/H1-H5/TEST/VERIFY2 保持；非模型精度提升，KI-14 仍 OPEN"]
+    elif kind == "v018_v004_candidate":
+        cmp_ = data.get("comparison") if isinstance(data.get("comparison"), dict) else {}
+        cl = data.get("cleanup_manifest") if isinstance(data.get("cleanup_manifest"), dict) else {}
+        status = STATUS_UNVERIFIED
+        qty = f"val_r1 max={cmp_.get('candidate_val_r1_staggered_max_rel_error_pct')}%; test_r3 max={(cmp_.get('candidate_test_r3_staggered_metrics') or {}).get('max_abs_rel_error_pct') if isinstance(cmp_.get('candidate_test_r3_staggered_metrics'), dict) else None}%"
+        key = f"status={data.get('status')}; KI-14={cmp_.get('ki14_verdict')}; v003_val_max={cmp_.get('v003_val_r1_staggered_max_rel_error_pct')}%; gate_pass={(data.get('gate') or {}).get('pass') if isinstance(data.get('gate'), dict) else None}"
+        cleanup_note = f"真实 FEMM raw/临时 DB {cl.get('total_files_listed')} 文件 / {cl.get('total_bytes_listed')} B 已清理；主 DB/v003 未改"
+        notes = ["隔离研究候选（CANDIDATE_RESEARCH_ONLY），未写主 DB/未晋级/未关闭 KI-14；仅 L2 FEMM 2-D DC，样本有限"]
+    elif kind == "v018_multifamily":
+        s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        m = s.get("metrics_all_femm_verified_points") if isinstance(s.get("metrics_all_femm_verified_points"), dict) else {}
+        raw = data.get("raw_cleanup") if isinstance(data.get("raw_cleanup"), dict) else {}
+        status = STATUS_VERIFIED if str(data.get("status") or "").startswith("VERIFIED") else STATUS_UNVERIFIED
+        qty = f"n={s.get('n_points')}, FEMM verified={s.get('n_femm_verified')}, current-gate coverage={s.get('domain_coverage_current_gate')}"
+        key = f"status={data.get('status')}; max in-domain rel={m.get('max_abs_rel_error_pct')}%; closes_ki14={data.get('closes_ki14')}"
+        cleanup_note = cleanup_note if cleanup else f"临时 raw {raw.get('total_files')} 文件 / {raw.get('total_bytes')} B 已清理"
+        notes = ["多族真实 FEMM 观察（4 族 10 点）；退化 r1_staggered 在旧边际门禁下仍有 3.09–4.58% 大偏差、当前通用门禁全拒；非官方 VERIFY2，不关闭 KI-14"]
+    elif kind == "v018_maxwell_dc":
+        status = STATUS_UNVERIFIED
+        qty = f"status={data.get('status')}; real_dc_solved={data.get('real_dc_conduction_solved')}; verified_live={data.get('verified_live')}"
+        key = f"reason={_clip(data.get('status_reason'), 120)}"
+        cleanup_note = "未启动 AEDT/未创建临时工程（内存门槛阻断）；无 DC 求解/无 R_dc"
+        notes = ["BLOCKED：可用物理内存 <5GB 门槛，真实 DC Conduction 未执行；无任何 R_dc/电流/功率结果；非求解失败/非验证"]
+    elif kind == "v018_maxwell_terminal":
+        s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        status = STATUS_UNVERIFIED
+        qty = f"cases total={s.get('cases_total')}, solved={s.get('cases_solved')}, terminal PASS=0"
+        key = f"overall={data.get('overall_status')}/{data.get('overall_verdict')}"
+        cleanup_note = "只读扫描 5 份 summary；无新求解"
+        notes = ["现有 V0.1.4–17 全部 9 个 SOLVED case 无端子电流/电压/复功率数据；仅 R_ac=2P/I² 可独立重算一致；端子平衡 UNVERIFIED"]
+    elif kind == "v018_maxwell_plan":
+        status = STATUS_UNVERIFIED
+        qty = f"status={data.get('status')}; new_live_solver_runs={data.get('new_live_solver_runs')}; executed={data.get('executed')}"
+        key = f"plan_only={data.get('plan_only')}; solve_executed={data.get('solve_executed')}"
+        cleanup_note = "dry-run 规划；无新求解/无清理清单"
+        notes = ["Maxwell A 焊盘/B 绕组/C 磁芯/D 热耦合分阶段方案与预算/门限，全部 executed=False；实体螺旋/磁材/热求解均未执行"]
+    elif kind == "v018_plecs_signal_map":
+        s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        status = STATUS_VERIFIED if int(s.get("unknown_columns") or 0) == 0 and int(s.get("mapped_columns") or 0) == 53 else STATUS_UNVERIFIED
+        qty = f"mapped={s.get('mapped_columns')}/{s.get('total_columns')}, unknown={s.get('unknown_columns')}, value-corroborated={s.get('value_corroborated_columns_count')}"
+        key = f"status={data.get('status')}; structural_only_zero={s.get('structural_only_zero_columns_count')}"
+        cleanup_note = "只读解析模型/结构/CSV；未调用 RPC/未改模型/无清理"
+        notes = ["53 列结构映射（12 Measurements + 34 Startup_SR OutputFcn + 7 ThermalInputs），7 列数值交叉确认；46 列依赖结构顺序，仍仅为 0.2 ms 局部窗口非稳态"]
+    elif kind == "v018_plecs_strategy":
+        status = STATUS_UNVERIFIED
+        qty = f"status={data.get('status')}; live_sim_executed={data.get('live_simulation_executed')}; rpc_called={data.get('rpc_called')}"
+        key = "0.1/0.2/0.5/1/2 ms 均在驱动前/母线起坡前；完整 0.475 s 外推约 0.6–10.5 h；建议先 0.1 ms 有界窗口（需批准）"
+        cleanup_note = "只读/离线规划；无 RPC/无模型改动/无清理"
+        notes = ["仅规划与估算，非收敛/稳态/物理验证；G1–G8 门禁未满足，硬件 NOT_RELEASED"]
+    elif kind == "v018_insulation_emc":
+        status = STATUS_UNVERIFIED
+        sm = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        qty = f"computed={sm.get('computed_examples')}, rejected={sm.get('rejected_examples')}; status={data.get('research_status')}"
+        key = "6 个显式输入公式（均匀场/裕量/平行板电容/双圆线/宽片回流/共模位移电流）；illustrative 合成参数"
+        cleanup_note = "离线 L0 示例；无求解/无清理"
+        notes = ["仅 L0 教科书公式与显式合成示例，非绝缘/局放/EMC/安规签核或放行；无默认材料或标准限值"]
+    elif kind == "v018_ac_coupled_data":
+        s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        tr = s.get("total_records") if isinstance(s.get("total_records"), dict) else {}
+        status = STATUS_UNVERIFIED
+        qty = f"AC={tr.get('ac_foil_research')}, coupled={tr.get('coupled_n20_layout_research')}, combined={tr.get('combined_files')}"
+        key = f"status={data.get('status')}; separate targets/no L2 DC mixing"
+        cleanup_note = "只读 artifacts 抽取；无新求解/无临时文件"
+        notes = ["独立 AC 与耦合 N=20 研究数据集（research-only，非训练集/非生产 AC 适配器）"]
+    elif kind == "v018_coupled_candidate":
+        s = data.get("status")
+        status = STATUS_UNVERIFIED
+        qty = f"status={s}; release_gate_pass={data.get('release_gate_pass')}"
+        key = "12 layouts LOOCV/LOFO; ridge 3-factor K MAPE LOOCV 0.679%/LOFO 1.309%"
+        cleanup_note = "只读 12 布局数据；无求解/无主 DB 写入"
+        notes = ["仅 12 点探索性研究候选，UNVERIFIED_RESEARCH_ONLY；无独立验证集/无 L4，不能用于设计/放行"]
+    elif kind == "v018_l4_package":
+        status = STATUS_UNVERIFIED
+        qty = f"artifact_status={data.get('artifact_status')}; contains_real_measurements={data.get('contains_real_measurements')}; energization_authorized={data.get('energization_authorized')}"
+        key = "7 项审批全部 PENDING；空白模板/15 计划槽位，无任何测量数值"
+        cleanup_note = "未执行实验/未加电；无清理"
+        notes = ["L4 低能量实验就绪包（TEMPLATE_NOT_MEASUREMENT）；真实 L4=0，硬件 NOT_RELEASED"]
+    elif kind in ("v018_l4_hardening", "v018_thermal_hardening"):
+        status = STATUS_VERIFIED if str(data.get("status") or "").startswith("VERIFIED") else STATUS_UNVERIFIED
+        qty = f"status={data.get('status')}"
+        key = f"tests_total={data.get('tests_total') or (data.get('tests') or {}).get('total') if isinstance(data.get('tests'), dict) else data.get('tests_total')}; scope={_clip(data.get('scope'), 100)}"
+        cleanup_note = "离线软件边界加固；无新求解/无清理清单"
+        notes = ["仅软件边界加固/验证，不构成物理测量/热/L4/硬件验证"]
+    elif kind in ("v018_loss_llc_hardening", "v018_waveform_hardening"):
+        status = STATUS_UNVERIFIED
+        qty = f"status={data.get('status') or data.get('evidence_status')}"
+        key = f"evidence_status={data.get('evidence_status')}; is_measured={data.get('is_measured_evidence')}; is_solver={data.get('is_solver_evidence')}"
+        cleanup_note = "离线软件加固；无新求解/无清理清单"
+        notes = ["仅离线软件边界加固/测试记录，非实测或求解器证据"]
+    elif kind == "v018_test_isolation_audit":
+        sm = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        status = STATUS_UNVERIFIED
+        sev = sm.get("by_severity") if isinstance(sm.get("by_severity"), dict) else {}
+        qty = f"findings_total={sm.get('findings_total')}, emitted={sm.get('findings_emitted')}; high={sev.get('high')}, medium={sev.get('medium')}"
+        key = f"summary_status={sm.get('status')}; categories={_fmt_counts_brief(sm.get('by_category') or {})}"
+        cleanup_note = "只读静态审计；无新求解"
+        notes = ["测试隔离/可移植性审计记录（发现 CRLF/清单/硬编码路径等风险，非验证通过结论）"]
+    else:
+        status = STATUS_UNVERIFIED
+    metrics: dict[str, Any] = {
+        "subkind": kind,
+        "cleanup_record": cleanup,
+        "cleanup_ok": cleanup.get("ok") if cleanup else None,
+        "title": data.get("title") or data.get("artifact") or kind,
+        "limitations": limitations,
+        "v018_render": {"quantity": qty, "key_result": key, "cleanup_note": cleanup_note},
+        "quantity": qty,
+        "key_result": key,
+        "cleanup_note": cleanup_note,
+    }
+    for lim in limitations:
+        if lim not in notes and len(notes) < 5:
+            notes.append(f"限制: {lim}")
+    return status, metrics, notes
+
+
+def _dget_safe(obj: Any, *keys: str) -> Any:
+    cur = obj
+    for k in keys:
+        if not isinstance(cur, dict):
+            return None
+        cur = cur.get(k)
+    return cur
+
+
+def _scan_v018_artifacts(root: Path) -> list[dict[str, Any]]:
+    """Scan major V0.1.8 artifacts; missing optional files are skipped."""
+    specs = (
+        ("artifacts/models/via-coupon-kgeom-dc/domain_gate_general_support_v018.json", "v018_domain_gate"),
+        ("artifacts/models/via-coupon-kgeom-dc/v004_candidate/evaluation.json", "v018_v004_candidate"),
+        ("artifacts/models/via-coupon-kgeom-dc/multifamily_femm_check_v018.json", "v018_multifamily"),
+        ("artifacts/maxwell_via3d_dc_v018/via3d_dc_summary.json", "v018_maxwell_dc"),
+        ("artifacts/validation/maxwell_terminal_balance_v018.json", "v018_maxwell_terminal"),
+        ("artifacts/maxwell_winding_core_plan_v018.json", "v018_maxwell_plan"),
+        ("artifacts/plecs_live/signal_mapping_v018.json", "v018_plecs_signal_map"),
+        ("artifacts/plecs_live/runtime_strategy_v018.json", "v018_plecs_strategy"),
+        ("artifacts/analytical/insulation_emc_examples_v018.json", "v018_insulation_emc"),
+        ("artifacts/data_factory/ac_coupled_research_v018/manifest.json", "v018_ac_coupled_data"),
+        ("artifacts/models/coupled-layout-research-v018/evaluation.json", "v018_coupled_candidate"),
+        ("artifacts/workflows/l4_package_template_v018.json", "v018_l4_package"),
+        ("artifacts/validation/analytical_hardening_loss_llc_v018.json", "v018_loss_llc_hardening"),
+        ("artifacts/validation/l4_hardening_v018.json", "v018_l4_hardening"),
+        ("artifacts/validation/thermal_hardening_v018.json", "v018_thermal_hardening"),
+        ("artifacts/validation/waveform_hardening_v018.json", "v018_waveform_hardening"),
+        ("artifacts/validation/test_isolation_audit_v018.json", "v018_test_isolation_audit"),
+    )
+    items: list[dict[str, Any]] = []
+    for rel, kind in specs:
+        p = root / rel
+        if not p.is_file():
+            continue
+        data, exists, note = _load_json_file(p)
+        if data is None:
+            items.append(make_item(rel, True, kind, STATUS_UNVERIFIED, {"bytes": _safe_size(p)}, [note or "不可用"]))
+            continue
+        status, metrics, notes = _assess_v018_analysis(kind, data)
+        items.append(make_item(rel, True, kind, status, metrics, notes))
+    return items
+
+
 def _scan_femm_coupled_new(root: Path) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     probe_dir = root / "artifacts" / "data_factory" / "femm_coupled_probe"
@@ -5584,6 +5767,7 @@ def scan_all(root: Path) -> list[dict[str, Any]]:
         items.append(make_item(_rel(root, struct_path), True, "plecs_structure", status, metrics, notes))
     items.extend(_scan_validation_and_models_new(root))
     items.extend(_scan_v017_artifacts(root))
+    items.extend(_scan_v018_artifacts(root))
     items.extend(_scan_datasets(root))
     items.extend(_scan_docs_and_misc(root))
     return items
@@ -6057,6 +6241,23 @@ def _render_analysis_cells(it: dict[str, Any]) -> tuple[Any, ...]:
         "v017_n20_temperature": "V0.1.7 N=20 耦合等温温度缩放",
         "v017_llc_fha_budget": "V0.1.7 LLC FHA 联合预算示例 (L0)",
         "v017_thermal_dynamic": "V0.1.7 L0 瞬态热 / 过孔阵列示例",
+        "v018_domain_gate": "V0.1.8 通用联合支持门禁 (KI-14)",
+        "v018_v004_candidate": "V0.1.8 隔离 v004 研究候选",
+        "v018_multifamily": "V0.1.8 多族独立 FEMM 验证",
+        "v018_maxwell_dc": "V0.1.8 Maxwell DC Conduction 记录",
+        "v018_maxwell_terminal": "V0.1.8 Maxwell 端子平衡证据审计",
+        "v018_maxwell_plan": "V0.1.8 Maxwell 绕组/磁芯/热 dry-run 方案",
+        "v018_plecs_signal_map": "V0.1.8 PLECS 53 列信号映射 (只读)",
+        "v018_plecs_strategy": "V0.1.8 PLECS 运行策略评估 (只读)",
+        "v018_insulation_emc": "V0.1.8 L0 绝缘/EMC 原型示例",
+        "v018_ac_coupled_data": "V0.1.8 独立 AC/耦合研究数据集",
+        "v018_coupled_candidate": "V0.1.8 耦合 N=20 布局研究候选",
+        "v018_l4_package": "V0.1.8 L4 低能量实验就绪包模板",
+        "v018_l4_hardening": "V0.1.8 L4 导入模块边界加固",
+        "v018_thermal_hardening": "V0.1.8 热模块边界加固",
+        "v018_loss_llc_hardening": "V0.1.8 损耗/LLC 模块边界加固",
+        "v018_waveform_hardening": "V0.1.8 波形分析模块边界加固",
+        "v018_test_isolation_audit": "V0.1.8 测试隔离/可移植性审计",
     }.get(kind, kind)
     if not it["exists"]:
         return (cat, header, it["status"], "—", "—", "—", "; ".join(it["notes"]) or "—")
@@ -6067,6 +6268,10 @@ def _render_analysis_cells(it: dict[str, Any]) -> tuple[Any, ...]:
         qty = m["v017_render"].get("quantity") or "—"
         kpi = m["v017_render"].get("key_result") or "—"
         cleanup = m["v017_render"].get("cleanup_note") or "—"
+    elif isinstance(m.get("v018_render"), dict):
+        qty = m["v018_render"].get("quantity") or "—"
+        kpi = m["v018_render"].get("key_result") or "—"
+        cleanup = m["v018_render"].get("cleanup_note") or "—"
     elif kind == "ac_model_comparison":
         qty = f"matched={m.get('matched_count')}; unmatched={(m.get('unmatched') or {}).get('count')}"
         kpi = (
@@ -6711,6 +6916,23 @@ def render_markdown(summary: dict[str, Any]) -> str:
         + by_kind.get("v017_n20_temperature", [])
         + by_kind.get("v017_llc_fha_budget", [])
         + by_kind.get("v017_thermal_dynamic", [])
+        + by_kind.get("v018_domain_gate", [])
+        + by_kind.get("v018_v004_candidate", [])
+        + by_kind.get("v018_multifamily", [])
+        + by_kind.get("v018_maxwell_dc", [])
+        + by_kind.get("v018_maxwell_terminal", [])
+        + by_kind.get("v018_maxwell_plan", [])
+        + by_kind.get("v018_plecs_signal_map", [])
+        + by_kind.get("v018_plecs_strategy", [])
+        + by_kind.get("v018_insulation_emc", [])
+        + by_kind.get("v018_ac_coupled_data", [])
+        + by_kind.get("v018_coupled_candidate", [])
+        + by_kind.get("v018_l4_package", [])
+        + by_kind.get("v018_l4_hardening", [])
+        + by_kind.get("v018_thermal_hardening", [])
+        + by_kind.get("v018_loss_llc_hardening", [])
+        + by_kind.get("v018_waveform_hardening", [])
+        + by_kind.get("v018_test_isolation_audit", [])
     )
     if not analysis_items:
         lines.append("| — | — | — | — | — | — | 当前未发现 V0.1.5 对比/模型/分析文件 |")

@@ -259,3 +259,24 @@ R_total_eff = (P_sheet_FEMM + R_via_single * Σ I_k^2) / I_in^2
 - LLC FHA 系统预算：`Vo=k_inv|H|Vin/n`；`P_total=P_foil(Dowell)+P_core(Steinmetz显式材料/温度/体积)+P_via(DC)+P_bar(DC)`；`η=P_out/(P_out+P_total)`；主示例 125 kHz/PC95 100°C/0.1 T 总损 2.573965 W、η=97.4506%，显式 1-D 热网络 `T_winding=95.114°C`、`T_core=99.949°C`；单频正弦 FHA 与实际 LLC 非正弦/中心抽头波形失配，磁芯/几何/热阻均为 illustrative，且不回代谐振腔。
 - N=20 等温温度缩放：全铜同比 `ρ(T)=ρ20 f(T)` 且固定总电流时，`G_sheet(T)=G(20)/f`、`R_b(T)=fR_b(20)`，耦合方程形式不变 → S/K/电流分配不变，`P_total(T)=f(T)P_total(20)`、`V_in(T)=f V_in(20)`；100°C 孔壁 0.3831–0.4742 W、总铜损 1.8835–2.1822 W、0/12 通过 0.25 W、N_min 31–38；T 是输入而非热预测/实测。
 - PLECS 局部窗口：`SolverOpts.TimeSpan=0.0002 s` 返回 1001 点 × 53 列，仅 0–0.2 ms 启动瞬态、未达稳态；无周期纹波、Plain 信号无名、多数恒定，未做收敛/能量/信号映射/精度验证；`UNVERIFIED_LIVE_PARTIAL_WAVEFORM`，不可外推稳态或用于损耗/热/应力/放行。
+
+## 16. V0.1.8 口径：通用联合支持门禁、隔离 v004 候选、Maxwell DC/端子证据与 PLECS 映射/策略
+
+### 16.1 通用 joint-feature support 与 v004 候选特征
+
+- 门禁 schema 2.0：从训练/验证行提取 `pattern × n_rows` 支持；默认规则：未观测离散 pattern 拒绝（`unobserved_discrete_pattern`）；`staggered` 且 `n_rows<=1` 且无退化交错训练单元拒绝（`degenerate_staggered_joint_feature`）；`staggered` 且 `n_rows>1` 但无任何活跃区间训练单元拒绝（`unobserved_interaction_regime`）；可选 `require_exact_pattern_n_rows=True` 时未见精确 `(pattern,n_rows)` 单元拒绝（默认关，否则 v003 的 r3_staggered TEST/VERIFY2 会被误拒）。P1/P2 与新退化 r1 点全部 OOD/fallback；P3/H1–H5/TEST/VERIFY2 保持；v003/DB/历史评估未改。不是模型精度提升，KI-14 仍 OPEN。
+- 隔离 v004 候选：以物理启发 `staggered_effective = staggered * I(n_rows>=2)` 替代原始 staggered（n_rows=1 与 rect 孪生等价），GPR 仅在 V004_FIT（4 训练族 40 行）重拟合；held-out r1_staggered 4 点 max 0.2557%（冻结 v003 4.5849%）；r3_staggered 18 点 MAPE 0.3560%/max 1.1700%（v003 0.4170%/1.0931%）；r4_staggered OOD 100% 拒识；`CANDIDATE_RESEARCH_ONLY`，未写主 DB/未晋级。
+- 多族独立 FEMM：10 点/4 族（r1_staggered 4、r4_staggered 2、r2_rect 2、r3_rect 2）全 PASS；当前门禁覆盖 4/10，r2/r3_rect 域内最大 0.2605%；旧边际门禁下 r1_staggered 4 点误差 3.09–4.58% 现被通用门禁拒识；observation-only，不关闭 KI-14。
+
+### 16.2 Maxwell DC / 端子平衡 / 绕组计划口径
+
+- 真实 DC Conduction 状态 `BLOCKED`：可用物理内存 3.5–4.7 GiB < 5 GB 门槛，未启动 AEDT，无 R_dc/电流/电压/功率/能量；不是 DC 求解失败结果。计划口径：`solution_type="DC Conduction"`，1 A DC，`R_dc=P_ohmic/I_dc²`（无因子 2/无 0.5），`R_dc=(V_in−V_out)/I_dc`。待内存 ≥5 GB 重跑。
+- 端子平衡：现有 V0.1.4–17 的 9 个 SOLVED case 均无端子 V/I/复功率 → `INSUFFICIENT_TERMINAL_EVIDENCE`；仅 `R_ac=2·SolidLoss/I_peak²`、k=2、SolidLoss 四源一致。后续 EddyCurrent 需导出端子复电流/电压/复功率，校验 `S=(1/2)ΣV·conj(I)`、`Re(S)≈SolidLoss`（≤2%）、KCL≤1%、`R_from_V` 与 `R_loss` ≤1%；DC Conduction 用无 0.5 的实功率；多绕组安匝 `|ΣN·p·I|/Σ|N·I|≤1%`。
+- A–D 绕组/磁芯/热扩展全部 dry-run（115 个 executed=False、32 门限），无实体螺旋/磁材/热 FEA。
+
+### 16.3 PLECS 列映射、窗口策略与边界加固公式
+
+- 53 列映射：Output Index 1–12 = Measurements 探针（`signal_1..12`）；13–46 = Startup_SR `OutputFcn` 34 路（`NumOutputs` 第 8 lane=34）；47–53 = ThermalInputs 7 探针；7 列（17/19/34/38/40/43/45）按 StartFcn/首 tick 公式数值互证，其余 46 列结构性映射且与全零观测一致（其中 2 列恒 999）。
+- 窗口策略：Ts=5 ns → 0.475 s 需 95,000,000 tick；MaxStep=2e-7 s → 2,375,000 步下界；0.1/0.2/0.5/1/2 ms 均在 `Pdel=3.222857 ms`/`Bus_Td=8.522857 ms` 之前，仅验证窗口/步进/耗时；由 0.2 ms 15.895 s 外推完整窗口约 0.6–10.5 h；600 s 需平均 ≤6.316 µs/tick 或固定开销占 ≥98.45%；建议先做需批准的有界 0.1 ms 窗口 + 0.5 ms 线性检验；G1–G8 未满足，0.2 ms 仍 UNVERIFIED。
+- 模块加固：`loss_budget/llc` 极端值/溢出/零除转 `ValueError`、有限输出、单箔闭合纯相对容差；`waveform_analysis` CSV 路径仅允许 base_dir/source 目录（阻断 `..`/绝对/UNC/符号链接，显式 opt-in 例外）、派生量有限守卫、重复 JSON key/非法 CSV 数字拒绝、可选基波相位；`l4_measurements` 默认 `preflight` 非正式接收，`strict=True` 需 `archive_root` + 全部 raw 存在/路径不逃逸/SHA-256/声明大小通过，合成记录默认隔离仅显式 demo 转换且保持非实测标记；`thermal/thermal_dynamic` 绝对温度>0 K、溢出/下溢/刚性网络 `ValueError` 或确定性均衡重试。
+- L0 绝缘/EMC 原型公式：`E=V/d`、`C=ε0εrA/d`、clearance/creepage `margin=actual−required`（required 显式输入，不查标准）、双圆线 `L≈(μ0l/π)(ln(d/a)+1/4)`、宽片回流 `L≈μ0hl/w`、共模位移电流 `I_cm=2πfCV`；全部输入显式、无材料/标准默认值、无合规结论。

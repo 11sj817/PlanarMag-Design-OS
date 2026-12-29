@@ -64,15 +64,30 @@ All numeric inputs must be finite Python/NumPy real numbers (booleans are
 rejected).  Thermal capacitance, thermal resistance, pulse/segment durations,
 via counts and extra-path resistances must be strictly positive.  Power must
 be finite and ``>= 0`` (zero is the off state; negative / active-cooling power
-is rejected).  Absolute ambient temperature must be finite and ``> 0`` K.
-Times must be finite and ``>= 0``.  Initial temperature rise must be finite and
-``>= 0``.  Empty or non-numeric sequences and non-finite computed results
-(overflow) raise ``ValueError``.
+is rejected).  Absolute ambient temperature must be finite and strictly
+positive kelvin (``> 0`` K); initial temperature rise must be finite and
+``>= 0`` (negative initial rise is rejected).  Times must be finite and
+``>= 0``.  Empty, mapping or non-sequence inputs and non-finite computed
+results raise ``ValueError``.
+
+Overflow and representability limits
+------------------------------------
+Every public API rejects overflow (non-finite matrix/energy/rise/time results)
+with ``ValueError`` and never returns ``inf`` or ``nan``.  A mathematically
+positive result that would underflow to zero (time constants, characteristic
+times, positive-power steady/step/pulse temperature rises, pulse or segment
+energy, a rising recursion step, division ``dt / tau`` or ``t / tau`` below
+float resolution, non-advancing cumulative timestamps, or an exponentially
+decaying pulse tail that rounds to exactly zero at finite time) raises
+``ValueError`` instead of silently returning ``0.0``.  A zero-power off segment
+or zero initial rise may legitimately remain ``0.0``.  Power histories are
+limited to ``100000`` segments and via arrays above ``100000`` identical
+branches are evaluated analytically without materializing a branch list.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 import math
 from numbers import Integral, Real
@@ -106,11 +121,17 @@ __all__ = [
 # Validation helpers
 # ---------------------------------------------------------------------------
 
+_MAX_POWER_SEGMENTS = 100_000
+_MAX_VIA_BRANCHES_TO_EXPAND = 100_000
+
 
 def _require_finite(name: str, value: float) -> float:
     if isinstance(value, bool) or not isinstance(value, Real):
         raise ValueError(f"{name} must be a finite real number, got {value!r}")
-    result = float(value)
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} overflows float range, got {value!r}") from exc
     if not math.isfinite(result):
         raise ValueError(f"{name} must be finite, got {value!r}")
     return result
@@ -140,7 +161,7 @@ def _require_positive_int(name: str, value: int) -> int:
 
 
 def _require_sequence(name: str, values: Sequence[float]) -> list[float]:
-    if isinstance(values, (str, bytes)):
+    if isinstance(values, (str, bytes, Mapping)):
         raise ValueError(f"{name} must be a sequence, got {type(values).__name__}")
     try:
         items = list(values)
@@ -175,9 +196,13 @@ def _validated_segment_steady_rise_k(
     resistance: float,
     label: str,
 ) -> float:
+    if power == 0.0:
+        return 0.0
     steady = power * resistance
-    if not (math.isfinite(steady) and steady >= 0.0):
-        raise ValueError(f"{label}: P*R_th is non-finite for the given inputs (overflow)")
+    if not (math.isfinite(steady) and steady > 0.0):
+        raise ValueError(
+            f"{label}: P*R_th is non-finite or underflowed to zero for the given inputs (overflow/underflow)"
+        )
     return steady
 
 
@@ -205,7 +230,15 @@ def steady_state_temperature_rise_k(power_w: float, r_th_k_per_w: float) -> floa
     """
     power = _require_nonnegative("power_w", power_w)
     resistance = _require_positive("r_th_k_per_w", r_th_k_per_w)
-    return _require_finite_result("steady_state_temperature_rise_k", temperature_rise_k(power, resistance))
+    if power == 0.0:
+        return 0.0
+    steady = temperature_rise_k(power, resistance)
+    if not (math.isfinite(steady) and steady > 0.0):
+        raise ValueError(
+            "steady_state_temperature_rise_k is non-finite or underflowed to zero for the given inputs "
+            "(overflow/underflow)"
+        )
+    return _require_finite_result("steady_state_temperature_rise_k", steady)
 
 
 def step_response_temperature_rise_k(
@@ -233,8 +266,20 @@ def step_response_temperature_rise_k(
     if power == 0.0 or time_s == 0.0:
         return 0.0
     steady = steady_state_temperature_rise_k(power, r_th_k_per_w)
-    factor = -math.expm1(-time_s / tau)
-    return _require_finite_result("step_response_temperature_rise_k", steady * factor)
+    ratio = time_s / tau
+    if ratio == 0.0:
+        raise ValueError(
+            "step_response_temperature_rise_k: t_s / thermal_time_constant_s underflowed to zero "
+            "for positive time and time constant (underflow)"
+        )
+    factor = -math.expm1(-ratio)
+    rise = steady * factor
+    if not (math.isfinite(rise) and rise > 0.0):
+        raise ValueError(
+            "step_response_temperature_rise_k is non-finite or underflowed to zero for the given inputs "
+            "(overflow/underflow)"
+        )
+    return rise
 
 
 def step_response_temperature_k(
@@ -255,6 +300,10 @@ def step_response_temperature_k(
     ambient = _require_positive("ambient_temperature_k", ambient_temperature_k)
     rise = step_response_temperature_rise_k(t_s, power_w, r_th_k_per_w, c_th_j_per_k)
     temperature = ambient + rise
+    if not (math.isfinite(temperature) and temperature > 0.0):
+        raise ValueError(
+            "step_response_temperature_k is non-finite or non-positive for the given inputs (overflow)"
+        )
     return _require_finite_result("step_response_temperature_k", temperature)
 
 
@@ -395,21 +444,25 @@ class PiecewiseThermalResponse:
 
 
 def _parse_power_segments(segments: Sequence[PowerSegment]) -> list[tuple[float, float]]:
-    if isinstance(segments, (str, bytes)):
+    if isinstance(segments, (str, bytes, Mapping)):
         raise ValueError("segments must be a sequence of PowerSegment")
     try:
-        items = list(segments)
+        iterator = iter(segments)
     except TypeError as exc:
         raise ValueError("segments must be a sequence of PowerSegment") from exc
-    if not items:
-        raise ValueError("segments must contain at least one PowerSegment")
     parsed: list[tuple[float, float]] = []
-    for index, segment in enumerate(items):
+    for index, segment in enumerate(iterator):
+        if index >= _MAX_POWER_SEGMENTS:
+            raise ValueError(
+                f"segments must contain at most {_MAX_POWER_SEGMENTS} PowerSegment entries"
+            )
         if not isinstance(segment, PowerSegment):
             raise ValueError(f"segments[{index}] must be a PowerSegment, got {type(segment).__name__}")
         duration = _require_positive(f"segments[{index}].duration_s", segment.duration_s)
         power = _require_nonnegative(f"segments[{index}].power_w", segment.power_w)
         parsed.append((duration, power))
+    if not parsed:
+        raise ValueError("segments must contain at least one PowerSegment")
     return parsed
 
 
@@ -423,8 +476,14 @@ def pulse_energy_j(power_w: float, pulse_duration_s: float) -> float:
     """
     power = _require_nonnegative("power_w", power_w)
     duration = _require_positive("pulse_duration_s", pulse_duration_s)
+    if power == 0.0:
+        return 0.0
     energy = power * duration
-    return _require_finite_result("pulse_energy_j", energy)
+    if not (math.isfinite(energy) and energy > 0.0):
+        raise ValueError(
+            "pulse_energy_j is non-finite or underflowed to zero for the given inputs (overflow/underflow)"
+        )
+    return energy
 
 
 def pulse_temperature_rise_k(
@@ -447,7 +506,9 @@ def pulse_temperature_rise_k(
     ``c_th_j_per_k`` finite and strictly positive.  The two branches coincide
     at ``t = t_on`` (temperature continuity).  After the pulse the rise decays
     exponentially with ``tau`` (thermal memory), never becoming exactly zero
-    at finite time.
+    at finite time; if a positive-power rise or the exponential tail would
+    underflow to zero (or overflow) ``ValueError`` is raised instead of
+    returning ``0.0``/``inf``.
     """
     time_s = _require_nonnegative("t_s", t_s)
     power = _require_nonnegative("power_w", power_w)
@@ -457,11 +518,39 @@ def pulse_temperature_rise_k(
         return 0.0
     steady = steady_state_temperature_rise_k(power, r_th_k_per_w)
     if time_s <= t_on:
-        rise = steady * (-math.expm1(-time_s / tau))
+        ratio = time_s / tau
+        if ratio == 0.0:
+            raise ValueError(
+                "pulse_temperature_rise_k: t_s / thermal_time_constant_s underflowed to zero "
+                "for positive time and time constant (underflow)"
+            )
+        rise = steady * (-math.expm1(-ratio))
     else:
-        rise_at_end = steady * (-math.expm1(-t_on / tau))
-        rise = rise_at_end * math.exp(-(time_s - t_on) / tau)
-    return _require_finite_result("pulse_temperature_rise_k", rise)
+        ratio_on = t_on / tau
+        if ratio_on == 0.0:
+            raise ValueError(
+                "pulse_temperature_rise_k: pulse_duration_s / thermal_time_constant_s underflowed to zero "
+                "for positive pulse duration and time constant (underflow)"
+            )
+        rise_at_end = steady * (-math.expm1(-ratio_on))
+        if not (math.isfinite(rise_at_end) and rise_at_end > 0.0):
+            raise ValueError(
+                "pulse_temperature_rise_k: pulse-end rise is non-finite or underflowed to zero "
+                "(overflow/underflow)"
+            )
+        decay = math.exp(-(time_s - t_on) / tau)
+        if not (math.isfinite(decay) and decay > 0.0):
+            raise ValueError(
+                "pulse_temperature_rise_k: thermal-memory decay underflowed to zero at finite time "
+                "(underflow)"
+            )
+        rise = rise_at_end * decay
+    if not (math.isfinite(rise) and rise > 0.0):
+        raise ValueError(
+            "pulse_temperature_rise_k is non-finite or underflowed to zero for the given inputs "
+            "(overflow/underflow)"
+        )
+    return rise
 
 
 def simulate_piecewise_constant_power(
@@ -476,15 +565,19 @@ def simulate_piecewise_constant_power(
 
         delta_T_k = delta_T_{k-1} + (P_k * R_th - delta_T_{k-1}) * (1 - exp(-dt_k / tau))
 
-    ``segments`` must be a non-empty sequence of :class:`PowerSegment` with
-    strictly positive durations and non-negative finite powers;
-    ``initial_rise_k`` is the initial temperature rise above ambient [K],
-    finite and ``>= 0`` (non-zero values represent residual thermal memory);
-    ``r_th_k_per_w`` and ``c_th_j_per_k`` must be finite and strictly
-    positive.  The recursion is exact for constant power on each segment and
-    unconditionally stable for any ``dt_k > 0``.  Returns boundary times,
-    boundary temperature rises, peak rise, final-segment asymptote and total
-    input energy.  No extrapolation beyond the given history is performed.
+    ``segments`` must be a non-empty sequence of at most ``100000``
+    :class:`PowerSegment` entries with strictly positive durations and
+    non-negative finite powers; ``initial_rise_k`` is the initial temperature
+    rise above ambient [K], finite and ``>= 0`` (non-zero values represent
+    residual thermal memory); ``r_th_k_per_w`` and ``c_th_j_per_k`` must be
+    finite and strictly positive.  The recursion is exact for constant power
+    on each segment and unconditionally stable for any representable
+    ``dt_k > 0``.  Overflow, non-finite results, positive-power rises or
+    energies that underflow to zero, ``duration / tau`` underflow, and
+    cumulative timestamps that do not advance raise ``ValueError``.  Returns
+    boundary times, boundary temperature rises, peak rise, final-segment
+    asymptote and total input energy.  No extrapolation beyond the given
+    history is performed.
     """
     parsed = _parse_power_segments(segments)
     tau = _validated_time_constant_s(r_th_k_per_w, c_th_j_per_k)
@@ -501,16 +594,39 @@ def simulate_piecewise_constant_power(
 
     for index, (duration, power) in enumerate(parsed):
         steady = _validated_segment_steady_rise_k(power, resistance, f"segments[{index}]")
-        one_minus_decay = -math.expm1(-duration / tau)
+        ratio = duration / tau
+        if ratio == 0.0:
+            raise ValueError(
+                f"segments[{index}]: duration_s / thermal_time_constant_s underflowed to zero "
+                "for positive duration and time constant (underflow)"
+            )
+        one_minus_decay = -math.expm1(-ratio)
         next_rise = rise + (steady - rise) * one_minus_decay
         if not (math.isfinite(next_rise) and next_rise >= 0.0):
             raise ValueError(f"temperature rise at segment index {index} is non-finite (overflow)")
-        time_acc += duration
-        if not math.isfinite(time_acc):
+        if power > 0.0 and not next_rise > 0.0:
+            raise ValueError(
+                f"temperature rise at segment index {index} underflowed to zero for positive power "
+                "(underflow)"
+            )
+        next_time = time_acc + duration
+        if not math.isfinite(next_time):
             raise ValueError("cumulative time is non-finite for the given segment durations (overflow)")
-        energy = power * duration
-        if not (math.isfinite(energy) and energy >= 0.0):
-            raise ValueError(f"segments[{index}]: P*duration is non-finite (overflow)")
+        if not next_time > time_acc:
+            raise ValueError(
+                f"segments[{index}]: duration_s={duration!r} is below float resolution at cumulative "
+                f"time {time_acc!r} s; segment timestamp would not advance"
+            )
+        time_acc = next_time
+        if power == 0.0:
+            energy = 0.0
+        else:
+            energy = power * duration
+            if not (math.isfinite(energy) and energy > 0.0):
+                raise ValueError(
+                    f"segments[{index}]: P*duration is non-finite or underflowed to zero "
+                    "(overflow/underflow)"
+                )
         energy_terms.append(energy)
         powers.append(power)
         durations.append(duration)
@@ -551,9 +667,13 @@ def piecewise_power_temperature_rise_k(
     Evaluates the same exact per-segment recursion as
     :func:`simulate_piecewise_constant_power` up to ``t_s``.  ``t_s`` must be
     finite and ``0 <= t_s <= sum(duration_s)``; queries beyond the defined
-    power history are rejected (no silent zero-power extrapolation).  Segment
-    boundary values agree with ``simulate_piecewise_constant_power`` and the
-    response is continuous across boundaries.
+    power history are rejected (no silent zero-power extrapolation).  All
+    segments are validated up front (including ``P_k * R_th`` overflow or
+    underflow) even when ``t_s`` lies before a later segment; a zero
+    ``step / tau`` or a positive-power rise that underflows to zero raises
+    ``ValueError``.  Segment boundary values agree with
+    :func:`simulate_piecewise_constant_power` and the response is continuous
+    across boundaries.
     """
     time_s = _require_nonnegative("t_s", t_s)
     parsed = _parse_power_segments(segments)
@@ -573,16 +693,30 @@ def piecewise_power_temperature_rise_k(
             "extrapolation outside the power history is rejected"
         )
 
+    steadies = [
+        _validated_segment_steady_rise_k(power, resistance, f"segments[{index}]")
+        for index, (_, power) in enumerate(parsed)
+    ]
     rise = initial
     remaining = time_s
     for index, (duration, power) in enumerate(parsed):
         if remaining <= 0.0:
             break
         step = duration if remaining >= duration else remaining
-        steady = _validated_segment_steady_rise_k(power, resistance, f"segments[{index}]")
-        rise = rise + (steady - rise) * (-math.expm1(-step / tau))
+        ratio = step / tau
+        if ratio == 0.0:
+            raise ValueError(
+                f"segments[{index}]: step / thermal_time_constant_s underflowed to zero "
+                "for positive step and time constant (underflow)"
+            )
+        rise = rise + (steadies[index] - rise) * (-math.expm1(-ratio))
         if not (math.isfinite(rise) and rise >= 0.0):
             raise ValueError(f"temperature rise at segment index {index} is non-finite (overflow)")
+        if power > 0.0 and not rise > 0.0:
+            raise ValueError(
+                f"temperature rise at segment index {index} underflowed to zero for positive power "
+                "(underflow)"
+            )
         remaining -= step
     return float(rise)
 
@@ -613,19 +747,56 @@ def via_array_thermal_resistance(
     combine in parallel.  No extra path is added implicitly: ``None`` means
     via barrels only and an explicit empty sequence is rejected.  No material,
     geometry or coupling default exists here: callers supply every resistance
-    from an explicit source.  Excluded: via-to-via thermal coupling, mutual
-    heating, board spreading, contact resistance and any transient term.
+    from an explicit source.  Arrays with more than ``100000`` identical
+    branches are evaluated analytically without materializing a branch list;
+    non-finite/overflow results raise ``ValueError``.  Excluded: via-to-via
+    thermal coupling, mutual heating, board spreading, contact resistance and
+    any transient term.
     """
     count = _require_positive_int("n_vias", n_vias)
     single = _require_positive("single_via_r_th", single_via_r_th)
-    branches = [single] * count
+    extras: list[float] | None = None
     if parallel_extra_paths is not None:
         extras = _require_sequence("parallel_extra_paths", parallel_extra_paths)
-        branches.extend(
-            _require_positive(f"parallel_extra_paths[{i}]", value)
-            for i, value in enumerate(extras)
+    if count <= _MAX_VIA_BRANCHES_TO_EXPAND:
+        branches = [single] * count
+        if extras is not None:
+            branches.extend(
+                _require_positive(f"parallel_extra_paths[{i}]", value)
+                for i, value in enumerate(extras)
+            )
+        return thermal_resistance_parallel(branches)
+    # Large via arrays: evaluate the identical-branch harmonic sum analytically
+    # instead of materializing ``count`` list entries.
+    try:
+        via_conductance = count * (1.0 / single)
+    except OverflowError as exc:
+        raise ValueError(
+            "via array thermal conductance overflows float range for the given n_vias and single_via_r_th"
+        ) from exc
+    if not (math.isfinite(via_conductance) and via_conductance > 0.0):
+        raise ValueError(
+            "via array thermal conductance is non-finite or non-positive for the given inputs "
+            "(overflow/underflow)"
         )
-    return thermal_resistance_parallel(branches)
+    conductance_terms = [via_conductance]
+    if extras is not None:
+        for i, value in enumerate(extras):
+            extra = _require_positive(f"parallel_extra_paths[{i}]", value)
+            extra_conductance = 1.0 / extra
+            if not (math.isfinite(extra_conductance) and extra_conductance > 0.0):
+                raise ValueError(
+                    f"parallel_extra_paths[{i}] conductance is non-finite for resistance {extra!r}"
+                )
+            conductance_terms.append(extra_conductance)
+    try:
+        total_conductance = math.fsum(conductance_terms)
+    except OverflowError as exc:
+        raise ValueError("via array thermal conductance overflows float range") from exc
+    if not (math.isfinite(total_conductance) and total_conductance > 0.0):
+        raise ValueError("via array thermal conductance is non-finite for the given inputs (overflow)")
+    resistance = 1.0 / total_conductance
+    return _require_finite_positive_result("via_array_thermal_resistance_k_per_w", resistance)
 
 
 def series_parallel_thermal_resistance(
@@ -647,7 +818,7 @@ def series_parallel_thermal_resistance(
     groups = _require_sequence("parallel_groups_k_per_w", parallel_groups_k_per_w)
     group_resistances: list[float] = []
     for group_index, group in enumerate(groups):
-        if isinstance(group, (str, bytes)):
+        if isinstance(group, (str, bytes, Mapping)):
             raise ValueError(
                 f"parallel_groups_k_per_w[{group_index}] must be a sequence of positive resistances"
             )

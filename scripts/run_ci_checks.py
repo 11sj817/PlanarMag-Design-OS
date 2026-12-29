@@ -171,6 +171,22 @@ OFFLINE_TESTS: list[tuple[str, str]] = [
     ("test_plecs_llc_local_v017", "V0.1.7 PLECS bounded TimeSpan partial-window record tests (offline)"),
     ("test_reproduce_curated_benchmarks_v017", "V0.1.7 v016 curated benchmark L0 reproduction records"),
     ("test_thermal_dynamic_v017", "V0.1.7 L0 transient thermal / via-array module (offline)"),
+    # --- V0.1.8 offline additions (pure stdlib/base deps, no solver/network) ---
+    ("test_analytical_hardening_v018", "V0.1.8 loss_budget/llc finite boundary hardening (offline)"),
+    ("test_audit_test_isolation_v018", "V0.1.8 test isolation/portability audit scanner (offline/read-only)"),
+    ("test_build_ac_coupled_dataset_v018", "V0.1.8 AC/coupled research dataset builder (offline/read-only)"),
+    ("test_check_maxwell_terminal_balance_v018", "V0.1.8 Maxwell terminal balance checker / evidence gap audit (offline)"),
+    ("test_curated_benchmark_points_v018", "V0.1.8 curated thermal/insulation/EMC benchmark points"),
+    ("test_insulation_emc_v018", "V0.1.8 L0 insulation/EMC research prototype (offline)"),
+    ("test_l4_hardening_v018", "V0.1.8 L4 strict/preflight and synthetic-record hardening (offline)"),
+    ("test_l4_package_template_v018", "V0.1.8 L4 low-energy experiment package template (offline)"),
+    ("test_map_plecs_signals_v018", "V0.1.8 PLECS read-only 53-column signal mapping (offline)"),
+    ("test_maxwell_via_dc_v018", "V0.1.8 Maxwell DC Conduction blocked/memory-gate record tests (offline)"),
+    ("test_maxwell_winding_core_plan_v018", "V0.1.8 Maxwell winding/core/thermal dry-run plan (offline)"),
+    ("test_oa_benchmark_extraction_v018", "V0.1.8 OA PDF snippets thermal/insulation/EMC (synthetic)"),
+    ("test_plecs_runtime_strategy_v018", "V0.1.8 PLECS runtime strategy offline analysis (offline)"),
+    ("test_plecs_waveform_hardening_v018", "V0.1.8 waveform CSV path/finite/duplicate-key hardening (offline)"),
+    ("test_thermal_hardening_v018", "V0.1.8 thermal/thermal_dynamic boundary hardening (offline)"),
 ]
 
 # Listed only for transparency in the summary; these are NEVER executed here.
@@ -189,6 +205,10 @@ EXCLUDED_TESTS: dict[str, str] = {
     "test_independent_family_check_v016": "imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
     "test_domain_joint_support_v017": "imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
     "test_additional_heldout_check_v017": "imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
+    "test_domain_joint_support_v018": "imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
+    "test_multifamily_femm_check_v018": "imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
+    "test_v004_candidate_v018": "imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
+    "test_coupled_layout_candidate_v018": "script imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
 }
 
 _RAN_RE = re.compile(r"^Ran (\d+) tests? in [\d.]+s$", re.MULTILINE)

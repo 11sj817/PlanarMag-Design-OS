@@ -1,9 +1,9 @@
 # 新产出数据汇总 (new_data_summary)
 
-- 生成时间 (UTC): `2026-12-29T03:22:32+00:00`
-- 统计: 共 94 项；VERIFIED 39；UNVERIFIED 53；NOT_FOUND 2（文件存在 92 项）
+- 生成时间 (UTC): `2026-12-29T06:39:06+00:00`
+- 统计: 共 116 项；VERIFIED 46；UNVERIFIED 68；NOT_FOUND 2（文件存在 114 项）
 - 状态说明: `VERIFIED` 仅表示文件存在且其自身记录的真实求解/通过校验证据满足脚本核对规则；`UNVERIFIED` 表示存在但未求解/未通过校验/仅元数据/仅存在性；`NOT_FOUND` 表示缺失（`availability=NOT_AVAILABLE`）。任何阶段均为 `NOT_RELEASED`，不构成物理放行。
-- 清理记录（artifact 自报，详见 §8）: 27 项；合计 859 文件 / 3524.173 MB（3524173173 B）；先前失败尝试另计 34 文件 / 198762617 B；all_records_ok=True
+- 清理记录（artifact 自报，详见 §8）: 29 项；合计 889 文件 / 3528.384 MB（3528384203 B）；先前失败尝试另计 34 文件 / 198762617 B；all_records_ok=True
 
 ## 1. Maxwell 真实求解结果 (L3)
 
@@ -75,6 +75,8 @@
 | `artifacts/plecs_live/llc_sim_run_v015.json` | UNVERIFIED | 实时仿真 | exec=否 | LLC16K | elapsed_s=0.984; 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: FAILED, LISTENING; 执行标志为 false: live_simulation_executed; 失败/错误字段: execution.error=plecs.simulate failed: XML-RPC… |
 | `artifacts/plecs_live/probe_summary.json` | UNVERIFIED | 实时仿真 | exec=否 / verified=否/未全通过 | — | 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED, TIMEOUT, enabled; 执行标志为 false: live_simulation_executed; verified 标志为 false: verified_live; 失败/错误字段: port_check.error=… |
 | `artifacts/plecs_live/rpc_transport_probe_v015.json` | UNVERIFIED | 实时仿真 | exec=否 / verified=否/未全通过 | — | 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED, LISTENING, enabled; 执行标志为 false: live_simulation_executed; verified 标志为 false: verified_live |
+| `artifacts/plecs_live/runtime_strategy_v018.json` | UNVERIFIED | 实时仿真 | exec=否 | LLC16K | 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED_PLANNING_ONLY; 执行标志为 false: live_simulation_executed; Only one non-zero window (0.2 ms, 15.895 s simulate) has been obs… |
+| `artifacts/plecs_live/signal_mapping_v018.json` | UNVERIFIED | 实时仿真 | 无执行标志 | LLC16K | 未发现 live_simulation_executed/simulation_executed=true 证据; No new PLECS run or RPC call was performed; this mapping is derived from the read-only model text, the V0.1.3 structure JSON and the recorded… |
 | `artifacts/plecs_live/waveform_analysis_contract_v016.json` | UNVERIFIED | 实时仿真 | exec=否 | SYNTHETIC_EXAMPLE_NOT_SIMULATION | stop=0.0001 s, duration_s=0.0001; 未发现 live_simulation_executed/simulation_executed=true 证据; 执行标志为 false: live_simulation_executed; Offline contract for parsing, statistics, harmonics/THD estimation a… |
 | `artifacts/plecs_live/llc_sim_live_attempt_summary_v015.json` | UNVERIFIED | 实时仿真尝试汇总（V0.1.5） | exec=否 / 结果=否 / FAILED | LLC16K | 失败原因: plecs.simulate fault -34000: Simulation exceeded maximum runtime of 75 seconds (full 0.475 s header window). \| plecs.simulate fault -34000: Simulation exceeded maximum runtime of 45 seconds (5… |
 | `artifacts/plecs_llc16k_structure.json` | UNVERIFIED | 模型结构 | 非仿真结果 | LLC16K | PLECS 模型结构/只读解析信息，非实时仿真求解结果（不作为求解成功证据） |
@@ -88,8 +90,10 @@
 | 数据集 JSONL | `datasets/literature/curated_benchmark_points_v015.jsonl` | VERIFIED | records=10, nonempty=10 | provenance 10/10 (100.0%); fields=attachment_key,doi,pdf_sha256,provenance,retrieved_at | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
 | 数据集 JSONL | `datasets/literature/curated_benchmark_points_v016.jsonl` | VERIFIED | records=10, nonempty=10 | provenance 10/10 (100.0%); fields=attachment_key,doi,pdf_sha256,provenance,retrieved_at | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
 | 数据集 JSONL | `datasets/literature/curated_benchmark_points_v017.jsonl` | VERIFIED | records=10, nonempty=10 | provenance 10/10 (100.0%); fields=attachment_key,doi,pdf_sha256,provenance,retrieved_at | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
+| 数据集 JSONL | `datasets/literature/curated_benchmark_points_v018.jsonl` | VERIFIED | records=10, nonempty=10 | provenance 10/10 (100.0%); fields=attachment_key,doi,pdf_sha256,provenance,retrieved_at | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
 | 数据集 JSONL | `datasets/literature/oa_benchmark_extracts_v015.jsonl` | VERIFIED | records=48, nonempty=48 | provenance 48/48 (100.0%); fields=doi,openalex_id,pdf_sha256,retrieved_at,source_type | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
 | 数据集 JSONL | `datasets/literature/oa_benchmark_extracts_v017.jsonl` | VERIFIED | records=48, nonempty=48 | provenance 48/48 (100.0%); fields=doi,openalex_id,pdf_sha256,retrieved_at,source_type | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
+| 数据集 JSONL | `datasets/literature/oa_benchmark_extracts_v018.jsonl` | VERIFIED | records=48, nonempty=48 | provenance 48/48 (100.0%); fields=doi,openalex_id,pdf_sha256,retrieved_at,source_type | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
 | 数据集 JSONL | `datasets/literature/oa_case_extracts_v013.jsonl` | VERIFIED | records=40, nonempty=40 | provenance 40/40 (100.0%); fields=doi,pdf_sha256,retrieved_at,source_type | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
 | 数据集 JSONL | `datasets/literature/openalex_planar_records_v013.jsonl` | VERIFIED | records=108, nonempty=108 | provenance 108/108 (100.0%); fields=doi,openalex_id,retrieved_at,source_api | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
 | 数据集 JSONL | `datasets/literature/zotero_numeric_extracts_v013.jsonl` | VERIFIED | records=496, nonempty=496 | provenance 496/496 (100.0%); fields=attachment_key,doi,pdf_sha256,retrieved_at,source_type | JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确） |
@@ -111,6 +115,7 @@
 | 数据集 manifest | `datasets/external/manifest_v013.json` | UNVERIFIED | — | keys=schema_version,manifest_id,generated_at,retrieved_at,internal,source_type | 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证 |
 | 数据集 manifest | `datasets/literature/oa_benchmark_manifest_v015.json` | UNVERIFIED | — | keys=schema_version,status,generated_at,retrieved_at,source_api,source_type | 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证 |
 | 数据集 manifest | `datasets/literature/oa_benchmark_manifest_v017.json` | UNVERIFIED | — | keys=schema_version,status,generated_at,retrieved_at,source_api,source_type | 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证 |
+| 数据集 manifest | `datasets/literature/oa_benchmark_manifest_v018.json` | UNVERIFIED | — | keys=schema_version,status,generated_at,retrieved_at,source_api,source_type | 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证 |
 | 数据集 manifest | `datasets/literature/oa_case_manifest_v013.json` | UNVERIFIED | — | keys=schema_version,status,generated_at,retrieved_at,source_api,source_type | 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证 |
 | 数据集 manifest | `datasets/literature/zotero_numeric_manifest_v013.json` | UNVERIFIED | — | keys=schema_version,artifact,generated_at,retrieved_at,tool,source | 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证 |
 | 研究文档 v013 | `docs/research/core_loss_materials_v013.md` | UNVERIFIED | 软磁铁氧体 Steinmetz 参数核验报告（v013，2026-12-28） | 本报告记录为 `analytical/core_loss.py` 后续接入而收集、核验公开 Steinmetz 参数的过程、结果与边界。 配套产物： - 数据集：`datasets/core_loss/steinmetz_parameters_v013.jsonl`（41 条记录） - 数据说明：`datasets/core_loss/README.md` - 可复现采集脚本：`scripts/… | 仅统计存在与标题/摘要，未逐条核验内容 |
@@ -138,10 +143,27 @@
 | V0.1.7 N=20 耦合等温温度缩放 | `artifacts/benchmark-001/n20_coupled_temperature_v017.json` | VERIFIED | layouts=12; temperatures=[20.0, 60.0, 100.0]; new_solver_runs=0 | 100°C 孔壁 [0.38305382680737754, 0.47423357394929627] W, 总铜损 [1.8835137366000878, 2.1822193365669373] W, 0.25W 通过=0/12, N_min=[31, 38] | 只读温度线性缩放后处理，无新 FEMM/AEDT 求解/无清理清单 | 仅 0 Hz 2-D 等温集总 R_b 数据的均匀等温线性外推；T 为输入而非热预测，未建模自热/梯度/AC/3-D/磁芯; 限制: DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss, no frequency dependence, no core/dielectric loss.; 限制: DC … |
 | V0.1.7 LLC FHA 联合预算示例 (L0) | `artifacts/analytical/llc_fha_budget_examples_v017.json` | UNVERIFIED | scenarios=5 (in-domain=1, extrapolation=1, rejected=3) | nominal f=125000.0 Hz, core=tdk_pc95_100c: P_loss=2.5739649476177706 W, eff=97.45063438165137%, T_winding=95.11361066032441 °C, T_core=99.9488605545746 °C | 离线理想 FHA + 显式 L0/L1/热示例；不调用 PLECS/FEMM/Maxwell，无清理清单 | 研究级理想解析示例 + 显式 illustrative 假设；非 PLECS 波形/实验验证、非设计放行；波形/单频 FHA/磁芯形状等失配已记录; 限制: Research-only illustrative L0/L1 coupling (V0.1.7); not a PLECS waveform reproduction, not a converged time-domain simul… |
 | V0.1.7 L0 瞬态热 / 过孔阵列示例 | `artifacts/analytical/thermal_dynamic_examples_v017.json` | UNVERIFIED | curated steady-state=2; illustrative=4; defaults=0 | 一阶阶跃/脉冲/分段恒定功率精确递推 + 过孔阵列热阻示例；curated 热容编造=0, 实测/FEA 表述=0, L4 校准=0 | 离线解析/示例，无新求解/无清理清单 | 仅单节点线性恒物性集总模型；瞬态参数为显式合成，仅稳态并联为 curated sanity；非实测/FEA/热签核; 限制: Research-only L0 analytical first-order lumped thermal building blocks, steady-state via-array/series-parallel resistance combinations a… |
+| V0.1.8 通用联合支持门禁 (KI-14) | `artifacts/models/via-coupon-kgeom-dc/domain_gate_general_support_v018.json` | VERIFIED | TEST=1.0, VERIFY2=1.0 | status=VERIFIED_OFFLINE_GATE_GENERALIZATION; subtype=P1_P2_V015_R4_OOD_REJECTED_P3_H1_H5_IN_DOMAIN_TEST_VERIFY2_COVERAGE_1_0; not_accuracy_improvement=True | 离线门禁重放；v003/DB/历史 artifacts 未改 | 通用 joint-feature 支持门禁；P1/P2 OOD、P3/H1-H5/TEST/VERIFY2 保持；非模型精度提升，KI-14 仍 OPEN; 限制: Not a model accuracy improvement: the frozen v003 model, its features, metadata and numeric predictions are unchange… |
+| V0.1.8 隔离 v004 研究候选 | `artifacts/models/via-coupon-kgeom-dc/v004_candidate/evaluation.json` | UNVERIFIED | val_r1 max=0.2556727975278149%; test_r3 max=1.1700206285178338% | status=CANDIDATE_RESEARCH_ONLY; KI-14=FIXED_ON_HELD_OUT_VALIDATION_RESEARCH_CANDIDATE_ONLY; v003_val_max=4.584934047521494%; gate_pass=True | 真实 FEMM raw/临时 DB 55 文件 / 8247729 B 已清理；主 DB/v003 未改 | 隔离研究候选（CANDIDATE_RESEARCH_ONLY），未写主 DB/未晋级/未关闭 KI-14；仅 L2 FEMM 2-D DC，样本有限; 限制: Isolated research-candidate experiment only: the candidate is NOT inserted into the main DB, NOT promoted to RELEASED_R… |
+| V0.1.8 多族独立 FEMM 验证 | `artifacts/models/via-coupon-kgeom-dc/multifamily_femm_check_v018.json` | VERIFIED | n=10, FEMM verified=10, current-gate coverage=0.4 | status=VERIFIED_MULTIFAMILY_OBSERVATION; max in-domain rel=7.291479143436565%; closes_ki14=False | 清理 30 文件 / 4.211 MB (ok=True) | 多族真实 FEMM 观察（4 族 10 点）；退化 r1_staggered 在旧边际门禁下仍有 3.09–4.58% 大偏差、当前通用门禁全拒；非官方 VERIFY2，不关闭 KI-14; 限制: Observation-only, NOT official VERIFY2: the 10 new physical designs are not in any DB split, are no… |
+| V0.1.8 Maxwell DC Conduction 记录 | `artifacts/maxwell_via3d_dc_v018/via3d_dc_summary.json` | UNVERIFIED | status=BLOCKED; real_dc_solved=False; verified_live=False | reason=Pre-flight BLOCKED before launching AEDT: available physical memory 4.177 GB < gate 5 GB | 未启动 AEDT/未创建临时工程（内存门槛阻断）；无 DC 求解/无 R_dc | BLOCKED：可用物理内存 <5GB 门槛，真实 DC Conduction 未执行；无任何 R_dc/电流/功率结果；非求解失败/非验证; 限制: Simplified coupon only: two 12x3x0.035 mm copper strips + two plated via barrels; NOT a transformer, winding or full PCB st… |
+| V0.1.8 Maxwell 端子平衡证据审计 | `artifacts/validation/maxwell_terminal_balance_v018.json` | UNVERIFIED | cases total=15, solved=9, terminal PASS=0 | overall=INSUFFICIENT_TERMINAL_EVIDENCE/UNVERIFIED | 只读扫描 5 份 summary；无新求解 | 现有 V0.1.4–17 全部 9 个 SOLVED case 无端子电流/电压/复功率数据；仅 R_ac=2P/I² 可独立重算一致；端子平衡 UNVERIFIED |
+| V0.1.8 Maxwell 绕组/磁芯/热 dry-run 方案 | `artifacts/maxwell_winding_core_plan_v018.json` | UNVERIFIED | status=UNVERIFIED_DRY_RUN_NOT_EXECUTED; new_live_solver_runs=0; executed=False | plan_only=True; solve_executed=False | dry-run 规划；无新求解/无清理清单 | Maxwell A 焊盘/B 绕组/C 磁芯/D 热耦合分阶段方案与预算/门限，全部 executed=False；实体螺旋/磁材/热求解均未执行; 限制: PLAN ONLY: zero new solver runs in V0.1.18; every case/operation/gate is unexecuted and evaluated=False; no design relea… |
+| V0.1.8 PLECS 53 列信号映射 (只读) | `artifacts/plecs_live/signal_mapping_v018.json` | VERIFIED | mapped=53/53, unknown=0, value-corroborated=7 | status=MAPPED_ALL_COLUMNS_READ_ONLY_OFFLINE; structural_only_zero=46 | 只读解析模型/结构/CSV；未调用 RPC/未改模型/无清理 | 53 列结构映射（12 Measurements + 34 Startup_SR OutputFcn + 7 ThermalInputs），7 列数值交叉确认；46 列依赖结构顺序，仍仅为 0.2 ms 局部窗口非稳态; 限制: No new PLECS run or RPC call was performed; this mapping is derived from the read-on… |
+| V0.1.8 PLECS 运行策略评估 (只读) | `artifacts/plecs_live/runtime_strategy_v018.json` | UNVERIFIED | status=UNVERIFIED_PLANNING_ONLY; live_sim_executed=False; rpc_called=False | 0.1/0.2/0.5/1/2 ms 均在驱动前/母线起坡前；完整 0.475 s 外推约 0.6–10.5 h；建议先 0.1 ms 有界窗口（需批准） | 只读/离线规划；无 RPC/无模型改动/无清理 | 仅规划与估算，非收敛/稳态/物理验证；G1–G8 门禁未满足，硬件 NOT_RELEASED; 限制: Only one non-zero window (0.2 ms, 15.895 s simulate) has been observed; fixed overhead F and marginal slope cannot be separated from one point; lin… |
+| V0.1.8 L0 绝缘/EMC 原型示例 | `artifacts/analytical/insulation_emc_examples_v018.json` | UNVERIFIED | computed=7, rejected=11; status=L0_RESEARCH_PROTOTYPE_ONLY | 6 个显式输入公式（均匀场/裕量/平行板电容/双圆线/宽片回流/共模位移电流）；illustrative 合成参数 | 离线 L0 示例；无求解/无清理 | 仅 L0 教科书公式与显式合成示例，非绝缘/局放/EMC/安规签核或放行；无默认材料或标准限值; 限制: L0 research prototype only: explicit caller-supplied inputs and textbook arithmetic; not insulation coordination, not partial-discharge or dielect… |
+| V0.1.8 独立 AC/耦合研究数据集 | `artifacts/data_factory/ac_coupled_research_v018/manifest.json` | UNVERIFIED | AC=137, coupled=12, combined=149 | status=RESEARCH_ONLY_EXTRACTION_COMPLETE; separate targets/no L2 DC mixing | 只读 artifacts 抽取；无新求解/无临时文件 | 独立 AC 与耦合 N=20 研究数据集（research-only，非训练集/非生产 AC 适配器）; 限制: 两个文件均为 research-only 快照；硬件状态 NOT_RELEASED，任何结果都不是可制造、绝缘合格、热合格或可安全上电的依据。; 限制: AC 行只来自孤立 2-D 平面 FEMM 时谐研究样本（单箔、两片反向电流箔、四层叠层）；不是生产 AC 适配器，不是完整变压器… |
+| V0.1.8 耦合 N=20 布局研究候选 | `artifacts/models/coupled-layout-research-v018/evaluation.json` | UNVERIFIED | status=UNVERIFIED_RESEARCH_ONLY; release_gate_pass=None | 12 layouts LOOCV/LOFO; ridge 3-factor K MAPE LOOCV 0.679%/LOFO 1.309% | 只读 12 布局数据；无求解/无主 DB 写入 | 仅 12 点探索性研究候选，UNVERIFIED_RESEARCH_ONLY；无独立验证集/无 L4，不能用于设计/放行; 限制: Only 12 layouts exist, one FEMM coupled 2-D DC 0 Hz solve per layout; no replicate solves, so pure measurement/mesh/discretisation er… |
+| V0.1.8 L4 低能量实验就绪包模板 | `artifacts/workflows/l4_package_template_v018.json` | UNVERIFIED | artifact_status=TEMPLATE_NOT_MEASUREMENT; contains_real_measurements=False; energization_authorized=False | 7 项审批全部 PENDING；空白模板/15 计划槽位，无任何测量数值 | 未执行实验/未加电；无清理 | L4 低能量实验就绪包（TEMPLATE_NOT_MEASUREMENT）；真实 L4=0，硬件 NOT_RELEASED; 限制: TEMPLATE_NOT_MEASUREMENT: no experiment was executed, no instrument was read, no coupon was built and no power was applied in produc… |
+| V0.1.8 L4 导入模块边界加固 | `artifacts/validation/l4_hardening_v018.json` | VERIFIED | status=VERIFIED_SOFTWARE_BEHAVIOR_ONLY | tests_total=90; scope=V0.1.8 hardening of planarmag.experiments.l4_measurements: explicit strict/preflight intake modes, … | 离线软件边界加固；无新求解/无清理清单 | 仅软件边界加固/验证，不构成物理测量/热/L4/硬件验证 |
+| V0.1.8 热模块边界加固 | `artifacts/validation/thermal_hardening_v018.json` | VERIFIED | status=VERIFIED_SOFTWARE_BOUNDARY_HARDENING | tests_total=None; scope=L0 analytical thermal.py / thermal_dynamic.py boundary hardening: absolute temperature, singular/no… | 离线软件边界加固；无新求解/无清理清单 | 仅软件边界加固/验证，不构成物理测量/热/L4/硬件验证; 限制: Scope is software boundary hardening of L0 analytical modules only: not a thermal design release, not FEA, not PLECS/experiment/L4 calibration, and not a substitute … |
+| V0.1.8 损耗/LLC 模块边界加固 | `artifacts/validation/analytical_hardening_loss_llc_v018.json` | UNVERIFIED | status=RESEARCH_ONLY_NOT_RELEASED | evidence_status=SOFTWARE_BOUNDARY_TESTS_ONLY_L0_L1_NOT_MEASURED; is_measured=False; is_solver=False | 离线软件加固；无新求解/无清理清单 | 仅离线软件边界加固/测试记录，非实测或求解器证据 |
+| V0.1.8 波形分析模块边界加固 | `artifacts/validation/waveform_hardening_v018.json` | UNVERIFIED | status=OFFLINE_SOFTWARE_HARDENING_ONLY_NOT_RELEASED | evidence_status=OFFLINE_SOFTWARE_BOUNDARY_TESTS_ONLY_SYNTHETIC_PARSED_UNVERIFIED; is_measured=False; is_solver=False | 离线软件加固；无新求解/无清理清单 | 仅离线软件边界加固/测试记录，非实测或求解器证据 |
+| V0.1.8 测试隔离/可移植性审计 | `artifacts/validation/test_isolation_audit_v018.json` | UNVERIFIED | findings_total=1151, emitted=181; high=54, medium=86 | summary_status=FINDINGS; categories=float_equality=844, gitattributes=1, hardcoded_paths=87, line_endings_hash=116, repo_write=94, solver_network=5 | 只读静态审计；无新求解 | 测试隔离/可移植性审计记录（发现 CRLF/清单/硬编码路径等风险，非验证通过结论）; 限制: Static AST/taint heuristics; dynamic aliasing, helper return flows and runtime monkeypatching may evade detection.; 限制: No tests, solvers, git commands… |
 
 ## 6. 未验证 / 缺失清单
 
-### UNVERIFIED (53)
+### UNVERIFIED (68)
 
 - `artifacts/maxwell_v012/ac_crosscheck_femm2d.json` — auxiliary_crosscheck_comparison (CROSSCHECK_COMPLETE): 辅助交叉核对记录，不改变 Maxwell 主记录或校验判定；无 solved 标志故保持 UNVERIFIED; 缺少明确 solved/is_solved=true 证据; FEMM 2-D planar extrusion has no 3-D end faces, terminals or lead effects; the Maxwell 3-D block has 1 A current terminals on both 20 mm end faces, so an ex…
 - `artifacts/maxwell_v012/exploratory_failures.json` — 缺少明确 solved/is_solved=true 证据; 失败/错误字段: failures 非空(2); 缺少有效 R_ac; 未记录清理信息
@@ -164,6 +186,8 @@
 - `artifacts/plecs_live/llc_sim_run_v015.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: FAILED, LISTENING; 执行标志为 false: live_simulation_executed; 失败/错误字段: execution.error=plecs.simulate failed: XML-RPC fault -34000: Simulation error: Simulation excee…
 - `artifacts/plecs_live/probe_summary.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED, TIMEOUT, enabled; 执行标志为 false: live_simulation_executed; verified 标志为 false: verified_live; 失败/错误字段: port_check.error=TimeoutError: timed out
 - `artifacts/plecs_live/rpc_transport_probe_v015.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED, LISTENING, enabled; 执行标志为 false: live_simulation_executed; verified 标志为 false: verified_live
+- `artifacts/plecs_live/runtime_strategy_v018.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED_PLANNING_ONLY; 执行标志为 false: live_simulation_executed; Only one non-zero window (0.2 ms, 15.895 s simulate) has been observed; fixed overhead F and marginal slope cannot be separated from one point; linearity beyond 0.2 …
+- `artifacts/plecs_live/signal_mapping_v018.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; No new PLECS run or RPC call was performed; this mapping is derived from the read-only model text, the V0.1.3 structure JSON and the recorded V0.1.7 CSV/summary.; 7 of 53 columns are independently corroborated by exact numeric agreement (col…
 - `artifacts/plecs_live/waveform_analysis_contract_v016.json` — 未发现 live_simulation_executed/simulation_executed=true 证据; 执行标志为 false: live_simulation_executed; Offline contract for parsing, statistics, harmonics/THD estimation and trapezoidal v*i energy checks of waveform arrays/artifacts prepared for future PLECS LLC results. No PLECS R…
 - `artifacts/plecs_llc16k_structure.json` — PLECS 模型结构/只读解析信息，非实时仿真求解结果（不作为求解成功证据）
 - `artifacts/validation/maxwell_via_validation_summary.json` — 独立校验器总体状态 FAILED（VERIFIED 0 / UNVERIFIED_LIVE 1 / FAILED 1 / total 2）; problems 非空(6): via3d_live_summary.json: frequency_coverage UNVERIFIED: missing required frequency point(s) [400000.0] Hz for multi-frequency validation (observed: [100000.0] Hz; required: [100000.0, 400000.0] Hz); via3d_live_su…
@@ -174,6 +198,18 @@
 - `artifacts/validation/fbw_external_trends_v017.json` — 外部参考趋势仅无量纲/描述性分析，缺几何/激励/维度，不是 PM-DOS 验证、FEMM 复现或训练/设计放行依据; 限制: External third-party ANSYS Maxwell SolidLoss exports: not produced, rerun, reviewed or validated by PM-DOS; status stays UNVERIFIED_EXTERNAL_REFERENCE and hardware NOT_RELEASED.; 限制: Solver dimensionality/type, excitation, current, term…
 - `artifacts/analytical/llc_fha_budget_examples_v017.json` — 研究级理想解析示例 + 显式 illustrative 假设；非 PLECS 波形/实验验证、非设计放行；波形/单频 FHA/磁芯形状等失配已记录; 限制: Research-only illustrative L0/L1 coupling (V0.1.7); not a PLECS waveform reproduction, not a converged time-domain simulation, not experimental validation and not a design release…; 限制: FHA currents are single-frequency …
 - `artifacts/analytical/thermal_dynamic_examples_v017.json` — 仅单节点线性恒物性集总模型；瞬态参数为显式合成，仅稳态并联为 curated sanity；非实测/FEA/热签核; 限制: Research-only L0 analytical first-order lumped thermal building blocks, steady-state via-array/series-parallel resistance combinations and worked examples; not a thermal design re…; 限制: The transient model is a single-node first-order l…
+- `artifacts/models/via-coupon-kgeom-dc/v004_candidate/evaluation.json` — 隔离研究候选（CANDIDATE_RESEARCH_ONLY），未写主 DB/未晋级/未关闭 KI-14；仅 L2 FEMM 2-D DC，样本有限; 限制: Isolated research-candidate experiment only: the candidate is NOT inserted into the main DB, NOT promoted to RELEASED_RESEARCH, and the frozen v003 model/evaluation/history are un…; 限制: The candidate's KI-14 repair reli…
+- `artifacts/maxwell_via3d_dc_v018/via3d_dc_summary.json` — BLOCKED：可用物理内存 <5GB 门槛，真实 DC Conduction 未执行；无任何 R_dc/电流/功率结果；非求解失败/非验证; 限制: Simplified coupon only: two 12x3x0.035 mm copper strips + two plated via barrels; NOT a transformer, winding or full PCB stackup.; 限制: Single coarse mesh (0.20 mm max edge inside copper, 150k max elements) identical to V0.1…
+- `artifacts/validation/maxwell_terminal_balance_v018.json` — 现有 V0.1.4–17 全部 9 个 SOLVED case 无端子电流/电压/复功率数据；仅 R_ac=2P/I² 可独立重算一致；端子平衡 UNVERIFIED
+- `artifacts/maxwell_winding_core_plan_v018.json` — Maxwell A 焊盘/B 绕组/C 磁芯/D 热耦合分阶段方案与预算/门限，全部 executed=False；实体螺旋/磁材/热求解均未执行; 限制: PLAN ONLY: zero new solver runs in V0.1.18; every case/operation/gate is unexecuted and evaluated=False; no design release.; 限制: Budgets are planning estimates scaled from 2via coupon history (179100/303940 elements, 2 p…
+- `artifacts/plecs_live/runtime_strategy_v018.json` — 仅规划与估算，非收敛/稳态/物理验证；G1–G8 门禁未满足，硬件 NOT_RELEASED; 限制: Only one non-zero window (0.2 ms, 15.895 s simulate) has been observed; fixed overhead F and marginal slope cannot be separated from one point; linearity beyond 0.2 ms is unverifi…; 限制: F scenarios 0/2/5/10/15 s are illustrative; F is bounded only…
+- `artifacts/analytical/insulation_emc_examples_v018.json` — 仅 L0 教科书公式与显式合成示例，非绝缘/局放/EMC/安规签核或放行；无默认材料或标准限值; 限制: L0 research prototype only: explicit caller-supplied inputs and textbook arithmetic; not insulation coordination, not partial-discharge or dielectric-withstand qualification, not …; 限制: No standards/regulatory limit values, material relative perm…
+- `artifacts/data_factory/ac_coupled_research_v018/manifest.json` — 独立 AC 与耦合 N=20 研究数据集（research-only，非训练集/非生产 AC 适配器）; 限制: 两个文件均为 research-only 快照；硬件状态 NOT_RELEASED，任何结果都不是可制造、绝缘合格、热合格或可安全上电的依据。; 限制: AC 行只来自孤立 2-D 平面 FEMM 时谐研究样本（单箔、两片反向电流箔、四层叠层）；不是生产 AC 适配器，不是完整变压器/绕组模型，不含磁芯/过孔/3-D/端部效应，且不定义训练划分。
+- `artifacts/models/coupled-layout-research-v018/evaluation.json` — 仅 12 点探索性研究候选，UNVERIFIED_RESEARCH_ONLY；无独立验证集/无 L4，不能用于设计/放行; 限制: Only 12 layouts exist, one FEMM coupled 2-D DC 0 Hz solve per layout; no replicate solves, so pure measurement/mesh/discretisation error cannot be separated from model error.; 限制: Only 3 design factors vary (pattern rect/staggered, c…
+- `artifacts/workflows/l4_package_template_v018.json` — L4 低能量实验就绪包（TEMPLATE_NOT_MEASUREMENT）；真实 L4=0，硬件 NOT_RELEASED; 限制: TEMPLATE_NOT_MEASUREMENT: no experiment was executed, no instrument was read, no coupon was built and no power was applied in producing this package.; 限制: Real L4 measurement data in the repository and primary database remain 0; eve…
+- `artifacts/validation/analytical_hardening_loss_llc_v018.json` — 仅离线软件边界加固/测试记录，非实测或求解器证据
+- `artifacts/validation/waveform_hardening_v018.json` — 仅离线软件边界加固/测试记录，非实测或求解器证据
+- `artifacts/validation/test_isolation_audit_v018.json` — 测试隔离/可移植性审计记录（发现 CRLF/清单/硬编码路径等风险，非验证通过结论）; 限制: Static AST/taint heuristics; dynamic aliasing, helper return flows and runtime monkeypatching may evade detection.; 限制: No tests, solvers, git commands or network calls are executed by this audit.
 - `datasets/external/mas_examples/copper_wire_material.json` — 缺少 provenance 字段的记录 1/1
 - `datasets/external/mas_examples/foil_0.02_0.0001.json` — 缺少 provenance 字段的记录 1/1
 - `datasets/external/mas_examples/planar_wire_schema.json` — 缺少 provenance 字段的记录 1/1
@@ -187,6 +223,7 @@
 - `datasets/external/manifest_v013.json` — 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证
 - `datasets/literature/oa_benchmark_manifest_v015.json` — 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证
 - `datasets/literature/oa_benchmark_manifest_v017.json` — 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证
+- `datasets/literature/oa_benchmark_manifest_v018.json` — 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证
 - `datasets/literature/oa_case_manifest_v013.json` — 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证
 - `datasets/literature/zotero_numeric_manifest_v013.json` — 清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证
 - `docs/research/core_loss_materials_v013.md` — 仅统计存在与标题/摘要，未逐条核验内容
@@ -356,6 +393,10 @@
 | `datasets/literature/curated_benchmark_points_v017.jsonl` | nonempty_records | 10 | records=10; nonempty=10; provenance=10 |
 | `datasets/literature/curated_benchmark_points_v017.jsonl` | provenance_records | 10 | records=10; nonempty=10; provenance=10 |
 | `datasets/literature/curated_benchmark_points_v017.jsonl` | provenance_ratio | 1 | records=10; nonempty=10; provenance=10 |
+| `datasets/literature/curated_benchmark_points_v018.jsonl` | record_count | 10 | records=10; nonempty=10; provenance=10 |
+| `datasets/literature/curated_benchmark_points_v018.jsonl` | nonempty_records | 10 | records=10; nonempty=10; provenance=10 |
+| `datasets/literature/curated_benchmark_points_v018.jsonl` | provenance_records | 10 | records=10; nonempty=10; provenance=10 |
+| `datasets/literature/curated_benchmark_points_v018.jsonl` | provenance_ratio | 1 | records=10; nonempty=10; provenance=10 |
 | `datasets/literature/oa_benchmark_extracts_v015.jsonl` | record_count | 48 | records=48; nonempty=48; provenance=48 |
 | `datasets/literature/oa_benchmark_extracts_v015.jsonl` | nonempty_records | 48 | records=48; nonempty=48; provenance=48 |
 | `datasets/literature/oa_benchmark_extracts_v015.jsonl` | provenance_records | 48 | records=48; nonempty=48; provenance=48 |
@@ -364,6 +405,10 @@
 | `datasets/literature/oa_benchmark_extracts_v017.jsonl` | nonempty_records | 48 | records=48; nonempty=48; provenance=48 |
 | `datasets/literature/oa_benchmark_extracts_v017.jsonl` | provenance_records | 48 | records=48; nonempty=48; provenance=48 |
 | `datasets/literature/oa_benchmark_extracts_v017.jsonl` | provenance_ratio | 1 | records=48; nonempty=48; provenance=48 |
+| `datasets/literature/oa_benchmark_extracts_v018.jsonl` | record_count | 48 | records=48; nonempty=48; provenance=48 |
+| `datasets/literature/oa_benchmark_extracts_v018.jsonl` | nonempty_records | 48 | records=48; nonempty=48; provenance=48 |
+| `datasets/literature/oa_benchmark_extracts_v018.jsonl` | provenance_records | 48 | records=48; nonempty=48; provenance=48 |
+| `datasets/literature/oa_benchmark_extracts_v018.jsonl` | provenance_ratio | 1 | records=48; nonempty=48; provenance=48 |
 | `datasets/literature/oa_case_extracts_v013.jsonl` | record_count | 40 | records=40; nonempty=40; provenance=40 |
 | `datasets/literature/oa_case_extracts_v013.jsonl` | nonempty_records | 40 | records=40; nonempty=40; provenance=40 |
 | `datasets/literature/oa_case_extracts_v013.jsonl` | provenance_records | 40 | records=40; nonempty=40; provenance=40 |
@@ -395,7 +440,7 @@
 
 ## 8. 清理汇总（artifact 自报）与限制
 
-- 清理清单记录: 27 项；合计 859 文件 / 3524173173 B（3524.173 MB）；先前失败尝试单列 34 文件 / 198762617 B（含先前尝试合计 3722.936 MB）；all_records_ok=True
+- 清理清单记录: 29 项；合计 889 文件 / 3528384203 B（3528.384 MB）；先前失败尝试单列 34 文件 / 198762617 B（含先前尝试合计 3727.147 MB）；all_records_ok=True
 
 | 路径 | 类别 | 状态 | 文件数 | 字节数 | 清理状态 | 备注 |
 |---|---|---|---:|---:|---|---|
@@ -426,6 +471,8 @@
 | `artifacts/models/via-coupon-kgeom-dc/ood_family_check_v015.json` | ood_family_check | VERIFIED | 3 | 457145 | ok=True | — |
 | `artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.json` | maxwell_via3d_validation | UNVERIFIED | 82 | 536484779 | ok=True | — |
 | `artifacts/models/via-coupon-kgeom-dc/additional_heldout_check_v017.json` | v017_additional_heldout | VERIFIED | 15 | 2184632 | ok=True | — |
+| `artifacts/models/via-coupon-kgeom-dc/multifamily_femm_check_v018.json` | v018_multifamily | VERIFIED | 30 | 4211030 | ok=True | — |
+| `artifacts/maxwell_via3d_dc_v018/via3d_dc_summary.json` | v018_maxwell_dc | UNVERIFIED | 0 | 0 | ok=True | — |
 
 - 字节/文件数来自各 artifact 自身记录的清理清单（原始文件已哈希后删除，无法从本汇总重新读取或复算哈希）。
 - 每个 scanned item 仅计一次；prior_failed_attempts 单列（如 multilayer_scan_v015 先前已解算尝试 MemoryError 清理）。

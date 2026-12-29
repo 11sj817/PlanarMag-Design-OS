@@ -1,0 +1,3831 @@
+{
+  "schema_version": "1.0",
+  "check_id": "multifamily_femm_check_v018",
+  "kind": "multifamily_independent_real_femm_dataset_with_frozen_v003_and_domain_gate_observation",
+  "created_at_utc": "2026-12-29T05:27:48+00:00",
+  "finished_at_utc": "2026-12-29T05:28:01+00:00",
+  "status": "VERIFIED_MULTIFAMILY_OBSERVATION",
+  "status_subtype": "MIXED_IN_DOMAIN_PASS_AND_OOD_REJECTED_NO_CURRENT_GATE_LOOPHOLE",
+  "status_reasons": [
+    "M1（`r1_staggered`，1×2 `staggered`，pitch 1.1×1.1 mm） 当前门禁 OOD 拒识（joint out ['degenerate_staggered_joint_feature']）→ fallback_to_real_simulation=True，would_be_used=False；硬预测仅观察：K_pred=1.222020±0.054798 vs K_femm=1.1853881786156442，相对误差 3.0903%。",
+    "M2（`r1_staggered`，1×3 `staggered`，pitch 1.3×1.2 mm） 当前门禁 OOD 拒识（joint out ['degenerate_staggered_joint_feature']）→ fallback_to_real_simulation=True，would_be_used=False；硬预测仅观察：K_pred=1.454201±0.038814 vs K_femm=1.394435019088812，相对误差 4.286%。",
+    "M3（`r1_staggered`，1×4 `staggered`，pitch 1.1×1.0 mm） 当前门禁 OOD 拒识（joint out ['degenerate_staggered_joint_feature']）→ fallback_to_real_simulation=True，would_be_used=False；硬预测仅观察：K_pred=1.576582±0.057380 vs K_femm=1.519969428832458，相对误差 3.7246%。",
+    "M4（`r1_staggered`，1×4 `staggered`，pitch 1.4×1.2 mm） 当前门禁 OOD 拒识（joint out ['degenerate_staggered_joint_feature']）→ fallback_to_real_simulation=True，would_be_used=False；硬预测仅观察：K_pred=1.666363±0.038769 vs K_femm=1.5933103027219018，相对误差 4.5849%。",
+    "M5（`r4_staggered`，4×2 `staggered`，pitch 1.2×1.1 mm） 当前门禁 OOD 拒识（feature out ['n_rows']；raw out ['n_rows']）→ fallback_to_real_simulation=True，would_be_used=False；硬预测仅观察：K_pred=1.458841±0.101774 vs K_femm=1.3596992248349118，相对误差 7.2915%。",
+    "M6（`r4_staggered`，4×3 `staggered`，pitch 1.2×1.1 mm） 当前门禁 OOD 拒识（feature out ['n_rows']；raw out ['n_rows']）→ fallback_to_real_simulation=True，would_be_used=False；硬预测仅观察：K_pred=1.561172±0.102799 vs K_femm=1.4930725061596184，相对误差 4.5611%。",
+    "M7（`r2_rect`，2×3 `rect`，pitch 1.1×1.1 mm） 在当前门禁下 in_domain=True，K_pred=1.395047±0.009875 vs K_femm=1.395442，相对误差 0.0283% ≤ 2.0% → IN_DOMAIN_PASS。",
+    "M8（`r2_rect`，2×2 `rect`，pitch 1.3×1.1 mm） 在当前门禁下 in_domain=True，K_pred=1.234905±0.014200 vs K_femm=1.238131，相对误差 0.2605% ≤ 2.0% → IN_DOMAIN_PASS。",
+    "M9（`r3_rect`，3×3 `rect`，pitch 1.1×1.1 mm） 在当前门禁下 in_domain=True，K_pred=1.385855±0.009876 vs K_femm=1.386228，相对误差 0.0269% ≤ 2.0% → IN_DOMAIN_PASS。",
+    "M10（`r3_rect`，3×4 `rect`，pitch 1.1×1.0 mm） 在当前门禁下 in_domain=True，K_pred=1.471871±0.017455 vs K_femm=1.472992，相对误差 0.0761% ≤ 2.0% → IN_DOMAIN_PASS。",
+    "退化 `r1_staggered`（n_rows=1）新大偏差证据：4/4 点 （['M1', 'M2', 'M3', 'M4']）在旧边际门禁（feature∧raw 盒）下会被接纳，硬预测相对误差平均 3.9215%、最大 4.5849%（全部高估 K_target=True），超过 2.0% 容限；当前门禁（联合特征支持）已将其全部拒识为 OOD_REJECTED，因此当前门禁下无新门禁漏洞（no new gate loophole），但 KI-14 仍 OPEN、v003 在该联合特征上的精度缺陷被新数据再次确认。",
+    "未见非退化族 `r4_staggered`（n_rows=4，n=2）均同时被 feature 盒与 raw 盒拒识（OOD_REJECTED，fallback）；硬预测相对误差仅观察：{'M5': 7.2915, 'M6': 4.5611}%。",
+    "真实 FEMM 求解汇总：M1 `VERIFIED_LIVE_DC` (i_in_res=0, kcl_res=7.99e-15, nodes=4004)；M2 `VERIFIED_LIVE_DC` (i_in_res=0, kcl_res=7.47e-14, nodes=3782)；M3 `VERIFIED_LIVE_DC` (i_in_res=0, kcl_res=1.09e-13, nodes=3738)；M4 `VERIFIED_LIVE_DC` (i_in_res=0, kcl_res=7.12e-14, nodes=3565)；M5 `VERIFIED_LIVE_DC` (i_in_res=0, kcl_res=4.82e-14, nodes=4487)；M6 `VERIFIED_LIVE_DC` (i_in_res=0, kcl_res=5.24e-14, nodes=4658)；M7 `VERIFIED_LIVE_DC` (i_in_res=0, kcl_res=3.95e-14, nodes=4180)；M8 `VERIFIED_LIVE_DC` (i_in_res=0, kcl_res=1.41e-14, nodes=4200)；M9 `VERIFIED_LIVE_DC` (i_in_res=0, kcl_res=2.18e-14, nodes=4477)；M10 `VERIFIED_LIVE_DC` (i_in_res=0, kcl_res=9.44e-15, nodes=4617)。",
+    "观测汇总（非官方 VERIFY2）：n=10，FEM 成功=10，当前门禁域覆盖率=40.0%（4/10），当前门禁 in-domain max rel err=0.2605%；大偏差点（当前门禁）=[]；新大偏差证据（退化 r1_staggered，旧边际门禁观察）=True；本检查为 observation-only，不是官方 VERIFY2，不修改官方指标/模型/DB，不关闭 KI-14，不授权发布。",
+    "原始临时文件已逐文件 SHA-256/大小登记并删除（30 个文件，4211030 bytes；删除后目录仍存在=False）；v003 模型/官方 evaluation 文件/历史 v015-v017 artifact 哈希前后一致=True/True/True；主 DB 只读哈希前后一致=True。"
+  ],
+  "hardware_status": "NOT_RELEASED",
+  "observation_only": true,
+  "official_verify2": false,
+  "closes_ki14": false,
+  "official_v003_metrics_modified": false,
+  "model_status_changed": false,
+  "not_for_release": true,
+  "scope": "10 new unique real-FEMM L2 DC via-coupon designs across 4 families (r1_staggered degenerate, r4_staggered OOD, r2_rect and r3_rect in-box unseen combinations), evaluated read-only with frozen v003 and the current applicability gate; observation-only, not official VERIFY2, KI-14 open.",
+  "pre_registered_criteria": {
+    "femm_verified": "solver_status PASSED, converged True, i_in_residual_rel < 1e-5, kcl_via_residual_rel < 1e-5, p_sheet_w >= 0, reported_nodes present, 3 raw files present; f=0 Hz, 1 A, temp 20 C, mesh 0.15 mm, arc 12 deg",
+    "in_domain_rule_current_gate": "feature 8-D box (outside_z <= 1.0) AND 12-parameter raw box (abs_tol 1e-9) AND joint-feature support from the snapshotted domain.py (current gate); in_domain = the AND of all three",
+    "in_domain_rule": "feature 8-D box (outside_z <= 1.0) AND 12-parameter raw box (abs_tol 1e-9) AND joint-feature support (current domain.py snapshot)",
+    "joint_feature_rule": "joint_feature_support_general_discrete_plus_interaction_v018",
+    "marginal_gate_definition": "pre-V0.1.7 marginal gate = feature 8-D box AND raw box only (shown for KI-14 evidence only, not the active decision)",
+    "in_domain_relative_error_tolerance": 0.02,
+    "tolerance_rationale": "2.0% is the in-domain relative-error tolerance pre-registered before the FEMM solves of independent_family_check_v016 / additional_heldout_check_v017 (about 1.83x the worst frozen v003 held-out relative error: VERIFY2 max 1.093%, VERIFY max 0.866%, TEST max 0.366%); it is carried forward unchanged before any FEMM solve of this V0.1.8 check.",
+    "point_rules": "FEMM_FAILED if FEMM not verified; OOD_REJECTED if current in_domain=False (fallback, would_be_used=False, prediction observation-only); IN_DOMAIN_PASS if in_domain=True, FEMM verified and rel_error <= 2.0%; IN_DOMAIN_LARGE_DEVIATION (domain_gate_failure) if in_domain=True, FEMM verified and rel_error > 2.0%",
+    "overall_rules": "FAILED if any FEMM failure, integrity/cleanup failure or any current-gate IN_DOMAIN_LARGE_DEVIATION; VERIFIED_MULTIFAMILY_OBSERVATION if FEMM/integrity/cleanup pass and points are only IN_DOMAIN_PASS + OOD_REJECTED; VERIFIED_IN_DOMAIN_OBSERVATION if all IN_DOMAIN_PASS; VERIFIED_OOD_REJECTED if all OOD_REJECTED. Any VERIFIED here is an observation-only status for this dataset, never a model/hardware release.",
+    "time_box_s": 180.0,
+    "mesh_settings": {
+      "mesh_size_mm": 0.15,
+      "arc_max_deg": 12.0,
+      "total_current_a": 1.0,
+      "temp_c": 20.0
+    }
+  },
+  "fixed_raw_params": {
+    "finished_diameter_mm": 0.3,
+    "plating_um": 25.0,
+    "barrel_length_mm": 1.6,
+    "inlet_length_mm": 3.0,
+    "pad_width_mm": 4.0,
+    "edge_margin_mm": 1.2,
+    "copper_thickness_um": 35.0,
+    "temp_c": 20.0
+  },
+  "db_readonly_census": {
+    "db_path_relative": "databases/simulation_factory.sqlite",
+    "opened_mode": "ro&immutable=1 (PRAGMA query_only=ON)",
+    "all_samples_total": 82,
+    "l2_passed_femm_rows_total": 58,
+    "non_l2_samples_total": 24,
+    "l2_by_split": {
+      "FIT": 28,
+      "LAYOUT_SCAN": 12,
+      "TEST": 4,
+      "VAL": 4,
+      "VERIFY": 5,
+      "VERIFY2": 5
+    },
+    "l2_family_counts": {
+      "r1_rect": 7,
+      "r2_rect": 8,
+      "r2_staggered": 9,
+      "r3_rect": 8,
+      "r3_staggered": 14,
+      "r4_rect": 3,
+      "r4_staggered": 3,
+      "r5_rect": 3,
+      "r5_staggered": 3
+    },
+    "l2_families_by_split": {
+      "FIT": [
+        "r1_rect",
+        "r2_rect",
+        "r2_staggered",
+        "r3_rect"
+      ],
+      "LAYOUT_SCAN": [
+        "r4_rect",
+        "r4_staggered",
+        "r5_rect",
+        "r5_staggered"
+      ],
+      "TEST": [
+        "r3_staggered"
+      ],
+      "VAL": [
+        "r1_rect",
+        "r2_rect",
+        "r2_staggered",
+        "r3_rect"
+      ],
+      "VERIFY": [
+        "r3_staggered"
+      ],
+      "VERIFY2": [
+        "r3_staggered"
+      ]
+    },
+    "families_in_any_v003_train_or_eval_split": [
+      "r1_rect",
+      "r2_rect",
+      "r2_staggered",
+      "r3_rect",
+      "r3_staggered"
+    ],
+    "training_groups_metadata": [
+      "r1_rect",
+      "r2_rect",
+      "r2_staggered",
+      "r3_rect"
+    ],
+    "test_groups_metadata": [
+      "r3_staggered"
+    ],
+    "verify_groups_from_db": [
+      "r3_staggered"
+    ],
+    "verify2_groups_from_db": [
+      "r3_staggered"
+    ],
+    "training_sample_ids_count": 32,
+    "training_ids_equal_FIT_plus_VAL": true,
+    "test_sample_ids_count": 4,
+    "verify_sample_ids_count": 5,
+    "verify2_sample_ids_count": 5,
+    "v003_models_table_readonly_status": "RELEASED_RESEARCH",
+    "models_table_versions_status": [
+      {
+        "version": "v001",
+        "status": "CANDIDATE",
+        "model_type": "bootstrap_ridge_poly2"
+      },
+      {
+        "version": "v002",
+        "status": "CANDIDATE",
+        "model_type": "gpr"
+      },
+      {
+        "version": "v003",
+        "status": "RELEASED_RESEARCH",
+        "model_type": "gpr"
+      }
+    ],
+    "sha256_before": "3a6a0cc4f241723bb6c4d7831de366e151106985ede21ca98a4786bada284c5c",
+    "sha256_after": "3a6a0cc4f241723bb6c4d7831de366e151106985ede21ca98a4786bada284c5c",
+    "size_bytes_before": 565248,
+    "size_bytes_after": 565248,
+    "mtime_ns_before": 1798463001302151900,
+    "mtime_ns_after": 1798463001302151900,
+    "unchanged": true
+  },
+  "historical_reference": {
+    "source_artifacts": {
+      "v015": "artifacts/models/via-coupon-kgeom-dc/ood_family_check_v015.json",
+      "v016": "artifacts/models/via-coupon-kgeom-dc/independent_family_check_v016.json",
+      "v017": "artifacts/models/via-coupon-kgeom-dc/additional_heldout_check_v017.json"
+    },
+    "design_counts": {
+      "v015": 1,
+      "v016": 3,
+      "v017": 5
+    },
+    "total_designs": 9,
+    "total_hashes_checked": 9,
+    "total_layout_signatures_checked": 9,
+    "stored_layout_signature_mismatches": [],
+    "note": "Historical artifacts opened read-only for uniqueness reference; hashes before/after unchanged."
+  },
+  "gate_versions": {
+    "domain_gate_code": {
+      "path_relative": "src/planarmag/experiments/domain.py",
+      "sha256_at_import": "a73682da3c9f0dd293167a3e4da23349f6e7f2cbd4ca30b519250fc2c45a60bf",
+      "size_bytes_at_import": 46775,
+      "sha256_at_end": "a73682da3c9f0dd293167a3e4da23349f6e7f2cbd4ca30b519250fc2c45a60bf",
+      "changed_during_run": false,
+      "engine_used": "in_memory_readonly_snapshot_exec_of_domain_py",
+      "fallback_reason": null,
+      "snapshot_read_errors": [],
+      "joint_feature_rule": "joint_feature_support_general_discrete_plus_interaction_v018",
+      "joint_feature_active_rules": [
+        "discrete_pattern_support",
+        "degenerate_interaction_exact_cell_support",
+        "interaction_active_regime_support",
+        "optional_exact_pattern_n_rows_support"
+      ],
+      "joint_feature_constraints": {
+        "require_observed_pattern": true,
+        "require_active_interaction_regime": true,
+        "require_exact_pattern_n_rows": false,
+        "max_n_rows_degenerate_staggered": 1
+      },
+      "note": "domain.py was read once as bytes, hashed, compiled and executed in an isolated in-memory module (read-only; no repo file written). If another agent edited domain.py during this run, the import-time snapshot was used and changed_during_run/sha256_at_end record the difference. Any matching per-point record in the saved v018 gate artifact is attached per design."
+    },
+    "saved_gate_artifact_v018_at_start": {
+      "path_relative": "artifacts/models/via-coupon-kgeom-dc/domain_gate_general_support_v018.json",
+      "exists": true,
+      "sha256": "693f295cbf06ccfca40bcefbabd86f834424b7d5b8594cb09f7a5ee8cfb11777",
+      "size_bytes": 76020,
+      "readable": true,
+      "schema_version": "1.0",
+      "check_id": "domain_gate_general_support_v018",
+      "kind": "offline_domain_gate_general_joint_feature_support_replay_for_ki14_followup",
+      "status": "VERIFIED_OFFLINE_GATE_GENERALIZATION",
+      "status_subtype": "P1_P2_V015_R4_OOD_REJECTED_P3_H1_H5_IN_DOMAIN_TEST_VERIFY2_COVERAGE_1_0",
+      "created_at_utc": "2026-12-29T05:24:10+00:00",
+      "top_level_keys": [
+        "schema_version",
+        "check_id",
+        "kind",
+        "created_at_utc",
+        "status",
+        "status_subtype",
+        "status_reasons",
+        "hardware_status",
+        "scope",
+        "not_a_model_accuracy_improvement",
+        "model_retrained_or_refit",
+        "ki14_status",
+        "rule",
+        "training_support_evidence",
+        "before_after_table",
+        "summary",
+        "v017_gate_comparison",
+        "real_femm_evidence_readonly_reference",
+        "test_verify2_coverage",
+        "v003_integrity",
+        "database_integrity",
+        "historical_artifacts_integrity",
+        "temp_cleanup",
+        "limitations"
+      ],
+      "ki14_status": "OPEN — this V0.1.8 change only generalizes the domain-gate rule layer (KI-14 follow-up). It does not retrain/refit v003, does not change v003 numeric predictions or official metric",
+      "rule": {
+        "name": "joint_feature_support_general_v018",
+        "schema_version": "2.0"
+      },
+      "rule_module_sha256_at_generation": "a73682da3c9f0dd293167a3e4da23349f6e7f2cbd4ca30b519250fc2c45a60bf",
+      "rule_module_hash_matches_snapshot": true
+    },
+    "saved_gate_artifact_v018_at_end": {
+      "path_relative": "artifacts/models/via-coupon-kgeom-dc/domain_gate_general_support_v018.json",
+      "exists": true,
+      "sha256": "693f295cbf06ccfca40bcefbabd86f834424b7d5b8594cb09f7a5ee8cfb11777",
+      "size_bytes": 76020,
+      "readable": true,
+      "schema_version": "1.0",
+      "check_id": "domain_gate_general_support_v018",
+      "kind": "offline_domain_gate_general_joint_feature_support_replay_for_ki14_followup",
+      "status": "VERIFIED_OFFLINE_GATE_GENERALIZATION",
+      "status_subtype": "P1_P2_V015_R4_OOD_REJECTED_P3_H1_H5_IN_DOMAIN_TEST_VERIFY2_COVERAGE_1_0",
+      "created_at_utc": "2026-12-29T05:24:10+00:00",
+      "top_level_keys": [
+        "schema_version",
+        "check_id",
+        "kind",
+        "created_at_utc",
+        "status",
+        "status_subtype",
+        "status_reasons",
+        "hardware_status",
+        "scope",
+        "not_a_model_accuracy_improvement",
+        "model_retrained_or_refit",
+        "ki14_status",
+        "rule",
+        "training_support_evidence",
+        "before_after_table",
+        "summary",
+        "v017_gate_comparison",
+        "real_femm_evidence_readonly_reference",
+        "test_verify2_coverage",
+        "v003_integrity",
+        "database_integrity",
+        "historical_artifacts_integrity",
+        "temp_cleanup",
+        "limitations"
+      ],
+      "ki14_status": "OPEN — this V0.1.8 change only generalizes the domain-gate rule layer (KI-14 follow-up). It does not retrain/refit v003, does not change v003 numeric predictions or official metric",
+      "rule": {
+        "name": "joint_feature_support_general_v018",
+        "schema_version": "2.0"
+      },
+      "rule_module_sha256_at_generation": "a73682da3c9f0dd293167a3e4da23349f6e7f2cbd4ca30b519250fc2c45a60bf",
+      "rule_module_hash_matches_snapshot": true
+    },
+    "v003_model": {
+      "model_id": "via-coupon-kgeom-dc",
+      "version": "v003",
+      "model_type": "gpr",
+      "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+      "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+      "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+      "feature_names": [
+        "inv_sqrt_n",
+        "log_n",
+        "staggered",
+        "n_rows",
+        "d_over_px",
+        "d_over_py",
+        "px_over_py",
+        "inlet_over_width"
+      ],
+      "n_training_rows": 32,
+      "metadata_feature_bounds_match_training": true,
+      "outside_z_limit": 1.0,
+      "raw_param_abs_tol": 1e-09,
+      "raw_param_domain": {
+        "n_rows": {
+          "min": 1.0,
+          "max": 3.0
+        },
+        "n_cols": {
+          "min": 2.0,
+          "max": 4.0
+        },
+        "pitch_x_mm": {
+          "min": 1.0,
+          "max": 1.4
+        },
+        "pitch_y_mm": {
+          "min": 1.0,
+          "max": 1.2
+        },
+        "finished_diameter_mm": {
+          "min": 0.3,
+          "max": 0.3
+        },
+        "plating_um": {
+          "min": 25.0,
+          "max": 25.0
+        },
+        "barrel_length_mm": {
+          "min": 1.6,
+          "max": 1.6
+        },
+        "inlet_length_mm": {
+          "min": 3.0,
+          "max": 3.0
+        },
+        "pad_width_mm": {
+          "min": 4.0,
+          "max": 4.0
+        },
+        "edge_margin_mm": {
+          "min": 1.2,
+          "max": 1.2
+        },
+        "copper_thickness_um": {
+          "min": 35.0,
+          "max": 35.0
+        },
+        "temp_c": {
+          "min": 20.0,
+          "max": 20.0
+        }
+      },
+      "joint_feature_support": {
+        "schema_version": "2.0",
+        "rule": "joint_feature_support_general_discrete_plus_interaction_v018",
+        "max_n_rows_degenerate": 1,
+        "support_available": true,
+        "n_training_rows": 32,
+        "n_parsed_rows": 32,
+        "n_unparsed_rows": 0,
+        "degenerate_staggered_joint_supported": false,
+        "degenerate_staggered_training_row_count": 0,
+        "source": "inferred_from_training_rows",
+        "observed_pattern_n_rows": [
+          {
+            "pattern": "rect",
+            "n_rows": 1,
+            "n_rows_le_1": true,
+            "count": 7
+          },
+          {
+            "pattern": "rect",
+            "n_rows": 2,
+            "n_rows_le_1": false,
+            "count": 8
+          },
+          {
+            "pattern": "rect",
+            "n_rows": 3,
+            "n_rows_le_1": false,
+            "count": 8
+          },
+          {
+            "pattern": "staggered",
+            "n_rows": 2,
+            "n_rows_le_1": false,
+            "count": 9
+          }
+        ],
+        "observed_patterns": [
+          "rect",
+          "staggered"
+        ],
+        "pattern_support": {
+          "rect": {
+            "count": 23,
+            "observed_n_rows": [
+              1,
+              2,
+              3
+            ],
+            "interaction_sensitive": false,
+            "active_region_n_rows": [
+              1,
+              2,
+              3
+            ],
+            "inactive_region_n_rows": []
+          },
+          "staggered": {
+            "count": 9,
+            "observed_n_rows": [
+              2
+            ],
+            "interaction_sensitive": true,
+            "active_region_n_rows": [
+              2
+            ],
+            "inactive_region_n_rows": []
+          }
+        },
+        "constraints": {
+          "require_observed_pattern": true,
+          "require_active_interaction_regime": true,
+          "require_exact_pattern_n_rows": false,
+          "max_n_rows_degenerate_staggered": 1
+        },
+        "active_rules": [
+          "discrete_pattern_support",
+          "degenerate_interaction_exact_cell_support",
+          "interaction_active_regime_support",
+          "optional_exact_pattern_n_rows_support"
+        ]
+      },
+      "loaded_read_only": true,
+      "refit": false
+    }
+  },
+  "uniqueness_summary": {
+    "all_points_unique_physical_hash_vs_db": true,
+    "all_points_unique_hole_layout_vs_db": true,
+    "all_points_unique_vs_all_82_db_samples_by_hash": true,
+    "all_points_unique_vs_v015_v016_v017_hashes_and_layouts": true,
+    "all_points_mutually_unique_hash_and_layout": true,
+    "note": "Each of the 10 points was checked BEFORE any FEMM run against (a) all 58 PASSED L2 FEMM rows in the main DB by physical_design_hash and 2-D hole-layout signature (Lx, Wy, depth, hole x/y, pattern-label free), (b) all 82 DB samples by physical_design_hash (24 non-L2 L1_DOWELL rows carry no coupon geometry), and (c) the 9 stored v015/v016/v017 designs by both hash and hole-layout signature. All 10 are unique on every check and mutually distinct."
+  },
+  "designs": [
+    {
+      "point_id": "M1",
+      "role": "degenerate_r1_staggered",
+      "family": "r1_staggered",
+      "degenerate_staggering": true,
+      "coupon_id": "v018-r1c2-staggered-p1.1x1.1",
+      "params": {
+        "n_rows": 1,
+        "n_cols": 2,
+        "n_vias": 2,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.1,
+        "pitch_y_mm": 1.1,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "rationale": "n_rows=1 makes staggered a geometric no-op (row 0 unshifted); (n_cols=2, px=1.1) is absent from all DB r1 layouts and v016 (1.3/1.4); interior raw/feature box point probing the unobserved joint combination (staggered=1, n_rows=1).",
+      "physical_design_hash": "ef34075b39aee2cddeaaf8f89144188828ff413e530db675c742c036d8c2147d",
+      "hole_layout_signature": "8b0d0f82cb3ebf45498da8afb10b11936e022b8ba3dcfafa288fd8d9a5d436fb",
+      "uniqueness": {
+        "db_physical_design_matches": [],
+        "db_geometry_layout_matches": [],
+        "db_all_sample_physical_design_matches": [],
+        "matches_v015_v016_v017": [],
+        "unique_physical_design_vs_db": true,
+        "unique_hole_layout_vs_db": true,
+        "unique_vs_all_db_samples": true,
+        "unique_vs_v015_v016_v017": true,
+        "unique_among_v018_points": true,
+        "family_in_training_groups": false,
+        "family_in_test_groups": false,
+        "family_in_any_v003_train_or_eval_split": false
+      },
+      "geometry_validation": {
+        "checks": {
+          "pattern_is_rect_or_staggered": true,
+          "finished_diameter_lt_both_pitches": true,
+          "hole_to_hole_web_mm": 0.8,
+          "hole_to_hole_web_ge_0p20mm": true,
+          "array_span_y_mm": 0.0,
+          "array_span_x_with_stagger_mm": 1.1,
+          "array_plus_hole_plus_margin_fits_pad_width": true,
+          "inlet_long_enough": true,
+          "edge_margin_large_enough": true,
+          "hole_count_equals_n_rows_x_n_cols": true,
+          "layout_length_matches_formula": true,
+          "holes_inside_pad_rectangle": true,
+          "stagger_shift_rule_matches_pattern": true
+        },
+        "all_geometry_checks_pass": true,
+        "layout": {
+          "length_x_mm": 5.3,
+          "width_y_mm": 4.0,
+          "depth_mm": 0.034999999999999996,
+          "n_holes": 2,
+          "holes": [
+            {
+              "row": 0,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 2.0
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "x_mm": 4.1000000000000005,
+              "y_mm": 2.0
+            }
+          ]
+        },
+        "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+      },
+      "femm": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "solver": "FEMM current-flow (csolv) 2-D planar",
+        "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+        "tier": "L2_FEMM_2D",
+        "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+        "femm_environment": {
+          "available": true,
+          "pyfemm_version": "0.1.4",
+          "error": null
+        },
+        "started_at_utc": "2026-12-29T05:27:48+00:00",
+        "finished_at_utc": "2026-12-29T05:27:49+00:00",
+        "elapsed_s": 0.8240096999998059,
+        "settings": {
+          "frequency_hz": 0.0,
+          "depth_mm": 0.034999999999999996,
+          "precision": 1e-09,
+          "min_angle_deg": 25.0,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "conductivity_s_per_m": 58004640.37122969,
+          "rho_effective_ohm_m": 1.724e-08,
+          "temp_c": 20.0
+        },
+        "mesh": {
+          "reported_nodes": 4004,
+          "reported_elements": 7765
+        },
+        "problem_info": [
+          0,
+          0,
+          3.5e-05,
+          0.001
+        ],
+        "analytical": {
+          "n_vias": 2.0,
+          "via_barrel_area_m2": 2.5525440310417068e-08,
+          "single_via_r_dc_ohm": 0.0010806473723684532,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_ideal_equal_share_ohm": 0.0005403236861842266,
+          "r_total_ideal_equal_share_ohm": 0.0009097522576127981
+        },
+        "metrics": {
+          "geometry_factor_total": 1.1853881786156442,
+          "geometry_factor_sheet": 1.2214396819951916,
+          "sharing_factor": 1.1607391474295163,
+          "p_sheet_w": 0.0004512347168056523,
+          "r_sheet_eff_ohm": 0.0004512347168056523,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_eff_ohm": 0.0006271748548374528,
+          "r_total_eff_ohm": 0.001078409571643105,
+          "r_total_ideal_ohm": 0.0009097522576127981,
+          "i_total_a": 1.0,
+          "i_in_a": 1.0,
+          "i_in_residual_rel": 0.0,
+          "kcl_via_residual_rel": 7.993605777301127e-15,
+          "sum_via_current_a": 1.000000000000008,
+          "via_current_min_a": 0.2995385651618293,
+          "via_current_max_a": 0.7004614348381787,
+          "via_current_mean_a": 0.500000000000004,
+          "via_current_max_over_mean": 1.4009228696763463
+        },
+        "via_currents_a": [
+          0.7004614348381787,
+          0.2995385651618293
+        ],
+        "raw_files_present_after_solve": [
+          "v018-r1c2-staggered-p1.1x1.1.anc",
+          "v018-r1c2-staggered-p1.1x1.1.fec",
+          "v018-r1c2-staggered-p1.1x1.1.json"
+        ],
+        "kcl": {
+          "current_residual_limit": 1e-05,
+          "kcl_residual_limit": 1e-05,
+          "current_residual_pass": true,
+          "kcl_residual_pass": true
+        }
+      },
+      "v003_eval": {
+        "feature_names": [
+          "inv_sqrt_n",
+          "log_n",
+          "staggered",
+          "n_rows",
+          "d_over_px",
+          "d_over_py",
+          "px_over_py",
+          "inlet_over_width"
+        ],
+        "query_features": {
+          "inv_sqrt_n": 0.7071067811865475,
+          "log_n": 0.6931471805599453,
+          "staggered": 1.0,
+          "n_rows": 1.0,
+          "d_over_px": 0.2727272727272727,
+          "d_over_py": 0.2727272727272727,
+          "px_over_py": 1.0,
+          "inlet_over_width": 0.75
+        },
+        "feature_domain": {
+          "in_domain": true,
+          "outside_z": 0.0,
+          "outside_z_limit": 1.0,
+          "outside_features": [],
+          "outside_feature_details": [],
+          "n_training_samples_used": 32,
+          "metadata_bounds_match_training": true
+        },
+        "raw_param_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {},
+          "abs_tol": 1e-09
+        },
+        "joint_feature_domain": {
+          "in_domain": false,
+          "outside": [
+            "degenerate_staggered_joint_feature"
+          ],
+          "details": {
+            "degenerate_staggered_joint_feature": {
+              "pattern": "staggered",
+              "staggered": 1.0,
+              "n_rows": 1.0,
+              "rule": "degenerate_staggered_n_rows_le_1_requires_joint_training_support",
+              "max_n_rows_degenerate": 1.0,
+              "joint_supported_in_training": false,
+              "support_available": true,
+              "reason_codes": [
+                "degenerate_staggered_joint_feature"
+              ],
+              "note": "staggered=1 with n_rows<=1 is geometrically degenerate (only row 0 exists, so no odd-row shift is applied and the hole layout equals rect), and this joint feature was not observed in training/validation; marginal feature/raw boxes must not admit it. Fall back to real simulation."
+            }
+          }
+        },
+        "marginal_feature_raw_in_domain": true,
+        "in_domain": false,
+        "combined_equals_and_of_feature_raw_joint": true,
+        "decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+        "fallback_to_real_simulation": true,
+        "hard_prediction": {
+          "k_geom_pred": 1.2220201096574146,
+          "k_geom_std": 0.054798403132789233,
+          "would_be_used": false,
+          "prediction_status": "OBSERVATION_ONLY_OOD_NOT_USABLE",
+          "usable_for_design": false,
+          "k_geom_target_femm": 1.1853881786156442,
+          "abs_error": 0.03663193104177043,
+          "signed_error": 0.03663193104177043,
+          "rel_error": 0.030902898900637795,
+          "rel_error_pct": 3.0902898900637794,
+          "signed_z_score_vs_gpr_std": 0.6684853745282097,
+          "abs_z_score_vs_gpr_std": 0.6684853745282097,
+          "within_2pct_tolerance": false,
+          "in_domain_large_deviation_current_gate": false,
+          "marginal_gate_large_deviation": true
+        },
+        "point_verdict": "OOD_REJECTED",
+        "marginal_gate_verdict": "MARGINAL_IN_DOMAIN_LARGE_DEVIATION",
+        "saved_gate_v018_artifact_matches": [],
+        "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+        "loaded_read_only": true,
+        "refit": false
+      }
+    },
+    {
+      "point_id": "M2",
+      "role": "degenerate_r1_staggered",
+      "family": "r1_staggered",
+      "degenerate_staggering": true,
+      "coupon_id": "v018-r1c3-staggered-p1.3x1.2",
+      "params": {
+        "n_rows": 1,
+        "n_cols": 3,
+        "n_vias": 3,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.3,
+        "pitch_y_mm": 1.2,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "rationale": "Second degenerate r1_staggered point with n_cols=3 at off-grid px=1.3 mm, max py=1.2 mm (d/py=0.25 lower feature bound); (n_cols=3, px=1.3) is absent from DB r1 layouts and v016.",
+      "physical_design_hash": "346033677cd178b348c3b4806a09c8b15c05728c5c6886c1fc9ae01cee687286",
+      "hole_layout_signature": "62ecb221f19c7a63dbb6d07111b872017ff4d112acbdd5aabf83d013aa136c7a",
+      "uniqueness": {
+        "db_physical_design_matches": [],
+        "db_geometry_layout_matches": [],
+        "db_all_sample_physical_design_matches": [],
+        "matches_v015_v016_v017": [],
+        "unique_physical_design_vs_db": true,
+        "unique_hole_layout_vs_db": true,
+        "unique_vs_all_db_samples": true,
+        "unique_vs_v015_v016_v017": true,
+        "unique_among_v018_points": true,
+        "family_in_training_groups": false,
+        "family_in_test_groups": false,
+        "family_in_any_v003_train_or_eval_split": false
+      },
+      "geometry_validation": {
+        "checks": {
+          "pattern_is_rect_or_staggered": true,
+          "finished_diameter_lt_both_pitches": true,
+          "hole_to_hole_web_mm": 0.9,
+          "hole_to_hole_web_ge_0p20mm": true,
+          "array_span_y_mm": 0.0,
+          "array_span_x_with_stagger_mm": 2.6,
+          "array_plus_hole_plus_margin_fits_pad_width": true,
+          "inlet_long_enough": true,
+          "edge_margin_large_enough": true,
+          "hole_count_equals_n_rows_x_n_cols": true,
+          "layout_length_matches_formula": true,
+          "holes_inside_pad_rectangle": true,
+          "stagger_shift_rule_matches_pattern": true
+        },
+        "all_geometry_checks_pass": true,
+        "layout": {
+          "length_x_mm": 6.800000000000001,
+          "width_y_mm": 4.0,
+          "depth_mm": 0.034999999999999996,
+          "n_holes": 3,
+          "holes": [
+            {
+              "row": 0,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 2.0
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "x_mm": 4.3,
+              "y_mm": 2.0
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "x_mm": 5.6000000000000005,
+              "y_mm": 2.0
+            }
+          ]
+        },
+        "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+      },
+      "femm": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "solver": "FEMM current-flow (csolv) 2-D planar",
+        "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+        "tier": "L2_FEMM_2D",
+        "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+        "femm_environment": {
+          "available": true,
+          "pyfemm_version": "0.1.4",
+          "error": null
+        },
+        "started_at_utc": "2026-12-29T05:27:49+00:00",
+        "finished_at_utc": "2026-12-29T05:27:49+00:00",
+        "elapsed_s": 0.7400456999998823,
+        "settings": {
+          "frequency_hz": 0.0,
+          "depth_mm": 0.034999999999999996,
+          "precision": 1e-09,
+          "min_angle_deg": 25.0,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "conductivity_s_per_m": 58004640.37122969,
+          "rho_effective_ohm_m": 1.724e-08,
+          "temp_c": 20.0
+        },
+        "mesh": {
+          "reported_nodes": 3782,
+          "reported_elements": 7345
+        },
+        "problem_info": [
+          0,
+          0,
+          3.5e-05,
+          0.001
+        ],
+        "analytical": {
+          "n_vias": 3.0,
+          "via_barrel_area_m2": 2.5525440310417068e-08,
+          "single_via_r_dc_ohm": 0.0010806473723684532,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_ideal_equal_share_ohm": 0.0003602157907894844,
+          "r_total_ideal_equal_share_ohm": 0.0007296443622180559
+        },
+        "metrics": {
+          "geometry_factor_total": 1.394435019088812,
+          "geometry_factor_sheet": 1.2112345900375223,
+          "sharing_factor": 1.5823209322554346,
+          "p_sheet_w": 0.0004474646642624333,
+          "r_sheet_eff_ohm": 0.0004474646642624333,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_eff_ohm": 0.0005699769858951456,
+          "r_total_eff_ohm": 0.0010174416501575788,
+          "r_total_ideal_ohm": 0.0007296443622180559,
+          "i_total_a": 1.0,
+          "i_in_a": 1.0,
+          "i_in_residual_rel": 0.0,
+          "kcl_via_residual_rel": 7.471800955727304e-14,
+          "sum_via_current_a": 0.9999999999999253,
+          "via_current_min_a": 0.1046434996885585,
+          "via_current_max_a": 0.6881552941741864,
+          "via_current_mean_a": 0.33333333333330845,
+          "via_current_max_over_mean": 2.0644658825227133
+        },
+        "via_currents_a": [
+          0.6881552941741864,
+          0.2072012061371804,
+          0.1046434996885585
+        ],
+        "raw_files_present_after_solve": [
+          "v018-r1c3-staggered-p1.3x1.2.anc",
+          "v018-r1c3-staggered-p1.3x1.2.fec",
+          "v018-r1c3-staggered-p1.3x1.2.json"
+        ],
+        "kcl": {
+          "current_residual_limit": 1e-05,
+          "kcl_residual_limit": 1e-05,
+          "current_residual_pass": true,
+          "kcl_residual_pass": true
+        }
+      },
+      "v003_eval": {
+        "feature_names": [
+          "inv_sqrt_n",
+          "log_n",
+          "staggered",
+          "n_rows",
+          "d_over_px",
+          "d_over_py",
+          "px_over_py",
+          "inlet_over_width"
+        ],
+        "query_features": {
+          "inv_sqrt_n": 0.5773502691896258,
+          "log_n": 1.0986122886681098,
+          "staggered": 1.0,
+          "n_rows": 1.0,
+          "d_over_px": 0.23076923076923075,
+          "d_over_py": 0.25,
+          "px_over_py": 1.0833333333333335,
+          "inlet_over_width": 0.75
+        },
+        "feature_domain": {
+          "in_domain": true,
+          "outside_z": 0.0,
+          "outside_z_limit": 1.0,
+          "outside_features": [],
+          "outside_feature_details": [],
+          "n_training_samples_used": 32,
+          "metadata_bounds_match_training": true
+        },
+        "raw_param_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {},
+          "abs_tol": 1e-09
+        },
+        "joint_feature_domain": {
+          "in_domain": false,
+          "outside": [
+            "degenerate_staggered_joint_feature"
+          ],
+          "details": {
+            "degenerate_staggered_joint_feature": {
+              "pattern": "staggered",
+              "staggered": 1.0,
+              "n_rows": 1.0,
+              "rule": "degenerate_staggered_n_rows_le_1_requires_joint_training_support",
+              "max_n_rows_degenerate": 1.0,
+              "joint_supported_in_training": false,
+              "support_available": true,
+              "reason_codes": [
+                "degenerate_staggered_joint_feature"
+              ],
+              "note": "staggered=1 with n_rows<=1 is geometrically degenerate (only row 0 exists, so no odd-row shift is applied and the hole layout equals rect), and this joint feature was not observed in training/validation; marginal feature/raw boxes must not admit it. Fall back to real simulation."
+            }
+          }
+        },
+        "marginal_feature_raw_in_domain": true,
+        "in_domain": false,
+        "combined_equals_and_of_feature_raw_joint": true,
+        "decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+        "fallback_to_real_simulation": true,
+        "hard_prediction": {
+          "k_geom_pred": 1.454201062336625,
+          "k_geom_std": 0.03881449429938458,
+          "would_be_used": false,
+          "prediction_status": "OBSERVATION_ONLY_OOD_NOT_USABLE",
+          "usable_for_design": false,
+          "k_geom_target_femm": 1.394435019088812,
+          "abs_error": 0.059766043247813094,
+          "signed_error": 0.059766043247813094,
+          "rel_error": 0.04286040039848323,
+          "rel_error_pct": 4.286040039848324,
+          "signed_z_score_vs_gpr_std": 1.53978672984439,
+          "abs_z_score_vs_gpr_std": 1.53978672984439,
+          "within_2pct_tolerance": false,
+          "in_domain_large_deviation_current_gate": false,
+          "marginal_gate_large_deviation": true
+        },
+        "point_verdict": "OOD_REJECTED",
+        "marginal_gate_verdict": "MARGINAL_IN_DOMAIN_LARGE_DEVIATION",
+        "saved_gate_v018_artifact_matches": [],
+        "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+        "loaded_read_only": true,
+        "refit": false
+      }
+    },
+    {
+      "point_id": "M3",
+      "role": "degenerate_r1_staggered",
+      "family": "r1_staggered",
+      "degenerate_staggering": true,
+      "coupon_id": "v018-r1c4-staggered-p1.1x1.0",
+      "params": {
+        "n_rows": 1,
+        "n_cols": 4,
+        "n_vias": 4,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.1,
+        "pitch_y_mm": 1.0,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "rationale": "Third degenerate r1_staggered point with 4 vias at off-grid px=1.1 mm and min py=1.0 mm (d/py=0.30 upper feature bound); (n_cols=4, px=1.1) is absent from DB r1 layouts and v016.",
+      "physical_design_hash": "ebef24cb2f8bbf15d172093602a6002e5eb5bfbad44328d99434e67a8c1ee671",
+      "hole_layout_signature": "e04cebfd3dcd0d89696dd1900475efbc053aac611df1c8d83b7ad6af72992262",
+      "uniqueness": {
+        "db_physical_design_matches": [],
+        "db_geometry_layout_matches": [],
+        "db_all_sample_physical_design_matches": [],
+        "matches_v015_v016_v017": [],
+        "unique_physical_design_vs_db": true,
+        "unique_hole_layout_vs_db": true,
+        "unique_vs_all_db_samples": true,
+        "unique_vs_v015_v016_v017": true,
+        "unique_among_v018_points": true,
+        "family_in_training_groups": false,
+        "family_in_test_groups": false,
+        "family_in_any_v003_train_or_eval_split": false
+      },
+      "geometry_validation": {
+        "checks": {
+          "pattern_is_rect_or_staggered": true,
+          "finished_diameter_lt_both_pitches": true,
+          "hole_to_hole_web_mm": 0.7,
+          "hole_to_hole_web_ge_0p20mm": true,
+          "array_span_y_mm": 0.0,
+          "array_span_x_with_stagger_mm": 3.3,
+          "array_plus_hole_plus_margin_fits_pad_width": true,
+          "inlet_long_enough": true,
+          "edge_margin_large_enough": true,
+          "hole_count_equals_n_rows_x_n_cols": true,
+          "layout_length_matches_formula": true,
+          "holes_inside_pad_rectangle": true,
+          "stagger_shift_rule_matches_pattern": true
+        },
+        "all_geometry_checks_pass": true,
+        "layout": {
+          "length_x_mm": 7.5,
+          "width_y_mm": 4.0,
+          "depth_mm": 0.034999999999999996,
+          "n_holes": 4,
+          "holes": [
+            {
+              "row": 0,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 2.0
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "x_mm": 4.1000000000000005,
+              "y_mm": 2.0
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "x_mm": 5.2,
+              "y_mm": 2.0
+            },
+            {
+              "row": 0,
+              "col": 3,
+              "x_mm": 6.3,
+              "y_mm": 2.0
+            }
+          ]
+        },
+        "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+      },
+      "femm": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "solver": "FEMM current-flow (csolv) 2-D planar",
+        "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+        "tier": "L2_FEMM_2D",
+        "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+        "femm_environment": {
+          "available": true,
+          "pyfemm_version": "0.1.4",
+          "error": null
+        },
+        "started_at_utc": "2026-12-29T05:27:49+00:00",
+        "finished_at_utc": "2026-12-29T05:27:50+00:00",
+        "elapsed_s": 0.7672738000001118,
+        "settings": {
+          "frequency_hz": 0.0,
+          "depth_mm": 0.034999999999999996,
+          "precision": 1e-09,
+          "min_angle_deg": 25.0,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "conductivity_s_per_m": 58004640.37122969,
+          "rho_effective_ohm_m": 1.724e-08,
+          "temp_c": 20.0
+        },
+        "mesh": {
+          "reported_nodes": 3738,
+          "reported_elements": 7264
+        },
+        "problem_info": [
+          0,
+          0,
+          3.5e-05,
+          0.001
+        ],
+        "analytical": {
+          "n_vias": 4.0,
+          "via_barrel_area_m2": 2.5525440310417068e-08,
+          "single_via_r_dc_ohm": 0.0010806473723684532,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_ideal_equal_share_ohm": 0.0002701618430921133,
+          "r_total_ideal_equal_share_ohm": 0.0006395904145206848
+        },
+        "metrics": {
+          "geometry_factor_total": 1.519969428832458,
+          "geometry_factor_sheet": 1.205051416393133,
+          "sharing_factor": 1.9505991214679137,
+          "p_sheet_w": 0.0004451804232560918,
+          "r_sheet_eff_ohm": 0.0004451804232560918,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_eff_ohm": 0.0005269774537896286,
+          "r_total_eff_ohm": 0.0009721578770457203,
+          "r_total_ideal_ohm": 0.0006395904145206848,
+          "i_total_a": 1.0,
+          "i_in_a": 1.0,
+          "i_in_residual_rel": 0.0,
+          "kcl_via_residual_rel": 1.0935696792557792e-13,
+          "sum_via_current_a": 0.9999999999998906,
+          "via_current_min_a": 0.05215546732857526,
+          "via_current_max_a": 0.6613496389738993,
+          "via_current_mean_a": 0.24999999999997266,
+          "via_current_max_over_mean": 2.6453985558958863
+        },
+        "via_currents_a": [
+          0.6613496389738993,
+          0.2002850684959851,
+          0.08620982520143099,
+          0.05215546732857526
+        ],
+        "raw_files_present_after_solve": [
+          "v018-r1c4-staggered-p1.1x1.0.anc",
+          "v018-r1c4-staggered-p1.1x1.0.fec",
+          "v018-r1c4-staggered-p1.1x1.0.json"
+        ],
+        "kcl": {
+          "current_residual_limit": 1e-05,
+          "kcl_residual_limit": 1e-05,
+          "current_residual_pass": true,
+          "kcl_residual_pass": true
+        }
+      },
+      "v003_eval": {
+        "feature_names": [
+          "inv_sqrt_n",
+          "log_n",
+          "staggered",
+          "n_rows",
+          "d_over_px",
+          "d_over_py",
+          "px_over_py",
+          "inlet_over_width"
+        ],
+        "query_features": {
+          "inv_sqrt_n": 0.5,
+          "log_n": 1.3862943611198906,
+          "staggered": 1.0,
+          "n_rows": 1.0,
+          "d_over_px": 0.2727272727272727,
+          "d_over_py": 0.3,
+          "px_over_py": 1.1,
+          "inlet_over_width": 0.75
+        },
+        "feature_domain": {
+          "in_domain": true,
+          "outside_z": 0.0,
+          "outside_z_limit": 1.0,
+          "outside_features": [],
+          "outside_feature_details": [],
+          "n_training_samples_used": 32,
+          "metadata_bounds_match_training": true
+        },
+        "raw_param_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {},
+          "abs_tol": 1e-09
+        },
+        "joint_feature_domain": {
+          "in_domain": false,
+          "outside": [
+            "degenerate_staggered_joint_feature"
+          ],
+          "details": {
+            "degenerate_staggered_joint_feature": {
+              "pattern": "staggered",
+              "staggered": 1.0,
+              "n_rows": 1.0,
+              "rule": "degenerate_staggered_n_rows_le_1_requires_joint_training_support",
+              "max_n_rows_degenerate": 1.0,
+              "joint_supported_in_training": false,
+              "support_available": true,
+              "reason_codes": [
+                "degenerate_staggered_joint_feature"
+              ],
+              "note": "staggered=1 with n_rows<=1 is geometrically degenerate (only row 0 exists, so no odd-row shift is applied and the hole layout equals rect), and this joint feature was not observed in training/validation; marginal feature/raw boxes must not admit it. Fall back to real simulation."
+            }
+          }
+        },
+        "marginal_feature_raw_in_domain": true,
+        "in_domain": false,
+        "combined_equals_and_of_feature_raw_joint": true,
+        "decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+        "fallback_to_real_simulation": true,
+        "hard_prediction": {
+          "k_geom_pred": 1.5765820052972617,
+          "k_geom_std": 0.05738029366486598,
+          "would_be_used": false,
+          "prediction_status": "OBSERVATION_ONLY_OOD_NOT_USABLE",
+          "usable_for_design": false,
+          "k_geom_target_femm": 1.519969428832458,
+          "abs_error": 0.05661257646480378,
+          "signed_error": 0.05661257646480378,
+          "rel_error": 0.037245865206835045,
+          "rel_error_pct": 3.7245865206835047,
+          "signed_z_score_vs_gpr_std": 0.9866205425063505,
+          "abs_z_score_vs_gpr_std": 0.9866205425063505,
+          "within_2pct_tolerance": false,
+          "in_domain_large_deviation_current_gate": false,
+          "marginal_gate_large_deviation": true
+        },
+        "point_verdict": "OOD_REJECTED",
+        "marginal_gate_verdict": "MARGINAL_IN_DOMAIN_LARGE_DEVIATION",
+        "saved_gate_v018_artifact_matches": [],
+        "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+        "loaded_read_only": true,
+        "refit": false
+      }
+    },
+    {
+      "point_id": "M4",
+      "role": "degenerate_r1_staggered",
+      "family": "r1_staggered",
+      "degenerate_staggering": true,
+      "coupon_id": "v018-r1c4-staggered-p1.4x1.2",
+      "params": {
+        "n_rows": 1,
+        "n_cols": 4,
+        "n_vias": 4,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.4,
+        "pitch_y_mm": 1.2,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "rationale": "Fourth degenerate r1_staggered point at max px=1.4 mm and max py=1.2 mm: d/px=0.214286 lower feature bound, d/py=0.25 lower bound, px/py=1.166667; layout (n_cols=4, px=1.4) is absent from DB and v016 (v016 used px=1.3 for n_cols=4).",
+      "physical_design_hash": "8d56b06ebbf8740144018be048cbde0bc6f498387f79e718cac5bdf0083ca020",
+      "hole_layout_signature": "c711ee04d82f5372d50efe345beac14b579aaf06145d3693234f84acd868a8e4",
+      "uniqueness": {
+        "db_physical_design_matches": [],
+        "db_geometry_layout_matches": [],
+        "db_all_sample_physical_design_matches": [],
+        "matches_v015_v016_v017": [],
+        "unique_physical_design_vs_db": true,
+        "unique_hole_layout_vs_db": true,
+        "unique_vs_all_db_samples": true,
+        "unique_vs_v015_v016_v017": true,
+        "unique_among_v018_points": true,
+        "family_in_training_groups": false,
+        "family_in_test_groups": false,
+        "family_in_any_v003_train_or_eval_split": false
+      },
+      "geometry_validation": {
+        "checks": {
+          "pattern_is_rect_or_staggered": true,
+          "finished_diameter_lt_both_pitches": true,
+          "hole_to_hole_web_mm": 0.9,
+          "hole_to_hole_web_ge_0p20mm": true,
+          "array_span_y_mm": 0.0,
+          "array_span_x_with_stagger_mm": 4.2,
+          "array_plus_hole_plus_margin_fits_pad_width": true,
+          "inlet_long_enough": true,
+          "edge_margin_large_enough": true,
+          "hole_count_equals_n_rows_x_n_cols": true,
+          "layout_length_matches_formula": true,
+          "holes_inside_pad_rectangle": true,
+          "stagger_shift_rule_matches_pattern": true
+        },
+        "all_geometry_checks_pass": true,
+        "layout": {
+          "length_x_mm": 8.4,
+          "width_y_mm": 4.0,
+          "depth_mm": 0.034999999999999996,
+          "n_holes": 4,
+          "holes": [
+            {
+              "row": 0,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 2.0
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "x_mm": 4.4,
+              "y_mm": 2.0
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "x_mm": 5.8,
+              "y_mm": 2.0
+            },
+            {
+              "row": 0,
+              "col": 3,
+              "x_mm": 7.2,
+              "y_mm": 2.0
+            }
+          ]
+        },
+        "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+      },
+      "femm": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "solver": "FEMM current-flow (csolv) 2-D planar",
+        "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+        "tier": "L2_FEMM_2D",
+        "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+        "femm_environment": {
+          "available": true,
+          "pyfemm_version": "0.1.4",
+          "error": null
+        },
+        "started_at_utc": "2026-12-29T05:27:50+00:00",
+        "finished_at_utc": "2026-12-29T05:27:51+00:00",
+        "elapsed_s": 0.7720038999996177,
+        "settings": {
+          "frequency_hz": 0.0,
+          "depth_mm": 0.034999999999999996,
+          "precision": 1e-09,
+          "min_angle_deg": 25.0,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "conductivity_s_per_m": 58004640.37122969,
+          "rho_effective_ohm_m": 1.724e-08,
+          "temp_c": 20.0
+        },
+        "mesh": {
+          "reported_nodes": 3565,
+          "reported_elements": 6921
+        },
+        "problem_info": [
+          0,
+          0,
+          3.5e-05,
+          0.001
+        ],
+        "analytical": {
+          "n_vias": 4.0,
+          "via_barrel_area_m2": 2.5525440310417068e-08,
+          "single_via_r_dc_ohm": 0.0010806473723684532,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_ideal_equal_share_ohm": 0.0002701618430921133,
+          "r_total_ideal_equal_share_ohm": 0.0006395904145206848
+        },
+        "metrics": {
+          "geometry_factor_total": 1.5933103027219018,
+          "geometry_factor_sheet": 1.211313833080278,
+          "sharing_factor": 2.115665378684079,
+          "p_sheet_w": 0.0004474939389065142,
+          "r_sheet_eff_ohm": 0.0004474939389065142,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_eff_ohm": 0.0005715720580714646,
+          "r_total_eff_ohm": 0.001019065996977979,
+          "r_total_ideal_ohm": 0.0006395904145206848,
+          "i_total_a": 1.0,
+          "i_in_a": 1.0,
+          "i_in_residual_rel": 0.0,
+          "kcl_via_residual_rel": 7.116529587847253e-14,
+          "sum_via_current_a": 0.9999999999999288,
+          "via_current_min_a": 0.03488140857880304,
+          "via_current_max_a": 0.6952707379840263,
+          "via_current_mean_a": 0.2499999999999822,
+          "via_current_max_over_mean": 2.781082951936303
+        },
+        "via_currents_a": [
+          0.6952707379840263,
+          0.1977303790437106,
+          0.07211747439338889,
+          0.03488140857880304
+        ],
+        "raw_files_present_after_solve": [
+          "v018-r1c4-staggered-p1.4x1.2.anc",
+          "v018-r1c4-staggered-p1.4x1.2.fec",
+          "v018-r1c4-staggered-p1.4x1.2.json"
+        ],
+        "kcl": {
+          "current_residual_limit": 1e-05,
+          "kcl_residual_limit": 1e-05,
+          "current_residual_pass": true,
+          "kcl_residual_pass": true
+        }
+      },
+      "v003_eval": {
+        "feature_names": [
+          "inv_sqrt_n",
+          "log_n",
+          "staggered",
+          "n_rows",
+          "d_over_px",
+          "d_over_py",
+          "px_over_py",
+          "inlet_over_width"
+        ],
+        "query_features": {
+          "inv_sqrt_n": 0.5,
+          "log_n": 1.3862943611198906,
+          "staggered": 1.0,
+          "n_rows": 1.0,
+          "d_over_px": 0.2142857142857143,
+          "d_over_py": 0.25,
+          "px_over_py": 1.1666666666666667,
+          "inlet_over_width": 0.75
+        },
+        "feature_domain": {
+          "in_domain": true,
+          "outside_z": 0.0,
+          "outside_z_limit": 1.0,
+          "outside_features": [],
+          "outside_feature_details": [],
+          "n_training_samples_used": 32,
+          "metadata_bounds_match_training": true
+        },
+        "raw_param_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {},
+          "abs_tol": 1e-09
+        },
+        "joint_feature_domain": {
+          "in_domain": false,
+          "outside": [
+            "degenerate_staggered_joint_feature"
+          ],
+          "details": {
+            "degenerate_staggered_joint_feature": {
+              "pattern": "staggered",
+              "staggered": 1.0,
+              "n_rows": 1.0,
+              "rule": "degenerate_staggered_n_rows_le_1_requires_joint_training_support",
+              "max_n_rows_degenerate": 1.0,
+              "joint_supported_in_training": false,
+              "support_available": true,
+              "reason_codes": [
+                "degenerate_staggered_joint_feature"
+              ],
+              "note": "staggered=1 with n_rows<=1 is geometrically degenerate (only row 0 exists, so no odd-row shift is applied and the hole layout equals rect), and this joint feature was not observed in training/validation; marginal feature/raw boxes must not admit it. Fall back to real simulation."
+            }
+          }
+        },
+        "marginal_feature_raw_in_domain": true,
+        "in_domain": false,
+        "combined_equals_and_of_feature_raw_joint": true,
+        "decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+        "fallback_to_real_simulation": true,
+        "hard_prediction": {
+          "k_geom_pred": 1.666362529274066,
+          "k_geom_std": 0.03876877503760974,
+          "would_be_used": false,
+          "prediction_status": "OBSERVATION_ONLY_OOD_NOT_USABLE",
+          "usable_for_design": false,
+          "k_geom_target_femm": 1.5933103027219018,
+          "abs_error": 0.07305222655216426,
+          "signed_error": 0.07305222655216426,
+          "rel_error": 0.04584934047521494,
+          "rel_error_pct": 4.584934047521494,
+          "signed_z_score_vs_gpr_std": 1.8843057713661575,
+          "abs_z_score_vs_gpr_std": 1.8843057713661575,
+          "within_2pct_tolerance": false,
+          "in_domain_large_deviation_current_gate": false,
+          "marginal_gate_large_deviation": true
+        },
+        "point_verdict": "OOD_REJECTED",
+        "marginal_gate_verdict": "MARGINAL_IN_DOMAIN_LARGE_DEVIATION",
+        "saved_gate_v018_artifact_matches": [],
+        "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+        "loaded_read_only": true,
+        "refit": false
+      }
+    },
+    {
+      "point_id": "M5",
+      "role": "ood_new_family_r4_staggered",
+      "family": "r4_staggered",
+      "degenerate_staggering": false,
+      "coupon_id": "v018-r4c2-staggered-p1.2x1.1",
+      "params": {
+        "n_rows": 4,
+        "n_cols": 2,
+        "n_vias": 8,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.2,
+        "pitch_y_mm": 1.1,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "rationale": "Non-degenerate unseen family r4_staggered, 4x2 (N=8), off-grid px=1.2/py=1.1; n_rows=4 exceeds the v003 raw/feature upper bound 3 (expected OOD fallback); layout differs from v015 4x2 1.0x1.0.",
+      "physical_design_hash": "b5e64417c96c1a7b7662db0ec7e314d95fe225faea5b69647dc3a0a998df765f",
+      "hole_layout_signature": "1433ed3fab9fc2863eb57738bcccb276a61294bdbedfb5ea0b7c0420a9ca49f7",
+      "uniqueness": {
+        "db_physical_design_matches": [],
+        "db_geometry_layout_matches": [],
+        "db_all_sample_physical_design_matches": [],
+        "matches_v015_v016_v017": [],
+        "unique_physical_design_vs_db": true,
+        "unique_hole_layout_vs_db": true,
+        "unique_vs_all_db_samples": true,
+        "unique_vs_v015_v016_v017": true,
+        "unique_among_v018_points": true,
+        "family_in_training_groups": false,
+        "family_in_test_groups": false,
+        "family_in_any_v003_train_or_eval_split": false
+      },
+      "geometry_validation": {
+        "checks": {
+          "pattern_is_rect_or_staggered": true,
+          "finished_diameter_lt_both_pitches": true,
+          "hole_to_hole_web_mm": 0.8,
+          "hole_to_hole_web_ge_0p20mm": true,
+          "array_span_y_mm": 3.3,
+          "array_span_x_with_stagger_mm": 1.8,
+          "array_plus_hole_plus_margin_fits_pad_width": true,
+          "inlet_long_enough": true,
+          "edge_margin_large_enough": true,
+          "hole_count_equals_n_rows_x_n_cols": true,
+          "layout_length_matches_formula": true,
+          "holes_inside_pad_rectangle": true,
+          "stagger_shift_rule_matches_pattern": true
+        },
+        "all_geometry_checks_pass": true,
+        "layout": {
+          "length_x_mm": 5.999999999999999,
+          "width_y_mm": 4.0,
+          "depth_mm": 0.034999999999999996,
+          "n_holes": 8,
+          "holes": [
+            {
+              "row": 0,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 0.35000000000000003
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "x_mm": 4.2,
+              "y_mm": 0.35000000000000003
+            },
+            {
+              "row": 1,
+              "col": 0,
+              "x_mm": 3.6,
+              "y_mm": 1.4500000000000002
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "x_mm": 4.8,
+              "y_mm": 1.4500000000000002
+            },
+            {
+              "row": 2,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 2.5500000000000003
+            },
+            {
+              "row": 2,
+              "col": 1,
+              "x_mm": 4.2,
+              "y_mm": 2.5500000000000003
+            },
+            {
+              "row": 3,
+              "col": 0,
+              "x_mm": 3.6,
+              "y_mm": 3.65
+            },
+            {
+              "row": 3,
+              "col": 1,
+              "x_mm": 4.8,
+              "y_mm": 3.65
+            }
+          ]
+        },
+        "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+      },
+      "femm": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "solver": "FEMM current-flow (csolv) 2-D planar",
+        "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+        "tier": "L2_FEMM_2D",
+        "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+        "femm_environment": {
+          "available": true,
+          "pyfemm_version": "0.1.4",
+          "error": null
+        },
+        "started_at_utc": "2026-12-29T05:27:51+00:00",
+        "finished_at_utc": "2026-12-29T05:27:52+00:00",
+        "elapsed_s": 1.1346564000000399,
+        "settings": {
+          "frequency_hz": 0.0,
+          "depth_mm": 0.034999999999999996,
+          "precision": 1e-09,
+          "min_angle_deg": 25.0,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "conductivity_s_per_m": 58004640.37122969,
+          "rho_effective_ohm_m": 1.724e-08,
+          "temp_c": 20.0
+        },
+        "mesh": {
+          "reported_nodes": 4487,
+          "reported_elements": 8746
+        },
+        "problem_info": [
+          0,
+          0,
+          3.5e-05,
+          0.001
+        ],
+        "analytical": {
+          "n_vias": 8.0,
+          "via_barrel_area_m2": 2.5525440310417068e-08,
+          "single_via_r_dc_ohm": 0.0010806473723684532,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_ideal_equal_share_ohm": 0.00013508092154605666,
+          "r_total_ideal_equal_share_ohm": 0.0005045094929746281
+        },
+        "metrics": {
+          "geometry_factor_total": 1.3596992248349118,
+          "geometry_factor_sheet": 1.054758605684248,
+          "sharing_factor": 2.1936717504440426,
+          "p_sheet_w": 0.0003896579648999237,
+          "r_sheet_eff_ohm": 0.0003896579648999237,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_eff_ohm": 0.0002963232016195325,
+          "r_total_eff_ohm": 0.0006859811665194562,
+          "r_total_ideal_ohm": 0.0005045094929746281,
+          "i_total_a": 1.0,
+          "i_in_a": 1.0,
+          "i_in_residual_rel": 0.0,
+          "kcl_via_residual_rel": 4.8183679268731794e-14,
+          "sum_via_current_a": 0.9999999999999518,
+          "via_current_min_a": 0.004347643418431566,
+          "via_current_max_a": 0.3890628485433461,
+          "via_current_mean_a": 0.12499999999999398,
+          "via_current_max_over_mean": 3.112502788346919
+        },
+        "via_currents_a": [
+          0.2944271290745979,
+          0.01477784911754156,
+          0.1304204601670298,
+          0.006139752596945682,
+          0.3890628485433461,
+          0.02593728336317914,
+          0.1348870337188801,
+          0.004347643418431566
+        ],
+        "raw_files_present_after_solve": [
+          "v018-r4c2-staggered-p1.2x1.1.anc",
+          "v018-r4c2-staggered-p1.2x1.1.fec",
+          "v018-r4c2-staggered-p1.2x1.1.json"
+        ],
+        "kcl": {
+          "current_residual_limit": 1e-05,
+          "kcl_residual_limit": 1e-05,
+          "current_residual_pass": true,
+          "kcl_residual_pass": true
+        }
+      },
+      "v003_eval": {
+        "feature_names": [
+          "inv_sqrt_n",
+          "log_n",
+          "staggered",
+          "n_rows",
+          "d_over_px",
+          "d_over_py",
+          "px_over_py",
+          "inlet_over_width"
+        ],
+        "query_features": {
+          "inv_sqrt_n": 0.35355339059327373,
+          "log_n": 2.0794415416798357,
+          "staggered": 1.0,
+          "n_rows": 4.0,
+          "d_over_px": 0.25,
+          "d_over_py": 0.2727272727272727,
+          "px_over_py": 1.0909090909090908,
+          "inlet_over_width": 0.75
+        },
+        "feature_domain": {
+          "in_domain": false,
+          "outside_z": 1.4621173196318522,
+          "outside_z_limit": 1.0,
+          "outside_features": [
+            "n_rows"
+          ],
+          "outside_feature_details": [
+            {
+              "feature": "n_rows",
+              "value": 4.0,
+              "min": 1.0,
+              "max": 3.0,
+              "effective_std": 0.6839396446324778,
+              "displacement": 1.0,
+              "z": 1.4621173196318522
+            }
+          ],
+          "n_training_samples_used": 32,
+          "metadata_bounds_match_training": true
+        },
+        "raw_param_domain": {
+          "in_domain": false,
+          "outside": [
+            "n_rows"
+          ],
+          "details": {
+            "n_rows": {
+              "value": 4.0,
+              "min": 1.0,
+              "max": 3.0,
+              "reason": "out_of_range"
+            }
+          },
+          "abs_tol": 1e-09
+        },
+        "joint_feature_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {}
+        },
+        "marginal_feature_raw_in_domain": false,
+        "in_domain": false,
+        "combined_equals_and_of_feature_raw_joint": true,
+        "decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+        "fallback_to_real_simulation": true,
+        "hard_prediction": {
+          "k_geom_pred": 1.458841410227218,
+          "k_geom_std": 0.10177364662401943,
+          "would_be_used": false,
+          "prediction_status": "OBSERVATION_ONLY_OOD_NOT_USABLE",
+          "usable_for_design": false,
+          "k_geom_target_femm": 1.3596992248349118,
+          "abs_error": 0.09914218539230624,
+          "signed_error": 0.09914218539230624,
+          "rel_error": 0.07291479143436565,
+          "rel_error_pct": 7.291479143436565,
+          "signed_z_score_vs_gpr_std": 0.9741439820719547,
+          "abs_z_score_vs_gpr_std": 0.9741439820719547,
+          "within_2pct_tolerance": false,
+          "in_domain_large_deviation_current_gate": false,
+          "marginal_gate_large_deviation": false
+        },
+        "point_verdict": "OOD_REJECTED",
+        "marginal_gate_verdict": "MARGINAL_OOD_REJECTED",
+        "saved_gate_v018_artifact_matches": [],
+        "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+        "loaded_read_only": true,
+        "refit": false
+      }
+    },
+    {
+      "point_id": "M6",
+      "role": "ood_new_family_r4_staggered",
+      "family": "r4_staggered",
+      "degenerate_staggering": false,
+      "coupon_id": "v018-r4c3-staggered-p1.2x1.1",
+      "params": {
+        "n_rows": 4,
+        "n_cols": 3,
+        "n_vias": 12,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.2,
+        "pitch_y_mm": 1.1,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "rationale": "Non-degenerate unseen family r4_staggered, 4x3 (N=12, log_n at feature upper bound), px=1.2/py=1.1; n_rows=4 exceeds v003 raw/feature bounds (expected OOD); new hole layout.",
+      "physical_design_hash": "6a0b8dabdaefb90a6c2cf36e3ecc73ca2cfccfdb3941588ef515cd65d351c704",
+      "hole_layout_signature": "130044534b7c8d813a59d615453a0091fdcbd273f653626c54cf0e62b2db18c0",
+      "uniqueness": {
+        "db_physical_design_matches": [],
+        "db_geometry_layout_matches": [],
+        "db_all_sample_physical_design_matches": [],
+        "matches_v015_v016_v017": [],
+        "unique_physical_design_vs_db": true,
+        "unique_hole_layout_vs_db": true,
+        "unique_vs_all_db_samples": true,
+        "unique_vs_v015_v016_v017": true,
+        "unique_among_v018_points": true,
+        "family_in_training_groups": false,
+        "family_in_test_groups": false,
+        "family_in_any_v003_train_or_eval_split": false
+      },
+      "geometry_validation": {
+        "checks": {
+          "pattern_is_rect_or_staggered": true,
+          "finished_diameter_lt_both_pitches": true,
+          "hole_to_hole_web_mm": 0.8,
+          "hole_to_hole_web_ge_0p20mm": true,
+          "array_span_y_mm": 3.3,
+          "array_span_x_with_stagger_mm": 3.0,
+          "array_plus_hole_plus_margin_fits_pad_width": true,
+          "inlet_long_enough": true,
+          "edge_margin_large_enough": true,
+          "hole_count_equals_n_rows_x_n_cols": true,
+          "layout_length_matches_formula": true,
+          "holes_inside_pad_rectangle": true,
+          "stagger_shift_rule_matches_pattern": true
+        },
+        "all_geometry_checks_pass": true,
+        "layout": {
+          "length_x_mm": 7.2,
+          "width_y_mm": 4.0,
+          "depth_mm": 0.034999999999999996,
+          "n_holes": 12,
+          "holes": [
+            {
+              "row": 0,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 0.35000000000000003
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "x_mm": 4.2,
+              "y_mm": 0.35000000000000003
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "x_mm": 5.4,
+              "y_mm": 0.35000000000000003
+            },
+            {
+              "row": 1,
+              "col": 0,
+              "x_mm": 3.6,
+              "y_mm": 1.4500000000000002
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "x_mm": 4.8,
+              "y_mm": 1.4500000000000002
+            },
+            {
+              "row": 1,
+              "col": 2,
+              "x_mm": 6.0,
+              "y_mm": 1.4500000000000002
+            },
+            {
+              "row": 2,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 2.5500000000000003
+            },
+            {
+              "row": 2,
+              "col": 1,
+              "x_mm": 4.2,
+              "y_mm": 2.5500000000000003
+            },
+            {
+              "row": 2,
+              "col": 2,
+              "x_mm": 5.4,
+              "y_mm": 2.5500000000000003
+            },
+            {
+              "row": 3,
+              "col": 0,
+              "x_mm": 3.6,
+              "y_mm": 3.65
+            },
+            {
+              "row": 3,
+              "col": 1,
+              "x_mm": 4.8,
+              "y_mm": 3.65
+            },
+            {
+              "row": 3,
+              "col": 2,
+              "x_mm": 6.0,
+              "y_mm": 3.65
+            }
+          ]
+        },
+        "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+      },
+      "femm": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "solver": "FEMM current-flow (csolv) 2-D planar",
+        "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+        "tier": "L2_FEMM_2D",
+        "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+        "femm_environment": {
+          "available": true,
+          "pyfemm_version": "0.1.4",
+          "error": null
+        },
+        "started_at_utc": "2026-12-29T05:27:52+00:00",
+        "finished_at_utc": "2026-12-29T05:27:53+00:00",
+        "elapsed_s": 1.2442458999998962,
+        "settings": {
+          "frequency_hz": 0.0,
+          "depth_mm": 0.034999999999999996,
+          "precision": 1e-09,
+          "min_angle_deg": 25.0,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "conductivity_s_per_m": 58004640.37122969,
+          "rho_effective_ohm_m": 1.724e-08,
+          "temp_c": 20.0
+        },
+        "mesh": {
+          "reported_nodes": 4658,
+          "reported_elements": 9102
+        },
+        "problem_info": [
+          0,
+          0,
+          3.5e-05,
+          0.001
+        ],
+        "analytical": {
+          "n_vias": 12.0,
+          "via_barrel_area_m2": 2.5525440310417068e-08,
+          "single_via_r_dc_ohm": 0.0010806473723684532,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_ideal_equal_share_ohm": 9.00539476973711e-05,
+          "r_total_ideal_equal_share_ohm": 0.0004594825191259426
+        },
+        "metrics": {
+          "geometry_factor_total": 1.4930725061596184,
+          "geometry_factor_sheet": 1.0545895298349672,
+          "sharing_factor": 3.291862494619979,
+          "p_sheet_w": 0.0003895955034504608,
+          "r_sheet_eff_ohm": 0.0003895955034504608,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_eff_ohm": 0.0002964452129174451,
+          "r_total_eff_ohm": 0.0006860407163679059,
+          "r_total_ideal_ohm": 0.0004594825191259426,
+          "i_total_a": 1.0,
+          "i_in_a": 1.0,
+          "i_in_residual_rel": 0.0,
+          "kcl_via_residual_rel": 5.240252676230739e-14,
+          "sum_via_current_a": 0.9999999999999476,
+          "via_current_min_a": 0.0001759571713475987,
+          "via_current_max_a": 0.3892353567976482,
+          "via_current_mean_a": 0.08333333333332897,
+          "via_current_max_over_mean": 4.670824281572023
+        },
+        "via_currents_a": [
+          0.2945298566998196,
+          0.0143286724639434,
+          0.0006474330003272178,
+          0.1303528342326588,
+          0.005227257139082723,
+          0.0002733478653151632,
+          0.3892353567976482,
+          0.02544810545149354,
+          0.001193419581475949,
+          0.134839817477609,
+          0.003747942119226393,
+          0.0001759571713475987
+        ],
+        "raw_files_present_after_solve": [
+          "v018-r4c3-staggered-p1.2x1.1.anc",
+          "v018-r4c3-staggered-p1.2x1.1.fec",
+          "v018-r4c3-staggered-p1.2x1.1.json"
+        ],
+        "kcl": {
+          "current_residual_limit": 1e-05,
+          "kcl_residual_limit": 1e-05,
+          "current_residual_pass": true,
+          "kcl_residual_pass": true
+        }
+      },
+      "v003_eval": {
+        "feature_names": [
+          "inv_sqrt_n",
+          "log_n",
+          "staggered",
+          "n_rows",
+          "d_over_px",
+          "d_over_py",
+          "px_over_py",
+          "inlet_over_width"
+        ],
+        "query_features": {
+          "inv_sqrt_n": 0.2886751345948129,
+          "log_n": 2.4849066497880004,
+          "staggered": 1.0,
+          "n_rows": 4.0,
+          "d_over_px": 0.25,
+          "d_over_py": 0.2727272727272727,
+          "px_over_py": 1.0909090909090908,
+          "inlet_over_width": 0.75
+        },
+        "feature_domain": {
+          "in_domain": false,
+          "outside_z": 1.4621173196318522,
+          "outside_z_limit": 1.0,
+          "outside_features": [
+            "n_rows"
+          ],
+          "outside_feature_details": [
+            {
+              "feature": "n_rows",
+              "value": 4.0,
+              "min": 1.0,
+              "max": 3.0,
+              "effective_std": 0.6839396446324778,
+              "displacement": 1.0,
+              "z": 1.4621173196318522
+            }
+          ],
+          "n_training_samples_used": 32,
+          "metadata_bounds_match_training": true
+        },
+        "raw_param_domain": {
+          "in_domain": false,
+          "outside": [
+            "n_rows"
+          ],
+          "details": {
+            "n_rows": {
+              "value": 4.0,
+              "min": 1.0,
+              "max": 3.0,
+              "reason": "out_of_range"
+            }
+          },
+          "abs_tol": 1e-09
+        },
+        "joint_feature_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {}
+        },
+        "marginal_feature_raw_in_domain": false,
+        "in_domain": false,
+        "combined_equals_and_of_feature_raw_joint": true,
+        "decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+        "fallback_to_real_simulation": true,
+        "hard_prediction": {
+          "k_geom_pred": 1.5611723462107132,
+          "k_geom_std": 0.10279868816856007,
+          "would_be_used": false,
+          "prediction_status": "OBSERVATION_ONLY_OOD_NOT_USABLE",
+          "usable_for_design": false,
+          "k_geom_target_femm": 1.4930725061596184,
+          "abs_error": 0.06809984005109482,
+          "signed_error": 0.06809984005109482,
+          "rel_error": 0.045610537847392746,
+          "rel_error_pct": 4.561053784739275,
+          "signed_z_score_vs_gpr_std": 0.6624582595784764,
+          "abs_z_score_vs_gpr_std": 0.6624582595784764,
+          "within_2pct_tolerance": false,
+          "in_domain_large_deviation_current_gate": false,
+          "marginal_gate_large_deviation": false
+        },
+        "point_verdict": "OOD_REJECTED",
+        "marginal_gate_verdict": "MARGINAL_OOD_REJECTED",
+        "saved_gate_v018_artifact_matches": [],
+        "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+        "loaded_read_only": true,
+        "refit": false
+      }
+    },
+    {
+      "point_id": "M7",
+      "role": "in_box_unseen_combo_r2_rect",
+      "family": "r2_rect",
+      "degenerate_staggering": false,
+      "coupon_id": "v018-r2c3-rect-p1.1x1.1",
+      "params": {
+        "n_rows": 2,
+        "n_cols": 3,
+        "n_vias": 6,
+        "pattern": "rect",
+        "pitch_x_mm": 1.1,
+        "pitch_y_mm": 1.1,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "rationale": "Within-family unseen combination r2_rect 2x3 rect at off-grid px=py=1.1 mm; inside raw/feature boxes and supported (rect,2) joint class (expected in-domain control).",
+      "physical_design_hash": "1823c5166c6bc58138d2549b5340b0fc5250cdb6ef693a0d328cfb7976ce4dab",
+      "hole_layout_signature": "1aeaab3b07d1d48a6d3438c483d423352c430e99ddc8dfa6132614f1b14dd51f",
+      "uniqueness": {
+        "db_physical_design_matches": [],
+        "db_geometry_layout_matches": [],
+        "db_all_sample_physical_design_matches": [],
+        "matches_v015_v016_v017": [],
+        "unique_physical_design_vs_db": true,
+        "unique_hole_layout_vs_db": true,
+        "unique_vs_all_db_samples": true,
+        "unique_vs_v015_v016_v017": true,
+        "unique_among_v018_points": true,
+        "family_in_training_groups": true,
+        "family_in_test_groups": false,
+        "family_in_any_v003_train_or_eval_split": true
+      },
+      "geometry_validation": {
+        "checks": {
+          "pattern_is_rect_or_staggered": true,
+          "finished_diameter_lt_both_pitches": true,
+          "hole_to_hole_web_mm": 0.8,
+          "hole_to_hole_web_ge_0p20mm": true,
+          "array_span_y_mm": 1.1,
+          "array_span_x_with_stagger_mm": 2.2,
+          "array_plus_hole_plus_margin_fits_pad_width": true,
+          "inlet_long_enough": true,
+          "edge_margin_large_enough": true,
+          "hole_count_equals_n_rows_x_n_cols": true,
+          "layout_length_matches_formula": true,
+          "holes_inside_pad_rectangle": true,
+          "stagger_shift_rule_matches_pattern": true
+        },
+        "all_geometry_checks_pass": true,
+        "layout": {
+          "length_x_mm": 6.3999999999999995,
+          "width_y_mm": 4.0,
+          "depth_mm": 0.034999999999999996,
+          "n_holes": 6,
+          "holes": [
+            {
+              "row": 0,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 1.45
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "x_mm": 4.1000000000000005,
+              "y_mm": 1.45
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "x_mm": 5.2,
+              "y_mm": 1.45
+            },
+            {
+              "row": 1,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 2.5500000000000003
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "x_mm": 4.1000000000000005,
+              "y_mm": 2.5500000000000003
+            },
+            {
+              "row": 1,
+              "col": 2,
+              "x_mm": 5.2,
+              "y_mm": 2.5500000000000003
+            }
+          ]
+        },
+        "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+      },
+      "femm": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "solver": "FEMM current-flow (csolv) 2-D planar",
+        "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+        "tier": "L2_FEMM_2D",
+        "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+        "femm_environment": {
+          "available": true,
+          "pyfemm_version": "0.1.4",
+          "error": null
+        },
+        "started_at_utc": "2026-12-29T05:27:53+00:00",
+        "finished_at_utc": "2026-12-29T05:27:54+00:00",
+        "elapsed_s": 0.9985676999999669,
+        "settings": {
+          "frequency_hz": 0.0,
+          "depth_mm": 0.034999999999999996,
+          "precision": 1e-09,
+          "min_angle_deg": 25.0,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "conductivity_s_per_m": 58004640.37122969,
+          "rho_effective_ohm_m": 1.724e-08,
+          "temp_c": 20.0
+        },
+        "mesh": {
+          "reported_nodes": 4180,
+          "reported_elements": 8134
+        },
+        "problem_info": [
+          0,
+          0,
+          3.5e-05,
+          0.001
+        ],
+        "analytical": {
+          "n_vias": 6.0,
+          "via_barrel_area_m2": 2.5525440310417068e-08,
+          "single_via_r_dc_ohm": 0.0010806473723684532,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_ideal_equal_share_ohm": 0.0001801078953947422,
+          "r_total_ideal_equal_share_ohm": 0.0005495364668233137
+        },
+        "metrics": {
+          "geometry_factor_total": 1.39544243740814,
+          "geometry_factor_sheet": 1.0812627890274715,
+          "sharing_factor": 2.0398724798491865,
+          "p_sheet_w": 0.0003994493674892917,
+          "r_sheet_eff_ohm": 0.0003994493674892917,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_eff_ohm": 0.00036739713921929066,
+          "r_total_eff_ohm": 0.0007668465067085824,
+          "r_total_ideal_ohm": 0.0005495364668233137,
+          "i_total_a": 1.0,
+          "i_in_a": 1.0,
+          "i_in_residual_rel": 0.0,
+          "kcl_via_residual_rel": 3.952393967665557e-14,
+          "sum_via_current_a": 1.0000000000000395,
+          "via_current_min_a": 0.0250738551205543,
+          "via_current_max_a": 0.405712624025488,
+          "via_current_mean_a": 0.16666666666667326,
+          "via_current_max_over_mean": 2.4342757441528318
+        },
+        "via_currents_a": [
+          0.4056173150972005,
+          0.0692510285479872,
+          0.02508528858371711,
+          0.405712624025488,
+          0.06925988862509243,
+          0.0250738551205543
+        ],
+        "raw_files_present_after_solve": [
+          "v018-r2c3-rect-p1.1x1.1.anc",
+          "v018-r2c3-rect-p1.1x1.1.fec",
+          "v018-r2c3-rect-p1.1x1.1.json"
+        ],
+        "kcl": {
+          "current_residual_limit": 1e-05,
+          "kcl_residual_limit": 1e-05,
+          "current_residual_pass": true,
+          "kcl_residual_pass": true
+        }
+      },
+      "v003_eval": {
+        "feature_names": [
+          "inv_sqrt_n",
+          "log_n",
+          "staggered",
+          "n_rows",
+          "d_over_px",
+          "d_over_py",
+          "px_over_py",
+          "inlet_over_width"
+        ],
+        "query_features": {
+          "inv_sqrt_n": 0.4082482904638631,
+          "log_n": 1.791759469228055,
+          "staggered": 0.0,
+          "n_rows": 2.0,
+          "d_over_px": 0.2727272727272727,
+          "d_over_py": 0.2727272727272727,
+          "px_over_py": 1.0,
+          "inlet_over_width": 0.75
+        },
+        "feature_domain": {
+          "in_domain": true,
+          "outside_z": 0.0,
+          "outside_z_limit": 1.0,
+          "outside_features": [],
+          "outside_feature_details": [],
+          "n_training_samples_used": 32,
+          "metadata_bounds_match_training": true
+        },
+        "raw_param_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {},
+          "abs_tol": 1e-09
+        },
+        "joint_feature_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {}
+        },
+        "marginal_feature_raw_in_domain": true,
+        "in_domain": true,
+        "combined_equals_and_of_feature_raw_joint": true,
+        "decision": "IN_DOMAIN",
+        "fallback_to_real_simulation": false,
+        "hard_prediction": {
+          "k_geom_pred": 1.395047213964198,
+          "k_geom_std": 0.009875055470724899,
+          "would_be_used": true,
+          "prediction_status": "FROZEN_V003_IN_DOMAIN_HARD_PREDICTION_OBSERVATION_ONLY",
+          "usable_for_design": false,
+          "k_geom_target_femm": 1.39544243740814,
+          "abs_error": 0.00039522344394193887,
+          "signed_error": -0.00039522344394193887,
+          "rel_error": 0.0002832244694206212,
+          "rel_error_pct": 0.028322446942062117,
+          "signed_z_score_vs_gpr_std": -0.04002240241724198,
+          "abs_z_score_vs_gpr_std": 0.04002240241724198,
+          "within_2pct_tolerance": true,
+          "in_domain_large_deviation_current_gate": false,
+          "marginal_gate_large_deviation": false
+        },
+        "point_verdict": "IN_DOMAIN_PASS",
+        "marginal_gate_verdict": "MARGINAL_IN_DOMAIN_PASS",
+        "saved_gate_v018_artifact_matches": [],
+        "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+        "loaded_read_only": true,
+        "refit": false
+      }
+    },
+    {
+      "point_id": "M8",
+      "role": "in_box_unseen_combo_r2_rect",
+      "family": "r2_rect",
+      "degenerate_staggering": false,
+      "coupon_id": "v018-r2c2-rect-p1.3x1.1",
+      "params": {
+        "n_rows": 2,
+        "n_cols": 2,
+        "n_vias": 4,
+        "pattern": "rect",
+        "pitch_x_mm": 1.3,
+        "pitch_y_mm": 1.1,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "rationale": "Within-family unseen combination r2_rect 2x2 rect at off-grid px=1.3/py=1.1 (px/py=1.181818 near upper bound 1.2); expected in-domain control.",
+      "physical_design_hash": "d38c0e7f1b6e1658dba02f696d7cf0b7a1ccbd72cf891382bdf8a761ed1766da",
+      "hole_layout_signature": "8e85e89ffe1a618e6ee357e9ec9a9bbd0c0b4f27ee962afd32926239b1cda3dd",
+      "uniqueness": {
+        "db_physical_design_matches": [],
+        "db_geometry_layout_matches": [],
+        "db_all_sample_physical_design_matches": [],
+        "matches_v015_v016_v017": [],
+        "unique_physical_design_vs_db": true,
+        "unique_hole_layout_vs_db": true,
+        "unique_vs_all_db_samples": true,
+        "unique_vs_v015_v016_v017": true,
+        "unique_among_v018_points": true,
+        "family_in_training_groups": true,
+        "family_in_test_groups": false,
+        "family_in_any_v003_train_or_eval_split": true
+      },
+      "geometry_validation": {
+        "checks": {
+          "pattern_is_rect_or_staggered": true,
+          "finished_diameter_lt_both_pitches": true,
+          "hole_to_hole_web_mm": 0.8,
+          "hole_to_hole_web_ge_0p20mm": true,
+          "array_span_y_mm": 1.1,
+          "array_span_x_with_stagger_mm": 1.3,
+          "array_plus_hole_plus_margin_fits_pad_width": true,
+          "inlet_long_enough": true,
+          "edge_margin_large_enough": true,
+          "hole_count_equals_n_rows_x_n_cols": true,
+          "layout_length_matches_formula": true,
+          "holes_inside_pad_rectangle": true,
+          "stagger_shift_rule_matches_pattern": true
+        },
+        "all_geometry_checks_pass": true,
+        "layout": {
+          "length_x_mm": 5.5,
+          "width_y_mm": 4.0,
+          "depth_mm": 0.034999999999999996,
+          "n_holes": 4,
+          "holes": [
+            {
+              "row": 0,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 1.45
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "x_mm": 4.3,
+              "y_mm": 1.45
+            },
+            {
+              "row": 1,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 2.5500000000000003
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "x_mm": 4.3,
+              "y_mm": 2.5500000000000003
+            }
+          ]
+        },
+        "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+      },
+      "femm": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "solver": "FEMM current-flow (csolv) 2-D planar",
+        "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+        "tier": "L2_FEMM_2D",
+        "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+        "femm_environment": {
+          "available": true,
+          "pyfemm_version": "0.1.4",
+          "error": null
+        },
+        "started_at_utc": "2026-12-29T05:27:54+00:00",
+        "finished_at_utc": "2026-12-29T05:27:55+00:00",
+        "elapsed_s": 0.8997736999999688,
+        "settings": {
+          "frequency_hz": 0.0,
+          "depth_mm": 0.034999999999999996,
+          "precision": 1e-09,
+          "min_angle_deg": 25.0,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "conductivity_s_per_m": 58004640.37122969,
+          "rho_effective_ohm_m": 1.724e-08,
+          "temp_c": 20.0
+        },
+        "mesh": {
+          "reported_nodes": 4200,
+          "reported_elements": 8166
+        },
+        "problem_info": [
+          0,
+          0,
+          3.5e-05,
+          0.001
+        ],
+        "analytical": {
+          "n_vias": 4.0,
+          "via_barrel_area_m2": 2.5525440310417068e-08,
+          "single_via_r_dc_ohm": 0.0010806473723684532,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_ideal_equal_share_ohm": 0.0002701618430921133,
+          "r_total_ideal_equal_share_ohm": 0.0006395904145206848
+        },
+        "metrics": {
+          "geometry_factor_total": 1.2381306392977267,
+          "geometry_factor_sheet": 1.083789861548604,
+          "sharing_factor": 1.4491815130422936,
+          "p_sheet_w": 0.00040038294028067,
+          "r_sheet_eff_ohm": 0.00040038294028067,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_eff_ohm": 0.0003915135485385235,
+          "r_total_eff_ohm": 0.0007918964888191935,
+          "r_total_ideal_ohm": 0.0006395904145206848,
+          "i_total_a": 1.0,
+          "i_in_a": 1.0,
+          "i_in_residual_rel": 0.0,
+          "kcl_via_residual_rel": 1.4099832412739488e-14,
+          "sum_via_current_a": 0.9999999999999859,
+          "via_current_min_a": 0.08243671111973816,
+          "via_current_max_a": 0.4175679442058712,
+          "via_current_mean_a": 0.24999999999999648,
+          "via_current_max_over_mean": 1.6702717768235082
+        },
+        "via_currents_a": [
+          0.4175370804535806,
+          0.08243671111973816,
+          0.4175679442058712,
+          0.08245826422079598
+        ],
+        "raw_files_present_after_solve": [
+          "v018-r2c2-rect-p1.3x1.1.anc",
+          "v018-r2c2-rect-p1.3x1.1.fec",
+          "v018-r2c2-rect-p1.3x1.1.json"
+        ],
+        "kcl": {
+          "current_residual_limit": 1e-05,
+          "kcl_residual_limit": 1e-05,
+          "current_residual_pass": true,
+          "kcl_residual_pass": true
+        }
+      },
+      "v003_eval": {
+        "feature_names": [
+          "inv_sqrt_n",
+          "log_n",
+          "staggered",
+          "n_rows",
+          "d_over_px",
+          "d_over_py",
+          "px_over_py",
+          "inlet_over_width"
+        ],
+        "query_features": {
+          "inv_sqrt_n": 0.5,
+          "log_n": 1.3862943611198906,
+          "staggered": 0.0,
+          "n_rows": 2.0,
+          "d_over_px": 0.23076923076923075,
+          "d_over_py": 0.2727272727272727,
+          "px_over_py": 1.1818181818181817,
+          "inlet_over_width": 0.75
+        },
+        "feature_domain": {
+          "in_domain": true,
+          "outside_z": 0.0,
+          "outside_z_limit": 1.0,
+          "outside_features": [],
+          "outside_feature_details": [],
+          "n_training_samples_used": 32,
+          "metadata_bounds_match_training": true
+        },
+        "raw_param_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {},
+          "abs_tol": 1e-09
+        },
+        "joint_feature_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {}
+        },
+        "marginal_feature_raw_in_domain": true,
+        "in_domain": true,
+        "combined_equals_and_of_feature_raw_joint": true,
+        "decision": "IN_DOMAIN",
+        "fallback_to_real_simulation": false,
+        "hard_prediction": {
+          "k_geom_pred": 1.2349054562679935,
+          "k_geom_std": 0.014200190477081508,
+          "would_be_used": true,
+          "prediction_status": "FROZEN_V003_IN_DOMAIN_HARD_PREDICTION_OBSERVATION_ONLY",
+          "usable_for_design": false,
+          "k_geom_target_femm": 1.2381306392977267,
+          "abs_error": 0.0032251830297331807,
+          "signed_error": -0.0032251830297331807,
+          "rel_error": 0.002604881041925042,
+          "rel_error_pct": 0.2604881041925042,
+          "signed_z_score_vs_gpr_std": -0.2271225188801859,
+          "abs_z_score_vs_gpr_std": 0.2271225188801859,
+          "within_2pct_tolerance": true,
+          "in_domain_large_deviation_current_gate": false,
+          "marginal_gate_large_deviation": false
+        },
+        "point_verdict": "IN_DOMAIN_PASS",
+        "marginal_gate_verdict": "MARGINAL_IN_DOMAIN_PASS",
+        "saved_gate_v018_artifact_matches": [],
+        "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+        "loaded_read_only": true,
+        "refit": false
+      }
+    },
+    {
+      "point_id": "M9",
+      "role": "in_box_unseen_combo_r3_rect",
+      "family": "r3_rect",
+      "degenerate_staggering": false,
+      "coupon_id": "v018-r3c3-rect-p1.1x1.1",
+      "params": {
+        "n_rows": 3,
+        "n_cols": 3,
+        "n_vias": 9,
+        "pattern": "rect",
+        "pitch_x_mm": 1.1,
+        "pitch_y_mm": 1.1,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "rationale": "Within-family unseen combination r3_rect 3x3 rect at off-grid px=py=1.1 mm; inside raw/feature boxes and supported (rect,3) joint class (expected in-domain control).",
+      "physical_design_hash": "646c7250471e6ff236660447bd5569221ecb28cc40d77feccc6fd3b4e27a10db",
+      "hole_layout_signature": "7c83bb9c7ec8e7a0f96bceffaee9ac661079a93356479494b69c337ced914229",
+      "uniqueness": {
+        "db_physical_design_matches": [],
+        "db_geometry_layout_matches": [],
+        "db_all_sample_physical_design_matches": [],
+        "matches_v015_v016_v017": [],
+        "unique_physical_design_vs_db": true,
+        "unique_hole_layout_vs_db": true,
+        "unique_vs_all_db_samples": true,
+        "unique_vs_v015_v016_v017": true,
+        "unique_among_v018_points": true,
+        "family_in_training_groups": true,
+        "family_in_test_groups": false,
+        "family_in_any_v003_train_or_eval_split": true
+      },
+      "geometry_validation": {
+        "checks": {
+          "pattern_is_rect_or_staggered": true,
+          "finished_diameter_lt_both_pitches": true,
+          "hole_to_hole_web_mm": 0.8,
+          "hole_to_hole_web_ge_0p20mm": true,
+          "array_span_y_mm": 2.2,
+          "array_span_x_with_stagger_mm": 2.2,
+          "array_plus_hole_plus_margin_fits_pad_width": true,
+          "inlet_long_enough": true,
+          "edge_margin_large_enough": true,
+          "hole_count_equals_n_rows_x_n_cols": true,
+          "layout_length_matches_formula": true,
+          "holes_inside_pad_rectangle": true,
+          "stagger_shift_rule_matches_pattern": true
+        },
+        "all_geometry_checks_pass": true,
+        "layout": {
+          "length_x_mm": 6.3999999999999995,
+          "width_y_mm": 4.0,
+          "depth_mm": 0.034999999999999996,
+          "n_holes": 9,
+          "holes": [
+            {
+              "row": 0,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 0.9
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "x_mm": 4.1000000000000005,
+              "y_mm": 0.9
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "x_mm": 5.2,
+              "y_mm": 0.9
+            },
+            {
+              "row": 1,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 2.0
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "x_mm": 4.1000000000000005,
+              "y_mm": 2.0
+            },
+            {
+              "row": 1,
+              "col": 2,
+              "x_mm": 5.2,
+              "y_mm": 2.0
+            },
+            {
+              "row": 2,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 3.1000000000000005
+            },
+            {
+              "row": 2,
+              "col": 1,
+              "x_mm": 4.1000000000000005,
+              "y_mm": 3.1000000000000005
+            },
+            {
+              "row": 2,
+              "col": 2,
+              "x_mm": 5.2,
+              "y_mm": 3.1000000000000005
+            }
+          ]
+        },
+        "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+      },
+      "femm": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "solver": "FEMM current-flow (csolv) 2-D planar",
+        "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+        "tier": "L2_FEMM_2D",
+        "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+        "femm_environment": {
+          "available": true,
+          "pyfemm_version": "0.1.4",
+          "error": null
+        },
+        "started_at_utc": "2026-12-29T05:27:55+00:00",
+        "finished_at_utc": "2026-12-29T05:27:57+00:00",
+        "elapsed_s": 2.281656500000281,
+        "settings": {
+          "frequency_hz": 0.0,
+          "depth_mm": 0.034999999999999996,
+          "precision": 1e-09,
+          "min_angle_deg": 25.0,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "conductivity_s_per_m": 58004640.37122969,
+          "rho_effective_ohm_m": 1.724e-08,
+          "temp_c": 20.0
+        },
+        "mesh": {
+          "reported_nodes": 4477,
+          "reported_elements": 8726
+        },
+        "problem_info": [
+          0,
+          0,
+          3.5e-05,
+          0.001
+        ],
+        "analytical": {
+          "n_vias": 9.0,
+          "via_barrel_area_m2": 2.5525440310417068e-08,
+          "single_via_r_dc_ohm": 0.0010806473723684532,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_ideal_equal_share_ohm": 0.00012007193026316147,
+          "r_total_ideal_equal_share_ohm": 0.000489500501691733
+        },
+        "metrics": {
+          "geometry_factor_total": 1.3862279562794901,
+          "geometry_factor_sheet": 1.016754293351903,
+          "sharing_factor": 2.5229976174040027,
+          "p_sheet_w": 0.0003756180860868602,
+          "r_sheet_eff_ohm": 0.0003756180860868602,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_eff_ohm": 0.00030294119397105594,
+          "r_total_eff_ohm": 0.0006785592800579161,
+          "r_total_ideal_ohm": 0.000489500501691733,
+          "i_total_a": 1.0,
+          "i_in_a": 1.0,
+          "i_in_residual_rel": 0.0,
+          "kcl_via_residual_rel": 2.1760371282653068e-14,
+          "sum_via_current_a": 0.9999999999999782,
+          "via_current_min_a": 0.001551437793210448,
+          "via_current_max_a": 0.3177634092598111,
+          "via_current_mean_a": 0.11111111111110869,
+          "via_current_max_over_mean": 2.8598706833383623
+        },
+        "via_currents_a": [
+          0.3177634092598111,
+          0.03113300738466307,
+          0.004494338357149041,
+          0.2760035559726794,
+          0.01568501835779013,
+          0.001551437793210448,
+          0.3177323211639634,
+          0.03113777997258179,
+          0.004499131738129843
+        ],
+        "raw_files_present_after_solve": [
+          "v018-r3c3-rect-p1.1x1.1.anc",
+          "v018-r3c3-rect-p1.1x1.1.fec",
+          "v018-r3c3-rect-p1.1x1.1.json"
+        ],
+        "kcl": {
+          "current_residual_limit": 1e-05,
+          "kcl_residual_limit": 1e-05,
+          "current_residual_pass": true,
+          "kcl_residual_pass": true
+        }
+      },
+      "v003_eval": {
+        "feature_names": [
+          "inv_sqrt_n",
+          "log_n",
+          "staggered",
+          "n_rows",
+          "d_over_px",
+          "d_over_py",
+          "px_over_py",
+          "inlet_over_width"
+        ],
+        "query_features": {
+          "inv_sqrt_n": 0.3333333333333333,
+          "log_n": 2.1972245773362196,
+          "staggered": 0.0,
+          "n_rows": 3.0,
+          "d_over_px": 0.2727272727272727,
+          "d_over_py": 0.2727272727272727,
+          "px_over_py": 1.0,
+          "inlet_over_width": 0.75
+        },
+        "feature_domain": {
+          "in_domain": true,
+          "outside_z": 0.0,
+          "outside_z_limit": 1.0,
+          "outside_features": [],
+          "outside_feature_details": [],
+          "n_training_samples_used": 32,
+          "metadata_bounds_match_training": true
+        },
+        "raw_param_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {},
+          "abs_tol": 1e-09
+        },
+        "joint_feature_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {}
+        },
+        "marginal_feature_raw_in_domain": true,
+        "in_domain": true,
+        "combined_equals_and_of_feature_raw_joint": true,
+        "decision": "IN_DOMAIN",
+        "fallback_to_real_simulation": false,
+        "hard_prediction": {
+          "k_geom_pred": 1.3858553848579254,
+          "k_geom_std": 0.009875737184800807,
+          "would_be_used": true,
+          "prediction_status": "FROZEN_V003_IN_DOMAIN_HARD_PREDICTION_OBSERVATION_ONLY",
+          "usable_for_design": false,
+          "k_geom_target_femm": 1.3862279562794901,
+          "abs_error": 0.0003725714215647713,
+          "signed_error": -0.0003725714215647713,
+          "rel_error": 0.000268766345302052,
+          "rel_error_pct": 0.026876634530205203,
+          "signed_z_score_vs_gpr_std": -0.03772593524847695,
+          "abs_z_score_vs_gpr_std": 0.03772593524847695,
+          "within_2pct_tolerance": true,
+          "in_domain_large_deviation_current_gate": false,
+          "marginal_gate_large_deviation": false
+        },
+        "point_verdict": "IN_DOMAIN_PASS",
+        "marginal_gate_verdict": "MARGINAL_IN_DOMAIN_PASS",
+        "saved_gate_v018_artifact_matches": [],
+        "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+        "loaded_read_only": true,
+        "refit": false
+      }
+    },
+    {
+      "point_id": "M10",
+      "role": "in_box_unseen_combo_r3_rect",
+      "family": "r3_rect",
+      "degenerate_staggering": false,
+      "coupon_id": "v018-r3c4-rect-p1.1x1.0",
+      "params": {
+        "n_rows": 3,
+        "n_cols": 4,
+        "n_vias": 12,
+        "pattern": "rect",
+        "pitch_x_mm": 1.1,
+        "pitch_y_mm": 1.0,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "rationale": "Within-family unseen combination r3_rect 3x4 rect (N=12: inv_sqrt_n/log_n at box edge, d/py=0.30 upper bound), px=1.1/py=1.0; expected in-domain control.",
+      "physical_design_hash": "8045ccbf985880833a1046b6ffc86359368d4f3c87c82163d6fcc570c9f394b7",
+      "hole_layout_signature": "36e7a29953726eee2afb3fd69748f13cf907367c40ecc1fcf89fed3e1ef73528",
+      "uniqueness": {
+        "db_physical_design_matches": [],
+        "db_geometry_layout_matches": [],
+        "db_all_sample_physical_design_matches": [],
+        "matches_v015_v016_v017": [],
+        "unique_physical_design_vs_db": true,
+        "unique_hole_layout_vs_db": true,
+        "unique_vs_all_db_samples": true,
+        "unique_vs_v015_v016_v017": true,
+        "unique_among_v018_points": true,
+        "family_in_training_groups": true,
+        "family_in_test_groups": false,
+        "family_in_any_v003_train_or_eval_split": true
+      },
+      "geometry_validation": {
+        "checks": {
+          "pattern_is_rect_or_staggered": true,
+          "finished_diameter_lt_both_pitches": true,
+          "hole_to_hole_web_mm": 0.7,
+          "hole_to_hole_web_ge_0p20mm": true,
+          "array_span_y_mm": 2.0,
+          "array_span_x_with_stagger_mm": 3.3,
+          "array_plus_hole_plus_margin_fits_pad_width": true,
+          "inlet_long_enough": true,
+          "edge_margin_large_enough": true,
+          "hole_count_equals_n_rows_x_n_cols": true,
+          "layout_length_matches_formula": true,
+          "holes_inside_pad_rectangle": true,
+          "stagger_shift_rule_matches_pattern": true
+        },
+        "all_geometry_checks_pass": true,
+        "layout": {
+          "length_x_mm": 7.5,
+          "width_y_mm": 4.0,
+          "depth_mm": 0.034999999999999996,
+          "n_holes": 12,
+          "holes": [
+            {
+              "row": 0,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 1.0
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "x_mm": 4.1000000000000005,
+              "y_mm": 1.0
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "x_mm": 5.2,
+              "y_mm": 1.0
+            },
+            {
+              "row": 0,
+              "col": 3,
+              "x_mm": 6.3,
+              "y_mm": 1.0
+            },
+            {
+              "row": 1,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 2.0
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "x_mm": 4.1000000000000005,
+              "y_mm": 2.0
+            },
+            {
+              "row": 1,
+              "col": 2,
+              "x_mm": 5.2,
+              "y_mm": 2.0
+            },
+            {
+              "row": 1,
+              "col": 3,
+              "x_mm": 6.3,
+              "y_mm": 2.0
+            },
+            {
+              "row": 2,
+              "col": 0,
+              "x_mm": 3.0,
+              "y_mm": 3.0
+            },
+            {
+              "row": 2,
+              "col": 1,
+              "x_mm": 4.1000000000000005,
+              "y_mm": 3.0
+            },
+            {
+              "row": 2,
+              "col": 2,
+              "x_mm": 5.2,
+              "y_mm": 3.0
+            },
+            {
+              "row": 2,
+              "col": 3,
+              "x_mm": 6.3,
+              "y_mm": 3.0
+            }
+          ]
+        },
+        "geometry_source": "FemmViaCoupon.__post_init__ validation + FemmViaCoupon.layout_mm()"
+      },
+      "femm": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "solver": "FEMM current-flow (csolv) 2-D planar",
+        "solver_version": "FEMM 4.2 22Oct2023 / pyfemm 0.1.4",
+        "tier": "L2_FEMM_2D",
+        "physics": "DC conduction (f=0 Hz); 2-D sheet spreading + DC via current sharing; barrel R added analytically",
+        "femm_environment": {
+          "available": true,
+          "pyfemm_version": "0.1.4",
+          "error": null
+        },
+        "started_at_utc": "2026-12-29T05:27:57+00:00",
+        "finished_at_utc": "2026-12-29T05:28:01+00:00",
+        "elapsed_s": 3.663977100000011,
+        "settings": {
+          "frequency_hz": 0.0,
+          "depth_mm": 0.034999999999999996,
+          "precision": 1e-09,
+          "min_angle_deg": 25.0,
+          "mesh_size_mm": 0.15,
+          "arc_max_deg": 12.0,
+          "conductivity_s_per_m": 58004640.37122969,
+          "rho_effective_ohm_m": 1.724e-08,
+          "temp_c": 20.0
+        },
+        "mesh": {
+          "reported_nodes": 4617,
+          "reported_elements": 9017
+        },
+        "problem_info": [
+          0,
+          0,
+          3.5e-05,
+          0.001
+        ],
+        "analytical": {
+          "n_vias": 12.0,
+          "via_barrel_area_m2": 2.5525440310417068e-08,
+          "single_via_r_dc_ohm": 0.0010806473723684532,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_ideal_equal_share_ohm": 9.00539476973711e-05,
+          "r_total_ideal_equal_share_ohm": 0.0004594825191259426
+        },
+        "metrics": {
+          "geometry_factor_total": 1.4729919410440968,
+          "geometry_factor_sheet": 1.0213822843192393,
+          "sharing_factor": 3.325631548669894,
+          "p_sheet_w": 0.0003773277981785076,
+          "r_sheet_eff_ohm": 0.0003773277981785076,
+          "r_sheet_ideal_ohm": 0.0003694285714285715,
+          "r_barrel_eff_ohm": 0.0002994862495446459,
+          "r_total_eff_ohm": 0.0006768140477231535,
+          "r_total_ideal_ohm": 0.0004594825191259426,
+          "i_total_a": 1.0,
+          "i_in_a": 1.0,
+          "i_in_residual_rel": 0.0,
+          "kcl_via_residual_rel": 9.43689570931383e-15,
+          "sum_via_current_a": 0.9999999999999906,
+          "via_current_min_a": 0.0002583888440051101,
+          "via_current_max_a": 0.3207265911815464,
+          "via_current_mean_a": 0.08333333333333255,
+          "via_current_max_over_mean": 3.848719094178593
+        },
+        "via_currents_a": [
+          0.3207025421812444,
+          0.03445917623959459,
+          0.005474769658415007,
+          0.001081459560372341,
+          0.2623311401760918,
+          0.01279126495764378,
+          0.001151650761065573,
+          0.0002583888440051101,
+          0.3207265911815464,
+          0.034466461505704,
+          0.005474893887637416,
+          0.001081661046670191
+        ],
+        "raw_files_present_after_solve": [
+          "v018-r3c4-rect-p1.1x1.0.anc",
+          "v018-r3c4-rect-p1.1x1.0.fec",
+          "v018-r3c4-rect-p1.1x1.0.json"
+        ],
+        "kcl": {
+          "current_residual_limit": 1e-05,
+          "kcl_residual_limit": 1e-05,
+          "current_residual_pass": true,
+          "kcl_residual_pass": true
+        }
+      },
+      "v003_eval": {
+        "feature_names": [
+          "inv_sqrt_n",
+          "log_n",
+          "staggered",
+          "n_rows",
+          "d_over_px",
+          "d_over_py",
+          "px_over_py",
+          "inlet_over_width"
+        ],
+        "query_features": {
+          "inv_sqrt_n": 0.2886751345948129,
+          "log_n": 2.4849066497880004,
+          "staggered": 0.0,
+          "n_rows": 3.0,
+          "d_over_px": 0.2727272727272727,
+          "d_over_py": 0.3,
+          "px_over_py": 1.1,
+          "inlet_over_width": 0.75
+        },
+        "feature_domain": {
+          "in_domain": true,
+          "outside_z": 0.0,
+          "outside_z_limit": 1.0,
+          "outside_features": [],
+          "outside_feature_details": [],
+          "n_training_samples_used": 32,
+          "metadata_bounds_match_training": true
+        },
+        "raw_param_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {},
+          "abs_tol": 1e-09
+        },
+        "joint_feature_domain": {
+          "in_domain": true,
+          "outside": [],
+          "details": {}
+        },
+        "marginal_feature_raw_in_domain": true,
+        "in_domain": true,
+        "combined_equals_and_of_feature_raw_joint": true,
+        "decision": "IN_DOMAIN",
+        "fallback_to_real_simulation": false,
+        "hard_prediction": {
+          "k_geom_pred": 1.4718705861374075,
+          "k_geom_std": 0.017454530148724556,
+          "would_be_used": true,
+          "prediction_status": "FROZEN_V003_IN_DOMAIN_HARD_PREDICTION_OBSERVATION_ONLY",
+          "usable_for_design": false,
+          "k_geom_target_femm": 1.4729919410440968,
+          "abs_error": 0.001121354906689298,
+          "signed_error": -0.001121354906689298,
+          "rel_error": 0.0007612770141121418,
+          "rel_error_pct": 0.07612770141121418,
+          "signed_z_score_vs_gpr_std": -0.06424434786468532,
+          "abs_z_score_vs_gpr_std": 0.06424434786468532,
+          "within_2pct_tolerance": true,
+          "in_domain_large_deviation_current_gate": false,
+          "marginal_gate_large_deviation": false
+        },
+        "point_verdict": "IN_DOMAIN_PASS",
+        "marginal_gate_verdict": "MARGINAL_IN_DOMAIN_PASS",
+        "saved_gate_v018_artifact_matches": [],
+        "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+        "loaded_read_only": true,
+        "refit": false
+      }
+    }
+  ],
+  "summary": {
+    "n_points": 10,
+    "n_femm_verified": 10,
+    "n_in_domain_current_gate": 4,
+    "n_out_of_domain_current_gate": 6,
+    "domain_coverage_current_gate": 0.4,
+    "n_marginal_feature_raw_in_domain": 8,
+    "marginal_domain_coverage": 0.8,
+    "metrics_all_femm_verified_points": {
+      "n": 10,
+      "mae": 0.03984191355518818,
+      "rmse": 0.052852819516412214,
+      "r2": 0.8000812903058343,
+      "mape_pct": 2.7930198313368924,
+      "max_abs_error": 0.09914218539230624,
+      "max_abs_rel_error_pct": 7.291479143436565,
+      "mean_error_bias": 0.03881904699480234
+    },
+    "metrics_in_domain_current_gate": {
+      "n": 4,
+      "mae": 0.0012785832004822972,
+      "rmse": 0.0017287461812570393,
+      "r2": 0.9995858796584653,
+      "mape_pct": 0.09795372176899642,
+      "max_abs_error": 0.0032251830297331807,
+      "max_abs_rel_error_pct": 0.2604881041925042,
+      "mean_error_bias": -0.0012785832004822972
+    },
+    "metrics_marginal_in_domain_points": {
+      "n": 8,
+      "mae": 0.028897138763560093,
+      "rmse": 0.0410296297951208,
+      "r2": 0.896057128938849,
+      "mape_pct": 2.0097081731491357,
+      "max_abs_error": 0.07305222655216426,
+      "max_abs_rel_error_pct": 4.584934047521494,
+      "mean_error_bias": 0.027618555563077796
+    },
+    "max_rel_error_pct": 7.291479143436565,
+    "max_rel_error_point": "M5",
+    "n_within_2pct_tolerance": 4,
+    "n_large_deviation_current_gate": 0,
+    "large_deviation_points_current_gate": [],
+    "new_gate_loophole_observed_current_gate": false,
+    "family_summary": {
+      "r1_staggered": {
+        "n_points": 4,
+        "n_rows": [
+          1
+        ],
+        "patterns": [
+          "staggered"
+        ],
+        "degenerate_staggering": true,
+        "n_femm_verified": 4,
+        "n_feature_in_domain": 4,
+        "n_raw_param_in_domain": 4,
+        "n_joint_feature_in_domain": 0,
+        "n_marginal_feature_raw_in_domain": 4,
+        "n_in_domain_current_gate": 0,
+        "domain_coverage_current_gate": 0.0,
+        "marginal_domain_coverage": 1.0,
+        "mean_rel_error_pct": 3.9214626245292754,
+        "max_rel_error_pct": 4.584934047521494,
+        "min_rel_error_pct": 3.0902898900637794,
+        "n_within_2pct_tolerance": 0,
+        "in_domain_pass_points": [],
+        "in_domain_large_deviation_points_current_gate": [],
+        "marginal_large_deviation_points_pre_v017_gate": [
+          "M1",
+          "M2",
+          "M3",
+          "M4"
+        ],
+        "ood_rejected_points_current_gate": [
+          "M1",
+          "M2",
+          "M3",
+          "M4"
+        ],
+        "per_point_rel_error_pct": {
+          "M1": 3.0902898900637794,
+          "M2": 4.286040039848324,
+          "M3": 3.7245865206835047,
+          "M4": 4.584934047521494
+        },
+        "per_point_signed_error": {
+          "M1": 0.03663193104177043,
+          "M2": 0.059766043247813094,
+          "M3": 0.05661257646480378,
+          "M4": 0.07305222655216426
+        },
+        "per_point_verdict": {
+          "M1": "OOD_REJECTED",
+          "M2": "OOD_REJECTED",
+          "M3": "OOD_REJECTED",
+          "M4": "OOD_REJECTED"
+        },
+        "per_point_marginal_verdict": {
+          "M1": "MARGINAL_IN_DOMAIN_LARGE_DEVIATION",
+          "M2": "MARGINAL_IN_DOMAIN_LARGE_DEVIATION",
+          "M3": "MARGINAL_IN_DOMAIN_LARGE_DEVIATION",
+          "M4": "MARGINAL_IN_DOMAIN_LARGE_DEVIATION"
+        }
+      },
+      "r4_staggered": {
+        "n_points": 2,
+        "n_rows": [
+          4
+        ],
+        "patterns": [
+          "staggered"
+        ],
+        "degenerate_staggering": false,
+        "n_femm_verified": 2,
+        "n_feature_in_domain": 0,
+        "n_raw_param_in_domain": 0,
+        "n_joint_feature_in_domain": 2,
+        "n_marginal_feature_raw_in_domain": 0,
+        "n_in_domain_current_gate": 0,
+        "domain_coverage_current_gate": 0.0,
+        "marginal_domain_coverage": 0.0,
+        "mean_rel_error_pct": 5.92626646408792,
+        "max_rel_error_pct": 7.291479143436565,
+        "min_rel_error_pct": 4.561053784739275,
+        "n_within_2pct_tolerance": 0,
+        "in_domain_pass_points": [],
+        "in_domain_large_deviation_points_current_gate": [],
+        "marginal_large_deviation_points_pre_v017_gate": [],
+        "ood_rejected_points_current_gate": [
+          "M5",
+          "M6"
+        ],
+        "per_point_rel_error_pct": {
+          "M5": 7.291479143436565,
+          "M6": 4.561053784739275
+        },
+        "per_point_signed_error": {
+          "M5": 0.09914218539230624,
+          "M6": 0.06809984005109482
+        },
+        "per_point_verdict": {
+          "M5": "OOD_REJECTED",
+          "M6": "OOD_REJECTED"
+        },
+        "per_point_marginal_verdict": {
+          "M5": "MARGINAL_OOD_REJECTED",
+          "M6": "MARGINAL_OOD_REJECTED"
+        }
+      },
+      "r2_rect": {
+        "n_points": 2,
+        "n_rows": [
+          2
+        ],
+        "patterns": [
+          "rect"
+        ],
+        "degenerate_staggering": false,
+        "n_femm_verified": 2,
+        "n_feature_in_domain": 2,
+        "n_raw_param_in_domain": 2,
+        "n_joint_feature_in_domain": 2,
+        "n_marginal_feature_raw_in_domain": 2,
+        "n_in_domain_current_gate": 2,
+        "domain_coverage_current_gate": 1.0,
+        "marginal_domain_coverage": 1.0,
+        "mean_rel_error_pct": 0.14440527556728314,
+        "max_rel_error_pct": 0.2604881041925042,
+        "min_rel_error_pct": 0.028322446942062117,
+        "n_within_2pct_tolerance": 2,
+        "in_domain_pass_points": [
+          "M7",
+          "M8"
+        ],
+        "in_domain_large_deviation_points_current_gate": [],
+        "marginal_large_deviation_points_pre_v017_gate": [],
+        "ood_rejected_points_current_gate": [],
+        "per_point_rel_error_pct": {
+          "M7": 0.028322446942062117,
+          "M8": 0.2604881041925042
+        },
+        "per_point_signed_error": {
+          "M7": -0.00039522344394193887,
+          "M8": -0.0032251830297331807
+        },
+        "per_point_verdict": {
+          "M7": "IN_DOMAIN_PASS",
+          "M8": "IN_DOMAIN_PASS"
+        },
+        "per_point_marginal_verdict": {
+          "M7": "MARGINAL_IN_DOMAIN_PASS",
+          "M8": "MARGINAL_IN_DOMAIN_PASS"
+        }
+      },
+      "r3_rect": {
+        "n_points": 2,
+        "n_rows": [
+          3
+        ],
+        "patterns": [
+          "rect"
+        ],
+        "degenerate_staggering": false,
+        "n_femm_verified": 2,
+        "n_feature_in_domain": 2,
+        "n_raw_param_in_domain": 2,
+        "n_joint_feature_in_domain": 2,
+        "n_marginal_feature_raw_in_domain": 2,
+        "n_in_domain_current_gate": 2,
+        "domain_coverage_current_gate": 1.0,
+        "marginal_domain_coverage": 1.0,
+        "mean_rel_error_pct": 0.051502167970709695,
+        "max_rel_error_pct": 0.07612770141121418,
+        "min_rel_error_pct": 0.026876634530205203,
+        "n_within_2pct_tolerance": 2,
+        "in_domain_pass_points": [
+          "M9",
+          "M10"
+        ],
+        "in_domain_large_deviation_points_current_gate": [],
+        "marginal_large_deviation_points_pre_v017_gate": [],
+        "ood_rejected_points_current_gate": [],
+        "per_point_rel_error_pct": {
+          "M9": 0.026876634530205203,
+          "M10": 0.07612770141121418
+        },
+        "per_point_signed_error": {
+          "M9": -0.0003725714215647713,
+          "M10": -0.001121354906689298
+        },
+        "per_point_verdict": {
+          "M9": "IN_DOMAIN_PASS",
+          "M10": "IN_DOMAIN_PASS"
+        },
+        "per_point_marginal_verdict": {
+          "M9": "MARGINAL_IN_DOMAIN_PASS",
+          "M10": "MARGINAL_IN_DOMAIN_PASS"
+        }
+      }
+    },
+    "r1_staggered_degenerate_analysis": {
+      "n_points": 4,
+      "n_femm_verified": 4,
+      "marginal_in_domain_count": 4,
+      "current_gate_in_domain_count": 0,
+      "current_gate_ood_rejected_points": [
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "joint_outside_reasons": [
+        "degenerate_staggered_joint_feature"
+      ],
+      "mean_rel_error_pct": 3.9214626245292754,
+      "max_rel_error_pct": 4.584934047521494,
+      "all_signed_errors_positive_pred_minus_target": true,
+      "marginal_large_deviation_points_pre_v017_gate": [
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "current_gate_large_deviation_points": [],
+      "new_large_deviation_evidence_on_degenerate_r1_staggered": true,
+      "note": "Hard v003 predictions on new degenerate r1_staggered (n_rows=1) points are observation-only. Under the current gate these points are expected to be rejected via joint-feature support (would_be_used=False); the pre-V0.1.7 marginal feature/raw boxes alone would have admitted them, so any rel_error > 2% is new large-deviation evidence for KI-14 and does NOT close KI-14."
+    },
+    "r4_staggered_ood_analysis": {
+      "n_points": 2,
+      "n_femm_verified": 2,
+      "rejected_by_feature_and_raw_points": [
+        "M5",
+        "M6"
+      ],
+      "all_rejected_by_feature_and_raw": true,
+      "hard_prediction_rel_error_pct_observation_only": {
+        "M5": 7.291479143436565,
+        "M6": 4.561053784739275
+      },
+      "note": "r4_staggered n_rows=4 is outside the frozen v003 raw/feature boxes; hard prediction errors are recorded for gate-behaviour observation only."
+    },
+    "observation_only": true,
+    "official_verify2": false,
+    "closes_ki14": false,
+    "note": "Independent observation-only dataset of 10 new physical designs across 4 families. It is NOT the official v003 VERIFY2/TEST/VERIFY evaluation, does not modify official metrics or model/DB state, does not close KI-14, and does not authorize release."
+  },
+  "run_timing": {
+    "total_femm_elapsed_s": 13.326210399999582,
+    "time_box_s": 180.0,
+    "within_time_box": true,
+    "lock_wait_s": 0.1572027000001981,
+    "total_wall_elapsed_s": 13.776278199999979,
+    "session_error": null,
+    "note": "FemmSession built-in cross-process lock held for the whole batch; lock wait is tracked separately from solve time."
+  },
+  "raw_cleanup": {
+    "raw_dir": "<TEMP>/v018_multifamily_tmp/",
+    "files": [
+      {
+        "path": "v018-r1c2-staggered-p1.1x1.1.anc",
+        "size_bytes": 399092,
+        "sha256": "f6abcb4235638b5d02eb0080766cc9fc13696d6c7350930b89631b701cb84c0b"
+      },
+      {
+        "path": "v018-r1c2-staggered-p1.1x1.1.fec",
+        "size_bytes": 1758,
+        "sha256": "55329ae0b5a199a14b5a9facfe3966b1e87b6d098b496c7fab718104962a1442"
+      },
+      {
+        "path": "v018-r1c2-staggered-p1.1x1.1.json",
+        "size_bytes": 4729,
+        "sha256": "2ddecda3a431e85077b20955bad535ff4852d578ee42a2f69d64eba7a0dcb997"
+      },
+      {
+        "path": "v018-r1c3-staggered-p1.3x1.2.anc",
+        "size_bytes": 376013,
+        "sha256": "949fa218343edd4fa0527b2173e6ca09824040f5df6b73f4946d5dad1884298d"
+      },
+      {
+        "path": "v018-r1c3-staggered-p1.3x1.2.fec",
+        "size_bytes": 2058,
+        "sha256": "8a5b5ac4293d76717e5d7c309d6a8f095b7ecd4940b72f8594670ab0b523d6aa"
+      },
+      {
+        "path": "v018-r1c3-staggered-p1.3x1.2.json",
+        "size_bytes": 4947,
+        "sha256": "cc66700a59c43201d0a31777963123e1a1d1581e978a33a0e4707076ad8fdc0b"
+      },
+      {
+        "path": "v018-r1c4-staggered-p1.1x1.0.anc",
+        "size_bytes": 369758,
+        "sha256": "64d5336afcaacabe06d9799900239de555a82e617315ba45b7156ecf25c8bb36"
+      },
+      {
+        "path": "v018-r1c4-staggered-p1.1x1.0.fec",
+        "size_bytes": 2331,
+        "sha256": "5d87109929b05c56fad94cecaf3670f38dc3694b58b3a37e8a8819a186028646"
+      },
+      {
+        "path": "v018-r1c4-staggered-p1.1x1.0.json",
+        "size_bytes": 5075,
+        "sha256": "d96271cd7cecf5995d904dacd091177bbe9d22028c1ed9d55fefbc8a3ade368a"
+      },
+      {
+        "path": "v018-r1c4-staggered-p1.4x1.2.anc",
+        "size_bytes": 352730,
+        "sha256": "3036217b8b0b643c0209455a19b32d01df950a12b91ebc82a7218b4be4d2a8d8"
+      },
+      {
+        "path": "v018-r1c4-staggered-p1.4x1.2.fec",
+        "size_bytes": 2347,
+        "sha256": "b1d3864e85241ba653fed15de27a41531c240f4f4aa3d507fe63c41b6aae3120"
+      },
+      {
+        "path": "v018-r1c4-staggered-p1.4x1.2.json",
+        "size_bytes": 5041,
+        "sha256": "aae691f6fd40d4b500d29f3ee8db203b8691fba5cb3a51bf207cb8c3b909ccda"
+      },
+      {
+        "path": "v018-r2c2-rect-p1.3x1.1.anc",
+        "size_bytes": 416892,
+        "sha256": "a3a496bda25a22982d1897695f8b3f236e9739533ea2835e0ac0332ad046cd32"
+      },
+      {
+        "path": "v018-r2c2-rect-p1.3x1.1.fec",
+        "size_bytes": 2434,
+        "sha256": "55a7d7200e6ba46d7ee08f99f6c2f4148a1243183fdb9a66fb2b99d0802db0ec"
+      },
+      {
+        "path": "v018-r2c2-rect-p1.3x1.1.json",
+        "size_bytes": 5098,
+        "sha256": "2ca0cefeff3dd88ba0e09354b3abb68f33055c1fc33af693576065940275aff5"
+      },
+      {
+        "path": "v018-r2c3-rect-p1.1x1.1.anc",
+        "size_bytes": 413797,
+        "sha256": "797fa922c8b47995c4e409db4988b926ef0135243fbad79fd55fd902a54c8357"
+      },
+      {
+        "path": "v018-r2c3-rect-p1.1x1.1.fec",
+        "size_bytes": 3131,
+        "sha256": "cd45fab048b045cfeeff3fcf98baa750b8c7ebe9af2cb1c124887f2646b94cc4"
+      },
+      {
+        "path": "v018-r2c3-rect-p1.1x1.1.json",
+        "size_bytes": 5549,
+        "sha256": "163ad6c047459af9143d097a1682adc609f0dccdab78f9b0a6eefb96e8d86c15"
+      },
+      {
+        "path": "v018-r3c3-rect-p1.1x1.1.anc",
+        "size_bytes": 441161,
+        "sha256": "0a8b8a6fb6820fe75068685c4aa54995f3b900f251a44a4e03b3d6e3a8782cc0"
+      },
+      {
+        "path": "v018-r3c3-rect-p1.1x1.1.fec",
+        "size_bytes": 4162,
+        "sha256": "95b753310c56e3abd1c2b0e227bce1c7b5620b3a88740ab413cc70c88a0b01ce"
+      },
+      {
+        "path": "v018-r3c3-rect-p1.1x1.1.json",
+        "size_bytes": 6094,
+        "sha256": "d809f252e6f56b5c9cdc05eea7379b0acf644178250051ffaf7fcceb43c4be41"
+      },
+      {
+        "path": "v018-r3c4-rect-p1.1x1.0.anc",
+        "size_bytes": 451883,
+        "sha256": "8f3380706116fe01611c3f620d6029c00b7c2e839c937474ffeecd054b5b4cb7"
+      },
+      {
+        "path": "v018-r3c4-rect-p1.1x1.0.fec",
+        "size_bytes": 4735,
+        "sha256": "ce7f2a5e28d8113d0cbefa179d1c87443c57789c2601cfb602d1b3cce4ec2316"
+      },
+      {
+        "path": "v018-r3c4-rect-p1.1x1.0.json",
+        "size_bytes": 6488,
+        "sha256": "53fd5e1fc3d56996640092ee26a2342b8ba0aad6733095990ac269cde78f2257"
+      },
+      {
+        "path": "v018-r4c2-staggered-p1.2x1.1.anc",
+        "size_bytes": 443798,
+        "sha256": "a0dbfa054835ea9709ba6780e2a7461e552fbd109c9063a82fdf15887de90f93"
+      },
+      {
+        "path": "v018-r4c2-staggered-p1.2x1.1.fec",
+        "size_bytes": 3943,
+        "sha256": "12a86d728c440f4f6e08399fc2994ef1ab0d2e2bc730a07237296aca77a5bad9"
+      },
+      {
+        "path": "v018-r4c2-staggered-p1.2x1.1.json",
+        "size_bytes": 5949,
+        "sha256": "69c2057511802aedc54fb13db3eed0e04c1ca1d5fcbbc5d2179e4dc1ed260cce"
+      },
+      {
+        "path": "v018-r4c3-staggered-p1.2x1.1.anc",
+        "size_bytes": 458020,
+        "sha256": "14e39dc47b0c6c0c37222cf35b1f4191a3671e079cb5009fcbf761d8c8bdaf98"
+      },
+      {
+        "path": "v018-r4c3-staggered-p1.2x1.1.fec",
+        "size_bytes": 5313,
+        "sha256": "f3343d657e1166d9015e93fb9b6dda02f60799d1e393e6ff1da1b19b424a0be4"
+      },
+      {
+        "path": "v018-r4c3-staggered-p1.2x1.1.json",
+        "size_bytes": 6704,
+        "sha256": "b4e060c376b073417c84fcdaf4e5ad34b17081c9b919a292418475b12138268b"
+      }
+    ],
+    "total_files": 30,
+    "total_bytes": 4211030,
+    "deleted": true,
+    "directory_exists_after_cleanup": false,
+    "deleted_at_utc": "2026-12-29T05:28:01+00:00",
+    "policy": "raw .fec/.anc/.json written to ASCII temp dir only; per-file size + SHA-256 recorded here, then directory deleted and absence confirmed",
+    "by_point": {
+      "M1": {
+        "files": 3,
+        "bytes": 405579,
+        "file_names": [
+          "v018-r1c2-staggered-p1.1x1.1.anc",
+          "v018-r1c2-staggered-p1.1x1.1.fec",
+          "v018-r1c2-staggered-p1.1x1.1.json"
+        ]
+      },
+      "M2": {
+        "files": 3,
+        "bytes": 383018,
+        "file_names": [
+          "v018-r1c3-staggered-p1.3x1.2.anc",
+          "v018-r1c3-staggered-p1.3x1.2.fec",
+          "v018-r1c3-staggered-p1.3x1.2.json"
+        ]
+      },
+      "M3": {
+        "files": 3,
+        "bytes": 377164,
+        "file_names": [
+          "v018-r1c4-staggered-p1.1x1.0.anc",
+          "v018-r1c4-staggered-p1.1x1.0.fec",
+          "v018-r1c4-staggered-p1.1x1.0.json"
+        ]
+      },
+      "M4": {
+        "files": 3,
+        "bytes": 360118,
+        "file_names": [
+          "v018-r1c4-staggered-p1.4x1.2.anc",
+          "v018-r1c4-staggered-p1.4x1.2.fec",
+          "v018-r1c4-staggered-p1.4x1.2.json"
+        ]
+      },
+      "M5": {
+        "files": 3,
+        "bytes": 453690,
+        "file_names": [
+          "v018-r4c2-staggered-p1.2x1.1.anc",
+          "v018-r4c2-staggered-p1.2x1.1.fec",
+          "v018-r4c2-staggered-p1.2x1.1.json"
+        ]
+      },
+      "M6": {
+        "files": 3,
+        "bytes": 470037,
+        "file_names": [
+          "v018-r4c3-staggered-p1.2x1.1.anc",
+          "v018-r4c3-staggered-p1.2x1.1.fec",
+          "v018-r4c3-staggered-p1.2x1.1.json"
+        ]
+      },
+      "M7": {
+        "files": 3,
+        "bytes": 422477,
+        "file_names": [
+          "v018-r2c3-rect-p1.1x1.1.anc",
+          "v018-r2c3-rect-p1.1x1.1.fec",
+          "v018-r2c3-rect-p1.1x1.1.json"
+        ]
+      },
+      "M8": {
+        "files": 3,
+        "bytes": 424424,
+        "file_names": [
+          "v018-r2c2-rect-p1.3x1.1.anc",
+          "v018-r2c2-rect-p1.3x1.1.fec",
+          "v018-r2c2-rect-p1.3x1.1.json"
+        ]
+      },
+      "M9": {
+        "files": 3,
+        "bytes": 451417,
+        "file_names": [
+          "v018-r3c3-rect-p1.1x1.1.anc",
+          "v018-r3c3-rect-p1.1x1.1.fec",
+          "v018-r3c3-rect-p1.1x1.1.json"
+        ]
+      },
+      "M10": {
+        "files": 3,
+        "bytes": 463106,
+        "file_names": [
+          "v018-r3c4-rect-p1.1x1.0.anc",
+          "v018-r3c4-rect-p1.1x1.0.fec",
+          "v018-r3c4-rect-p1.1x1.0.json"
+        ]
+      }
+    }
+  },
+  "integrity": {
+    "model_files": {
+      "model.joblib": {
+        "sha256_before": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "sha256_after": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "unchanged": true
+      },
+      "metadata.json": {
+        "sha256_before": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "sha256_after": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "unchanged": true
+      }
+    },
+    "model_files_unchanged": true,
+    "official_evaluation_files": {
+      "evaluation.json": {
+        "sha256_before": "f62f53384b6e67d2e7a29a2eb808583a38e8e5491b7d6e45e3f02e019b31e999",
+        "sha256_after": "f62f53384b6e67d2e7a29a2eb808583a38e8e5491b7d6e45e3f02e019b31e999",
+        "unchanged": true
+      },
+      "evaluation_verify.json": {
+        "sha256_before": "9b9a4040ee79ff77ef92b1fafa6c4fd5718c38e9ab5f4b11b96078761703eaf1",
+        "sha256_after": "9b9a4040ee79ff77ef92b1fafa6c4fd5718c38e9ab5f4b11b96078761703eaf1",
+        "unchanged": true
+      },
+      "evaluation_verify2.json": {
+        "sha256_before": "7abd555e87cae727294ea175085c935520bba3e53682995be1b446bc23590e2e",
+        "sha256_after": "7abd555e87cae727294ea175085c935520bba3e53682995be1b446bc23590e2e",
+        "unchanged": true
+      }
+    },
+    "official_evaluation_files_unchanged": true,
+    "official_metrics_modified": false,
+    "historical_artifacts": {
+      "ood_family_check_v015.json": {
+        "sha256_before": "ae3e5bb15083e27bf7079cbda6031fa5629b10223bdcbe485a793c2c60b36666",
+        "sha256_after": "ae3e5bb15083e27bf7079cbda6031fa5629b10223bdcbe485a793c2c60b36666",
+        "unchanged": true
+      },
+      "independent_family_check_v016.json": {
+        "sha256_before": "38de48e311ce572f9074b2657f2c919bd3bf936cea0168d60874ab08914db886",
+        "sha256_after": "38de48e311ce572f9074b2657f2c919bd3bf936cea0168d60874ab08914db886",
+        "unchanged": true
+      },
+      "additional_heldout_check_v017.json": {
+        "sha256_before": "d4e596408388cad71882d22168f92d27a306f352460299a2c1fb99301d2e7639",
+        "sha256_after": "d4e596408388cad71882d22168f92d27a306f352460299a2c1fb99301d2e7639",
+        "unchanged": true
+      }
+    },
+    "historical_artifacts_unchanged": true,
+    "db": {
+      "path_relative": "databases/simulation_factory.sqlite",
+      "sha256_before": "3a6a0cc4f241723bb6c4d7831de366e151106985ede21ca98a4786bada284c5c",
+      "sha256_after": "3a6a0cc4f241723bb6c4d7831de366e151106985ede21ca98a4786bada284c5c",
+      "size_before": 565248,
+      "size_after": 565248,
+      "mtime_ns_before": 1798463001302151900,
+      "mtime_ns_after": 1798463001302151900,
+      "unchanged": true
+    },
+    "db_unchanged": true,
+    "main_db_written": false,
+    "training_data_changed": false,
+    "model_retrained_or_refit": false,
+    "model_status_changed": false,
+    "v003_model_status_in_db_readonly": "RELEASED_RESEARCH"
+  },
+  "limitations": [
+    "Observation-only, NOT official VERIFY2: the 10 new physical designs are not in any DB split, are not used for retraining/refit and do not modify v003 official evaluation/metrics or model/DB status. KI-14 remains OPEN and is not closed by this check.",
+    "Only 10 new designs across 4 families (r1_staggered 4 degenerate points, r4_staggered 2 OOD points, r2_rect 2 points, r3_rect 2 points); this is a representative non-exhaustive subset of the continuous pitch space, not a full grid enumeration or proof of gate behaviour on every possible design.",
+    "L2 FEMM 2-D DC current-flow with fixed-0 V via-hole electrodes and analytical barrel resistance only: no AC skin/proximity/eddy-current, no 3-D barrel/pad/antipad, no thermal or insulation physics; all designs remain NOT_RELEASED (not fabrication/insulation/thermal qualified).",
+    "One default mesh per point (0.15 mm block mesh, 12 deg arc); KCL/current balance pass does not prove numerical mesh convergence (no multi-level mesh study for these 10 points).",
+    "The 2.0% in-domain tolerance is the pre-registered engineering criterion carried from v016/v017 (grounded in frozen v003 held-out errors); it is not a manufacturer specification.",
+    "Hard predictions for OOD-rejected points are recorded for observation only (would_be_used=False); they are not usable design predictions and their errors are not model-accuracy claims for in-domain use.",
+    "Gate verdicts are computed from an in-memory read-only snapshot of src/planarmag/experiments/domain.py at run start; if another agent updates domain.py concurrently, this artifact records import-time and end-of-run SHA-256, and any saved domain_gate_general_support_v018.json is referenced read-only rather than modified.",
+    "Raw .fec/.anc/.json files were SHA-256/size listed and deleted from <TEMP>/v018_multifamily_tmp/ (ASCII temp dir; manifest uses the <TEMP> placeholder); only the compact JSON and MD survive in-repo."
+  ]
+}

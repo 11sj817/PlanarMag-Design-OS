@@ -1,0 +1,683 @@
+{
+  "schema": "coupled_layout_research_candidate_v018",
+  "schema_version": "1.0",
+  "candidate_id": "coupled-layout-research-v018",
+  "model_id": "coupled-layout-research-v018",
+  "status": "UNVERIFIED_RESEARCH_ONLY",
+  "status_detail": "EXPLORATORY_12_LAYOUT_CROSS_VALIDATED_RESEARCH_CANDIDATE",
+  "tier_label": "L2_FEMM_2D_COUPLED_INPUT_RESEARCH_MODEL_FIT_ONLY",
+  "hardware_status": "NOT_RELEASED",
+  "created_at": "2026-12-29T05:26:40+00:00",
+  "scope": "Isolated V0.1.8 research-only candidate on the 12-layout N=20 coupled-barrel 0 Hz 2-D FEMM summary; transparent 3-factor linear/ridge baseline, strict LOOCV (12 folds) and leave-one-family-out (4 folds); teaching coupon only; NOT_RELEASED; no AC / 3-D / thermal claim; not for manufacturing or design release.",
+  "isolation": {
+    "isolated_research_candidate": true,
+    "registered_in_main_db": false,
+    "main_db_path_touched": "databases/simulation_factory.sqlite (not opened or modified)",
+    "v003_model_touched": false,
+    "v003_model_id": "via-coupon-kgeom-dc",
+    "mixed_with_fixed0v_v003_training_data": false,
+    "promotion_or_release_performed": false,
+    "design_release_allowed": false,
+    "hardware_status": "NOT_RELEASED",
+    "purpose": "research methodology / error-characterisation only; never a design tool"
+  },
+  "source": {
+    "path": "artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json",
+    "read_only": true,
+    "schema": "femm_n20_coupled_full_summary_v1",
+    "sha256_canonical_lf": "88b4afdc2ac12dfecc0590becd81a8b36396b54a37a3bbee68bac6c59f381fcc",
+    "expected_sha256_canonical_lf": "88b4afdc2ac12dfecc0590becd81a8b36396b54a37a3bbee68bac6c59f381fcc",
+    "sha256_matches_expected": true,
+    "pinned_default_sha256_canonical_lf": "88b4afdc2ac12dfecc0590becd81a8b36396b54a37a3bbee68bac6c59f381fcc",
+    "matches_pinned_default": true,
+    "sha256_raw_bytes": "4fad6260c09184d971e1d27652ee7fa62305959f84164b08ca9b8c2f2a44ae9d",
+    "bytes_raw": 196687,
+    "bytes_canonical_lf": 191138,
+    "hash_method": "CRLF/CR normalized to LF before SHA-256 (same convention as assess_n20_coupled_temperature_v017.py); raw bytes digest also recorded"
+  },
+  "source_validation": {
+    "all_checks_passed": true,
+    "checks": {
+      "top_level_verified": true,
+      "layout_count_12": true,
+      "expected_coupon_ids": true,
+      "coupled_identities": true,
+      "four_families_x_three_pitches": true,
+      "fixed_parameters_constant": true,
+      "unique_physical_designs": true
+    },
+    "tolerance_rel": 1e-09,
+    "max_rel_residuals": {
+      "sum_via_currents_vs_i_total": 4.529709940470639e-14,
+      "sum_via_currents_vs_reported_sum": 2.2204460492503106e-16,
+      "sharing_factor_vs_currents": 9.10394723323598e-14,
+      "p_barrel_vs_Rb_sum_I2": 3.866086847086946e-16,
+      "p_total_vs_sheet_plus_barrel": 0.0,
+      "K_geom_total_vs_power_over_ideal": 0.0,
+      "K_geom_sheet_vs_power_over_ideal": 0.0,
+      "r_total_ideal_vs_sum": 0.0,
+      "effective_resistance_vs_power": 0.0,
+      "r_barrel_ideal_vs_single_via_over_n": 0.0,
+      "sharing_factor_vs_barrel_ratio": 9.087748038870792e-14,
+      "via_current_summary_stats": 4.313305238947435e-16,
+      "ideal_and_current_constants_across_layouts": 0.0
+    },
+    "n_layouts": 12,
+    "n_families": 4,
+    "family_counts": {
+      "r4_rect": 3,
+      "r4_staggered": 3,
+      "r5_rect": 3,
+      "r5_staggered": 3
+    },
+    "common_design_parameters": {
+      "n_vias": 20,
+      "finished_diameter_mm": 0.3,
+      "plating_um": 25.0,
+      "barrel_length_mm": 1.6,
+      "inlet_length_mm": 3.0,
+      "pad_width_mm": 6.5,
+      "edge_margin_mm": 1.2,
+      "copper_thickness_um": 35.0,
+      "temp_c": 20.0,
+      "total_current_a": 1.0
+    },
+    "ideal_resistances_ohm": {
+      "r_sheet_ideal_ohm": 0.00022734065934065936,
+      "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+      "r_total_ideal_ohm": 0.000281373027959082,
+      "single_via_r_dc_ohm": 0.0010806473723684532
+    },
+    "identity_summary": {
+      "p_total_w == geometry_factor_total * r_total_ideal_ohm": true,
+      "p_barrel_w == sharing_factor * r_barrel_ideal_ohm": true,
+      "r_total_ideal_ohm == r_sheet_ideal_ohm + r_barrel_ideal_ohm": true
+    }
+  },
+  "dataset": {
+    "n_layouts": 12,
+    "n_families": 4,
+    "families": {
+      "r4_rect": {
+        "coupon_ids": [
+          "layout20-r4c5-rect-p1.0",
+          "layout20-r4c5-rect-p1.2",
+          "layout20-r4c5-rect-p1.4"
+        ],
+        "pitches_mm": [
+          1.0,
+          1.2,
+          1.4
+        ]
+      },
+      "r4_staggered": {
+        "coupon_ids": [
+          "layout20-r4c5-staggered-p1.0",
+          "layout20-r4c5-staggered-p1.2",
+          "layout20-r4c5-staggered-p1.4"
+        ],
+        "pitches_mm": [
+          1.0,
+          1.2,
+          1.4
+        ]
+      },
+      "r5_rect": {
+        "coupon_ids": [
+          "layout20-r5c4-rect-p1.0",
+          "layout20-r5c4-rect-p1.2",
+          "layout20-r5c4-rect-p1.4"
+        ],
+        "pitches_mm": [
+          1.0,
+          1.2,
+          1.4
+        ]
+      },
+      "r5_staggered": {
+        "coupon_ids": [
+          "layout20-r5c4-staggered-p1.0",
+          "layout20-r5c4-staggered-p1.2",
+          "layout20-r5c4-staggered-p1.4"
+        ],
+        "pitches_mm": [
+          1.0,
+          1.2,
+          1.4
+        ]
+      }
+    },
+    "factorial_design": "2 shapes (r5c4, r4c5) x 2 patterns (rect, staggered) x 3 pitches (1.0, 1.2, 1.4 mm) = 12 layouts, 0 replicate layouts",
+    "varying_factors": {
+      "pattern_staggered": [
+        0.0,
+        1.0
+      ],
+      "col_row_ratio": [
+        0.8,
+        1.25
+      ],
+      "pitch_mm": [
+        1.0,
+        1.4
+      ]
+    },
+    "feature_bounds": {
+      "pattern_staggered": [
+        0.0,
+        1.0
+      ],
+      "col_row_ratio": [
+        0.8,
+        1.25
+      ],
+      "pitch_mm": [
+        1.0,
+        1.4
+      ]
+    },
+    "feature_levels": {
+      "pattern_staggered": [
+        0.0,
+        1.0
+      ],
+      "col_row_ratio": [
+        0.8,
+        1.25
+      ],
+      "pitch_mm": [
+        1.0,
+        1.2,
+        1.4
+      ]
+    },
+    "fixed_design_parameters": {
+      "n_vias": 20,
+      "finished_diameter_mm": 0.3,
+      "plating_um": 25.0,
+      "barrel_length_mm": 1.6,
+      "inlet_length_mm": 3.0,
+      "pad_width_mm": 6.5,
+      "edge_margin_mm": 1.2,
+      "copper_thickness_um": 35.0,
+      "temp_c": 20.0,
+      "total_current_a": 1.0
+    },
+    "ideal_resistances_ohm": {
+      "r_sheet_ideal_ohm": 0.00022734065934065936,
+      "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+      "r_total_ideal_ohm": 0.000281373027959082,
+      "single_via_r_dc_ohm": 0.0010806473723684532
+    },
+    "targets": {
+      "geometry_factor_total": {
+        "source_field": "layouts[].coupled.geometry_factor_total",
+        "unit": "1",
+        "role": "primary",
+        "description": "K_geom_total = R_total_eff / R_total_ideal = p_total_w / r_total_ideal_ohm at 1 A, 20 degC"
+      },
+      "sharing_factor": {
+        "source_field": "layouts[].coupled.sharing_factor",
+        "unit": "1",
+        "role": "secondary",
+        "description": "S = N * sum(I_k^2) / I_total^2 = r_barrel_eff / r_barrel_ideal (via current non-uniformity)"
+      },
+      "p_total_w_at_1a_20c": {
+        "source_field": "layouts[].coupled.p_total_w",
+        "unit": "W",
+        "role": "derived_power_total",
+        "description": "Total coupled DC loss at 1 A, 20 degC = K_geom_total * r_total_ideal_ohm (exact identity)"
+      },
+      "p_barrel_w_at_1a_20c": {
+        "source_field": "layouts[].coupled.p_barrel_w",
+        "unit": "W",
+        "role": "derived_power_barrel",
+        "description": "Coupled barrel loss at 1 A, 20 degC = S * r_barrel_ideal_ohm (exact identity)"
+      }
+    },
+    "target_identities": {
+      "observations": {
+        "p_total_w_at_1a_20c_equals_K_times_r_total_ideal": {
+          "max_rel_residual": 1.567328068562592e-16,
+          "r_total_ideal_ohm": 0.000281373027959082
+        },
+        "p_barrel_w_at_1a_20c_equals_S_times_r_barrel_ideal": {
+          "max_rel_residual": 9.076139186645362e-14,
+          "r_barrel_ideal_ohm": 5.4032368618422665e-05
+        }
+      },
+      "predicted_models_max_rel_residual": 1.2917983311001955e-13,
+      "note": "P_total and P_barrel are exact constant multiples of K_geom_total and S because R_total_ideal and R_barrel_ideal are identical for all 12 layouts; relative-error metrics therefore coincide by construction."
+    },
+    "sample_order": [
+      "layout20-r4c5-rect-p1.0",
+      "layout20-r4c5-rect-p1.2",
+      "layout20-r4c5-rect-p1.4",
+      "layout20-r4c5-staggered-p1.0",
+      "layout20-r4c5-staggered-p1.2",
+      "layout20-r4c5-staggered-p1.4",
+      "layout20-r5c4-rect-p1.0",
+      "layout20-r5c4-rect-p1.2",
+      "layout20-r5c4-rect-p1.4",
+      "layout20-r5c4-staggered-p1.0",
+      "layout20-r5c4-staggered-p1.2",
+      "layout20-r5c4-staggered-p1.4"
+    ]
+  },
+  "features": {
+    "model_feature_names": [
+      "pattern_staggered",
+      "col_row_ratio",
+      "pitch_mm"
+    ],
+    "definitions": {
+      "pattern_staggered": "1.0 if design.pattern == 'staggered' else 0.0 (0.0 for 'rect')",
+      "col_row_ratio": "design.n_cols / design.n_rows (0.80 for r5c4, 1.25 for r4c5)",
+      "pitch_mm": "design.pitch_x_mm (domain requires pitch_x_mm == pitch_y_mm)"
+    },
+    "units": {
+      "pattern_staggered": "1",
+      "col_row_ratio": "1",
+      "pitch_mm": "mm"
+    },
+    "source_of_features": "design parameters only (pattern, n_rows, n_cols, pitch_x_mm); available before any solver run",
+    "descriptive_only_not_in_model": [
+      "n_vias (constant 20)",
+      "n_rows (linearly dependent on col_row_ratio at fixed n_vias=20)",
+      "n_cols (linearly dependent on col_row_ratio at fixed n_vias=20)",
+      "pitch_x_mm / pitch_y_mm equality (validated in domain; equal in all 12 layouts)",
+      "finished_diameter_mm, plating_um, barrel_length_mm, inlet_length_mm, pad_width_mm, edge_margin_mm, copper_thickness_um, temp_c, total_current_a (constant across 12 layouts; kept in applicability domain)",
+      "excluded target-derived or post-solve quantities: sharing_factor, K_geom_*, p_sheet/p_barrel/p_total, via currents, mesh counts, solver residuals"
+    ],
+    "leakage_guard": "design_feature_vector accepts only design parameters; tests confirm target perturbations leave features and held-out predictions unchanged for the held-out fold"
+  },
+  "recommended_model": {
+    "name": "ridge_linear_3factor_alpha1",
+    "model_type": "standardized_ridge_linear",
+    "alpha": 1.0,
+    "n_effective_parameters": 4,
+    "selection_rationale": "Pre-specified simple/regularized linear trend on the 3 design factors; avoids choosing the higher-capacity interaction/poly2 models whose LOOCV gain does not survive LOFO. Selection is by parsimony and LOFO robustness, not by cherry-picking the best LOOCV number.",
+    "fit_scope": "all 12 layouts for the small saved model; reported LOOCV/LOFO metrics are out-of-fold estimates",
+    "fitted_parameters_on_all_12": {
+      "feature_names": [
+        "pattern_staggered",
+        "col_row_ratio",
+        "pitch_mm"
+      ],
+      "scaler_mean": [
+        0.5,
+        1.0250000000000004,
+        1.2
+      ],
+      "scaler_scale": [
+        0.5,
+        0.22499999999999995,
+        0.16329931618554516
+      ],
+      "intercept": {
+        "geometry_factor_total": 1.2273165644276094,
+        "sharing_factor": 1.3459188371388346,
+        "p_total_w_at_1a_20c": 0.0003453337779973342,
+        "p_barrel_w_at_1a_20c": 7.272318273876425e-05
+      },
+      "coefficients_scaled": {
+        "geometry_factor_total": [
+          0.028722323993190788,
+          0.03511046274169356,
+          0.016284777988020586
+        ],
+        "sharing_factor": [
+          0.009120135257355182,
+          0.04888122286108194,
+          0.060877202983888504
+        ],
+        "p_total_w_at_1a_20c": [
+          8.08168727198589e-06,
+          9.879137214674852e-06,
+          4.5820972921307595e-06
+        ],
+        "p_barrel_w_at_1a_20c": [
+          4.927825100741717e-07,
+          2.641168252150145e-06,
+          3.2893394720839745e-06
+        ]
+      },
+      "ideal_resistances_ohm": {
+        "r_sheet_ideal_ohm": 0.00022734065934065936,
+        "r_barrel_ideal_ohm": 5.4032368618422665e-05,
+        "r_total_ideal_ohm": 0.000281373027959082,
+        "single_via_r_dc_ohm": 0.0010806473723684532
+      }
+    },
+    "prediction_formula": "for each target t: pred_t = intercept[t] + sum_i coefficients_scaled[t][i] * (feature_i(design) - scaler.mean[i]) / scaler.scale[i]. Power targets satisfy pred_p_total = pred_K * r_total_ideal_ohm and pred_p_barrel = pred_S * r_barrel_ideal_ohm by construction of the 12-row fit.",
+    "artifact_file": "model.json"
+  },
+  "model_candidates": [
+    {
+      "name": "physics_ideal_baseline",
+      "family": "physics",
+      "kind": "physics",
+      "alpha": null,
+      "n_effective_parameters": 0,
+      "description": "Pure analytical baseline without fitting: K=1, S=1, P_total=R_total_ideal, P_barrel=R_barrel_ideal at 1 A/20 degC (ignores current crowding and barrel coupling).",
+      "recommended": false
+    },
+    {
+      "name": "training_mean_baseline",
+      "family": "constant",
+      "kind": "mean",
+      "alpha": null,
+      "n_effective_parameters": 1,
+      "description": "Constant fold-training mean; 1 fitted parameter.",
+      "recommended": false
+    },
+    {
+      "name": "ols_linear_3factor",
+      "family": "linear",
+      "kind": "linear",
+      "alpha": 0.0,
+      "n_effective_parameters": 4,
+      "description": "OLS on the 3 standardized design factors (pattern_staggered, col_row_ratio, pitch_mm) + intercept; 4 parameters.",
+      "recommended": false
+    },
+    {
+      "name": "ridge_linear_3factor_alpha1",
+      "family": "linear",
+      "kind": "linear",
+      "alpha": 1.0,
+      "n_effective_parameters": 4,
+      "description": "Ridge alpha=1.0 on the 3 standardized design factors + unpenalized intercept; 4 effective parameters. Pre-specified simple research candidate.",
+      "recommended": true
+    },
+    {
+      "name": "ridge_linear_3factor_alpha10",
+      "family": "linear",
+      "kind": "linear",
+      "alpha": 10.0,
+      "n_effective_parameters": 4,
+      "description": "Ridge alpha=10.0 on the same 3 factors; stronger shrinkage sensitivity check.",
+      "recommended": false
+    },
+    {
+      "name": "ridge_interactions_alpha1",
+      "family": "nonlinear_interaction",
+      "kind": "interactions",
+      "alpha": 1.0,
+      "n_effective_parameters": 7,
+      "description": "Ridge alpha=1.0 on 3 standardized main effects + 3 pairwise products (standardized), 7 parameters: finite-complexity interaction check.",
+      "recommended": false
+    },
+    {
+      "name": "ridge_poly2_alpha1",
+      "family": "nonlinear_quadratic",
+      "kind": "poly2",
+      "alpha": 1.0,
+      "n_effective_parameters": 10,
+      "description": "Ridge alpha=1.0 on full degree-2 polynomial (3 main + 3 pairwise + 3 squares, standardized), 10 parameters: deliberately higher-capacity complexity probe for n=12.",
+      "recommended": false
+    }
+  ],
+  "evaluation_summary": {
+    "recommended_loocv": {
+      "geometry_factor_total": {
+        "physics_baseline_mape_pct": 18.37337973047931,
+        "physics_baseline_max_abs_rel_error_pct": 24.736988509384602,
+        "physics_baseline_r2": -18.697281138796967,
+        "mean_baseline_mape_pct": 3.8021507955754847,
+        "mean_baseline_r2": -0.19008264462809854,
+        "recommended_model": "ridge_linear_3factor_alpha1",
+        "recommended_mape_pct": 0.6789657569950266,
+        "recommended_max_abs_rel_error_pct": 2.030461127741692,
+        "recommended_r2": 0.9570608322041837,
+        "recommended_rmse": 0.01089353081078702,
+        "mape_reduction_pct_vs_physics": 96.30462241049369,
+        "mape_reduction_pct_vs_mean": 82.14258735384377
+      },
+      "sharing_factor": {
+        "physics_baseline_mape_pct": 25.40320260525239,
+        "physics_baseline_max_abs_rel_error_pct": 33.49424375834717,
+        "physics_baseline_r2": -16.253240110129497,
+        "mean_baseline_mape_pct": 5.77282845557118,
+        "mean_baseline_r2": -0.19008264462809965,
+        "recommended_model": "ridge_linear_3factor_alpha1",
+        "recommended_mape_pct": 1.0628401138388663,
+        "recommended_max_abs_rel_error_pct": 2.547842874081112,
+        "recommended_r2": 0.9515218562724463,
+        "recommended_rmse": 0.018891969147806862,
+        "mape_reduction_pct_vs_physics": 95.8161176354232,
+        "mape_reduction_pct_vs_mean": 81.5889191577631
+      },
+      "p_total_w_at_1a_20c": {
+        "physics_baseline_mape_pct": 18.37337973047931,
+        "physics_baseline_max_abs_rel_error_pct": 24.73698850938461,
+        "physics_baseline_r2": -18.697281138796964,
+        "mean_baseline_mape_pct": 3.8021507955754865,
+        "mean_baseline_r2": -0.19008264462809898,
+        "recommended_model": "ridge_linear_3factor_alpha1",
+        "recommended_mape_pct": 0.6789657569950286,
+        "recommended_max_abs_rel_error_pct": 2.030461127741706,
+        "recommended_r2": 0.9570608322041833,
+        "recommended_rmse": 3.065145749396716e-06,
+        "mape_reduction_pct_vs_physics": 96.30462241049368,
+        "mape_reduction_pct_vs_mean": 82.14258735384372
+      },
+      "p_barrel_w_at_1a_20c": {
+        "physics_baseline_mape_pct": 25.403202605252282,
+        "physics_baseline_max_abs_rel_error_pct": 33.494243758348155,
+        "physics_baseline_r2": -16.25324011012596,
+        "mean_baseline_mape_pct": 5.772828455571394,
+        "mean_baseline_r2": -0.19008264462809987,
+        "recommended_model": "ridge_linear_3factor_alpha1",
+        "recommended_mape_pct": 1.0628401138389705,
+        "recommended_max_abs_rel_error_pct": 2.5478428740839383,
+        "recommended_r2": 0.9515218562723955,
+        "recommended_rmse": 1.0207778409228129e-06,
+        "mape_reduction_pct_vs_physics": 95.81611763542278,
+        "mape_reduction_pct_vs_mean": 81.58891915776196
+      }
+    },
+    "recommended_lofo": {
+      "geometry_factor_total": {
+        "physics_baseline_mape_pct": 18.37337973047931,
+        "physics_baseline_max_abs_rel_error_pct": 24.736988509384602,
+        "physics_baseline_r2": -18.697281138796967,
+        "mean_baseline_mape_pct": 4.453582384236345,
+        "mean_baseline_r2": -0.6847247374594743,
+        "recommended_model": "ridge_linear_3factor_alpha1",
+        "recommended_mape_pct": 1.309106973667709,
+        "recommended_max_abs_rel_error_pct": 3.161851650856065,
+        "recommended_r2": 0.8551898854859477,
+        "recommended_rmse": 0.02000512654967836,
+        "mape_reduction_pct_vs_physics": 92.87498003703666,
+        "mape_reduction_pct_vs_mean": 70.6055291959715
+      },
+      "sharing_factor": {
+        "physics_baseline_mape_pct": 25.40320260525239,
+        "physics_baseline_max_abs_rel_error_pct": 33.49424375834717,
+        "physics_baseline_r2": -16.253240110129497,
+        "mean_baseline_mape_pct": 5.939820268154907,
+        "mean_baseline_r2": -0.30657239547882487,
+        "recommended_model": "ridge_linear_3factor_alpha1",
+        "recommended_mape_pct": 1.222372768868988,
+        "recommended_max_abs_rel_error_pct": 2.7317629633389284,
+        "recommended_r2": 0.9453984555873267,
+        "recommended_rmse": 0.020049645590434588,
+        "mape_reduction_pct_vs_physics": 95.1881154991999,
+        "mape_reduction_pct_vs_mean": 79.42071117164132
+      },
+      "p_total_w_at_1a_20c": {
+        "physics_baseline_mape_pct": 18.37337973047931,
+        "physics_baseline_max_abs_rel_error_pct": 24.73698850938461,
+        "physics_baseline_r2": -18.697281138796964,
+        "mean_baseline_mape_pct": 4.453582384236342,
+        "mean_baseline_r2": -0.6847247374594705,
+        "recommended_model": "ridge_linear_3factor_alpha1",
+        "recommended_mape_pct": 1.3091069736677097,
+        "recommended_max_abs_rel_error_pct": 3.161851650856068,
+        "recommended_r2": 0.8551898854859477,
+        "recommended_rmse": 5.628903031987624e-06,
+        "mape_reduction_pct_vs_physics": 92.87498003703666,
+        "mape_reduction_pct_vs_mean": 70.60552919597146
+      },
+      "p_barrel_w_at_1a_20c": {
+        "physics_baseline_mape_pct": 25.403202605252282,
+        "physics_baseline_max_abs_rel_error_pct": 33.494243758348155,
+        "physics_baseline_r2": -16.25324011012596,
+        "mean_baseline_mape_pct": 5.939820268154819,
+        "mean_baseline_r2": -0.30657239547891213,
+        "recommended_model": "ridge_linear_3factor_alpha1",
+        "recommended_mape_pct": 1.2223727688696773,
+        "recommended_max_abs_rel_error_pct": 2.7317629633420113,
+        "recommended_r2": 0.9453984555872929,
+        "recommended_rmse": 1.0833298412115454e-06,
+        "mape_reduction_pct_vs_physics": 95.18811549919717,
+        "mape_reduction_pct_vs_mean": 79.42071117162939
+      }
+    },
+    "evaluation_file": "evaluation.json",
+    "loocv_predictions_csv": "loocv_predictions.csv"
+  },
+  "applicability_domain": {
+    "domain_id": "coupled_layout_research_v018_observed_factorial_box",
+    "fixed_raw_parameters": {
+      "n_vias": 20,
+      "finished_diameter_mm": 0.3,
+      "plating_um": 25.0,
+      "barrel_length_mm": 1.6,
+      "inlet_length_mm": 3.0,
+      "pad_width_mm": 6.5,
+      "edge_margin_mm": 1.2,
+      "copper_thickness_um": 35.0,
+      "temp_c": 20.0,
+      "total_current_a": 1.0
+    },
+    "raw_parameter_abs_tol": 1e-09,
+    "observed_shapes_n_rows_n_cols": [
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        4
+      ]
+    ],
+    "observed_patterns": [
+      "rect",
+      "staggered"
+    ],
+    "observed_pitch_levels_mm": [
+      1.0,
+      1.2,
+      1.4
+    ],
+    "observed_col_row_ratio_levels": [
+      0.8,
+      1.25
+    ],
+    "feature_bounds": {
+      "pattern_staggered": [
+        0.0,
+        1.0
+      ],
+      "col_row_ratio": [
+        0.8,
+        1.25
+      ],
+      "pitch_mm": [
+        1.0,
+        1.4
+      ]
+    },
+    "pitch_x_must_equal_pitch_y": true,
+    "rule": "In-domain only for the 12 observed factorial combinations: n_vias=20; (n_rows,n_cols) in {(5,4),(4,5)}; pattern in {rect,staggered}; pitch_x_mm == pitch_y_mm in {1.0,1.2,1.4} mm; all fixed raw parameters equal to the 20 degC coupled probe values. Anything else is OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION.",
+    "observed_design_count": 12
+  },
+  "research_status": {
+    "status": "UNVERIFIED_RESEARCH_ONLY",
+    "status_detail": "EXPLORATORY_12_LAYOUT_CROSS_VALIDATED_RESEARCH_CANDIDATE",
+    "status_meaning": "Exploratory research-only candidate fitted and cross-validated on 12 L2 coupled-barrel layouts. Not verified for any engineering decision, not registered in the main database, not promoted.",
+    "verdict": "EXPLORATORY_ONLY_INSUFFICIENT_FOR_RELEASE",
+    "hardware_status": "NOT_RELEASED",
+    "promotion_eligible": false,
+    "release_gate_pass": false,
+    "release_gate_checks": {
+      "n_samples_ge_30": {
+        "pass": false,
+        "observed": 12,
+        "required": ">= 30"
+      },
+      "replicated_designs_for_pure_error": {
+        "pass": false,
+        "observed": 0,
+        "required": ">= 1 replicate per factor combination"
+      },
+      "independent_untouched_verification_split": {
+        "pass": false,
+        "observed": "no untouched split outside the 12-layout grid; LOOCV/LOFO are internal cross-validation only",
+        "required": "independent held-out family/verification designs outside the 12-layout grid"
+      },
+      "variation_in_raw_geometry_material_parameters": {
+        "pass": false,
+        "observed": "only pattern, n_rows/n_cols and pitch vary; n_vias, finished_diameter_mm, plating_um, barrel_length_mm, inlet_length_mm, pad_width_mm, edge_margin_mm, copper_thickness_um, temp_c, total_current_a are constant",
+        "required": "multi-level variation in raw geometry/material/operating parameters"
+      },
+      "l4_measurement_validation": {
+        "pass": false,
+        "observed": "none",
+        "required": "independent L4 measurements"
+      },
+      "db_registered_and_official_gate": {
+        "pass": false,
+        "observed": "isolated JSON candidate, not registered",
+        "required": "would violate isolation; not applicable"
+      }
+    },
+    "sample_size": 12,
+    "n_families": 4,
+    "varying_factors": 3,
+    "replicates": 0,
+    "db_registered": false,
+    "main_db_modified": false,
+    "v003_modified": false,
+    "design_release_allowed": false,
+    "manufacturing_use_allowed": false,
+    "note": "Even though internal cross-validation errors are small on this narrow grid, 12 points without replicates or an untouched verification split cannot pass any research release gate. Status stays UNVERIFIED_RESEARCH_ONLY; hardware stays NOT_RELEASED."
+  },
+  "limitations": [
+    "Only 12 layouts exist, one FEMM coupled 2-D DC 0 Hz solve per layout; no replicate solves, so pure measurement/mesh/discretisation error cannot be separated from model error.",
+    "Only 3 design factors vary (pattern rect/staggered, col_row_ratio 0.80/1.25 via r5c4/r4c5, pitch 1.0/1.2/1.4 mm); this is a single 2x2x3 full factorial with no variation in N (fixed 20), finished diameter, plating, barrel length, inlet, pad width, edge margin, copper thickness, temperature or current.",
+    "LOOCV (12 folds) and leave-one-family-out (4 folds) are internal cross-validation on the same 12-point LAYOUT_SCAN-like research grid; there is no independent untouched verification split and no L4 measurement validation.",
+    "LOFO holds out one family (shape x pattern) but the training folds still contain the same factor levels; it tests missing-corner interaction extrapolation only, not extrapolation to new N, diameters, plating, barrel length, temperature, unequal pitch_x/pitch_y, or other patterns.",
+    "Interactions and degree-2 terms improve LOOCV slightly but degrade LOFO to negative R2 on primary target; with 12 points they are not supported and must not be selected as reliable models.",
+    "Input is the coupled-barrel 0 Hz 2-D isothermal lumped-R_b probe (teaching coupon, isothermal 20 degC); no AC skin/proximity/eddy loss, no 3-D barrel/pad effects, no thermal feedback, no core loss.",
+    "Coupled K_geom_total/S metrics must never be mixed with the fixed-0 V v003 L2 DC surrogate target; this candidate is isolated and is not registered in databases/simulation_factory.sqlite.",
+    "The 12 layouts belong to the LAYOUT_SCAN engineering-study grid; they are used only inside this isolated research artifact and must never enter database training/evaluation splits or the v003 surrogate pipeline.",
+    "Mesh refinement was recorded only for layout20-r5c4-rect-p1.0 (fine-vs-coarse |change| 0.011-0.022%, below model residuals); other 11 layouts were not mesh-converged and coupled G is exact only for the extracted FEMM discretisation.",
+    "The model is a transparent local linear trend over 3 factors; coefficients are association within this 12-point grid, not a universal physical law or design rule.",
+    "Hardware status NOT_RELEASED: not for manufacturing, insulation, thermal qualification, AC loss, coupled-barrel design decisions, or any design release; no promotion/release path is provided by this script."
+  ],
+  "model_format": "JSON coefficients (no pickle/joblib); plain-text/JSON auditable",
+  "pickle_or_joblib_used": false,
+  "artifacts": {
+    "directory": "artifacts/models/coupled-layout-research-v018",
+    "metadata_json": "metadata.json",
+    "evaluation_json": "evaluation.json",
+    "model_json": "model.json",
+    "loocv_predictions_csv": "loocv_predictions.csv",
+    "artifact_manifest_json": "artifact_manifest.json",
+    "documentation_md": "docs/research/coupled_layout_candidate_v018.md"
+  },
+  "software": {
+    "python": "3.13.13",
+    "numpy": "2.4.4",
+    "metrics_function": "planarmag.experiments.models.regression_metrics",
+    "solver_calls": 0
+  },
+  "observation_count_check": true,
+  "documentation": {
+    "path": "docs/research/coupled_layout_candidate_v018.md",
+    "bytes": 25151,
+    "sha256": "8a3097500138b350553e35da66d7c17ff52e3d46870aca9a54db6c62a10b85dc"
+  }
+}

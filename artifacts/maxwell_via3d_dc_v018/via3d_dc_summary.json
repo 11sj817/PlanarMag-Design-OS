@@ -1,0 +1,1281 @@
+{
+  "schema_version": "maxwell_via3d_dc_v018_v1",
+  "run_id": "v018_blocked_memory_gate",
+  "campaign_label": "V0.1.8",
+  "status": "BLOCKED",
+  "status_reason": "Pre-flight BLOCKED before launching AEDT: available physical memory 4.177 GB < gate 5 GB",
+  "status_qualifier": "REAL_DC_CONDUCTION_SIMPLIFIED_2VIA_COUPON_COARSE_MESH_NOT_TRANSFORMER_NOT_RELEASED",
+  "verified_live": false,
+  "is_solver_result": false,
+  "is_dc_conduction_result": false,
+  "is_certified_rdc": false,
+  "rdc_certification_scope": "SIMPLIFIED_2VIA_COUPON_SINGLE_COARSE_MESH_ONLY_NOT_TRANSFORMER_NOT_MANUFACTURING_RELEASE",
+  "real_dc_conduction_solved": false,
+  "has_live_loss_result": false,
+  "hardware_release_status": "NOT_RELEASED",
+  "source_tier": "L3_MAXWELL_3D_LIVE_DC_CONDUCTION",
+  "solver": "Ansys Maxwell 3D DC Conduction (PyAEDT 1.9.0 / AEDT 2026 R1)",
+  "generated_at_utc": "2026-12-29T06:07:32.001955+00:00",
+  "started_at_utc": "2026-12-29T06:07:30.761399+00:00",
+  "finished_at_utc": "2026-12-29T06:07:31.935412+00:00",
+  "elapsed_s": 1.17,
+  "budget": {
+    "total_budget_s": 700.0,
+    "hard_budget_cap_s": 700.0,
+    "case_timebox_s": 600.0,
+    "cleanup_reserve_s": 15.0,
+    "memory_gate_gb": 5.0,
+    "elapsed_s": 1.17,
+    "budget_respected": true,
+    "remaining_s": 698.83
+  },
+  "preflight": {
+    "pyaedt_distribution_version": "1.9.0",
+    "ansys_aedt_core_distribution_version": null,
+    "pyaedt_1_9_available": true,
+    "aedt_version_requested": "2026.1",
+    "aedt_2026_1_available": true,
+    "ansysedt_found_count": 1,
+    "ansysedt_version_infos": [
+      {
+        "path": "<HOST>/ansysedt.exe",
+        "file_version": "2026.1.0.1",
+        "product_version": "2026.1.0.0",
+        "is_requested_version": true
+      }
+    ],
+    "memory_gate_gb": 5.0,
+    "memory_before": {
+      "available_physical_gb": 4.177,
+      "total_physical_gb": 15.788,
+      "source": "GlobalMemoryStatusEx",
+      "error": null
+    },
+    "memory_available_gb": 4.177,
+    "memory_gate_passed": false,
+    "pids_before_run": {
+      "ansysedt.exe": [],
+      "MAXWELLCOMENGINE.exe": [],
+      "3dedy.exe": [],
+      "3dedy": []
+    },
+    "no_residual_aedt_processes_before": true,
+    "all_gates_passed": false,
+    "note": "Pre-flight gates are evaluated before any AEDT launch: PyAEDT 1.9.x distribution present, ansysedt.exe 2026.1 present, available physical memory >= gate (5 GB default), no pre-existing ansysedt.exe/MAXWELLCOMENGINE.exe/3dedy.exe process."
+  },
+  "harness": {
+    "python_version": "3.13.13",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pyaedt_version": null,
+    "aedt_version_requested": "2026.1",
+    "aedt_version_id_runtime": null,
+    "solution_type_requested": "DC Conduction",
+    "solution_type_runtime": null,
+    "non_graphical": true,
+    "campaign_label": "V0.1.8",
+    "total_budget_s": 700.0,
+    "case_timebox_s": 600.0,
+    "cleanup_reserve_s": 15.0,
+    "memory_gate_gb": 5.0,
+    "elapsed_s": 1.17,
+    "budget_respected": true,
+    "cores": 2,
+    "process_names_checked": [
+      "ansysedt.exe",
+      "MAXWELLCOMENGINE.exe",
+      "3dedy.exe",
+      "3dedy"
+    ],
+    "pids_before": {
+      "ansysedt.exe": [],
+      "MAXWELLCOMENGINE.exe": [],
+      "3dedy.exe": [],
+      "3dedy": []
+    },
+    "pids_after": {
+      "ansysedt.exe": [],
+      "MAXWELLCOMENGINE.exe": [],
+      "3dedy.exe": [],
+      "3dedy": []
+    },
+    "killed_pids": [],
+    "leftover_pids": {},
+    "process_cleanup_ok": true,
+    "memory_before": {
+      "available_physical_gb": 4.177,
+      "total_physical_gb": 15.788,
+      "source": "GlobalMemoryStatusEx",
+      "error": null
+    },
+    "memory_after": {
+      "available_physical_gb": 4.143,
+      "total_physical_gb": 15.788,
+      "source": "GlobalMemoryStatusEx",
+      "error": null
+    }
+  },
+  "api_baseline": {
+    "checked_at_utc": "2026-12-29",
+    "pyaedt_version_expected": "1.9.0",
+    "aedt_version_expected": "2026.1",
+    "dc_solution_type_requested": "DC Conduction",
+    "dc_solution_type_enum": "SolutionsMaxwell3D.DCConduction == 'DC Conduction' (AEDT name 'DCConduction')",
+    "construction": {
+      "target": "ansys.aedt.core.Maxwell3d(project, design, solution_type='DC Conduction', version='2026.1', non_graphical=True, new_desktop=True, close_on_exit=True)",
+      "source": "PyAEDT 1.9.0 maxwell.py Maxwell3d.__init__; generic/constants.py SolutionsMaxwell3D; generic/aedt_constants.py Maxwell3dConstants.solution_types['DC Conduction'] -> name 'DCConduction', default_setup 58"
+    },
+    "setup": {
+      "target": "m3d.create_setup(name=..., setup_type='DC Conduction')",
+      "pyaedt_setup_names_index": 58,
+      "template_keys": [
+        "Enabled",
+        "MeshLink",
+        "MaximumPasses",
+        "MinimumPasses",
+        "MinimumConvergedPasses",
+        "PercentRefinement",
+        "SolveFieldOnly",
+        "PercentError",
+        "SolveMatrixAtLast",
+        "UseNonLinearIterNum",
+        "UseIterativeSolver",
+        "RelativeResidual",
+        "NonLinearResidual"
+      ],
+      "requested_props": [
+        "MaximumPasses",
+        "MinimumPasses",
+        "MinimumConvergedPasses",
+        "PercentError",
+        "PercentRefinement"
+      ],
+      "not_applicable_props": [
+        "Frequency",
+        "HasSweepSetup",
+        "add_eddy_current_sweep (EddyCurrent-only)",
+        "eddy_effects_on (magnetic solvers only)"
+      ]
+    },
+    "excitations": {
+      "current": "m3d.assign_current(assignment=[top_face_id], amplitude='1A', swap_direction=False, name='I_in') -> DCConduction branch in PyAEDT 1.9.0 assign_current: props {Faces, Current, 'Point out of terminal'} (no Phase, no IsSolid)",
+      "sink": "m3d.assign_sink(assignment=[bottom_face_id], name='Sink_out') -> props {Faces}; sink is the required 0 V reference/ground when only current excitations are defined",
+      "not_used": [
+        "eddy_effects_on (magnetic solvers only)",
+        "two opposite Current excitations without sink (no electric-potential reference)",
+        "EddyCurrent fallback (forbidden)"
+      ]
+    },
+    "boundaries_region": {
+      "region_created": false,
+      "example_evidence": "AEDT 2026 R1 installed example Examples/Maxwell/General/DC Conduction/Ex_DC_1_DCconductionSolver.aedtz notes: 'the DC Conduction solver is focused on solving current within conductors, and generally does not require a Region object. Excitations are either: only Voltages, or multiple currents and one sink.'",
+      "default_boundaries": "Maxwell Help 11-83: natural boundaries between objects and Neumann boundaries on outer edges; outer copper faces carry no normal current.",
+      "example_boundary_props": "example .aedt: BoundType='Current' Faces(...) Current='1A' 'Point out of terminal'=false; BoundType='Sink' Faces(...); SetupType='DC Conduction'"
+    },
+    "postprocess": {
+      "primary": "m3d.post.fields_calculator: get_expressions('Fields') -> choose predefined Ohmic_Loss named expression -> add_expression([NameOfExpression('<key>'), EnterVolume('top_copper'), VolumeValue, Integrate]) -> write .fld and parse value (SI W)",
+      "crosscheck": "m3d.post.available_report_types/available_display_types/available_quantities_categories/available_report_quantities + get_solution_data(..., convert_to_SI=True) over enumerated DC Conduction/Fields quantities; raw *.sd files scanned for Ohmic tag",
+      "terminal_voltage_check": "Fields Calculator [NameOfExpression('<voltage key>'), EnterVolume('top_copper'), VolumeValue, Maximum] -> max potential in copper equals terminal potential because Sink_out is the 0 V reference",
+      "quantity_evidence": "Maxwell Help 24-166..24-168 lists Ohmic_Loss and Voltage for DC Conduction; Help 28-30 says total Ohmic loss is obtained by integrating Ohmic-Loss over a volume in the Field Calculator."
+    },
+    "verification_sources": [
+      "installed PyAEDT 1.9.0 source modules: maxwell.py, generic/constants.py, generic/aedt_constants.py, modules/setup_templates.py, visualization/post/fields_calculator.py, visualization/post/field_calculator_expressions.py",
+      "installed AEDT 2026 R1 example archive Examples/Maxwell/General/DC Conduction/Ex_DC_1_DCconductionSolver.aedtz",
+      "installed AEDT 2026 R1 Maxwell Help (Maxwell.pdf): DC Conduction Boundaries and Excitations 11-82..11-83; Conductance Matrix 28-25..28-27; Ohmic Loss 28-30; standard quantities 24-166..24-168; named expressions 24-296"
+    ],
+    "note": "Static baseline verified read-only before the single live attempt; actual runtime field names/readbacks are recorded in cases[0]."
+  },
+  "model": {
+    "scope": "TWO_LAYER_COPPER_STRIPS_WITH_VERTICAL_PLATED_VIA_BARRELS_COUPON_NOT_A_TRANSFORMER_NO_CAPTURE_PADS",
+    "description": "Simplified coupon: two 12x3x0.035 mm copper strips connected by two plated annular via barrels (finished hole 0.30 mm, plating 25 um, barrel 1.6 mm, pitch 1.0 mm, centres x=5.5/6.5 mm y=0). DC current 1 A injected on top strip x-min face (I_in), Sink_out (0 V reference) on bottom strip x-min face. No capture pads, antipads, solder mask, core, dielectric loss, temperature dependence or roughness. NOT a transformer.",
+    "config": {
+      "project_name": "pmdos_via_dc_v018",
+      "design_name": "via3d_coupon_DC",
+      "setup_name": "Setup_DC_via3d",
+      "aedt_version": "2026.1",
+      "non_graphical": true,
+      "top_copper_thickness_m": 3.5e-05,
+      "top_copper_width_m": 0.003,
+      "top_copper_length_m": 0.012,
+      "bottom_copper_thickness_m": 3.5e-05,
+      "bottom_copper_width_m": 0.003,
+      "bottom_copper_length_m": 0.012,
+      "via_finished_diameter_m": 0.0003,
+      "via_plating_thickness_m": 2.5e-05,
+      "via_barrel_length_m": 0.0016,
+      "via_layout": "2via",
+      "via_pitch_m": 0.001,
+      "via_pitch_y_m": null,
+      "via_centers_m": null,
+      "copper_material_name": "copper_via3d",
+      "copper_conductivity_s_per_m": 58000000.0,
+      "current_a": 1.0,
+      "maximum_passes": 12,
+      "minimum_passes": 1,
+      "minimum_converged_passes": 1,
+      "percent_error": 1.0,
+      "percent_refinement": 30.0,
+      "region_padding_percent": 100.0,
+      "mesh_max_length_m": 0.0002,
+      "mesh_max_elements": 150000,
+      "cores": 2
+    },
+    "base_via3d_config": {
+      "project_name": "pmdos_via_dc_v018",
+      "design_name": "via3d_coupon_DC",
+      "solution_type": "EddyCurrent",
+      "setup_name": "Setup_DC_via3d",
+      "aedt_version": "2026.1",
+      "non_graphical": true,
+      "top_copper_thickness_m": 3.5e-05,
+      "top_copper_width_m": 0.003,
+      "top_copper_length_m": 0.012,
+      "bottom_copper_thickness_m": 3.5e-05,
+      "bottom_copper_width_m": 0.003,
+      "bottom_copper_length_m": 0.012,
+      "via_finished_diameter_m": 0.0003,
+      "via_plating_thickness_m": 2.5e-05,
+      "via_barrel_length_m": 0.0016,
+      "via_layout": "2via",
+      "via_pitch_m": 0.001,
+      "via_pitch_y_m": null,
+      "via_centers_m": [
+        [
+          0.0055,
+          0.0
+        ],
+        [
+          0.006500000000000001,
+          0.0
+        ]
+      ],
+      "copper_material_name": "copper_via3d",
+      "copper_conductivity_s_per_m": 58000000.0,
+      "frequencies_hz": [
+        100.0
+      ],
+      "current_rms_a": 1.0,
+      "maximum_passes": 12,
+      "minimum_passes": 1,
+      "percent_error": 1.0,
+      "region_padding_percent": 100.0,
+      "mesh_max_length_m": 0.0002,
+      "mesh_max_elements": 150000,
+      "cores": 2
+    },
+    "stackup_mm": {
+      "bottom_copper_z_min_mm": 0.0,
+      "bottom_copper_z_max_mm": 0.035,
+      "dielectric_gap_mm": 1.53,
+      "top_copper_z_min_mm": 1.565,
+      "top_copper_z_max_mm": 1.6,
+      "via_barrel_z_min_mm": 0.0,
+      "via_barrel_z_max_mm": 1.6,
+      "top_copper_length_mm": 12.0,
+      "top_copper_width_mm": 3.0,
+      "top_copper_thickness_mm": 0.035,
+      "bottom_copper_length_mm": 12.0,
+      "bottom_copper_width_mm": 3.0,
+      "bottom_copper_thickness_mm": 0.035
+    },
+    "via_array": {
+      "layout": "2via",
+      "via_count": 2,
+      "positions_source": "auto_from_pitch",
+      "pitch_x_mm": 1.0,
+      "pitch_y_mm": null,
+      "finished_inner_diameter_mm": 0.3,
+      "plating_thickness_mm": 0.025,
+      "outer_diameter_mm": 0.35,
+      "inner_radius_mm": 0.15,
+      "outer_radius_mm": 0.175,
+      "barrel_length_mm": 1.6,
+      "centers_xy_mm": [
+        [
+          5.5,
+          0.0
+        ],
+        [
+          6.5,
+          0.0
+        ]
+      ],
+      "capture_pads_modeled": false,
+      "antipads_modeled": false,
+      "centers_order_note": "2via: [-x, +x]; 3x3: rows y=-pitch,0,+pitch, columns x=-pitch,0,+pitch"
+    },
+    "material": {
+      "name": "copper_via3d",
+      "conductivity_s_per_m_set": 58000000.0,
+      "conductivity_s_per_m_readback": null,
+      "model_units_readback": null
+    },
+    "region": {
+      "created": false,
+      "reason": "AEDT 2026 R1 installed example Examples/Maxwell/General/DC Conduction/Ex_DC_1_DCconductionSolver.aedtz notes: 'the DC Conduction solver is focused on solving current within conductors, and generally does not require a Region object. Excitations are either: only Voltages, or multiple currents and one sink.'"
+    },
+    "eddy_effects": {
+      "called": false,
+      "reason": "eddy_effects_on (magnetic solvers only)"
+    },
+    "united_copper_object": null,
+    "object_names_after_unite": null,
+    "terminal_face_ids": {},
+    "boundary_props": {},
+    "boundary_names": null
+  },
+  "geometry": {
+    "model_scope": "TWO_LAYER_COPPER_STRIPS_WITH_VERTICAL_PLATED_VIA_BARRELS_COUPON_NOT_A_TRANSFORMER_NO_CAPTURE_PADS",
+    "geometry_signature_sha256": "e21f28471d34ce81e87df1cfc2720cd4f93990b6856f2dec404144ff46ff4377",
+    "canonical_geometry_signature_sha256": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+    "reference_v014_geometry_signature_sha256": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+    "matches_reference_v014": true,
+    "matches_v014_canonical_signature": true,
+    "note": "geometry_signature_sha256 includes the DC project/design/setup names; canonical_geometry_signature_sha256 replaces them with the V0.1.4 names to compare the geometric/material/current definition."
+  },
+  "operating_point": {
+    "current_a": 1.0,
+    "excitation_type": "dc_current_injection_plus_sink",
+    "boundary_names": [
+      "I_in",
+      "Sink_out"
+    ],
+    "terminal_in": "top copper strip x-min face, Current 1 A",
+    "terminal_out": "bottom copper strip x-min face, Sink (0 V electric-potential reference)",
+    "region_created": false,
+    "formula": "R_dc = P_ohmic / I^2; V_terminal = P_ohmic / I (DC steady conduction, no peak/RMS phasor factor)",
+    "current_convention_note": "DC Conduction: the applied current is the static 1 A excitation; ohmic loss is steady-state power P = I^2 R. No peak/RMS convention applies (unlike AC Magnetic assign_current)."
+  },
+  "setup": {
+    "name": "Setup_DC_via3d",
+    "setup_type_requested": "DC Conduction",
+    "setup_props_requested": {},
+    "setup_props_readback": {},
+    "runtime_solution_type": null,
+    "cores": 2,
+    "frequency_sweep": null,
+    "note": "DC Conduction setup uses DCConduction template keys; Frequency/sweep are EddyCurrent-only and not set."
+  },
+  "references": {
+    "policy": "old summaries are read-only; only relative repository paths and SHA-256 hashes are recorded",
+    "v014_100k": {
+      "available": true,
+      "valid": true,
+      "real_solved": true,
+      "status": "UNVERIFIED_LIVE",
+      "relpath": "artifacts/maxwell_via3d/via3d_live_summary.json",
+      "source_sha256": "b10695c68e8b38a85c2ecf093f69d45db03688fe61a7e660ac3ab16db0d155b0",
+      "frequency_hz": 100000.0,
+      "raw_solid_loss_w": 0.001208164069,
+      "r_ac_equivalent_ohm": 0.002416328138,
+      "r_ac_mohm": 2.416328138,
+      "total_mesh_elements": 179101,
+      "top_copper_tets": 31085,
+      "mesh_max_length_mm": 0.2,
+      "mesh_max_elements": 150000,
+      "adaptive_passes": [
+        {
+          "pass": 1,
+          "tetrahedra": 137227
+        },
+        {
+          "pass": 2,
+          "tetrahedra": 179101
+        }
+      ],
+      "energy_error_pct": 0.029817,
+      "delta_energy_pct": 0.10037,
+      "geometry_signature_sha256": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+      "error": null
+    },
+    "v016_complete": {
+      "available": true,
+      "relpath": "artifacts/maxwell_via3d_validation_v016_complete/via3d_validation_summary.json",
+      "source_sha256": "47c023e6beee02a0c73149e57fa05d6f4477ce953162576f5b6045771cbef99e",
+      "status": "VERIFIED_LIVE_BENCHMARK",
+      "error": null
+    },
+    "v017_lowfreq": {
+      "available": true,
+      "relpath": "artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.json",
+      "source_sha256": "78b4ffbeb3288278df7d22afbe19f07b6f13c203e49ef47929a0f2abf60a3f71",
+      "status": "UNVERIFIED_LIVE",
+      "error": null,
+      "r_ac_100hz_ohm": 0.002386988992,
+      "r_ac_100hz_mohm": 2.386988992,
+      "raw_solid_loss_100hz_w": 0.001193494496,
+      "r_ac_1khz_optional_ohm": 0.002386992622,
+      "r_ac_1khz_optional_mohm": 2.386992622,
+      "kind": "QUASI_DC_LOWFREQUENCY_EDDYCURRENT_ANCHOR",
+      "is_certified_rdc": false
+    },
+    "anchor_plan_reference": {
+      "relpath": "artifacts/maxwell_via_anchor_plan_v016.json",
+      "exists": true,
+      "sha256": "425297ef5930d4c9d48b2784de4c2a62adc2b2be5b093e559bde1af2b28529e4"
+    },
+    "analytical_l0": {
+      "kind": "L0_analytical_references_not_solver_results",
+      "conductivity_s_per_m": 58000000.0,
+      "rho_ohm_m": 1.724137931034483e-08,
+      "naive_v014_style": {
+        "kind": "L0_naive_1d_segment_reference_not_a_solver_result",
+        "model": "R_dc_naive = R_strip_top(x_mean) + R_strip_bottom(x_mean) + R_barrel_single / n_vias",
+        "mean_via_x_m": 0.006,
+        "mean_via_x_mm": 6.0,
+        "strip_top_ohm": 0.0009852216748768474,
+        "strip_bottom_ohm": 0.0009852216748768474,
+        "strips_two_way_ohm": 0.001970443349753695,
+        "barrel_single_ohm": 0.001080733831074939,
+        "barrels_parallel_ohm": 0.0005403669155374695,
+        "r_dc_naive_total_ohm": 0.0025108102652911645,
+        "r_dc_naive_total_mohm": 2.51081026529,
+        "matches_v014_naive_definition": true,
+        "note": "Same 1-D series/parallel segment estimate as V0.1.4 r_dc_naive_reference; it charges the full current along the mean via x in both strips and assumes equal barrel sharing. It is a scale reference only, NOT a validated via R_dc and NOT an acceptance anchor."
+      },
+      "ladder_1d_series_parallel": {
+        "kind": "L0_1d_series_parallel_reference_not_a_solver_result",
+        "applicable": true,
+        "formula_optimised": "R(u) = r2*x0 + r2*(x1-x0)*(1-u)^2 + R_barrel*(u^2+(1-u)^2); u* = (R_barrel + r2*(x1-x0)) / (r2*(x1-x0) + 2*R_barrel); r2 = rho/(w_top*t_top) + rho/(w_bot*t_bot)",
+        "formula_forced_equal_split": "R = r2*x0 + 0.25*r2*(x1-x0) + 0.5*R_barrel",
+        "formula_optimistic_lower_bound": "R = r2*(x0 - r_out) + 0.5*R_barrel",
+        "via_x_sorted_m": [
+          0.0055,
+          0.006500000000000001
+        ],
+        "via_x_sorted_mm": [
+          5.5,
+          6.5
+        ],
+        "r_per_length_loop_ohm_per_m": 0.32840722495894914,
+        "r_barrel_single_ohm": 0.001080733831074939,
+        "via0_share_opt": 0.5659485395549907,
+        "via1_share_opt": 0.4340514604450093,
+        "via_shares_by_index_opt": {
+          "via_0": 0.5659485395549907,
+          "via_1": 0.4340514604450093
+        },
+        "r_dc_ladder_opt_ohm": 0.002417879470618752,
+        "r_dc_ladder_opt_mohm": 2.41787947062,
+        "forced_equal_split_ohm": 0.002428708459051427,
+        "forced_equal_split_mohm": 2.42870845905,
+        "optimistic_lower_bound_ohm": 0.0022891353884438737,
+        "optimistic_lower_bound_mohm": 2.28913538844,
+        "note": "1-D ladder reference from docs/research/via_3d_result_review_v015.md (recomputed from geometry). Ignores 3-D spreading/constriction, via-entry crowding, finite width, dead-end stub fields and pads. It is an L0 plausibility reference only, NOT a substitute for the DC Conduction anchor and NOT an acceptance gate."
+      },
+      "usage_note": "L0 numbers are plausibility/scale references only. Neither naive 2.510810 mOhm nor improved 1-D ladder 2.417879 mOhm is a DC-Conduction-solved R_dc."
+    }
+  },
+  "cases": [
+    {
+      "case_id": "dc_1a_coarse",
+      "required": true,
+      "attempted": false,
+      "purpose": "single real Maxwell 3D DC Conduction solve (1 A current injection + sink) on the V0.1.4 copper coupon geometry/mesh",
+      "mesh_max_length_mm": 0.2,
+      "mesh_max_elements": 150000,
+      "case_status": "BLOCKED_PREFLIGHT",
+      "solved": false,
+      "runtime_solution_type_is_dc_conduction": false,
+      "explicit_solver_error": false,
+      "memory_failure": null,
+      "geometry_signature_matches_reference_v014": null,
+      "postchecks_passed": null,
+      "failed_postchecks": [],
+      "failure_reason": "Pre-flight BLOCKED before launching AEDT: available physical memory 4.177 GB < gate 5 GB",
+      "started_at_utc": null,
+      "finished_at_utc": "2026-12-29T06:07:31.464934+00:00",
+      "elapsed_s": 0.0,
+      "results": [],
+      "postchecks": {},
+      "raw_cleanup": null,
+      "harness": {}
+    }
+  ],
+  "dc_anchor": {
+    "kind": "MAXWELL_3D_DC_CONDUCTION_COUPON_RDC",
+    "is_real_dc_conduction_result": false,
+    "is_certified_rdc_coupon_scope": false,
+    "not_full_transformer": true,
+    "not_manufacturing_release": true,
+    "current_a": 1.0,
+    "raw_ohmic_loss_w": null,
+    "ohmic_loss_source": null,
+    "ohmic_loss_expression": null,
+    "ohmic_crosscheck": null,
+    "terminal_voltage_v": null,
+    "terminal_voltage_derived_v": null,
+    "terminal_voltage_source": null,
+    "r_dc_ohm": null,
+    "r_dc_mohm": null,
+    "formula": "R_dc = P_ohmic / I^2 (DC steady conduction, I = 1 A); V = P_ohmic / I",
+    "comparisons": {},
+    "source_note": "Real Maxwell 3D DC Conduction Ohmic-loss anchor on the simplified 2via coupon only. It is NOT a full transformer/winding/PCB result, NOT mesh-converged across refinement levels, and NOT a manufacturing release."
+  },
+  "anchor_checks": {
+    "required_dc_conduction_case_solved_and_postchecks_passed": {
+      "passed": false,
+      "required": true,
+      "detail": {
+        "case_status": "BLOCKED_PREFLIGHT",
+        "solved": false,
+        "postchecks_passed": null,
+        "failed_postchecks": [],
+        "runtime_solution_type": null
+      },
+      "case_id": "dc_1a_coarse"
+    },
+    "r_dc_within_10pct_of_ladder_1d": {
+      "passed": false,
+      "required": true,
+      "detail": {
+        "r_dc_mohm": null,
+        "r_dc_ladder_1d_opt_mohm": 2.41787947062,
+        "ratio": null,
+        "band_relative": 0.1,
+        "note": "plausibility band vs improved 1-D ladder reference, NOT a certification of transformer/manufacturing accuracy"
+      }
+    },
+    "r_dc_within_15pct_of_naive_1d": {
+      "passed": false,
+      "required": true,
+      "detail": {
+        "r_dc_mohm": null,
+        "r_dc_naive_mohm": 2.51081026529,
+        "ratio": null,
+        "band_relative": 0.15,
+        "note": "wide plausibility band vs naive 1-D segment reference"
+      }
+    },
+    "ordering_r_dc_le_v017_100hz": {
+      "passed": false,
+      "required": false,
+      "detail": {
+        "r_dc_mohm": null,
+        "reference_mohm": null,
+        "criterion": "R_dc <= reference (vs_v017_100hz)"
+      }
+    },
+    "ordering_r_dc_le_v014_100khz": {
+      "passed": false,
+      "required": false,
+      "detail": {
+        "r_dc_mohm": null,
+        "reference_mohm": null,
+        "criterion": "R_dc <= reference (vs_v014_100khz_coarse)"
+      }
+    },
+    "total_budget_respected": {
+      "passed": true,
+      "required": true,
+      "detail": {
+        "total_budget_s": 700.0,
+        "elapsed_s": 1.17,
+        "hard_budget_cap_s": 700.0
+      }
+    },
+    "preflight_gates_passed": {
+      "passed": false,
+      "required": true,
+      "detail": {
+        "pyaedt_1_9_available": true,
+        "aedt_2026_1_available": true,
+        "memory_gate_passed": false,
+        "memory_available_gb": 4.177,
+        "memory_gate_gb": 5.0,
+        "no_residual_aedt_processes_before": true
+      }
+    },
+    "raw_cleanup_complete": {
+      "passed": true,
+      "required": true,
+      "detail": {
+        "attempted_case_count": 0,
+        "solved_case_count": 0,
+        "failed_case_count": 0,
+        "not_run_case_count": 1,
+        "executed_cases_with_cleanup": 0,
+        "deleted_file_count": 0,
+        "total_bytes_deleted": 0,
+        "all_removed": true,
+        "per_case": []
+      }
+    },
+    "no_residual_aedt_processes": {
+      "passed": true,
+      "required": true,
+      "detail": {
+        "process_names_checked": [
+          "ansysedt.exe",
+          "MAXWELLCOMENGINE.exe",
+          "3dedy.exe",
+          "3dedy"
+        ],
+        "pids_before_run": {
+          "ansysedt.exe": [],
+          "MAXWELLCOMENGINE.exe": [],
+          "3dedy.exe": [],
+          "3dedy": []
+        },
+        "pids_after_run": {
+          "ansysedt.exe": [],
+          "MAXWELLCOMENGINE.exe": [],
+          "3dedy.exe": [],
+          "3dedy": []
+        },
+        "leftover_pids_after_run": {},
+        "no_residual_aedt_processes": true,
+        "case_process_cleanup_all_ok": true,
+        "process_cleanup_ok": true,
+        "all_workdirs_removed": true,
+        "total_deleted_files": 0,
+        "total_bytes_deleted": 0,
+        "old_summaries_unchanged": true,
+        "final_process_snapshot": {
+          "ansysedt.exe": [],
+          "MAXWELLCOMENGINE.exe": [],
+          "3dedy.exe": [],
+          "3dedy": []
+        },
+        "cleanup_note": "Per-file relative paths, sizes and SHA-256 hashes are kept in each attempted case's raw_cleanup.deleted_files; temp dir under <TEMP>/v018_maxwell_dc_tmp was deleted after hashing."
+      }
+    },
+    "old_summaries_unchanged": {
+      "passed": true,
+      "required": true,
+      "detail": {
+        "unchanged": true,
+        "count": 8
+      }
+    }
+  },
+  "failed_postchecks": [
+    "required_dc_conduction_case_solved_and_postchecks_passed",
+    "r_dc_within_10pct_of_ladder_1d",
+    "r_dc_within_15pct_of_naive_1d",
+    "preflight_gates_passed"
+  ],
+  "postchecks_passed": false,
+  "postchecks_not_performed": [
+    "multi-level DC mesh convergence (second finer mesh level) - only one DC Conduction attempt allowed in V0.1.8",
+    "independent terminal-current surface integral ∫J·n dS over terminal faces (applied 1 A current is exact input)",
+    "full transformer/winding/core/dielectric/thermal model or experimental (L4) validation",
+    "separate fine-mesh DC point (0.15 mm) and RMS/peak AC convention cross-check (not applicable to DC Conduction)"
+  ],
+  "raw_cleanup_totals": {
+    "attempted_case_count": 0,
+    "solved_case_count": 0,
+    "failed_case_count": 0,
+    "not_run_case_count": 1,
+    "executed_cases_with_cleanup": 0,
+    "deleted_file_count": 0,
+    "total_bytes_deleted": 0,
+    "all_removed": true,
+    "per_case": []
+  },
+  "cleanup_and_process_proof": {
+    "process_names_checked": [
+      "ansysedt.exe",
+      "MAXWELLCOMENGINE.exe",
+      "3dedy.exe",
+      "3dedy"
+    ],
+    "pids_before_run": {
+      "ansysedt.exe": [],
+      "MAXWELLCOMENGINE.exe": [],
+      "3dedy.exe": [],
+      "3dedy": []
+    },
+    "pids_after_run": {
+      "ansysedt.exe": [],
+      "MAXWELLCOMENGINE.exe": [],
+      "3dedy.exe": [],
+      "3dedy": []
+    },
+    "leftover_pids_after_run": {},
+    "no_residual_aedt_processes": true,
+    "case_process_cleanup_all_ok": true,
+    "process_cleanup_ok": true,
+    "all_workdirs_removed": true,
+    "total_deleted_files": 0,
+    "total_bytes_deleted": 0,
+    "old_summaries_unchanged": true,
+    "final_process_snapshot": {
+      "ansysedt.exe": [],
+      "MAXWELLCOMENGINE.exe": [],
+      "3dedy.exe": [],
+      "3dedy": []
+    },
+    "cleanup_note": "Per-file relative paths, sizes and SHA-256 hashes are kept in each attempted case's raw_cleanup.deleted_files; temp dir under <TEMP>/v018_maxwell_dc_tmp was deleted after hashing."
+  },
+  "scope_isolation": {
+    "old_summaries_read_only": {
+      "before": [
+        {
+          "relpath": "artifacts/maxwell_via3d/via3d_live_summary.json",
+          "exists": true,
+          "size_bytes": 39391,
+          "sha256": "b10695c68e8b38a85c2ecf093f69d45db03688fe61a7e660ac3ab16db0d155b0"
+        },
+        {
+          "relpath": "artifacts/maxwell_via3d_validation/via3d_validation_summary.json",
+          "exists": true,
+          "size_bytes": 134025,
+          "sha256": "e5c343dcf01f597d438552ea7f6b4ea199dce4b7d9f9171a693c727acab0a75f"
+        },
+        {
+          "relpath": "artifacts/maxwell_via3d_validation_v016/via3d_validation_summary.json",
+          "exists": true,
+          "size_bytes": 121323,
+          "sha256": "45944431820d74f99cda8315db2eceb8fd5597762dd55c7b4206f99f6b83f18a"
+        },
+        {
+          "relpath": "artifacts/maxwell_via3d_validation_v016_complete/via3d_validation_summary.json",
+          "exists": true,
+          "size_bytes": 141585,
+          "sha256": "47c023e6beee02a0c73149e57fa05d6f4477ce953162576f5b6045771cbef99e"
+        },
+        {
+          "relpath": "artifacts/maxwell_via_anchor_plan_v016.json",
+          "exists": true,
+          "size_bytes": 108907,
+          "sha256": "425297ef5930d4c9d48b2784de4c2a62adc2b2be5b093e559bde1af2b28529e4"
+        },
+        {
+          "relpath": "artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.json",
+          "exists": true,
+          "size_bytes": 135220,
+          "sha256": "78b4ffbeb3288278df7d22afbe19f07b6f13c203e49ef47929a0f2abf60a3f71"
+        },
+        {
+          "relpath": "artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.md",
+          "exists": true,
+          "size_bytes": 12285,
+          "sha256": "2921536ac1118165f0571a4ca107d896a9d997144752417cf3a87407e467d04b"
+        },
+        {
+          "relpath": "artifacts/validation/maxwell_via_validation_v016_summary.json",
+          "exists": true,
+          "size_bytes": 22930,
+          "sha256": "d276001b6df03cf923aed53e365b71226ae500ff4573f0556ca54ddb081c9ab8"
+        }
+      ],
+      "after": [
+        {
+          "relpath": "artifacts/maxwell_via3d/via3d_live_summary.json",
+          "exists": true,
+          "size_bytes": 39391,
+          "sha256": "b10695c68e8b38a85c2ecf093f69d45db03688fe61a7e660ac3ab16db0d155b0"
+        },
+        {
+          "relpath": "artifacts/maxwell_via3d_validation/via3d_validation_summary.json",
+          "exists": true,
+          "size_bytes": 134025,
+          "sha256": "e5c343dcf01f597d438552ea7f6b4ea199dce4b7d9f9171a693c727acab0a75f"
+        },
+        {
+          "relpath": "artifacts/maxwell_via3d_validation_v016/via3d_validation_summary.json",
+          "exists": true,
+          "size_bytes": 121323,
+          "sha256": "45944431820d74f99cda8315db2eceb8fd5597762dd55c7b4206f99f6b83f18a"
+        },
+        {
+          "relpath": "artifacts/maxwell_via3d_validation_v016_complete/via3d_validation_summary.json",
+          "exists": true,
+          "size_bytes": 141585,
+          "sha256": "47c023e6beee02a0c73149e57fa05d6f4477ce953162576f5b6045771cbef99e"
+        },
+        {
+          "relpath": "artifacts/maxwell_via_anchor_plan_v016.json",
+          "exists": true,
+          "size_bytes": 108907,
+          "sha256": "425297ef5930d4c9d48b2784de4c2a62adc2b2be5b093e559bde1af2b28529e4"
+        },
+        {
+          "relpath": "artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.json",
+          "exists": true,
+          "size_bytes": 135220,
+          "sha256": "78b4ffbeb3288278df7d22afbe19f07b6f13c203e49ef47929a0f2abf60a3f71"
+        },
+        {
+          "relpath": "artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.md",
+          "exists": true,
+          "size_bytes": 12285,
+          "sha256": "2921536ac1118165f0571a4ca107d896a9d997144752417cf3a87407e467d04b"
+        },
+        {
+          "relpath": "artifacts/validation/maxwell_via_validation_v016_summary.json",
+          "exists": true,
+          "size_bytes": 22930,
+          "sha256": "d276001b6df03cf923aed53e365b71226ae500ff4573f0556ca54ddb081c9ab8"
+        }
+      ],
+      "unchanged": true
+    },
+    "merged_into_old_campaign_status": false,
+    "old_v014_status": "UNVERIFIED_LIVE",
+    "old_v016_status": "VERIFIED_LIVE_BENCHMARK",
+    "old_v017_status": "UNVERIFIED_LIVE",
+    "main_db_touched": false,
+    "v003_model_touched": false,
+    "files_written_by_this_script": [
+      "artifacts/maxwell_via3d_dc_v018/via3d_dc_summary.json",
+      "artifacts/maxwell_via3d_dc_v018/via3d_dc_summary.md"
+    ],
+    "note": "This script only writes the two compact summary files in artifacts/maxwell_via3d_dc_v018/. It never opens/writes the main DB, v003 model, or old V0.1.4..V0.1.7 artifacts; old summaries are hashed before and after the run and must be identical."
+  },
+  "limitations": [
+    "Simplified coupon only: two 12x3x0.035 mm copper strips + two plated via barrels; NOT a transformer, winding or full PCB stackup.",
+    "Single coarse mesh (0.20 mm max edge inside copper, 150k max elements) identical to V0.1.4/V0.1.7 copper mesh; no multi-level mesh convergence was run (only one DC Conduction attempt allowed).",
+    "DC Conduction model has no Region/eddy-effect boundary/sweep; outer copper faces use default natural/Neumann boundaries per AEDT 2026 R1 DC Conduction example/help.",
+    "No capture pads, antipads, solder mask, dielectric loss, core, temperature dependence or surface roughness.",
+    "R_dc = P_ohmic / I^2 uses applied 1 A current and total Ohmic loss; independent terminal voltage is only available if the Fields Calculator Voltage expression is present on this build (otherwise V = P/I is derived). No independent terminal-current surface integral was probed.",
+    "Only one DC Conduction solve was attempted; no retry and no separate fine-mesh DC point. Results are a simplified-coupon anchor only.",
+    "Old V0.1.4/V0.1.5/V0.1.6/V0.1.7 artifacts are read-only and unchanged; this V0.1.8 DC anchor is not merged into their statuses or validators.",
+    "Raw .aedt/.aedtresults/.fld files are deleted after per-file SHA-256/size manifests; only compact evidence remains in this JSON/MD summary.",
+    "Hardware remains NOT_RELEASED; no fabrication, insulation, thermal or energization claim is made."
+  ],
+  "independent_validation": {
+    "schema_version": "maxwell_via3d_dc_v018_validator_v1",
+    "validator": "independent_validate_summary (in-artifact read-only re-derivation; also available via --validate-only)",
+    "read_only": true,
+    "artifact_consistent": true,
+    "verdict": "ARTIFACT_CONSISTENT",
+    "problems": [],
+    "checks": {
+      "required_top_level_keys": {
+        "passed": true,
+        "detail": []
+      },
+      "schema_version": {
+        "passed": true,
+        "detail": "maxwell_via3d_dc_v018_v1"
+      },
+      "campaign_label": {
+        "passed": true,
+        "detail": "V0.1.8"
+      },
+      "run_id_nonempty": {
+        "passed": true,
+        "detail": "v018_blocked_memory_gate"
+      },
+      "status_vocabulary": {
+        "passed": true,
+        "detail": "BLOCKED"
+      },
+      "verified_live_matches_status": {
+        "passed": true,
+        "detail": false
+      },
+      "is_solver_result_matches_status": {
+        "passed": true,
+        "detail": false
+      },
+      "is_certified_rdc_matches_status": {
+        "passed": true,
+        "detail": false
+      },
+      "hardware_not_released": {
+        "passed": true,
+        "detail": "NOT_RELEASED"
+      },
+      "status_qualifier": {
+        "passed": true,
+        "detail": "REAL_DC_CONDUCTION_SIMPLIFIED_2VIA_COUPON_COARSE_MESH_NOT_TRANSFORMER_NOT_RELEASED"
+      },
+      "rdc_certification_scope": {
+        "passed": true,
+        "detail": "SIMPLIFIED_2VIA_COUPON_SINGLE_COARSE_MESH_ONLY_NOT_TRANSFORMER_NOT_MANUFACTURING_RELEASE"
+      },
+      "status_reason_nonempty": {
+        "passed": true,
+        "detail": "Pre-flight BLOCKED before launching AEDT: available physical memory 4.177 GB < gate 5 GB"
+      },
+      "source_tier": {
+        "passed": true,
+        "detail": "L3_MAXWELL_3D_LIVE_DC_CONDUCTION"
+      },
+      "summary_size_within_limit": {
+        "passed": true,
+        "detail": {
+          "raw_size_bytes": 46342,
+          "max_bytes": 307200
+        }
+      },
+      "api_baseline_present": {
+        "passed": true,
+        "detail": {
+          "dc_solution_type_requested": "DC Conduction"
+        }
+      },
+      "preflight_gate_5gb": {
+        "passed": true,
+        "detail": {
+          "memory_gate_gb": 5.0
+        }
+      },
+      "preflight_solution_gates_consistent": {
+        "passed": true,
+        "detail": {
+          "all_gates_passed": false
+        }
+      },
+      "preflight_memory_gate_rederived": {
+        "passed": true,
+        "detail": {
+          "available": 4.177,
+          "gate": 5.0,
+          "stored": false
+        }
+      },
+      "preflight_no_residual_before_rederived": {
+        "passed": true,
+        "detail": {
+          "pids_before": {
+            "ansysedt.exe": [],
+            "MAXWELLCOMENGINE.exe": [],
+            "3dedy.exe": [],
+            "3dedy": []
+          }
+        }
+      },
+      "preflight_memory_before_consistent": {
+        "passed": true,
+        "detail": {
+          "memory_before": {
+            "available_physical_gb": 4.177,
+            "total_physical_gb": 15.788,
+            "source": "GlobalMemoryStatusEx",
+            "error": null
+          },
+          "avail": 4.177
+        }
+      },
+      "preflight_pyaedt_1_9_flag": {
+        "passed": true,
+        "detail": {
+          "version": "1.9.0",
+          "flag": true
+        }
+      },
+      "preflight_aedt_flag_consistent": {
+        "passed": true,
+        "detail": {
+          "found": 1,
+          "available": true
+        }
+      },
+      "preflight_all_gates_rederived": {
+        "passed": true,
+        "detail": {
+          "all_gates_passed": false
+        }
+      },
+      "budget_within_700s": {
+        "passed": true,
+        "detail": {
+          "elapsed_s": 1.17,
+          "total_budget_s": 700.0
+        }
+      },
+      "budget_elapsed_consistent": {
+        "passed": true,
+        "detail": {
+          "summary_elapsed": 1.17,
+          "budget_elapsed": 1.17,
+          "harness_elapsed": 1.17
+        }
+      },
+      "harness_basic_fields": {
+        "passed": true,
+        "detail": {
+          "non_graphical": true,
+          "solution_type_requested": "DC Conduction"
+        }
+      },
+      "preflight_not_blocked_when_solved": {
+        "passed": true,
+        "detail": {
+          "status": "BLOCKED",
+          "all_gates_passed": false
+        }
+      },
+      "model_scope_coupon": {
+        "passed": true,
+        "detail": "TWO_LAYER_COPPER_STRIPS_WITH_VERTICAL_PLATED_VIA_BARRELS_COUPON_NOT_A_TRANSFORMER_NO_CAPTURE_PADS"
+      },
+      "model_geometry_dimensions": {
+        "passed": true,
+        "detail": {
+          "top_L": 0.012,
+          "via_d": 0.0003
+        }
+      },
+      "model_material_sigma_58e6": {
+        "passed": true,
+        "detail": 58000000.0
+      },
+      "model_current_1a": {
+        "passed": true,
+        "detail": 1.0
+      },
+      "model_mesh_max_length_0p2mm": {
+        "passed": true,
+        "detail": 0.0002
+      },
+      "model_mesh_max_elements_150k": {
+        "passed": true,
+        "detail": 150000
+      },
+      "model_cores_2": {
+        "passed": true,
+        "detail": 2
+      },
+      "model_setup_props_requested": {
+        "passed": true,
+        "detail": {
+          "max": 12,
+          "min": 1,
+          "pct": 1.0,
+          "ref": 30.0
+        }
+      },
+      "geometry_signature_rederived": {
+        "passed": true,
+        "detail": {
+          "stored": "e21f28471d34ce81e87df1cfc2720cd4f93990b6856f2dec404144ff46ff4377"
+        }
+      },
+      "geometry_matches_v014_canonical": {
+        "passed": true,
+        "detail": {
+          "canonical_recomputed": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+          "stored": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815"
+        }
+      },
+      "material_readback_matches_58e6": {
+        "passed": true,
+        "detail": null
+      },
+      "model_units_mm": {
+        "passed": true,
+        "detail": null
+      },
+      "region_not_created": {
+        "passed": true,
+        "detail": false
+      },
+      "operating_point_current_and_excitation": {
+        "passed": true,
+        "detail": {
+          "current_a": 1.0,
+          "type": "dc_current_injection_plus_sink"
+        }
+      },
+      "setup_dc_type_declared": {
+        "passed": true,
+        "detail": {
+          "setup_type": "DC Conduction",
+          "cores": 2
+        }
+      },
+      "analytical_naive_ref_present": {
+        "passed": true,
+        "detail": 0.0025108102652911645
+      },
+      "analytical_ladder_ref_present": {
+        "passed": true,
+        "detail": 0.002417879470618752
+      },
+      "v014_100khz_ref_present": {
+        "passed": true,
+        "detail": {
+          "r": 0.002416328138,
+          "status": "UNVERIFIED_LIVE"
+        }
+      },
+      "v017_100hz_ref_present": {
+        "passed": true,
+        "detail": {
+          "r": 0.002386988992,
+          "status": "UNVERIFIED_LIVE"
+        }
+      },
+      "cases_nonempty": {
+        "passed": true,
+        "detail": 1
+      },
+      "first_case_id": {
+        "passed": true,
+        "detail": {
+          "case_id": "dc_1a_coarse",
+          "required": true
+        }
+      },
+      "case[dc_1a_coarse]_status_vocabulary": {
+        "passed": true,
+        "detail": "BLOCKED_PREFLIGHT"
+      },
+      "case[dc_1a_coarse]_not_attempted_no_results": {
+        "passed": true,
+        "detail": {
+          "attempted": false,
+          "results_len": 0
+        }
+      },
+      "case[dc_1a_coarse]_not_attempted_has_reason": {
+        "passed": true,
+        "detail": "Pre-flight BLOCKED before launching AEDT: available physical memory 4.177 GB < gate 5 GB"
+      },
+      "anchor_kind": {
+        "passed": true,
+        "detail": "MAXWELL_3D_DC_CONDUCTION_COUPON_RDC"
+      },
+      "anchor_not_full_transformer": {
+        "passed": true,
+        "detail": {
+          "not_full_transformer": true,
+          "not_manufacturing_release": true
+        }
+      },
+      "anchor_flags_consistent": {
+        "passed": true,
+        "detail": {
+          "real": false,
+          "cert": false,
+          "status": "BLOCKED"
+        }
+      },
+      "anchor_current_1a": {
+        "passed": true,
+        "detail": 1.0
+      },
+      "anchor_no_result_without_case_row": {
+        "passed": true,
+        "detail": {
+          "anchor_r_dc": null
+        }
+      },
+      "anchor_checks_required_evidence_rederived": {
+        "passed": true,
+        "detail": {
+          "stored": false
+        }
+      },
+      "cleanup_totals_rederived": {
+        "passed": true,
+        "detail": {
+          "files": 0,
+          "bytes": 0,
+          "stored": {
+            "deleted_file_count": 0,
+            "total_bytes_deleted": 0,
+            "executed_cases_with_cleanup": 0,
+            "attempted_case_count": 0,
+            "all_removed": true
+          }
+        }
+      },
+      "process_proof_rederived": {
+        "passed": true,
+        "detail": {
+          "process_names_checked": [
+            "ansysedt.exe",
+            "MAXWELLCOMENGINE.exe",
+            "3dedy.exe",
+            "3dedy"
+          ],
+          "leftover_recomputed": {},
+          "proof_total_bytes": 0,
+          "sum_bytes": 0
+        }
+      },
+      "old_summaries_unchanged_proof": {
+        "passed": true,
+        "detail": {
+          "unchanged": true,
+          "count": 8
+        }
+      },
+      "scope_isolation_declarations": {
+        "passed": true,
+        "detail": {
+          "main_db_touched": false
+        }
+      },
+      "failed_postchecks_consistent": {
+        "passed": true,
+        "detail": {
+          "recomputed": [
+            "required_dc_conduction_case_solved_and_postchecks_passed",
+            "r_dc_within_10pct_of_ladder_1d",
+            "r_dc_within_15pct_of_naive_1d",
+            "preflight_gates_passed"
+          ],
+          "stored": [
+            "required_dc_conduction_case_solved_and_postchecks_passed",
+            "r_dc_within_10pct_of_ladder_1d",
+            "r_dc_within_15pct_of_naive_1d",
+            "preflight_gates_passed"
+          ],
+          "postchecks_passed": false
+        }
+      },
+      "status_blocked_consistent": {
+        "passed": true,
+        "detail": {
+          "attempted_cases": 0,
+          "case_status": "BLOCKED_PREFLIGHT"
+        }
+      },
+      "has_live_loss_result_rederived": {
+        "passed": true,
+        "detail": {
+          "stored": false,
+          "r_dc": null,
+          "solved": false
+        }
+      },
+      "real_dc_conduction_solved_rederived": {
+        "passed": true,
+        "detail": {
+          "stored": false
+        }
+      },
+      "limitations_present": {
+        "passed": true,
+        "detail": 9
+      },
+      "postchecks_not_performed_present": {
+        "passed": true,
+        "detail": 4
+      },
+      "source_tier_matches_solver": {
+        "passed": true,
+        "detail": "Ansys Maxwell 3D DC Conduction (PyAEDT 1.9.0 / AEDT 2026 R1)"
+      },
+      "no_host_absolute_paths": {
+        "passed": true,
+        "detail": {
+          "host_drive_token_count": 0
+        }
+      },
+      "temp_placeholder_present": {
+        "passed": true,
+        "detail": "v018_maxwell_dc_tmp"
+      }
+    },
+    "checks_passed": 70,
+    "checks_total": 70,
+    "status": "BLOCKED",
+    "status_consistent": true,
+    "dc_anchor_summary": {
+      "r_dc_ohm": null,
+      "r_dc_mohm": null,
+      "raw_ohmic_loss_w": null,
+      "within_10pct_ladder": false,
+      "within_15pct_naive": false
+    },
+    "physical_scope_note": "ARTIFACT_CONSISTENT validates internal arithmetic, evidence, cleanup and status consistency only. It does NOT certify a full transformer, multi-level mesh convergence, or manufacturing release; VERIFIED_LIVE_DC is scoped to the simplified 2via coupon on the single coarse mesh.",
+    "summary_size_bytes_at_validation": 46342
+  }
+}
