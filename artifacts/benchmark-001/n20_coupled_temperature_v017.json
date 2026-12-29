@@ -1,0 +1,2481 @@
+{
+  "schema": "n20_coupled_temperature_v017",
+  "schema_version": "1.0",
+  "assessment_id": "n20_coupled_temperature_v017",
+  "status": "VERIFIED_NUMERICAL_POSTPROCESS_OF_L2_DC_PROBE",
+  "status_meaning": "Read-only deterministic post-processing of the VERIFIED V0.1.3/V0.1.5 12-layout 20 degC 0 Hz 2-D coupled-barrel FEMM summary; source SHA-256 verified. Values at 60/100 degC are isothermal linear-rho(T) scaling inferences from the 20 degC solution, not new solver runs and not a prediction of actual winding temperature.",
+  "scope": "BENCHMARK-001 N=20 all 12 layouts: isothermal temperature sensitivity and 66.64 A RMS / 0.25 W barrel-loss budget at 20/60/100 degC inferred from the read-only V0.1.3/V0.1.5 20 degC DC 0 Hz 2-D coupled-barrel FEMM summary; NOT_RELEASED; no AC/3-D/thermal-feedback claim; T is an input parameter, not a predicted temperature.",
+  "evidence_tier": "L0_LINEAR_ISOTHERMAL_SCALING_OF_L2_DC_20C_COUPLED_PROBE",
+  "temperature_model_status": "ISOTHERMAL_LINEAR_RHO_SCALING_INFERENCE_ONLY",
+  "temperature_is_input_not_prediction": true,
+  "new_solver_runs": 0,
+  "femm_or_aedt_run": false,
+  "deterministic": true,
+  "source": {
+    "path": "artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json",
+    "sha256": "88b4afdc2ac12dfecc0590becd81a8b36396b54a37a3bbee68bac6c59f381fcc",
+    "expected_sha256": "88b4afdc2ac12dfecc0590becd81a8b36396b54a37a3bbee68bac6c59f381fcc",
+    "sha256_matches_expected": true,
+    "bytes": 191138,
+    "read_only": true,
+    "schema": "femm_n20_coupled_full_summary_v1",
+    "source_status": "VERIFIED",
+    "source_verified": true,
+    "source_complete": true,
+    "tier": "L2_FEMM_2D",
+    "source_timestamp_utc": "2026-12-28T03:50:50.166631+00:00",
+    "benchmark": "BENCHMARK-001",
+    "scope": "BENCHMARK-001 all 12 N=20 layouts (r5c4/r4c5 x rect/staggered x pitch 1.0/1.2/1.4 mm, pad_width 6.5 mm): coupled via-barrel-resistance model on a DC 0 Hz 2-D planar FEMM current-flow sheet with lumped barrel resistors R_b(20 degC); fixed-0 V reference metrics read-only from layout_n20 artifacts; teaching coupon; NOT_RELEASED; no AC / 3-D / thermal claim; LAYOUT_SCAN samples are not for surrogate training/evaluation",
+    "common_parameters": {
+      "n_vias": 20,
+      "finished_diameter_mm": 0.3,
+      "plating_um": 25.0,
+      "barrel_length_mm": 1.6,
+      "inlet_length_mm": 3.0,
+      "pad_width_mm": 6.5,
+      "edge_margin_mm": 1.2,
+      "copper_thickness_um": 35.0,
+      "temp_c": 20.0,
+      "total_current_a": 1.0,
+      "mesh_size_mm": 0.15,
+      "arc_max_deg": 12.0,
+      "precision": 1e-09,
+      "min_angle_deg": 25.0
+    },
+    "layout_count": 12,
+    "source_limitations": [
+      "DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss.",
+      "2-D planar sheet only: no 3-D barrel geometry, pad/antipad capacitance, dielectric loss, magnetic/core effects.",
+      "Barrel resistance is a lumped constant R_b(20 degC) per via (d_finished=0.30 mm, plating 25 um, L=1.60 mm); no barrel current crowding, no temperature rise/thermal feedback.",
+      "The 2-D sheet still models each via hole as an insulating circle with an equipotential wall boundary; G is exact for the extracted FEMM discretisation, not for continuum physics beyond it.",
+      "Mesh-size / arc-segment convergence of the coupled N=20 K_geom was not re-run here; the mesh matches the existing layout_n20 fixed-0 V solves (0.15 mm block mesh, 12 deg arc segments).",
+      "Layout_scan samples are engineering studies only and must not enter model training/evaluation splits (LAYOUT_SCAN).",
+      "The 66.64 A RMS via-group value is a teaching assumption, never DC output current and never a manufacturer parameter; N_min with fixed S is an order-of-magnitude teaching estimate, not a design rule.",
+      "Teaching geometry; NOT_RELEASED, not fabrication-ready, not insulation or thermal qualified."
+    ],
+    "modified": false
+  },
+  "source_consistency": {
+    "all_12_layouts_verified": true,
+    "fixed0v_ranks_complete_1_to_12": true,
+    "source_rho_effective_ohm_m_max_abs_rel_diff_vs_copper_resistivity_20c": 0.0,
+    "source_rho_matches_copper_rho20": true,
+    "copper_resistivity_20c_ohm_m": 1.724e-08
+  },
+  "benchmark": {
+    "benchmark_id": "BENCHMARK-001",
+    "i_target_a_rms": 66.64,
+    "i_target_note": "66.64 A RMS via-group teaching assumption; never DC output current and never a manufacturer parameter",
+    "barrel_loss_budget_w": 0.25,
+    "budget_rule": "barrel_budget_0p25w_pass = (P_barrel(T) <= 0.25 W)",
+    "n_vias": 20,
+    "n_layouts": 12,
+    "temperatures_c": [
+      20.0,
+      60.0,
+      100.0
+    ],
+    "budget_loss_scaling_rule": "P_sheet(T), P_barrel(T), P_total(T) = f(T) * P(20 degC) at fixed total current 66.64 A RMS, where f(T) = rho(T)/rho20",
+    "n_min_fixed_S_rule": "N_min(T) = max(1, ceil(N_vias * P_barrel(T) / 0.25)) with N_vias = 20 and S held fixed at its N=20 value (V0.1.5 convention)",
+    "source_probe_temp_c": 20.0,
+    "source_probe_current_a": 1.0
+  },
+  "temperature_model": {
+    "model": "uniform_isothermal_linear_copper_resistivity",
+    "formula": "rho(T) = rho20 * (1 + alpha20_per_k * (T - 20 degC))",
+    "factor_formula": "f(T) = rho(T) / rho20 = 1 + alpha20_per_k * (T - 20 degC)",
+    "rho20_ohm_m": 1.724e-08,
+    "alpha20_per_k": 0.00393,
+    "reference_temp_c": 20.0,
+    "implementation": "planarmag.analytical.conductor.copper_resistivity",
+    "barrel_resistance_formula": "R_b(T) = rho(T) * L_barrel / (pi * t * (d_finished + t)) = f(T) * R_b(20 degC)",
+    "sheet_conductance_scaling": "G(T) = G(20 degC) / f(T)",
+    "temperature_role": "input_parameter_of_uniform_isothermal_model_not_a_predicted_winding_temperature",
+    "temperatures_c": [
+      20.0,
+      60.0,
+      100.0
+    ],
+    "points": [
+      {
+        "temp_c": 20.0,
+        "rho_ohm_m": 1.724e-08,
+        "rho_factor_vs_20c": 1.0,
+        "rho_factor_linear_formula": 1.0,
+        "rho_factor_identity_rel_diff": 0.0,
+        "rho_factor_matches_linear_formula": true
+      },
+      {
+        "temp_c": 60.0,
+        "rho_ohm_m": 1.9950128e-08,
+        "rho_factor_vs_20c": 1.1572,
+        "rho_factor_linear_formula": 1.1572,
+        "rho_factor_identity_rel_diff": 0.0,
+        "rho_factor_matches_linear_formula": true
+      },
+      {
+        "temp_c": 100.0,
+        "rho_ohm_m": 2.2660256e-08,
+        "rho_factor_vs_20c": 1.3144,
+        "rho_factor_linear_formula": 1.3144,
+        "rho_factor_identity_rel_diff": 0.0,
+        "rho_factor_matches_linear_formula": true
+      }
+    ],
+    "max_factor_identity_rel_diff": 0.0,
+    "all_factors_match_linear_formula": true
+  },
+  "theoretical_scaling": {
+    "status": "ANALYTICAL_L0_INVARIANCE_ON_20C_L2_DC_COUPLED_DATA",
+    "assumptions": [
+      "All copper conductors (2-D sheet and every via barrel wall) are at the same uniform isothermal temperature T.",
+      "Geometry, mesh, terminal/current boundary conditions and dimensionless network topology are unchanged.",
+      "Copper resistivity follows the linear model rho(T)=rho20*(1+alpha20*(T-20 degC)); all sheet conductances scale as 1/f(T) and every lumped barrel resistance R_b scales as f(T)."
+    ],
+    "equations": {
+      "resistivity_factor": "f(T) = rho(T)/rho20 = 1 + alpha20_per_k * (T - 20 degC)",
+      "sheet_conductance": "G(T) = G(20 degC) / f(T)   (G = sigma * geometry_operator)",
+      "barrel_resistance": "R_b(T) = f(T) * R_b(20 degC)   (single lumped R_b per via, identical for all vias)",
+      "coupled_system": "(I_N + G_vv diag(R_b)) I = -G_vi V_in ; I_total = G_ii V_in + G_iv diag(R_b) I",
+      "normalized_system": "Multiply the first equation by f(T): (f(T) I_N + G_vv(20) diag(R_b(20))) I = -G_vi(20) V_in(T)",
+      "fixed_total_current_solution": "If I_total is fixed: V_in(T) = f(T) * V_in(20 degC) and I_k(T) = I_k(20 degC) for every via k.",
+      "fixed_current_loss_scaling": "P_sheet(T) = f(T) P_sheet(20 degC); P_barrel(T) = f(T) P_barrel(20 degC); P_total(T) = f(T) P_total(20 degC); R_eff(T) = f(T) R_eff(20 degC)",
+      "dimensionless_invariants": "I_k/I_total, S = N*sum(I_k^2)/I_total^2, K_geom_sheet = R_sheet_eff/R_sheet_ideal, K_geom_total = R_total_eff/R_total_ideal, I_max/I_mean, I_min/I_mean are independent of f(T).",
+      "fixed_terminal_voltage_branch": "If instead V_in is fixed: I_k(T) = I_k(20 degC)/f(T), all losses scale as 1/f(T), and S/K_geom/current fractions are still unchanged. The 66.64 A budget here uses the fixed-total-current branch.",
+      "old_fixed0v_upper_bound": "For the old fixed-0 V model the sheet current distribution is fixed by the 0 V via electrodes; scaling sheet conductivity by 1/f(T) and R_b by f(T) likewise leaves S and K_geom unchanged and scales P_sheet, P_barrel and P_total by f(T)."
+    },
+    "conclusion": "Under uniform isothermal scaling of ALL copper resistances (sheet and barrel walls) the dimensionless coupled network solution is temperature-invariant: current sharing, S and K_geom do not change; at fixed total current (66.64 A RMS) only terminal voltage and copper losses scale linearly by f(T). Therefore the 20 degC coupled FEMM solution's S/K_geom/via-current fractions can be reused at 60/100 degC without a new FEMM solve, and losses at 60/100 degC are exact consequences of the linear-isothermal model assumption, not independent solver results.",
+    "scope_note": "The invariance holds only for a linear DC resistor network in which every copper resistance carries the same temperature factor. If only R_b or only sheet rho were scaled, S/K_geom and the current distribution would change; that non-uniform case is not modeled here. Temperature is an input parameter, not a predicted winding temperature; self-heating, temperature gradients and thermal feedback are not modeled.",
+    "data_verification_20c": {
+      "what_was_checked": "20 degC coupled and old fixed-0 V source identities (S from via currents, p_barrel = R_b*sum(I_k^2), p_total = p_sheet+p_barrel, v_in = p_total/i_total, K_geom = R_eff/R_ideal) plus arithmetic linear scaling of every scaled field by f(T) in this artifact.",
+      "max_rel_residuals_20c": {
+        "sum_via_currents_equals_i_total": 4.54081217071689e-14,
+        "sharing_factor_from_via_currents": 9.087748038870792e-14,
+        "p_barrel_from_Rb_sum_I2": 1.9532285426990693e-16,
+        "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+        "p_total_equals_sheet_plus_barrel": 0.0,
+        "v_in_equals_p_total_over_i_total": 1.66006925483783e-16,
+        "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+        "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+        "fixed0v_sum_via_currents_equals_i_total": 4.1744385725905886e-14,
+        "fixed0v_sharing_factor_from_via_currents": 8.343686933696821e-14,
+        "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+        "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+        "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+        "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+        "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+      },
+      "identity_tolerance_rel": 1e-09,
+      "all_20c_identities_within_tolerance": true,
+      "max_rel_error_linear_scaling_identity": 0.0,
+      "scaling_identity_tolerance_rel": 1e-12,
+      "all_scaled_values_match_factor": true
+    }
+  },
+  "layouts": [
+    {
+      "coupon_id": "layout20-r5c4-rect-p1.0",
+      "label": "best_fixed0v",
+      "fixed0v_rank": 1,
+      "fixed0v_role": "best_fixed0v",
+      "design": {
+        "n_rows": 5,
+        "n_cols": 4,
+        "n_vias": 20,
+        "pattern": "rect",
+        "pitch_x_mm": 1.0,
+        "pitch_y_mm": 1.0,
+        "pad_width_mm": 6.5
+      },
+      "source_20c_values_at_1a": {
+        "p_sheet_w": 0.0002570554813019343,
+        "p_barrel_w": 6.56239364823292e-05,
+        "p_total_w": 0.0003226794177842635,
+        "fixed0v_p_sheet_w": 0.0002330047505187662,
+        "fixed0v_p_barrel_w": 0.0001785902836439947,
+        "fixed0v_p_total_w": 0.0004115950341627609
+      },
+      "invariants": {
+        "sharing_factor_S": 1.2145300707760835,
+        "geometry_factor_total": 1.1468029474068437,
+        "geometry_factor_sheet": 1.1307061484182144,
+        "via_current_max_over_mean": 1.7981212848267965,
+        "via_current_min_over_mean": 0.500576304279145,
+        "sharing_factor_recomputed_from_20c_via_currents": 1.214530070776026,
+        "p_barrel_recomputed_from_20c_Rb_sum_I2_w_at_1a": 6.56239364823292e-05,
+        "fixed0v_upper_bound": {
+          "sharing_factor_S": 3.305246247952161,
+          "geometry_factor_total": 1.462809129745784,
+          "geometry_factor_sheet": 1.0249145541960423,
+          "via_current_max_over_mean": 4.201407237170679,
+          "via_current_min_over_mean": 0.0022960743535787396,
+          "sharing_factor_recomputed_from_20c_via_currents": 3.305246247951885
+        },
+        "temperature_invariance_basis": "uniform_isothermal_all_copper_scaling_f(T)",
+        "identity_rel_diffs_20c": {
+          "sum_via_currents_equals_i_total": 2.3647750424515834e-14,
+          "sharing_factor_from_via_currents": 4.7351279362588825e-14,
+          "p_barrel_from_Rb_sum_I2": 0.0,
+          "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "p_total_equals_sheet_plus_barrel": 0.0,
+          "v_in_equals_p_total_over_i_total": 0.0,
+          "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_sum_via_currents_equals_i_total": 4.1744385725905886e-14,
+          "fixed0v_sharing_factor_from_via_currents": 8.343686933696821e-14,
+          "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+          "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+          "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+        },
+        "max_identity_rel_diff_20c": 8.343686933696821e-14
+      },
+      "base_20c_at_target_current": {
+        "probe_current_a": 1.0,
+        "r_sheet_ideal_mohm": 0.22734065934065936,
+        "r_sheet_eff_mohm": 0.2570554813019343,
+        "r_barrel_ideal_mohm": 0.054032368618422665,
+        "r_barrel_eff_mohm": 0.0656239364823292,
+        "r_total_ideal_mohm": 0.28137302795908203,
+        "r_total_eff_mohm": 0.3226794177842635,
+        "single_via_r_dc_mohm": 1.0806473723684533,
+        "barrel_r_b_over_ideal_ratio": 1.214530070776026,
+        "barrel_loss_share_of_total_at_20c": 0.20337193159993844,
+        "p_sheet_w": 1.1415550135367547,
+        "p_barrel_w": 0.29142865703543636,
+        "p_total_w": 1.432983670572191
+      },
+      "by_temperature": {
+        "20": {
+          "temp_c": 20.0,
+          "rho_factor_vs_20c": 1.0,
+          "r_sheet_eff_mohm": 0.2570554813019343,
+          "r_barrel_eff_mohm": 0.0656239364823292,
+          "r_total_eff_mohm": 0.3226794177842635,
+          "p_sheet_w": 1.1415550135367547,
+          "p_barrel_w": 0.29142865703543636,
+          "p_total_w": 1.432983670572191,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.041428657035436356,
+          "n_min_fixed_S_assumption": 24,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.0347483733293836,
+            "p_barrel_w": 0.7930997332956662,
+            "p_total_w": 1.8278481066250498,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 64,
+            "barrel_ratio_over_coupled": 2.7214198540510344,
+            "total_ratio_over_coupled": 1.2755540374686818
+          }
+        },
+        "60": {
+          "temp_c": 60.0,
+          "rho_factor_vs_20c": 1.1572,
+          "r_sheet_eff_mohm": 0.29746460296259836,
+          "r_barrel_eff_mohm": 0.07594001929735135,
+          "r_total_eff_mohm": 0.37340462225994975,
+          "p_sheet_w": 1.3210074616647325,
+          "p_barrel_w": 0.337241241921407,
+          "p_total_w": 1.6582487035861395,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.08724124192140698,
+          "n_min_fixed_S_assumption": 27,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.1974108176167628,
+            "p_barrel_w": 0.9177750113697449,
+            "p_total_w": 2.1151858289865078,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 74,
+            "barrel_ratio_over_coupled": 2.7214198540510344,
+            "total_ratio_over_coupled": 1.2755540374686818
+          }
+        },
+        "100": {
+          "temp_c": 100.0,
+          "rho_factor_vs_20c": 1.3144,
+          "r_sheet_eff_mohm": 0.33787372462326243,
+          "r_barrel_eff_mohm": 0.0862561021123735,
+          "r_total_eff_mohm": 0.424129826735636,
+          "p_sheet_w": 1.5004599097927105,
+          "p_barrel_w": 0.38305382680737754,
+          "p_total_w": 1.8835137366000878,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.13305382680737754,
+          "n_min_fixed_S_assumption": 31,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.3600732619041418,
+            "p_barrel_w": 1.0424502894438237,
+            "p_total_w": 2.4025235513479655,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 84,
+            "barrel_ratio_over_coupled": 2.721419854051035,
+            "total_ratio_over_coupled": 1.275554037468682
+          }
+        }
+      },
+      "temperature_invariance": {
+        "sharing_factor_S_changes_with_temp": false,
+        "geometry_factor_total_changes_with_temp": false,
+        "geometry_factor_sheet_changes_with_temp": false,
+        "via_current_distribution_changes_with_temp": false,
+        "basis": "theoretical uniform-isothermal scaling; only 20 degC source data exist"
+      }
+    },
+    {
+      "coupon_id": "layout20-r5c4-rect-p1.2",
+      "label": "layout20-r5c4-rect-p1.2",
+      "fixed0v_rank": 2,
+      "fixed0v_role": "other",
+      "design": {
+        "n_rows": 5,
+        "n_cols": 4,
+        "n_vias": 20,
+        "pattern": "rect",
+        "pitch_x_mm": 1.2,
+        "pitch_y_mm": 1.2,
+        "pad_width_mm": 6.5
+      },
+      "source_20c_values_at_1a": {
+        "p_sheet_w": 0.00025716803503264996,
+        "p_barrel_w": 6.938526065844421e-05,
+        "p_total_w": 0.00032655329569109416,
+        "fixed0v_p_sheet_w": 0.0002299382504488432,
+        "fixed0v_p_barrel_w": 0.00018753492487056137,
+        "fixed0v_p_total_w": 0.0004174731753194046
+      },
+      "invariants": {
+        "sharing_factor_S": 1.2841424951854559,
+        "geometry_factor_total": 1.1605707130485243,
+        "geometry_factor_sheet": 1.1312012368508868,
+        "via_current_max_over_mean": 1.8743085612072865,
+        "via_current_min_over_mean": 0.45554754798000674,
+        "sharing_factor_recomputed_from_20c_via_currents": 1.2841424951855043,
+        "p_barrel_recomputed_from_20c_Rb_sum_I2_w_at_1a": 6.938526065844422e-05,
+        "fixed0v_upper_bound": {
+          "sharing_factor_S": 3.4707885229859374,
+          "geometry_factor_total": 1.4837000488195855,
+          "geometry_factor_sheet": 1.0114259856363461,
+          "via_current_max_over_mean": 3.959933401305104,
+          "via_current_min_over_mean": 0.000888668153599821,
+          "sharing_factor_recomputed_from_20c_via_currents": 3.470788522985835
+        },
+        "temperature_invariance_basis": "uniform_isothermal_all_copper_scaling_f(T)",
+        "identity_rel_diffs_20c": {
+          "sum_via_currents_equals_i_total": 1.887379141862766e-14,
+          "sharing_factor_from_via_currents": 3.769497859866873e-14,
+          "p_barrel_from_Rb_sum_I2": 1.9532285426990693e-16,
+          "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "p_total_equals_sheet_plus_barrel": 0.0,
+          "v_in_equals_p_total_over_i_total": 1.66006925483783e-16,
+          "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_sum_via_currents_equals_i_total": 1.4765966227514582e-14,
+          "fixed0v_sharing_factor_from_via_currents": 2.9556571020094996e-14,
+          "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+          "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+          "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+        },
+        "max_identity_rel_diff_20c": 3.769497859866873e-14
+      },
+      "base_20c_at_target_current": {
+        "probe_current_a": 1.0,
+        "r_sheet_ideal_mohm": 0.22734065934065936,
+        "r_sheet_eff_mohm": 0.25716803503264996,
+        "r_barrel_ideal_mohm": 0.054032368618422665,
+        "r_barrel_eff_mohm": 0.0693852606584442,
+        "r_total_ideal_mohm": 0.28137302795908203,
+        "r_total_eff_mohm": 0.32655329569109415,
+        "single_via_r_dc_mohm": 1.0806473723684533,
+        "barrel_r_b_over_ideal_ratio": 1.284142495185504,
+        "barrel_loss_share_of_total_at_20c": 0.21247760036107485,
+        "p_sheet_w": 1.1420548522289309,
+        "p_barrel_w": 0.3081322824513741,
+        "p_total_w": 1.450187134680305
+      },
+      "by_temperature": {
+        "20": {
+          "temp_c": 20.0,
+          "rho_factor_vs_20c": 1.0,
+          "r_sheet_eff_mohm": 0.25716803503264996,
+          "r_barrel_eff_mohm": 0.0693852606584442,
+          "r_total_eff_mohm": 0.32655329569109415,
+          "p_sheet_w": 1.1420548522289309,
+          "p_barrel_w": 0.3081322824513741,
+          "p_total_w": 1.450187134680305,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.058132282451374084,
+          "n_min_fixed_S_assumption": 25,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.0211303850604632,
+            "p_barrel_w": 0.8328218974944575,
+            "p_total_w": 1.8539522825549206,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 67,
+            "barrel_ratio_over_coupled": 2.7028063754594878,
+            "total_ratio_over_coupled": 1.2784227898723057
+          }
+        },
+        "60": {
+          "temp_c": 60.0,
+          "rho_factor_vs_20c": 1.1572,
+          "r_sheet_eff_mohm": 0.29759485013978254,
+          "r_barrel_eff_mohm": 0.08029262363395163,
+          "r_total_eff_mohm": 0.37788747377373416,
+          "p_sheet_w": 1.3215858749993188,
+          "p_barrel_w": 0.3565706772527301,
+          "p_total_w": 1.678156552252049,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.10657067725273012,
+          "n_min_fixed_S_assumption": 29,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.181652081591968,
+            "p_barrel_w": 0.9637414997805862,
+            "p_total_w": 2.145393581372554,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 78,
+            "barrel_ratio_over_coupled": 2.7028063754594873,
+            "total_ratio_over_coupled": 1.2784227898723055
+          }
+        },
+        "100": {
+          "temp_c": 100.0,
+          "rho_factor_vs_20c": 1.3144,
+          "r_sheet_eff_mohm": 0.3380216652469151,
+          "r_barrel_eff_mohm": 0.09119998660945906,
+          "r_total_eff_mohm": 0.4292216518563742,
+          "p_sheet_w": 1.5011168977697067,
+          "p_barrel_w": 0.4050090720540861,
+          "p_total_w": 1.906125969823793,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.1550090720540861,
+          "n_min_fixed_S_assumption": 33,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.3421737781234728,
+            "p_barrel_w": 1.094661102066715,
+            "p_total_w": 2.4368348801901876,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 88,
+            "barrel_ratio_over_coupled": 2.7028063754594878,
+            "total_ratio_over_coupled": 1.2784227898723057
+          }
+        }
+      },
+      "temperature_invariance": {
+        "sharing_factor_S_changes_with_temp": false,
+        "geometry_factor_total_changes_with_temp": false,
+        "geometry_factor_sheet_changes_with_temp": false,
+        "via_current_distribution_changes_with_temp": false,
+        "basis": "theoretical uniform-isothermal scaling; only 20 degC source data exist"
+      }
+    },
+    {
+      "coupon_id": "layout20-r5c4-rect-p1.4",
+      "label": "layout20-r5c4-rect-p1.4",
+      "fixed0v_rank": 3,
+      "fixed0v_role": "other",
+      "design": {
+        "n_rows": 5,
+        "n_cols": 4,
+        "n_vias": 20,
+        "pattern": "rect",
+        "pitch_x_mm": 1.4,
+        "pitch_y_mm": 1.4,
+        "pad_width_mm": 6.5
+      },
+      "source_20c_values_at_1a": {
+        "p_sheet_w": 0.00025906137537674037,
+        "p_barrel_w": 7.292110429026975e-05,
+        "p_total_w": 0.00033198247966701014,
+        "fixed0v_p_sheet_w": 0.0002300068140694627,
+        "fixed0v_p_barrel_w": 0.00019127902434520674,
+        "fixed0v_p_total_w": 0.0004212858384146695
+      },
+      "invariants": {
+        "sharing_factor_S": 1.3495818553733592,
+        "geometry_factor_total": 1.1798660378893455,
+        "geometry_factor_sheet": 1.1395294450543008,
+        "via_current_max_over_mean": 1.9747695379315666,
+        "via_current_min_over_mean": 0.4055776950209904,
+        "sharing_factor_recomputed_from_20c_via_currents": 1.3495818553733891,
+        "p_barrel_recomputed_from_20c_Rb_sum_I2_w_at_1a": 7.292110429026974e-05,
+        "fixed0v_upper_bound": {
+          "sharing_factor_S": 3.540082162528017,
+          "geometry_factor_total": 1.4972502569646937,
+          "geometry_factor_sheet": 1.0117275754215538,
+          "via_current_max_over_mean": 3.970963723525353,
+          "via_current_min_over_mean": 0.0008183075537316215,
+          "sharing_factor_recomputed_from_20c_via_currents": 3.5400821625278334
+        },
+        "temperature_invariance_basis": "uniform_isothermal_all_copper_scaling_f(T)",
+        "identity_rel_diffs_20c": {
+          "sum_via_currents_equals_i_total": 1.1102230246251565e-14,
+          "sharing_factor_from_via_currents": 2.2211340161050415e-14,
+          "p_barrel_from_Rb_sum_I2": 1.8585191883712587e-16,
+          "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "p_total_equals_sheet_plus_barrel": 0.0,
+          "v_in_equals_p_total_over_i_total": 0.0,
+          "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_sum_via_currents_equals_i_total": 2.5979218776228663e-14,
+          "fixed0v_sharing_factor_from_via_currents": 5.193465135471156e-14,
+          "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+          "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+          "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+        },
+        "max_identity_rel_diff_20c": 5.193465135471156e-14
+      },
+      "base_20c_at_target_current": {
+        "probe_current_a": 1.0,
+        "r_sheet_ideal_mohm": 0.22734065934065936,
+        "r_sheet_eff_mohm": 0.25906137537674034,
+        "r_barrel_ideal_mohm": 0.054032368618422665,
+        "r_barrel_eff_mohm": 0.07292110429026975,
+        "r_total_ideal_mohm": 0.28137302795908203,
+        "r_total_eff_mohm": 0.33198247966701017,
+        "single_via_r_dc_mohm": 1.0806473723684533,
+        "barrel_r_b_over_ideal_ratio": 1.3495818553733894,
+        "barrel_loss_share_of_total_at_20c": 0.21965347196458118,
+        "p_sheet_w": 1.1504629676722624,
+        "p_barrel_w": 0.32383457366317436,
+        "p_total_w": 1.474297541335437
+      },
+      "by_temperature": {
+        "20": {
+          "temp_c": 20.0,
+          "rho_factor_vs_20c": 1.0,
+          "r_sheet_eff_mohm": 0.25906137537674034,
+          "r_barrel_eff_mohm": 0.07292110429026975,
+          "r_total_eff_mohm": 0.33198247966701017,
+          "p_sheet_w": 1.1504629676722624,
+          "p_barrel_w": 0.32383457366317436,
+          "p_total_w": 1.474297541335437,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.07383457366317436,
+          "n_min_fixed_S_assumption": 26,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.0214348685302108,
+            "p_barrel_w": 0.8494490299127755,
+            "p_total_w": 1.8708838984429863,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 68,
+            "barrel_ratio_over_coupled": 2.6230955524727304,
+            "total_ratio_over_coupled": 1.269000216027164
+          }
+        },
+        "60": {
+          "temp_c": 60.0,
+          "rho_factor_vs_20c": 1.1572,
+          "r_sheet_eff_mohm": 0.29978582358596395,
+          "r_barrel_eff_mohm": 0.08438430188470016,
+          "r_total_eff_mohm": 0.38417012547066415,
+          "p_sheet_w": 1.331315746190342,
+          "p_barrel_w": 0.3747413686430254,
+          "p_total_w": 1.7060571148333676,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.12474136864302537,
+          "n_min_fixed_S_assumption": 30,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.18200442986316,
+            "p_barrel_w": 0.9829824174150638,
+            "p_total_w": 2.164986847278224,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 79,
+            "barrel_ratio_over_coupled": 2.6230955524727304,
+            "total_ratio_over_coupled": 1.269000216027164
+          }
+        },
+        "100": {
+          "temp_c": 100.0,
+          "rho_factor_vs_20c": 1.3144,
+          "r_sheet_eff_mohm": 0.3405102717951875,
+          "r_barrel_eff_mohm": 0.09584749947913057,
+          "r_total_eff_mohm": 0.4363577712743182,
+          "p_sheet_w": 1.5121685247084218,
+          "p_barrel_w": 0.4256481636228764,
+          "p_total_w": 1.9378166883312982,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.17564816362287639,
+          "n_min_fixed_S_assumption": 35,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.3425739911961092,
+            "p_barrel_w": 1.116515804917352,
+            "p_total_w": 2.459089796113461,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 90,
+            "barrel_ratio_over_coupled": 2.6230955524727304,
+            "total_ratio_over_coupled": 1.269000216027164
+          }
+        }
+      },
+      "temperature_invariance": {
+        "sharing_factor_S_changes_with_temp": false,
+        "geometry_factor_total_changes_with_temp": false,
+        "geometry_factor_sheet_changes_with_temp": false,
+        "via_current_distribution_changes_with_temp": false,
+        "basis": "theoretical uniform-isothermal scaling; only 20 degC source data exist"
+      }
+    },
+    {
+      "coupon_id": "layout20-r4c5-rect-p1.0",
+      "label": "layout20-r4c5-rect-p1.0",
+      "fixed0v_rank": 4,
+      "fixed0v_role": "other",
+      "design": {
+        "n_rows": 4,
+        "n_cols": 5,
+        "n_vias": 20,
+        "pattern": "rect",
+        "pitch_x_mm": 1.0,
+        "pitch_y_mm": 1.0,
+        "pad_width_mm": 6.5
+      },
+      "source_20c_values_at_1a": {
+        "p_sheet_w": 0.0002715121265450992,
+        "p_barrel_w": 7.010979159084583e-05,
+        "p_total_w": 0.00034162191813594505,
+        "fixed0v_p_sheet_w": 0.0002435907526823358,
+        "fixed0v_p_barrel_w": 0.00019685856557731583,
+        "fixed0v_p_total_w": 0.00044044931825965164
+      },
+      "invariants": {
+        "sharing_factor_S": 1.2975516969459382,
+        "geometry_factor_total": 1.2141246110683523,
+        "geometry_factor_sheet": 1.1942963802979518,
+        "via_current_max_over_mean": 2.0220696940083966,
+        "via_current_min_over_mean": 0.4409770299653486,
+        "sharing_factor_recomputed_from_20c_via_currents": 1.2975516969459946,
+        "p_barrel_recomputed_from_20c_Rb_sum_I2_w_at_1a": 7.010979159084584e-05,
+        "fixed0v_upper_bound": {
+          "sharing_factor_S": 3.643345102405567,
+          "geometry_factor_total": 1.5653572819485133,
+          "geometry_factor_sheet": 1.0714790455381167,
+          "via_current_max_over_mean": 4.862664294679531,
+          "via_current_min_over_mean": 0.007285715417652645,
+          "sharing_factor_recomputed_from_20c_via_currents": 3.6433451024058146
+        },
+        "temperature_invariance_basis": "uniform_isothermal_all_copper_scaling_f(T)",
+        "identity_rel_diffs_20c": {
+          "sum_via_currents_equals_i_total": 2.1760371282653068e-14,
+          "sharing_factor_from_via_currents": 4.346595960970625e-14,
+          "p_barrel_from_Rb_sum_I2": 1.9330434235434737e-16,
+          "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "p_total_equals_sheet_plus_barrel": 0.0,
+          "v_in_equals_p_total_over_i_total": 1.5868451567765873e-16,
+          "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_sum_via_currents_equals_i_total": 3.397282455352979e-14,
+          "fixed0v_sharing_factor_from_via_currents": 6.78930167013725e-14,
+          "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+          "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+          "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+        },
+        "max_identity_rel_diff_20c": 6.78930167013725e-14
+      },
+      "base_20c_at_target_current": {
+        "probe_current_a": 1.0,
+        "r_sheet_ideal_mohm": 0.22734065934065936,
+        "r_sheet_eff_mohm": 0.2715121265450992,
+        "r_barrel_ideal_mohm": 0.054032368618422665,
+        "r_barrel_eff_mohm": 0.07010979159084582,
+        "r_total_ideal_mohm": 0.28137302795908203,
+        "r_total_eff_mohm": 0.34162191813594506,
+        "single_via_r_dc_mohm": 1.0806473723684533,
+        "barrel_r_b_over_ideal_ratio": 1.2975516969459944,
+        "barrel_loss_share_of_total_at_20c": 0.20522626877513853,
+        "p_sheet_w": 1.205755379048015,
+        "p_barrel_w": 0.31134984433395474,
+        "p_total_w": 1.51710522338197
+      },
+      "by_temperature": {
+        "20": {
+          "temp_c": 20.0,
+          "rho_factor_vs_20c": 1.0,
+          "r_sheet_eff_mohm": 0.2715121265450992,
+          "r_barrel_eff_mohm": 0.07010979159084582,
+          "r_total_eff_mohm": 0.34162191813594506,
+          "p_sheet_w": 1.205755379048015,
+          "p_barrel_w": 0.31134984433395474,
+          "p_total_w": 1.51710522338197,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.06134984433395474,
+          "n_min_fixed_S_assumption": 25,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.0817596402431573,
+            "p_barrel_w": 0.8742271565432199,
+            "p_total_w": 1.9559867967863773,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 70,
+            "barrel_ratio_over_coupled": 2.8078612289445095,
+            "total_ratio_over_coupled": 1.2892888157263351
+          }
+        },
+        "60": {
+          "temp_c": 60.0,
+          "rho_factor_vs_20c": 1.1572,
+          "r_sheet_eff_mohm": 0.3141938328379888,
+          "r_barrel_eff_mohm": 0.08113105082892678,
+          "r_total_eff_mohm": 0.39532488366691565,
+          "p_sheet_w": 1.395300124634363,
+          "p_barrel_w": 0.3602940398632524,
+          "p_total_w": 1.7555941644976156,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.11029403986325242,
+          "n_min_fixed_S_assumption": 29,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.2518122556893816,
+            "p_barrel_w": 1.011655665551814,
+            "p_total_w": 2.2634679212411957,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 81,
+            "barrel_ratio_over_coupled": 2.8078612289445095,
+            "total_ratio_over_coupled": 1.2892888157263351
+          }
+        },
+        "100": {
+          "temp_c": 100.0,
+          "rho_factor_vs_20c": 1.3144,
+          "r_sheet_eff_mohm": 0.3568755391308784,
+          "r_barrel_eff_mohm": 0.09215231006700775,
+          "r_total_eff_mohm": 0.4490278491978862,
+          "p_sheet_w": 1.584844870220711,
+          "p_barrel_w": 0.4092382353925501,
+          "p_total_w": 1.9940831056132613,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.1592382353925501,
+          "n_min_fixed_S_assumption": 33,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.421864871135606,
+            "p_barrel_w": 1.1490841745604083,
+            "p_total_w": 2.5709490456960142,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 92,
+            "barrel_ratio_over_coupled": 2.80786122894451,
+            "total_ratio_over_coupled": 1.2892888157263351
+          }
+        }
+      },
+      "temperature_invariance": {
+        "sharing_factor_S_changes_with_temp": false,
+        "geometry_factor_total_changes_with_temp": false,
+        "geometry_factor_sheet_changes_with_temp": false,
+        "via_current_distribution_changes_with_temp": false,
+        "basis": "theoretical uniform-isothermal scaling; only 20 degC source data exist"
+      }
+    },
+    {
+      "coupon_id": "layout20-r5c4-staggered-p1.0",
+      "label": "layout20-r5c4-staggered-p1.0",
+      "fixed0v_rank": 5,
+      "fixed0v_role": "other",
+      "design": {
+        "n_rows": 5,
+        "n_cols": 4,
+        "n_vias": 20,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.0,
+        "pitch_y_mm": 1.0,
+        "pad_width_mm": 6.5
+      },
+      "source_20c_values_at_1a": {
+        "p_sheet_w": 0.00026847734270739055,
+        "p_barrel_w": 6.665318772362128e-05,
+        "p_total_w": 0.00033513053043101183,
+        "fixed0v_p_sheet_w": 0.000240851088993982,
+        "fixed0v_p_barrel_w": 0.00020489274269665892,
+        "fixed0v_p_total_w": 0.0004457438316906409
+      },
+      "invariants": {
+        "sharing_factor_S": 1.233578860744151,
+        "geometry_factor_total": 1.1910542131982436,
+        "geometry_factor_sheet": 1.1809473214603896,
+        "via_current_max_over_mean": 1.9555282887738115,
+        "via_current_min_over_mean": 0.49554293468755756,
+        "sharing_factor_recomputed_from_20c_via_currents": 1.2335788607441405,
+        "p_barrel_recomputed_from_20c_Rb_sum_I2_w_at_1a": 6.665318772362128e-05,
+        "fixed0v_upper_bound": {
+          "sharing_factor_S": 3.7920370314249165,
+          "geometry_factor_total": 1.584173987548878,
+          "geometry_factor_sheet": 1.0594281273420516,
+          "via_current_max_over_mean": 5.001704088892507,
+          "via_current_min_over_mean": 0.0019650490283909493,
+          "sharing_factor_recomputed_from_20c_via_currents": 3.7920370314248912
+        },
+        "temperature_invariance_basis": "uniform_isothermal_all_copper_scaling_f(T)",
+        "identity_rel_diffs_20c": {
+          "sum_via_currents_equals_i_total": 4.218847493575595e-15,
+          "sharing_factor_from_via_currents": 8.460015620874812e-15,
+          "p_barrel_from_Rb_sum_I2": 0.0,
+          "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "p_total_equals_sheet_plus_barrel": 0.0,
+          "v_in_equals_p_total_over_i_total": 0.0,
+          "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_sum_via_currents_equals_i_total": 3.3306690738754696e-15,
+          "fixed0v_sharing_factor_from_via_currents": 6.675326414716416e-15,
+          "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+          "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+          "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+        },
+        "max_identity_rel_diff_20c": 8.460015620874812e-15
+      },
+      "base_20c_at_target_current": {
+        "probe_current_a": 1.0,
+        "r_sheet_ideal_mohm": 0.22734065934065936,
+        "r_sheet_eff_mohm": 0.26847734270739054,
+        "r_barrel_ideal_mohm": 0.054032368618422665,
+        "r_barrel_eff_mohm": 0.06665318772362128,
+        "r_total_ideal_mohm": 0.28137302795908203,
+        "r_total_eff_mohm": 0.3351305304310118,
+        "single_via_r_dc_mohm": 1.0806473723684533,
+        "barrel_r_b_over_ideal_ratio": 1.2335788607441405,
+        "barrel_loss_share_of_total_at_20c": 0.1988872444354697,
+        "p_sheet_w": 1.1922782390648867,
+        "p_barrel_w": 0.2959994481686774,
+        "p_total_w": 1.4882776872335641
+      },
+      "by_temperature": {
+        "20": {
+          "temp_c": 20.0,
+          "rho_factor_vs_20c": 1.0,
+          "r_sheet_eff_mohm": 0.26847734270739054,
+          "r_barrel_eff_mohm": 0.06665318772362128,
+          "r_total_eff_mohm": 0.3351305304310118,
+          "p_sheet_w": 1.1922782390648867,
+          "p_barrel_w": 0.2959994481686774,
+          "p_total_w": 1.4882776872335641,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.045999448168677404,
+          "n_min_fixed_S_assumption": 24,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.0695930962620492,
+            "p_barrel_w": 0.9099060501570686,
+            "p_total_w": 1.9794991464191178,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 73,
+            "barrel_ratio_over_coupled": 3.074012657072766,
+            "total_ratio_over_coupled": 1.330060353252117
+          }
+        },
+        "60": {
+          "temp_c": 60.0,
+          "rho_factor_vs_20c": 1.1572,
+          "r_sheet_eff_mohm": 0.3106819809809923,
+          "r_barrel_eff_mohm": 0.07713106883377455,
+          "r_total_eff_mohm": 0.3878130498147669,
+          "p_sheet_w": 1.3797043782458869,
+          "p_barrel_w": 0.34253056142079347,
+          "p_total_w": 1.7222349396666805,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.09253056142079347,
+          "n_min_fixed_S_assumption": 28,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.2377331309944435,
+            "p_barrel_w": 1.0529432812417598,
+            "p_total_w": 2.2906764122362033,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 85,
+            "barrel_ratio_over_coupled": 3.0740126570727666,
+            "total_ratio_over_coupled": 1.330060353252117
+          }
+        },
+        "100": {
+          "temp_c": 100.0,
+          "rho_factor_vs_20c": 1.3144,
+          "r_sheet_eff_mohm": 0.35288661925459414,
+          "r_barrel_eff_mohm": 0.0876089499439278,
+          "r_total_eff_mohm": 0.44049556919852195,
+          "p_sheet_w": 1.567130517426887,
+          "p_barrel_w": 0.3890616746729096,
+          "p_total_w": 1.9561921920997967,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.13906167467290959,
+          "n_min_fixed_S_assumption": 32,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.4058731657268375,
+            "p_barrel_w": 1.195980512326451,
+            "p_total_w": 2.6018536780532884,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 96,
+            "barrel_ratio_over_coupled": 3.0740126570727666,
+            "total_ratio_over_coupled": 1.330060353252117
+          }
+        }
+      },
+      "temperature_invariance": {
+        "sharing_factor_S_changes_with_temp": false,
+        "geometry_factor_total_changes_with_temp": false,
+        "geometry_factor_sheet_changes_with_temp": false,
+        "via_current_distribution_changes_with_temp": false,
+        "basis": "theoretical uniform-isothermal scaling; only 20 degC source data exist"
+      }
+    },
+    {
+      "coupon_id": "layout20-r4c5-rect-p1.2",
+      "label": "layout20-r4c5-rect-p1.2",
+      "fixed0v_rank": 6,
+      "fixed0v_role": "other",
+      "design": {
+        "n_rows": 4,
+        "n_cols": 5,
+        "n_vias": 20,
+        "pattern": "rect",
+        "pitch_x_mm": 1.2,
+        "pitch_y_mm": 1.2,
+        "pad_width_mm": 6.5
+      },
+      "source_20c_values_at_1a": {
+        "p_sheet_w": 0.00027074829774949565,
+        "p_barrel_w": 7.512765325029542e-05,
+        "p_total_w": 0.00034587595099979106,
+        "fixed0v_p_sheet_w": 0.0002388277604609285,
+        "fixed0v_p_barrel_w": 0.0002106725303927829,
+        "fixed0v_p_total_w": 0.00044950029085371137
+      },
+      "invariants": {
+        "sharing_factor_S": 1.390419394360535,
+        "geometry_factor_total": 1.2292434477766974,
+        "geometry_factor_sheet": 1.1909365378578936,
+        "via_current_max_over_mean": 2.1538796277178345,
+        "via_current_min_over_mean": 0.3762659259230418,
+        "sharing_factor_recomputed_from_20c_via_currents": 1.3904193943605905,
+        "p_barrel_recomputed_from_20c_Rb_sum_I2_w_at_1a": 7.512765325029541e-05,
+        "fixed0v_upper_bound": {
+          "sharing_factor_S": 3.899006017680811,
+          "geometry_factor_total": 1.5975244468673055,
+          "geometry_factor_sheet": 1.0505281420120114,
+          "via_current_max_over_mean": 4.880376699245454,
+          "via_current_min_over_mean": 0.0024261685253977165,
+          "sharing_factor_recomputed_from_20c_via_currents": 3.899006017680906
+        },
+        "temperature_invariance_basis": "uniform_isothermal_all_copper_scaling_f(T)",
+        "identity_rel_diffs_20c": {
+          "sum_via_currents_equals_i_total": 1.9984014443252818e-14,
+          "sharing_factor_from_via_currents": 3.992403404067005e-14,
+          "p_barrel_from_Rb_sum_I2": 1.8039332482431178e-16,
+          "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "p_total_equals_sheet_plus_barrel": 0.0,
+          "v_in_equals_p_total_over_i_total": 1.567328068562592e-16,
+          "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_sum_via_currents_equals_i_total": 1.2212453270876722e-14,
+          "fixed0v_sharing_factor_from_via_currents": 2.437418420924668e-14,
+          "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+          "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+          "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+        },
+        "max_identity_rel_diff_20c": 3.992403404067005e-14
+      },
+      "base_20c_at_target_current": {
+        "probe_current_a": 1.0,
+        "r_sheet_ideal_mohm": 0.22734065934065936,
+        "r_sheet_eff_mohm": 0.27074829774949566,
+        "r_barrel_ideal_mohm": 0.054032368618422665,
+        "r_barrel_eff_mohm": 0.07512765325029543,
+        "r_total_ideal_mohm": 0.28137302795908203,
+        "r_total_eff_mohm": 0.34587595099979107,
+        "single_via_r_dc_mohm": 1.0806473723684533,
+        "barrel_r_b_over_ideal_ratio": 1.3904193943605907,
+        "barrel_loss_share_of_total_at_20c": 0.21720982055309418,
+        "p_sheet_w": 1.2023632996934388,
+        "p_barrel_w": 0.33363361399164315,
+        "p_total_w": 1.535996913685082
+      },
+      "by_temperature": {
+        "20": {
+          "temp_c": 20.0,
+          "rho_factor_vs_20c": 1.0,
+          "r_sheet_eff_mohm": 0.27074829774949566,
+          "r_barrel_eff_mohm": 0.07512765325029543,
+          "r_total_eff_mohm": 0.34587595099979107,
+          "p_sheet_w": 1.2023632996934388,
+          "p_barrel_w": 0.33363361399164315,
+          "p_total_w": 1.535996913685082,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.08363361399164315,
+          "n_min_fixed_S_assumption": 27,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.0606077176222286,
+            "p_barrel_w": 0.9355734492269936,
+            "p_total_w": 1.9961811668492222,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 75,
+            "barrel_ratio_over_coupled": 2.804194211829111,
+            "total_ratio_over_coupled": 1.2995997251453395
+          }
+        },
+        "60": {
+          "temp_c": 60.0,
+          "rho_factor_vs_20c": 1.1572,
+          "r_sheet_eff_mohm": 0.3133099301557164,
+          "r_barrel_eff_mohm": 0.08693772034124186,
+          "r_total_eff_mohm": 0.4002476504969582,
+          "p_sheet_w": 1.3913748104052475,
+          "p_barrel_w": 0.38608081811112943,
+          "p_total_w": 1.777455628516377,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.13608081811112943,
+          "n_min_fixed_S_assumption": 31,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.2273352508324429,
+            "p_barrel_w": 1.082645595445477,
+            "p_total_w": 2.30998084627792,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 87,
+            "barrel_ratio_over_coupled": 2.804194211829111,
+            "total_ratio_over_coupled": 1.2995997251453395
+          }
+        },
+        "100": {
+          "temp_c": 100.0,
+          "rho_factor_vs_20c": 1.3144,
+          "r_sheet_eff_mohm": 0.3558715625619371,
+          "r_barrel_eff_mohm": 0.0987477874321883,
+          "r_total_eff_mohm": 0.4546193499941254,
+          "p_sheet_w": 1.580386321117056,
+          "p_barrel_w": 0.43852802223061577,
+          "p_total_w": 2.0189143433476717,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.18852802223061577,
+          "n_min_fixed_S_assumption": 36,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.3940627840426574,
+            "p_barrel_w": 1.2297177416639604,
+            "p_total_w": 2.623780525706618,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 99,
+            "barrel_ratio_over_coupled": 2.804194211829111,
+            "total_ratio_over_coupled": 1.2995997251453395
+          }
+        }
+      },
+      "temperature_invariance": {
+        "sharing_factor_S_changes_with_temp": false,
+        "geometry_factor_total_changes_with_temp": false,
+        "geometry_factor_sheet_changes_with_temp": false,
+        "via_current_distribution_changes_with_temp": false,
+        "basis": "theoretical uniform-isothermal scaling; only 20 degC source data exist"
+      }
+    },
+    {
+      "coupon_id": "layout20-r5c4-staggered-p1.2",
+      "label": "layout20-r5c4-staggered-p1.2",
+      "fixed0v_rank": 7,
+      "fixed0v_role": "other",
+      "design": {
+        "n_rows": 5,
+        "n_cols": 4,
+        "n_vias": 20,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.2,
+        "pitch_y_mm": 1.2,
+        "pad_width_mm": 6.5
+      },
+      "source_20c_values_at_1a": {
+        "p_sheet_w": 0.00027112759283538606,
+        "p_barrel_w": 7.052509623348091e-05,
+        "p_total_w": 0.000341652689068867,
+        "fixed0v_p_sheet_w": 0.0002403870113456624,
+        "fixed0v_p_barrel_w": 0.0002120482036987219,
+        "fixed0v_p_total_w": 0.00045243521504438426
+      },
+      "invariants": {
+        "sharing_factor_S": 1.3052379163965586,
+        "geometry_factor_total": 1.214233970992241,
+        "geometry_factor_sheet": 1.1926049375493102,
+        "via_current_max_over_mean": 2.0591596710574214,
+        "via_current_min_over_mean": 0.43484353915170454,
+        "sharing_factor_recomputed_from_20c_via_currents": 1.3052379163965608,
+        "p_barrel_recomputed_from_20c_Rb_sum_I2_w_at_1a": 7.052509623348091e-05,
+        "fixed0v_upper_bound": {
+          "sharing_factor_S": 3.924466187966368,
+          "geometry_factor_total": 1.6079551701386907,
+          "geometry_factor_sheet": 1.0573867958456726,
+          "via_current_max_over_mean": 4.911600901412198,
+          "via_current_min_over_mean": 0.0007703813951249847,
+          "sharing_factor_recomputed_from_20c_via_currents": 3.924466187966129
+        },
+        "temperature_invariance_basis": "uniform_isothermal_all_copper_scaling_f(T)",
+        "identity_rel_diffs_20c": {
+          "sum_via_currents_equals_i_total": 8.881784197001252e-16,
+          "sharing_factor_from_via_currents": 1.701181080749186e-15,
+          "p_barrel_from_Rb_sum_I2": 0.0,
+          "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "p_total_equals_sheet_plus_barrel": 0.0,
+          "v_in_equals_p_total_over_i_total": 0.0,
+          "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_sum_via_currents_equals_i_total": 3.042011087472929e-14,
+          "fixed0v_sharing_factor_from_via_currents": 6.087961609452429e-14,
+          "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+          "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+          "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+        },
+        "max_identity_rel_diff_20c": 6.087961609452429e-14
+      },
+      "base_20c_at_target_current": {
+        "probe_current_a": 1.0,
+        "r_sheet_ideal_mohm": 0.22734065934065936,
+        "r_sheet_eff_mohm": 0.27112759283538607,
+        "r_barrel_ideal_mohm": 0.054032368618422665,
+        "r_barrel_eff_mohm": 0.07052509623348091,
+        "r_total_ideal_mohm": 0.28137302795908203,
+        "r_total_eff_mohm": 0.341652689068867,
+        "single_via_r_dc_mohm": 1.0806473723684533,
+        "barrel_r_b_over_ideal_ratio": 1.3052379163965606,
+        "barrel_loss_share_of_total_at_20c": 0.20642336059373195,
+        "p_sheet_w": 1.2040477072957005,
+        "p_barrel_w": 0.31319416640226455,
+        "p_total_w": 1.5172418736979651
+      },
+      "by_temperature": {
+        "20": {
+          "temp_c": 20.0,
+          "rho_factor_vs_20c": 1.0,
+          "r_sheet_eff_mohm": 0.27112759283538607,
+          "r_barrel_eff_mohm": 0.07052509623348091,
+          "r_total_eff_mohm": 0.341652689068867,
+          "p_sheet_w": 1.2040477072957005,
+          "p_barrel_w": 0.31319416640226455,
+          "p_total_w": 1.5172418736979651,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.06319416640226455,
+          "n_min_fixed_S_assumption": 26,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.0675321786600342,
+            "p_barrel_w": 0.9416826625043357,
+            "p_total_w": 2.0092148411643698,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 76,
+            "barrel_ratio_over_coupled": 3.006705627124755,
+            "total_ratio_over_coupled": 1.3242548047183285
+          }
+        },
+        "60": {
+          "temp_c": 60.0,
+          "rho_factor_vs_20c": 1.1572,
+          "r_sheet_eff_mohm": 0.31374885042910877,
+          "r_barrel_eff_mohm": 0.08161164136138412,
+          "r_total_eff_mohm": 0.3953604917904929,
+          "p_sheet_w": 1.3933240068825847,
+          "p_barrel_w": 0.36242828936070054,
+          "p_total_w": 1.7557522962432852,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.11242828936070054,
+          "n_min_fixed_S_assumption": 29,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.2353482371453917,
+            "p_barrel_w": 1.0897151770500173,
+            "p_total_w": 2.3250634141954087,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 88,
+            "barrel_ratio_over_coupled": 3.006705627124755,
+            "total_ratio_over_coupled": 1.3242548047183287
+          }
+        },
+        "100": {
+          "temp_c": 100.0,
+          "rho_factor_vs_20c": 1.3144,
+          "r_sheet_eff_mohm": 0.3563701080228314,
+          "r_barrel_eff_mohm": 0.09269818648928731,
+          "r_total_eff_mohm": 0.44906829451211877,
+          "p_sheet_w": 1.5826003064694687,
+          "p_barrel_w": 0.41166241231913653,
+          "p_total_w": 1.9942627187886055,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.16166241231913653,
+          "n_min_fixed_S_assumption": 33,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.403164295630749,
+            "p_barrel_w": 1.2377476915956989,
+            "p_total_w": 2.6409119872264477,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 100,
+            "barrel_ratio_over_coupled": 3.006705627124755,
+            "total_ratio_over_coupled": 1.3242548047183285
+          }
+        }
+      },
+      "temperature_invariance": {
+        "sharing_factor_S_changes_with_temp": false,
+        "geometry_factor_total_changes_with_temp": false,
+        "geometry_factor_sheet_changes_with_temp": false,
+        "via_current_distribution_changes_with_temp": false,
+        "basis": "theoretical uniform-isothermal scaling; only 20 degC source data exist"
+      }
+    },
+    {
+      "coupon_id": "layout20-r5c4-staggered-p1.4",
+      "label": "layout20-r5c4-staggered-p1.4",
+      "fixed0v_rank": 8,
+      "fixed0v_role": "other",
+      "design": {
+        "n_rows": 5,
+        "n_cols": 4,
+        "n_vias": 20,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.4,
+        "pitch_y_mm": 1.4,
+        "pad_width_mm": 6.5
+      },
+      "source_20c_values_at_1a": {
+        "p_sheet_w": 0.00027572694604090795,
+        "p_barrel_w": 7.406291740546423e-05,
+        "p_total_w": 0.00034978986344637216,
+        "fixed0v_p_sheet_w": 0.0002436954644823409,
+        "fixed0v_p_barrel_w": 0.00021062991972122617,
+        "fixed0v_p_total_w": 0.00045432538420356707
+      },
+      "invariants": {
+        "sharing_factor_S": 1.370713875760367,
+        "geometry_factor_total": 1.2431534962094501,
+        "geometry_factor_sheet": 1.212836044553491,
+        "via_current_max_over_mean": 2.2194621973003557,
+        "via_current_min_over_mean": 0.39319892286749075,
+        "sharing_factor_recomputed_from_20c_via_currents": 1.3707138757602424,
+        "p_barrel_recomputed_from_20c_Rb_sum_I2_w_at_1a": 7.406291740546423e-05,
+        "fixed0v_upper_bound": {
+          "sharing_factor_S": 3.898217403880557,
+          "geometry_factor_total": 1.6146728330678384,
+          "geometry_factor_sheet": 1.0719396397860121,
+          "via_current_max_over_mean": 5.491160116832221,
+          "via_current_min_over_mean": 0.0007721095131621783,
+          "sharing_factor_recomputed_from_20c_via_currents": 3.8982174038805812
+        },
+        "temperature_invariance_basis": "uniform_isothermal_all_copper_scaling_f(T)",
+        "identity_rel_diffs_20c": {
+          "sum_via_currents_equals_i_total": 4.54081217071689e-14,
+          "sharing_factor_from_via_currents": 9.087748038870792e-14,
+          "p_barrel_from_Rb_sum_I2": 0.0,
+          "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "p_total_equals_sheet_plus_barrel": 0.0,
+          "v_in_equals_p_total_over_i_total": 0.0,
+          "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_sum_via_currents_equals_i_total": 3.1086244689504383e-15,
+          "fixed0v_sharing_factor_from_via_currents": 6.265660431724304e-15,
+          "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+          "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+          "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+        },
+        "max_identity_rel_diff_20c": 9.087748038870792e-14
+      },
+      "base_20c_at_target_current": {
+        "probe_current_a": 1.0,
+        "r_sheet_ideal_mohm": 0.22734065934065936,
+        "r_sheet_eff_mohm": 0.27572694604090797,
+        "r_barrel_ideal_mohm": 0.054032368618422665,
+        "r_barrel_eff_mohm": 0.07406291740546422,
+        "r_total_ideal_mohm": 0.28137302795908203,
+        "r_total_eff_mohm": 0.34978986344637214,
+        "single_via_r_dc_mohm": 1.0806473723684533,
+        "barrel_r_b_over_ideal_ratio": 1.3707138757602424,
+        "barrel_loss_share_of_total_at_20c": 0.2117354593290527,
+        "p_sheet_w": 1.2244729271128294,
+        "p_barrel_w": 0.3289052396515851,
+        "p_total_w": 1.5533781667644144
+      },
+      "by_temperature": {
+        "20": {
+          "temp_c": 20.0,
+          "rho_factor_vs_20c": 1.0,
+          "r_sheet_eff_mohm": 0.27572694604090797,
+          "r_barrel_eff_mohm": 0.07406291740546422,
+          "r_total_eff_mohm": 0.34978986344637214,
+          "p_sheet_w": 1.2244729271128294,
+          "p_barrel_w": 0.3289052396515851,
+          "p_total_w": 1.5533781667644144,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.07890523965158508,
+          "n_min_fixed_S_assumption": 27,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.0822246537867972,
+            "p_barrel_w": 0.9353842199388283,
+            "p_total_w": 2.0176088737256257,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 75,
+            "barrel_ratio_over_coupled": 2.84393225516777,
+            "total_ratio_over_coupled": 1.298852344454006
+          }
+        },
+        "60": {
+          "temp_c": 60.0,
+          "rho_factor_vs_20c": 1.1572,
+          "r_sheet_eff_mohm": 0.3190712219585387,
+          "r_barrel_eff_mohm": 0.0857056080216032,
+          "r_total_eff_mohm": 0.40477682998014186,
+          "p_sheet_w": 1.4169600712549661,
+          "p_barrel_w": 0.38060914332481427,
+          "p_total_w": 1.7975692145797804,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.13060914332481427,
+          "n_min_fixed_S_assumption": 31,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.2523503693620817,
+            "p_barrel_w": 1.0824266193132122,
+            "p_total_w": 2.3347769886752943,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 87,
+            "barrel_ratio_over_coupled": 2.84393225516777,
+            "total_ratio_over_coupled": 1.298852344454006
+          }
+        },
+        "100": {
+          "temp_c": 100.0,
+          "rho_factor_vs_20c": 1.3144,
+          "r_sheet_eff_mohm": 0.36241549787616945,
+          "r_barrel_eff_mohm": 0.09734829863774218,
+          "r_total_eff_mohm": 0.4597637965139115,
+          "p_sheet_w": 1.609447215397103,
+          "p_barrel_w": 0.43231304699804346,
+          "p_total_w": 2.0417602623951465,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.18231304699804346,
+          "n_min_fixed_S_assumption": 35,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.4224760849373663,
+            "p_barrel_w": 1.2294690186875958,
+            "p_total_w": 2.6519451036249624,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 99,
+            "barrel_ratio_over_coupled": 2.8439322551677697,
+            "total_ratio_over_coupled": 1.2988523444540059
+          }
+        }
+      },
+      "temperature_invariance": {
+        "sharing_factor_S_changes_with_temp": false,
+        "geometry_factor_total_changes_with_temp": false,
+        "geometry_factor_sheet_changes_with_temp": false,
+        "via_current_distribution_changes_with_temp": false,
+        "basis": "theoretical uniform-isothermal scaling; only 20 degC source data exist"
+      }
+    },
+    {
+      "coupon_id": "layout20-r4c5-rect-p1.4",
+      "label": "layout20-r4c5-rect-p1.4",
+      "fixed0v_rank": 9,
+      "fixed0v_role": "other",
+      "design": {
+        "n_rows": 4,
+        "n_cols": 5,
+        "n_vias": 20,
+        "pattern": "rect",
+        "pitch_x_mm": 1.4,
+        "pitch_y_mm": 1.4,
+        "pad_width_mm": 6.5
+      },
+      "source_20c_values_at_1a": {
+        "p_sheet_w": 0.00027079037459307414,
+        "p_barrel_w": 7.9968263844919e-05,
+        "p_total_w": 0.0003507586384379931,
+        "fixed0v_p_sheet_w": 0.0002358832789342814,
+        "fixed0v_p_barrel_w": 0.00022107984027003113,
+        "fixed0v_p_total_w": 0.00045696311920431255
+      },
+      "invariants": {
+        "sharing_factor_S": 1.4800066310188273,
+        "geometry_factor_total": 1.246596523420153,
+        "geometry_factor_sheet": 1.1911216206481896,
+        "via_current_max_over_mean": 2.26231240138432,
+        "via_current_min_over_mean": 0.32727558036206783,
+        "sharing_factor_recomputed_from_20c_via_currents": 1.4800066310188251,
+        "p_barrel_recomputed_from_20c_Rb_sum_I2_w_at_1a": 7.996826384491901e-05,
+        "fixed0v_upper_bound": {
+          "sharing_factor_S": 4.091618522802512,
+          "geometry_factor_total": 1.6240473456850502,
+          "geometry_factor_sheet": 1.0375762946161835,
+          "via_current_max_over_mean": 4.806080743910808,
+          "via_current_min_over_mean": 0.0005219341582971835,
+          "sharing_factor_recomputed_from_20c_via_currents": 4.091618522802508
+        },
+        "temperature_invariance_basis": "uniform_isothermal_all_copper_scaling_f(T)",
+        "identity_rel_diffs_20c": {
+          "sum_via_currents_equals_i_total": 7.771561172376096e-16,
+          "sharing_factor_from_via_currents": 1.500294662681188e-15,
+          "p_barrel_from_Rb_sum_I2": 1.6947382004379857e-16,
+          "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "p_total_equals_sheet_plus_barrel": 0.0,
+          "v_in_equals_p_total_over_i_total": 1.5455102935079516e-16,
+          "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_sum_via_currents_equals_i_total": 4.440892098500626e-16,
+          "fixed0v_sharing_factor_from_via_currents": 8.682905454165132e-16,
+          "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+          "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+          "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+        },
+        "max_identity_rel_diff_20c": 1.500294662681188e-15
+      },
+      "base_20c_at_target_current": {
+        "probe_current_a": 1.0,
+        "r_sheet_ideal_mohm": 0.22734065934065936,
+        "r_sheet_eff_mohm": 0.27079037459307415,
+        "r_barrel_ideal_mohm": 0.054032368618422665,
+        "r_barrel_eff_mohm": 0.079968263844919,
+        "r_total_ideal_mohm": 0.28137302795908203,
+        "r_total_eff_mohm": 0.3507586384379931,
+        "single_via_r_dc_mohm": 1.0806473723684533,
+        "barrel_r_b_over_ideal_ratio": 1.4800066310188247,
+        "barrel_loss_share_of_total_at_20c": 0.22798658416806386,
+        "p_sheet_w": 1.2025501583104874,
+        "p_barrel_w": 0.3551302312389568,
+        "p_total_w": 1.557680389549444
+      },
+      "by_temperature": {
+        "20": {
+          "temp_c": 20.0,
+          "rho_factor_vs_20c": 1.0,
+          "r_sheet_eff_mohm": 0.27079037459307415,
+          "r_barrel_eff_mohm": 0.079968263844919,
+          "r_total_eff_mohm": 0.3507586384379931,
+          "p_sheet_w": 1.2025501583104874,
+          "p_barrel_w": 0.3551302312389568,
+          "p_total_w": 1.557680389549444,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.10513023123895682,
+          "n_min_fixed_S_assumption": 29,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.0475316002331494,
+            "p_barrel_w": 0.9817911634248425,
+            "p_total_w": 2.029322763657992,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 79,
+            "barrel_ratio_over_coupled": 2.764594723461388,
+            "total_ratio_over_coupled": 1.302785075342041
+          }
+        },
+        "60": {
+          "temp_c": 60.0,
+          "rho_factor_vs_20c": 1.1572,
+          "r_sheet_eff_mohm": 0.3133586214791054,
+          "r_barrel_eff_mohm": 0.09253927492134026,
+          "r_total_eff_mohm": 0.4058978964004456,
+          "p_sheet_w": 1.391591043196896,
+          "p_barrel_w": 0.4109567035897208,
+          "p_total_w": 1.8025477467866167,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.1609567035897208,
+          "n_min_fixed_S_assumption": 33,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.2122035677898004,
+            "p_barrel_w": 1.1361287343152278,
+            "p_total_w": 2.348332302105028,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 91,
+            "barrel_ratio_over_coupled": 2.764594723461388,
+            "total_ratio_over_coupled": 1.3027850753420407
+          }
+        },
+        "100": {
+          "temp_c": 100.0,
+          "rho_factor_vs_20c": 1.3144,
+          "r_sheet_eff_mohm": 0.35592686836513665,
+          "r_barrel_eff_mohm": 0.10511028599776152,
+          "r_total_eff_mohm": 0.4610371543628981,
+          "p_sheet_w": 1.5806319280833045,
+          "p_barrel_w": 0.46678317594048485,
+          "p_total_w": 2.047415104023789,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.21678317594048485,
+          "n_min_fixed_S_assumption": 38,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.3768755353464517,
+            "p_barrel_w": 1.2904663052056131,
+            "p_total_w": 2.667341840552065,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 104,
+            "barrel_ratio_over_coupled": 2.764594723461388,
+            "total_ratio_over_coupled": 1.302785075342041
+          }
+        }
+      },
+      "temperature_invariance": {
+        "sharing_factor_S_changes_with_temp": false,
+        "geometry_factor_total_changes_with_temp": false,
+        "geometry_factor_sheet_changes_with_temp": false,
+        "via_current_distribution_changes_with_temp": false,
+        "basis": "theoretical uniform-isothermal scaling; only 20 degC source data exist"
+      }
+    },
+    {
+      "coupon_id": "layout20-r4c5-staggered-p1.0",
+      "label": "layout20-r4c5-staggered-p1.0",
+      "fixed0v_rank": 10,
+      "fixed0v_role": "other",
+      "design": {
+        "n_rows": 4,
+        "n_cols": 5,
+        "n_vias": 20,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.0,
+        "pitch_y_mm": 1.0,
+        "pad_width_mm": 6.5
+      },
+      "source_20c_values_at_1a": {
+        "p_sheet_w": 0.00028742017758234264,
+        "p_barrel_w": 7.089547171586283e-05,
+        "p_total_w": 0.0003583156492982055,
+        "fixed0v_p_sheet_w": 0.0002568726093666095,
+        "fixed0v_p_barrel_w": 0.00021618034439245477,
+        "fixed0v_p_total_w": 0.00047305295375906425
+      },
+      "invariants": {
+        "sharing_factor_S": 1.3120926127916162,
+        "geometry_factor_total": 1.2734541469636267,
+        "geometry_factor_sheet": 1.2642708894041559,
+        "via_current_max_over_mean": 2.2224638056984487,
+        "via_current_min_over_mean": 0.43563086280305446,
+        "sharing_factor_recomputed_from_20c_via_currents": 1.3120926127915589,
+        "p_barrel_recomputed_from_20c_Rb_sum_I2_w_at_1a": 7.089547171586283e-05,
+        "fixed0v_upper_bound": {
+          "sharing_factor_S": 4.000941471196829,
+          "geometry_factor_total": 1.6812306324821469,
+          "geometry_factor_sheet": 1.1299017523376576,
+          "via_current_max_over_mean": 5.857213581852456,
+          "via_current_min_over_mean": 0.005923303663192249,
+          "sharing_factor_recomputed_from_20c_via_currents": 4.000941471197078
+        },
+        "temperature_invariance_basis": "uniform_isothermal_all_copper_scaling_f(T)",
+        "identity_rel_diffs_20c": {
+          "sum_via_currents_equals_i_total": 2.1871393585115584e-14,
+          "sharing_factor_from_via_currents": 4.3661177200573385e-14,
+          "p_barrel_from_Rb_sum_I2": 0.0,
+          "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "p_total_equals_sheet_plus_barrel": 0.0,
+          "v_in_equals_p_total_over_i_total": 0.0,
+          "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_sum_via_currents_equals_i_total": 3.108624468950438e-14,
+          "fixed0v_sharing_factor_from_via_currents": 6.215785942043354e-14,
+          "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+          "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+          "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+        },
+        "max_identity_rel_diff_20c": 6.215785942043354e-14
+      },
+      "base_20c_at_target_current": {
+        "probe_current_a": 1.0,
+        "r_sheet_ideal_mohm": 0.22734065934065936,
+        "r_sheet_eff_mohm": 0.2874201775823426,
+        "r_barrel_ideal_mohm": 0.054032368618422665,
+        "r_barrel_eff_mohm": 0.07089547171586283,
+        "r_total_ideal_mohm": 0.28137302795908203,
+        "r_total_eff_mohm": 0.3583156492982055,
+        "single_via_r_dc_mohm": 1.0806473723684533,
+        "barrel_r_b_over_ideal_ratio": 1.3120926127915589,
+        "barrel_loss_share_of_total_at_20c": 0.19785759247389334,
+        "p_sheet_w": 1.2764012774555786,
+        "p_barrel_w": 0.3148389630300694,
+        "p_total_w": 1.5912402404856483
+      },
+      "by_temperature": {
+        "20": {
+          "temp_c": 20.0,
+          "rho_factor_vs_20c": 1.0,
+          "r_sheet_eff_mohm": 0.2874201775823426,
+          "r_barrel_eff_mohm": 0.07089547171586283,
+          "r_total_eff_mohm": 0.3583156492982055,
+          "p_sheet_w": 1.2764012774555786,
+          "p_barrel_w": 0.3148389630300694,
+          "p_total_w": 1.5912402404856483,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.06483896303006942,
+          "n_min_fixed_S_assumption": 26,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.1407428994610387,
+            "p_barrel_w": 0.9600330431368708,
+            "p_total_w": 2.1007759425979096,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 77,
+            "barrel_ratio_over_coupled": 3.049282826678541,
+            "total_ratio_over_coupled": 1.320212931490942
+          }
+        },
+        "60": {
+          "temp_c": 60.0,
+          "rho_factor_vs_20c": 1.1572,
+          "r_sheet_eff_mohm": 0.3326026294982869,
+          "r_barrel_eff_mohm": 0.08204023986959647,
+          "r_total_eff_mohm": 0.41464286936788336,
+          "p_sheet_w": 1.4770515582715955,
+          "p_barrel_w": 0.36433164801839635,
+          "p_total_w": 1.8413832062899922,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.11433164801839635,
+          "n_min_fixed_S_assumption": 30,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.320067683256314,
+            "p_barrel_w": 1.110950237517987,
+            "p_total_w": 2.431017920774301,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 89,
+            "barrel_ratio_over_coupled": 3.049282826678541,
+            "total_ratio_over_coupled": 1.3202129314909423
+          }
+        },
+        "100": {
+          "temp_c": 100.0,
+          "rho_factor_vs_20c": 1.3144,
+          "r_sheet_eff_mohm": 0.3777850814142311,
+          "r_barrel_eff_mohm": 0.0931850080233301,
+          "r_total_eff_mohm": 0.4709700894375613,
+          "p_sheet_w": 1.6777018390876126,
+          "p_barrel_w": 0.4138243330067232,
+          "p_total_w": 2.091526172094336,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.16382433300672322,
+          "n_min_fixed_S_assumption": 34,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.4993924670515892,
+            "p_barrel_w": 1.261867431899103,
+            "p_total_w": 2.7612598989506925,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 101,
+            "barrel_ratio_over_coupled": 3.0492828266785414,
+            "total_ratio_over_coupled": 1.3202129314909423
+          }
+        }
+      },
+      "temperature_invariance": {
+        "sharing_factor_S_changes_with_temp": false,
+        "geometry_factor_total_changes_with_temp": false,
+        "geometry_factor_sheet_changes_with_temp": false,
+        "via_current_distribution_changes_with_temp": false,
+        "basis": "theoretical uniform-isothermal scaling; only 20 degC source data exist"
+      }
+    },
+    {
+      "coupon_id": "layout20-r4c5-staggered-p1.2",
+      "label": "layout20-r4c5-staggered-p1.2",
+      "fixed0v_rank": 11,
+      "fixed0v_role": "other",
+      "design": {
+        "n_rows": 4,
+        "n_cols": 5,
+        "n_vias": 20,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.2,
+        "pitch_y_mm": 1.2,
+        "pad_width_mm": 6.5
+      },
+      "source_20c_values_at_1a": {
+        "p_sheet_w": 0.0002896310407913093,
+        "p_barrel_w": 7.616086007555895e-05,
+        "p_total_w": 0.00036579190086686827,
+        "fixed0v_p_sheet_w": 0.000254634937752385,
+        "fixed0v_p_barrel_w": 0.00023208913469777563,
+        "fixed0v_p_total_w": 0.0004867240724501607
+      },
+      "invariants": {
+        "sharing_factor_S": 1.4095413920016429,
+        "geometry_factor_total": 1.3000247519107009,
+        "geometry_factor_sheet": 1.2739957807429014,
+        "via_current_max_over_mean": 2.3871054889878245,
+        "via_current_min_over_mean": 0.36692185991501813,
+        "sharing_factor_recomputed_from_20c_via_currents": 1.4095413920016722,
+        "p_barrel_recomputed_from_20c_Rb_sum_I2_w_at_1a": 7.616086007555895e-05,
+        "fixed0v_upper_bound": {
+          "sharing_factor_S": 4.295372211734587,
+          "geometry_factor_total": 1.7298178008765692,
+          "geometry_factor_sheet": 1.1200589392627145,
+          "via_current_max_over_mean": 5.954283356267502,
+          "via_current_min_over_mean": 0.0025298494125809796,
+          "sharing_factor_recomputed_from_20c_via_currents": 4.295372211734642
+        },
+        "temperature_invariance_basis": "uniform_isothermal_all_copper_scaling_f(T)",
+        "identity_rel_diffs_20c": {
+          "sum_via_currents_equals_i_total": 1.0436096431476471e-14,
+          "sharing_factor_from_via_currents": 2.0793917806473308e-14,
+          "p_barrel_from_Rb_sum_I2": 0.0,
+          "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "p_total_equals_sheet_plus_barrel": 0.0,
+          "v_in_equals_p_total_over_i_total": 0.0,
+          "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_sum_via_currents_equals_i_total": 6.439293542825908e-15,
+          "fixed0v_sharing_factor_from_via_currents": 1.2820090857544148e-14,
+          "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+          "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+          "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+        },
+        "max_identity_rel_diff_20c": 2.0793917806473308e-14
+      },
+      "base_20c_at_target_current": {
+        "probe_current_a": 1.0,
+        "r_sheet_ideal_mohm": 0.22734065934065936,
+        "r_sheet_eff_mohm": 0.2896310407913093,
+        "r_barrel_ideal_mohm": 0.054032368618422665,
+        "r_barrel_eff_mohm": 0.07616086007555896,
+        "r_total_ideal_mohm": 0.28137302795908203,
+        "r_total_eff_mohm": 0.36579190086686825,
+        "single_via_r_dc_mohm": 1.0806473723684533,
+        "barrel_r_b_over_ideal_ratio": 1.4095413920016722,
+        "barrel_loss_share_of_total_at_20c": 0.2082081639726574,
+        "p_sheet_w": 1.2862194768873012,
+        "p_barrel_w": 0.338221971436605,
+        "p_total_w": 1.6244414483239065
+      },
+      "by_temperature": {
+        "20": {
+          "temp_c": 20.0,
+          "rho_factor_vs_20c": 1.0,
+          "r_sheet_eff_mohm": 0.2896310407913093,
+          "r_barrel_eff_mohm": 0.07616086007555896,
+          "r_total_eff_mohm": 0.36579190086686825,
+          "p_sheet_w": 1.2862194768873012,
+          "p_barrel_w": 0.338221971436605,
+          "p_total_w": 1.6244414483239065,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.08822197143660498,
+          "n_min_fixed_S_assumption": 28,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.1308056468612142,
+            "p_barrel_w": 1.030682224552351,
+            "p_total_w": 2.1614878714135655,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 83,
+            "barrel_ratio_over_coupled": 3.0473544346468873,
+            "total_ratio_over_coupled": 1.3306037429934958
+          }
+        },
+        "60": {
+          "temp_c": 60.0,
+          "rho_factor_vs_20c": 1.1572,
+          "r_sheet_eff_mohm": 0.33516104040370315,
+          "r_barrel_eff_mohm": 0.08813334727943682,
+          "r_total_eff_mohm": 0.4232943876831399,
+          "p_sheet_w": 1.488413178653985,
+          "p_barrel_w": 0.3913904653464393,
+          "p_total_w": 1.8798036440004247,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.1413904653464393,
+          "n_min_fixed_S_assumption": 32,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.308568294547797,
+            "p_barrel_w": 1.1927054702519806,
+            "p_total_w": 2.501273764799778,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 96,
+            "barrel_ratio_over_coupled": 3.0473544346468873,
+            "total_ratio_over_coupled": 1.3306037429934958
+          }
+        },
+        "100": {
+          "temp_c": 100.0,
+          "rho_factor_vs_20c": 1.3144,
+          "r_sheet_eff_mohm": 0.38069104001609694,
+          "r_barrel_eff_mohm": 0.1001058344833147,
+          "r_total_eff_mohm": 0.4807968744994116,
+          "p_sheet_w": 1.6906068804206686,
+          "p_barrel_w": 0.4445589592562736,
+          "p_total_w": 2.135165839676943,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.1945589592562736,
+          "n_min_fixed_S_assumption": 36,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.48633094223438,
+            "p_barrel_w": 1.3547287159516102,
+            "p_total_w": 2.8410596581859906,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 109,
+            "barrel_ratio_over_coupled": 3.0473544346468873,
+            "total_ratio_over_coupled": 1.3306037429934958
+          }
+        }
+      },
+      "temperature_invariance": {
+        "sharing_factor_S_changes_with_temp": false,
+        "geometry_factor_total_changes_with_temp": false,
+        "geometry_factor_sheet_changes_with_temp": false,
+        "via_current_distribution_changes_with_temp": false,
+        "basis": "theoretical uniform-isothermal scaling; only 20 degC source data exist"
+      }
+    },
+    {
+      "coupon_id": "layout20-r4c5-staggered-p1.4",
+      "label": "worst_fixed0v",
+      "fixed0v_rank": 12,
+      "fixed0v_role": "worst_fixed0v",
+      "design": {
+        "n_rows": 4,
+        "n_cols": 5,
+        "n_vias": 20,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.4,
+        "pitch_y_mm": 1.4,
+        "pad_width_mm": 6.5
+      },
+      "source_20c_values_at_1a": {
+        "p_sheet_w": 0.00029260835254650943,
+        "p_barrel_w": 8.124464959407945e-05,
+        "p_total_w": 0.00037385300214058887,
+        "fixed0v_p_sheet_w": 0.0002541923982593052,
+        "fixed0v_p_barrel_w": 0.00024459368802300004,
+        "fixed0v_p_total_w": 0.0004987860862823053
+      },
+      "invariants": {
+        "sharing_factor_S": 1.503629244311481,
+        "geometry_factor_total": 1.3286739132471344,
+        "geometry_factor_sheet": 1.2870920379801023,
+        "via_current_max_over_mean": 2.5270039306844607,
+        "via_current_min_over_mean": 0.3154784844263374,
+        "sharing_factor_recomputed_from_20c_via_currents": 1.5036292443115036,
+        "p_barrel_recomputed_from_20c_Rb_sum_I2_w_at_1a": 8.124464959407947e-05,
+        "fixed0v_upper_bound": {
+          "sharing_factor_S": 4.526799292296872,
+          "geometry_factor_total": 1.7726862091232143,
+          "geometry_factor_sheet": 1.1181123473316303,
+          "via_current_max_over_mean": 6.0646673226412515,
+          "via_current_min_over_mean": 0.0004366784483180674,
+          "sharing_factor_recomputed_from_20c_via_currents": 4.526799292296884
+        },
+        "temperature_invariance_basis": "uniform_isothermal_all_copper_scaling_f(T)",
+        "identity_rel_diffs_20c": {
+          "sum_via_currents_equals_i_total": 7.549516567451064e-15,
+          "sharing_factor_from_via_currents": 1.5062589257316603e-14,
+          "p_barrel_from_Rb_sum_I2": 1.6681131894568994e-16,
+          "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "p_total_equals_sheet_plus_barrel": 0.0,
+          "v_in_equals_p_total_over_i_total": 0.0,
+          "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_sum_via_currents_equals_i_total": 1.3322676295501878e-15,
+          "fixed0v_sharing_factor_from_via_currents": 2.7468630864551897e-15,
+          "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+          "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+          "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+          "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+          "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+        },
+        "max_identity_rel_diff_20c": 1.5062589257316603e-14
+      },
+      "base_20c_at_target_current": {
+        "probe_current_a": 1.0,
+        "r_sheet_ideal_mohm": 0.22734065934065936,
+        "r_sheet_eff_mohm": 0.2926083525465094,
+        "r_barrel_ideal_mohm": 0.054032368618422665,
+        "r_barrel_eff_mohm": 0.08124464959407945,
+        "r_total_ideal_mohm": 0.28137302795908203,
+        "r_total_eff_mohm": 0.37385300214058886,
+        "single_via_r_dc_mohm": 1.0806473723684533,
+        "barrel_r_b_over_ideal_ratio": 1.5036292443115031,
+        "barrel_loss_share_of_total_at_20c": 0.21731709824153583,
+        "p_sheet_w": 1.2994413896969275,
+        "p_barrel_w": 0.3607985194379917,
+        "p_total_w": 1.660239909134919
+      },
+      "by_temperature": {
+        "20": {
+          "temp_c": 20.0,
+          "rho_factor_vs_20c": 1.0,
+          "r_sheet_eff_mohm": 0.2926083525465094,
+          "r_barrel_eff_mohm": 0.08124464959407945,
+          "r_total_eff_mohm": 0.37385300214058886,
+          "p_sheet_w": 1.2994413896969275,
+          "p_barrel_w": 0.3607985194379917,
+          "p_total_w": 1.660239909134919,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.11079851943799168,
+          "n_min_fixed_S_assumption": 29,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.1288403778288065,
+            "p_barrel_w": 1.0862135653669855,
+            "p_total_w": 2.2150539431957923,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 87,
+            "barrel_ratio_over_coupled": 3.010582102883786,
+            "total_ratio_over_coupled": 1.3341770252649592
+          }
+        },
+        "60": {
+          "temp_c": 60.0,
+          "rho_factor_vs_20c": 1.1572,
+          "r_sheet_eff_mohm": 0.3386063855668207,
+          "r_barrel_eff_mohm": 0.09401630851026875,
+          "r_total_eff_mohm": 0.4326226940770894,
+          "p_sheet_w": 1.5037135761572844,
+          "p_barrel_w": 0.417516046693644,
+          "p_total_w": 1.9212296228509282,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.167516046693644,
+          "n_min_fixed_S_assumption": 34,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.306294085223495,
+            "p_barrel_w": 1.2569663378426756,
+            "p_total_w": 2.563260423066171,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 101,
+            "barrel_ratio_over_coupled": 3.010582102883786,
+            "total_ratio_over_coupled": 1.3341770252649592
+          }
+        },
+        "100": {
+          "temp_c": 100.0,
+          "rho_factor_vs_20c": 1.3144,
+          "r_sheet_eff_mohm": 0.38460441858713196,
+          "r_barrel_eff_mohm": 0.10678796742645803,
+          "r_total_eff_mohm": 0.49139238601359003,
+          "p_sheet_w": 1.7079857626176416,
+          "p_barrel_w": 0.47423357394929627,
+          "p_total_w": 2.1822193365669373,
+          "barrel_budget_0p25w_pass": false,
+          "barrel_budget_margin_w": -0.22423357394929627,
+          "n_min_fixed_S_assumption": 38,
+          "fixed0v_upper_bound": {
+            "p_sheet_w": 1.4837477926181832,
+            "p_barrel_w": 1.4277191103183657,
+            "p_total_w": 2.9114669029365494,
+            "barrel_budget_0p25w_pass": false,
+            "n_min_fixed_S_assumption": 115,
+            "barrel_ratio_over_coupled": 3.010582102883786,
+            "total_ratio_over_coupled": 1.3341770252649592
+          }
+        }
+      },
+      "temperature_invariance": {
+        "sharing_factor_S_changes_with_temp": false,
+        "geometry_factor_total_changes_with_temp": false,
+        "geometry_factor_sheet_changes_with_temp": false,
+        "via_current_distribution_changes_with_temp": false,
+        "basis": "theoretical uniform-isothermal scaling; only 20 degC source data exist"
+      }
+    }
+  ],
+  "summary": {
+    "n_layouts": 12,
+    "temperatures_c": [
+      20.0,
+      60.0,
+      100.0
+    ],
+    "by_temperature": {
+      "20": {
+        "temp_c": 20.0,
+        "rho_ohm_m": 1.724e-08,
+        "rho_factor_vs_20c": 1.0,
+        "coupled": {
+          "sharing_factor_S_range": [
+            1.2145300707760835,
+            1.503629244311481
+          ],
+          "geometry_factor_total_range": [
+            1.1468029474068437,
+            1.3286739132471344
+          ],
+          "geometry_factor_sheet_range": [
+            1.1307061484182144,
+            1.2870920379801023
+          ],
+          "r_sheet_eff_mohm_range": [
+            0.2570554813019343,
+            0.2926083525465094
+          ],
+          "r_barrel_eff_mohm_range": [
+            0.0656239364823292,
+            0.08124464959407945
+          ],
+          "r_total_eff_mohm_range": [
+            0.3226794177842635,
+            0.37385300214058886
+          ],
+          "p_sheet_w_range": [
+            1.1415550135367547,
+            1.2994413896969275
+          ],
+          "p_barrel_w_range": [
+            0.29142865703543636,
+            0.3607985194379917
+          ],
+          "p_total_w_range": [
+            1.432983670572191,
+            1.660239909134919
+          ],
+          "p_sheet_w_min_coupon_id": "layout20-r5c4-rect-p1.0",
+          "p_sheet_w_max_coupon_id": "layout20-r4c5-staggered-p1.4",
+          "p_barrel_w_min_coupon_id": "layout20-r5c4-rect-p1.0",
+          "p_barrel_w_max_coupon_id": "layout20-r4c5-staggered-p1.4",
+          "p_total_w_min_coupon_id": "layout20-r5c4-rect-p1.0",
+          "p_total_w_max_coupon_id": "layout20-r4c5-staggered-p1.4",
+          "barrel_budget_0p25w_pass_count": 0,
+          "barrel_budget_0p25w_pass_count_label": "0/12",
+          "barrel_budget_0p25w_pass_by_coupon": {
+            "layout20-r5c4-rect-p1.0": false,
+            "layout20-r5c4-rect-p1.2": false,
+            "layout20-r5c4-rect-p1.4": false,
+            "layout20-r4c5-rect-p1.0": false,
+            "layout20-r5c4-staggered-p1.0": false,
+            "layout20-r4c5-rect-p1.2": false,
+            "layout20-r5c4-staggered-p1.2": false,
+            "layout20-r5c4-staggered-p1.4": false,
+            "layout20-r4c5-rect-p1.4": false,
+            "layout20-r4c5-staggered-p1.0": false,
+            "layout20-r4c5-staggered-p1.2": false,
+            "layout20-r4c5-staggered-p1.4": false
+          },
+          "barrel_budget_0p25w_best_margin_w": -0.041428657035436356,
+          "barrel_budget_0p25w_worst_margin_w": -0.11079851943799168,
+          "n_min_fixed_S_range": [
+            24,
+            29
+          ],
+          "n_min_fixed_S_by_coupon": {
+            "layout20-r5c4-rect-p1.0": 24,
+            "layout20-r5c4-rect-p1.2": 25,
+            "layout20-r5c4-rect-p1.4": 26,
+            "layout20-r4c5-rect-p1.0": 25,
+            "layout20-r5c4-staggered-p1.0": 24,
+            "layout20-r4c5-rect-p1.2": 27,
+            "layout20-r5c4-staggered-p1.2": 26,
+            "layout20-r5c4-staggered-p1.4": 27,
+            "layout20-r4c5-rect-p1.4": 29,
+            "layout20-r4c5-staggered-p1.0": 26,
+            "layout20-r4c5-staggered-p1.2": 28,
+            "layout20-r4c5-staggered-p1.4": 29
+          },
+          "n_min_fixed_S_delta_vs_20c_range": [
+            0,
+            0
+          ]
+        },
+        "fixed0v_upper_bound": {
+          "p_sheet_w_range": [
+            1.0211303850604632,
+            1.1407428994610387
+          ],
+          "p_barrel_w_range": [
+            0.7930997332956662,
+            1.0862135653669855
+          ],
+          "p_total_w_range": [
+            1.8278481066250498,
+            2.2150539431957923
+          ],
+          "barrel_budget_0p25w_pass_count": 0,
+          "barrel_budget_0p25w_pass_count_label": "0/12",
+          "barrel_budget_0p25w_pass_by_coupon": {
+            "layout20-r5c4-rect-p1.0": false,
+            "layout20-r5c4-rect-p1.2": false,
+            "layout20-r5c4-rect-p1.4": false,
+            "layout20-r4c5-rect-p1.0": false,
+            "layout20-r5c4-staggered-p1.0": false,
+            "layout20-r4c5-rect-p1.2": false,
+            "layout20-r5c4-staggered-p1.2": false,
+            "layout20-r5c4-staggered-p1.4": false,
+            "layout20-r4c5-rect-p1.4": false,
+            "layout20-r4c5-staggered-p1.0": false,
+            "layout20-r4c5-staggered-p1.2": false,
+            "layout20-r4c5-staggered-p1.4": false
+          },
+          "n_min_fixed_S_range": [
+            64,
+            87
+          ],
+          "n_min_fixed_S_by_coupon": {
+            "layout20-r5c4-rect-p1.0": 64,
+            "layout20-r5c4-rect-p1.2": 67,
+            "layout20-r5c4-rect-p1.4": 68,
+            "layout20-r4c5-rect-p1.0": 70,
+            "layout20-r5c4-staggered-p1.0": 73,
+            "layout20-r4c5-rect-p1.2": 75,
+            "layout20-r5c4-staggered-p1.2": 76,
+            "layout20-r5c4-staggered-p1.4": 75,
+            "layout20-r4c5-rect-p1.4": 79,
+            "layout20-r4c5-staggered-p1.0": 77,
+            "layout20-r4c5-staggered-p1.2": 83,
+            "layout20-r4c5-staggered-p1.4": 87
+          },
+          "barrel_ratio_over_coupled_range": [
+            2.6230955524727304,
+            3.074012657072766
+          ],
+          "total_ratio_over_coupled_range": [
+            1.269000216027164,
+            1.3341770252649592
+          ]
+        }
+      },
+      "60": {
+        "temp_c": 60.0,
+        "rho_ohm_m": 1.9950128e-08,
+        "rho_factor_vs_20c": 1.1572,
+        "coupled": {
+          "sharing_factor_S_range": [
+            1.2145300707760835,
+            1.503629244311481
+          ],
+          "geometry_factor_total_range": [
+            1.1468029474068437,
+            1.3286739132471344
+          ],
+          "geometry_factor_sheet_range": [
+            1.1307061484182144,
+            1.2870920379801023
+          ],
+          "r_sheet_eff_mohm_range": [
+            0.29746460296259836,
+            0.3386063855668207
+          ],
+          "r_barrel_eff_mohm_range": [
+            0.07594001929735135,
+            0.09401630851026875
+          ],
+          "r_total_eff_mohm_range": [
+            0.37340462225994975,
+            0.4326226940770894
+          ],
+          "p_sheet_w_range": [
+            1.3210074616647325,
+            1.5037135761572844
+          ],
+          "p_barrel_w_range": [
+            0.337241241921407,
+            0.417516046693644
+          ],
+          "p_total_w_range": [
+            1.6582487035861395,
+            1.9212296228509282
+          ],
+          "p_sheet_w_min_coupon_id": "layout20-r5c4-rect-p1.0",
+          "p_sheet_w_max_coupon_id": "layout20-r4c5-staggered-p1.4",
+          "p_barrel_w_min_coupon_id": "layout20-r5c4-rect-p1.0",
+          "p_barrel_w_max_coupon_id": "layout20-r4c5-staggered-p1.4",
+          "p_total_w_min_coupon_id": "layout20-r5c4-rect-p1.0",
+          "p_total_w_max_coupon_id": "layout20-r4c5-staggered-p1.4",
+          "barrel_budget_0p25w_pass_count": 0,
+          "barrel_budget_0p25w_pass_count_label": "0/12",
+          "barrel_budget_0p25w_pass_by_coupon": {
+            "layout20-r5c4-rect-p1.0": false,
+            "layout20-r5c4-rect-p1.2": false,
+            "layout20-r5c4-rect-p1.4": false,
+            "layout20-r4c5-rect-p1.0": false,
+            "layout20-r5c4-staggered-p1.0": false,
+            "layout20-r4c5-rect-p1.2": false,
+            "layout20-r5c4-staggered-p1.2": false,
+            "layout20-r5c4-staggered-p1.4": false,
+            "layout20-r4c5-rect-p1.4": false,
+            "layout20-r4c5-staggered-p1.0": false,
+            "layout20-r4c5-staggered-p1.2": false,
+            "layout20-r4c5-staggered-p1.4": false
+          },
+          "barrel_budget_0p25w_best_margin_w": -0.08724124192140698,
+          "barrel_budget_0p25w_worst_margin_w": -0.167516046693644,
+          "n_min_fixed_S_range": [
+            27,
+            34
+          ],
+          "n_min_fixed_S_by_coupon": {
+            "layout20-r5c4-rect-p1.0": 27,
+            "layout20-r5c4-rect-p1.2": 29,
+            "layout20-r5c4-rect-p1.4": 30,
+            "layout20-r4c5-rect-p1.0": 29,
+            "layout20-r5c4-staggered-p1.0": 28,
+            "layout20-r4c5-rect-p1.2": 31,
+            "layout20-r5c4-staggered-p1.2": 29,
+            "layout20-r5c4-staggered-p1.4": 31,
+            "layout20-r4c5-rect-p1.4": 33,
+            "layout20-r4c5-staggered-p1.0": 30,
+            "layout20-r4c5-staggered-p1.2": 32,
+            "layout20-r4c5-staggered-p1.4": 34
+          },
+          "n_min_fixed_S_delta_vs_20c_range": [
+            3,
+            5
+          ]
+        },
+        "fixed0v_upper_bound": {
+          "p_sheet_w_range": [
+            1.181652081591968,
+            1.320067683256314
+          ],
+          "p_barrel_w_range": [
+            0.9177750113697449,
+            1.2569663378426756
+          ],
+          "p_total_w_range": [
+            2.1151858289865078,
+            2.563260423066171
+          ],
+          "barrel_budget_0p25w_pass_count": 0,
+          "barrel_budget_0p25w_pass_count_label": "0/12",
+          "barrel_budget_0p25w_pass_by_coupon": {
+            "layout20-r5c4-rect-p1.0": false,
+            "layout20-r5c4-rect-p1.2": false,
+            "layout20-r5c4-rect-p1.4": false,
+            "layout20-r4c5-rect-p1.0": false,
+            "layout20-r5c4-staggered-p1.0": false,
+            "layout20-r4c5-rect-p1.2": false,
+            "layout20-r5c4-staggered-p1.2": false,
+            "layout20-r5c4-staggered-p1.4": false,
+            "layout20-r4c5-rect-p1.4": false,
+            "layout20-r4c5-staggered-p1.0": false,
+            "layout20-r4c5-staggered-p1.2": false,
+            "layout20-r4c5-staggered-p1.4": false
+          },
+          "n_min_fixed_S_range": [
+            74,
+            101
+          ],
+          "n_min_fixed_S_by_coupon": {
+            "layout20-r5c4-rect-p1.0": 74,
+            "layout20-r5c4-rect-p1.2": 78,
+            "layout20-r5c4-rect-p1.4": 79,
+            "layout20-r4c5-rect-p1.0": 81,
+            "layout20-r5c4-staggered-p1.0": 85,
+            "layout20-r4c5-rect-p1.2": 87,
+            "layout20-r5c4-staggered-p1.2": 88,
+            "layout20-r5c4-staggered-p1.4": 87,
+            "layout20-r4c5-rect-p1.4": 91,
+            "layout20-r4c5-staggered-p1.0": 89,
+            "layout20-r4c5-staggered-p1.2": 96,
+            "layout20-r4c5-staggered-p1.4": 101
+          },
+          "barrel_ratio_over_coupled_range": [
+            2.6230955524727304,
+            3.0740126570727666
+          ],
+          "total_ratio_over_coupled_range": [
+            1.269000216027164,
+            1.3341770252649592
+          ]
+        }
+      },
+      "100": {
+        "temp_c": 100.0,
+        "rho_ohm_m": 2.2660256e-08,
+        "rho_factor_vs_20c": 1.3144,
+        "coupled": {
+          "sharing_factor_S_range": [
+            1.2145300707760835,
+            1.503629244311481
+          ],
+          "geometry_factor_total_range": [
+            1.1468029474068437,
+            1.3286739132471344
+          ],
+          "geometry_factor_sheet_range": [
+            1.1307061484182144,
+            1.2870920379801023
+          ],
+          "r_sheet_eff_mohm_range": [
+            0.33787372462326243,
+            0.38460441858713196
+          ],
+          "r_barrel_eff_mohm_range": [
+            0.0862561021123735,
+            0.10678796742645803
+          ],
+          "r_total_eff_mohm_range": [
+            0.424129826735636,
+            0.49139238601359003
+          ],
+          "p_sheet_w_range": [
+            1.5004599097927105,
+            1.7079857626176416
+          ],
+          "p_barrel_w_range": [
+            0.38305382680737754,
+            0.47423357394929627
+          ],
+          "p_total_w_range": [
+            1.8835137366000878,
+            2.1822193365669373
+          ],
+          "p_sheet_w_min_coupon_id": "layout20-r5c4-rect-p1.0",
+          "p_sheet_w_max_coupon_id": "layout20-r4c5-staggered-p1.4",
+          "p_barrel_w_min_coupon_id": "layout20-r5c4-rect-p1.0",
+          "p_barrel_w_max_coupon_id": "layout20-r4c5-staggered-p1.4",
+          "p_total_w_min_coupon_id": "layout20-r5c4-rect-p1.0",
+          "p_total_w_max_coupon_id": "layout20-r4c5-staggered-p1.4",
+          "barrel_budget_0p25w_pass_count": 0,
+          "barrel_budget_0p25w_pass_count_label": "0/12",
+          "barrel_budget_0p25w_pass_by_coupon": {
+            "layout20-r5c4-rect-p1.0": false,
+            "layout20-r5c4-rect-p1.2": false,
+            "layout20-r5c4-rect-p1.4": false,
+            "layout20-r4c5-rect-p1.0": false,
+            "layout20-r5c4-staggered-p1.0": false,
+            "layout20-r4c5-rect-p1.2": false,
+            "layout20-r5c4-staggered-p1.2": false,
+            "layout20-r5c4-staggered-p1.4": false,
+            "layout20-r4c5-rect-p1.4": false,
+            "layout20-r4c5-staggered-p1.0": false,
+            "layout20-r4c5-staggered-p1.2": false,
+            "layout20-r4c5-staggered-p1.4": false
+          },
+          "barrel_budget_0p25w_best_margin_w": -0.13305382680737754,
+          "barrel_budget_0p25w_worst_margin_w": -0.22423357394929627,
+          "n_min_fixed_S_range": [
+            31,
+            38
+          ],
+          "n_min_fixed_S_by_coupon": {
+            "layout20-r5c4-rect-p1.0": 31,
+            "layout20-r5c4-rect-p1.2": 33,
+            "layout20-r5c4-rect-p1.4": 35,
+            "layout20-r4c5-rect-p1.0": 33,
+            "layout20-r5c4-staggered-p1.0": 32,
+            "layout20-r4c5-rect-p1.2": 36,
+            "layout20-r5c4-staggered-p1.2": 33,
+            "layout20-r5c4-staggered-p1.4": 35,
+            "layout20-r4c5-rect-p1.4": 38,
+            "layout20-r4c5-staggered-p1.0": 34,
+            "layout20-r4c5-staggered-p1.2": 36,
+            "layout20-r4c5-staggered-p1.4": 38
+          },
+          "n_min_fixed_S_delta_vs_20c_range": [
+            7,
+            9
+          ]
+        },
+        "fixed0v_upper_bound": {
+          "p_sheet_w_range": [
+            1.3421737781234728,
+            1.4993924670515892
+          ],
+          "p_barrel_w_range": [
+            1.0424502894438237,
+            1.4277191103183657
+          ],
+          "p_total_w_range": [
+            2.4025235513479655,
+            2.9114669029365494
+          ],
+          "barrel_budget_0p25w_pass_count": 0,
+          "barrel_budget_0p25w_pass_count_label": "0/12",
+          "barrel_budget_0p25w_pass_by_coupon": {
+            "layout20-r5c4-rect-p1.0": false,
+            "layout20-r5c4-rect-p1.2": false,
+            "layout20-r5c4-rect-p1.4": false,
+            "layout20-r4c5-rect-p1.0": false,
+            "layout20-r5c4-staggered-p1.0": false,
+            "layout20-r4c5-rect-p1.2": false,
+            "layout20-r5c4-staggered-p1.2": false,
+            "layout20-r5c4-staggered-p1.4": false,
+            "layout20-r4c5-rect-p1.4": false,
+            "layout20-r4c5-staggered-p1.0": false,
+            "layout20-r4c5-staggered-p1.2": false,
+            "layout20-r4c5-staggered-p1.4": false
+          },
+          "n_min_fixed_S_range": [
+            84,
+            115
+          ],
+          "n_min_fixed_S_by_coupon": {
+            "layout20-r5c4-rect-p1.0": 84,
+            "layout20-r5c4-rect-p1.2": 88,
+            "layout20-r5c4-rect-p1.4": 90,
+            "layout20-r4c5-rect-p1.0": 92,
+            "layout20-r5c4-staggered-p1.0": 96,
+            "layout20-r4c5-rect-p1.2": 99,
+            "layout20-r5c4-staggered-p1.2": 100,
+            "layout20-r5c4-staggered-p1.4": 99,
+            "layout20-r4c5-rect-p1.4": 104,
+            "layout20-r4c5-staggered-p1.0": 101,
+            "layout20-r4c5-staggered-p1.2": 109,
+            "layout20-r4c5-staggered-p1.4": 115
+          },
+          "barrel_ratio_over_coupled_range": [
+            2.6230955524727304,
+            3.0740126570727666
+          ],
+          "total_ratio_over_coupled_range": [
+            1.269000216027164,
+            1.3341770252649592
+          ]
+        }
+      }
+    },
+    "temperature_invariance_checks": {
+      "max_rel_residuals_20c": {
+        "sum_via_currents_equals_i_total": 4.54081217071689e-14,
+        "sharing_factor_from_via_currents": 9.087748038870792e-14,
+        "p_barrel_from_Rb_sum_I2": 1.9532285426990693e-16,
+        "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+        "p_total_equals_sheet_plus_barrel": 0.0,
+        "v_in_equals_p_total_over_i_total": 1.66006925483783e-16,
+        "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+        "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+        "fixed0v_sum_via_currents_equals_i_total": 4.1744385725905886e-14,
+        "fixed0v_sharing_factor_from_via_currents": 8.343686933696821e-14,
+        "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+        "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+        "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+        "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+        "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+      },
+      "identity_tolerance_rel": 1e-09,
+      "all_20c_identities_within_tolerance": true,
+      "max_rel_error_linear_scaling_identity": 0.0,
+      "scaling_identity_tolerance_rel": 1e-12,
+      "all_scaled_values_match_factor": true
+    },
+    "v015_crosscheck": {
+      "available": true,
+      "path": "artifacts/benchmark-001/n20_coupled_loss_summary.json",
+      "sha256": "c40c99d8c3a9d761952b35aa0566ac2831f2597a1cf7eb94b575a81d2ed6c9fa",
+      "read_only": true,
+      "all_consistent": true,
+      "comparisons_count": 180,
+      "mismatches": [],
+      "max_abs_rel_diff": 0.0,
+      "source_status": "VERIFIED_NUMERICAL_POSTPROCESS_OF_L2_DC_PROBE",
+      "source_mode": "all_12_layouts_coupled_full_summary",
+      "comparison_scope": "V0.1.5 stored 20/60 degC coupled barrel loss (60 degC scaled by rho_ratio_60c=1.1572), pass counts, fixed-S N_min and 20 degC old fixed-0 V references; V0.1.7 re-derives these from the pinned full summary and additionally reports 100 degC, sheet/total copper loss and the old fixed-0 V upper-bound reference scaled by f(T) at all three temperatures.",
+      "comparisons_passed": 180
+    }
+  },
+  "assumptions": [
+    "Uniform isothermal copper: the 2-D copper sheet and every via barrel wall are all at one common uniform temperature T; no temperature gradient, hot spot, self-heating, thermal resistance network or thermal feedback is modeled.",
+    "Temperature enters only through the linear copper resistivity model rho(T) = rho20 * (1 + alpha20 * (T - 20 degC)) with rho20 = 1.724e-8 ohm*m and alpha20 = 3.93e-3 /K (reused planarmag.analytical.conductor.copper_resistivity); geometry, mesh, dimensionless network topology and terminal/current boundary conditions are unchanged.",
+    "All copper resistances carry the same factor f(T) = rho(T)/rho20: sheet conductance scales as G(T) = G(20 degC)/f(T) and each lumped via barrel resistance scales as R_b(T) = f(T) * R_b(20 degC).",
+    "Loss-budget convention is fixed total RMS current (66.64 A via-group teaching assumption): at fixed total current the dimensionless current distribution, S and K_geom are invariant and V and P scale by f(T). Under a fixed terminal-voltage condition instead, currents and losses would scale by 1/f(T) with the same S/K invariants; that branch is not used for the 66.64 A budget.",
+    "60 degC and 100 degC values are conditional isothermal model inferences obtained from the 20 degC 0 Hz 2-D coupled FEMM solution (S, K_geom, via-current fractions reused); no FEMM/AEDT solve was run at 60/100 degC and no new physical data were generated.",
+    "Temperature T is an input parameter of the uniform isothermal model, NOT a result and NOT a prediction of actual winding temperature rise, hot-spot temperature or thermal design.",
+    "66.64 A RMS is a via-group teaching assumption (never DC output current and never a manufacturer parameter); 0.25 W is a teaching barrel-loss budget; N_min = ceil(20 * P_barrel(T) / 0.25) keeps S fixed at its N=20 value and is an order-of-magnitude teaching sensitivity, not a design rule.",
+    "Old fixed-0 V values stored in the full summary come from read-only layout_n20 references and are used only as a conservative upper-bound comparison; they are never mixed with coupled metrics or the fixed-0 V surrogate target, and scale with the same f(T) under the same all-copper isothermal assumption.",
+    "V0.1.7 is deterministic read-only post-processing of the pinned V0.1.3/V0.1.5 source summary; existing summaries, scripts and DB are not modified."
+  ],
+  "warnings": [
+    "Isothermal inference only: 60/100 degC numbers are f(T)-scaled consequences of the 20 degC 0 Hz 2-D coupled FEMM data under a uniform all-copper temperature assumption; no FEMM/AEDT solve was performed at 60/100 degC.",
+    "Temperature is an input parameter, not a predicted winding temperature: self-heating, spatial temperature gradients, hot spots, thermal resistance/network and thermal feedback are NOT modeled.",
+    "No AC or 3-D effects: skin/proximity/eddy-current, core/dielectric loss, 3-D barrel/pad geometry, contact/solder resistance and current crowding in the barrel are NOT included.",
+    "Fixed-current scaling branch: P(T) = f(T) * P(20 degC) at 66.64 A RMS. At fixed terminal voltage, currents and losses would instead scale as 1/f(T) while S/K_geom remain invariant.",
+    "Scaling invariance requires ALL copper resistances (sheet and every barrel) to share the same f(T); scaling only R_b or only sheet resistivity would change current sharing/S/K_geom and is not modeled.",
+    "66.64 A RMS is a teaching assumption, never DC output current or a manufacturer parameter; 0.25 W budget and fixed-S N_min are teaching sensitivities, not design rules.",
+    "The linear rho(T) model is an engineering approximation for normal temperature range (~0-200 degC); thermal cycling, material texture/impurity, plating voids and solder fill are not represented.",
+    "Old fixed-0 V values are a conservative upper-bound reference only and must not be mixed with coupled metrics or used as the fixed-0 V surrogate target.",
+    "Hardware status NOT_RELEASED: not fabrication-ready and not insulation-, thermal- or safety-qualified; temperature here is not a thermal design or qualification result."
+  ],
+  "limitations": [
+    "DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss, no frequency dependence, no core/dielectric loss.",
+    "2-D planar sheet only: barrel resistance is a lumped constant R_b per via; no 3-D barrel/pad/antipad geometry, via current crowding, dielectric loss or magnetic/core effects.",
+    "Uniform isothermal temperature only: no self-heating, temperature gradients, hot spots, thermal resistance network, cooling boundary conditions or thermal feedback; T is an input parameter, not an output or prediction of actual winding temperature.",
+    "Linear scaling is exact only for a linear resistor network with every copper resistance scaled by the same f(T); non-uniform temperature or partial scaling (e.g., only R_b scaled) would change current sharing/S/K_geom and is not modeled.",
+    "60/100 degC values are model inferences from the single 20 degC solution, not independent FEMM/AEDT solves and not measured data; source 20 degC coupled data are isothermal lumped-Rb L2 2-D results.",
+    "All 12 layouts use a single mesh (0.15 mm block mesh, 12 deg arc segments); mesh sensitivity exists only for the best layout (n20_mesh_sensitivity.json, coarse 0.15 mm/12 deg vs fine 0.10 mm/6 deg: S and K_geom_total change 0.011%/0.017%, all recorded metrics within 2%), not a full convergence extrapolation.",
+    "N_min = ceil(20 * P_barrel(T) / 0.25) assumes the sharing factor S stays fixed at its N=20 value when N changes; actual S varies with N and layout. Order-of-magnitude teaching sensitivity only, not a design rule.",
+    "The 66.64 A RMS via-group current and 0.25 W budget are teaching assumptions, never DC output current or a manufacturer parameter; old fixed-0 V references are upper-bound only.",
+    "Teaching coupon geometry; hardware remains NOT_RELEASED, not fabrication-ready, not insulation/thermal/safety qualified."
+  ]
+}

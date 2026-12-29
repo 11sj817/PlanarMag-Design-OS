@@ -233,3 +233,29 @@ R_total_eff = (P_sheet_FEMM + R_via_single * Σ I_k^2) / I_in^2
 - LLC FHA：`fr=1/(2π√(LrCr))`、`k=Lm/Lr`、`Zr=√(Lr/Cr)`、`R_ac=(8/π²)n²R_load`、`Q=Zr/R_ac`、`Z_series=j(ωLr−1/(ωCr))`、`Z_p=jωLm∥R_ac`、`H=Z_p/(Z_series+Z_p)`、`Vo=k_inv|H|Vin/n`（全桥 k_inv=1，半桥 1/2）；`|Zin|` 相位仅作容/感性必要判据，不是完整 ZVS/损耗/模式验证。
 - 损耗预算：`P_total=P_foil(Dowell L1)+P_core(P_v·V_core, Steinmetz L0)+P_via(DC L0)+P_bar(DC L0)`，`P_in=P_out+P_total`，`η=P_out/P_in`；所有几何/体积/电流/材料须显式输入并透传域警告；不含热、漏感、端接、气隙边缘、谐波/偏磁、3-D/均流（`sharing_factor=1` 为假设）。
 - 过孔热阻复现：Fineline 记录（d=250 µm、b=25 µm、l=1.6 mm、k=384 W/mK）→ `A=2.15984495e-8 m²`、`R_th=192.915083 K/W`（原文印刷面积 0.021588 mm² → 193.008461 K/W）；TI AN-2020（r=0.01524 cm、t=0.00175 cm、L=0.165 cm、k=400 W/mK）→ 261.156239 K/W；均仅 L0 一维理想解析，不含焊盘/扩散/对流/辐射。
+
+## 15. V0.1.7 口径：域门禁加固、低频准直流锚点、FEMM 扩展、局部窗口与 L0 瞬态/系统预算
+
+### 15.1 联合特征支持门禁（KI-14 加固）
+
+- 规则：当查询 `pattern="staggered"`（或特征 `staggered>=0.5`）且 `n_rows<=1` 时，要求训练/验证行中实际出现过 `(staggered=1, n_rows<=1)` 联合组合；否则 `joint_feature_in_domain=False`、原因码 `degenerate_staggered_joint_feature`、`in_domain=False`、`decision=OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION`、`fallback_to_real_simulation=True`；支持数据不可用时保守拒绝并标记 `joint_feature_support_unavailable`。旧 metadata（v003 无 `joint_feature_support` 字段）从训练 `params` 与 8-D 训练特征矩阵推断。
+- 重放结果（只读真实 FEMM 证据）：P1/P2 `r1_staggered` 由 in_domain=True/would_be_used=True → in_domain=False/would_be_used=False（OOD_REJECTED）；P3 2×4 rect 仍域内；TEST 4/4、VERIFY2 5/5 域覆盖保持 1.0；硬预测数值不变；模型/DB/历史评估哈希未变、未重训。仅拒绝不可靠预测，非模型物理精度提升；规则不覆盖全部可能联合组合。
+
+### 15.2 Maxwell 3D 2via 100 Hz/1 kHz 低频 EddyCurrent 锚点
+
+- 几何/网格与 V0.1.4 coarse 一致（12×3×0.035 mm 双层铜 + 2 via d=0.3 mm/25 µm/1.6 mm，1 A peak，σ=58 MS/m，mesh_max_length 0.20 mm/max 150,000 elements，2 adaptive passes）。`R_ac=2*SolidLoss/I_peak²`：100 Hz SolidLoss=0.001193494496 W → **R_ac=2.386988992 mΩ**（179,096 单元/31,085 铜 tets，Energy Error 0.028213%/Δ 0.10068%）；1 kHz SolidLoss=0.001193496311 W → 2.386992622 mΩ（差 +0.000152%）。
+- 口径：100 Hz 趋肤深度 6.6085 mm、t/δ≈0.0053，涡流/邻近物理上极小但非零；这是 EddyCurrent 准直流锚点，**不是 DC Conduction 求解或认证 R_dc**（`is_certified_rdc=false`），且单粗网格、无低频网格收敛、无端子电流/功率平衡。合理性：相对 naive 分段 2.510810 mΩ −4.932%、相对改进 ladder 2.417879 mΩ −1.278%（±5% 带内），相对 V0.1.4 100 kHz −1.214%，R_ac(100/400 kHz) ≥ 低频成立。状态 `UNVERIFIED_LIVE`，独立只读校验 `ARTIFACT_CONSISTENT` 94/94。
+
+### 15.3 FEMM 2-D AC V0.1.7 扩展（均孤立 2-D 研究 coupon）
+
+- 4 层 400 kHz：Cu 0.035/0.020/0.012 mm，最细两档总 F_R 相对变化 block −0.233%、interleaved −0.232%（逐层最大 0.241%，阈值 1.5%/2%）；空气网格 0.25→0.50 mm 最大 0.0431%；节点/单元逐档严格增长；最细 F_R block 11.1616916/interleaved 4.0069420；Dowell 400 kHz 14.5014712/4.7845654（FEMM 低 23.03%/16.25%）；0.020 mm 档与 V0.1.5 完全复现。
+- 4 层间隙（100 kHz，0.020 mm Cu/0.25 mm air）：gap 0.1/0.2/0.5/0.8 mm，F_R block 5.263904/4.978352/4.330103/3.874855（0.1→0.8 −26.388%），interleaved 1.941689/1.881176/1.750743/1.667319（−14.130%）；interleaved 降幅 63.11%→56.97%；Dowell `FoilLayer` 无 gap/pitch 参数，1-D F_R 严格与 gap 无关（block 7.100830、interleaved 2.355339），FEMM 全档更低；0.2 mm 与 v015/v016 完全复现。
+- 1 MHz 3 档网格：A(3.6×0.07) 网格 0.010/0.008/0.006 mm，最细两档 |ΔR_ac| 0.0359%；C(2.56×0.08) 0.1800%；B(10×0.5) 0.015/0.010/0.008/0.006 mm，0.0077%（均 ≤1%）；6/6 v016 重叠点完全复现；空气网格最大 0.0385%；最细 R_ac/R_dc=1.5197/1.5005/5.8656。
+- 100°C 宽频（ρ(100)=2.2660256e-8 Ω·m）：10×0.5 与 5×0.1 mm × 25/50/100/200/400/800/1000 kHz（14 主 + 2 网格噪声）：R_ac/R_dc 总体 1.0152–5.1761，随频率 12/12 严格递增；25→1000 kHz 比值增长厚箔 ×4.0004、薄箔 ×1.6234；6/6 v016 100°C 重叠点完全复现；0.015 mm 网格噪声 0.343%/0.223%。
+
+### 15.4 L0 瞬态热、系统预算与 PLECS 局部窗口口径
+
+- 一阶热模型：`C_th dT/dt = P - (T-T_amb)/R_th`；阶跃 `ΔT(t)=P R_th(1-e^{-t/τ})`，`τ=R_th C_th`；半衰期 `τ ln2`；矩形脉冲与分段恒定功率用精确指数递推 `ΔT_k=ΔT_{k−1}+(P_k R_th−ΔT_{k−1})(1−e^{−Δt_k/τ})`；过孔阵列 `1/R_eq=n_vias/R_single+Σ1/R_extra,i`。仅单节点、线性、恒物性；无内置材料/几何默认值；瞬态参数为示例合成，非实测/FEA。
+- LLC FHA 系统预算：`Vo=k_inv|H|Vin/n`；`P_total=P_foil(Dowell)+P_core(Steinmetz显式材料/温度/体积)+P_via(DC)+P_bar(DC)`；`η=P_out/(P_out+P_total)`；主示例 125 kHz/PC95 100°C/0.1 T 总损 2.573965 W、η=97.4506%，显式 1-D 热网络 `T_winding=95.114°C`、`T_core=99.949°C`；单频正弦 FHA 与实际 LLC 非正弦/中心抽头波形失配，磁芯/几何/热阻均为 illustrative，且不回代谐振腔。
+- N=20 等温温度缩放：全铜同比 `ρ(T)=ρ20 f(T)` 且固定总电流时，`G_sheet(T)=G(20)/f`、`R_b(T)=fR_b(20)`，耦合方程形式不变 → S/K/电流分配不变，`P_total(T)=f(T)P_total(20)`、`V_in(T)=f V_in(20)`；100°C 孔壁 0.3831–0.4742 W、总铜损 1.8835–2.1822 W、0/12 通过 0.25 W、N_min 31–38；T 是输入而非热预测/实测。
+- PLECS 局部窗口：`SolverOpts.TimeSpan=0.0002 s` 返回 1001 点 × 53 列，仅 0–0.2 ms 启动瞬态、未达稳态；无周期纹波、Plain 信号无名、多数恒定，未做收敛/能量/信号映射/精度验证；`UNVERIFIED_LIVE_PARTIAL_WAVEFORM`，不可外推稳态或用于损耗/热/应力/放行。

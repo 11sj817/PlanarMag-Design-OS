@@ -1,0 +1,4103 @@
+{
+  "schema_version": "1.0",
+  "study_id": "femm_ac_multilayer_mesh_400k_v017",
+  "kind": "multilevel_copper_mesh_convergence_and_air_mesh_sensitivity_femm_2d_planar_ac_multilayer_foil_400khz",
+  "status": "VERIFIED_LIVE_AC",
+  "status_meaning": {
+    "VERIFIED_LIVE_AC": "all 8 planned 400 kHz cases (3 copper levels x 2 topologies + air-mesh checks at the finest copper level) solved in real FEMM, every recorded case passed its gating post-checks, both topologies met the pre-registered copper-mesh convergence criteria (mesh refinement effective + finest-two total F_R and per-layer R_ac,k within threshold), the air-mesh one-level check stayed within threshold, raw-file cleanup completed and the temp dir does not exist, and the V0.1.5 400 kHz 0.020 mm overlap reproduced with the V0.1.5 artifact unchanged",
+    "FAILED": "real FEMM ran but at least one recorded case failed a gating post-check, a pre-registered convergence / air-mesh / reproducibility criterion was not met, the V0.1.5 artifact changed, or raw cleanup was incomplete (see errors/cases/summary)",
+    "UNVERIFIED": "FEMM/pyfemm unavailable, the session failed, or required cases were skipped/not executed; no missing numbers are claimed"
+  },
+  "api_contract": [
+    {
+      "call": "reuse scripts/run_femm_ac_multilayer_mesh_v016.py (V0.1.6) + scripts/run_femm_ac_multilayer.py (V0.1.5)",
+      "purpose": "identical 4-layer geometry, materials, circuits, boundary, solver, readout and summary logic; V0.1.7 changes only the base frequency (400 kHz), study ids and report"
+    },
+    {
+      "call": "femm.newdocument(0); femm.mi_probdef(400e3, 'millimeters', 'planar', precision, depth_mm=1000, minangle=30, acsolver=0)",
+      "purpose": "planar time-harmonic AC magnetics problem at 400 kHz"
+    },
+    {
+      "call": "mi_addmaterial('CopperAC' Cduct=58.00464 MS/m; 'AirAC' Cduct=0); mi_addcircprop('L1'..'L4', +-0.5, 1)",
+      "purpose": "linear copper at 20 degC, air/vacuum gaps, four series circuits with prescribed real peak currents"
+    },
+    {
+      "call": "mi_setblockprop('CopperAC', 0, mesh_copper_mm, 'Lk', 0, 0, 1)",
+      "purpose": "each copper foil gets the level-specific maximum element size 0.035 / 0.020 / 0.012 mm"
+    },
+    {
+      "call": "mi_setblockprop('AirAC', 0, mesh_air_mm, '<None>', 0, 0, 0)",
+      "purpose": "air block maximum element size 0.25 mm standard or 0.50 mm for the one-level air-mesh sensitivity case"
+    },
+    {
+      "call": "mi_addboundprop('A0', 0,...)+mi_setsegmentprop('A0',...)",
+      "purpose": "homogeneous Dirichlet A = 0 on the 30 mm x 20 mm air box outer boundary"
+    },
+    {
+      "call": "mi_saveas(.fem); mi_analyze(1); mi_loadsolution(); mo_getcircuitproperties('Lk')",
+      "purpose": "complex per-circuit [I, V, flux_linkage] readout, Z_k = V_k/I_k, S_k = 0.5*V_k*conj(I_k)"
+    },
+    {
+      "call": "mo_selectblock(0, y_k); mo_blockintegral(4/6/2/5/7/0)",
+      "purpose": "per-layer resistive loss (time-average W), total loss, magnetic energy, area, block current, A.J; mo_numnodes()/mo_numelements()"
+    }
+  ],
+  "metadata": {
+    "timestamps_utc": {
+      "started": "2026-12-29T02:19:46.247324+00:00",
+      "finished": "2026-12-29T02:21:55.527391+00:00",
+      "elapsed_s": 129.2800586000085
+    },
+    "solver": {
+      "name": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)",
+      "interface": "pyfemm mi_*/mo_* API inside one planarmag.solvers.femm.adapter.FemmSession (built-in cross-process lock + ASCII staging)",
+      "femm_environment": {
+        "available": true,
+        "python_module": "D:\\DevTools\\Python313\\Lib\\site-packages\\femm\\__init__.py",
+        "pyfemm_version": "0.1.4"
+      },
+      "pyfemm_version": "0.1.4",
+      "tier_tag": "L2_FEMM_2D_AC_MULTILAYER_MESH_400K_PROBE",
+      "model_scope": "2-D planar time-harmonic magnetics with eddy currents at 400 kHz; four isolated solid copper foils in four independent series circuits; copper-mesh levels and one air-mesh coarsening step"
+    },
+    "reused_from": {
+      "v015_script": "scripts/run_femm_ac_multilayer.py",
+      "v015_script_sha256": "31fdab65adf580d379eb86351b0923b4c4075bef7f4b7a86d89efb9eb45bc964",
+      "v016_script": "scripts/run_femm_ac_multilayer_mesh_v016.py",
+      "v016_script_sha256": "07e2c195d7a0ac382751f5c21cf8453b1b691eee878b8623b9c4ebeb189e4c68",
+      "v017_script": "scripts/run_femm_ac_multilayer_mesh_400k_v017.py",
+      "v017_script_sha256": "20b7b083141913ef428ca50951b2c2692749cce9bf6deab2a0d59ba73a0f2b9f",
+      "note": "V0.1.7 imports the V0.1.6 script by path (which imports V0.1.5 by path) and calls its simulate_multilayer_case/cfg_for_entry/build_v016_case_record/summarize_study unchanged; only the base frequency (400 kHz), study ids and report are new"
+    },
+    "model": {
+      "settings": {
+        "base_v015_settings": {
+          "width_mm": 10.0,
+          "thickness_mm": 0.5,
+          "layer_gap_mm": 0.2,
+          "n_layers": 4,
+          "stack_height_mm": 2.6,
+          "layer_pitch_mm": 0.7,
+          "box_half_x_mm": 15.0,
+          "box_half_y_mm": 10.0,
+          "box_size_mm": [
+            30.0,
+            20.0
+          ],
+          "depth_m": 1.0,
+          "depth_mm": 1000.0,
+          "current_per_layer_peak_a": 0.5,
+          "rho_ohm_m": 1.724e-08,
+          "temperature_c": 20.0,
+          "mu_r": 1.0,
+          "mesh_copper_mm": 0.02,
+          "mesh_copper_coarse_mm": 0.035,
+          "mesh_air_mm": 0.25,
+          "frequencies_khz": [
+            400.0
+          ],
+          "primary_frequency_khz": 400.0,
+          "time_budget_s": 240.0,
+          "precision": 1e-09,
+          "min_angle_deg": 30.0,
+          "acsolver": 0
+        },
+        "mesh_copper_levels_mm": [
+          0.035,
+          0.02,
+          0.012
+        ],
+        "mesh_copper_levels_order": "coarse -> fine (strictly decreasing maximum copper block element size)",
+        "air_mesh_standard_mm": 0.25,
+        "air_mesh_coarse_mm": 0.5,
+        "air_mesh_check_copper_level_mm": 0.012,
+        "frequencies_khz": [
+          400.0
+        ],
+        "primary_frequency_khz": 400.0,
+        "include_400khz": false,
+        "convergence_tol_rel": 0.015,
+        "per_layer_tol_rel": 0.02,
+        "air_mesh_tol_rel": 0.015,
+        "air_per_layer_tol_rel": 0.02,
+        "case_time_budget_s": 285.0,
+        "threshold_note": "thresholds are pre-registered constants chosen before inspecting V0.1.6 results: total F_R 1.5% (in the 1-2% pre-registered band), per-layer R_ac,k 2%, air mesh total F_R 1.5%, air mesh per-layer 2%"
+      },
+      "frequency_khz": 400.0,
+      "skin_depth_reference": {
+        "frequency_hz": 400000.0,
+        "skin_depth_m": 0.00010448615954977911,
+        "skin_depth_um": 104.48615954977912,
+        "penetration_ratio_delta": 4.785322784897563,
+        "elements_per_skin_depth_by_copper_mesh_mm": {
+          "0.035": 2.9853188442794028,
+          "0.02": 5.224307977488955,
+          "0.012": 8.707179962481591
+        }
+      },
+      "mesh_choice_note": "400 kHz copper skin depth delta = sqrt(rho/(pi*f*mu0*mu_r)) ~= 104.5 um; copper mesh levels 0.035 / 0.020 / 0.012 mm give ~t/3, ~t/5, ~t/9 elements per foil thickness (~3.0 / 5.2 / 8.7 elements per delta); 0.020 mm matches the V0.1.5 400 kHz fine-mesh reference case",
+      "geometry": {
+        "foil_width_x_mm": 10.0,
+        "foil_thickness_y_mm": 0.5,
+        "layer_gap_y_mm": 0.2,
+        "n_layers": 4,
+        "stack_height_mm": 2.6,
+        "layer_centers_y_mm_bottom_to_top": [
+          -1.0499999999999998,
+          -0.35,
+          0.35,
+          1.0499999999999998
+        ],
+        "air_box_half_x_mm": 15.0,
+        "air_box_half_y_mm": 10.0,
+        "air_box_size_mm": [
+          30.0,
+          20.0
+        ],
+        "depth_m": 1.0,
+        "outer_boundary": "A = 0 on all four box sides (Prescribed A, A0=0)"
+      },
+      "material": {
+        "copper": {
+          "rho_ohm_m": 1.724e-08,
+          "sigma_s_per_m": 58004640.37122969,
+          "sigma_ms_per_m": 58.00464037122969,
+          "mu_r": 1.0,
+          "temperature_c": 20.0,
+          "note": "copper rho fixed at the 20 degC constant; FEMM Cduct is passed in MS/m"
+        },
+        "gaps_and_air": {
+          "relative_permeability": 1.0,
+          "conductivity_s_per_m": 0.0,
+          "note": "vacuum/air spacers, no dielectric or core material"
+        }
+      },
+      "circuits": {
+        "names_bottom_to_top": [
+          "L1",
+          "L2",
+          "L3",
+          "L4"
+        ],
+        "connection": "each layer is an independent series circuit (circuittype=1), turns=1, prescribed real peak current",
+        "sign_patterns_bottom_to_top": {
+          "block": [
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "interleaved": [
+            1,
+            -1,
+            1,
+            -1
+          ]
+        },
+        "current_distribution": "4 layers bottom-to-top L1..L4; each layer is an independent series circuit (circuittype=1, turns=1) carrying a prescribed real peak current. block: [+0.5, +0.5, -0.5, -0.5] A peak; interleaved: [+0.5, -0.5, +0.5, -0.5] A peak. Positive layers total +1.0 A peak, negative layers total -1.0 A peak, net ampere-turn sum = 0; sum |I_k| = 2.0 A, sum I_k^2 = 1.0 A^2. Scaling all currents by a constant scales losses by its square and leaves F_R unchanged (linear model).",
+        "total_resistance_and_dc_reference": "R_dc_layer = rho*depth/(w*t); with all four |I_set,k| equal, total series-equivalent R_dc_total = 4*R_dc_layer, per-layer R_ac,k = P_block,k/(0.5*I_set,k^2), R_ac_total = sum_k R_ac,k, F_R,total = R_ac_total/R_dc_total = P_total_block/P_dc with P_dc = 0.5*sum_k(I_set,k^2)*R_dc_layer = 0.5*R_dc_layer. Per-layer terminal impedance Z_k = V_k/I_k (complex) is reported separately; per-layer terminal real power 0.5*Re(V_k*conj(I_k)) may differ from layer-k Joule loss because mutual fields transfer real power between layers, but the sum over all circuits must equal total block loss.",
+        "complex_vi_definition": "Per layer k: complex_VI are the FEMM circuit readings V_k (voltage_femm) and I_k (current_femm), peak-phasor convention, Z_k = V_k/I_k. Total complex power S_total = sum_k 0.5*V_k*conj(I_k) = P_total + j*Q_total (total_complex_power_va). The equivalent total complex impedance referenced to one layer current magnitude I_peak = 0.5 A is Z_eq,total = 2*S_total/I_peak^2 = sum_k V_k*conj(I_k)/I_peak^2; its real part equals R_ac_total (within the power-identity residual) and its imaginary part is the total equivalent reactance. sum_complex_voltage_v and sum_complex_current_a are plain phasor sums over the four layers.",
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "p_dc_total_w": 0.0017239999999999998
+      },
+      "solver_settings": {
+        "precision": 1e-09,
+        "min_angle_deg": 30.0,
+        "acsolver": 0,
+        "units": "millimeters",
+        "problem_type": "planar",
+        "frequency_domain": "single-frequency time-harmonic (eddy currents in copper) at 400 kHz"
+      },
+      "convergence_criteria": {
+        "convergence_tol_rel_total_f_r": 0.015,
+        "per_layer_tol_rel_r_ac_k": 0.02,
+        "air_mesh_tol_rel_total_f_r": 0.015,
+        "air_per_layer_tol_rel_r_ac_k": 0.02,
+        "convergence_rule": "converged = all planned copper levels recorded and matching the plan && every recorded level solved && every per-level gating check passed && levels_valid >= 3 && nodes and elements both strictly increase at every adjacent coarse->fine copper level (mesh_refinement_effective) && |F_R_total(finest) - F_R_total(second_finest)| / F_R_total(finest) <= convergence_tol_rel && max_k |R_ac,k(finest) - R_ac,k(second_finest)| / R_ac,k(finest) <= per_layer_tol_rel. R_dc_total = 4*R_dc_layer is analytic and fixed, so R_ac_total/R_dc_total == F_R_total and their relative changes are identical by construction.",
+        "air_mesh_rule": "air_mesh_within_threshold = at the finest copper level (same copper mesh, frequency and topology), coarsening the air block mesh from mesh_air_standard_mm to mesh_air_coarse_mm gives |F_R_total(coarse_air) - F_R_total(standard_air)| / F_R_total(standard_air) <= air_mesh_tol_rel AND max_k |R_ac,k(coarse_air) - R_ac,k(standard_air)| / R_ac,k(standard_air) <= air_per_layer_tol_rel; both solves must be solved and pass their gating checks.",
+        "rel_change_conventions": "copper finest-two signed change = (X(finest) - X(second_finest)) / X(finest); air-mesh signed change = (X(coarse air 0.50 mm) - X(standard air 0.25 mm)) / X(standard air 0.25 mm). R_ac total series-equivalent = sum_k P_block,k/(0.5*I_set,k^2); F_R_total = R_ac_total/(4*R_dc_layer). Per-layer R_ac/R_dc = R_ac,k/R_dc_layer = F_R,k.",
+        "preregistered": true,
+        "note": "thresholds are pre-registered constants in the V0.1.7 script/JSON before inspecting V0.1.7 results: total F_R 1.5%, per-layer R_ac,k 2%, air-mesh total F_R 1.5%, air-mesh per-layer 2%"
+      }
+    },
+    "grid": {
+      "planned_case_ids": [
+        "block_t0p5mm_f400khz_cu0p035_a0p25",
+        "interleaved_t0p5mm_f400khz_cu0p035_a0p25",
+        "block_t0p5mm_f400khz_cu0p02_a0p25",
+        "interleaved_t0p5mm_f400khz_cu0p02_a0p25",
+        "block_t0p5mm_f400khz_cu0p012_a0p25",
+        "interleaved_t0p5mm_f400khz_cu0p012_a0p25",
+        "block_t0p5mm_f400khz_cu0p012_a0p5",
+        "interleaved_t0p5mm_f400khz_cu0p012_a0p5"
+      ],
+      "required_case_ids": [
+        "block_t0p5mm_f400khz_cu0p035_a0p25",
+        "interleaved_t0p5mm_f400khz_cu0p035_a0p25",
+        "block_t0p5mm_f400khz_cu0p02_a0p25",
+        "interleaved_t0p5mm_f400khz_cu0p02_a0p25",
+        "block_t0p5mm_f400khz_cu0p012_a0p25",
+        "interleaved_t0p5mm_f400khz_cu0p012_a0p25",
+        "block_t0p5mm_f400khz_cu0p012_a0p5",
+        "interleaved_t0p5mm_f400khz_cu0p012_a0p5"
+      ],
+      "optional_case_ids": [],
+      "copper_level_case_ids": [
+        "block_t0p5mm_f400khz_cu0p035_a0p25",
+        "interleaved_t0p5mm_f400khz_cu0p035_a0p25",
+        "block_t0p5mm_f400khz_cu0p02_a0p25",
+        "interleaved_t0p5mm_f400khz_cu0p02_a0p25",
+        "block_t0p5mm_f400khz_cu0p012_a0p25",
+        "interleaved_t0p5mm_f400khz_cu0p012_a0p25"
+      ],
+      "air_mesh_check_case_ids": [
+        "block_t0p5mm_f400khz_cu0p012_a0p5",
+        "interleaved_t0p5mm_f400khz_cu0p012_a0p5"
+      ],
+      "frequencies_khz": [
+        400.0
+      ],
+      "copper_mesh_levels_mm": [
+        0.035,
+        0.02,
+        0.012
+      ],
+      "mesh_air_standard_mm": 0.25,
+      "mesh_air_coarse_mm": 0.5,
+      "air_mesh_check_copper_level_mm": 0.012,
+      "case_time_budget_s": 285.0,
+      "time_budget_scope": "case-phase elapsed time inside the FEMM session; FEMM lock wait (session_enter_s) is recorded separately and excluded from the case box",
+      "executed_case_ids": [
+        "block_t0p5mm_f400khz_cu0p035_a0p25",
+        "interleaved_t0p5mm_f400khz_cu0p035_a0p25",
+        "block_t0p5mm_f400khz_cu0p02_a0p25",
+        "interleaved_t0p5mm_f400khz_cu0p02_a0p25",
+        "block_t0p5mm_f400khz_cu0p012_a0p25",
+        "interleaved_t0p5mm_f400khz_cu0p012_a0p25",
+        "block_t0p5mm_f400khz_cu0p012_a0p5",
+        "interleaved_t0p5mm_f400khz_cu0p012_a0p5"
+      ],
+      "skipped_cases": [],
+      "selection": "full requested 8-case plan executed",
+      "reduced_due_to_time_budget": false,
+      "plan_order": "400 kHz copper mesh levels coarse->fine (block, interleaved per level), then air-mesh check cases (0.50 mm) for both topologies at the finest copper level 0.012 mm"
+    },
+    "dowell_1d_reference": {
+      "block@400khz": {
+        "method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+        "topology": "block",
+        "frequency_hz": 400000.0,
+        "thickness_mm": 0.5,
+        "width_mm": 10.0,
+        "current_peak_per_layer_a": 0.5,
+        "current_rms_per_layer_a": 0.35355339059327373,
+        "current_signs_bottom_to_top": [
+          1,
+          1,
+          -1,
+          -1
+        ],
+        "current_mapping": "FoilLayer.current_rms_a = sign_k * I_peak/sqrt(2) = sign_k * 0.5/sqrt(2) A (0.353553 A RMS per layer); same bottom-to-top sign pattern as FEMM, rho = 1.724e-8 ohm*m, mu_r = 1. So total DC loss sum_k I_rms^2*R_dc_layer_per_m*depth equals FEMM 0.5*sum_k I_peak^2*R_dc_layer, and both F_R,total are P_ac/P_dc for the same current distribution.",
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "total_p_dc_w_per_m": 0.0017239999999999996,
+        "total_p_ac_w_per_m": 0.025000536317647475,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.025000536317647475,
+        "f_r_total": 14.501471181930093,
+        "r_ac_total_series_equiv_ohm": 0.20000429054117982,
+        "layers": [
+          {
+            "layer_id": "L1",
+            "i_rms_a": 0.35355339059327373,
+            "h_bottom_a_per_m": 0.0,
+            "h_top_a_per_m": 35.35533905932737,
+            "p_dc_w_per_m": 0.0004309999999999999,
+            "p_ac_w_per_m": 0.0020621476830934857,
+            "f_r": 4.784565390008089
+          },
+          {
+            "layer_id": "L2",
+            "i_rms_a": 0.35355339059327373,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 70.71067811865474,
+            "p_dc_w_per_m": 0.0004309999999999999,
+            "p_ac_w_per_m": 0.01043812047573025,
+            "f_r": 24.218376973852095
+          },
+          {
+            "layer_id": "L3",
+            "i_rms_a": -0.35355339059327373,
+            "h_bottom_a_per_m": 70.71067811865474,
+            "h_top_a_per_m": 35.35533905932737,
+            "p_dc_w_per_m": 0.0004309999999999999,
+            "p_ac_w_per_m": 0.01043812047573025,
+            "f_r": 24.218376973852095
+          },
+          {
+            "layer_id": "L4",
+            "i_rms_a": -0.35355339059327373,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 0.0,
+            "p_dc_w_per_m": 0.0004309999999999999,
+            "p_ac_w_per_m": 0.0020621476830934857,
+            "f_r": 4.784565390008089
+          }
+        ],
+        "limitations": "Dowell 1-D foil approximation (Dowell 1966, Proc. IEE 113(8):1387-1394): infinite-width foil, sinusoidal steady state, tangential field, uniform material; excludes ends, vias/terminations, fringing, 3-D effects and core loss."
+      },
+      "interleaved@400khz": {
+        "method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+        "topology": "interleaved",
+        "frequency_hz": 400000.0,
+        "thickness_mm": 0.5,
+        "width_mm": 10.0,
+        "current_peak_per_layer_a": 0.5,
+        "current_rms_per_layer_a": 0.35355339059327373,
+        "current_signs_bottom_to_top": [
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "current_mapping": "FoilLayer.current_rms_a = sign_k * I_peak/sqrt(2) = sign_k * 0.5/sqrt(2) A (0.353553 A RMS per layer); same bottom-to-top sign pattern as FEMM, rho = 1.724e-8 ohm*m, mu_r = 1. So total DC loss sum_k I_rms^2*R_dc_layer_per_m*depth equals FEMM 0.5*sum_k I_peak^2*R_dc_layer, and both F_R,total are P_ac/P_dc for the same current distribution.",
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "total_p_dc_w_per_m": 0.0017239999999999996,
+        "total_p_ac_w_per_m": 0.008248590732373943,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.008248590732373943,
+        "f_r_total": 4.784565390008089,
+        "r_ac_total_series_equiv_ohm": 0.06598872585899156,
+        "layers": [
+          {
+            "layer_id": "L1",
+            "i_rms_a": 0.35355339059327373,
+            "h_bottom_a_per_m": 0.0,
+            "h_top_a_per_m": 35.35533905932737,
+            "p_dc_w_per_m": 0.0004309999999999999,
+            "p_ac_w_per_m": 0.0020621476830934857,
+            "f_r": 4.784565390008089
+          },
+          {
+            "layer_id": "L2",
+            "i_rms_a": -0.35355339059327373,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 0.0,
+            "p_dc_w_per_m": 0.0004309999999999999,
+            "p_ac_w_per_m": 0.0020621476830934857,
+            "f_r": 4.784565390008089
+          },
+          {
+            "layer_id": "L3",
+            "i_rms_a": 0.35355339059327373,
+            "h_bottom_a_per_m": 0.0,
+            "h_top_a_per_m": 35.35533905932737,
+            "p_dc_w_per_m": 0.0004309999999999999,
+            "p_ac_w_per_m": 0.0020621476830934857,
+            "f_r": 4.784565390008089
+          },
+          {
+            "layer_id": "L4",
+            "i_rms_a": -0.35355339059327373,
+            "h_bottom_a_per_m": 35.35533905932737,
+            "h_top_a_per_m": 0.0,
+            "p_dc_w_per_m": 0.0004309999999999999,
+            "p_ac_w_per_m": 0.0020621476830934857,
+            "f_r": 4.784565390008089
+          }
+        ],
+        "limitations": "Dowell 1-D foil approximation (Dowell 1966, Proc. IEE 113(8):1387-1394): infinite-width foil, sinusoidal steady state, tangential field, uniform material; excludes ends, vias/terminations, fringing, 3-D effects and core loss."
+      }
+    },
+    "comparison_definitions": {
+      "current_distribution": "4 layers bottom-to-top L1..L4; each layer is an independent series circuit (circuittype=1, turns=1) carrying a prescribed real peak current. block: [+0.5, +0.5, -0.5, -0.5] A peak; interleaved: [+0.5, -0.5, +0.5, -0.5] A peak. Positive layers total +1.0 A peak, negative layers total -1.0 A peak, net ampere-turn sum = 0; sum |I_k| = 2.0 A, sum I_k^2 = 1.0 A^2. Scaling all currents by a constant scales losses by its square and leaves F_R unchanged (linear model).",
+      "total_resistance_and_dc_reference": "R_dc_layer = rho*depth/(w*t); with all four |I_set,k| equal, total series-equivalent R_dc_total = 4*R_dc_layer, per-layer R_ac,k = P_block,k/(0.5*I_set,k^2), R_ac_total = sum_k R_ac,k, F_R,total = R_ac_total/R_dc_total = P_total_block/P_dc with P_dc = 0.5*sum_k(I_set,k^2)*R_dc_layer = 0.5*R_dc_layer. Per-layer terminal impedance Z_k = V_k/I_k (complex) is reported separately; per-layer terminal real power 0.5*Re(V_k*conj(I_k)) may differ from layer-k Joule loss because mutual fields transfer real power between layers, but the sum over all circuits must equal total block loss.",
+      "dowell_current_mapping": "FoilLayer.current_rms_a = sign_k * I_peak/sqrt(2) = sign_k * 0.5/sqrt(2) A (0.353553 A RMS per layer); same bottom-to-top sign pattern as FEMM, rho = 1.724e-8 ohm*m, mu_r = 1. So total DC loss sum_k I_rms^2*R_dc_layer_per_m*depth equals FEMM 0.5*sum_k I_peak^2*R_dc_layer, and both F_R,total are P_ac/P_dc for the same current distribution.",
+      "complex_vi_definition": "Per layer k: complex_VI are the FEMM circuit readings V_k (voltage_femm) and I_k (current_femm), peak-phasor convention, Z_k = V_k/I_k. Total complex power S_total = sum_k 0.5*V_k*conj(I_k) = P_total + j*Q_total (total_complex_power_va). The equivalent total complex impedance referenced to one layer current magnitude I_peak = 0.5 A is Z_eq,total = 2*S_total/I_peak^2 = sum_k V_k*conj(I_k)/I_peak^2; its real part equals R_ac_total (within the power-identity residual) and its imaginary part is the total equivalent reactance. sum_complex_voltage_v and sum_complex_current_a are plain phasor sums over the four layers.",
+      "rel_change_conventions": "copper finest-two signed change = (X(finest) - X(second_finest)) / X(finest); air-mesh signed change = (X(coarse air 0.50 mm) - X(standard air 0.25 mm)) / X(standard air 0.25 mm). R_ac total series-equivalent = sum_k P_block,k/(0.5*I_set,k^2); F_R_total = R_ac_total/(4*R_dc_layer). Per-layer R_ac/R_dc = R_ac,k/R_dc_layer = F_R,k."
+    },
+    "v015_reproducibility": {
+      "available": true,
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_scan_v015.json",
+      "read_only": true,
+      "sha256_before": "424c9586b2006483b22b451c940a9db00d2324e3b389b6a7eb068fdad27d2972",
+      "sha256_after": "424c9586b2006483b22b451c940a9db00d2324e3b389b6a7eb068fdad27d2972",
+      "unchanged": true,
+      "tolerance_rel": 0.001,
+      "overlap_pairs": [
+        {
+          "v016_case_id": "block_t0p5mm_f400khz_cu0p02_a0p25",
+          "v015_case_id": "block_t0p5mm_f400khz_fine",
+          "topology": "block",
+          "frequency_khz": 400.0,
+          "mesh_copper_mm": 0.02,
+          "mesh_air_mm": 0.25,
+          "v016_f_r_total": 11.187665268255065,
+          "v015_f_r_total": 11.187665268255065,
+          "rel_diff_f_r_total": 0.0,
+          "rel_diff_r_ac_total": 0.0,
+          "rel_diff_p_total": 0.0,
+          "per_layer_rel_diff_r_ac": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_abs_per_layer_rel_diff_r_ac": 0.0,
+          "v016_nodes": 76344,
+          "v015_nodes": 76344,
+          "nodes_equal": true,
+          "v016_elements": 152289,
+          "v015_elements": 152289,
+          "elements_equal": true
+        },
+        {
+          "v016_case_id": "interleaved_t0p5mm_f400khz_cu0p02_a0p25",
+          "v015_case_id": "interleaved_t0p5mm_f400khz_fine",
+          "topology": "interleaved",
+          "frequency_khz": 400.0,
+          "mesh_copper_mm": 0.02,
+          "mesh_air_mm": 0.25,
+          "v016_f_r_total": 4.016251529764787,
+          "v015_f_r_total": 4.016251529764787,
+          "rel_diff_f_r_total": 0.0,
+          "rel_diff_r_ac_total": 0.0,
+          "rel_diff_p_total": 0.0,
+          "per_layer_rel_diff_r_ac": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_abs_per_layer_rel_diff_r_ac": 0.0,
+          "v016_nodes": 76344,
+          "v015_nodes": 76344,
+          "nodes_equal": true,
+          "v016_elements": 152289,
+          "v015_elements": 152289,
+          "elements_equal": true
+        }
+      ],
+      "overlap_count": 2,
+      "max_abs_rel_diff": 0.0,
+      "all_nodes_elements_equal": true,
+      "all_overlap_matched": true,
+      "within_tolerance": true,
+      "note": "sanity check: V0.1.7 cases overlapping V0.1.5 (block/interleaved at 400 kHz, copper 0.020 mm, air 0.25 mm) should reproduce the delivered V0.1.5 400 kHz fine-mesh numbers and mesh counts; the V0.1.5 artifact is opened read-only and its SHA-256 is compared before/after the run"
+    },
+    "timings_s": {
+      "session_enter_s": 1.2362259000074118,
+      "cases_phase_s": 127.29543150006793,
+      "total_s": 129.28003600006923
+    }
+  },
+  "cases": [
+    {
+      "case_id": "block_t0p5mm_f400khz_cu0p035_a0p25",
+      "topology": "block",
+      "role": "copper_mesh_level",
+      "required": true,
+      "thickness_mm": 0.5,
+      "frequency_khz": 400.0,
+      "frequency_hz": 400000.0,
+      "mesh_tag": "cu0p035_a0p25_copper_level",
+      "mesh_copper_mm": 0.035,
+      "mesh_air_mm": 0.25,
+      "depth_m": 1.0,
+      "solved": true,
+      "femm_problem_info": [
+        0,
+        400000,
+        1,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 33252,
+        "elements": 66104
+      },
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 4.785322784897563,
+      "layer_centers_mm": [
+        -1.0499999999999998,
+        -0.35,
+        0.35,
+        1.0499999999999998
+      ],
+      "current_distribution_set_peak_a": [
+        0.5,
+        0.5,
+        -0.5,
+        -0.5
+      ],
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "layers": [
+        {
+          "layer_index": 1,
+          "circuit_name": "L1",
+          "y_center_mm": -1.0499999999999998,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.02520537309305879,
+            "im": 0.08188670843684798
+          },
+          "flux_linkage": {
+            "re": 3.258168605102127e-08,
+            "im": -7.474788318748268e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.05041074618611758,
+            "im": 0.16377341687369595,
+            "magnitude": 0.1713562820719642,
+            "phase_deg": 72.89122277769435
+          },
+          "terminal_real_power_w": 0.006301343273264697,
+          "terminal_reactive_power_var": 0.020471677109211994,
+          "block_resistive_loss_w": 0.001604795262139066,
+          "block_total_loss_w": 0.001604795262139066,
+          "block_copper_area_m2": 4.999999999999996e-06,
+          "block_current": {
+            "re": 0.4999999999893421,
+            "im": 7.015445478231533e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.012838362097112529,
+          "f_r_from_loss": 3.7234228819931934,
+          "x_terminal_ohm": 0.16377341687369595
+        },
+        {
+          "layer_index": 2,
+          "circuit_name": "L2",
+          "y_center_mm": -0.35,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.01361374829879749,
+            "im": 0.04250123827496974
+          },
+          "flux_linkage": {
+            "re": 1.691070539772084e-08,
+            "im": 7.477861479849513e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.02722749659759498,
+            "im": 0.08500247654993948,
+            "magnitude": 0.08925669493430202,
+            "phase_deg": 72.23900198344232
+          },
+          "terminal_real_power_w": 0.0034034370746993726,
+          "terminal_reactive_power_var": 0.010625309568742435,
+          "block_resistive_loss_w": 0.00810191601371145,
+          "block_total_loss_w": 0.00810191601371145,
+          "block_copper_area_m2": 5.000000000000015e-06,
+          "block_current": {
+            "re": 0.5000000000215055,
+            "im": 4.396075869864471e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.0648153281096916,
+          "f_r_from_loss": 18.797948987729583,
+          "x_terminal_ohm": 0.08500247654993948
+        },
+        {
+          "layer_index": 3,
+          "circuit_name": "L3",
+          "y_center_mm": 0.35,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.01361326904824227,
+            "im": -0.04250252161786301
+          },
+          "flux_linkage": {
+            "re": -1.691121602113498e-08,
+            "im": -7.470542158375675e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.02722653809648454,
+            "im": 0.08500504323572602,
+            "magnitude": 0.08925884691293616,
+            "phase_deg": 72.2400905122997
+          },
+          "terminal_real_power_w": 0.0034033172620605676,
+          "terminal_reactive_power_var": 0.010625630404465753,
+          "block_resistive_loss_w": 0.008097197337347322,
+          "block_total_loss_w": 0.008097197337347322,
+          "block_copper_area_m2": 4.999999999999989e-06,
+          "block_current": {
+            "re": -0.4999999999762199,
+            "im": -1.332367862550256e-10
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.06477757869877858,
+          "f_r_from_loss": 18.787000782708407,
+          "x_terminal_ohm": 0.08500504323572602
+        },
+        {
+          "layer_index": 4,
+          "circuit_name": "L4",
+          "y_center_mm": 1.0499999999999998,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.02520442745263652,
+            "im": -0.08188505115414217
+          },
+          "flux_linkage": {
+            "re": -3.258102664854482e-08,
+            "im": 7.47361531612539e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.05040885490527304,
+            "im": 0.16377010230828434,
+            "magnitude": 0.17135255779511083,
+            "phase_deg": 72.8915011392777
+          },
+          "terminal_real_power_w": 0.00630110686315913,
+          "terminal_reactive_power_var": 0.020471262788535543,
+          "block_resistive_loss_w": 0.001605295856451428,
+          "block_total_loss_w": 0.001605295856451428,
+          "block_copper_area_m2": 4.999999999999988e-06,
+          "block_current": {
+            "re": -0.5000000000184616,
+            "im": 3.019166955288075e-10
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.012842366851611425,
+          "f_r_from_loss": 3.7245843537156107,
+          "x_terminal_ohm": 0.16377010230828434
+        }
+      ],
+      "totals": {
+        "p_dc_w": 0.0017239999999999998,
+        "p_total_block_loss_w": 0.019409204469649267,
+        "p_total_terminal_w": 0.01940920447318377,
+        "q_total_terminal_var": 0.062193879870955725,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "r_ac_total_series_equiv_ohm": 0.15527363575719413,
+        "f_r_total": 11.258239251536699,
+        "sum_current_a": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "sum_block_current_a": {
+          "re": 1.6166068483869367e-11,
+          "im": 2.82795122754742e-10
+        },
+        "current_rms_set_a": [
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373
+        ],
+        "sum_complex_voltage_v": {
+          "re": 1.424890977493043e-06,
+          "im": 3.739398125313098e-07
+        },
+        "sum_complex_current_a_check": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "total_complex_power_va": {
+          "re": 0.01940920447318377,
+          "im": 0.06219387987095573
+        },
+        "z_equivalent_total_ohm": {
+          "re": 0.15527363578547015,
+          "im": 0.49755103896764585,
+          "magnitude": 0.5212167863258269,
+          "phase_deg": 72.66812083944667
+        }
+      },
+      "dowell_1d": {
+        "method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+        "current_rms_per_layer_a": 0.35355339059327373,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.025000536317647475,
+        "f_r_total": 14.501471181930093,
+        "r_ac_total_series_equiv_ohm": 0.20000429054117982,
+        "per_layer_f_r": [
+          4.784565390008089,
+          24.218376973852095,
+          24.218376973852095,
+          4.784565390008089
+        ],
+        "per_layer_p_ac_w": [
+          0.0020621476830934857,
+          0.01043812047573025,
+          0.01043812047573025,
+          0.0020621476830934857
+        ],
+        "per_layer_h_bottom_a_per_m": [
+          0.0,
+          35.35533905932737,
+          70.71067811865474,
+          35.35533905932737
+        ],
+        "per_layer_h_top_a_per_m": [
+          35.35533905932737,
+          70.71067811865474,
+          35.35533905932737,
+          0.0
+        ],
+        "r_ac_over_femm_r_ac_total": 1.2880763019804102
+      },
+      "checks": {
+        "finite": true,
+        "current_ok": true,
+        "net_ampturn_ok": true,
+        "block_current_ok": true,
+        "net_block_current_ok": true,
+        "power_identity_total_ok": true,
+        "per_layer_nonnegative_ok": true,
+        "f_r_ge_one_ok": true,
+        "kcl_limit": 1e-05,
+        "block_kcl_limit": 1e-05,
+        "power_limit": 1e-05,
+        "fr_ge_one_tol": 1e-06,
+        "passed": true,
+        "current_residual_rel": 0.0,
+        "net_ampturn_residual_rel": 0.0,
+        "block_current_residual_rel": 6.049612233649084e-10,
+        "net_block_current_residual_rel": 1.41628407482481e-10,
+        "power_identity_total_rel": 1.821044523815003e-10,
+        "block_resistive_loss_total_w": 0.019409204469649267,
+        "expected_power_from_circuits_w": 0.01940920447318377,
+        "max_per_layer_terminal_vs_loss_rel": 2.926571458632986,
+        "per_layer_terminal_vs_loss_rel": [
+          2.926571458632986,
+          0.5799219506917261,
+          0.5796919452162557,
+          2.9251997305269217
+        ],
+        "terminal_vs_loss_note": "diagnostic only: with several current-driven conductors the terminal real power of one layer need not equal its own Joule loss (mutual-field power transfer); the sum over all circuits equals total block loss"
+      },
+      "raw_files": [
+        {
+          "name": "block_t0p5mm_f400khz_cu0p035_a0p25.ans",
+          "bytes": 4989784,
+          "sha256": "f62fb644fd9e6fe8b5b848ca94e2d62ffb88de5343f6b79dcde991fd7774b6f1",
+          "deleted": true
+        },
+        {
+          "name": "block_t0p5mm_f400khz_cu0p035_a0p25.fem",
+          "bytes": 3061,
+          "sha256": "c40d26cadcaa8508d74d64b856c63d9f474d1074f32c0efc8042d0809417088f",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.44965059985406697,
+        "solve": 9.769290999975055,
+        "total": 14.506751199951395
+      },
+      "error": null,
+      "copper_level_index": 0,
+      "copper_level_label": "coarse"
+    },
+    {
+      "case_id": "interleaved_t0p5mm_f400khz_cu0p035_a0p25",
+      "topology": "interleaved",
+      "role": "copper_mesh_level",
+      "required": true,
+      "thickness_mm": 0.5,
+      "frequency_khz": 400.0,
+      "frequency_hz": 400000.0,
+      "mesh_tag": "cu0p035_a0p25_copper_level",
+      "mesh_copper_mm": 0.035,
+      "mesh_air_mm": 0.25,
+      "depth_m": 1.0,
+      "solved": true,
+      "femm_problem_info": [
+        0,
+        400000,
+        1,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 33252,
+        "elements": 66104
+      },
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 4.785322784897563,
+      "layer_centers_mm": [
+        -1.0499999999999998,
+        -0.35,
+        0.35,
+        1.0499999999999998
+      ],
+      "current_distribution_set_peak_a": [
+        0.5,
+        -0.5,
+        0.5,
+        -0.5
+      ],
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "layers": [
+        {
+          "layer_index": 1,
+          "circuit_name": "L1",
+          "y_center_mm": -1.0499999999999998,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.0127644645438765,
+            "im": 0.04129933104324916
+          },
+          "flux_linkage": {
+            "re": 1.643248169783094e-08,
+            "im": -2.262391099622925e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.025528929087753,
+            "im": 0.08259866208649833,
+            "magnitude": 0.08645383275972822,
+            "phase_deg": 72.82508823394369
+          },
+          "terminal_real_power_w": 0.003191116135969125,
+          "terminal_reactive_power_var": 0.01032483276081229,
+          "block_resistive_loss_w": 0.001769613882214655,
+          "block_total_loss_w": 0.001769613882214655,
+          "block_copper_area_m2": 4.999999999999996e-06,
+          "block_current": {
+            "re": 0.4999999997772222,
+            "im": -3.429543037362579e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.01415691105771724,
+          "f_r_from_loss": 4.105832673351868,
+          "x_terminal_ohm": 0.08259866208649833
+        },
+        {
+          "layer_index": 2,
+          "circuit_name": "L2",
+          "y_center_mm": -0.35,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.001173315174656829,
+            "im": -0.001915781961458277
+          },
+          "flux_linkage": {
+            "re": -7.622654226212801e-10,
+            "im": -2.262394772323882e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.002346630349313658,
+            "im": 0.003831563922916554,
+            "magnitude": 0.004493056430951612,
+            "phase_deg": 58.51473328038878
+          },
+          "terminal_real_power_w": 0.00029332879366420725,
+          "terminal_reactive_power_var": 0.00047894549036456925,
+          "block_resistive_loss_w": 0.001714833352979965,
+          "block_total_loss_w": 0.001714833352979965,
+          "block_copper_area_m2": 5.000000000000015e-06,
+          "block_current": {
+            "re": -0.5000000000257229,
+            "im": -5.233637466819669e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.01371866682383972,
+          "f_r_from_loss": 3.978731677447715,
+          "x_terminal_ohm": 0.003831563922916554
+        },
+        {
+          "layer_index": 3,
+          "circuit_name": "L3",
+          "y_center_mm": 0.35,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.001172741772840435,
+            "im": 0.001914091527953419
+          },
+          "flux_linkage": {
+            "re": 7.615928208463672e-10,
+            "im": 2.261471061194316e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.00234548354568087,
+            "im": 0.003828183055906838,
+            "magnitude": 0.004489574431122834,
+            "phase_deg": 58.50467950913888
+          },
+          "terminal_real_power_w": 0.00029318544321010876,
+          "terminal_reactive_power_var": 0.00047852288198835474,
+          "block_resistive_loss_w": 0.001714109617643323,
+          "block_total_loss_w": 0.001714109617643323,
+          "block_copper_area_m2": 4.999999999999989e-06,
+          "block_current": {
+            "re": 0.5000000001615579,
+            "im": -9.645656205386328e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.013712876941146585,
+          "f_r_from_loss": 3.9770524771306803,
+          "x_terminal_ohm": 0.003828183055906838
+        },
+        {
+          "layer_index": 4,
+          "circuit_name": "L4",
+          "y_center_mm": 1.0499999999999998,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.01276437558483812,
+            "im": -0.04129854214584205
+          },
+          "flux_linkage": {
+            "re": -1.643216781214051e-08,
+            "im": 2.261474741423236e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.02552875116967624,
+            "im": 0.0825970842916841,
+            "magnitude": 0.08645227278545552,
+            "phase_deg": 72.82489211303016
+          },
+          "terminal_real_power_w": 0.00319109389620953,
+          "terminal_reactive_power_var": 0.010324635536460512,
+          "block_resistive_loss_w": 0.00177016741116677,
+          "block_total_loss_w": 0.00177016741116677,
+          "block_copper_area_m2": 4.999999999999988e-06,
+          "block_current": {
+            "re": -0.5000000000138656,
+            "im": -8.017657867373344e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.01416133928933416,
+          "f_r_from_loss": 4.107116963263968,
+          "x_terminal_ohm": 0.0825970842916841
+        }
+      ],
+      "totals": {
+        "p_dc_w": 0.0017239999999999998,
+        "p_total_block_loss_w": 0.006968724264004713,
+        "p_total_terminal_w": 0.006968724269052972,
+        "q_total_terminal_var": 0.021606936669625727,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "r_ac_total_series_equiv_ohm": 0.055749794112037704,
+        "f_r_total": 4.042183447798558,
+        "sum_current_a": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "sum_block_current_a": {
+          "re": -1.0080836165826668e-10,
+          "im": -2.632649457694192e-10
+        },
+        "current_rms_set_a": [
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373
+        ],
+        "sum_complex_voltage_v": {
+          "re": -4.8444277801242e-07,
+          "im": -9.015360977471243e-07
+        },
+        "sum_complex_current_a_check": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "total_complex_power_va": {
+          "re": 0.006968724269052972,
+          "im": 0.021606936669625727
+        },
+        "z_equivalent_total_ohm": {
+          "re": 0.05574979415242377,
+          "im": 0.1728554933570058,
+          "magnitude": 0.18162340469149757,
+          "phase_deg": 72.12431844332639
+        }
+      },
+      "dowell_1d": {
+        "method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+        "current_rms_per_layer_a": 0.35355339059327373,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.008248590732373943,
+        "f_r_total": 4.784565390008089,
+        "r_ac_total_series_equiv_ohm": 0.06598872585899156,
+        "per_layer_f_r": [
+          4.784565390008089,
+          4.784565390008089,
+          4.784565390008089,
+          4.784565390008089
+        ],
+        "per_layer_p_ac_w": [
+          0.0020621476830934857,
+          0.0020621476830934857,
+          0.0020621476830934857,
+          0.0020621476830934857
+        ],
+        "per_layer_h_bottom_a_per_m": [
+          0.0,
+          35.35533905932737,
+          0.0,
+          35.35533905932737
+        ],
+        "per_layer_h_top_a_per_m": [
+          35.35533905932737,
+          0.0,
+          35.35533905932737,
+          0.0
+        ],
+        "r_ac_over_femm_r_ac_total": 1.183658646817191
+      },
+      "checks": {
+        "finite": true,
+        "current_ok": true,
+        "net_ampturn_ok": true,
+        "block_current_ok": true,
+        "net_block_current_ok": true,
+        "power_identity_total_ok": true,
+        "per_layer_nonnegative_ok": true,
+        "f_r_ge_one_ok": true,
+        "kcl_limit": 1e-05,
+        "block_kcl_limit": 1e-05,
+        "power_limit": 1e-05,
+        "fr_ge_one_tol": 1e-06,
+        "passed": true,
+        "current_residual_rel": 0.0,
+        "net_ampturn_residual_rel": 0.0,
+        "block_current_residual_rel": 4.508042725126571e-10,
+        "net_block_current_residual_rel": 1.4095279125579522e-10,
+        "power_identity_total_rel": 7.244164772738378e-10,
+        "block_resistive_loss_total_w": 0.006968724264004713,
+        "expected_power_from_circuits_w": 0.006968724269052972,
+        "max_per_layer_terminal_vs_loss_rel": 0.8289575881306819,
+        "per_layer_terminal_vs_loss_rel": [
+          0.8032838508112705,
+          0.8289461811817032,
+          0.8289575881306819,
+          0.8027074027457015
+        ],
+        "terminal_vs_loss_note": "diagnostic only: with several current-driven conductors the terminal real power of one layer need not equal its own Joule loss (mutual-field power transfer); the sum over all circuits equals total block loss"
+      },
+      "raw_files": [
+        {
+          "name": "interleaved_t0p5mm_f400khz_cu0p035_a0p25.ans",
+          "bytes": 4989699,
+          "sha256": "cb88dff2562027711e192284adacccc5def164b9b19ca0b601ff6f7f337f7125",
+          "deleted": true
+        },
+        {
+          "name": "interleaved_t0p5mm_f400khz_cu0p035_a0p25.fem",
+          "bytes": 3061,
+          "sha256": "d63ea5a2aceb9266392d0e6d75e8d977e3db47c07d63f7407fcf4a803be94f62",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.13449809979647398,
+        "solve": 3.6954192998819053,
+        "total": 5.906673899851739
+      },
+      "error": null,
+      "copper_level_index": 0,
+      "copper_level_label": "coarse"
+    },
+    {
+      "case_id": "block_t0p5mm_f400khz_cu0p02_a0p25",
+      "topology": "block",
+      "role": "copper_mesh_level",
+      "required": true,
+      "thickness_mm": 0.5,
+      "frequency_khz": 400.0,
+      "frequency_hz": 400000.0,
+      "mesh_tag": "cu0p02_a0p25_copper_level",
+      "mesh_copper_mm": 0.02,
+      "mesh_air_mm": 0.25,
+      "depth_m": 1.0,
+      "solved": true,
+      "femm_problem_info": [
+        0,
+        400000,
+        1,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 76344,
+        "elements": 152289
+      },
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 4.785322784897563,
+      "layer_centers_mm": [
+        -1.0499999999999998,
+        -0.35,
+        0.35,
+        1.0499999999999998
+      ],
+      "current_distribution_set_peak_a": [
+        0.5,
+        0.5,
+        -0.5,
+        -0.5
+      ],
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "layers": [
+        {
+          "layer_index": 1,
+          "circuit_name": "L1",
+          "y_center_mm": -1.0499999999999998,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.02504407759358301,
+            "im": 0.08206402846917331
+          },
+          "flux_linkage": {
+            "re": 3.265223945057735e-08,
+            "im": -7.427670525325938e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.05008815518716602,
+            "im": 0.16412805693834662,
+            "magnitude": 0.17160082273815233,
+            "phase_deg": 73.02900126857485
+          },
+          "terminal_real_power_w": 0.006261019398395753,
+          "terminal_reactive_power_var": 0.020516007117293327,
+          "block_resistive_loss_w": 0.001594076370427815,
+          "block_total_loss_w": 0.001594076370427815,
+          "block_copper_area_m2": 5.00000000000002e-06,
+          "block_current": {
+            "re": 0.4999999999979829,
+            "im": 7.767685572448307e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.01275261096342252,
+          "f_r_from_loss": 3.6985530636376223,
+          "x_terminal_ohm": 0.16412805693834662
+        },
+        {
+          "layer_index": 2,
+          "circuit_name": "L2",
+          "y_center_mm": -0.35,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.01353069824091485,
+            "im": 0.04259862204925796
+          },
+          "flux_linkage": {
+            "re": 1.694945316965701e-08,
+            "im": 7.428291349590973e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.0270613964818297,
+            "im": 0.08519724409851592,
+            "magnitude": 0.08939177580476232,
+            "phase_deg": 72.37847096044904
+          },
+          "terminal_real_power_w": 0.0033826745602287124,
+          "terminal_reactive_power_var": 0.01064965551231449,
+          "block_resistive_loss_w": 0.008050007666751947,
+          "block_total_loss_w": 0.008050007666751947,
+          "block_copper_area_m2": 4.99999999999999e-06,
+          "block_current": {
+            "re": 0.4999999999879867,
+            "im": 3.970969129148301e-12
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.06440006133401557,
+          "f_r_from_loss": 18.677511987823543,
+          "x_terminal_ohm": 0.08519724409851592
+        },
+        {
+          "layer_index": 3,
+          "circuit_name": "L3",
+          "y_center_mm": 0.35,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.01353075581305798,
+            "im": -0.04260045098024984
+          },
+          "flux_linkage": {
+            "re": -1.695018088109009e-08,
+            "im": -7.427281571486408e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.02706151162611596,
+            "im": 0.08520090196049968,
+            "magnitude": 0.0893952968918001,
+            "phase_deg": 72.37911034576547
+          },
+          "terminal_real_power_w": 0.003382688953264495,
+          "terminal_reactive_power_var": 0.01065011274506246,
+          "block_resistive_loss_w": 0.008049387595721881,
+          "block_total_loss_w": 0.008049387595721881,
+          "block_copper_area_m2": 4.999999999999986e-06,
+          "block_current": {
+            "re": -0.5000000000420655,
+            "im": 9.63403629367489e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.06439510076577505,
+          "f_r_from_loss": 18.6760733079394,
+          "x_terminal_ohm": 0.08520090196049968
+        },
+        {
+          "layer_index": 4,
+          "circuit_name": "L4",
+          "y_center_mm": 1.0499999999999998,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.02504460802407499,
+            "im": -0.08206555619521412
+          },
+          "flux_linkage": {
+            "re": -3.265284731352279e-08,
+            "im": 7.42790239120841e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.05008921604814998,
+            "im": 0.16413111239042824,
+            "magnitude": 0.17160405478553714,
+            "phase_deg": 73.02896026277945
+          },
+          "terminal_real_power_w": 0.006261152006018748,
+          "terminal_reactive_power_var": 0.02051638904880353,
+          "block_resistive_loss_w": 0.001594063289570087,
+          "block_total_loss_w": 0.001594063289570087,
+          "block_copper_area_m2": 5.00000000000003e-06,
+          "block_current": {
+            "re": -0.4999999999795337,
+            "im": -1.38442534685008e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.012752506316560696,
+          "f_r_from_loss": 3.698522713619692,
+          "x_terminal_ohm": 0.16413111239042824
+        }
+      ],
+      "totals": {
+        "p_dc_w": 0.0017239999999999998,
+        "p_total_block_loss_w": 0.01928753492247173,
+        "p_total_terminal_w": 0.019287534917907707,
+        "q_total_terminal_var": 0.06233216442347381,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "r_ac_total_series_equiv_ohm": 0.15430027937977384,
+        "f_r_total": 11.187665268255065,
+        "sum_current_a": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "sum_block_current_a": {
+          "re": -3.562949935087545e-11,
+          "im": 1.6414393432187947e-10
+        },
+        "current_rms_set_a": [
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373
+        ],
+        "sum_complex_voltage_v": {
+          "re": -5.880026351136325e-07,
+          "im": -3.3566570326881706e-06
+        },
+        "sum_complex_current_a_check": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "total_complex_power_va": {
+          "re": 0.019287534917907707,
+          "im": 0.06233216442347381
+        },
+        "z_equivalent_total_ohm": {
+          "re": 0.15430027934326165,
+          "im": 0.49865731538779046,
+          "magnitude": 0.5219843813709055,
+          "phase_deg": 72.80628562811609
+        }
+      },
+      "dowell_1d": {
+        "method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+        "current_rms_per_layer_a": 0.35355339059327373,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.025000536317647475,
+        "f_r_total": 14.501471181930093,
+        "r_ac_total_series_equiv_ohm": 0.20000429054117982,
+        "per_layer_f_r": [
+          4.784565390008089,
+          24.218376973852095,
+          24.218376973852095,
+          4.784565390008089
+        ],
+        "per_layer_p_ac_w": [
+          0.0020621476830934857,
+          0.01043812047573025,
+          0.01043812047573025,
+          0.0020621476830934857
+        ],
+        "per_layer_h_bottom_a_per_m": [
+          0.0,
+          35.35533905932737,
+          70.71067811865474,
+          35.35533905932737
+        ],
+        "per_layer_h_top_a_per_m": [
+          35.35533905932737,
+          70.71067811865474,
+          35.35533905932737,
+          0.0
+        ],
+        "r_ac_over_femm_r_ac_total": 1.2962017395245042
+      },
+      "checks": {
+        "finite": true,
+        "current_ok": true,
+        "net_ampturn_ok": true,
+        "block_current_ok": true,
+        "net_block_current_ok": true,
+        "power_identity_total_ok": true,
+        "per_layer_nonnegative_ok": true,
+        "f_r_ge_one_ok": true,
+        "kcl_limit": 1e-05,
+        "block_kcl_limit": 1e-05,
+        "power_limit": 1e-05,
+        "fr_ge_one_tol": 1e-06,
+        "passed": true,
+        "current_residual_rel": 0.0,
+        "net_ampturn_residual_rel": 0.0,
+        "block_current_residual_rel": 2.102471749437415e-10,
+        "net_block_current_residual_rel": 8.398317152659144e-11,
+        "power_identity_total_rel": 2.3663069387824914e-10,
+        "block_resistive_loss_total_w": 0.01928753492247173,
+        "expected_power_from_circuits_w": 0.019287534917907707,
+        "max_per_layer_terminal_vs_loss_rel": 2.9277938630073823,
+        "per_layer_terminal_vs_loss_rel": [
+          2.9276784441108257,
+          0.5797923802979967,
+          0.579758222220242,
+          2.9277938630073823
+        ],
+        "terminal_vs_loss_note": "diagnostic only: with several current-driven conductors the terminal real power of one layer need not equal its own Joule loss (mutual-field power transfer); the sum over all circuits equals total block loss"
+      },
+      "raw_files": [
+        {
+          "name": "block_t0p5mm_f400khz_cu0p02_a0p25.ans",
+          "bytes": 11602300,
+          "sha256": "a7025832af47c01a7315bd2c003b34d4c064cc2fcffcaaade40cb66149dcfa14",
+          "deleted": true
+        },
+        {
+          "name": "block_t0p5mm_f400khz_cu0p02_a0p25.fem",
+          "bytes": 2997,
+          "sha256": "b0a3fee06f8247bc2f1a836ba55f7ba3c54538877fd996dcb29d1199c261185c",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.12193310004658997,
+        "solve": 6.761165200034156,
+        "total": 10.639558300143108
+      },
+      "error": null,
+      "copper_level_index": 1,
+      "copper_level_label": "standard"
+    },
+    {
+      "case_id": "interleaved_t0p5mm_f400khz_cu0p02_a0p25",
+      "topology": "interleaved",
+      "role": "copper_mesh_level",
+      "required": true,
+      "thickness_mm": 0.5,
+      "frequency_khz": 400.0,
+      "frequency_hz": 400000.0,
+      "mesh_tag": "cu0p02_a0p25_copper_level",
+      "mesh_copper_mm": 0.02,
+      "mesh_air_mm": 0.25,
+      "depth_m": 1.0,
+      "solved": true,
+      "femm_problem_info": [
+        0,
+        400000,
+        1,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 76344,
+        "elements": 152289
+      },
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 4.785322784897563,
+      "layer_centers_mm": [
+        -1.0499999999999998,
+        -0.35,
+        0.35,
+        1.0499999999999998
+      ],
+      "current_distribution_set_peak_a": [
+        0.5,
+        -0.5,
+        0.5,
+        -0.5
+      ],
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "layers": [
+        {
+          "layer_index": 1,
+          "circuit_name": "L1",
+          "y_center_mm": -1.0499999999999998,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.01268068067181066,
+            "im": 0.04138664375083093
+          },
+          "flux_linkage": {
+            "re": 1.646722232570892e-08,
+            "im": -2.247253620716607e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.02536136134362132,
+            "im": 0.08277328750166187,
+            "magnitude": 0.08657144894845241,
+            "phase_deg": 72.9651722003584
+          },
+          "terminal_real_power_w": 0.003170170167952665,
+          "terminal_reactive_power_var": 0.010346660937707733,
+          "block_resistive_loss_w": 0.001758179074810649,
+          "block_total_loss_w": 0.001758179074810649,
+          "block_copper_area_m2": 5.00000000000002e-06,
+          "block_current": {
+            "re": 0.499999999954973,
+            "im": 1.269737100699627e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.014065432598485191,
+          "f_r_from_loss": 4.079301797704522,
+          "x_terminal_ohm": 0.08277328750166187
+        },
+        {
+          "layer_index": 2,
+          "circuit_name": "L2",
+          "y_center_mm": -0.35,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.001167131957869649,
+            "im": -0.001922291827583954
+          },
+          "flux_linkage": {
+            "re": -7.648556161039138e-10,
+            "im": -2.247260971785478e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.002334263915739298,
+            "im": 0.003844583655167908,
+            "magnitude": 0.004497734041704422,
+            "phase_deg": 58.735697605517835
+          },
+          "terminal_real_power_w": 0.0002917829894674122,
+          "terminal_reactive_power_var": 0.0004805729568959885,
+          "block_resistive_loss_w": 0.001703778701368278,
+          "block_total_loss_w": 0.001703778701368278,
+          "block_copper_area_m2": 4.99999999999999e-06,
+          "block_current": {
+            "re": -0.5000000000052173,
+            "im": 3.561953959782142e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.013630229610946225,
+          "f_r_from_loss": 3.9530828338011097,
+          "x_terminal_ohm": 0.003844583655167908
+        },
+        {
+          "layer_index": 3,
+          "circuit_name": "L3",
+          "y_center_mm": 0.35,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.001167287533773564,
+            "im": 0.001921159087262707
+          },
+          "flux_linkage": {
+            "re": 7.644049130122846e-10,
+            "im": 2.247397970156717e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.002334575067547128,
+            "im": 0.003842318174525414,
+            "magnitude": 0.00449595926363896,
+            "phase_deg": 58.71732454183345
+          },
+          "terminal_real_power_w": 0.000291821883443391,
+          "terminal_reactive_power_var": 0.00048028977181567675,
+          "block_resistive_loss_w": 0.001703903674143775,
+          "block_total_loss_w": 0.001703903674143775,
+          "block_copper_area_m2": 4.999999999999986e-06,
+          "block_current": {
+            "re": 0.5000000000720394,
+            "im": 1.154964386195978e-10
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.0136312293931502,
+          "f_r_from_loss": 3.9533727938370653,
+          "x_terminal_ohm": 0.003842318174525414
+        },
+        {
+          "layer_index": 4,
+          "circuit_name": "L4",
+          "y_center_mm": 1.0499999999999998,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.01268097038138964,
+            "im": -0.04138731879665993
+          },
+          "flux_linkage": {
+            "re": -1.646749091954661e-08,
+            "im": 2.247405316054258e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.02536194076277928,
+            "im": 0.08277463759331986,
+            "magnitude": 0.08657290955004439,
+            "phase_deg": 72.96506731171488
+          },
+          "terminal_real_power_w": 0.00317024259534741,
+          "terminal_reactive_power_var": 0.010346829699164983,
+          "block_resistive_loss_w": 0.00175815618699179,
+          "block_total_loss_w": 0.00175815618699179,
+          "block_copper_area_m2": 5.00000000000003e-06,
+          "block_current": {
+            "re": -0.4999999999703178,
+            "im": 9.93768488723526e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.01406524949593432,
+          "f_r_from_loss": 4.07924869371645,
+          "x_terminal_ohm": 0.08277463759331986
+        }
+      ],
+      "totals": {
+        "p_dc_w": 0.0017239999999999998,
+        "p_total_block_loss_w": 0.006924017637314492,
+        "p_total_terminal_w": 0.0069240176362108784,
+        "q_total_terminal_var": 0.02165435336558438,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "r_ac_total_series_equiv_ohm": 0.05539214109851594,
+        "f_r_total": 4.016251529764787,
+        "sum_current_a": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "sum_block_current_a": {
+          "re": 5.1477322404736015e-11,
+          "im": 2.631901980967681e-10
+        },
+        "current_rms_set_a": [
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373
+        ],
+        "sum_complex_voltage_v": {
+          "re": -1.3413367506466545e-07,
+          "im": -1.8077861502416304e-06
+        },
+        "sum_complex_current_a_check": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "total_complex_power_va": {
+          "re": 0.0069240176362108784,
+          "im": 0.021654353365584383
+        },
+        "z_equivalent_total_ohm": {
+          "re": 0.05539214108968703,
+          "im": 0.17323482692467507,
+          "magnitude": 0.18187521698714731,
+          "phase_deg": 72.26823116342071
+        }
+      },
+      "dowell_1d": {
+        "method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+        "current_rms_per_layer_a": 0.35355339059327373,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.008248590732373943,
+        "f_r_total": 4.784565390008089,
+        "r_ac_total_series_equiv_ohm": 0.06598872585899156,
+        "per_layer_f_r": [
+          4.784565390008089,
+          4.784565390008089,
+          4.784565390008089,
+          4.784565390008089
+        ],
+        "per_layer_p_ac_w": [
+          0.0020621476830934857,
+          0.0020621476830934857,
+          0.0020621476830934857,
+          0.0020621476830934857
+        ],
+        "per_layer_h_bottom_a_per_m": [
+          0.0,
+          35.35533905932737,
+          0.0,
+          35.35533905932737
+        ],
+        "per_layer_h_top_a_per_m": [
+          35.35533905932737,
+          0.0,
+          35.35533905932737,
+          0.0
+        ],
+        "r_ac_over_femm_r_ac_total": 1.191301230649839
+      },
+      "checks": {
+        "finite": true,
+        "current_ok": true,
+        "net_ampturn_ok": true,
+        "block_current_ok": true,
+        "net_block_current_ok": true,
+        "power_identity_total_ok": true,
+        "per_layer_nonnegative_ok": true,
+        "f_r_ge_one_ok": true,
+        "kcl_limit": 1e-05,
+        "block_kcl_limit": 1e-05,
+        "power_limit": 1e-05,
+        "fr_ge_one_tol": 1e-06,
+        "passed": true,
+        "current_residual_rel": 0.0,
+        "net_ampturn_residual_rel": 0.0,
+        "block_current_residual_rel": 2.7224326479991023e-10,
+        "net_block_current_residual_rel": 1.340885855471833e-10,
+        "power_identity_total_rel": 1.5938921391679615e-10,
+        "block_resistive_loss_total_w": 0.006924017637314492,
+        "expected_power_from_circuits_w": 0.0069240176362108784,
+        "max_per_layer_terminal_vs_loss_rel": 0.8287436101689228,
+        "per_layer_terminal_vs_loss_rel": [
+          0.8030985656532648,
+          0.8287436101689228,
+          0.8287333445712336,
+          0.8031632336212995
+        ],
+        "terminal_vs_loss_note": "diagnostic only: with several current-driven conductors the terminal real power of one layer need not equal its own Joule loss (mutual-field power transfer); the sum over all circuits equals total block loss"
+      },
+      "raw_files": [
+        {
+          "name": "interleaved_t0p5mm_f400khz_cu0p02_a0p25.ans",
+          "bytes": 11602424,
+          "sha256": "2c01dc2f79002f344239ff579ff60f4960d110f718588531afa6f1d2c50ffceb",
+          "deleted": true
+        },
+        {
+          "name": "interleaved_t0p5mm_f400khz_cu0p02_a0p25.fem",
+          "bytes": 2997,
+          "sha256": "1acf15a8d4c4202f57a0fb3ecb78d6ee4ddb51ea2a9ab3cd6b8b1d76c4892427",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.08502050000242889,
+        "solve": 8.770148099865764,
+        "total": 12.707367300055921
+      },
+      "error": null,
+      "copper_level_index": 1,
+      "copper_level_label": "standard"
+    },
+    {
+      "case_id": "block_t0p5mm_f400khz_cu0p012_a0p25",
+      "topology": "block",
+      "role": "copper_mesh_level",
+      "required": true,
+      "thickness_mm": 0.5,
+      "frequency_khz": 400.0,
+      "frequency_hz": 400000.0,
+      "mesh_tag": "cu0p012_a0p25_copper_level",
+      "mesh_copper_mm": 0.012,
+      "mesh_air_mm": 0.25,
+      "depth_m": 1.0,
+      "solved": true,
+      "femm_problem_info": [
+        0,
+        400000,
+        1,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 183623,
+        "elements": 366852
+      },
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 4.785322784897563,
+      "layer_centers_mm": [
+        -1.0499999999999998,
+        -0.35,
+        0.35,
+        1.0499999999999998
+      ],
+      "current_distribution_set_peak_a": [
+        0.5,
+        0.5,
+        -0.5,
+        -0.5
+      ],
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "layers": [
+        {
+          "layer_index": 1,
+          "circuit_name": "L1",
+          "y_center_mm": -1.0499999999999998,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.02498475794418381,
+            "im": 0.08211707671928646
+          },
+          "flux_linkage": {
+            "re": 3.267334668228786e-08,
+            "im": -7.409814043989441e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.04996951588836762,
+            "im": 0.16423415343857292,
+            "magnitude": 0.1716677304382001,
+            "phase_deg": 73.07720990799442
+          },
+          "terminal_real_power_w": 0.006246189486045953,
+          "terminal_reactive_power_var": 0.020529269179821615,
+          "block_resistive_loss_w": 0.001590466013710496,
+          "block_total_loss_w": 0.001590466013710496,
+          "block_copper_area_m2": 4.999999999999995e-06,
+          "block_current": {
+            "re": 0.5000000000320597,
+            "im": 6.741113550478911e-12
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.012723728109683969,
+          "f_r_from_loss": 3.6901763659176248,
+          "x_terminal_ohm": 0.16423415343857292
+        },
+        {
+          "layer_index": 2,
+          "circuit_name": "L2",
+          "y_center_mm": -0.35,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.01349992081535271,
+            "im": 0.04263049977239224
+          },
+          "flux_linkage": {
+            "re": 1.696213691128256e-08,
+            "im": 7.41000603531916e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.02699984163070542,
+            "im": 0.08526099954478449,
+            "magnitude": 0.08943393925942719,
+            "phase_deg": 72.42842050769603
+          },
+          "terminal_real_power_w": 0.0033749802038381773,
+          "terminal_reactive_power_var": 0.01065762494309806,
+          "block_resistive_loss_w": 0.008030824308380107,
+          "block_total_loss_w": 0.008030824308380107,
+          "block_copper_area_m2": 4.999999999999965e-06,
+          "block_current": {
+            "re": 0.4999999999479118,
+            "im": 7.997558005927961e-12
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.06424659446704085,
+          "f_r_from_loss": 18.633003035684705,
+          "x_terminal_ohm": 0.08526099954478449
+        },
+        {
+          "layer_index": 3,
+          "circuit_name": "L3",
+          "y_center_mm": 0.35,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.01350063257688509,
+            "im": -0.04263158417000062
+          },
+          "flux_linkage": {
+            "re": -1.696256838112911e-08,
+            "im": -7.409971376881208e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.02700126515377018,
+            "im": 0.08526316834000124,
+            "magnitude": 0.08943643661997941,
+            "phase_deg": 72.42797056070718
+          },
+          "terminal_real_power_w": 0.0033751581442212726,
+          "terminal_reactive_power_var": 0.010657896042500154,
+          "block_resistive_loss_w": 0.008030980472470634,
+          "block_total_loss_w": 0.008030980472470634,
+          "block_copper_area_m2": 4.999999999999912e-06,
+          "block_current": {
+            "re": -0.4999999999980567,
+            "im": -3.675009542557575e-12
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.06424784377976507,
+          "f_r_from_loss": 18.6333653653611,
+          "x_terminal_ohm": 0.08526316834000124
+        },
+        {
+          "layer_index": 4,
+          "circuit_name": "L4",
+          "y_center_mm": 1.0499999999999998,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.02498571360594581,
+            "im": -0.08211988141252609
+          },
+          "flux_linkage": {
+            "re": -3.267446263502664e-08,
+            "im": 7.410163364949183e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.04997142721189162,
+            "im": 0.16423976282505218,
+            "magnitude": 0.17167365327977027,
+            "phase_deg": 73.07714457227415
+          },
+          "terminal_real_power_w": 0.006246428401486453,
+          "terminal_reactive_power_var": 0.020529970353131522,
+          "block_resistive_loss_w": 0.001590485443174894,
+          "block_total_loss_w": 0.001590485443174894,
+          "block_copper_area_m2": 5.000000000000011e-06,
+          "block_current": {
+            "re": -0.5000000000348972,
+            "im": 2.198246836973951e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.012723883545399151,
+          "f_r_from_loss": 3.690221445881425,
+          "x_terminal_ohm": 0.16423976282505218
+        }
+      ],
+      "totals": {
+        "p_dc_w": 0.0017239999999999998,
+        "p_total_block_loss_w": 0.01924275623773613,
+        "p_total_terminal_w": 0.019242756235591855,
+        "q_total_terminal_var": 0.062374760518551356,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "r_ac_total_series_equiv_ohm": 0.15394204990188903,
+        "f_r_total": 11.161691553211213,
+        "sum_current_a": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "sum_block_current_a": {
+          "re": -5.298245175922034e-11,
+          "im": 3.304613038358881e-11
+        },
+        "current_rms_set_a": [
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373
+        ],
+        "sum_complex_voltage_v": {
+          "re": -1.6674232943825196e-06,
+          "im": -3.889090848016585e-06
+        },
+        "sum_complex_current_a_check": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "total_complex_power_va": {
+          "re": 0.019242756235591855,
+          "im": 0.062374760518551356
+        },
+        "z_equivalent_total_ohm": {
+          "re": 0.15394204988473484,
+          "im": 0.49899808414841085,
+          "magnitude": 0.5222042155196553,
+          "phase_deg": 72.85488602149225
+        }
+      },
+      "dowell_1d": {
+        "method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+        "current_rms_per_layer_a": 0.35355339059327373,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.025000536317647475,
+        "f_r_total": 14.501471181930093,
+        "r_ac_total_series_equiv_ohm": 0.20000429054117982,
+        "per_layer_f_r": [
+          4.784565390008089,
+          24.218376973852095,
+          24.218376973852095,
+          4.784565390008089
+        ],
+        "per_layer_p_ac_w": [
+          0.0020621476830934857,
+          0.01043812047573025,
+          0.01043812047573025,
+          0.0020621476830934857
+        ],
+        "per_layer_h_bottom_a_per_m": [
+          0.0,
+          35.35533905932737,
+          70.71067811865474,
+          35.35533905932737
+        ],
+        "per_layer_h_top_a_per_m": [
+          35.35533905932737,
+          70.71067811865474,
+          35.35533905932737,
+          0.0
+        ],
+        "r_ac_over_femm_r_ac_total": 1.2992180542525409
+      },
+      "checks": {
+        "finite": true,
+        "current_ok": true,
+        "net_ampturn_ok": true,
+        "block_current_ok": true,
+        "net_block_current_ok": true,
+        "power_identity_total_ok": true,
+        "per_layer_nonnegative_ok": true,
+        "f_r_ge_one_ok": true,
+        "kcl_limit": 1e-05,
+        "block_kcl_limit": 1e-05,
+        "power_limit": 1e-05,
+        "fr_ge_one_tol": 1e-06,
+        "passed": true,
+        "current_residual_rel": 0.0,
+        "net_ampturn_residual_rel": 0.0,
+        "block_current_residual_rel": 1.0539722710184209e-10,
+        "net_block_current_residual_rel": 3.122173492836065e-11,
+        "power_identity_total_rel": 1.1143280698292436e-10,
+        "block_resistive_loss_total_w": 0.01924275623773613,
+        "expected_power_from_circuits_w": 0.019242756235591855,
+        "max_per_layer_terminal_vs_loss_rel": 2.927372254987422,
+        "per_layer_terminal_vs_loss_rel": [
+          2.9272700153295528,
+          0.5797467265824244,
+          0.5797327417504047,
+          2.927372254987422
+        ],
+        "terminal_vs_loss_note": "diagnostic only: with several current-driven conductors the terminal real power of one layer need not equal its own Joule loss (mutual-field power transfer); the sum over all circuits equals total block loss"
+      },
+      "raw_files": [
+        {
+          "name": "block_t0p5mm_f400khz_cu0p012_a0p25.ans",
+          "bytes": 28566224,
+          "sha256": "c20e8e340e7071727f9710096283989f57e9f650c704fb012935f5c2eff699cb",
+          "deleted": true
+        },
+        {
+          "name": "block_t0p5mm_f400khz_cu0p012_a0p25.fem",
+          "bytes": 3001,
+          "sha256": "80060106090cfe7148faabaa3a9e606862615084828f3fe8eb0b7e06ce7fd680",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.10614729998633265,
+        "solve": 14.338945199968293,
+        "total": 21.597002799855545
+      },
+      "error": null,
+      "copper_level_index": 2,
+      "copper_level_label": "fine"
+    },
+    {
+      "case_id": "interleaved_t0p5mm_f400khz_cu0p012_a0p25",
+      "topology": "interleaved",
+      "role": "copper_mesh_level",
+      "required": true,
+      "thickness_mm": 0.5,
+      "frequency_khz": 400.0,
+      "frequency_hz": 400000.0,
+      "mesh_tag": "cu0p012_a0p25_copper_level",
+      "mesh_copper_mm": 0.012,
+      "mesh_air_mm": 0.25,
+      "depth_m": 1.0,
+      "solved": true,
+      "femm_problem_info": [
+        0,
+        400000,
+        1,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 183623,
+        "elements": 366852
+      },
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 4.785322784897563,
+      "layer_centers_mm": [
+        -1.0499999999999998,
+        -0.35,
+        0.35,
+        1.0499999999999998
+      ],
+      "current_distribution_set_peak_a": [
+        0.5,
+        -0.5,
+        0.5,
+        -0.5
+      ],
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "layers": [
+        {
+          "layer_index": 1,
+          "circuit_name": "L1",
+          "y_center_mm": -1.0499999999999998,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.01265037345422662,
+            "im": 0.04141129877321417
+          },
+          "flux_linkage": {
+            "re": 1.647703224925687e-08,
+            "im": -2.241631050275805e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.02530074690845324,
+            "im": 0.08282259754642834,
+            "magnitude": 0.08660086869346777,
+            "phase_deg": 73.01307299025072
+          },
+          "terminal_real_power_w": 0.003162593363556655,
+          "terminal_reactive_power_var": 0.010352824693303543,
+          "block_resistive_loss_w": 0.001754135035883951,
+          "block_total_loss_w": 0.001754135035883951,
+          "block_copper_area_m2": 4.999999999999995e-06,
+          "block_current": {
+            "re": 0.5000000000096241,
+            "im": 9.055403091463203e-12
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.014033080287071608,
+          "f_r_from_loss": 4.069918876760908,
+          "x_terminal_ohm": 0.08282259754642834
+        },
+        {
+          "layer_index": 2,
+          "circuit_name": "L2",
+          "y_center_mm": -0.35,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.001165413469946405,
+            "im": -0.001924679795857023
+          },
+          "flux_linkage": {
+            "re": -7.65805758423091e-10,
+            "im": -2.241622484897971e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.00233082693989281,
+            "im": 0.003849359591714046,
+            "magnitude": 0.004500035943195455,
+            "phase_deg": 58.804662264142124
+          },
+          "terminal_real_power_w": 0.00029135336748660126,
+          "terminal_reactive_power_var": 0.00048116994896425574,
+          "block_resistive_loss_w": 0.001699806313610233,
+          "block_total_loss_w": 0.001699806313610233,
+          "block_copper_area_m2": 4.999999999999965e-06,
+          "block_current": {
+            "re": -0.4999999999819967,
+            "im": 1.372659480689215e-12
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.013598450508881864,
+          "f_r_from_loss": 3.9438661568682902,
+          "x_terminal_ohm": 0.003849359591714046
+        },
+        {
+          "layer_index": 3,
+          "circuit_name": "L3",
+          "y_center_mm": 0.35,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.001165563504147006,
+            "im": 0.00192498410113206
+          },
+          "flux_linkage": {
+            "re": 7.659268376604856e-10,
+            "im": 2.241552679507788e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.002331127008294012,
+            "im": 0.00384996820226412,
+            "magnitude": 0.0045007119755925955,
+            "phase_deg": 58.80540767770853
+          },
+          "terminal_real_power_w": 0.0002913908760367515,
+          "terminal_reactive_power_var": 0.000481246025283015,
+          "block_resistive_loss_w": 0.001699799962135569,
+          "block_total_loss_w": 0.001699799962135569,
+          "block_copper_area_m2": 4.999999999999912e-06,
+          "block_current": {
+            "re": 0.4999999999873319,
+            "im": -9.392422204395937e-12
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.013598399697084552,
+          "f_r_from_loss": 3.943851420268142,
+          "x_terminal_ohm": 0.00384996820226412
+        },
+        {
+          "layer_index": 4,
+          "circuit_name": "L4",
+          "y_center_mm": 1.0499999999999998,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.01265052167733179,
+            "im": -0.04141323931358492
+          },
+          "flux_linkage": {
+            "re": -1.64778043659711e-08,
+            "im": 2.241544112347983e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.02530104335466358,
+            "im": 0.08282647862716984,
+            "magnitude": 0.08660466706022019,
+            "phase_deg": 73.01363556917921
+          },
+          "terminal_real_power_w": 0.0031626304193329473,
+          "terminal_reactive_power_var": 0.01035330982839623,
+          "block_resistive_loss_w": 0.001754226716234048,
+          "block_total_loss_w": 0.001754226716234048,
+          "block_copper_area_m2": 5.000000000000011e-06,
+          "block_current": {
+            "re": -0.5000000000142472,
+            "im": -1.010791361770675e-12
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.014033813729872384,
+          "f_r_from_loss": 4.070131592190367,
+          "x_terminal_ohm": 0.08282647862716984
+        }
+      ],
+      "totals": {
+        "p_dc_w": 0.0017239999999999998,
+        "p_total_block_loss_w": 0.006907968027863801,
+        "p_total_terminal_w": 0.006907968026412955,
+        "q_total_terminal_var": 0.021668550495947042,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "r_ac_total_series_equiv_ohm": 0.05526374422291041,
+        "f_r_total": 4.006942011521927,
+        "sum_current_a": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "sum_block_current_a": {
+          "re": 7.122080702970379e-13,
+          "im": 2.4849005985806138e-14
+        },
+        "current_rms_set_a": [
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373
+        ],
+        "sum_complex_voltage_v": {
+          "re": 1.8110954298766746e-09,
+          "im": -1.6362350957130345e-06
+        },
+        "sum_complex_current_a_check": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "total_complex_power_va": {
+          "re": 0.006907968026412955,
+          "im": 0.021668550495947042
+        },
+        "z_equivalent_total_ohm": {
+          "re": 0.05526374421130364,
+          "im": 0.17334840396757634,
+          "magnitude": 0.18194436122715765,
+          "phase_deg": 72.3176365766366
+        }
+      },
+      "dowell_1d": {
+        "method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+        "current_rms_per_layer_a": 0.35355339059327373,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.008248590732373943,
+        "f_r_total": 4.784565390008089,
+        "r_ac_total_series_equiv_ohm": 0.06598872585899156,
+        "per_layer_f_r": [
+          4.784565390008089,
+          4.784565390008089,
+          4.784565390008089,
+          4.784565390008089
+        ],
+        "per_layer_p_ac_w": [
+          0.0020621476830934857,
+          0.0020621476830934857,
+          0.0020621476830934857,
+          0.0020621476830934857
+        ],
+        "per_layer_h_bottom_a_per_m": [
+          0.0,
+          35.35533905932737,
+          0.0,
+          35.35533905932737
+        ],
+        "per_layer_h_top_a_per_m": [
+          35.35533905932737,
+          0.0,
+          35.35533905932737,
+          0.0
+        ],
+        "r_ac_over_femm_r_ac_total": 1.1940690372483838
+      },
+      "checks": {
+        "finite": true,
+        "current_ok": true,
+        "net_ampturn_ok": true,
+        "block_current_ok": true,
+        "net_block_current_ok": true,
+        "power_identity_total_ok": true,
+        "per_layer_nonnegative_ok": true,
+        "f_r_ge_one_ok": true,
+        "kcl_limit": 1e-05,
+        "block_kcl_limit": 1e-05,
+        "power_limit": 1e-05,
+        "fr_ge_one_tol": 1e-06,
+        "passed": true,
+        "current_residual_rel": 0.0,
+        "net_ampturn_residual_rel": 0.0,
+        "block_current_residual_rel": 3.6111148588848354e-11,
+        "net_block_current_residual_rel": 3.5632071526039334e-13,
+        "power_identity_total_rel": 2.1002505829886242e-10,
+        "block_resistive_loss_total_w": 0.006907968027863801,
+        "expected_power_from_circuits_w": 0.006907968026412955,
+        "max_per_layer_terminal_vs_loss_rel": 0.8285961375988812,
+        "per_layer_terminal_vs_loss_rel": [
+          0.8029360903580309,
+          0.8285961375988812,
+          0.8285734306814208,
+          0.8028629880420718
+        ],
+        "terminal_vs_loss_note": "diagnostic only: with several current-driven conductors the terminal real power of one layer need not equal its own Joule loss (mutual-field power transfer); the sum over all circuits equals total block loss"
+      },
+      "raw_files": [
+        {
+          "name": "interleaved_t0p5mm_f400khz_cu0p012_a0p25.ans",
+          "bytes": 28566678,
+          "sha256": "58b947a4e506af6075cf3fb12a80b76bcdbf35139fdeadaeead820aa2ad61909",
+          "deleted": true
+        },
+        {
+          "name": "interleaved_t0p5mm_f400khz_cu0p012_a0p25.fem",
+          "bytes": 3001,
+          "sha256": "b8220f0e1551eaa529702635bfb7636194e199dfb36fef999133bf0d6052c0b6",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.08544220007024705,
+        "solve": 15.731372899841517,
+        "total": 23.120223799953237
+      },
+      "error": null,
+      "copper_level_index": 2,
+      "copper_level_label": "fine"
+    },
+    {
+      "case_id": "block_t0p5mm_f400khz_cu0p012_a0p5",
+      "topology": "block",
+      "role": "air_mesh_check",
+      "required": true,
+      "thickness_mm": 0.5,
+      "frequency_khz": 400.0,
+      "frequency_hz": 400000.0,
+      "mesh_tag": "cu0p012_a0p5_air_mesh_coarse",
+      "mesh_copper_mm": 0.012,
+      "mesh_air_mm": 0.5,
+      "depth_m": 1.0,
+      "solved": true,
+      "femm_problem_info": [
+        0,
+        400000,
+        1,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 177680,
+        "elements": 355107
+      },
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 4.785322784897563,
+      "layer_centers_mm": [
+        -1.0499999999999998,
+        -0.35,
+        0.35,
+        1.0499999999999998
+      ],
+      "current_distribution_set_peak_a": [
+        0.5,
+        0.5,
+        -0.5,
+        -0.5
+      ],
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "layers": [
+        {
+          "layer_index": 1,
+          "circuit_name": "L1",
+          "y_center_mm": -1.0499999999999998,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.02497359280338668,
+            "im": 0.08209848362582209
+          },
+          "flux_linkage": {
+            "re": 3.266594872323315e-08,
+            "im": -7.405712010268208e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.04994718560677336,
+            "im": 0.16419696725164418,
+            "magnitude": 0.171625654855779,
+            "phase_deg": 73.08072828952483
+          },
+          "terminal_real_power_w": 0.00624339820084667,
+          "terminal_reactive_power_var": 0.020524620906455522,
+          "block_resistive_loss_w": 0.001590252111011531,
+          "block_total_loss_w": 0.001590252111011531,
+          "block_copper_area_m2": 4.999999999999958e-06,
+          "block_current": {
+            "re": 0.4999999999920819,
+            "im": -1.277002742983949e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.012722016888092248,
+          "f_r_from_loss": 3.6896800719525085,
+          "x_terminal_ohm": 0.16419696725164418
+        },
+        {
+          "layer_index": 2,
+          "circuit_name": "L2",
+          "y_center_mm": -0.35,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.0134961100572255,
+            "im": 0.04262597315307119
+          },
+          "flux_linkage": {
+            "re": 1.696033582947799e-08,
+            "im": 7.405368794010786e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.026992220114451,
+            "im": 0.08525194630614238,
+            "magnitude": 0.08942300764172696,
+            "phase_deg": 72.43132476807972
+          },
+          "terminal_real_power_w": 0.003374027514306375,
+          "terminal_reactive_power_var": 0.010656493288267798,
+          "block_resistive_loss_w": 0.008026957954683786,
+          "block_total_loss_w": 0.008026957954683786,
+          "block_copper_area_m2": 4.999999999999985e-06,
+          "block_current": {
+            "re": 0.5000000000293379,
+            "im": 4.782527686050288e-12
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.06421566363747029,
+          "f_r_from_loss": 18.624032377456583,
+          "x_terminal_ohm": 0.08525194630614238
+        },
+        {
+          "layer_index": 3,
+          "circuit_name": "L3",
+          "y_center_mm": 0.35,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.01349541148116692,
+            "im": -0.04261840446692524
+          },
+          "flux_linkage": {
+            "re": -1.695732434396073e-08,
+            "im": -7.405633204077358e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.02699082296233384,
+            "im": 0.08523680893385048,
+            "magnitude": 0.08940815466952542,
+            "phase_deg": 72.42925025195906
+          },
+          "terminal_real_power_w": 0.00337385287029173,
+          "terminal_reactive_power_var": 0.01065460111673131,
+          "block_resistive_loss_w": 0.008026949443915774,
+          "block_total_loss_w": 0.008026949443915774,
+          "block_copper_area_m2": 4.999999999999894e-06,
+          "block_current": {
+            "re": -0.4999999999962141,
+            "im": 8.09042144666065e-12
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.0642155955513262,
+          "f_r_from_loss": 18.62401263089507,
+          "x_terminal_ohm": 0.08523680893385048
+        },
+        {
+          "layer_index": 4,
+          "circuit_name": "L4",
+          "y_center_mm": 1.0499999999999998,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.02497271959777262,
+            "im": -0.08209173588294053
+          },
+          "flux_linkage": {
+            "re": -3.266326388085376e-08,
+            "im": 7.405289992330274e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.04994543919554524,
+            "im": 0.16418347176588105,
+            "magnitude": 0.17161223527922992,
+            "phase_deg": 73.07997485326064
+          },
+          "terminal_real_power_w": 0.006243179899443155,
+          "terminal_reactive_power_var": 0.02052293397073513,
+          "block_resistive_loss_w": 0.001590298971840104,
+          "block_total_loss_w": 0.001590298971840104,
+          "block_copper_area_m2": 4.999999999999996e-06,
+          "block_current": {
+            "re": -0.4999999999846413,
+            "im": -2.683748331260092e-12
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.012722391774720832,
+          "f_r_from_loss": 3.6897887977728634,
+          "x_terminal_ohm": 0.16418347176588105
+        }
+      ],
+      "totals": {
+        "p_dc_w": 0.0017239999999999998,
+        "p_total_block_loss_w": 0.019234458481451194,
+        "p_total_terminal_w": 0.01923445848488793,
+        "q_total_terminal_var": 0.06235864928218976,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "r_ac_total_series_equiv_ohm": 0.15387566785160955,
+        "f_r_total": 11.156878469519254,
+        "sum_current_a": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "sum_block_current_a": {
+          "re": 4.056432967303181e-11,
+          "im": -2.5808266283886444e-12
+        },
+        "current_rms_set_a": [
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373
+        ],
+        "sum_complex_voltage_v": {
+          "re": 1.571781672642103e-06,
+          "im": 1.431642902752217e-05
+        },
+        "sum_complex_current_a_check": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "total_complex_power_va": {
+          "re": 0.01923445848488793,
+          "im": 0.06235864928218976
+        },
+        "z_equivalent_total_ohm": {
+          "re": 0.15387566787910345,
+          "im": 0.4988691942575181,
+          "magnitude": 0.5220614850229669,
+          "phase_deg": 72.85767762766096
+        }
+      },
+      "dowell_1d": {
+        "method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+        "current_rms_per_layer_a": 0.35355339059327373,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.025000536317647475,
+        "f_r_total": 14.501471181930093,
+        "r_ac_total_series_equiv_ohm": 0.20000429054117982,
+        "per_layer_f_r": [
+          4.784565390008089,
+          24.218376973852095,
+          24.218376973852095,
+          4.784565390008089
+        ],
+        "per_layer_p_ac_w": [
+          0.0020621476830934857,
+          0.01043812047573025,
+          0.01043812047573025,
+          0.0020621476830934857
+        ],
+        "per_layer_h_bottom_a_per_m": [
+          0.0,
+          35.35533905932737,
+          70.71067811865474,
+          35.35533905932737
+        ],
+        "per_layer_h_top_a_per_m": [
+          35.35533905932737,
+          70.71067811865474,
+          35.35533905932737,
+          0.0
+        ],
+        "r_ac_over_femm_r_ac_total": 1.2997785376571334
+      },
+      "checks": {
+        "finite": true,
+        "current_ok": true,
+        "net_ampturn_ok": true,
+        "block_current_ok": true,
+        "net_block_current_ok": true,
+        "power_identity_total_ok": true,
+        "per_layer_nonnegative_ok": true,
+        "f_r_ge_one_ok": true,
+        "kcl_limit": 1e-05,
+        "block_kcl_limit": 1e-05,
+        "power_limit": 1e-05,
+        "fr_ge_one_tol": 1e-06,
+        "passed": true,
+        "current_residual_rel": 0.0,
+        "net_ampturn_residual_rel": 0.0,
+        "block_current_residual_rel": 5.945024546367179e-11,
+        "net_block_current_residual_rel": 2.032317339829221e-11,
+        "power_identity_total_rel": 1.7867604688693265e-10,
+        "block_resistive_loss_total_w": 0.019234458481451194,
+        "expected_power_from_circuits_w": 0.01923445848488793,
+        "max_per_layer_terminal_vs_loss_rel": 2.9260430202324055,
+        "per_layer_terminal_vs_loss_rel": [
+          2.9260430202324055,
+          0.5796629889735991,
+          0.579684300509825,
+          2.925790062115989
+        ],
+        "terminal_vs_loss_note": "diagnostic only: with several current-driven conductors the terminal real power of one layer need not equal its own Joule loss (mutual-field power transfer); the sum over all circuits equals total block loss"
+      },
+      "raw_files": [
+        {
+          "name": "block_t0p5mm_f400khz_cu0p012_a0p5.ans",
+          "bytes": 27636802,
+          "sha256": "26de822f25bd750d3e41b2d085af0b0ab326c0a713da0b83961bebb887e11634",
+          "deleted": true
+        },
+        {
+          "name": "block_t0p5mm_f400khz_cu0p012_a0p5.fem",
+          "bytes": 3000,
+          "sha256": "fef4acd837967a8174b2006ec4fddf3f9033f886705b1b4799d8c06fd9c293c5",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.09195630019530654,
+        "solve": 12.222980699967593,
+        "total": 19.69381960015744
+      },
+      "error": null,
+      "copper_level_index": 2,
+      "copper_level_label": "fine"
+    },
+    {
+      "case_id": "interleaved_t0p5mm_f400khz_cu0p012_a0p5",
+      "topology": "interleaved",
+      "role": "air_mesh_check",
+      "required": true,
+      "thickness_mm": 0.5,
+      "frequency_khz": 400.0,
+      "frequency_hz": 400000.0,
+      "mesh_tag": "cu0p012_a0p5_air_mesh_coarse",
+      "mesh_copper_mm": 0.012,
+      "mesh_air_mm": 0.5,
+      "depth_m": 1.0,
+      "solved": true,
+      "femm_problem_info": [
+        0,
+        400000,
+        1,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 177680,
+        "elements": 355107
+      },
+      "skin_depth_m": 0.00010448615954977911,
+      "penetration_ratio_delta": 4.785322784897563,
+      "layer_centers_mm": [
+        -1.0499999999999998,
+        -0.35,
+        0.35,
+        1.0499999999999998
+      ],
+      "current_distribution_set_peak_a": [
+        0.5,
+        -0.5,
+        0.5,
+        -0.5
+      ],
+      "r_dc_layer_ohm": 0.0034479999999999997,
+      "layers": [
+        {
+          "layer_index": 1,
+          "circuit_name": "L1",
+          "y_center_mm": -1.0499999999999998,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.0126451140040535,
+            "im": 0.04140249841433579
+          },
+          "flux_linkage": {
+            "re": 1.647353069763551e-08,
+            "im": -2.240059626850549e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.025290228008107,
+            "im": 0.08280499682867158,
+            "magnitude": 0.08658096287578668,
+            "phase_deg": 73.01632743413045
+          },
+          "terminal_real_power_w": 0.003161278501013375,
+          "terminal_reactive_power_var": 0.010350624603583948,
+          "block_resistive_loss_w": 0.001753807527914655,
+          "block_total_loss_w": 0.001753807527914655,
+          "block_copper_area_m2": 4.999999999999958e-06,
+          "block_current": {
+            "re": 0.5000000000089622,
+            "im": 1.487588187465525e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.01403046022331724,
+          "f_r_from_loss": 4.069158997481798,
+          "x_terminal_ohm": 0.08280499682867158
+        },
+        {
+          "layer_index": 2,
+          "circuit_name": "L2",
+          "y_center_mm": -0.35,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.001167242743019375,
+            "im": -0.001926924101975565
+          },
+          "flux_linkage": {
+            "re": -7.666987394794391e-10,
+            "im": -2.240044408571838e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.00233448548603875,
+            "im": 0.00385384820395113,
+            "magnitude": 0.004505770573789009,
+            "phase_deg": 58.79443046809912
+          },
+          "terminal_real_power_w": 0.00029181068575484374,
+          "terminal_reactive_power_var": 0.00048173102549389123,
+          "block_resistive_loss_w": 0.00169927209729682,
+          "block_total_loss_w": 0.00169927209729682,
+          "block_copper_area_m2": 4.999999999999985e-06,
+          "block_current": {
+            "re": -0.5000000000017213,
+            "im": -4.297253712648834e-12
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.01359417677837456,
+          "f_r_from_loss": 3.9426266758626918,
+          "x_terminal_ohm": 0.00385384820395113
+        },
+        {
+          "layer_index": 3,
+          "circuit_name": "L3",
+          "y_center_mm": 0.35,
+          "current_set_peak_a": 0.5,
+          "current_femm": {
+            "re": 0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": 0.001167666635406628,
+            "im": 0.001930192002597308
+          },
+          "flux_linkage": {
+            "re": 7.67998995834262e-10,
+            "im": 2.239795327093526e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.002335333270813256,
+            "im": 0.003860384005194616,
+            "magnitude": 0.004511800766138701,
+            "phase_deg": 58.8282245722359
+          },
+          "terminal_real_power_w": 0.000291916658851657,
+          "terminal_reactive_power_var": 0.000482548000649327,
+          "block_resistive_loss_w": 0.001699221567845375,
+          "block_total_loss_w": 0.001699221567845375,
+          "block_copper_area_m2": 4.999999999999894e-06,
+          "block_current": {
+            "re": 0.4999999999887835,
+            "im": -2.903722876896955e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.013593772542763,
+          "f_r_from_loss": 3.942509438156323,
+          "x_terminal_ohm": 0.003860384005194616
+        },
+        {
+          "layer_index": 4,
+          "circuit_name": "L4",
+          "y_center_mm": 1.0499999999999998,
+          "current_set_peak_a": -0.5,
+          "current_femm": {
+            "re": -0.5,
+            "im": 0.0
+          },
+          "voltage_femm": {
+            "re": -0.01264458623921215,
+            "im": -0.04140045958326986
+          },
+          "flux_linkage": {
+            "re": -1.647271947176392e-08,
+            "im": 2.239780076371887e-09
+          },
+          "z_terminal_ohm": {
+            "re": 0.0252891724784243,
+            "im": 0.08280091916653971,
+            "magnitude": 0.08657675472935755,
+            "phase_deg": 73.01620726215427
+          },
+          "terminal_real_power_w": 0.0031611465598030374,
+          "terminal_reactive_power_var": 0.010350114895817464,
+          "block_resistive_loss_w": 0.001753851233541583,
+          "block_total_loss_w": 0.001753851233541583,
+          "block_copper_area_m2": 4.999999999999996e-06,
+          "block_current": {
+            "re": -0.49999999998893,
+            "im": -2.540272721042675e-11
+          },
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_ac_from_loss_ohm": 0.014030809868332664,
+          "f_r_from_loss": 4.069260402648685,
+          "x_terminal_ohm": 0.08280091916653971
+        }
+      ],
+      "totals": {
+        "p_dc_w": 0.0017239999999999998,
+        "p_total_block_loss_w": 0.006906152426598433,
+        "p_total_terminal_w": 0.006906152405422913,
+        "q_total_terminal_var": 0.02166501852554463,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "r_ac_total_series_equiv_ohm": 0.055249219412787466,
+        "f_r_total": 4.005888878537375,
+        "sum_current_a": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "sum_block_current_a": {
+          "re": 7.09432512735475e-12,
+          "im": -4.3861327817389884e-11
+        },
+        "current_rms_set_a": [
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373,
+          0.35355339059327373
+        ],
+        "sum_complex_voltage_v": {
+          "re": 9.516572286039082e-07,
+          "im": 5.306731687679256e-06
+        },
+        "sum_complex_current_a_check": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "total_complex_power_va": {
+          "re": 0.006906152405422913,
+          "im": 0.02166501852554463
+        },
+        "z_equivalent_total_ohm": {
+          "re": 0.0552492192433833,
+          "im": 0.17332014820435704,
+          "magnitude": 0.1819130286719006,
+          "phase_deg": 72.31929212535263
+        }
+      },
+      "dowell_1d": {
+        "method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+        "current_rms_per_layer_a": 0.35355339059327373,
+        "r_dc_layer_ohm": 0.0034479999999999997,
+        "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+        "total_p_dc_w": 0.0017239999999999996,
+        "total_p_ac_w": 0.008248590732373943,
+        "f_r_total": 4.784565390008089,
+        "r_ac_total_series_equiv_ohm": 0.06598872585899156,
+        "per_layer_f_r": [
+          4.784565390008089,
+          4.784565390008089,
+          4.784565390008089,
+          4.784565390008089
+        ],
+        "per_layer_p_ac_w": [
+          0.0020621476830934857,
+          0.0020621476830934857,
+          0.0020621476830934857,
+          0.0020621476830934857
+        ],
+        "per_layer_h_bottom_a_per_m": [
+          0.0,
+          35.35533905932737,
+          0.0,
+          35.35533905932737
+        ],
+        "per_layer_h_top_a_per_m": [
+          35.35533905932737,
+          0.0,
+          35.35533905932737,
+          0.0
+        ],
+        "r_ac_over_femm_r_ac_total": 1.1943829534670027
+      },
+      "checks": {
+        "finite": true,
+        "current_ok": true,
+        "net_ampturn_ok": true,
+        "block_current_ok": true,
+        "net_block_current_ok": true,
+        "power_identity_total_ok": true,
+        "per_layer_nonnegative_ok": true,
+        "f_r_ge_one_ok": true,
+        "kcl_limit": 1e-05,
+        "block_kcl_limit": 1e-05,
+        "power_limit": 1e-05,
+        "fr_ge_one_tol": 1e-06,
+        "passed": true,
+        "current_residual_rel": 0.0,
+        "net_ampturn_residual_rel": 0.0,
+        "block_current_residual_rel": 6.225660281047215e-11,
+        "net_block_current_residual_rel": 2.2215678736633036e-11,
+        "power_identity_total_rel": 3.0661820497622444e-09,
+        "block_resistive_loss_total_w": 0.006906152426598433,
+        "expected_power_from_circuits_w": 0.006906152405422913,
+        "max_per_layer_terminal_vs_loss_rel": 0.8282731257583453,
+        "per_layer_terminal_vs_loss_rel": [
+          0.8025230538109603,
+          0.8282731257583453,
+          0.8282056534735436,
+          0.802402905872283
+        ],
+        "terminal_vs_loss_note": "diagnostic only: with several current-driven conductors the terminal real power of one layer need not equal its own Joule loss (mutual-field power transfer); the sum over all circuits equals total block loss"
+      },
+      "raw_files": [
+        {
+          "name": "interleaved_t0p5mm_f400khz_cu0p012_a0p5.ans",
+          "bytes": 27636612,
+          "sha256": "24d74ed9f2a0c27fa5787900e3daab91b4d2def202196dd8aa81f11371f02b29",
+          "deleted": true
+        },
+        {
+          "name": "interleaved_t0p5mm_f400khz_cu0p012_a0p5.fem",
+          "bytes": 3000,
+          "sha256": "944b211e971af804966e9b05e9a15f4743445840482cd19ca0dfcaf99450f815",
+          "deleted": true
+        }
+      ],
+      "timings_s": {
+        "setup": 0.10066960006952286,
+        "solve": 11.931638600071892,
+        "total": 19.102685700170696
+      },
+      "error": null,
+      "copper_level_index": 2,
+      "copper_level_label": "fine"
+    }
+  ],
+  "summary": {
+    "cases_recorded": 8,
+    "cases_solved": 8,
+    "cases_passed_checks": 8,
+    "thresholds": {
+      "convergence_tol_rel_total_f_r": 0.015,
+      "per_layer_tol_rel_r_ac_k": 0.02,
+      "air_mesh_tol_rel_total_f_r": 0.015,
+      "air_per_layer_tol_rel_r_ac_k": 0.02,
+      "v015_repro_tol_rel": 0.001
+    },
+    "convergence_rule": "converged = all planned copper levels recorded and matching the plan && every recorded level solved && every per-level gating check passed && levels_valid >= 3 && nodes and elements both strictly increase at every adjacent coarse->fine copper level (mesh_refinement_effective) && |F_R_total(finest) - F_R_total(second_finest)| / F_R_total(finest) <= convergence_tol_rel && max_k |R_ac,k(finest) - R_ac,k(second_finest)| / R_ac,k(finest) <= per_layer_tol_rel. R_dc_total = 4*R_dc_layer is analytic and fixed, so R_ac_total/R_dc_total == F_R_total and their relative changes are identical by construction.",
+    "air_mesh_rule": "air_mesh_within_threshold = at the finest copper level (same copper mesh, frequency and topology), coarsening the air block mesh from mesh_air_standard_mm to mesh_air_coarse_mm gives |F_R_total(coarse_air) - F_R_total(standard_air)| / F_R_total(standard_air) <= air_mesh_tol_rel AND max_k |R_ac,k(coarse_air) - R_ac,k(standard_air)| / R_ac,k(standard_air) <= air_per_layer_tol_rel; both solves must be solved and pass their gating checks.",
+    "rel_change_conventions": "copper finest-two signed change = (X(finest) - X(second_finest)) / X(finest); air-mesh signed change = (X(coarse air 0.50 mm) - X(standard air 0.25 mm)) / X(standard air 0.25 mm). R_ac total series-equivalent = sum_k P_block,k/(0.5*I_set,k^2); F_R_total = R_ac_total/(4*R_dc_layer). Per-layer R_ac/R_dc = R_ac,k/R_dc_layer = F_R,k.",
+    "copper_mesh_convergence": {
+      "by_key": {
+        "block@400khz": {
+          "topology": "block",
+          "frequency_khz": 400.0,
+          "air_mesh_mm": 0.25,
+          "thresholds_rel": {
+            "total_f_r": 0.015,
+            "max_per_layer_r_ac_k": 0.02
+          },
+          "convergence_rule": "converged = all planned copper levels recorded and matching the plan && every recorded level solved && every per-level gating check passed && levels_valid >= 3 && nodes and elements both strictly increase at every adjacent coarse->fine copper level (mesh_refinement_effective) && |F_R_total(finest) - F_R_total(second_finest)| / F_R_total(finest) <= convergence_tol_rel && max_k |R_ac,k(finest) - R_ac,k(second_finest)| / R_ac,k(finest) <= per_layer_tol_rel. R_dc_total = 4*R_dc_layer is analytic and fixed, so R_ac_total/R_dc_total == F_R_total and their relative changes are identical by construction.",
+          "levels_planned": 3,
+          "levels_recorded": 3,
+          "levels_solved": 3,
+          "levels_valid": 3,
+          "copper_mesh_levels_mm_planned": [
+            0.035,
+            0.02,
+            0.012
+          ],
+          "copper_mesh_levels_mm_recorded": [
+            0.035,
+            0.02,
+            0.012
+          ],
+          "copper_mesh_levels_mm": [
+            0.035,
+            0.02,
+            0.012
+          ],
+          "case_ids": [
+            "block_t0p5mm_f400khz_cu0p035_a0p25",
+            "block_t0p5mm_f400khz_cu0p02_a0p25",
+            "block_t0p5mm_f400khz_cu0p012_a0p25"
+          ],
+          "all_planned_levels_recorded": true,
+          "all_levels_solved": true,
+          "all_levels_passed_checks": true,
+          "nodes": [
+            33252,
+            76344,
+            183623
+          ],
+          "elements": [
+            66104,
+            152289,
+            366852
+          ],
+          "r_ac_total_ohm": [
+            0.15527363575719413,
+            0.15430027937977384,
+            0.15394204990188903
+          ],
+          "r_dc_total_ohm": [
+            0.013791999999999999,
+            0.013791999999999999,
+            0.013791999999999999
+          ],
+          "r_ac_over_r_dc_total": [
+            11.258239251536699,
+            11.187665268255065,
+            11.161691553211213
+          ],
+          "f_r_total": [
+            11.258239251536699,
+            11.187665268255065,
+            11.161691553211213
+          ],
+          "p_total_w": [
+            0.019409204469649267,
+            0.01928753492247173,
+            0.01924275623773613
+          ],
+          "per_layer_r_ac_ohm": [
+            [
+              0.012838362097112529,
+              0.0648153281096916,
+              0.06477757869877858,
+              0.012842366851611425
+            ],
+            [
+              0.01275261096342252,
+              0.06440006133401557,
+              0.06439510076577505,
+              0.012752506316560696
+            ],
+            [
+              0.012723728109683969,
+              0.06424659446704085,
+              0.06424784377976507,
+              0.012723883545399151
+            ]
+          ],
+          "per_layer_f_r": [
+            [
+              3.7234228819931934,
+              18.797948987729583,
+              18.787000782708407,
+              3.7245843537156107
+            ],
+            [
+              3.6985530636376223,
+              18.677511987823543,
+              18.6760733079394,
+              3.698522713619692
+            ],
+            [
+              3.6901763659176248,
+              18.633003035684705,
+              18.6333653653611,
+              3.690221445881425
+            ]
+          ],
+          "max_abs_diff_f_r_total_vs_r_ac_over_r_dc": 0.0,
+          "residuals_by_level": [
+            {
+              "case_id": "block_t0p5mm_f400khz_cu0p035_a0p25",
+              "mesh_copper_mm": 0.035,
+              "current_residual_rel": 0.0,
+              "net_ampturn_residual_rel": 0.0,
+              "block_current_residual_rel": 6.049612233649084e-10,
+              "net_block_current_residual_rel": 1.41628407482481e-10,
+              "power_identity_total_rel": 1.821044523815003e-10
+            },
+            {
+              "case_id": "block_t0p5mm_f400khz_cu0p02_a0p25",
+              "mesh_copper_mm": 0.02,
+              "current_residual_rel": 0.0,
+              "net_ampturn_residual_rel": 0.0,
+              "block_current_residual_rel": 2.102471749437415e-10,
+              "net_block_current_residual_rel": 8.398317152659144e-11,
+              "power_identity_total_rel": 2.3663069387824914e-10
+            },
+            {
+              "case_id": "block_t0p5mm_f400khz_cu0p012_a0p25",
+              "mesh_copper_mm": 0.012,
+              "current_residual_rel": 0.0,
+              "net_ampturn_residual_rel": 0.0,
+              "block_current_residual_rel": 1.0539722710184209e-10,
+              "net_block_current_residual_rel": 3.122173492836065e-11,
+              "power_identity_total_rel": 1.1143280698292436e-10
+            }
+          ],
+          "max_kcl_current_residual_rel": 0.0,
+          "max_net_ampturn_residual_rel": 0.0,
+          "max_block_current_residual_rel": 6.049612233649084e-10,
+          "max_net_block_current_residual_rel": 1.41628407482481e-10,
+          "max_power_identity_total_rel": 2.3663069387824914e-10,
+          "growth": {
+            "adjacent_pairs": [
+              {
+                "from_mesh_copper_mm": 0.035,
+                "to_mesh_copper_mm": 0.02,
+                "nodes_from": 33252,
+                "nodes_to": 76344,
+                "nodes_ratio": 2.295922049801516,
+                "elements_from": 66104,
+                "elements_to": 152289,
+                "elements_ratio": 2.303778893864214,
+                "nodes_strictly_increased": true,
+                "elements_strictly_increased": true,
+                "both_increased": true
+              },
+              {
+                "from_mesh_copper_mm": 0.02,
+                "to_mesh_copper_mm": 0.012,
+                "nodes_from": 76344,
+                "nodes_to": 183623,
+                "nodes_ratio": 2.405205386146914,
+                "elements_from": 152289,
+                "elements_to": 366852,
+                "elements_ratio": 2.4089198825916514,
+                "nodes_strictly_increased": true,
+                "elements_strictly_increased": true,
+                "both_increased": true
+              }
+            ],
+            "nodes_elements_strictly_increase_every_pair": true,
+            "min_nodes_ratio": 2.295922049801516,
+            "min_elements_ratio": 2.303778893864214,
+            "mesh_refinement_effective": true
+          },
+          "finest_two": {
+            "from_mesh_copper_mm": 0.02,
+            "to_mesh_copper_mm": 0.012,
+            "from_case_id": "block_t0p5mm_f400khz_cu0p02_a0p25",
+            "to_case_id": "block_t0p5mm_f400khz_cu0p012_a0p25",
+            "r_ac_total_from_ohm": 0.15430027937977384,
+            "r_ac_total_to_ohm": 0.15394204990188903,
+            "r_ac_total_over_r_dc_total_from": 11.187665268255065,
+            "r_ac_total_over_r_dc_total_to": 11.161691553211213,
+            "f_r_total_from": 11.187665268255065,
+            "f_r_total_to": 11.161691553211213,
+            "signed_rel_change_r_ac_total": -0.002327041104838548,
+            "abs_rel_change_r_ac_total": 0.002327041104838548,
+            "signed_rel_change_f_r_total": -0.0023270411048385876,
+            "abs_rel_change_f_r_total": 0.0023270411048385876,
+            "signed_rel_change_r_ac_over_r_dc_total": -0.0023270411048385876,
+            "abs_rel_change_r_ac_over_r_dc_total": 0.0023270411048385876,
+            "per_layer_signed_rel_change_r_ac": [
+              -0.0022699992871247103,
+              -0.002388715981723345,
+              -0.00229201444510359,
+              -0.002249531053897048
+            ],
+            "per_layer_abs_rel_change_r_ac": [
+              0.0022699992871247103,
+              0.002388715981723345,
+              0.00229201444510359,
+              0.002249531053897048
+            ],
+            "max_abs_per_layer_rel_change_r_ac": 0.002388715981723345,
+            "max_abs_per_layer_rel_change_layer_index": 2,
+            "max_abs_per_layer_rel_change_circuit": "L2",
+            "meets_threshold_total": true,
+            "meets_threshold_per_layer": true,
+            "thresholds_rel": {
+              "total_f_r": 0.015,
+              "max_per_layer_r_ac_k": 0.02
+            },
+            "note": "signed change = (X(finest) - X(second_finest)) / X(finest); R_ac_total/R_dc_total == F_R_total, so total R_ac/R_dc and F_R relative changes are identical by construction"
+          },
+          "converged": true
+        },
+        "interleaved@400khz": {
+          "topology": "interleaved",
+          "frequency_khz": 400.0,
+          "air_mesh_mm": 0.25,
+          "thresholds_rel": {
+            "total_f_r": 0.015,
+            "max_per_layer_r_ac_k": 0.02
+          },
+          "convergence_rule": "converged = all planned copper levels recorded and matching the plan && every recorded level solved && every per-level gating check passed && levels_valid >= 3 && nodes and elements both strictly increase at every adjacent coarse->fine copper level (mesh_refinement_effective) && |F_R_total(finest) - F_R_total(second_finest)| / F_R_total(finest) <= convergence_tol_rel && max_k |R_ac,k(finest) - R_ac,k(second_finest)| / R_ac,k(finest) <= per_layer_tol_rel. R_dc_total = 4*R_dc_layer is analytic and fixed, so R_ac_total/R_dc_total == F_R_total and their relative changes are identical by construction.",
+          "levels_planned": 3,
+          "levels_recorded": 3,
+          "levels_solved": 3,
+          "levels_valid": 3,
+          "copper_mesh_levels_mm_planned": [
+            0.035,
+            0.02,
+            0.012
+          ],
+          "copper_mesh_levels_mm_recorded": [
+            0.035,
+            0.02,
+            0.012
+          ],
+          "copper_mesh_levels_mm": [
+            0.035,
+            0.02,
+            0.012
+          ],
+          "case_ids": [
+            "interleaved_t0p5mm_f400khz_cu0p035_a0p25",
+            "interleaved_t0p5mm_f400khz_cu0p02_a0p25",
+            "interleaved_t0p5mm_f400khz_cu0p012_a0p25"
+          ],
+          "all_planned_levels_recorded": true,
+          "all_levels_solved": true,
+          "all_levels_passed_checks": true,
+          "nodes": [
+            33252,
+            76344,
+            183623
+          ],
+          "elements": [
+            66104,
+            152289,
+            366852
+          ],
+          "r_ac_total_ohm": [
+            0.055749794112037704,
+            0.05539214109851594,
+            0.05526374422291041
+          ],
+          "r_dc_total_ohm": [
+            0.013791999999999999,
+            0.013791999999999999,
+            0.013791999999999999
+          ],
+          "r_ac_over_r_dc_total": [
+            4.042183447798558,
+            4.016251529764787,
+            4.006942011521927
+          ],
+          "f_r_total": [
+            4.042183447798558,
+            4.016251529764787,
+            4.006942011521927
+          ],
+          "p_total_w": [
+            0.006968724264004713,
+            0.006924017637314492,
+            0.006907968027863801
+          ],
+          "per_layer_r_ac_ohm": [
+            [
+              0.01415691105771724,
+              0.01371866682383972,
+              0.013712876941146585,
+              0.01416133928933416
+            ],
+            [
+              0.014065432598485191,
+              0.013630229610946225,
+              0.0136312293931502,
+              0.01406524949593432
+            ],
+            [
+              0.014033080287071608,
+              0.013598450508881864,
+              0.013598399697084552,
+              0.014033813729872384
+            ]
+          ],
+          "per_layer_f_r": [
+            [
+              4.105832673351868,
+              3.978731677447715,
+              3.9770524771306803,
+              4.107116963263968
+            ],
+            [
+              4.079301797704522,
+              3.9530828338011097,
+              3.9533727938370653,
+              4.07924869371645
+            ],
+            [
+              4.069918876760908,
+              3.9438661568682902,
+              3.943851420268142,
+              4.070131592190367
+            ]
+          ],
+          "max_abs_diff_f_r_total_vs_r_ac_over_r_dc": 0.0,
+          "residuals_by_level": [
+            {
+              "case_id": "interleaved_t0p5mm_f400khz_cu0p035_a0p25",
+              "mesh_copper_mm": 0.035,
+              "current_residual_rel": 0.0,
+              "net_ampturn_residual_rel": 0.0,
+              "block_current_residual_rel": 4.508042725126571e-10,
+              "net_block_current_residual_rel": 1.4095279125579522e-10,
+              "power_identity_total_rel": 7.244164772738378e-10
+            },
+            {
+              "case_id": "interleaved_t0p5mm_f400khz_cu0p02_a0p25",
+              "mesh_copper_mm": 0.02,
+              "current_residual_rel": 0.0,
+              "net_ampturn_residual_rel": 0.0,
+              "block_current_residual_rel": 2.7224326479991023e-10,
+              "net_block_current_residual_rel": 1.340885855471833e-10,
+              "power_identity_total_rel": 1.5938921391679615e-10
+            },
+            {
+              "case_id": "interleaved_t0p5mm_f400khz_cu0p012_a0p25",
+              "mesh_copper_mm": 0.012,
+              "current_residual_rel": 0.0,
+              "net_ampturn_residual_rel": 0.0,
+              "block_current_residual_rel": 3.6111148588848354e-11,
+              "net_block_current_residual_rel": 3.5632071526039334e-13,
+              "power_identity_total_rel": 2.1002505829886242e-10
+            }
+          ],
+          "max_kcl_current_residual_rel": 0.0,
+          "max_net_ampturn_residual_rel": 0.0,
+          "max_block_current_residual_rel": 4.508042725126571e-10,
+          "max_net_block_current_residual_rel": 1.4095279125579522e-10,
+          "max_power_identity_total_rel": 7.244164772738378e-10,
+          "growth": {
+            "adjacent_pairs": [
+              {
+                "from_mesh_copper_mm": 0.035,
+                "to_mesh_copper_mm": 0.02,
+                "nodes_from": 33252,
+                "nodes_to": 76344,
+                "nodes_ratio": 2.295922049801516,
+                "elements_from": 66104,
+                "elements_to": 152289,
+                "elements_ratio": 2.303778893864214,
+                "nodes_strictly_increased": true,
+                "elements_strictly_increased": true,
+                "both_increased": true
+              },
+              {
+                "from_mesh_copper_mm": 0.02,
+                "to_mesh_copper_mm": 0.012,
+                "nodes_from": 76344,
+                "nodes_to": 183623,
+                "nodes_ratio": 2.405205386146914,
+                "elements_from": 152289,
+                "elements_to": 366852,
+                "elements_ratio": 2.4089198825916514,
+                "nodes_strictly_increased": true,
+                "elements_strictly_increased": true,
+                "both_increased": true
+              }
+            ],
+            "nodes_elements_strictly_increase_every_pair": true,
+            "min_nodes_ratio": 2.295922049801516,
+            "min_elements_ratio": 2.303778893864214,
+            "mesh_refinement_effective": true
+          },
+          "finest_two": {
+            "from_mesh_copper_mm": 0.02,
+            "to_mesh_copper_mm": 0.012,
+            "from_case_id": "interleaved_t0p5mm_f400khz_cu0p02_a0p25",
+            "to_case_id": "interleaved_t0p5mm_f400khz_cu0p012_a0p25",
+            "r_ac_total_from_ohm": 0.05539214109851594,
+            "r_ac_total_to_ohm": 0.05526374422291041,
+            "r_ac_total_over_r_dc_total_from": 4.016251529764787,
+            "r_ac_total_over_r_dc_total_to": 4.006942011521927,
+            "f_r_total_from": 4.016251529764787,
+            "f_r_total_to": 4.006942011521927,
+            "signed_rel_change_r_ac_total": -0.0023233473846366636,
+            "abs_rel_change_r_ac_total": 0.0023233473846366636,
+            "signed_rel_change_f_r_total": -0.0023233473846366514,
+            "abs_rel_change_f_r_total": 0.0023233473846366514,
+            "signed_rel_change_r_ac_over_r_dc_total": -0.0023233473846366514,
+            "abs_rel_change_r_ac_over_r_dc_total": 0.0023233473846366514,
+            "per_layer_signed_rel_change_r_ac": [
+              -0.0023054319331008936,
+              -0.0023369649390277743,
+              -0.002414232321225728,
+              -0.002240001660776052
+            ],
+            "per_layer_abs_rel_change_r_ac": [
+              0.0023054319331008936,
+              0.0023369649390277743,
+              0.002414232321225728,
+              0.002240001660776052
+            ],
+            "max_abs_per_layer_rel_change_r_ac": 0.002414232321225728,
+            "max_abs_per_layer_rel_change_layer_index": 3,
+            "max_abs_per_layer_rel_change_circuit": "L3",
+            "meets_threshold_total": true,
+            "meets_threshold_per_layer": true,
+            "thresholds_rel": {
+              "total_f_r": 0.015,
+              "max_per_layer_r_ac_k": 0.02
+            },
+            "note": "signed change = (X(finest) - X(second_finest)) / X(finest); R_ac_total/R_dc_total == F_R_total, so total R_ac/R_dc and F_R relative changes are identical by construction"
+          },
+          "converged": true
+        }
+      },
+      "required_keys": [
+        "block@400khz",
+        "interleaved@400khz"
+      ],
+      "all_required_converged": true,
+      "all_converged_all_planned_frequencies": true,
+      "all_mesh_refinement_effective": true,
+      "required_keys_converged_count": 2,
+      "converged_count": 2,
+      "keys_analyzed": 2,
+      "max_finest_two_abs_rel_change_f_r_total": 0.0023270411048385876,
+      "max_finest_two_abs_per_layer_rel_change": 0.002414232321225728
+    },
+    "air_mesh_sensitivity": {
+      "by_key": {
+        "block@400khz": {
+          "available": true,
+          "topology": "block",
+          "frequency_khz": 400.0,
+          "copper_mesh_mm": 0.012,
+          "standard_case_id": "block_t0p5mm_f400khz_cu0p012_a0p25",
+          "coarse_case_id": "block_t0p5mm_f400khz_cu0p012_a0p5",
+          "air_mesh_standard_mm": 0.25,
+          "air_mesh_coarse_mm": 0.5,
+          "standard_nodes": 183623,
+          "standard_elements": 366852,
+          "coarse_nodes": 177680,
+          "coarse_elements": 355107,
+          "nodes_decreased_with_coarser_air": true,
+          "elements_decreased_with_coarser_air": true,
+          "f_r_total_standard_air": 11.161691553211213,
+          "f_r_total_coarse_air": 11.156878469519254,
+          "r_ac_total_standard_air_ohm": 0.15394204990188903,
+          "r_ac_total_coarse_air_ohm": 0.15387566785160955,
+          "r_ac_total_over_r_dc_total_standard_air": 11.161691553211213,
+          "r_ac_total_over_r_dc_total_coarse_air": 11.156878469519254,
+          "signed_rel_change_r_ac_total": -0.0004312145402883787,
+          "abs_rel_change_r_ac_total": 0.0004312145402883787,
+          "signed_rel_change_f_r_total": -0.0004312145402883787,
+          "abs_rel_change_f_r_total": 0.0004312145402883787,
+          "signed_rel_change_r_ac_over_r_dc_total": -0.0004312145402883787,
+          "abs_rel_change_r_ac_over_r_dc_total": 0.0004312145402883787,
+          "per_layer_signed_rel_change_r_ac": [
+            -0.00013449058145293056,
+            -0.0004814392082125272,
+            -0.0005019347972115782,
+            -0.00011724177394396875
+          ],
+          "per_layer_abs_rel_change_r_ac": [
+            0.00013449058145293056,
+            0.0004814392082125272,
+            0.0005019347972115782,
+            0.00011724177394396875
+          ],
+          "max_abs_per_layer_rel_change_r_ac": 0.0005019347972115782,
+          "max_abs_per_layer_rel_change_layer_index": 3,
+          "max_abs_per_layer_rel_change_circuit": "L3",
+          "thresholds_rel": {
+            "total_f_r": 0.015,
+            "max_per_layer_r_ac_k": 0.02
+          },
+          "meets_threshold_total": true,
+          "meets_threshold_per_layer": true,
+          "within_threshold": true,
+          "air_mesh_rule": "air_mesh_within_threshold = at the finest copper level (same copper mesh, frequency and topology), coarsening the air block mesh from mesh_air_standard_mm to mesh_air_coarse_mm gives |F_R_total(coarse_air) - F_R_total(standard_air)| / F_R_total(standard_air) <= air_mesh_tol_rel AND max_k |R_ac,k(coarse_air) - R_ac,k(standard_air)| / R_ac,k(standard_air) <= air_per_layer_tol_rel; both solves must be solved and pass their gating checks.",
+          "note": "signed change = (X(coarse air) - X(standard air)) / X(standard air); R_ac_total/R_dc_total == F_R_total"
+        },
+        "interleaved@400khz": {
+          "available": true,
+          "topology": "interleaved",
+          "frequency_khz": 400.0,
+          "copper_mesh_mm": 0.012,
+          "standard_case_id": "interleaved_t0p5mm_f400khz_cu0p012_a0p25",
+          "coarse_case_id": "interleaved_t0p5mm_f400khz_cu0p012_a0p5",
+          "air_mesh_standard_mm": 0.25,
+          "air_mesh_coarse_mm": 0.5,
+          "standard_nodes": 183623,
+          "standard_elements": 366852,
+          "coarse_nodes": 177680,
+          "coarse_elements": 355107,
+          "nodes_decreased_with_coarser_air": true,
+          "elements_decreased_with_coarser_air": true,
+          "f_r_total_standard_air": 4.006942011521927,
+          "f_r_total_coarse_air": 4.005888878537375,
+          "r_ac_total_standard_air_ohm": 0.05526374422291041,
+          "r_ac_total_coarse_air_ohm": 0.055249219412787466,
+          "r_ac_total_over_r_dc_total_standard_air": 4.006942011521927,
+          "r_ac_total_over_r_dc_total_coarse_air": 4.005888878537375,
+          "signed_rel_change_r_ac_total": -0.00026282710893337934,
+          "abs_rel_change_r_ac_total": 0.00026282710893337934,
+          "signed_rel_change_f_r_total": -0.00026282710893337934,
+          "abs_rel_change_f_r_total": 0.00026282710893337934,
+          "signed_rel_change_r_ac_over_r_dc_total": -0.00026282710893337934,
+          "abs_rel_change_r_ac_over_r_dc_total": 0.00026282710893337934,
+          "per_layer_signed_rel_change_r_ac": [
+            -0.00018670624700850382,
+            -0.0003142806972391184,
+            -0.00034027197498424856,
+            -0.00021404456390392576
+          ],
+          "per_layer_abs_rel_change_r_ac": [
+            0.00018670624700850382,
+            0.0003142806972391184,
+            0.00034027197498424856,
+            0.00021404456390392576
+          ],
+          "max_abs_per_layer_rel_change_r_ac": 0.00034027197498424856,
+          "max_abs_per_layer_rel_change_layer_index": 3,
+          "max_abs_per_layer_rel_change_circuit": "L3",
+          "thresholds_rel": {
+            "total_f_r": 0.015,
+            "max_per_layer_r_ac_k": 0.02
+          },
+          "meets_threshold_total": true,
+          "meets_threshold_per_layer": true,
+          "within_threshold": true,
+          "air_mesh_rule": "air_mesh_within_threshold = at the finest copper level (same copper mesh, frequency and topology), coarsening the air block mesh from mesh_air_standard_mm to mesh_air_coarse_mm gives |F_R_total(coarse_air) - F_R_total(standard_air)| / F_R_total(standard_air) <= air_mesh_tol_rel AND max_k |R_ac,k(coarse_air) - R_ac,k(standard_air)| / R_ac,k(standard_air) <= air_per_layer_tol_rel; both solves must be solved and pass their gating checks.",
+          "note": "signed change = (X(coarse air) - X(standard air)) / X(standard air); R_ac_total/R_dc_total == F_R_total"
+        }
+      },
+      "required_keys": [
+        "block@400khz",
+        "interleaved@400khz"
+      ],
+      "air_check_copper_mm": 0.012,
+      "air_mesh_standard_mm": 0.25,
+      "air_mesh_coarse_mm": 0.5,
+      "all_required_within_threshold": true,
+      "all_within_threshold_all_planned_frequencies": true,
+      "available_count": 2,
+      "keys_analyzed": 2,
+      "max_abs_rel_change_f_r_total": 0.0004312145402883787,
+      "max_abs_per_layer_rel_change": 0.0005019347972115782
+    },
+    "dowell_comparison": {
+      "by_key": {
+        "block@400khz": {
+          "topology": "block",
+          "frequency_khz": 400.0,
+          "dowell_method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+          "dowell_f_r_total": 14.501471181930093,
+          "dowell_r_ac_total_series_equiv_ohm": 0.20000429054117982,
+          "dowell_p_total_w": 0.025000536317647475,
+          "dowell_per_layer_f_r": [
+            4.784565390008089,
+            24.218376973852095,
+            24.218376973852095,
+            4.784565390008089
+          ],
+          "femm_levels": [
+            {
+              "mesh_copper_mm": 0.035,
+              "r_ac_total_femm_ohm": 0.15527363575719413,
+              "p_total_femm_w": 0.019409204469649267,
+              "f_r_total_femm": 11.258239251536699,
+              "f_r_total_dowell": 14.501471181930093,
+              "rel_diff_femm_vs_dowell": -0.22364847605494684,
+              "femm_below_dowell": true
+            },
+            {
+              "mesh_copper_mm": 0.02,
+              "r_ac_total_femm_ohm": 0.15430027937977384,
+              "p_total_femm_w": 0.01928753492247173,
+              "f_r_total_femm": 11.187665268255065,
+              "f_r_total_dowell": 14.501471181930093,
+              "rel_diff_femm_vs_dowell": -0.22851515353864751,
+              "femm_below_dowell": true
+            },
+            {
+              "mesh_copper_mm": 0.012,
+              "r_ac_total_femm_ohm": 0.15394204990188903,
+              "p_total_femm_w": 0.01924275623773613,
+              "f_r_total_femm": 11.161691553211213,
+              "f_r_total_dowell": 14.501471181930093,
+              "rel_diff_femm_vs_dowell": -0.2303062625039377,
+              "femm_below_dowell": true
+            }
+          ],
+          "femm_finest": {
+            "mesh_copper_mm": 0.012,
+            "f_r_total_femm": 11.161691553211213,
+            "f_r_total_dowell": 14.501471181930093,
+            "rel_diff_femm_vs_dowell": -0.2303062625039377,
+            "femm_below_dowell": true
+          },
+          "femm_below_dowell_all_valid_levels": true,
+          "femm_below_dowell_finest": true
+        },
+        "interleaved@400khz": {
+          "topology": "interleaved",
+          "frequency_khz": 400.0,
+          "dowell_method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+          "dowell_f_r_total": 4.784565390008089,
+          "dowell_r_ac_total_series_equiv_ohm": 0.06598872585899156,
+          "dowell_p_total_w": 0.008248590732373943,
+          "dowell_per_layer_f_r": [
+            4.784565390008089,
+            4.784565390008089,
+            4.784565390008089,
+            4.784565390008089
+          ],
+          "femm_levels": [
+            {
+              "mesh_copper_mm": 0.035,
+              "r_ac_total_femm_ohm": 0.055749794112037704,
+              "p_total_femm_w": 0.006968724264004713,
+              "f_r_total_femm": 4.042183447798558,
+              "f_r_total_dowell": 4.784565390008089,
+              "rel_diff_femm_vs_dowell": -0.15516183429322422,
+              "femm_below_dowell": true
+            },
+            {
+              "mesh_copper_mm": 0.02,
+              "r_ac_total_femm_ohm": 0.05539214109851594,
+              "p_total_femm_w": 0.006924017637314492,
+              "f_r_total_femm": 4.016251529764787,
+              "f_r_total_dowell": 4.784565390008089,
+              "rel_diff_femm_vs_dowell": -0.16058174517748677,
+              "femm_below_dowell": true
+            },
+            {
+              "mesh_copper_mm": 0.012,
+              "r_ac_total_femm_ohm": 0.05526374422291041,
+              "p_total_femm_w": 0.006907968027863801,
+              "f_r_total_femm": 4.006942011521927,
+              "f_r_total_dowell": 4.784565390008089,
+              "rel_diff_femm_vs_dowell": -0.1625274847554852,
+              "femm_below_dowell": true
+            }
+          ],
+          "femm_finest": {
+            "mesh_copper_mm": 0.012,
+            "f_r_total_femm": 4.006942011521927,
+            "f_r_total_dowell": 4.784565390008089,
+            "rel_diff_femm_vs_dowell": -0.1625274847554852,
+            "femm_below_dowell": true
+          },
+          "femm_below_dowell_all_valid_levels": true,
+          "femm_below_dowell_finest": true
+        }
+      },
+      "definitions": {
+        "current_mapping": "FoilLayer.current_rms_a = sign_k * I_peak/sqrt(2) = sign_k * 0.5/sqrt(2) A (0.353553 A RMS per layer); same bottom-to-top sign pattern as FEMM, rho = 1.724e-8 ohm*m, mu_r = 1. So total DC loss sum_k I_rms^2*R_dc_layer_per_m*depth equals FEMM 0.5*sum_k I_peak^2*R_dc_layer, and both F_R,total are P_ac/P_dc for the same current distribution.",
+        "f_r_total": "F_R,total = R_ac_total/R_dc_total = P_ac/P_dc for the same current distribution; FEMM P_ac is the time-average block loss (type 4); P_dc = 0.5*sum(I_set,k^2)*R_dc_layer"
+      }
+    },
+    "topology_trend": {
+      "by_frequency_khz": {
+        "400": {
+          "frequency_khz": 400.0,
+          "levels": [
+            {
+              "mesh_copper_mm": 0.035,
+              "f_r_total_block": 11.258239251536699,
+              "f_r_total_interleaved": 4.042183447798558,
+              "ratio_interleaved_over_block": 0.3590422407524177,
+              "interleaved_reduction_pct": 64.09577592475824,
+              "interleaved_lower_loss": true
+            },
+            {
+              "mesh_copper_mm": 0.02,
+              "f_r_total_block": 11.187665268255065,
+              "f_r_total_interleaved": 4.016251529764787,
+              "ratio_interleaved_over_block": 0.35898924694867995,
+              "interleaved_reduction_pct": 64.101075305132,
+              "interleaved_lower_loss": true
+            },
+            {
+              "mesh_copper_mm": 0.012,
+              "f_r_total_block": 11.161691553211213,
+              "f_r_total_interleaved": 4.006942011521927,
+              "ratio_interleaved_over_block": 0.35899056988088257,
+              "interleaved_reduction_pct": 64.10094301191174,
+              "interleaved_lower_loss": true
+            }
+          ],
+          "common_copper_mesh_levels_mm": [
+            0.035,
+            0.02,
+            0.012
+          ],
+          "dowell": {
+            "f_r_total_block": 14.501471181930093,
+            "f_r_total_interleaved": 4.784565390008089,
+            "ratio_interleaved_over_block": 0.32993655126315813,
+            "interleaved_reduction_pct": 67.00634487368418,
+            "interleaved_lower_loss": true
+          },
+          "interleaved_lower_all_common_levels": true,
+          "finest_common_level": {
+            "mesh_copper_mm": 0.012,
+            "f_r_total_block": 11.161691553211213,
+            "f_r_total_interleaved": 4.006942011521927,
+            "ratio_interleaved_over_block": 0.35899056988088257,
+            "interleaved_reduction_pct": 64.10094301191174,
+            "interleaved_lower_loss": true
+          },
+          "femm_finest_reduction_pct": 64.10094301191174,
+          "dowell_reduction_pct": 67.00634487368418,
+          "femm_finest_reduction_smaller_than_dowell": true
+        }
+      }
+    },
+    "interpretation": {
+      "observed": {
+        "copper_mesh_converged_required": true,
+        "copper_mesh_converged_all_recorded_frequencies": true,
+        "air_mesh_within_threshold_required": true,
+        "finest_two_abs_rel_change_f_r_total_by_key": {
+          "block@400khz": 0.0023270411048385876,
+          "interleaved@400khz": 0.0023233473846366514
+        },
+        "air_mesh_abs_rel_change_f_r_total_by_key": {
+          "block@400khz": 0.0004312145402883787,
+          "interleaved@400khz": 0.00026282710893337934
+        },
+        "finest_femm_vs_dowell_by_key": {
+          "block@400khz": {
+            "femm_f_r_total": 11.161691553211213,
+            "dowell_f_r_total": 14.501471181930093,
+            "rel_diff": -0.2303062625039377,
+            "femm_below_dowell": true
+          },
+          "interleaved@400khz": {
+            "femm_f_r_total": 4.006942011521927,
+            "dowell_f_r_total": 4.784565390008089,
+            "rel_diff": -0.1625274847554852,
+            "femm_below_dowell": true
+          }
+        },
+        "femm_f_r_total_below_dowell_finest_all_keys_recorded": true,
+        "femm_f_r_total_below_dowell_all_valid_levels_all_keys": true,
+        "interleaved_lower_than_block_all_common_levels_all_frequencies": true,
+        "femm_finest_interleaved_reduction_smaller_than_dowell_all_frequencies": true,
+        "dowell_interleaved_lower_all_frequencies": true,
+        "femm_below_dowell_pct_range_finest": [
+          -23.03062625039377,
+          -16.252748475548522
+        ],
+        "femm_finest_interleaved_reduction_pct_by_frequency": {
+          "400": 64.10094301191174
+        },
+        "dowell_interleaved_reduction_pct_by_frequency": {
+          "400": 67.00634487368418
+        }
+      },
+      "hypothesis_not_independently_verified": "Working hypothesis (not independently verified here): in the open, core-less 2-D geometry the return flux can spread around the foil edges, so the tangential field between layers is weaker than the 1-D closed-window MMF assumed by Dowell; finite-width edge crowding adds loss but appears not to close the gap. V0.1.7 tests whether the V0.1.5/V0.1.6 'FEMM absolute F_R below Dowell' observation at 400 kHz survives copper-mesh refinement and a coarser air mesh: if the finest-two F_R change is within the pre-registered 1.5% and the air-mesh change within 1.5%, the offset cannot be attributed to the tested mesh resolution. Confirming the cause still needs B/H field sampling or a core-included model; this probe does not measure the field distribution.",
+      "boundary": "Absolute FEMM-vs-Dowell F_R offsets reflect different boundary conditions/geometry assumptions (2-D open core-less box with A = 0 outer boundary vs infinite-width 1-D closed-window Dowell) and are not a validation of either model against experiment. Convergence is demonstrated only for this 4-layer, 10 x 0.5 mm foil stack at 400 kHz and the mesh ranges recorded here, with an analytic R_dc reference and a single air-mesh coarsening check; it is not a universal FEMM accuracy guarantee and does not extend to 100 kHz or other frequencies."
+    },
+    "checks": {
+      "max_current_residual_rel": 0.0,
+      "max_net_ampturn_residual_rel": 0.0,
+      "max_block_current_residual_rel": 6.049612233649084e-10,
+      "max_net_block_current_residual_rel": 1.41628407482481e-10,
+      "max_power_identity_total_rel": 3.0661820497622444e-09,
+      "max_per_layer_terminal_vs_loss_rel_diagnostic": 2.9277938630073823,
+      "limits": {
+        "kcl_current_rel": 1e-05,
+        "kcl_block_current_rel": 1e-05,
+        "power_identity_rel": 1e-05,
+        "fr_ge_one_tol": 1e-06
+      },
+      "all_solved_cases_passed": true,
+      "all_per_layer_loss_positive": true,
+      "all_per_layer_f_r_ge_one": true,
+      "max_abs_rel_diff_re_z_equivalent_vs_r_ac_total_diagnostic": 3.066182040360772e-09
+    },
+    "mesh": {
+      "cases": 8,
+      "nodes_min": 33252,
+      "nodes_max": 183623,
+      "elements_min": 66104,
+      "elements_max": 366852
+    },
+    "timings_s": {
+      "cases_solved": 8,
+      "solve_s_sum": 83.22096099960618,
+      "case_total_s_sum": 127.27408260013908,
+      "max_case_total_s": 23.120223799953237,
+      "case_time_budget_s": 285.0,
+      "per_case": {
+        "block_t0p5mm_f400khz_cu0p035_a0p25": {
+          "setup": 0.44965059985406697,
+          "solve": 9.769290999975055,
+          "total": 14.506751199951395
+        },
+        "interleaved_t0p5mm_f400khz_cu0p035_a0p25": {
+          "setup": 0.13449809979647398,
+          "solve": 3.6954192998819053,
+          "total": 5.906673899851739
+        },
+        "block_t0p5mm_f400khz_cu0p02_a0p25": {
+          "setup": 0.12193310004658997,
+          "solve": 6.761165200034156,
+          "total": 10.639558300143108
+        },
+        "interleaved_t0p5mm_f400khz_cu0p02_a0p25": {
+          "setup": 0.08502050000242889,
+          "solve": 8.770148099865764,
+          "total": 12.707367300055921
+        },
+        "block_t0p5mm_f400khz_cu0p012_a0p25": {
+          "setup": 0.10614729998633265,
+          "solve": 14.338945199968293,
+          "total": 21.597002799855545
+        },
+        "interleaved_t0p5mm_f400khz_cu0p012_a0p25": {
+          "setup": 0.08544220007024705,
+          "solve": 15.731372899841517,
+          "total": 23.120223799953237
+        },
+        "block_t0p5mm_f400khz_cu0p012_a0p5": {
+          "setup": 0.09195630019530654,
+          "solve": 12.222980699967593,
+          "total": 19.69381960015744
+        },
+        "interleaved_t0p5mm_f400khz_cu0p012_a0p5": {
+          "setup": 0.10066960006952286,
+          "solve": 11.931638600071892,
+          "total": 19.102685700170696
+        }
+      }
+    },
+    "v015_reproducibility": {
+      "available": true,
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_scan_v015.json",
+      "read_only": true,
+      "sha256_before": "424c9586b2006483b22b451c940a9db00d2324e3b389b6a7eb068fdad27d2972",
+      "sha256_after": "424c9586b2006483b22b451c940a9db00d2324e3b389b6a7eb068fdad27d2972",
+      "unchanged": true,
+      "tolerance_rel": 0.001,
+      "overlap_count": 2,
+      "max_abs_rel_diff": 0.0,
+      "all_nodes_elements_equal": true,
+      "all_overlap_matched": true,
+      "within_tolerance": true
+    },
+    "raw_cleanup": {
+      "policy": "raw .fem/.ans written under the dedicated ASCII 400 kHz temp dir, hashed (SHA-256) and size-recorded per case, then deleted; only this manifest is kept",
+      "temp_root": "D:\\Temp\\19863\\opencode\\femm_ac_multilayer_400k_tmp",
+      "run_dir": "D:\\Temp\\19863\\opencode\\femm_ac_multilayer_400k_tmp\\run_wujj5aka",
+      "preexisting_entries_before_run": [],
+      "file_count": 16,
+      "total_bytes": 145614641,
+      "all_deleted": true,
+      "run_dir_exists_after_cleanup": false,
+      "temp_root_removed": true,
+      "temp_dir_exists_after_cleanup": false,
+      "manifest_complete": true,
+      "completed": true,
+      "per_case_manifest": "each case.raw_files lists its .fem/.ans bytes, SHA-256 and deleted flag (2 files per solved case)"
+    },
+    "limitations": [
+      "2-D planar extrusion (depth = 1.000 m) of a 4-layer foil stack at 400 kHz; no 3-D terminations, vias, leads, core window or end effects.",
+      "Layers are separated by 0.20 mm vacuum/air gaps and surrounded by air; the no-core return flux closes through air and the A = 0 outer box, so the 1-D closed-window MMF boundary conditions assumed by Dowell are only approximated.",
+      "Finite foil width 10.0 mm x thickness 0.50 mm in a 30 mm x 20 mm core-less air box: 2-D finite-width edge crowding and open-window return flux both differ from infinite-width 1-D Dowell, so absolute F_R values are not expected to match 1-D; layer-order direction and relative benefit are the primary comparison.",
+      "Each layer is an independent series circuit with a prescribed real peak current (+-0.50 A/layer); per-layer terminal real power and per-layer Joule loss can differ because mutual fields transfer real power between layers, while only their sum satisfies the total power identity.",
+      "400 kHz skin depth delta = 104.49 um (thickness/delta = 4.785). Copper mesh levels 0.035 / 0.02 / 0.012 mm (coarse -> fine) are the maximum copper block element sizes handed to FEMM automesh; FEMM adapts locally so node/element growth is not a uniform h-refinement ratio. Convergence is judged only on the finest two copper levels against pre-registered thresholds 1.5% (total F_R) and 2.0% (max per-layer R_ac,k), with no Richardson extrapolation or GCI.",
+      "Air-mesh sensitivity is a single coarsening step (0.25 mm standard vs 0.50 mm coarse) at the finest copper level 0.012 mm only; it is not a full air-mesh convergence study and says nothing about the outer-boundary truncation (30 mm x 20 mm A = 0 box) or air-mesh refinement beyond 0.25 mm.",
+      "Copper rho is fixed at the 20 degC constant 1.724e-8 ohm*m and R_dc = rho*depth/(w*t) is the analytic 0 Hz value; no separate FEMM 0 Hz anchor is solved per level and no temperature rise, thermal coupling, dielectric loss, core loss or hysteresis is modeled.",
+      "Only single-frequency time-harmonic solves at 400 kHz are included; no harmonics, no transient and no experimental validation are included. This study does not re-solve 100 kHz (see V0.1.6 multilayer_mesh_v016.json) and covers only this 4-layer 10 x 0.5 mm foil stack.",
+      "L2_FEMM_2D_AC bounded research probe for 400 kHz mesh convergence and Dowell trend comparison only: NOT a production AC adapter, NOT surrogate training data, NOT 3-D, and NOT_RELEASED for hardware.",
+      "Raw .fem/.ans files were hashed (SHA-256) and deleted after the run under the dedicated 400 kHz temp root; only the cleanup manifest is kept, so re-inspection requires a script rerun."
+    ],
+    "frequency_khz": 400.0,
+    "skin_depth_reference": {
+      "frequency_hz": 400000.0,
+      "skin_depth_m": 0.00010448615954977911,
+      "skin_depth_um": 104.48615954977912,
+      "penetration_ratio_delta": 4.785322784897563,
+      "elements_per_skin_depth_by_copper_mesh_mm": {
+        "0.035": 2.9853188442794028,
+        "0.02": 5.224307977488955,
+        "0.012": 8.707179962481591
+      }
+    }
+  },
+  "raw_cleanup": {
+    "policy": "raw .fem/.ans written under the dedicated ASCII 400 kHz temp dir, hashed (SHA-256) and size-recorded per case, then deleted; only this manifest is kept",
+    "temp_root": "D:\\Temp\\19863\\opencode\\femm_ac_multilayer_400k_tmp",
+    "run_dir": "D:\\Temp\\19863\\opencode\\femm_ac_multilayer_400k_tmp\\run_wujj5aka",
+    "preexisting_entries_before_run": [],
+    "files": [
+      {
+        "name": "block_t0p5mm_f400khz_cu0p012_a0p25.ans",
+        "bytes": 28566224,
+        "sha256": "c20e8e340e7071727f9710096283989f57e9f650c704fb012935f5c2eff699cb",
+        "deleted": true
+      },
+      {
+        "name": "block_t0p5mm_f400khz_cu0p012_a0p25.fem",
+        "bytes": 3001,
+        "sha256": "80060106090cfe7148faabaa3a9e606862615084828f3fe8eb0b7e06ce7fd680",
+        "deleted": true
+      },
+      {
+        "name": "block_t0p5mm_f400khz_cu0p012_a0p5.ans",
+        "bytes": 27636802,
+        "sha256": "26de822f25bd750d3e41b2d085af0b0ab326c0a713da0b83961bebb887e11634",
+        "deleted": true
+      },
+      {
+        "name": "block_t0p5mm_f400khz_cu0p012_a0p5.fem",
+        "bytes": 3000,
+        "sha256": "fef4acd837967a8174b2006ec4fddf3f9033f886705b1b4799d8c06fd9c293c5",
+        "deleted": true
+      },
+      {
+        "name": "block_t0p5mm_f400khz_cu0p02_a0p25.ans",
+        "bytes": 11602300,
+        "sha256": "a7025832af47c01a7315bd2c003b34d4c064cc2fcffcaaade40cb66149dcfa14",
+        "deleted": true
+      },
+      {
+        "name": "block_t0p5mm_f400khz_cu0p02_a0p25.fem",
+        "bytes": 2997,
+        "sha256": "b0a3fee06f8247bc2f1a836ba55f7ba3c54538877fd996dcb29d1199c261185c",
+        "deleted": true
+      },
+      {
+        "name": "block_t0p5mm_f400khz_cu0p035_a0p25.ans",
+        "bytes": 4989784,
+        "sha256": "f62fb644fd9e6fe8b5b848ca94e2d62ffb88de5343f6b79dcde991fd7774b6f1",
+        "deleted": true
+      },
+      {
+        "name": "block_t0p5mm_f400khz_cu0p035_a0p25.fem",
+        "bytes": 3061,
+        "sha256": "c40d26cadcaa8508d74d64b856c63d9f474d1074f32c0efc8042d0809417088f",
+        "deleted": true
+      },
+      {
+        "name": "interleaved_t0p5mm_f400khz_cu0p012_a0p25.ans",
+        "bytes": 28566678,
+        "sha256": "58b947a4e506af6075cf3fb12a80b76bcdbf35139fdeadaeead820aa2ad61909",
+        "deleted": true
+      },
+      {
+        "name": "interleaved_t0p5mm_f400khz_cu0p012_a0p25.fem",
+        "bytes": 3001,
+        "sha256": "b8220f0e1551eaa529702635bfb7636194e199dfb36fef999133bf0d6052c0b6",
+        "deleted": true
+      },
+      {
+        "name": "interleaved_t0p5mm_f400khz_cu0p012_a0p5.ans",
+        "bytes": 27636612,
+        "sha256": "24d74ed9f2a0c27fa5787900e3daab91b4d2def202196dd8aa81f11371f02b29",
+        "deleted": true
+      },
+      {
+        "name": "interleaved_t0p5mm_f400khz_cu0p012_a0p5.fem",
+        "bytes": 3000,
+        "sha256": "944b211e971af804966e9b05e9a15f4743445840482cd19ca0dfcaf99450f815",
+        "deleted": true
+      },
+      {
+        "name": "interleaved_t0p5mm_f400khz_cu0p02_a0p25.ans",
+        "bytes": 11602424,
+        "sha256": "2c01dc2f79002f344239ff579ff60f4960d110f718588531afa6f1d2c50ffceb",
+        "deleted": true
+      },
+      {
+        "name": "interleaved_t0p5mm_f400khz_cu0p02_a0p25.fem",
+        "bytes": 2997,
+        "sha256": "1acf15a8d4c4202f57a0fb3ecb78d6ee4ddb51ea2a9ab3cd6b8b1d76c4892427",
+        "deleted": true
+      },
+      {
+        "name": "interleaved_t0p5mm_f400khz_cu0p035_a0p25.ans",
+        "bytes": 4989699,
+        "sha256": "cb88dff2562027711e192284adacccc5def164b9b19ca0b601ff6f7f337f7125",
+        "deleted": true
+      },
+      {
+        "name": "interleaved_t0p5mm_f400khz_cu0p035_a0p25.fem",
+        "bytes": 3061,
+        "sha256": "d63ea5a2aceb9266392d0e6d75e8d977e3db47c07d63f7407fcf4a803be94f62",
+        "deleted": true
+      }
+    ],
+    "file_count": 16,
+    "total_bytes": 145614641,
+    "all_deleted": true,
+    "run_dir_exists_after_cleanup": false,
+    "temp_root_removed": true,
+    "temp_dir_exists_after_cleanup": false,
+    "manifest_complete": true,
+    "completed": true
+  },
+  "errors": [],
+  "status_rationale": "Real FEMM 4.2 planar AC magnetics solved 8/8 planned 400 kHz case(s); every recorded case passed its gating checks (max current residual 0.00e+00, max block-current residual 6.05e-10, max power identity residual 3.07e-09). Copper-mesh convergence at 400 kHz (pre-registered 1.5% total F_R / 2% per-layer) and air-mesh sensitivity (1.5% / 2%) passed: block: copper [0.035, 0.02, 0.012] mm nodes [33252, 76344, 183623] elements [66104, 152289, 366852] F_R [11.2582, 11.1877, 11.1617] finest-two |dF_R|/F_R 0.233% (per-layer max 0.239%) converged=True; air 0.50 vs 0.25 mm at 0.012 mm: dF_R 0.043% within=True; finest F_R vs Dowell -23.03% | interleaved: copper [0.035, 0.02, 0.012] mm nodes [33252, 76344, 183623] elements [66104, 152289, 366852] F_R [4.0422, 4.0163, 4.0069] finest-two |dF_R|/F_R 0.232% (per-layer max 0.241%) converged=True; air 0.50 vs 0.25 mm at 0.012 mm: dF_R 0.026% within=True; finest F_R vs Dowell -16.25%. Topology trend: 400 kHz interleaved/block=0.3590. V0.1.5 400 kHz 0.020 mm overlap reproduced (max abs rel diff 0.0); V0.1.5 artifact unchanged=True. VERIFIED_LIVE_AC covers only this bounded 2-D 4-layer 400 kHz mesh study.",
+  "artifacts_written": {
+    "json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_ac_probe\\multilayer_mesh_400k_v017.json",
+    "md": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_ac_probe\\multilayer_mesh_400k_v017.md"
+  },
+  "timings_s": {
+    "session_enter_s": 1.2362259000074118,
+    "cases_phase_s": 127.29543150006793,
+    "total_s": 129.28003600006923
+  }
+}

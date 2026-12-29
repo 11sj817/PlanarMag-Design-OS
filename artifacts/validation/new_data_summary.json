@@ -1,50 +1,58 @@
 {
   "schema_version": "new_data_summary_v1",
-  "generated_at": "2026-12-28T15:55:24+00:00",
+  "generated_at": "2026-12-29T03:14:15+00:00",
   "counts": {
-    "total_items": 76,
-    "verified": 29,
-    "unverified": 45,
+    "total_items": 94,
+    "verified": 39,
+    "unverified": 53,
     "not_found": 2,
-    "present_items": 74,
+    "present_items": 92,
     "by_status": {
-      "VERIFIED": 29,
-      "UNVERIFIED": 45,
+      "VERIFIED": 39,
+      "UNVERIFIED": 53,
       "NOT_FOUND": 2
     },
     "by_kind": {
       "ac_model_comparison": 1,
       "core_loss_examples": 1,
       "dataset_json": 14,
-      "dataset_jsonl": 8,
-      "dataset_manifest": 4,
+      "dataset_jsonl": 10,
+      "dataset_manifest": 5,
       "dataset_readme": 1,
       "dowell_femm_comparison": 1,
-      "femm_ac_probe": 10,
+      "femm_ac_probe": 14,
       "femm_n20_full_summary": 1,
       "femm_n20_mesh_sensitivity": 1,
       "maxwell_result": 8,
       "maxwell_validation_summary": 1,
       "maxwell_via3d_live": 1,
-      "maxwell_via3d_validation": 3,
+      "maxwell_via3d_validation": 4,
       "maxwell_via_validation_summary": 2,
       "misc_presence": 1,
       "ood_family_check": 1,
-      "plecs_live": 8,
+      "plecs_live": 10,
       "plecs_live_attempt_summary": 1,
       "plecs_structure": 1,
-      "research_doc": 7
+      "research_doc": 7,
+      "v017_additional_heldout": 1,
+      "v017_curated_reproduction": 1,
+      "v017_domain_gate": 1,
+      "v017_fbw_external_trends": 1,
+      "v017_llc_fha_budget": 1,
+      "v017_maxwell_v016_audit": 1,
+      "v017_n20_temperature": 1,
+      "v017_thermal_dynamic": 1
     }
   },
   "cleanup_summary": {
-    "items_with_cleanup_record": 21,
-    "total_files": 674,
-    "total_bytes": 2638120066,
-    "total_mb_decimal": 2638.12,
+    "items_with_cleanup_record": 27,
+    "total_files": 859,
+    "total_bytes": 3524173173,
+    "total_mb_decimal": 3524.173,
     "prior_attempts_files": 34,
     "prior_attempts_bytes": 198762617,
-    "total_bytes_including_prior_attempts": 2836882683,
-    "total_mb_including_prior_attempts": 2836.883,
+    "total_bytes_including_prior_attempts": 3722935790,
+    "total_mb_including_prior_attempts": 3722.936,
     "excluded_aggregate_source_paths": [
       "artifacts/maxwell_via3d_validation_v016/via3d_validation_summary.json",
       "artifacts/plecs_live/llc_sim_run_partial_v015.json",
@@ -157,6 +165,14 @@
         "ok": true
       },
       {
+        "path": "artifacts/data_factory/femm_ac_probe/foil_1mhz_mesh_v017.json",
+        "kind": "femm_ac_probe",
+        "status": "VERIFIED",
+        "files": 24,
+        "bytes": 72815015,
+        "ok": true
+      },
+      {
         "path": "artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json",
         "kind": "femm_ac_probe",
         "status": "VERIFIED",
@@ -173,11 +189,35 @@
         "ok": true
       },
       {
+        "path": "artifacts/data_factory/femm_ac_probe/freq_sweep_100c_v017.json",
+        "kind": "femm_ac_probe",
+        "status": "VERIFIED",
+        "files": 32,
+        "bytes": 35863389,
+        "ok": true
+      },
+      {
         "path": "artifacts/data_factory/femm_ac_probe/mesh_convergence_v015.json",
         "kind": "femm_ac_probe",
         "status": "VERIFIED",
         "files": 16,
         "bytes": 42096862,
+        "ok": true
+      },
+      {
+        "path": "artifacts/data_factory/femm_ac_probe/multilayer_gap_sweep_v017.json",
+        "kind": "femm_ac_probe",
+        "status": "VERIFIED",
+        "files": 16,
+        "bytes": 93090651,
+        "ok": true
+      },
+      {
+        "path": "artifacts/data_factory/femm_ac_probe/multilayer_mesh_400k_v017.json",
+        "kind": "femm_ac_probe",
+        "status": "VERIFIED",
+        "files": 16,
+        "bytes": 145614641,
         "ok": true
       },
       {
@@ -257,6 +297,22 @@
         "status": "VERIFIED",
         "files": 3,
         "bytes": 457145,
+        "ok": true
+      },
+      {
+        "path": "artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.json",
+        "kind": "maxwell_via3d_validation",
+        "status": "UNVERIFIED",
+        "files": 82,
+        "bytes": 536484779,
+        "ok": true
+      },
+      {
+        "path": "artifacts/models/via-coupon-kgeom-dc/additional_heldout_check_v017.json",
+        "kind": "v017_additional_heldout",
+        "status": "VERIFIED",
+        "files": 15,
+        "bytes": 2184632,
         "ok": true
       }
     ],
@@ -2686,6 +2742,249 @@
       ]
     },
     {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_1mhz_mesh_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "femm_ac_probe",
+      "status": "VERIFIED",
+      "metrics": {
+        "model": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)",
+        "model_info": {
+          "name": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)"
+        },
+        "frequencies_hz": [
+          1000000.0
+        ],
+        "ac_frequencies_hz": [
+          1000000.0
+        ],
+        "r_ac_ohm": 0.104216728092589,
+        "r_dc_ohm": 0.06841269841269841,
+        "r_dc_source": "r_dc_ohm",
+        "r_ac_over_r_dc": 1.5233535660865678,
+        "r_ac_by_frequency": [
+          {
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.104216728092589
+          }
+        ],
+        "cases": [
+          {
+            "case_id": null,
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.104216728092589,
+            "x_ohm": 3.269249595195968,
+            "phase_deg": 88.17415064286911,
+            "resistive_loss_block_integral_w": 0.05210836403259244,
+            "total_loss_block_integral_w": 0.05210836403259244,
+            "checks_all_true": true
+          },
+          {
+            "case_id": null,
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.1040021021531614,
+            "x_ohm": 3.270254334693615,
+            "phase_deg": 88.178467729711,
+            "resistive_loss_block_integral_w": 0.05200105107500302,
+            "total_loss_block_integral_w": 0.05200105107500302,
+            "checks_all_true": true
+          },
+          {
+            "case_id": null,
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.103964816507236,
+            "x_ohm": 3.270552319474259,
+            "phase_deg": 88.17928611628963,
+            "resistive_loss_block_integral_w": 0.05198240829691327,
+            "total_loss_block_integral_w": 0.05198240829691327,
+            "checks_all_true": true
+          },
+          {
+            "case_id": null,
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.1268271070523201,
+            "x_ohm": 3.676488624228527,
+            "phase_deg": 88.02426221092995,
+            "resistive_loss_block_integral_w": 0.06341355353462313,
+            "total_loss_block_integral_w": 0.06341355353462313,
+            "checks_all_true": true
+          },
+          {
+            "case_id": null,
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.1260862821696365,
+            "x_ohm": 3.679551086754461,
+            "phase_deg": 88.03742737608255,
+            "resistive_loss_block_integral_w": 0.06304314108041115,
+            "total_loss_block_integral_w": 0.06304314108041115,
+            "checks_all_true": true
+          },
+          {
+            "case_id": null,
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.1263136767802246,
+            "x_ohm": 3.678899744387705,
+            "phase_deg": 88.03354286013129,
+            "resistive_loss_block_integral_w": 0.06315683838685376,
+            "total_loss_block_integral_w": 0.06315683838685376,
+            "checks_all_true": true
+          },
+          {
+            "case_id": null,
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.0203063413971635,
+            "x_ohm": 1.939240328174684,
+            "phase_deg": 89.40006139445609,
+            "resistive_loss_block_integral_w": 0.01015317074250179,
+            "total_loss_block_integral_w": 0.01015317074250179,
+            "checks_all_true": true
+          },
+          {
+            "case_id": null,
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.02029200595486277,
+            "x_ohm": 1.939123427790734,
+            "phase_deg": 89.40044875629494,
+            "resistive_loss_block_integral_w": 0.0101460029766564,
+            "total_loss_block_integral_w": 0.0101460029766564,
+            "checks_all_true": true
+          },
+          {
+            "case_id": null,
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.02022459932296131,
+            "x_ohm": 1.939402776216674,
+            "phase_deg": 89.40252628536025,
+            "resistive_loss_block_integral_w": 0.01011229965330258,
+            "total_loss_block_integral_w": 0.01011229965330258,
+            "checks_all_true": true
+          },
+          {
+            "case_id": null,
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.0202230433588155,
+            "x_ohm": 1.939278747064857,
+            "phase_deg": 89.40253404169682,
+            "resistive_loss_block_integral_w": 0.01011152166601528,
+            "total_loss_block_integral_w": 0.01011152166601528,
+            "checks_all_true": true
+          },
+          {
+            "case_id": null,
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.1039395232789686,
+            "x_ohm": 3.274356590282247,
+            "phase_deg": 88.18184221261751,
+            "resistive_loss_block_integral_w": 0.05196976162452496,
+            "total_loss_block_integral_w": 0.05196976162452496,
+            "checks_all_true": true
+          },
+          {
+            "case_id": null,
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.1262650466233068,
+            "x_ohm": 3.684379432022136,
+            "phase_deg": 88.03722059281375,
+            "resistive_loss_block_integral_w": 0.06313252334797739,
+            "total_loss_block_integral_w": 0.06313252334797739,
+            "checks_all_true": true
+          }
+        ],
+        "metrics": null,
+        "analytical": {
+          "metadata.solver.reused_api.ac_reference_factors": "planarmag.solvers.femm.ac_probe",
+          "cases[0].one_d.f_r_dowell_m1": 1.1068091633180643,
+          "cases[0].one_d.rel_diff_vs_dowell_m1": 0.3763470854539726,
+          "cases[1].one_d.f_r_dowell_m1": 1.1068091633180643,
+          "cases[1].one_d.rel_diff_vs_dowell_m1": 0.3735126097263182,
+          "cases[2].one_d.f_r_dowell_m1": 1.1068091633180643,
+          "cases[2].one_d.rel_diff_vs_dowell_m1": 0.3730201936714494,
+          "cases[3].one_d.f_r_dowell_m1": 1.1765600730243977,
+          "cases[3].one_d.rel_diff_vs_dowell_m1": 0.2805326925878957,
+          "cases[4].one_d.f_r_dowell_m1": 1.1765600730243977,
+          "cases[4].one_d.rel_diff_vs_dowell_m1": 0.2730528209436771,
+          "cases[5].one_d.f_r_dowell_m1": 1.1765600730243977
+        },
+        "verified_flags": null,
+        "status_texts": [
+          "VERIFIED_LIVE_AC_1MHZ_MESH"
+        ],
+        "validation_checks_total": null,
+        "validation_checks_failed": null,
+        "validation_checks_failed_nongating": null,
+        "cleanup_ok": true,
+        "cleanup": {
+          "summary.raw_cleanup.all_deleted": true,
+          "summary.raw_cleanup.run_dir_exists_after_cleanup": false,
+          "summary.raw_cleanup.temp_root_removed": true,
+          "summary.raw_cleanup.temp_dir_exists_after_cleanup": false,
+          "raw_cleanup.all_deleted": true,
+          "raw_cleanup.run_dir_exists_after_cleanup": false,
+          "raw_cleanup.temp_root_removed": true,
+          "raw_cleanup.temp_dir_exists_after_cleanup": false
+        },
+        "physics": "single_foil_1mhz_multilevel_copper_mesh_convergence_femm_2d_planar_ac_magnetics",
+        "tier": null,
+        "solver": null,
+        "solver_version": null,
+        "r_ac_values_ohm": [
+          0.104216728092589,
+          0.1040021021531614,
+          0.103964816507236,
+          0.1268271070523201,
+          0.1260862821696365,
+          0.1263136767802246,
+          0.0203063413971635,
+          0.02029200595486277
+        ],
+        "cleanup_record": {
+          "files": 24,
+          "bytes": 72815015,
+          "ok": true
+        },
+        "timestamps": {
+          "timestamps_utc.elapsed_s": 185.603849,
+          "timings_s.total_s": 185.6038339000661,
+          "timestamps_utc.started": "2026-12-29T02:21:20.813742+00:00",
+          "timestamps_utc.finished": "2026-12-29T02:24:26.417591+00:00"
+        },
+        "limitations": [
+          "2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads, core or end effects.",
+          "No magnetic core, no neighbouring turns/layers and no explicit return conductor; the A = 0 air-box boundary (30 mm x 20 mm) closes the return flux, so winding-window proximity eff…",
+          "Single series circuit with real prescribed peak current (1.0 A) at 1 MHz only; only the self impedance Re(V/I), Im(V/I) of this isolated extrusion is read.",
+          "2-D planar linear extrusion with prescribed total current: R_dc = rho*depth/(w*t) and the AC resistance both scale linearly with depth, so R_ac/R_dc is independent of depth. depth…"
+        ],
+        "subkind": "foil_1mhz_mesh_v017",
+        "key_results": {
+          "cases_recorded": 12,
+          "cases_solved": 12,
+          "cases_passed_checks": 12,
+          "max_finest_two_abs_rel_change": 0.0018002374436756176,
+          "errors_count": 0,
+          "all_solved_cases_passed": true,
+          "max_residuals": {
+            "max_kcl_current_residual_rel": 0.0,
+            "max_kcl_block_current_residual_rel": 6.390976356124017e-11,
+            "max_power_identity_rel": 4.325746362280846e-09
+          },
+          "convergence_metrics": {
+            "metadata.model.settings.convergence_tolerance_rel": 0.01,
+            "metadata.model.settings.air_mesh_tolerance_rel": 0.01,
+            "metadata.model.convergence_criterion.threshold_rel": 0.01,
+            "metadata.model.convergence_criterion.air_mesh_threshold_rel": 0.01,
+            "summary.convergence_threshold_rel": 0.01,
+            "summary.max_finest_two_abs_rel_change": 0.0018002374436756176,
+            "summary.by_section.a_3p6x0p07.finest_two_from_mesh_mm": 0.008,
+            "summary.by_section.a_3p6x0p07.finest_two_to_mesh_mm": 0.006
+          }
+        }
+      },
+      "notes": [
+        "2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads, core or end effects.",
+        "No magnetic core, no neighbouring turns/layers and no explicit return conductor; the A = 0 air-box boundary (30 mm x 20 mm) closes the return flux, so winding-window proximity eff…"
+      ]
+    },
+    {
       "path": "artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json",
       "exists": true,
       "availability": "AVAILABLE",
@@ -3201,6 +3500,283 @@
       "notes": []
     },
     {
+      "path": "artifacts/data_factory/femm_ac_probe/freq_sweep_100c_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "femm_ac_probe",
+      "status": "VERIFIED",
+      "metrics": {
+        "model": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)",
+        "model_info": {
+          "name": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)"
+        },
+        "frequencies_hz": [
+          25000.0,
+          50000.0,
+          100000.0,
+          200000.0,
+          400000.0,
+          800000.0,
+          1000000.0
+        ],
+        "ac_frequencies_hz": [
+          25000.0,
+          50000.0,
+          100000.0,
+          200000.0,
+          400000.0,
+          800000.0,
+          1000000.0
+        ],
+        "r_ac_ohm": 0.005863915971688567,
+        "r_dc_ohm": 0.0045320512,
+        "r_dc_source": "r_dc_ohm",
+        "r_ac_over_r_dc": 1.2938768149151907,
+        "r_ac_by_frequency": [
+          {
+            "frequency_hz": 25000.0,
+            "r_ohm": 0.005863915971688567
+          },
+          {
+            "frequency_hz": 50000.0,
+            "r_ohm": 0.006703073922501543
+          },
+          {
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.007983713758735632
+          },
+          {
+            "frequency_hz": 200000.0,
+            "r_ohm": 0.01028400847955235
+          },
+          {
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.01456152380924775
+          },
+          {
+            "frequency_hz": 800000.0,
+            "r_ohm": 0.02097275292665647
+          },
+          {
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.02345828877227936
+          }
+        ],
+        "cases": [
+          {
+            "case_id": "w10mm_t0p5mm_f25khz_T100C",
+            "frequency_hz": 25000.0,
+            "r_ohm": 0.005863915971688567,
+            "x_ohm": 0.05043660144743067,
+            "phase_deg": 83.36838780597435,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w10mm_t0p5mm_f50khz_T100C",
+            "frequency_hz": 50000.0,
+            "r_ohm": 0.006703073922501543,
+            "x_ohm": 0.0997221454236171,
+            "phase_deg": 86.15450518991084,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w10mm_t0p5mm_f100khz_T100C",
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.007983713758735632,
+            "x_ohm": 0.1978553341075031,
+            "phase_deg": 87.68929617414463,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w10mm_t0p5mm_f200khz_T100C",
+            "frequency_hz": 200000.0,
+            "r_ohm": 0.01028400847955235,
+            "x_ohm": 0.3932994667787637,
+            "phase_deg": 88.50216921782577,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w10mm_t0p5mm_f400khz_T100C",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.01456152380924775,
+            "x_ohm": 0.7820421330799078,
+            "phase_deg": 88.93328322918566,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w10mm_t0p5mm_f800khz_T100C",
+            "frequency_hz": 800000.0,
+            "r_ohm": 0.02097275292665647,
+            "x_ohm": 1.555660500400966,
+            "phase_deg": 89.22760947264638,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w10mm_t0p5mm_f1000khz_T100C",
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.02345828877227936,
+            "x_ohm": 1.941797173397146,
+            "phase_deg": 89.30785996616416,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w5mm_t0p1mm_f25khz_T100C",
+            "frequency_hz": 25000.0,
+            "r_ohm": 0.04600758981696177,
+            "x_ohm": 0.0745985908040376,
+            "phase_deg": 58.33639691738523,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w5mm_t0p1mm_f50khz_T100C",
+            "frequency_hz": 50000.0,
+            "r_ohm": 0.04762518075535666,
+            "x_ohm": 0.1483953855869479,
+            "phase_deg": 72.20677850157709,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w5mm_t0p1mm_f100khz_T100C",
+            "frequency_hz": 100000.0,
+            "r_ohm": 0.05120479337765477,
+            "x_ohm": 0.2936237578339657,
+            "phase_deg": 80.1077179305003,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w5mm_t0p1mm_f200khz_T100C",
+            "frequency_hz": 200000.0,
+            "r_ohm": 0.05647184185864436,
+            "x_ohm": 0.5803991496683693,
+            "phase_deg": 84.4427117318811,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w5mm_t0p1mm_f400khz_T100C",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.06308841348537919,
+            "x_ohm": 1.150675503721904,
+            "phase_deg": 86.86177000457751,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w5mm_t0p1mm_f800khz_T100C",
+            "frequency_hz": 800000.0,
+            "r_ohm": 0.07144569422280046,
+            "x_ohm": 2.288248176237571,
+            "phase_deg": 88.21164183855686,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w5mm_t0p1mm_f1000khz_T100C",
+            "frequency_hz": 1000000.0,
+            "r_ohm": 0.07468966853624305,
+            "x_ohm": 2.856466918809819,
+            "phase_deg": 88.5021958830645,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w10mm_t0p5mm_f400khz_T100C_mesh0p015mm",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.01451179692175019,
+            "x_ohm": 0.7821683144359916,
+            "phase_deg": 88.93709663562625,
+            "checks_all_true": true
+          },
+          {
+            "case_id": "w5mm_t0p1mm_f400khz_T100C_mesh0p015mm",
+            "frequency_hz": 400000.0,
+            "r_ohm": 0.06294791727690696,
+            "x_ohm": 1.151124267509291,
+            "phase_deg": 86.86996312271462,
+            "checks_all_true": true
+          }
+        ],
+        "metrics": null,
+        "analytical": {
+          "metadata.solver.reused_api.ac_reference_factors": "planarmag.solvers.femm.ac_probe",
+          "metadata.model.settings.reference_temp_c": 20.0,
+          "metadata.model.material_temperature_model.reference_temp_c": 20.0,
+          "v016_reference.path": "artifacts/data_factory/femm_ac_probe/temperature_sweep_v016.json",
+          "v016_reference.md_path": "artifacts/data_factory/femm_ac_probe/temperature_sweep_v016.md",
+          "v016_reference.read_only": true,
+          "v016_reference.sha256_before": "82bcdea88dbed66d86960ae7f5017230bba92f970b60b033bc34a1b7582876fb",
+          "v016_reference.sha256_after": "82bcdea88dbed66d86960ae7f5017230bba92f970b60b033bc34a1b7582876fb",
+          "md_sha256_before": "dd06619611e36fe893a3bfdd48263c04d8bcd6969d9de5923182b20f10a41cd7",
+          "md_sha256_after": "dd06619611e36fe893a3bfdd48263c04d8bcd6969d9de5923182b20f10a41cd7",
+          "v016_reference.unchanged": true,
+          "v014_reference.path": "artifacts/data_factory/femm_ac_probe/foil_scan_v014.json"
+        },
+        "verified_flags": null,
+        "status_texts": [
+          "VERIFIED_LIVE_AC"
+        ],
+        "validation_checks_total": null,
+        "validation_checks_failed": null,
+        "validation_checks_failed_nongating": null,
+        "cleanup_ok": true,
+        "cleanup": {
+          "summary.raw_cleanup.all_deleted": true,
+          "summary.raw_cleanup.run_dir_exists_after_cleanup": false,
+          "summary.raw_cleanup.temp_root_removed": true,
+          "summary.raw_cleanup.temp_dir_exists_after_cleanup": false,
+          "raw_cleanup.all_deleted": true,
+          "raw_cleanup.run_dir_exists_after_cleanup": false,
+          "raw_cleanup.temp_root_removed": true,
+          "raw_cleanup.temp_dir_exists_after_cleanup": false
+        },
+        "physics": "compact_frequency_sweep_femm_2d_planar_ac_magnetics_single_foil_100c_isothermal",
+        "tier": null,
+        "solver": null,
+        "solver_version": null,
+        "r_ac_values_ohm": [
+          0.005863915971688567,
+          0.004561819099056368,
+          0.006703073922501543,
+          0.004650126690161327,
+          0.007983713758735632,
+          0.0049891064704816945,
+          0.01028400847955235,
+          0.006153455332148445
+        ],
+        "cleanup_record": {
+          "files": 32,
+          "bytes": 35863389,
+          "ok": true
+        },
+        "timestamps": {
+          "metadata.timestamps_utc.elapsed_s": 207.80166689981706,
+          "metadata.timings_s.total_s": 207.8016391999554,
+          "timings_s.total_s": 207.8016391999554,
+          "metadata.timestamps_utc.started": "2026-12-29T02:23:01.710523+00:00",
+          "metadata.timestamps_utc.finished": "2026-12-29T02:26:29.512179+00:00"
+        },
+        "limitations": [
+          "2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads or end effects.",
+          "No magnetic core, no neighbouring turns/layers and no explicit return conductor; the A = 0 air-box boundary (30.0 mm x 20.0 mm) closes the return flux, so winding-window proximity…",
+          "Temperature is fixed at 100 degC and enters ONLY as a uniform, isothermal, linear resistivity rho(T) = rho20*(1 + alpha20*(T - 20 degC)) = 2.2660256e-08 ohm*m (factor 1.3144 vs 20…",
+          "Only 2 representative cross-sections (10x0.5 mm, 5x0.1 mm) x frequencies {25/50/100/200/400/800/1000} kHz at 100 degC are solved; each case is one monochromatic FEMM time-harmonic…"
+        ],
+        "subkind": "freq_sweep_100c_v017",
+        "key_results": {
+          "cases_recorded": 16,
+          "cases_solved": 16,
+          "cases_passed_checks": 16,
+          "errors_count": 0,
+          "all_solved_cases_passed": true,
+          "max_residuals": {
+            "max_kcl_current_residual_rel": 0.0,
+            "max_kcl_block_current_residual_rel": 1.625155826023116e-10,
+            "max_power_identity_rel": 1.9880378979836482e-09
+          }
+        }
+      },
+      "notes": [
+        "2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads or end effects.",
+        "No magnetic core, no neighbouring turns/layers and no explicit return conductor; the A = 0 air-box boundary (30.0 mm x 20.0 mm) closes the return flux, so winding-window proximity…"
+      ]
+    },
+    {
       "path": "artifacts/data_factory/femm_ac_probe/mesh_convergence_v015.json",
       "exists": true,
       "availability": "AVAILABLE",
@@ -3298,6 +3874,231 @@
         "清理: 16 文件 / 42096862 B",
         "2-D planar extrusion (depth = 1.000 m) of one isolated rectangular foil; no 3-D terminations, vias, leads or end effects."
       ]
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_gap_sweep_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "femm_ac_probe",
+      "status": "VERIFIED",
+      "metrics": {
+        "model": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)",
+        "model_info": {
+          "name": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)"
+        },
+        "frequencies_hz": [
+          100000.0,
+          400000.0
+        ],
+        "ac_frequencies_hz": null,
+        "r_ac_ohm": 0.006199873191036365,
+        "r_dc_ohm": 0.0034479999999999997,
+        "r_dc_source": "r_dc_layer_ohm",
+        "r_ac_over_r_dc": 1.7981070739664635,
+        "r_ac_by_frequency": null,
+        "cases": null,
+        "metrics": null,
+        "analytical": {
+          "metadata.overlap_reproducibility.v015.reference": "V0.1.5",
+          "metadata.overlap_reproducibility.v015.reference_gap_mm": 0.2,
+          "metadata.overlap_reproducibility.v016.reference": "V0.1.6",
+          "metadata.overlap_reproducibility.v016.reference_gap_mm": 0.2,
+          "dowell_1d.method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+          "current_rms_per_layer_a": 0.35355339059327373,
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+          "total_p_dc_w": 0.0017239999999999996,
+          "total_p_ac_w": 0.01224183062999506,
+          "f_r_total": 7.100829831783679,
+          "r_ac_total_series_equiv_ohm": 0.0979346450399605
+        },
+        "verified_flags": null,
+        "status_texts": [
+          "VERIFIED_LIVE_AC"
+        ],
+        "validation_checks_total": null,
+        "validation_checks_failed": null,
+        "validation_checks_failed_nongating": null,
+        "cleanup_ok": true,
+        "cleanup": {
+          "metadata.comparison_definitions.dowell_closed_window": "Dowell 1-D closed-window reference (planarmag.solvers.dowell.engine): FoilLayer carries only (layer…",
+          "summary.raw_cleanup.all_deleted": true,
+          "summary.raw_cleanup.run_dir_exists_after_cleanup": false,
+          "summary.raw_cleanup.temp_root_removed": true,
+          "summary.raw_cleanup.temp_dir_exists_after_cleanup": false,
+          "raw_cleanup.all_deleted": true,
+          "raw_cleanup.run_dir_exists_after_cleanup": false,
+          "raw_cleanup.temp_root_removed": true,
+          "raw_cleanup.temp_dir_exists_after_cleanup": false
+        },
+        "physics": "bounded_gap_sweep_femm_2d_planar_ac_magnetics_4layer_foil_proximity",
+        "tier": null,
+        "solver": null,
+        "solver_version": null,
+        "r_ac_values_ohm": [
+          0.006199873191036365,
+          0.028130944648644296,
+          0.02813071293763396,
+          0.006199906083487931,
+          0.06866143686080255,
+          0.0066867692264064955,
+          0.006285717390280698,
+          0.0062859015151243884
+        ],
+        "cleanup_record": {
+          "files": 16,
+          "bytes": 93090651,
+          "ok": true
+        },
+        "timestamps": {
+          "metadata.timestamps_utc.elapsed_s": 97.29694959986955,
+          "metadata.timings_s.total_s": 97.29692810005508,
+          "timings_s.total_s": 97.29692810005508,
+          "metadata.timestamps_utc.started": "2026-12-29T02:28:57.761973+00:00",
+          "metadata.timestamps_utc.finished": "2026-12-29T02:30:35.058923+00:00"
+        },
+        "limitations": [
+          "2-D planar extrusion (depth = 1.000 m) of a 4-layer foil stack; no 3-D terminations, vias, leads, core window or end effects.",
+          "Layers are separated by vacuum/air gaps d_gap in 0.1, 0.2, 0.5 mm (required) / 0.8 mm (optional) and surrounded by air; no core material, no dielectric loss, no thermal model. The…",
+          "Only d_gap is varied. Foil width/thickness (10.0 mm x 0.50 mm), air box (30 mm x 20 mm), depth, rho, current distribution and frequency (100 kHz) are held fixed; moving the foils …",
+          "Single fixed mesh per case: copper block maximum element size 0.020 mm, air mesh 0.25 mm. V0.1.6 copper-mesh convergence (0.035/0.020/0.012 mm) and air-mesh sensitivity (0.25/0.50…"
+        ],
+        "subkind": "multilayer_gap_sweep_v017",
+        "key_results": {
+          "cases_recorded": 8,
+          "cases_solved": 8,
+          "cases_passed_checks": 8,
+          "errors_count": 0,
+          "all_solved_cases_passed": true,
+          "max_residuals": {
+            "max_current_residual_rel": 0.0,
+            "max_net_ampturn_residual_rel": 0.0,
+            "max_block_current_residual_rel": 1.0323340297886045e-10,
+            "max_power_identity_total_rel": 2.123867985265247e-09
+          },
+          "convergence_metrics": {
+            "metadata.overlap_reproducibility.tolerance_rel": 0.001,
+            "metadata.overlap_reproducibility.v015.tolerance_rel": 0.001,
+            "metadata.overlap_reproducibility.v016.tolerance_rel": 0.001,
+            "summary.overlap_reproducibility.tolerance_rel": 0.001,
+            "summary.overlap_reproducibility.v015.tolerance_rel": 0.001,
+            "summary.overlap_reproducibility.v016.tolerance_rel": 0.001
+          }
+        }
+      },
+      "notes": []
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_mesh_400k_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "femm_ac_probe",
+      "status": "VERIFIED",
+      "metrics": {
+        "model": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)",
+        "model_info": {
+          "name": "FEMM 4.2 22Oct2023 (fkern magnetics, time-harmonic planar)"
+        },
+        "frequencies_hz": [
+          400000.0
+        ],
+        "ac_frequencies_hz": null,
+        "r_ac_ohm": 0.02,
+        "r_dc_ohm": 0.0034479999999999997,
+        "r_dc_source": "r_dc_layer_ohm",
+        "r_ac_over_r_dc": 5.80046403712297,
+        "r_ac_by_frequency": null,
+        "cases": null,
+        "metrics": null,
+        "analytical": {
+          "skin_depth_reference.frequency_hz": 400000.0,
+          "skin_depth_reference.skin_depth_m": 0.00010448615954977911,
+          "skin_depth_reference.skin_depth_um": 104.48615954977912,
+          "penetration_ratio_delta": 4.785322784897563,
+          "dowell_1d.method": "planarmag.solvers.dowell.engine.foil_layer_sequence_loss (1-D layer-resolved Dowell foil diffusion)",
+          "current_rms_per_layer_a": 0.35355339059327373,
+          "r_dc_layer_ohm": 0.0034479999999999997,
+          "r_dc_total_series_equiv_ohm": 0.013791999999999999,
+          "total_p_dc_w": 0.0017239999999999996,
+          "total_p_ac_w": 0.025000536317647475,
+          "f_r_total": 14.501471181930093,
+          "r_ac_total_series_equiv_ohm": 0.20000429054117982
+        },
+        "verified_flags": null,
+        "status_texts": [
+          "VERIFIED_LIVE_AC"
+        ],
+        "validation_checks_total": null,
+        "validation_checks_failed": null,
+        "validation_checks_failed_nongating": null,
+        "cleanup_ok": true,
+        "cleanup": {
+          "summary.raw_cleanup.all_deleted": true,
+          "summary.raw_cleanup.run_dir_exists_after_cleanup": false,
+          "summary.raw_cleanup.temp_root_removed": true,
+          "summary.raw_cleanup.temp_dir_exists_after_cleanup": false,
+          "raw_cleanup.all_deleted": true,
+          "raw_cleanup.run_dir_exists_after_cleanup": false,
+          "raw_cleanup.temp_root_removed": true,
+          "raw_cleanup.temp_dir_exists_after_cleanup": false
+        },
+        "physics": "multilevel_copper_mesh_convergence_and_air_mesh_sensitivity_femm_2d_planar_ac_multilayer_foil_400khz",
+        "tier": null,
+        "solver": null,
+        "solver_version": null,
+        "r_ac_values_ohm": [
+          0.02,
+          0.02,
+          0.012838362097112529,
+          0.0648153281096916,
+          0.06477757869877858,
+          0.012842366851611425,
+          0.15527363575719413,
+          0.01415691105771724
+        ],
+        "cleanup_record": {
+          "files": 16,
+          "bytes": 145614641,
+          "ok": true
+        },
+        "timestamps": {
+          "metadata.timestamps_utc.elapsed_s": 129.2800586000085,
+          "metadata.timings_s.total_s": 129.28003600006923,
+          "timings_s.total_s": 129.28003600006923,
+          "metadata.timestamps_utc.started": "2026-12-29T02:19:46.247324+00:00",
+          "metadata.timestamps_utc.finished": "2026-12-29T02:21:55.527391+00:00"
+        },
+        "limitations": [
+          "2-D planar extrusion (depth = 1.000 m) of a 4-layer foil stack at 400 kHz; no 3-D terminations, vias, leads, core window or end effects.",
+          "Layers are separated by 0.20 mm vacuum/air gaps and surrounded by air; the no-core return flux closes through air and the A = 0 outer box, so the 1-D closed-window MMF boundary co…",
+          "Finite foil width 10.0 mm x thickness 0.50 mm in a 30 mm x 20 mm core-less air box: 2-D finite-width edge crowding and open-window return flux both differ from infinite-width 1-D …",
+          "Each layer is an independent series circuit with a prescribed real peak current (+-0.50 A/layer); per-layer terminal real power and per-layer Joule loss can differ because mutual …"
+        ],
+        "subkind": "multilayer_mesh_400k_v017",
+        "key_results": {
+          "cases_recorded": 8,
+          "cases_solved": 8,
+          "cases_passed_checks": 8,
+          "errors_count": 0,
+          "all_solved_cases_passed": true,
+          "max_residuals": {
+            "max_current_residual_rel": 0.0,
+            "max_net_ampturn_residual_rel": 0.0,
+            "max_block_current_residual_rel": 6.049612233649084e-10,
+            "max_power_identity_total_rel": 3.0661820497622444e-09
+          },
+          "convergence_metrics": {
+            "metadata.model.settings.convergence_tol_rel": 0.015,
+            "metadata.model.convergence_criteria.convergence_tol_rel_total_f_r": 0.015,
+            "metadata.v015_reproducibility.tolerance_rel": 0.001,
+            "summary.thresholds.convergence_tol_rel_total_f_r": 0.015,
+            "summary.copper_mesh_convergence.max_finest_two_abs_rel_change_f_r_total": 0.0023270411048385876,
+            "summary.copper_mesh_convergence.max_finest_two_abs_per_layer_rel_change": 0.002414232321225728,
+            "summary.v015_reproducibility.tolerance_rel": 0.001
+          }
+        }
+      },
+      "notes": []
     },
     {
       "path": "artifacts/data_factory/femm_ac_probe/multilayer_mesh_v016.json",
@@ -4169,6 +4970,43 @@
       ]
     },
     {
+      "path": "artifacts/plecs_live/llc_sim_local_summary_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": "LLC16K_PMDOS_20261229T021928Z_3032a0",
+        "model_info": {
+          "model_name": "LLC16K_PMDOS_20261229T021928Z_3032a0"
+        },
+        "version": null,
+        "stop_time_s": 0.0002,
+        "execution_flags": null,
+        "verified_flags": null,
+        "status_texts": [
+          "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+          "UNVERIFIED"
+        ],
+        "simulated": null,
+        "counts": null,
+        "metrics": {
+          "elapsed_s": 0.45
+        },
+        "cleanup_record": null,
+        "timestamps": {
+          "generated_at": "2026-12-29T02:19:45+00:00"
+        }
+      },
+      "notes": [
+        "未发现 live_simulation_executed/simulation_executed=true 证据",
+        "状态为未验证/失败: UNVERIFIED_LIVE_PARTIAL_WAVEFORM, UNVERIFIED",
+        "Returned Time/Values prove only that a live XML-RPC simulation response was parsed; convergence, tolerance, energy balance, model validity and physical accuracy were NOT checked.",
+        "Statistics are descriptive summaries of the raw returned samples; signals are labelled positionally as signal_1..signal_N and absolute sample peaks are not interpreted as physical…",
+        "The compact CSV (when written) uses .9g formatting and is not the raw response; the raw response was hashed and removed with the temporary directory."
+      ]
+    },
+    {
       "path": "artifacts/plecs_live/llc_sim_plan_v015.json",
       "exists": true,
       "availability": "AVAILABLE",
@@ -4203,6 +5041,45 @@
         "未发现 live_simulation_executed/simulation_executed=true 证据",
         "状态为未验证/失败: BLOCKED, LISTENING",
         "执行标志为 false: live_simulation_executed"
+      ]
+    },
+    {
+      "path": "artifacts/plecs_live/llc_sim_run_local_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": "LLC16K",
+        "model_info": {
+          "name": "LLC16K",
+          "model_name": "LLC16K",
+          "model.model_name": "LLC16K"
+        },
+        "version": null,
+        "stop_time_s": 0.0002,
+        "execution_flags": {
+          "live_simulation_executed": true
+        },
+        "verified_flags": null,
+        "status_texts": [
+          "UNVERIFIED",
+          "LISTENING"
+        ],
+        "simulated": true,
+        "counts": null,
+        "metrics": {
+          "elapsed_s": 0.45
+        },
+        "cleanup_record": null,
+        "timestamps": {
+          "generated_at": "2026-12-29T02:19:28+00:00",
+          "execution.result_summary.generated_at": "2026-12-29T02:19:45+00:00"
+        }
+      },
+      "notes": [
+        "状态为未验证/失败: UNVERIFIED, LISTENING",
+        "已执行但状态/verified 未给出通过证据"
       ]
     },
     {
@@ -5232,6 +6109,838 @@
       ]
     },
     {
+      "path": "artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "maxwell_via3d_validation",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "model": "via3d_validation_campaign",
+        "subkind": "via3d_validation_summary",
+        "record_status": "UNVERIFIED_LIVE",
+        "status_texts": [
+          "UNVERIFIED_LIVE"
+        ],
+        "hardware_release_status": "NOT_RELEASED",
+        "source_tier": "L3_MAXWELL_3D_LIVE_LOWFREQ_ANCHOR",
+        "solver": "Ansys Maxwell 3D EddyCurrent (PyAEDT) low-frequency live attempt",
+        "verified_live": false,
+        "verified_live_benchmark": null,
+        "campaign_complete": null,
+        "solved": false,
+        "campaign": null,
+        "elapsed_s": 318.75,
+        "cases_executed": null,
+        "cases_solved": null,
+        "cases_failed": null,
+        "cases_skipped": null,
+        "cases_not_run": 0,
+        "not_run_cases": null,
+        "optional_skipped_cases": null,
+        "cases": [
+          {
+            "case_id": "100hz_coarse",
+            "frequency_hz": 100.0,
+            "mesh_level": "coarse",
+            "required": true,
+            "case_status": "SOLVED",
+            "solved": true,
+            "not_run": false,
+            "explicit_solver_error": false,
+            "failure_reason": null,
+            "solver_errors": null,
+            "failed_postchecks": [],
+            "elapsed_s": 182.5,
+            "r_ac_ohm": 0.002386988992,
+            "raw_solid_loss_w": 0.001193494496
+          },
+          {
+            "case_id": "1khz_coarse_optional",
+            "frequency_hz": 1000.0,
+            "mesh_level": "coarse",
+            "required": false,
+            "case_status": "SOLVED",
+            "solved": true,
+            "not_run": false,
+            "explicit_solver_error": false,
+            "failure_reason": null,
+            "solver_errors": null,
+            "failed_postchecks": [],
+            "elapsed_s": 133.35,
+            "r_ac_ohm": 0.002386992622,
+            "raw_solid_loss_w": 0.001193496311
+          }
+        ],
+        "failure_reasons": null,
+        "solver_errors": null,
+        "reproducibility": null,
+        "comparison_to_v014": null,
+        "mesh_convergence": {
+          "all_passed": null,
+          "tolerance_relative": null,
+          "criterion": null,
+          "by_frequency": null
+        },
+        "frequency_trend": null,
+        "process_cleanup": null,
+        "cleanup_ok": true,
+        "cleanup_record": {
+          "files": 82,
+          "bytes": 536484779,
+          "ok": true
+        },
+        "timestamps": {
+          "elapsed_s": 318.75,
+          "budget.elapsed_s": 318.75,
+          "harness.elapsed_s": 318.75,
+          "generated_at_utc": "2026-12-29T02:33:57.394174+00:00",
+          "started_at_utc": "2026-12-29T02:28:38.643629+00:00",
+          "finished_at_utc": "2026-12-29T02:33:57.393798+00:00",
+          "references.v016_complete.generated_at_utc": "2026-12-28T13:50:00.592235+00:00"
+        },
+        "limitations": [
+          "Low-frequency EddyCurrent at 100 Hz is a quasi-DC anchor only: it is NOT a DC Conduction solve and NOT a certified R_dc.",
+          "At 100 Hz the skin depth is ~6.61 mm vs 0.035 mm copper thickness (t/delta ~0.0053); eddy/proximity effects are physically tiny but nonzero, and solver numerical rounding limits h…",
+          "Single coarse mesh (0.20 mm max edge inside copper, 150k max elements) identical to V0.1.4; no multi-level mesh convergence at low frequency, so R_ac(100 Hz) inherits coarse-mesh …",
+          "R_ac = 2*P_solid/I_peak^2 uses the peak-phasor convention; the low-frequency point is consistent with the 1-D DC-scale references (supports, does not prove) the convention. No DC …"
+        ],
+        "status_reason": "Real 100 Hz low-frequency EddyCurrent solve completed (analyze=True, is_solved=True, normal completion, raw SolidLoss=0.001193494496 W, R_ac=2.386989 mOhm) and matched the 1-D nai…"
+      },
+      "notes": [
+        "状态为失败/未验证: UNVERIFIED_LIVE",
+        "verified_live 非 true",
+        "campaign_complete 非 true",
+        "mesh_convergence.all_passed 非 true（无网格收敛）",
+        "frequency_trend 未通过 (None)",
+        "网格/频率收敛未完成：不得声称收敛（mesh_convergence.all_passed=False; frequency_trend.direction=not_confirmed_increasing）",
+        "清理: 82 文件 / 536484779 B (all_removed=None)；进程清理 ok=None，无残留进程=False",
+        "Low-frequency EddyCurrent at 100 Hz is a quasi-DC anchor only: it is NOT a DC Conduction solve and NOT a certified R_dc."
+      ]
+    },
+    {
+      "path": "artifacts/models/via-coupon-kgeom-dc/domain_gate_hardening_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v017_domain_gate",
+      "status": "VERIFIED",
+      "metrics": {
+        "subkind": "v017_domain_gate",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "status_text": "VERIFIED_OFFLINE_GATE_HARDENING",
+        "limitations": [
+          "Not a model accuracy improvement: the frozen v003 model, its features and its numeric predictions are unchanged (P1 K_pred=1.263540, P2 K_pred=1.644483, P3 K_pred=1.566131). The r…",
+          "The new rule specifically rejects the unsupported degenerate joint combination staggered=1 with n_rows<=1; it is not an exhaustive joint-feature or combinatorial coverage proof fo…"
+        ],
+        "v017_render": {
+          "quantity": "P1/P2/P3 replay; TEST=1.0, VERIFY2=1.0",
+          "key_result": "P1 in_domain True→False; P2 True→False; P3 True→True; decision=OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+          "cleanup_note": "离线 gate replay；v003/DB/历史评估未改；非模型精度提升"
+        },
+        "summary": {
+          "P1": {
+            "family": "r1_staggered",
+            "before_in_domain": true,
+            "after_in_domain": false,
+            "before_would_be_used": true,
+            "after_would_be_used": false,
+            "after_decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+            "before_verdict": "IN_DOMAIN_LARGE_DEVIATION",
+            "after_verdict": "OOD_REJECTED",
+            "rel_error_pct_unchanged_observation": 4.44023501907047
+          },
+          "P2": {
+            "family": "r1_staggered",
+            "before_in_domain": true,
+            "after_in_domain": false,
+            "before_would_be_used": true,
+            "after_would_be_used": false,
+            "after_decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+            "before_verdict": "IN_DOMAIN_LARGE_DEVIATION",
+            "after_verdict": "OOD_REJECTED",
+            "rel_error_pct_unchanged_observation": 4.72680709316511
+          },
+          "P3": {
+            "family": "r2_rect",
+            "before_in_domain": true,
+            "after_in_domain": true,
+            "before_would_be_used": true,
+            "after_would_be_used": true,
+            "after_decision": "IN_DOMAIN",
+            "before_verdict": "IN_DOMAIN_PASS",
+            "after_verdict": "IN_DOMAIN_PASS",
+            "rel_error_pct_unchanged_observation": 0.028899799089256047
+          },
+          "n_points": 3,
+          "n_out_of_domain_after": 2,
+          "n_in_domain_after": 1,
+          "ood_fallback_points_after": [
+            "P1",
+            "P2"
+          ],
+          "unchanged_in_domain_control_points": [
+            "P3"
+          ],
+          "all_hard_predictions_numerically_unchanged": true
+        },
+        "coverage": {
+          "TEST": {
+            "evaluation_file": "artifacts/models/via-coupon-kgeom-dc/v003/evaluation.json",
+            "evaluation_file_sha256": "f62f53384b6e67d2e7a29a2eb808583a38e8e5491b7d6e45e3f02e019b31e999",
+            "n_samples": 4,
+            "families": [
+              "r3_staggered"
+            ],
+            "recorded_domain_coverage": 1.0,
+            "recorded_in_domain": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "recomputed_domain_coverage": 1.0,
+            "recomputed_in_domain": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "recomputed_joint_feature_in_domain": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "recomputed_raw_param_in_domain": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "recomputed_outside_features": [
+              "<list len=0>",
+              "<list len=0>",
+              "<list len=0>",
+              "<list len=0>"
+            ],
+            "coverage_preserved": true,
+            "recorded_metrics_readonly_reference": {
+              "n": 4,
+              "mae": 0.003241418849729949,
+              "rmse": 0.0035265866504861224,
+              "r2": 0.99856438801468,
+              "mape_pct": 0.22763257186782243,
+              "max_abs_error": 0.004867911890694465,
+              "max_abs_rel_error_pct": 0.3660407325072742,
+              "mean_error_bias": 0.003241418849729949
+            },
+            "recorded_metrics_unchanged": true,
+            "note": "Existing evaluation files were only read; SHA-256 before/after unchanged. Recomputed domain coverage uses the hardened evaluate_domain with v003 metadata (old, no joint_feature_support field) and tra…"
+          },
+          "VERIFY2": {
+            "evaluation_file": "artifacts/models/via-coupon-kgeom-dc/v003/evaluation_verify2.json",
+            "evaluation_file_sha256": "7abd555e87cae727294ea175085c935520bba3e53682995be1b446bc23590e2e",
+            "n_samples": 5,
+            "families": [
+              "r3_staggered"
+            ],
+            "recorded_domain_coverage": 1.0,
+            "recorded_in_domain": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "recomputed_domain_coverage": 1.0,
+            "recomputed_in_domain": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "recomputed_joint_feature_in_domain": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "recomputed_raw_param_in_domain": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "recomputed_outside_features": [
+              "<list len=0>",
+              "<list len=0>",
+              "<list len=0>",
+              "<list len=0>",
+              "<list len=0>"
+            ],
+            "coverage_preserved": true,
+            "recorded_metrics_readonly_reference": {
+              "n": 5,
+              "mae": 0.009009044457304327,
+              "rmse": 0.01038206393431004,
+              "r2": 0.989194041805209,
+              "mape_pct": 0.5953622904900072,
+              "max_abs_error": 0.017580347680560715,
+              "max_abs_rel_error_pct": 1.0930642881429384,
+              "mean_error_bias": -0.008022277347195229
+            },
+            "recorded_metrics_unchanged": true,
+            "note": "Existing evaluation files were only read; SHA-256 before/after unchanged. Recomputed domain coverage uses the hardened evaluate_domain with v003 metadata (old, no joint_feature_support field) and tra…"
+          }
+        },
+        "quantity": "P1/P2/P3 replay; TEST=1.0, VERIFY2=1.0",
+        "key_result": "P1 in_domain True→False; P2 True→False; P3 True→True; decision=OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+        "cleanup_note": "离线 gate replay；v003/DB/历史评估未改；非模型精度提升",
+        "title": "v017_domain_gate"
+      },
+      "notes": [
+        "离线域门禁加固重放（KI-14）；P1/P2 回退真实仿真，P3 仍域内；非模型物理精度提升，v003 未重训",
+        "限制: Not a model accuracy improvement: the frozen v003 model, its features and its numeric predictions are unchanged (P1 K_pred=1.263540, P2 K_pred=1.644483, P3 K_pred=1.566131). The r…",
+        "限制: The new rule specifically rejects the unsupported degenerate joint combination staggered=1 with n_rows<=1; it is not an exhaustive joint-feature or combinatorial coverage proof fo…"
+      ]
+    },
+    {
+      "path": "artifacts/models/via-coupon-kgeom-dc/additional_heldout_check_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v017_additional_heldout",
+      "status": "VERIFIED",
+      "metrics": {
+        "subkind": "v017_additional_heldout",
+        "cleanup_record": {
+          "files": 15,
+          "bytes": 2184632,
+          "ok": true
+        },
+        "cleanup_ok": true,
+        "status_text": "VERIFIED_INDEPENDENT_HELDOUT_OBSERVATION",
+        "limitations": [
+          "All five new designs belong to the same held-out family r3_staggered (n_rows=3 staggered); this supplements the small-n VERIFY2 evidence gap (5 new unique points) but does NOT pro…",
+          "Five designs are a representative, non-exhaustive subset of the continuous in-box r3_staggered pitch region; not all remaining combinations were solved."
+        ],
+        "v017_render": {
+          "quantity": "n=5 (FEMM verified 5, in-domain 5)",
+          "key_result": "R²=0.9950513005412046; MAPE=0.36217413258931064%; max rel=0.9670410624889001%; domain coverage=1.0",
+          "cleanup_note": "清理 15 文件 / 2.185 MB (ok=True)"
+        },
+        "summary": {
+          "n_points": 5,
+          "n_femm_verified": 5,
+          "n_in_domain": 5,
+          "n_out_of_domain": 0,
+          "domain_coverage": 1.0,
+          "metrics_all_femm_verified_points": {
+            "n": 5,
+            "mae": 0.005438579010192068,
+            "rmse": 0.007473203280161614,
+            "r2": 0.9950513005412046,
+            "mape_pct": 0.36217413258931064,
+            "max_abs_error": 0.0153562688408031,
+            "max_abs_rel_error_pct": 0.9670410624889001,
+            "mean_error_bias": -0.0024630034612060036
+          },
+          "metrics_in_domain_points": {
+            "n": 5,
+            "mae": 0.005438579010192068,
+            "rmse": 0.007473203280161614,
+            "r2": 0.9950513005412046,
+            "mape_pct": 0.36217413258931064,
+            "max_abs_error": 0.0153562688408031,
+            "max_abs_rel_error_pct": 0.9670410624889001,
+            "mean_error_bias": -0.0024630034612060036
+          },
+          "max_rel_error_pct": 0.9670410624889001,
+          "max_rel_error_point": "H3",
+          "n_within_2pct_tolerance": 5,
+          "n_large_deviation": 0,
+          "large_deviation_points": [],
+          "new_gate_loophole_observed": false,
+          "std_error_relation": {
+            "n_points_with_std": 5,
+            "mean_gpr_std": 0.04025060105199476,
+            "mean_abs_error": 0.005438579010192068,
+            "mae_over_mean_std": 0.13511795769625012,
+            "mean_abs_z": 0.13146694998865194,
+            "max_abs_z": 0.3557518745845412,
+            "n_abs_error_within_1std": 5,
+            "n_abs_error_within_2std": 5,
+            "per_point_abs_z": {
+              "H1": 0.04623885247532598,
+              "H2": 0.06331613577581462,
+              "H3": 0.3557518745845412,
+              "H4": 0.14052393667594892,
+              "H5": 0.05150395043162888
+            },
+            "per_point_std_over_abs_error": {
+              "H1": 21.62683428473103,
+              "H2": 15.79376232846443,
+              "H3": 2.810947942770036,
+              "H4": 7.116225346760819,
+              "H5": 19.415986378122447
+            },
+            "note": "z = (K_pred - K_target)/K_std of the frozen GPR; abs_error <= 1 std or 2 std counts how often the real FEMM error lies inside the GPR predictive std band."
+          },
+          "summary_table": {
+            "H1": {
+              "family": "r3_staggered",
+              "in_domain": true,
+              "verdict": "IN_DOMAIN_PASS",
+              "k_target": 1.3224232039170798,
+              "k_pred": 1.3205208222612193,
+              "k_std": 0.04114249281760814,
+              "abs_error": 0.001902381655860541,
+              "rel_error_pct": 0.14385573772644014,
+              "abs_z": 0.04623885247532598
+            },
+            "H2": {
+              "family": "r3_staggered",
+              "in_domain": true,
+              "verdict": "IN_DOMAIN_PASS",
+              "k_target": 1.5181326112286124,
+              "k_pred": 1.5156373055467809,
+              "k_std": 0.03941026487571421,
+              "abs_error": 0.002495305681831539,
+              "rel_error_pct": 0.16436677951421572,
+              "abs_z": 0.06331613577581462
+            },
+            "H3": {
+              "family": "r3_staggered",
+              "in_domain": true,
+              "verdict": "IN_DOMAIN_PASS",
+              "k_target": 1.5879645070376072,
+              "k_pred": 1.572608238196804,
+              "k_std": 0.04316567230667908,
+              "abs_error": 0.0153562688408031,
+              "rel_error_pct": 0.9670410624889001,
+              "abs_z": 0.3557518745845412
+            },
+            "H4": {
+              "family": "r3_staggered",
+              "in_domain": true,
+              "verdict": "IN_DOMAIN_PASS",
+              "k_target": 1.3444025741126808,
+              "k_pred": 1.3498416847088068,
+              "k_std": 0.03870593668798724,
+              "abs_error": 0.005439110596126007,
+              "rel_error_pct": 0.4045745449212543,
+              "abs_z": 0.14052393667594892
+            },
+            "H5": {
+              "family": "r3_staggered",
+              "in_domain": true,
+              "verdict": "IN_DOMAIN_PASS",
+              "k_target": 1.526207385088966,
+              "k_pred": 1.528207213365305,
+              "k_std": 0.038828638571985125,
+              "abs_error": 0.001999828276339155,
+              "rel_error_pct": 0.13103253829574285,
+              "abs_z": 0.05150395043162888
+            }
+          },
+          "observation_only": true,
+          "official_v003_metrics_modified": false,
+          "note": "Independent observation on five new r3_staggered designs only. It is NOT the official v003 evaluation, does not modify evaluation.json / evaluation_verify*.json, DB status or model files, and is not …"
+        },
+        "quantity": "n=5 (FEMM verified 5, in-domain 5)",
+        "key_result": "R²=0.9950513005412046; MAPE=0.36217413258931064%; max rel=0.9670410624889001%; domain coverage=1.0",
+        "cleanup_note": "清理 15 文件 / 2.185 MB (ok=True)",
+        "title": "v017_additional_heldout"
+      },
+      "notes": [
+        "独立观察，非官方 VERIFY2/TEST 指标；不修改 v003 状态/评估，不能用于晋级/发布；仅 r3_staggered 同族补充点",
+        "限制: All five new designs belong to the same held-out family r3_staggered (n_rows=3 staggered); this supplements the small-n VERIFY2 evidence gap (5 new unique points) but does NOT pro…",
+        "限制: Five designs are a representative, non-exhaustive subset of the continuous in-box r3_staggered pitch region; not all remaining combinations were solved."
+      ]
+    },
+    {
+      "path": "artifacts/validation/maxwell_via_v016_audit.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v017_maxwell_v016_audit",
+      "status": "VERIFIED",
+      "metrics": {
+        "subkind": "v017_maxwell_v016_audit",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "status_text": null,
+        "limitations": [],
+        "v017_render": {
+          "quantity": "checks passed=46, concern=0, failed=0; differences=0",
+          "key_result": "verdict=VERIFIED_SCOPE_OK; scope=Independent read-only record-level audit of the V0.1.6 Maxwell 3D 2via coupon benchmark (VERIFIED_LIVE_BENCHMARK) and i…",
+          "cleanup_note": "只读审计，无新求解；审计首轮 partial 保留与复用清理对账"
+        },
+        "verdict": "VERIFIED_SCOPE_OK",
+        "verdict_basis": {
+          "summary": "VERIFIED_SCOPE_OK: all independent recomputations, provenance, cleanup, validator, history and scope checks pass for the simplified 2via coupon; residual limitations and recommended follow-ups are li…",
+          "passed_count": 46,
+          "concern_count": 0,
+          "failed_count": 0,
+          "failed_ids": [],
+          "concern_ids": [],
+          "pass_ids": [
+            "input_complete_summary",
+            "input_partial_summary",
+            "input_reference_v014",
+            "input_history_v015",
+            "input_validator_v016",
+            "input_validator_v015",
+            "input_anchor_plan_v016",
+            "complete_identity_and_claims",
+            "required_optional_cases",
+            "optional_skip_allowed",
+            "reference_v014_hash_and_fields",
+            "geometry_signature_and_coupon",
+            "case_400k_coarse_status",
+            "case_400k_coarse_solve_evidence",
+            "case_400k_coarse_r_ac_recompute",
+            "case_400k_coarse_raw_loss_chain",
+            "case_400k_coarse_mesh_and_energy",
+            "case_400k_coarse_geometry_settings",
+            "case_400k_coarse_cleanup_manifest",
+            "case_100k_fine_status",
+            "case_100k_fine_solve_evidence",
+            "case_100k_fine_r_ac_recompute",
+            "case_100k_fine_raw_loss_chain",
+            "case_100k_fine_mesh_and_energy",
+            "case_100k_fine_geometry_settings",
+            "case_100k_fine_cleanup_manifest",
+            "case_400k_fine_status",
+            "case_400k_fine_solve_evidence",
+            "case_400k_fine_r_ac_recompute",
+            "case_400k_fine_raw_loss_chain",
+            "case_400k_fine_mesh_and_energy",
+            "case_400k_fine_geometry_settings",
+            "case_400k_fine_cleanup_manifest",
+            "mesh_convergence_100k_400k",
+            "frequency_trend_100k_to_400k",
+            "comparison_to_v014_matches",
+            "criteria_evaluations_match",
+            "partial_evidence_preserved",
+            "reuse_integrity",
+            "first_attempt_construct_failure_preserved",
+            "…+6"
+          ]
+        },
+        "quantity": "checks passed=46, concern=0, failed=0; differences=0",
+        "key_result": "verdict=VERIFIED_SCOPE_OK; scope=Independent read-only record-level audit of the V0.1.6 Maxwell 3D 2via coupon benchmark (VERIFIED_LIVE_BENCHMARK) and i…",
+        "cleanup_note": "只读审计，无新求解；审计首轮 partial 保留与复用清理对账",
+        "title": "v017_maxwell_v016_audit"
+      },
+      "notes": [
+        "仅审计 V0.1.6 简化 2via coupon 记录一致性（VERIFIED_SCOPE_OK），不是完整变压器验证或硬件放行"
+      ]
+    },
+    {
+      "path": "artifacts/validation/curated_benchmark_reproduction_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v017_curated_reproduction",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v017_curated_reproduction",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "status_text": null,
+        "limitations": [
+          "The single REPRODUCED_L0 check covers only an ideal 1-D isothermal DC copper barrel with uniform current density; pads/planes, via arrays, skin/proximity effects and temperature d…",
+          "Four UNIT_SANITY_ONLY rows check only unit conversion and record-internal arithmetic; target quantities (23% analytic error, 0.2 mohm 3-D FEA Rac, 65.2 degC measured temperature, …"
+        ],
+        "v017_render": {
+          "quantity": "total_cases=10; by_status=REPRODUCED_L0=1, UNIT_SANITY_ONLY=4, NOT_REPRODUCIBLE_MISSING_INPUTS=5",
+          "key_result": "REPRODUCED_L0=1, UNIT_SANITY_ONLY=4, NOT_REPRODUCIBLE_MISSING_INPUTS=5; classifications=IMMEDIATE_L0=1, NEEDS_FEMM=1, NEEDS_MAXWELL_3D=5, NOT_REPRODUCIBLE_MISSING_INPUTS=3",
+          "cleanup_note": "离线复算，无新求解/无清理清单"
+        },
+        "summary": {
+          "total_cases": 10,
+          "by_status": {
+            "REPRODUCED_L0": 1,
+            "UNIT_SANITY_ONLY": 4,
+            "NOT_REPRODUCIBLE_MISSING_INPUTS": 5
+          },
+          "by_classification": {
+            "IMMEDIATE_L0": 1,
+            "NEEDS_FEMM": 1,
+            "NEEDS_MAXWELL_3D": 5,
+            "NOT_REPRODUCIBLE_MISSING_INPUTS": 3
+          },
+          "reproduced_l0_case_ids": [
+            "siemens2022_via_barrel_dc_resistance_calc_3p47mohm"
+          ],
+          "unit_sanity_only_case_ids": [
+            "hu2001_planar_inductor_analytic_rac_error_23pct",
+            "mensouri2025_matrix_secondary_rac_fea_300khz",
+            "souza2026_ptb_max_temperature_measured_operating_65p2c",
+            "mukherjee2021_mv_planar_transformer_loss_predicted_55w"
+          ],
+          "not_reproducible_case_ids": [
+            "lin2026_asym_leakage_measured_600khz",
+            "hu2001_planar_inductor_rac_fea_1mhz",
+            "mensouri2025_matrix_integrated_leakage_fea_15p33uh",
+            "prakash2026_planar_secondary_winding_loss_simulated_12p2w",
+            "taylor2017_pcb_planar_2d_fea_error_21pct_5mhz"
+          ],
+          "classification_only_case_ids": [
+            "lin2026_asym_leakage_measured_600khz",
+            "hu2001_planar_inductor_rac_fea_1mhz",
+            "mensouri2025_matrix_integrated_leakage_fea_15p33uh",
+            "prakash2026_planar_secondary_winding_loss_simulated_12p2w",
+            "taylor2017_pcb_planar_2d_fea_error_21pct_5mhz"
+          ],
+          "sanity_checked_case_ids": [
+            "hu2001_planar_inductor_analytic_rac_error_23pct",
+            "mensouri2025_matrix_secondary_rac_fea_300khz",
+            "souza2026_ptb_max_temperature_measured_operating_65p2c",
+            "mukherjee2021_mv_planar_transformer_loss_predicted_55w"
+          ],
+          "solver_runs_performed": [],
+          "assessment_is_not_reproduction": true,
+          "datasets_modified": false,
+          "hardware_status": "NOT_RELEASED"
+        },
+        "quantity": "total_cases=10; by_status=REPRODUCED_L0=1, UNIT_SANITY_ONLY=4, NOT_REPRODUCIBLE_MISSING_INPUTS=5",
+        "key_result": "REPRODUCED_L0=1, UNIT_SANITY_ONLY=4, NOT_REPRODUCIBLE_MISSING_INPUTS=5; classifications=IMMEDIATE_L0=1, NEEDS_FEMM=1, NEEDS_MAXWELL_3D=5, NOT_REPRODUCIBLE_MISSING_INPUTS=3",
+        "cleanup_note": "离线复算，无新求解/无清理清单",
+        "title": "v017_curated_reproduction"
+      },
+      "notes": [
+        "仅 1/10 条 L0 闭式复现（Siemens 过孔桶 DC 电阻），4 条仅单位/算术 sanity，5 条缺输入未复算；不是目标量验证或设计规则",
+        "限制: The single REPRODUCED_L0 check covers only an ideal 1-D isothermal DC copper barrel with uniform current density; pads/planes, via arrays, skin/proximity effects and temperature d…",
+        "限制: The single REPRODUCED_L0 check covers only an ideal 1-D isothermal DC copper barrel with uniform current density; pads/planes, via arrays, skin/proximity effects and temperature d…",
+        "限制: Four UNIT_SANITY_ONLY rows check only unit conversion and record-internal arithmetic; target quantities (23% analytic error, 0.2 mohm 3-D FEA Rac, 65.2 degC measured temperature, …"
+      ]
+    },
+    {
+      "path": "artifacts/validation/fbw_external_trends_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v017_fbw_external_trends",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v017_fbw_external_trends",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "status_text": "UNVERIFIED_EXTERNAL_REFERENCE",
+        "limitations": [
+          "External third-party ANSYS Maxwell SolidLoss exports: not produced, rerun, reviewed or validated by PM-DOS; status stays UNVERIFIED_EXTERNAL_REFERENCE and hardware NOT_RELEASED.",
+          "Solver dimensionality/type, excitation, current, terminals, conductor width/length/turns, layer count/order, stackup, mesh/convergence, temperature and conductivity are absent fro…"
+        ],
+        "v017_render": {
+          "quantity": "FBW rows=858, INT rows=858; 6 oz × 143 freq",
+          "key_result": "低频 P∝oz^-1；10 MHz 归一化上升随铜厚单调增；0.2 kHz INT/FBW 比值 1.0915–1.0922；所有曲线低频浅谷；1 MHz 附近近似重复频点",
+          "cleanup_note": "只读外部分析，无新求解；源外部数据/哈希未改"
+        },
+        "quantity": "FBW rows=858, INT rows=858; 6 oz × 143 freq",
+        "key_result": "低频 P∝oz^-1；10 MHz 归一化上升随铜厚单调增；0.2 kHz INT/FBW 比值 1.0915–1.0922；所有曲线低频浅谷；1 MHz 附近近似重复频点",
+        "cleanup_note": "只读外部分析，无新求解；源外部数据/哈希未改",
+        "title": "FBW-open ANSYS Maxwell SolidLoss sweeps: independent external-reference trend and usability analysis (V0.1.7)"
+      },
+      "notes": [
+        "外部参考趋势仅无量纲/描述性分析，缺几何/激励/维度，不是 PM-DOS 验证、FEMM 复现或训练/设计放行依据",
+        "限制: External third-party ANSYS Maxwell SolidLoss exports: not produced, rerun, reviewed or validated by PM-DOS; status stays UNVERIFIED_EXTERNAL_REFERENCE and hardware NOT_RELEASED.",
+        "限制: Solver dimensionality/type, excitation, current, terminals, conductor width/length/turns, layer count/order, stackup, mesh/convergence, temperature and conductivity are absent fro…"
+      ]
+    },
+    {
+      "path": "artifacts/benchmark-001/n20_coupled_temperature_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v017_n20_temperature",
+      "status": "VERIFIED",
+      "metrics": {
+        "subkind": "v017_n20_temperature",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "status_text": "VERIFIED_NUMERICAL_POSTPROCESS_OF_L2_DC_PROBE",
+        "limitations": [
+          "DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss, no frequency dependence, no core/dielectric loss.",
+          "2-D planar sheet only: barrel resistance is a lumped constant R_b per via; no 3-D barrel/pad/antipad geometry, via current crowding, dielectric loss or magnetic/core effects."
+        ],
+        "v017_render": {
+          "quantity": "layouts=12; temperatures=[20.0, 60.0, 100.0]; new_solver_runs=0",
+          "key_result": "100°C 孔壁 [0.38305382680737754, 0.47423357394929627] W, 总铜损 [1.8835137366000878, 2.1822193365669373] W, 0.25W 通过=0/12, N_min=[31, 38]",
+          "cleanup_note": "只读温度线性缩放后处理，无新 FEMM/AEDT 求解/无清理清单"
+        },
+        "summary": {
+          "n_layouts": 12,
+          "temperatures_c": [
+            20.0,
+            60.0,
+            100.0
+          ],
+          "by_temperature": {
+            "20": {
+              "temp_c": 20.0,
+              "rho_ohm_m": 1.724e-08,
+              "rho_factor_vs_20c": 1.0,
+              "coupled": "<dict keys=23>",
+              "fixed0v_upper_bound": "<dict keys=10>"
+            },
+            "60": {
+              "temp_c": 60.0,
+              "rho_ohm_m": 1.9950128e-08,
+              "rho_factor_vs_20c": 1.1572,
+              "coupled": "<dict keys=23>",
+              "fixed0v_upper_bound": "<dict keys=10>"
+            },
+            "100": {
+              "temp_c": 100.0,
+              "rho_ohm_m": 2.2660256e-08,
+              "rho_factor_vs_20c": 1.3144,
+              "coupled": "<dict keys=23>",
+              "fixed0v_upper_bound": "<dict keys=10>"
+            }
+          },
+          "temperature_invariance_checks": {
+            "max_rel_residuals_20c": {
+              "sum_via_currents_equals_i_total": 4.54081217071689e-14,
+              "sharing_factor_from_via_currents": 9.087748038870792e-14,
+              "p_barrel_from_Rb_sum_I2": 1.9532285426990693e-16,
+              "p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+              "p_total_equals_sheet_plus_barrel": 0.0,
+              "v_in_equals_p_total_over_i_total": 1.66006925483783e-16,
+              "K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+              "K_geom_total_equals_r_eff_over_r_ideal": 0.0,
+              "fixed0v_sum_via_currents_equals_i_total": 4.1744385725905886e-14,
+              "fixed0v_sharing_factor_from_via_currents": 8.343686933696821e-14,
+              "fixed0v_p_barrel_from_Rb_sum_I2": 0.0,
+              "fixed0v_p_sheet_equals_r_sheet_eff_times_i_total_squared": 0.0,
+              "fixed0v_p_total_equals_sheet_plus_barrel": 0.0,
+              "fixed0v_K_geom_sheet_equals_r_eff_over_r_ideal": 0.0,
+              "fixed0v_K_geom_total_equals_r_eff_over_r_ideal": 0.0
+            },
+            "identity_tolerance_rel": 1e-09,
+            "all_20c_identities_within_tolerance": true,
+            "max_rel_error_linear_scaling_identity": 0.0,
+            "scaling_identity_tolerance_rel": 1e-12,
+            "all_scaled_values_match_factor": true
+          },
+          "v015_crosscheck": {
+            "available": true,
+            "path": "artifacts/benchmark-001/n20_coupled_loss_summary.json",
+            "sha256": "c40c99d8c3a9d761952b35aa0566ac2831f2597a1cf7eb94b575a81d2ed6c9fa",
+            "read_only": true,
+            "all_consistent": true,
+            "comparisons_count": 180,
+            "mismatches": [],
+            "max_abs_rel_diff": 0.0,
+            "source_status": "VERIFIED_NUMERICAL_POSTPROCESS_OF_L2_DC_PROBE",
+            "source_mode": "all_12_layouts_coupled_full_summary",
+            "comparison_scope": "V0.1.5 stored 20/60 degC coupled barrel loss (60 degC scaled by rho_ratio_60c=1.1572), pass counts, fixed-S N_min and 20 degC old fixed-0 V references; V0.1.7 re-derives these from the pinned full su…",
+            "comparisons_passed": 180
+          }
+        },
+        "quantity": "layouts=12; temperatures=[20.0, 60.0, 100.0]; new_solver_runs=0",
+        "key_result": "100°C 孔壁 [0.38305382680737754, 0.47423357394929627] W, 总铜损 [1.8835137366000878, 2.1822193365669373] W, 0.25W 通过=0/12, N_min=[31, 38]",
+        "cleanup_note": "只读温度线性缩放后处理，无新 FEMM/AEDT 求解/无清理清单",
+        "title": "v017_n20_temperature"
+      },
+      "notes": [
+        "仅 0 Hz 2-D 等温集总 R_b 数据的均匀等温线性外推；T 为输入而非热预测，未建模自热/梯度/AC/3-D/磁芯",
+        "限制: DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss, no frequency dependence, no core/dielectric loss.",
+        "限制: DC conduction only (0 Hz): no skin/proximity/eddy-current AC copper loss, no frequency dependence, no core/dielectric loss.",
+        "限制: 2-D planar sheet only: barrel resistance is a lumped constant R_b per via; no 3-D barrel/pad/antipad geometry, via current crowding, dielectric loss or magnetic/core effects."
+      ]
+    },
+    {
+      "path": "artifacts/analytical/llc_fha_budget_examples_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v017_llc_fha_budget",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v017_llc_fha_budget",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "status_text": "RESEARCH_ONLY_NOT_RELEASED",
+        "limitations": [
+          "Research-only illustrative L0/L1 coupling (V0.1.7); not a PLECS waveform reproduction, not a converged time-domain simulation, not experimental validation and not a design release…",
+          "FHA currents are single-frequency sinusoidal RMS phasors: actual LLC tank and rectifier currents contain harmonics, dead time and commutation intervals, and a center-tapped second…"
+        ],
+        "v017_render": {
+          "quantity": "scenarios=5 (in-domain=1, extrapolation=1, rejected=3)",
+          "key_result": "nominal f=125000.0 Hz, core=tdk_pc95_100c: P_loss=2.5739649476177706 W, eff=97.45063438165137%, T_winding=95.11361066032441 °C, T_core=99.9488605545746 °C",
+          "cleanup_note": "离线理想 FHA + 显式 L0/L1/热示例；不调用 PLECS/FEMM/Maxwell，无清理清单"
+        },
+        "summary": {
+          "total": 5,
+          "computed_in_domain": 1,
+          "computed_extrapolation": 1,
+          "rejected": 3,
+          "rejection_stages": {
+            "core_domain": 2,
+            "fha_operating_region": 1
+          },
+          "all_outcomes_match_expectations": true,
+          "nominal_scenario_id": "llc16k_125khz_pc95_100c_100mt_illustrative",
+          "nominal_frequency_hz": 125000.0,
+          "nominal_core_record_id": "tdk_pc95_100c",
+          "nominal_total_loss_w": 2.5739649476177706,
+          "nominal_efficiency_percent": 97.45063438165137,
+          "nominal_winding_temperature_c": 95.11361066032441,
+          "nominal_core_temperature_c": 99.9488605545746,
+          "extrapolated_scenario_id": "llc16k_400khz_pc95_100c_extrapolated_warning",
+          "extrapolated_total_loss_w": 20.891019938979202,
+          "plecs_or_solver_results_used": false
+        },
+        "quantity": "scenarios=5 (in-domain=1, extrapolation=1, rejected=3)",
+        "key_result": "nominal f=125000.0 Hz, core=tdk_pc95_100c: P_loss=2.5739649476177706 W, eff=97.45063438165137%, T_winding=95.11361066032441 °C, T_core=99.9488605545746 °C",
+        "cleanup_note": "离线理想 FHA + 显式 L0/L1/热示例；不调用 PLECS/FEMM/Maxwell，无清理清单",
+        "title": "artifacts/analytical/llc_fha_budget_examples_v017.json"
+      },
+      "notes": [
+        "研究级理想解析示例 + 显式 illustrative 假设；非 PLECS 波形/实验验证、非设计放行；波形/单频 FHA/磁芯形状等失配已记录",
+        "限制: Research-only illustrative L0/L1 coupling (V0.1.7); not a PLECS waveform reproduction, not a converged time-domain simulation, not experimental validation and not a design release…",
+        "限制: FHA currents are single-frequency sinusoidal RMS phasors: actual LLC tank and rectifier currents contain harmonics, dead time and commutation intervals, and a center-tapped second…"
+      ]
+    },
+    {
+      "path": "artifacts/analytical/thermal_dynamic_examples_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "v017_thermal_dynamic",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "subkind": "v017_thermal_dynamic",
+        "cleanup_record": null,
+        "cleanup_ok": null,
+        "status_text": null,
+        "limitations": [
+          "Research-only L0 analytical first-order lumped thermal building blocks, steady-state via-array/series-parallel resistance combinations and worked examples; not a thermal design re…",
+          "The transient model is a single-node first-order linear lumped model with constant thermal capacitance C_th and constant thermal resistance R_th (isothermal node): no spatial temp…"
+        ],
+        "v017_render": {
+          "quantity": "curated steady-state=2; illustrative=4; defaults=0",
+          "key_result": "一阶阶跃/脉冲/分段恒定功率精确递推 + 过孔阵列热阻示例；curated 热容编造=0, 实测/FEA 表述=0, L4 校准=0",
+          "cleanup_note": "离线解析/示例，无新求解/无清理清单"
+        },
+        "summary": {
+          "curated_steady_state_combination_examples": 2,
+          "illustrative_examples_computed": 4,
+          "material_or_geometry_defaults_built_into_module": 0,
+          "curated_heat_capacities_fabricated": 0,
+          "transient_results_presented_as_measured_or_fea": 0,
+          "l4_measurements_calibrated": 0
+        },
+        "quantity": "curated steady-state=2; illustrative=4; defaults=0",
+        "key_result": "一阶阶跃/脉冲/分段恒定功率精确递推 + 过孔阵列热阻示例；curated 热容编造=0, 实测/FEA 表述=0, L4 校准=0",
+        "cleanup_note": "离线解析/示例，无新求解/无清理清单",
+        "title": "artifacts/analytical/thermal_dynamic_examples_v017.json"
+      },
+      "notes": [
+        "仅单节点线性恒物性集总模型；瞬态参数为显式合成，仅稳态并联为 curated sanity；非实测/FEA/热签核",
+        "限制: Research-only L0 analytical first-order lumped thermal building blocks, steady-state via-array/series-parallel resistance combinations and worked examples; not a thermal design re…",
+        "限制: The transient model is a single-node first-order linear lumped model with constant thermal capacitance C_th and constant thermal resistance R_th (isothermal node): no spatial temp…"
+      ]
+    },
+    {
       "path": "datasets/core_loss/steinmetz_parameters_v013.jsonl",
       "exists": true,
       "availability": "AVAILABLE",
@@ -5451,6 +7160,62 @@
       ]
     },
     {
+      "path": "datasets/literature/curated_benchmark_points_v017.jsonl",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "dataset_jsonl",
+      "status": "VERIFIED",
+      "metrics": {
+        "bytes": 40457,
+        "lines_total": 10,
+        "blank_lines": 0,
+        "record_count": 10,
+        "invalid_lines": 0,
+        "invalid_line_numbers": null,
+        "nonempty_records": 10,
+        "empty_records": 0,
+        "provenance_records": 10,
+        "fields_sample": [
+          "attachment_key",
+          "case_id",
+          "conditions",
+          "doi",
+          "license_note",
+          "notes",
+          "page",
+          "pdf_filename",
+          "pdf_sha256",
+          "provenance",
+          "quantity",
+          "quote",
+          "retrieved_at",
+          "scope_limits",
+          "source_kind",
+          "source_url",
+          "status",
+          "title",
+          "topic",
+          "unit"
+        ],
+        "provenance_ratio": 1.0,
+        "missing_provenance_records": 0,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": [
+          "attachment_key",
+          "doi",
+          "pdf_sha256",
+          "provenance",
+          "retrieved_at",
+          "source_type",
+          "source_url",
+          "zotero_key"
+        ]
+      },
+      "notes": [
+        "JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确）"
+      ]
+    },
+    {
       "path": "datasets/literature/oa_benchmark_extracts_v015.jsonl",
       "exists": true,
       "availability": "AVAILABLE",
@@ -5487,6 +7252,59 @@
           "retrieved_at",
           "source_type",
           "status"
+        ],
+        "provenance_ratio": 1.0,
+        "missing_provenance_records": 0,
+        "nonempty_ratio": 1.0,
+        "provenance_fields_found": [
+          "doi",
+          "openalex_id",
+          "pdf_sha256",
+          "retrieved_at",
+          "source_type"
+        ]
+      },
+      "notes": [
+        "JSONL 解析、非空与 provenance 覆盖检查通过（不代表物理正确）"
+      ]
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_extracts_v017.jsonl",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "dataset_jsonl",
+      "status": "VERIFIED",
+      "metrics": {
+        "bytes": 86919,
+        "lines_total": 48,
+        "blank_lines": 0,
+        "record_count": 48,
+        "invalid_lines": 0,
+        "invalid_line_numbers": null,
+        "nonempty_records": 48,
+        "empty_records": 0,
+        "provenance_records": 48,
+        "fields_sample": [
+          "arxiv_id",
+          "authors",
+          "caution",
+          "doc_ref",
+          "doi",
+          "interpretation_status",
+          "is_preprint",
+          "keyword",
+          "license",
+          "license_note",
+          "oa_url",
+          "openalex_id",
+          "openalex_url",
+          "page",
+          "pdf_bytes",
+          "pdf_deleted",
+          "pdf_sha256",
+          "pdf_url",
+          "publication_type",
+          "quote"
         ],
         "provenance_ratio": 1.0,
         "missing_provenance_records": 0,
@@ -6574,6 +8392,54 @@
       ]
     },
     {
+      "path": "datasets/literature/oa_benchmark_manifest_v017.json",
+      "exists": true,
+      "availability": "AVAILABLE",
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "metrics": {
+        "bytes": 146004,
+        "suffix": ".json",
+        "top_level_keys": [
+          "schema_version",
+          "status",
+          "generated_at",
+          "retrieved_at",
+          "source_api",
+          "source_type",
+          "interpretation_status",
+          "purpose",
+          "doc_ref",
+          "parameters",
+          "queries",
+          "excluded_known_candidates",
+          "candidates",
+          "attempt_queue_order",
+          "stop_reason",
+          "downloads",
+          "parse",
+          "counts",
+          "papers",
+          "failures"
+        ],
+        "schema_version": "0.1.7",
+        "status": "OK",
+        "generated_at": "2026-12-29T02:23:59+00:00",
+        "list_counts": {
+          "queries": 8,
+          "excluded_known_candidates": 12,
+          "candidates": 60,
+          "attempt_queue_order": 40,
+          "papers": 6,
+          "failures": 0,
+          "notes": 7
+        }
+      },
+      "notes": [
+        "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+      ]
+    },
+    {
       "path": "datasets/literature/oa_case_manifest_v013.json",
       "exists": true,
       "availability": "AVAILABLE",
@@ -6862,10 +8728,22 @@
       "reason": "overall.live_simulation_executed=false（未产生实时仿真执行）; overall.simulation_result_received=false（无波形/结果返回）; 状态为 FAILED/UNVERIFIED: FAILED, FAILED, FAILED; 失败原因: plecs.simulate fault -34000: Simulation exceeded maximum runtime of 75 seconds (full 0.475 s header window).; plecs.simulate fault -34000: Simu…"
     },
     {
+      "path": "artifacts/plecs_live/llc_sim_local_summary_v017.json",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "reason": "未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED_LIVE_PARTIAL_WAVEFORM, UNVERIFIED; Returned Time/Values prove only that a live XML-RPC simulation response was parsed; convergence, tolerance, energy balance, model validity and physical accuracy were NOT checked.; Stat…"
+    },
+    {
       "path": "artifacts/plecs_live/llc_sim_plan_v015.json",
       "kind": "plecs_live",
       "status": "UNVERIFIED",
       "reason": "未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: BLOCKED, LISTENING; 执行标志为 false: live_simulation_executed"
+    },
+    {
+      "path": "artifacts/plecs_live/llc_sim_run_local_v017.json",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "reason": "状态为未验证/失败: UNVERIFIED, LISTENING; 已执行但状态/verified 未给出通过证据"
     },
     {
       "path": "artifacts/plecs_live/llc_sim_run_long_v016.json",
@@ -6926,6 +8804,36 @@
       "kind": "core_loss_examples",
       "status": "UNVERIFIED",
       "reason": "L0 研究示例（非求解器新运行；使用 v013 厂商提取数据集，非验证设计输入、非材料数据验证、非设计放行）; 示例 6: in-domain 3 / 显式外推 2 / 拒绝 1；all_outcomes_match_expectations=True; Research-only L0 illustrations of classical sinusoidal Steinmetz evaluation from the v013 vendor dataset; they are not validated design inputs, not an accuracy claim and n…"
+    },
+    {
+      "path": "artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.json",
+      "kind": "maxwell_via3d_validation",
+      "status": "UNVERIFIED",
+      "reason": "状态为失败/未验证: UNVERIFIED_LIVE; verified_live 非 true; campaign_complete 非 true; mesh_convergence.all_passed 非 true（无网格收敛）; frequency_trend 未通过 (None); 网格/频率收敛未完成：不得声称收敛（mesh_convergence.all_passed=False; frequency_trend.direction=not_confirmed_increasing）; 清理: 82 文件 / 536484779 B (all_removed=None)；进程清…"
+    },
+    {
+      "path": "artifacts/validation/curated_benchmark_reproduction_v017.json",
+      "kind": "v017_curated_reproduction",
+      "status": "UNVERIFIED",
+      "reason": "仅 1/10 条 L0 闭式复现（Siemens 过孔桶 DC 电阻），4 条仅单位/算术 sanity，5 条缺输入未复算；不是目标量验证或设计规则; 限制: The single REPRODUCED_L0 check covers only an ideal 1-D isothermal DC copper barrel with uniform current density; pads/planes, via arrays, skin/proximity effects and temperature d…; 限制: The single REPRODUCED_L0 check c…"
+    },
+    {
+      "path": "artifacts/validation/fbw_external_trends_v017.json",
+      "kind": "v017_fbw_external_trends",
+      "status": "UNVERIFIED",
+      "reason": "外部参考趋势仅无量纲/描述性分析，缺几何/激励/维度，不是 PM-DOS 验证、FEMM 复现或训练/设计放行依据; 限制: External third-party ANSYS Maxwell SolidLoss exports: not produced, rerun, reviewed or validated by PM-DOS; status stays UNVERIFIED_EXTERNAL_REFERENCE and hardware NOT_RELEASED.; 限制: Solver dimensionality/type, excitation, current, term…"
+    },
+    {
+      "path": "artifacts/analytical/llc_fha_budget_examples_v017.json",
+      "kind": "v017_llc_fha_budget",
+      "status": "UNVERIFIED",
+      "reason": "研究级理想解析示例 + 显式 illustrative 假设；非 PLECS 波形/实验验证、非设计放行；波形/单频 FHA/磁芯形状等失配已记录; 限制: Research-only illustrative L0/L1 coupling (V0.1.7); not a PLECS waveform reproduction, not a converged time-domain simulation, not experimental validation and not a design release…; 限制: FHA currents are single-frequency …"
+    },
+    {
+      "path": "artifacts/analytical/thermal_dynamic_examples_v017.json",
+      "kind": "v017_thermal_dynamic",
+      "status": "UNVERIFIED",
+      "reason": "仅单节点线性恒物性集总模型；瞬态参数为显式合成，仅稳态并联为 curated sanity；非实测/FEA/热签核; 限制: Research-only L0 analytical first-order lumped thermal building blocks, steady-state via-array/series-parallel resistance combinations and worked examples; not a thermal design re…; 限制: The transient model is a single-node first-order l…"
     },
     {
       "path": "datasets/external/mas_examples/copper_wire_material.json",
@@ -6995,6 +8903,12 @@
     },
     {
       "path": "datasets/literature/oa_benchmark_manifest_v015.json",
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_manifest_v017.json",
       "kind": "dataset_manifest",
       "status": "UNVERIFIED",
       "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
@@ -7160,10 +9074,22 @@
       "reason": "overall.live_simulation_executed=false（未产生实时仿真执行）; overall.simulation_result_received=false（无波形/结果返回）; 状态为 FAILED/UNVERIFIED: FAILED, FAILED, FAILED; 失败原因: plecs.simulate fault -34000: Simulation exceeded maximum runtime of 75 seconds (full 0.475 s header window).; plecs.simulate fault -34000: Simu…"
     },
     {
+      "path": "artifacts/plecs_live/llc_sim_local_summary_v017.json",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "reason": "未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: UNVERIFIED_LIVE_PARTIAL_WAVEFORM, UNVERIFIED; Returned Time/Values prove only that a live XML-RPC simulation response was parsed; convergence, tolerance, energy balance, model validity and physical accuracy were NOT checked.; Stat…"
+    },
+    {
       "path": "artifacts/plecs_live/llc_sim_plan_v015.json",
       "kind": "plecs_live",
       "status": "UNVERIFIED",
       "reason": "未发现 live_simulation_executed/simulation_executed=true 证据; 状态为未验证/失败: BLOCKED, LISTENING; 执行标志为 false: live_simulation_executed"
+    },
+    {
+      "path": "artifacts/plecs_live/llc_sim_run_local_v017.json",
+      "kind": "plecs_live",
+      "status": "UNVERIFIED",
+      "reason": "状态为未验证/失败: UNVERIFIED, LISTENING; 已执行但状态/verified 未给出通过证据"
     },
     {
       "path": "artifacts/plecs_live/llc_sim_run_long_v016.json",
@@ -7224,6 +9150,36 @@
       "kind": "core_loss_examples",
       "status": "UNVERIFIED",
       "reason": "L0 研究示例（非求解器新运行；使用 v013 厂商提取数据集，非验证设计输入、非材料数据验证、非设计放行）; 示例 6: in-domain 3 / 显式外推 2 / 拒绝 1；all_outcomes_match_expectations=True; Research-only L0 illustrations of classical sinusoidal Steinmetz evaluation from the v013 vendor dataset; they are not validated design inputs, not an accuracy claim and n…"
+    },
+    {
+      "path": "artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.json",
+      "kind": "maxwell_via3d_validation",
+      "status": "UNVERIFIED",
+      "reason": "状态为失败/未验证: UNVERIFIED_LIVE; verified_live 非 true; campaign_complete 非 true; mesh_convergence.all_passed 非 true（无网格收敛）; frequency_trend 未通过 (None); 网格/频率收敛未完成：不得声称收敛（mesh_convergence.all_passed=False; frequency_trend.direction=not_confirmed_increasing）; 清理: 82 文件 / 536484779 B (all_removed=None)；进程清…"
+    },
+    {
+      "path": "artifacts/validation/curated_benchmark_reproduction_v017.json",
+      "kind": "v017_curated_reproduction",
+      "status": "UNVERIFIED",
+      "reason": "仅 1/10 条 L0 闭式复现（Siemens 过孔桶 DC 电阻），4 条仅单位/算术 sanity，5 条缺输入未复算；不是目标量验证或设计规则; 限制: The single REPRODUCED_L0 check covers only an ideal 1-D isothermal DC copper barrel with uniform current density; pads/planes, via arrays, skin/proximity effects and temperature d…; 限制: The single REPRODUCED_L0 check c…"
+    },
+    {
+      "path": "artifacts/validation/fbw_external_trends_v017.json",
+      "kind": "v017_fbw_external_trends",
+      "status": "UNVERIFIED",
+      "reason": "外部参考趋势仅无量纲/描述性分析，缺几何/激励/维度，不是 PM-DOS 验证、FEMM 复现或训练/设计放行依据; 限制: External third-party ANSYS Maxwell SolidLoss exports: not produced, rerun, reviewed or validated by PM-DOS; status stays UNVERIFIED_EXTERNAL_REFERENCE and hardware NOT_RELEASED.; 限制: Solver dimensionality/type, excitation, current, term…"
+    },
+    {
+      "path": "artifacts/analytical/llc_fha_budget_examples_v017.json",
+      "kind": "v017_llc_fha_budget",
+      "status": "UNVERIFIED",
+      "reason": "研究级理想解析示例 + 显式 illustrative 假设；非 PLECS 波形/实验验证、非设计放行；波形/单频 FHA/磁芯形状等失配已记录; 限制: Research-only illustrative L0/L1 coupling (V0.1.7); not a PLECS waveform reproduction, not a converged time-domain simulation, not experimental validation and not a design release…; 限制: FHA currents are single-frequency …"
+    },
+    {
+      "path": "artifacts/analytical/thermal_dynamic_examples_v017.json",
+      "kind": "v017_thermal_dynamic",
+      "status": "UNVERIFIED",
+      "reason": "仅单节点线性恒物性集总模型；瞬态参数为显式合成，仅稳态并联为 curated sanity；非实测/FEA/热签核; 限制: Research-only L0 analytical first-order lumped thermal building blocks, steady-state via-array/series-parallel resistance combinations and worked examples; not a thermal design re…; 限制: The transient model is a single-node first-order l…"
     },
     {
       "path": "datasets/external/mas_examples/copper_wire_material.json",
@@ -7293,6 +9249,12 @@
     },
     {
       "path": "datasets/literature/oa_benchmark_manifest_v015.json",
+      "kind": "dataset_manifest",
+      "status": "UNVERIFIED",
+      "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_manifest_v017.json",
       "kind": "dataset_manifest",
       "status": "UNVERIFIED",
       "reason": "清单/元数据仅统计存在与摘要，不作为求解/数据正确性验证"
@@ -7633,6 +9595,50 @@
       "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
     },
     {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_1mhz_mesh_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "frequencies_hz",
+      "value": [
+        1000000.0
+      ],
+      "evidence": "status=VERIFIED_LIVE_AC_1MHZ_MESH; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_1mhz_mesh_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm",
+      "value": 0.104216728092589,
+      "evidence": "status=VERIFIED_LIVE_AC_1MHZ_MESH; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_1mhz_mesh_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_dc_ohm",
+      "value": 0.06841269841269841,
+      "evidence": "status=VERIFIED_LIVE_AC_1MHZ_MESH; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_1mhz_mesh_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_over_r_dc",
+      "value": 1.5233535660865678,
+      "evidence": "status=VERIFIED_LIVE_AC_1MHZ_MESH; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_1mhz_mesh_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm@1 MHz",
+      "value": 0.104216728092589,
+      "evidence": "status=VERIFIED_LIVE_AC_1MHZ_MESH; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/foil_1mhz_mesh_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "subkind",
+      "value": "foil_1mhz_mesh_v017",
+      "evidence": "status=VERIFIED_LIVE_AC_1MHZ_MESH; validation_checks_failed=None"
+    },
+    {
       "path": "artifacts/data_factory/femm_ac_probe/foil_1mhz_v016.json",
       "kind": "femm_ac_probe",
       "metric": "frequencies_hz",
@@ -7817,6 +9823,77 @@
       "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
     },
     {
+      "path": "artifacts/data_factory/femm_ac_probe/freq_sweep_100c_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "frequencies_hz",
+      "value": [
+        25000.0,
+        50000.0,
+        100000.0,
+        200000.0,
+        400000.0,
+        800000.0,
+        1000000.0
+      ],
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/freq_sweep_100c_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm",
+      "value": 0.005863915971688567,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/freq_sweep_100c_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_dc_ohm",
+      "value": 0.0045320512,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/freq_sweep_100c_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_over_r_dc",
+      "value": 1.2938768149151907,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/freq_sweep_100c_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm@25 kHz",
+      "value": 0.005863915971688567,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/freq_sweep_100c_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm@50 kHz",
+      "value": 0.006703073922501543,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/freq_sweep_100c_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm@100 kHz",
+      "value": 0.007983713758735632,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/freq_sweep_100c_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm@200 kHz",
+      "value": 0.01028400847955235,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/freq_sweep_100c_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "subkind",
+      "value": "freq_sweep_100c_v017",
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
       "path": "artifacts/data_factory/femm_ac_probe/mesh_convergence_v015.json",
       "kind": "femm_ac_probe",
       "metric": "frequencies_hz",
@@ -7881,6 +9958,81 @@
           "…": "+7 keys"
         }
       ],
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_gap_sweep_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "frequencies_hz",
+      "value": [
+        100000.0,
+        400000.0
+      ],
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_gap_sweep_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm",
+      "value": 0.006199873191036365,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_gap_sweep_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_dc_ohm",
+      "value": 0.0034479999999999997,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_gap_sweep_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_over_r_dc",
+      "value": 1.7981070739664635,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_gap_sweep_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "subkind",
+      "value": "multilayer_gap_sweep_v017",
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_mesh_400k_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "frequencies_hz",
+      "value": [
+        400000.0
+      ],
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_mesh_400k_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_ohm",
+      "value": 0.02,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_mesh_400k_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_dc_ohm",
+      "value": 0.0034479999999999997,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_mesh_400k_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "r_ac_over_r_dc",
+      "value": 5.80046403712297,
+      "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
+    },
+    {
+      "path": "artifacts/data_factory/femm_ac_probe/multilayer_mesh_400k_v017.json",
+      "kind": "femm_ac_probe",
+      "metric": "subkind",
+      "value": "multilayer_mesh_400k_v017",
       "evidence": "status=VERIFIED_LIVE_AC; validation_checks_failed=None"
     },
     {
@@ -8434,6 +10586,34 @@
       "evidence": "records=10; nonempty=10; provenance=10"
     },
     {
+      "path": "datasets/literature/curated_benchmark_points_v017.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "record_count",
+      "value": 10,
+      "evidence": "records=10; nonempty=10; provenance=10"
+    },
+    {
+      "path": "datasets/literature/curated_benchmark_points_v017.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "nonempty_records",
+      "value": 10,
+      "evidence": "records=10; nonempty=10; provenance=10"
+    },
+    {
+      "path": "datasets/literature/curated_benchmark_points_v017.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_records",
+      "value": 10,
+      "evidence": "records=10; nonempty=10; provenance=10"
+    },
+    {
+      "path": "datasets/literature/curated_benchmark_points_v017.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_ratio",
+      "value": 1.0,
+      "evidence": "records=10; nonempty=10; provenance=10"
+    },
+    {
       "path": "datasets/literature/oa_benchmark_extracts_v015.jsonl",
       "kind": "dataset_jsonl",
       "metric": "record_count",
@@ -8456,6 +10636,34 @@
     },
     {
       "path": "datasets/literature/oa_benchmark_extracts_v015.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_ratio",
+      "value": 1.0,
+      "evidence": "records=48; nonempty=48; provenance=48"
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_extracts_v017.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "record_count",
+      "value": 48,
+      "evidence": "records=48; nonempty=48; provenance=48"
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_extracts_v017.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "nonempty_records",
+      "value": 48,
+      "evidence": "records=48; nonempty=48; provenance=48"
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_extracts_v017.jsonl",
+      "kind": "dataset_jsonl",
+      "metric": "provenance_records",
+      "value": 48,
+      "evidence": "records=48; nonempty=48; provenance=48"
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_extracts_v017.jsonl",
       "kind": "dataset_jsonl",
       "metric": "provenance_ratio",
       "value": 1.0,

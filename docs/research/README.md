@@ -15,8 +15,8 @@
 | `src/planarmag/geometry/spiral.py` | 参考公开平面绕组几何的参数化思路，采用 SI 内部单位、开口中心线、内窗禁布与 45° 倒角近似；不依赖 `shapely`，自实现线段相交/自交检查 | 24 项单测通过；未做 KiCad DRC/制造签核 |
 | `src/planarmag/winding/synthesis.py` | 参考 MAS/MKF 的层序/平面绕组描述，提供 block/interleaved/custom 层序到 `ConnectionGraph` 的确定性综合，并接入 `check_winding_graph` | 24 项单测通过；仅拓扑，不含几何/绝缘/端接净空 |
 | `src/planarmag/analytical/core_loss.py` | 参考 MKF 的 Steinmetz/iGSE 模型谱系，实现经典 Steinmetz、iGSE 与 log 空间参数拟合 | 17 项单测（合成参数）；**无真实材料参数库** |
-| `src/planarmag/solvers/maxwell/adapter.py` | 依据 PyAEDT 1.9.0 本地源码核对修正 API 边界：`ansys.aedt.core` 模块名、`solution_type="EddyCurrent"`、`assign_matrix` 无 `"EddyCurrent"` 键等 | 非 GUI 会话开启/关闭实测通过；**真实 Maxwell 建模/求解未执行（UNVERIFIED_LIVE）** |
-| `src/planarmag/solvers/plecs/adapter.py` | 参考 PLECS 官方 XML-RPC 说明，增加默认不联网的只读探测与可选短超时客户端 | 15 项离线单测通过；真实 RPC/仿真未执行（UNVERIFIED） |
+| `src/planarmag/solvers/maxwell/adapter.py` | 依据 PyAEDT 1.9.0 本地源码核对修正 API 边界：`ansys.aedt.core` 模块名、`solution_type="EddyCurrent"`、`assign_matrix` 无 `"EddyCurrent"` 键等 | V0.1.2 时点：非 GUI 会话开启/关闭实测通过、真实 Maxwell 求解未执行；后续 V0.1.3–V0.1.7 真实求解/失败/局部窗口记录见本索引后续版本与 `artifacts/` |
+| `src/planarmag/solvers/plecs/adapter.py` | 参考 PLECS 官方 XML-RPC 说明，增加默认不联网的只读探测与可选短超时客户端 | V0.1.2 时点：15 项离线单测通过、真实 RPC/仿真未执行；后续 V0.1.5–V0.1.7 RPC/超时/0.2 ms 局部窗口记录见本索引后续版本（完整窗口仍 UNVERIFIED） |
 
 ## 许可证与引用原则
 
@@ -74,3 +74,16 @@
 | `docs/workflows/l4_measurement_intake_v016.md` + `artifacts/workflows/l4_measurement_intake_example_v016.json` | L4 测量导入/校验/观察性对比模块与明确合成示例 | 真实 L4=0；示例 `SYNTHETIC_EXAMPLE_NOT_MEASUREMENT`；不自动校准/不放行 |
 | `artifacts/validation/external_benchmark_usability_v016.json/.md` | 对 114 条 V0.1.5 外部参考的可用性评估：3 L0 精确、17 近似 R_dc、91 不可计算、3 仅输入 | 外部数据仍 `UNVERIFIED_EXTERNAL_REFERENCE`；FBW 仅趋势参考，PyETK 仅输入模板 |
 | V0.1.6 仿真/模块摘要 | Maxwell 2via 多频/两档网格 `VERIFIED_LIVE_BENCHMARK`（含 partial 历史）；FEMM 4 层网格/双箔收敛/1 MHz/温度扫描；Dowell 多层对照；thermal/llc/loss_budget/waveform_analysis 模块 | 详见 `artifacts/V0_1_RUN_REPORT.md` §10b；V0.1.6 清理 1,628,296,671 B（约 1.63 GB）；所有物理结论研究级，硬件 NOT_RELEASED |
+
+## V0.1.7 新增（2026-12-29）
+
+| 文档 / 数据 | 内容 | 状态与限制 |
+|---|---|---|
+| `docs/research/domain_gate_hardening_v017.md` + `artifacts/models/via-coupon-kgeom-dc/domain_gate_hardening_v017.json` | KI-14 离线加固：联合特征支持检查拒绝未支持的 `staggered=1, n_rows<=1`；P1/P2 由域内→OOD 回退、P3 对照仍域内；TEST/VERIFY2 覆盖 1.0；v003/DB 未改未重训 | 仅门禁重放，**非模型精度提升**；KI-14 仍 OPEN/HIGH；规则仅覆盖该退化联合特征 |
+| `docs/research/additional_heldout_check_v017.md` + `artifacts/models/via-coupon-kgeom-dc/additional_heldout_check_v017.json` | 5 个新非退化 `r3_staggered` off-grid 物理设计（H1–H5）真实 FEMM DC：5/5 PASSED、全部域内、误差 0.144–0.967%、独立 R²=0.9951/MAPE=0.3622%、raw 2,184,632 B 清理 | **仅观察，非官方 VERIFY2/TEST**；不改变 v003 指标/DB；不关闭 KI-14；同属 r3_staggered 族 |
+| `docs/research/plecs_llc_local_attempt_v017.md` + `docs/research/plecs_runtime_diagnosis_v017.md` + `artifacts/plecs_live/*_v017.json` + `llc16k_waveforms_local_v017.csv` | 真正有界 `SolverOpts.TimeSpan=0.2 ms`：simulate 15.895 s 返回 1001×53 点；只读诊断（45 s 尝试亦未设 TimeSpan；推断 CScript Ts=5 ns/~95M tick + radau/MaxStep 2e-7 瓶颈） | 仅 0.2 ms 局部启动窗口，`UNVERIFIED_LIVE_PARTIAL_WAVEFORM`；非稳态、无收敛/能量/信号映射验证，不可用于损耗/热/应力/放行；完整窗口仍未验证 |
+| `docs/research/curated_benchmarks_v017.md` + `datasets/literature/curated_benchmark_points_v017.jsonl` | 新增 10 条页核基准（8 个新来源：5 DOI + 3 无 DOI；7 实测/3 仿真）；累计 40 条/31 来源；v016 10 条 L0 复现记录见 `artifacts/validation/curated_benchmark_reproduction_v017.*`（1 REPRODUCED_L0 3.466942 mΩ / 4 单位 sanity / 5 缺输入） | 全部 `CURATED_NOT_REPRODUCED`；v017 暂无条目可直接由当前 L0/1-D/FEMM/Maxwell 精确复算；`datasets_validation_v013.json` 29 文件/976 记录/0 failures/90 warnings |
+| `docs/research/oa_benchmarks_v017.md` + `datasets/literature/oa_benchmark_{extracts,manifest}_v017.*` | OpenAlex 8/8，6 篇 OA 论文/48 条 30 字段短片段（逐行 `license`/`license_note`/`caution`/`warnings`/preprint 标记）；6 PDF/21,008,589 B 哈希后删除 | 全部 `UNVERIFIED_SNIPPET_NOT_CURATED`，非人工基准；license 照录 OpenAlex 未核验出版方条款；下载 0 失败但仅 6 篇上限 |
+| `docs/reviews/v016_progress_audit.md`、`docs/reviews/analytical_modules_audit_v017.md` | 独立只读审计 V0.1.6 进度（成熟度主观约 27–32%、证据基础设施 70–75%、物理闭环 15–20%；清单 CRLF 耦合等债）与 5 个 V0.1.6 解析模块（正常域 VERIFIED、243 测试；P2/P3 边界加固项） | 只读；P2/P3（loss_budget 极端输入溢出、waveform summary CSV 越界/inf-nan、L4 默认预检非严格、LLC/thermal 边界等）未在 V0.1.7 修改，列为后续限制 |
+| `artifacts/validation/fbw_external_trends_v017.json/.md` + `artifacts/validation/maxwell_via_v016_audit.json/.md` | FBW 外部 SolidLoss 趋势（2×858 行、0.2 kHz 比值 1.091543–1.092174、1 MHz 近似重复点）；V0.1.6 Maxwell 2via 独立审计 `VERIFIED_SCOPE_OK`（46/0/0，清理对账闭环） | FBW 仅无量纲外部参考 `UNVERIFIED_EXTERNAL_REFERENCE`，不用于 PM-DOS 验证；Maxwell 审计仅简化 coupon 记录级范围 |
+| V0.1.7 仿真/模块/清理摘要 | Maxwell 100 Hz/1 kHz 准直流锚点（`UNVERIFIED_LIVE`，2.386989 mΩ，非认证 R_dc）；FEMM 400 kHz 网格/间隙、1 MHz 3 档、100°C 宽频（均 `VERIFIED_LIVE_AC` 2-D 研究 coupon）；thermal_dynamic/system_budget 示例、N=20 温度缩放；记录清理 907,641,989 B | 详见 `artifacts/V0_1_RUN_REPORT.md` §10c；所有物理结论研究级，硬件 `NOT_RELEASED` |

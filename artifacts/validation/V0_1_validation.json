@@ -1,16 +1,16 @@
 {
-  "target_id": "PM-DOS-V0.1.6",
-  "version": "0.1.6",
+  "target_id": "PM-DOS-V0.1.7",
+  "version": "0.1.7",
   "base_version": "0.1.0",
-  "revision": "0.1.6",
-  "generated_at": "2026-12-28T15:56:39+00:00",
+  "revision": "0.1.7",
+  "generated_at": "2026-12-29T03:15:43+00:00",
   "overall_status": "VERIFIED_FOR_EXECUTED_SCOPE_WITH_OPEN_ISSUES_AND_UNVERIFIED_ITEMS",
   "hardware_release_status": "NOT_RELEASED",
-  "scope_statement": "Only the executed scope of PM-DOS V0.1.6 is assessed from repository evidence; no physical hardware, PCB fabrication, insulation, thermal or 800 V test is qualified. Hardware release status is NOT_RELEASED.",
+  "scope_statement": "Only the executed scope of PM-DOS V0.1.7 is assessed from repository evidence; no physical hardware, PCB fabrication, insulation, thermal or 800 V test is qualified. Hardware release status is NOT_RELEASED.",
   "version_info": {
-    "pyproject_version": "0.1.6",
-    "init_version": "0.1.6",
-    "version": "0.1.6",
+    "pyproject_version": "0.1.7",
+    "init_version": "0.1.7",
+    "version": "0.1.7",
     "consistent": true,
     "status": "VERIFIED",
     "errors": []
@@ -46,12 +46,12 @@
         "git_exists": true,
         "pyproject_exists": true,
         "src_exists": true,
-        "pyproject_version": "0.1.6",
-        "init_version": "0.1.6",
+        "pyproject_version": "0.1.7",
+        "init_version": "0.1.7",
         "version_consistent": true,
         "errors": []
       },
-      "measured_summary": "git=True; pyproject=0.1.6; __init__=0.1.6; consistent=True",
+      "measured_summary": "git=True; pyproject=0.1.7; __init__=0.1.7; consistent=True",
       "scope": null,
       "note": null
     },
@@ -604,18 +604,18 @@
       "evidence": "artifacts/test_log.txt",
       "measured": {
         "available": true,
-        "ran": 1635,
-        "seconds": 60.117,
+        "ran": 2027,
+        "seconds": 74.235,
         "ok": true,
         "complete_format": true,
-        "passed_lines": 1622,
-        "result_lines": 1635,
-        "skipped": 13,
+        "passed_lines": 2010,
+        "result_lines": 2027,
+        "skipped": 17,
         "failed_tests": [],
         "reason": "",
-        "final_line": "OK (skipped=13)"
+        "final_line": "OK (skipped=17)"
       },
-      "measured_summary": "available=True; Ran=1635; OK=True; complete_format=True; passed_lines=1622; skipped=13; reason=none",
+      "measured_summary": "available=True; Ran=2027; OK=True; complete_format=True; passed_lines=2010; skipped=17; reason=none",
       "scope": null,
       "note": null
     },
@@ -625,7 +625,7 @@
       "status": "VERIFIED",
       "evidence": "artifacts/V0_1_RUN_REPORT.md; artifacts/validation/V0_1_validation.json; artifacts/DELIVERY_MANIFEST.json; artifacts/validation/delivery_manifest_verification.json",
       "measured": {
-        "key_files_total": 696,
+        "key_files_total": 765,
         "preexisting_missing": [],
         "generated_by_this_run": [
           "artifacts/DELIVERY_MANIFEST.json",
@@ -636,7 +636,7 @@
         ],
         "manifest_verification": "manifest written and verified file-by-file (SHA-256) after report/validation; build fails on mismatch"
       },
-      "measured_summary": "key_files=696; preexisting_missing=0; post-write SHA-256 verification recorded separately",
+      "measured_summary": "key_files=765; preexisting_missing=0; post-write SHA-256 verification recorded separately",
       "scope": null,
       "note": null
     },
@@ -644,44 +644,54 @@
       "id": "V01-19",
       "requirement": "每轮 20 个并行子代理推进真实求解/数据/审计并由主会话复核整合（需可核验机读记录）",
       "status": "VERIFIED",
-      "evidence": "artifacts/validation/subagent_audit_v016.json (machine-readable); docs/architecture/status_matrix.md; report section 7/10b",
+      "evidence": "artifacts/validation/subagent_audit_v017.json (machine-readable); docs/architecture/status_matrix.md; report section 7/10b",
       "measured": {
         "machine_readable_record": true,
-        "file": "artifacts/validation/subagent_audit_v016.json",
-        "schema": "pmdos_subagent_audit_v016",
-        "target_revision": "0.1.6",
+        "file": "artifacts/validation/subagent_audit_v017.json",
+        "schema": "pmdos_subagent_audit_v017",
+        "target_revision": "0.1.7",
         "launched": 20,
         "returned": 20,
         "state": "all_returned",
-        "followups": 2
+        "followups": 0
       },
-      "measured_summary": "record=artifacts/validation/subagent_audit_v016.json; launched=20; returned=20; followups=2",
+      "measured_summary": "record=artifacts/validation/subagent_audit_v017.json; launched=20; returned=20; followups=0",
       "scope": null,
-      "note": "优先读取最新的 artifacts/validation/subagent_audit_v015.json（其次 v013/v014、V0.1.2 基记录）；子代理自述不作为独立验收，主会话复核结果单独记录。"
+      "note": "优先读取最新的 artifacts/validation/subagent_audit_v017.json（其次 v016/v015/v014/v013、V0.1.2 基记录）；子代理自述不作为独立验收，主会话复核结果单独记录。"
     },
     {
       "id": "V01-20",
       "requirement": "Maxwell 3D/涡流实跑、PLECS 实跑、L4 实验校准、AC 涡流损耗、制造放行",
       "status": "UNVERIFIED",
-      "evidence": "artifacts/capability/capability_report.json; databases/simulation_factory.sqlite; artifacts/maxwell_via3d_validation_v016_complete/; artifacts/plecs_live/; artifacts/data_factory/femm_ac_probe/",
+      "evidence": "artifacts/capability/capability_report.json; databases/simulation_factory.sqlite; artifacts/maxwell_via3d_validation_v016_complete/; artifacts/maxwell_via3d_lowfreq_v017/; artifacts/plecs_live/; artifacts/data_factory/femm_ac_probe/",
       "measured": {
         "capability_maxwell_live_solve_executed": false,
         "capability_plecs_live_simulation_executed": false,
         "external_maxwell_via3d_validation_status": "FAILED",
         "external_maxwell_via3d_validation_v016_status": "VERIFIED_LIVE_BENCHMARK",
         "external_maxwell_via3d_validation_v016_verified": true,
+        "external_maxwell_via3d_lowfreq_v017_status": "UNVERIFIED_LIVE",
+        "external_maxwell_via3d_lowfreq_v017_100hz_r_ac_mohm": 2.386988992,
+        "external_maxwell_via3d_lowfreq_v017_is_certified_rdc": false,
         "external_plecs_rpc_transport_reachable": true,
         "external_plecs_simulation_status": "FAILED",
         "external_plecs_live_simulation_executed": false,
         "external_plecs_long_v016_status": "FAILED",
+        "external_plecs_local_v017_run_status": "UNVERIFIED",
+        "external_plecs_local_v017_summary_status": "UNVERIFIED_LIVE_PARTIAL_WAVEFORM",
+        "external_plecs_local_v017_live_executed": true,
+        "external_plecs_local_v017_result_received": true,
+        "external_plecs_local_v017_partial_window": true,
+        "external_plecs_local_v017_time_count": 1001,
         "l4_samples_in_db": 0,
-        "femm_ac_eddy_current": "NOT_RUN / NOT_SUPPORTED_BY_FEMM_CURRENT_FLOW; only DC 2-D current-flow was executed; AC/3-D copper-loss solver not run",
+        "femm_ac_research_probe_latest_v017_status": "VERIFIED_LIVE_AC",
+        "capability_femm_ac_eddy_current_probe_field": "NOT_RUN / NOT_SUPPORTED_BY_FEMM_CURRENT_FLOW; only DC 2-D current-flow was executed; AC/3-D copper-loss solver not run",
         "drc_clean": true,
         "hardware_release_status": "NOT_RELEASED"
       },
-      "measured_summary": "capability maxwell_live=False; capability plecs_live=False; external maxwell via validation V0.1.5=FAILED V0.1.6=VERIFIED_LIVE_BENCHMARK; external PLECS simulate V0.1.5=FAILED V0.1.6-long=FAILED; L4_samples=0; drc_clean=True; NOT_RELEASED (L4/manufacturing/thermal/full-production AC still out of executed scope)",
+      "measured_summary": "capability maxwell_live=False; capability plecs_live=False; external maxwell via validation V0.1.5=FAILED V0.1.6=VERIFIED_LIVE_BENCHMARK V0.1.7-lowfreq=UNVERIFIED_LIVE (100 Hz R_ac=2.386989 mΩ, not certified R_dc); external PLECS simulate V0.1.5=FAILED V0.1.6-long=FAILED V0.1.7-partial=UNVERIFIED_LIVE_PARTIAL_WAVEFORM (1001 time pts, unverified partial window); FEMM AC research probe V0.1.7=VERIFIED_LIVE_AC; L4_samples=0; drc_clean=True; NOT_RELEASED (L4/manufacturing/thermal/full-production AC still out of executed scope)",
       "scope": "OUT_OF_EXECUTED_SCOPE",
-      "note": "明确不在已执行范围内（L4 实验/制造放行/生产级完整模型/热/绝缘/EMC）；V0.1.6 2via 简化 coupon 多频多网格 L3 基准已 VERIFIED_LIVE_BENCHMARK，但 PLECS 仍无波形、L4=0、硬件 NOT_RELEASED；未伪造任何结果。"
+      "note": "明确不在已执行范围内（L4 实验/制造放行/生产级完整模型/热/绝缘/EMC）；V0.1.6 2via 简化 coupon 多频多网格 L3 基准已 VERIFIED_LIVE_BENCHMARK，V0.1.7 100 Hz/1 kHz 低频 EddyCurrent 锚点真实求解但仅 UNVERIFIED_LIVE（准直流、非认证 R_dc），PLECS V0.1.7 首次返回 0.2 ms 局部启动窗口波形（UNVERIFIED，非稳态、未做收敛/能量/信号映射确认），L4=0、硬件 NOT_RELEASED；未伪造任何结果。"
     }
   ],
   "checks_summary": {
@@ -820,7 +830,7 @@
     },
     {
       "id": "KI-14",
-      "title": "v003 适用域门禁漏放未见退化族 r1_staggered 的域内大偏差（V0.1.6 独立 FEMM 检查发现）",
+      "title": "v003 适用域门禁漏放未见退化族 r1_staggered 的域内大偏差（V0.1.6 发现；V0.1.7 离线门禁加固，模型未重训）",
       "status": "OPEN",
       "severity": "HIGH",
       "measured": {
@@ -862,10 +872,23 @@
             "k_std": 0.0018037142976620388,
             "rel_error_pct": 0.028899799089256047
           }
+        },
+        "gate_hardening_v017": {
+          "status": "VERIFIED_OFFLINE_GATE_HARDENING",
+          "status_subtype": "P1_P2_OOD_REJECTED_P3_UNCHANGED_TEST_VERIFY2_COVERAGE_1_0",
+          "P1_after_in_domain": false,
+          "P1_after_decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+          "P2_after_in_domain": false,
+          "P2_after_decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+          "P3_after_in_domain": true,
+          "test_domain_coverage_recomputed": 1.0,
+          "verify2_domain_coverage_recomputed": 1.0,
+          "model_or_db_modified": null,
+          "retrained": null
         }
       },
-      "evidence": "artifacts/models/via-coupon-kgeom-dc/independent_family_check_v016.json; docs/research/independent_family_check_v016.md",
-      "note": "冻结 v003 的特征域/原始参数域逐特征边界把未见 (n_rows=1, pattern=staggered) 组合判为域内并允许预测，真实 FEMM K_geom 偏差 +4.44%/+4.73%（预注册容限 2%）；未重训、未改 DB/模型状态（仍历史标记 RELEASED_RESEARCH），但模型不得再用于该联合特征/此类输入，后续需收紧域门禁或重训并重新做独立验证。"
+      "evidence": "artifacts/models/via-coupon-kgeom-dc/independent_family_check_v016.json; artifacts/models/via-coupon-kgeom-dc/domain_gate_hardening_v017.json; docs/research/independent_family_check_v016.md; docs/research/domain_gate_hardening_v017.md",
+      "note": "冻结 v003 的特征域/原始参数域逐特征边界把未见 (n_rows=1, pattern=staggered) 组合判为域内并允许预测，真实 FEMM K_geom 偏差 +4.44%/+4.73%（预注册容限 2%）。V0.1.7 已离线加固域门禁：新增联合特征支持检查，P1/P2 现在 in_domain=false 并回退真实仿真，P3 2×4 rect 对照仍域内，TEST/VERIFY2 域覆盖率保持 1.0；模型/DB/历史评估未改、未重训，物理偏差本身未修复，规则仅覆盖此类退化联合特征，仍保持 OPEN；需更通用联合支持门禁/重训及更多独立族验证。"
     }
   ],
   "known_issues_open": [
@@ -876,9 +899,9 @@
   ],
   "dynamic_checks": {
     "version": {
-      "pyproject_version": "0.1.6",
-      "init_version": "0.1.6",
-      "version": "0.1.6",
+      "pyproject_version": "0.1.7",
+      "init_version": "0.1.7",
+      "version": "0.1.7",
       "consistent": true,
       "status": "VERIFIED",
       "errors": []
@@ -1104,16 +1127,16 @@
     "tests": {
       "available": true,
       "log": "artifacts/test_log.txt",
-      "ran": 1635,
-      "seconds": 60.117,
+      "ran": 2027,
+      "seconds": 74.235,
       "ok": true,
       "status": "VERIFIED",
       "complete_format": true,
-      "passed_lines": 1622,
-      "result_lines": 1635,
-      "skipped": 13,
+      "passed_lines": 2010,
+      "result_lines": 2027,
+      "skipped": 17,
       "failed_tests": [],
-      "final_line": "OK (skipped=13)",
+      "final_line": "OK (skipped=17)",
       "reason": "",
       "modules": {
         "test_ac_crosscheck": {
@@ -1124,6 +1147,12 @@
         },
         "test_active_learning_policy": {
           "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_additional_heldout_check_v017": {
+          "passed": 17,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1140,14 +1169,32 @@
           "skipped": 0,
           "other": 0
         },
+        "test_analyze_fbw_trends_v017": {
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_archive": {
           "passed": 6,
           "failed": 0,
           "skipped": 0,
           "other": 0
         },
+        "test_assess_n20_coupled_temperature_v017": {
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_audit_delivery": {
           "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_audit_maxwell_via_v016": {
+          "passed": 25,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1242,8 +1289,20 @@
           "skipped": 0,
           "other": 0
         },
+        "test_curated_benchmark_points_v017": {
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_data_factory": {
           "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_domain_joint_support_v017": {
+          "passed": 18,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1284,6 +1343,12 @@
           "skipped": 0,
           "other": 0
         },
+        "test_femm_ac_1mhz_mesh_v017": {
+          "passed": 21,
+          "failed": 0,
+          "skipped": 1,
+          "other": 0
+        },
         "test_femm_ac_1mhz_probe_v016": {
           "passed": 22,
           "failed": 0,
@@ -1302,6 +1367,12 @@
           "skipped": 1,
           "other": 0
         },
+        "test_femm_ac_freq_sweep_100c_v017": {
+          "passed": 27,
+          "failed": 0,
+          "skipped": 1,
+          "other": 0
+        },
         "test_femm_ac_mesh_convergence": {
           "passed": 25,
           "failed": 0,
@@ -1310,6 +1381,18 @@
         },
         "test_femm_ac_multilayer": {
           "passed": 28,
+          "failed": 0,
+          "skipped": 1,
+          "other": 0
+        },
+        "test_femm_ac_multilayer_gap_v017": {
+          "passed": 35,
+          "failed": 0,
+          "skipped": 1,
+          "other": 0
+        },
+        "test_femm_ac_multilayer_mesh_400k_v017": {
+          "passed": 37,
           "failed": 0,
           "skipped": 1,
           "other": 0
@@ -1410,6 +1493,12 @@
           "skipped": 0,
           "other": 0
         },
+        "test_llc_fha_budget_v017": {
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_loss_budget": {
           "passed": 32,
           "failed": 0,
@@ -1458,6 +1547,12 @@
           "skipped": 0,
           "other": 0
         },
+        "test_maxwell_via_lowfreq_v017": {
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_maxwell_via_validation": {
           "passed": 12,
           "failed": 0,
@@ -1472,6 +1567,12 @@
         },
         "test_oa_benchmark_extraction_v015": {
           "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_oa_benchmark_extraction_v017": {
+          "passed": 32,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1502,6 +1603,12 @@
         },
         "test_plecs_live_probe": {
           "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_plecs_llc_local_v017": {
+          "passed": 9,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1548,6 +1655,12 @@
           "skipped": 0,
           "other": 0
         },
+        "test_reproduce_curated_benchmarks_v017": {
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
         "test_sharing_budget": {
           "passed": 12,
           "failed": 0,
@@ -1562,6 +1675,12 @@
         },
         "test_thermal": {
           "passed": 55,
+          "failed": 0,
+          "skipped": 0,
+          "other": 0
+        },
+        "test_thermal_dynamic_v017": {
+          "passed": 39,
           "failed": 0,
           "skipped": 0,
           "other": 0
@@ -1795,7 +1914,7 @@
       }
     },
     "manifest": {
-      "key_files_total": 696,
+      "key_files_total": 765,
       "preexisting_missing": [],
       "generated_by_this_run": [
         "artifacts/DELIVERY_MANIFEST.json",
@@ -1809,16 +1928,16 @@
   "tests": {
     "available": true,
     "log": "artifacts/test_log.txt",
-    "ran": 1635,
-    "seconds": 60.117,
+    "ran": 2027,
+    "seconds": 74.235,
     "ok": true,
     "status": "VERIFIED",
     "complete_format": true,
-    "passed_lines": 1622,
-    "result_lines": 1635,
-    "skipped": 13,
+    "passed_lines": 2010,
+    "result_lines": 2027,
+    "skipped": 17,
     "failed_tests": [],
-    "final_line": "OK (skipped=13)",
+    "final_line": "OK (skipped=17)",
     "reason": "",
     "modules": {
       "test_ac_crosscheck": {
@@ -1829,6 +1948,12 @@
       },
       "test_active_learning_policy": {
         "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_additional_heldout_check_v017": {
+        "passed": 17,
         "failed": 0,
         "skipped": 0,
         "other": 0
@@ -1845,14 +1970,32 @@
         "skipped": 0,
         "other": 0
       },
+      "test_analyze_fbw_trends_v017": {
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_archive": {
         "passed": 6,
         "failed": 0,
         "skipped": 0,
         "other": 0
       },
+      "test_assess_n20_coupled_temperature_v017": {
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_audit_delivery": {
         "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_audit_maxwell_via_v016": {
+        "passed": 25,
         "failed": 0,
         "skipped": 0,
         "other": 0
@@ -1947,8 +2090,20 @@
         "skipped": 0,
         "other": 0
       },
+      "test_curated_benchmark_points_v017": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_data_factory": {
         "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_domain_joint_support_v017": {
+        "passed": 18,
         "failed": 0,
         "skipped": 0,
         "other": 0
@@ -1989,6 +2144,12 @@
         "skipped": 0,
         "other": 0
       },
+      "test_femm_ac_1mhz_mesh_v017": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 1,
+        "other": 0
+      },
       "test_femm_ac_1mhz_probe_v016": {
         "passed": 22,
         "failed": 0,
@@ -2007,6 +2168,12 @@
         "skipped": 1,
         "other": 0
       },
+      "test_femm_ac_freq_sweep_100c_v017": {
+        "passed": 27,
+        "failed": 0,
+        "skipped": 1,
+        "other": 0
+      },
       "test_femm_ac_mesh_convergence": {
         "passed": 25,
         "failed": 0,
@@ -2015,6 +2182,18 @@
       },
       "test_femm_ac_multilayer": {
         "passed": 28,
+        "failed": 0,
+        "skipped": 1,
+        "other": 0
+      },
+      "test_femm_ac_multilayer_gap_v017": {
+        "passed": 35,
+        "failed": 0,
+        "skipped": 1,
+        "other": 0
+      },
+      "test_femm_ac_multilayer_mesh_400k_v017": {
+        "passed": 37,
         "failed": 0,
         "skipped": 1,
         "other": 0
@@ -2115,6 +2294,12 @@
         "skipped": 0,
         "other": 0
       },
+      "test_llc_fha_budget_v017": {
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_loss_budget": {
         "passed": 32,
         "failed": 0,
@@ -2163,6 +2348,12 @@
         "skipped": 0,
         "other": 0
       },
+      "test_maxwell_via_lowfreq_v017": {
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_maxwell_via_validation": {
         "passed": 12,
         "failed": 0,
@@ -2177,6 +2368,12 @@
       },
       "test_oa_benchmark_extraction_v015": {
         "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_oa_benchmark_extraction_v017": {
+        "passed": 32,
         "failed": 0,
         "skipped": 0,
         "other": 0
@@ -2207,6 +2404,12 @@
       },
       "test_plecs_live_probe": {
         "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_plecs_llc_local_v017": {
+        "passed": 9,
         "failed": 0,
         "skipped": 0,
         "other": 0
@@ -2253,6 +2456,12 @@
         "skipped": 0,
         "other": 0
       },
+      "test_reproduce_curated_benchmarks_v017": {
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
       "test_sharing_budget": {
         "passed": 12,
         "failed": 0,
@@ -2267,6 +2476,12 @@
       },
       "test_thermal": {
         "passed": 55,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      },
+      "test_thermal_dynamic_v017": {
+        "passed": 39,
         "failed": 0,
         "skipped": 0,
         "other": 0
@@ -2471,23 +2686,23 @@
   },
   "subagent_audit": {
     "machine_readable_record": true,
-    "file": "artifacts/validation/subagent_audit_v016.json",
+    "file": "artifacts/validation/subagent_audit_v017.json",
     "launched": 20,
     "returned": 20,
-    "target_revision": "0.1.6",
+    "target_revision": "0.1.7",
     "state": "all_returned",
-    "followups": 2,
+    "followups": 0,
     "v01_19_status": "VERIFIED",
     "note": "Latest machine-readable round audit record; subagent claims are not independent acceptance. Parent integration and re-checks are recorded in the report."
   },
   "unverified_or_not_implemented": [
-    "Production-grade Maxwell 3D full transformer/full-winding model with terminal power balance/DC anchor (V0.1.6 simplified 2via coupon campaign status=VERIFIED_LIVE_BENCHMARK: 100/400 kHz two-level mesh benchmark VERIFIED_LIVE_BENCHMARK; still not a complete winding/core/thermal/manufacturing model; V0.1.5 failed campaign remains read-only at status=FAILED)",
-    "PLECS LLC16K system waveform extraction: RPC transport reachable and load/close succeeded, but V0.1.5 bounded simulations (75/45 s) and V0.1.6 authorized long attempt (600 s) all failed with server maximum-runtime faults (plecs_simulate_status=FAILED, long_v016_status=FAILED, live_simulation_executed=False); no waveform/loss result",
-    "Production AC winding-loss adapter/thermal/insulation/LLC integration: FEMM 2-D AC v016 studies (multilayer mesh, two-foil convergence, 1 MHz, temperature) and L0 thermal/loss/LLC-FHA modules are research/analytical only; no core/via/3-D/termination integration, no AC/coupled surrogate training, no validated thermal/EMC/insulation design flow",
-    "v003 surrogate robustness: independent FEMM check status=FAILED found an in-domain gate loophole for degenerate unseen r1_staggered (max in-domain rel error=4.72680709316511% vs 2.0% tolerance; see KI-14); no retraining/DB change performed",
-    "L4 measurements, thermal calibration, insulation/partial-discharge/EMC and hardware release (L4 samples in DB = 0; hardware release = NOT_RELEASED; V0.1.5 L4 validation plan and V0.1.6 L4 intake/validation module contain only synthetic examples, no real measurement)",
+    "Production-grade Maxwell 3D full transformer/full-winding model with terminal power balance/DC anchor (V0.1.6 simplified 2via coupon campaign status=VERIFIED_LIVE_BENCHMARK: 100/400 kHz two-level mesh benchmark VERIFIED_LIVE_BENCHMARK; V0.1.7 100 Hz/1 kHz low-frequency EddyCurrent anchor status=UNVERIFIED_LIVE: quasi-DC only, is_certified_rdc=False, single coarse mesh, no real DC Conduction/terminal power balance; V0.1.5 failed campaign remains read-only at status=FAILED; still not a complete winding/core/thermal/manufacturing model)",
+    "PLECS LLC16K full-window/steady-state waveform extraction: V0.1.5 bounded simulations (75/45 s) and V0.1.6 authorized long attempt (600 s) failed with server maximum-runtime faults; V0.1.7 truly bounded SolverOpts.TimeSpan=0.2 ms returned 1001 points x 53 columns (status=UNVERIFIED_LIVE_PARTIAL_WAVEFORM, partial_window=True, plain unnamed signals, no periodic ripple) but is only an unverified startup partial window; no steady-state/convergence/energy/loss result",
+    "Production AC winding-loss adapter/thermal/insulation/LLC integration: FEMM 2-D AC v016-v017 studies (multilayer mesh/gap, two-foil convergence, 1 MHz, temperature/100 C frequency sweep) and L0 thermal/loss/LLC-FHA/transient modules are research/analytical only; LLC FHA combined example is ideal analysis with illustrative assumptions, not PLECS/experiment; no core/via/3-D/termination integration, no AC/coupled surrogate training, no validated thermal/EMC/insulation design flow; V0.1.6 analytical audit P2/P3 hardening items remain recorded limitations",
+    "v003 surrogate robustness: V0.1.6 independent FEMM check status=FAILED found an in-domain gate loophole for degenerate unseen r1_staggered (max in-domain rel error=4.72680709316511% vs 2.0% tolerance; see KI-14); V0.1.7 offline gate hardening status=VERIFIED_OFFLINE_GATE_HARDENING rejects P1/P2 and preserves TEST/VERIFY2 coverage but model/DB were not retrained/modified, physical bias remains and rule covers only degenerate staggered; 5 additional r3_staggered held-out FEMM observation points (status=VERIFIED_INDEPENDENT_HELDOUT_OBSERVATION, max rel 0.9670%) are observation-only, not official VERIFY2 and do not close KI-14",
+    "L4 measurements, thermal calibration, insulation/partial-discharge/EMC and hardware release (L4 samples in DB = 0; hardware release = NOT_RELEASED; V0.1.5 L4 validation plan, V0.1.6 L4 intake/validation module and V0.1.7 thermal/LLC/N=20 examples contain only synthetic/illustrative or analytical data, no real measurement)",
     "KiCad manufacturing release (research coupon DRC drc_clean=True, violations=0, unconnected=0; no Gerber/drill release package)",
-    "Independent unseen geometry family beyond r3_staggered for VERIFY2; TEST and VERIFY2 share family=['r3_staggered']; VERIFY2 points n=5 (DB=5), VERIFY2-overlap duplicate groups=0",
-    "Literature full-text distillation beyond curated records; remaining catalog records are CATALOGED only; 30 curated benchmarks remain CURATED_NOT_REPRODUCED (2 L0 thermal reproduced, 1 unit/volume sanity, 27 classified not directly reproduced)"
+    "Independent unseen geometry family beyond r3_staggered for VERIFY2; TEST and VERIFY2 share family=['r3_staggered']; VERIFY2 points n=5 (DB=5), VERIFY2-overlap duplicate groups=0; 5 additional V0.1.7 points are also r3_staggered family and observation-only",
+    "Literature full-text distillation beyond curated records; remaining catalog records are CATALOGED only; 40 curated benchmarks (v014-v017, 31 sources) remain CURATED_NOT_REPRODUCED as a whole: 3 L0 REPRODUCED_L0 across v014-v016, 1 unit/volume sanity, 27 classified not directly reproduced (v014+v015) and v016 1 L0 + 4 unit sanity + 5 missing inputs; v017 rows not yet directly L0-reproduced; FBW external trends and OA snippets remain external/unverified"
   ]
 }

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "tool": "validate_datasets",
   "report_tag": "datasets_validation_v013",
-  "generated_at": "2026-12-28T15:32:27+00:00",
+  "generated_at": "2026-12-29T03:14:14+00:00",
   "root": "datasets",
   "root_exists": true,
   "status": "VERIFIED",
@@ -189,6 +189,16 @@
       "status": "VERIFIED"
     },
     {
+      "path": "datasets/literature/curated_benchmark_points_v017.jsonl",
+      "format": "jsonl",
+      "size_bytes": 40457,
+      "sha256": "9339c5cb7891255feba5e50cb7e7ab8a36420dd88eb9ea8499e2700ef40f20b2",
+      "records": 10,
+      "failures": 0,
+      "warnings": 5,
+      "status": "VERIFIED"
+    },
+    {
       "path": "datasets/literature/oa_benchmark_extracts_v015.jsonl",
       "format": "jsonl",
       "size_bytes": 58474,
@@ -199,10 +209,30 @@
       "status": "VERIFIED"
     },
     {
+      "path": "datasets/literature/oa_benchmark_extracts_v017.jsonl",
+      "format": "jsonl",
+      "size_bytes": 86919,
+      "sha256": "4146bbd10f231bb9dac4f1e7d3ebb47bba446c3a3c006c5b6a163bcbc64c8025",
+      "records": 48,
+      "failures": 0,
+      "warnings": 6,
+      "status": "VERIFIED"
+    },
+    {
       "path": "datasets/literature/oa_benchmark_manifest_v015.json",
       "format": "json",
       "size_bytes": 115720,
       "sha256": "ae10cf95d599fe37158dfe40c88e8f9d8ac2c46b4b19ee89871279bed563be86",
+      "records": 6,
+      "failures": 0,
+      "warnings": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "datasets/literature/oa_benchmark_manifest_v017.json",
+      "format": "json",
+      "size_bytes": 146004,
+      "sha256": "ba921a1298d9eacb84eccedb9383fe6d4026db58a8cd4a767d15dcf03bb78d92",
       "records": 6,
       "failures": 0,
       "warnings": 0,
@@ -255,7 +285,7 @@
       "sha256": "05820f43456b2a285888708c71d02b929062615ea7d132747f46e2c48555730b",
       "records": 496,
       "failures": 0,
-      "warnings": 43,
+      "warnings": 38,
       "status": "VERIFIED"
     },
     {
@@ -269,10 +299,10 @@
       "status": "VERIFIED"
     }
   ],
-  "file_count": 26,
-  "records": 912,
+  "file_count": 29,
+  "records": 976,
   "failure_count": 0,
-  "warning_count": 84,
+  "warning_count": 90,
   "failures": [],
   "warnings": [
     {
@@ -870,6 +900,116 @@
     {
       "severity": "WARN",
       "code": "duplicate_doi",
+      "message": "DOI '10.13334/j.0258-8013.pcsee.250539' occurs 6 times across records; keep one canonical entry or add distinguishing metadata",
+      "file": "datasets/literature/curated_benchmark_points_v017.jsonl",
+      "line": 5,
+      "record": 5,
+      "field": "doi",
+      "details": {
+        "doi": "10.13334/j.0258-8013.pcsee.250539",
+        "count": 6,
+        "locations": [
+          "datasets/literature/curated_benchmark_points_v017.jsonl:5",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:139",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:140",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:141",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:142",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:143"
+        ],
+        "locations_truncated": false
+      }
+    },
+    {
+      "severity": "WARN",
+      "code": "duplicate_doi",
+      "message": "DOI '10.1109/tpel.2026.3653171' occurs 6 times across records; keep one canonical entry or add distinguishing metadata",
+      "file": "datasets/literature/curated_benchmark_points_v017.jsonl",
+      "line": 6,
+      "record": 6,
+      "field": "doi",
+      "details": {
+        "doi": "10.1109/tpel.2026.3653171",
+        "count": 6,
+        "locations": [
+          "datasets/literature/curated_benchmark_points_v017.jsonl:6",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:71",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:72",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:73",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:74",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:75"
+        ],
+        "locations_truncated": false
+      }
+    },
+    {
+      "severity": "WARN",
+      "code": "duplicate_doi",
+      "message": "DOI '10.3390/electronics15071451' occurs 6 times across records; keep one canonical entry or add distinguishing metadata",
+      "file": "datasets/literature/curated_benchmark_points_v017.jsonl",
+      "line": 8,
+      "record": 8,
+      "field": "doi",
+      "details": {
+        "doi": "10.3390/electronics15071451",
+        "count": 6,
+        "locations": [
+          "datasets/literature/curated_benchmark_points_v017.jsonl:8",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:304",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:305",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:306",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:307",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:308"
+        ],
+        "locations_truncated": false
+      }
+    },
+    {
+      "severity": "WARN",
+      "code": "duplicate_doi",
+      "message": "DOI '10.1109/tpel.2024.3368145' occurs 6 times across records; keep one canonical entry or add distinguishing metadata",
+      "file": "datasets/literature/curated_benchmark_points_v017.jsonl",
+      "line": 9,
+      "record": 9,
+      "field": "doi",
+      "details": {
+        "doi": "10.1109/tpel.2024.3368145",
+        "count": 6,
+        "locations": [
+          "datasets/literature/curated_benchmark_points_v017.jsonl:9",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:467",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:468",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:469",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:470",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:471"
+        ],
+        "locations_truncated": false
+      }
+    },
+    {
+      "severity": "WARN",
+      "code": "duplicate_doi",
+      "message": "DOI '10.13334/j.0258-8013.pcsee.241835' occurs 6 times across records; keep one canonical entry or add distinguishing metadata",
+      "file": "datasets/literature/curated_benchmark_points_v017.jsonl",
+      "line": 10,
+      "record": 10,
+      "field": "doi",
+      "details": {
+        "doi": "10.13334/j.0258-8013.pcsee.241835",
+        "count": 6,
+        "locations": [
+          "datasets/literature/curated_benchmark_points_v017.jsonl:10",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:395",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:396",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:397",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:398",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:399"
+        ],
+        "locations_truncated": false
+      }
+    },
+    {
+      "severity": "WARN",
+      "code": "duplicate_doi",
       "message": "DOI '10.64032/mca.v29i4.340' occurs 9 times across records; keep one canonical entry or add distinguishing metadata",
       "file": "datasets/literature/oa_benchmark_extracts_v015.jsonl",
       "line": 1,
@@ -939,6 +1079,156 @@
           "datasets/literature/oa_benchmark_extracts_v015.jsonl:40",
           "datasets/literature/oa_benchmark_manifest_v015.json#papers[4]",
           "datasets/literature/openalex_planar_records_v013.jsonl:44"
+        ],
+        "locations_truncated": false
+      }
+    },
+    {
+      "severity": "WARN",
+      "code": "duplicate_doi",
+      "message": "DOI '10.3390/su141911915' occurs 9 times across records; keep one canonical entry or add distinguishing metadata",
+      "file": "datasets/literature/oa_benchmark_extracts_v017.jsonl",
+      "line": 1,
+      "record": 1,
+      "field": "doi",
+      "details": {
+        "doi": "10.3390/su141911915",
+        "count": 9,
+        "locations": [
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:1",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:2",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:3",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:4",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:5",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:6",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:7",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:8",
+          "datasets/literature/oa_benchmark_manifest_v017.json#papers[0]"
+        ],
+        "locations_truncated": false
+      }
+    },
+    {
+      "severity": "WARN",
+      "code": "duplicate_doi",
+      "message": "DOI '10.3390/electronics9081324' occurs 9 times across records; keep one canonical entry or add distinguishing metadata",
+      "file": "datasets/literature/oa_benchmark_extracts_v017.jsonl",
+      "line": 9,
+      "record": 9,
+      "field": "doi",
+      "details": {
+        "doi": "10.3390/electronics9081324",
+        "count": 9,
+        "locations": [
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:9",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:10",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:11",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:12",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:13",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:14",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:15",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:16",
+          "datasets/literature/oa_benchmark_manifest_v017.json#papers[1]"
+        ],
+        "locations_truncated": false
+      }
+    },
+    {
+      "severity": "WARN",
+      "code": "duplicate_doi",
+      "message": "DOI '10.3390/electronics15051095' occurs 9 times across records; keep one canonical entry or add distinguishing metadata",
+      "file": "datasets/literature/oa_benchmark_extracts_v017.jsonl",
+      "line": 17,
+      "record": 17,
+      "field": "doi",
+      "details": {
+        "doi": "10.3390/electronics15051095",
+        "count": 9,
+        "locations": [
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:17",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:18",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:19",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:20",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:21",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:22",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:23",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:24",
+          "datasets/literature/oa_benchmark_manifest_v017.json#papers[2]"
+        ],
+        "locations_truncated": false
+      }
+    },
+    {
+      "severity": "WARN",
+      "code": "duplicate_doi",
+      "message": "DOI '10.2478/bipcm-2025-0014' occurs 9 times across records; keep one canonical entry or add distinguishing metadata",
+      "file": "datasets/literature/oa_benchmark_extracts_v017.jsonl",
+      "line": 25,
+      "record": 25,
+      "field": "doi",
+      "details": {
+        "doi": "10.2478/bipcm-2025-0014",
+        "count": 9,
+        "locations": [
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:25",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:26",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:27",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:28",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:29",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:30",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:31",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:32",
+          "datasets/literature/oa_benchmark_manifest_v017.json#papers[3]"
+        ],
+        "locations_truncated": false
+      }
+    },
+    {
+      "severity": "WARN",
+      "code": "duplicate_doi",
+      "message": "DOI '10.3311/ppee.21054' occurs 9 times across records; keep one canonical entry or add distinguishing metadata",
+      "file": "datasets/literature/oa_benchmark_extracts_v017.jsonl",
+      "line": 33,
+      "record": 33,
+      "field": "doi",
+      "details": {
+        "doi": "10.3311/ppee.21054",
+        "count": 9,
+        "locations": [
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:33",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:34",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:35",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:36",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:37",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:38",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:39",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:40",
+          "datasets/literature/oa_benchmark_manifest_v017.json#papers[4]"
+        ],
+        "locations_truncated": false
+      }
+    },
+    {
+      "severity": "WARN",
+      "code": "duplicate_doi",
+      "message": "DOI '10.6113/tkpe.2011.16.6.627' occurs 9 times across records; keep one canonical entry or add distinguishing metadata",
+      "file": "datasets/literature/oa_benchmark_extracts_v017.jsonl",
+      "line": 41,
+      "record": 41,
+      "field": "doi",
+      "details": {
+        "doi": "10.6113/tkpe.2011.16.6.627",
+        "count": 9,
+        "locations": [
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:41",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:42",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:43",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:44",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:45",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:46",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:47",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:48",
+          "datasets/literature/oa_benchmark_manifest_v017.json#papers[5]"
         ],
         "locations_truncated": false
       }
@@ -1249,27 +1539,6 @@
     {
       "severity": "WARN",
       "code": "duplicate_doi",
-      "message": "DOI '10.1109/tpel.2026.3653171' occurs 5 times across records; keep one canonical entry or add distinguishing metadata",
-      "file": "datasets/literature/zotero_numeric_extracts_v013.jsonl",
-      "line": 71,
-      "record": 71,
-      "field": "doi",
-      "details": {
-        "doi": "10.1109/tpel.2026.3653171",
-        "count": 5,
-        "locations": [
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:71",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:72",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:73",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:74",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:75"
-        ],
-        "locations_truncated": false
-      }
-    },
-    {
-      "severity": "WARN",
-      "code": "duplicate_doi",
       "message": "DOI '10.24295/cpsstpea.2026.00021' occurs 5 times across records; keep one canonical entry or add distinguishing metadata",
       "file": "datasets/literature/zotero_numeric_extracts_v013.jsonl",
       "line": 95,
@@ -1305,27 +1574,6 @@
           "datasets/literature/zotero_numeric_extracts_v013.jsonl:116",
           "datasets/literature/zotero_numeric_extracts_v013.jsonl:117",
           "datasets/literature/zotero_numeric_extracts_v013.jsonl:118"
-        ],
-        "locations_truncated": false
-      }
-    },
-    {
-      "severity": "WARN",
-      "code": "duplicate_doi",
-      "message": "DOI '10.13334/j.0258-8013.pcsee.250539' occurs 5 times across records; keep one canonical entry or add distinguishing metadata",
-      "file": "datasets/literature/zotero_numeric_extracts_v013.jsonl",
-      "line": 139,
-      "record": 139,
-      "field": "doi",
-      "details": {
-        "doi": "10.13334/j.0258-8013.pcsee.250539",
-        "count": 5,
-        "locations": [
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:139",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:140",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:141",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:142",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:143"
         ],
         "locations_truncated": false
       }
@@ -1623,27 +1871,6 @@
     {
       "severity": "WARN",
       "code": "duplicate_doi",
-      "message": "DOI '10.3390/electronics15071451' occurs 5 times across records; keep one canonical entry or add distinguishing metadata",
-      "file": "datasets/literature/zotero_numeric_extracts_v013.jsonl",
-      "line": 304,
-      "record": 304,
-      "field": "doi",
-      "details": {
-        "doi": "10.3390/electronics15071451",
-        "count": 5,
-        "locations": [
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:304",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:305",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:306",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:307",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:308"
-        ],
-        "locations_truncated": false
-      }
-    },
-    {
-      "severity": "WARN",
-      "code": "duplicate_doi",
       "message": "DOI '10.1109/access.2026.3745478' occurs 5 times across records; keep one canonical entry or add distinguishing metadata",
       "file": "datasets/literature/zotero_numeric_extracts_v013.jsonl",
       "line": 324,
@@ -1833,27 +2060,6 @@
     {
       "severity": "WARN",
       "code": "duplicate_doi",
-      "message": "DOI '10.13334/j.0258-8013.pcsee.241835' occurs 5 times across records; keep one canonical entry or add distinguishing metadata",
-      "file": "datasets/literature/zotero_numeric_extracts_v013.jsonl",
-      "line": 395,
-      "record": 395,
-      "field": "doi",
-      "details": {
-        "doi": "10.13334/j.0258-8013.pcsee.241835",
-        "count": 5,
-        "locations": [
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:395",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:396",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:397",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:398",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:399"
-        ],
-        "locations_truncated": false
-      }
-    },
-    {
-      "severity": "WARN",
-      "code": "duplicate_doi",
       "message": "DOI '10.13334/j.0258-8013.pcsee.2014.18.020' occurs 2 times across records; keep one canonical entry or add distinguishing metadata",
       "file": "datasets/literature/zotero_numeric_extracts_v013.jsonl",
       "line": 400,
@@ -1964,27 +2170,6 @@
           "datasets/literature/zotero_numeric_extracts_v013.jsonl:464",
           "datasets/literature/zotero_numeric_extracts_v013.jsonl:465",
           "datasets/literature/zotero_numeric_extracts_v013.jsonl:466"
-        ],
-        "locations_truncated": false
-      }
-    },
-    {
-      "severity": "WARN",
-      "code": "duplicate_doi",
-      "message": "DOI '10.1109/tpel.2024.3368145' occurs 5 times across records; keep one canonical entry or add distinguishing metadata",
-      "file": "datasets/literature/zotero_numeric_extracts_v013.jsonl",
-      "line": 467,
-      "record": 467,
-      "field": "doi",
-      "details": {
-        "doi": "10.1109/tpel.2024.3368145",
-        "count": 5,
-        "locations": [
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:467",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:468",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:469",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:470",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:471"
         ],
         "locations_truncated": false
       }
@@ -2264,6 +2449,71 @@
         "locations_truncated": false
       },
       {
+        "doi": "10.13334/j.0258-8013.pcsee.250539",
+        "count": 6,
+        "locations": [
+          "datasets/literature/curated_benchmark_points_v017.jsonl:5",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:139",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:140",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:141",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:142",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:143"
+        ],
+        "locations_truncated": false
+      },
+      {
+        "doi": "10.1109/tpel.2026.3653171",
+        "count": 6,
+        "locations": [
+          "datasets/literature/curated_benchmark_points_v017.jsonl:6",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:71",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:72",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:73",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:74",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:75"
+        ],
+        "locations_truncated": false
+      },
+      {
+        "doi": "10.3390/electronics15071451",
+        "count": 6,
+        "locations": [
+          "datasets/literature/curated_benchmark_points_v017.jsonl:8",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:304",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:305",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:306",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:307",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:308"
+        ],
+        "locations_truncated": false
+      },
+      {
+        "doi": "10.1109/tpel.2024.3368145",
+        "count": 6,
+        "locations": [
+          "datasets/literature/curated_benchmark_points_v017.jsonl:9",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:467",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:468",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:469",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:470",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:471"
+        ],
+        "locations_truncated": false
+      },
+      {
+        "doi": "10.13334/j.0258-8013.pcsee.241835",
+        "count": 6,
+        "locations": [
+          "datasets/literature/curated_benchmark_points_v017.jsonl:10",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:395",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:396",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:397",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:398",
+          "datasets/literature/zotero_numeric_extracts_v013.jsonl:399"
+        ],
+        "locations_truncated": false
+      },
+      {
         "doi": "10.64032/mca.v29i4.340",
         "count": 9,
         "locations": [
@@ -2309,6 +2559,102 @@
           "datasets/literature/oa_benchmark_extracts_v015.jsonl:40",
           "datasets/literature/oa_benchmark_manifest_v015.json#papers[4]",
           "datasets/literature/openalex_planar_records_v013.jsonl:44"
+        ],
+        "locations_truncated": false
+      },
+      {
+        "doi": "10.3390/su141911915",
+        "count": 9,
+        "locations": [
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:1",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:2",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:3",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:4",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:5",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:6",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:7",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:8",
+          "datasets/literature/oa_benchmark_manifest_v017.json#papers[0]"
+        ],
+        "locations_truncated": false
+      },
+      {
+        "doi": "10.3390/electronics9081324",
+        "count": 9,
+        "locations": [
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:9",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:10",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:11",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:12",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:13",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:14",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:15",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:16",
+          "datasets/literature/oa_benchmark_manifest_v017.json#papers[1]"
+        ],
+        "locations_truncated": false
+      },
+      {
+        "doi": "10.3390/electronics15051095",
+        "count": 9,
+        "locations": [
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:17",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:18",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:19",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:20",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:21",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:22",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:23",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:24",
+          "datasets/literature/oa_benchmark_manifest_v017.json#papers[2]"
+        ],
+        "locations_truncated": false
+      },
+      {
+        "doi": "10.2478/bipcm-2025-0014",
+        "count": 9,
+        "locations": [
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:25",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:26",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:27",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:28",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:29",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:30",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:31",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:32",
+          "datasets/literature/oa_benchmark_manifest_v017.json#papers[3]"
+        ],
+        "locations_truncated": false
+      },
+      {
+        "doi": "10.3311/ppee.21054",
+        "count": 9,
+        "locations": [
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:33",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:34",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:35",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:36",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:37",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:38",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:39",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:40",
+          "datasets/literature/oa_benchmark_manifest_v017.json#papers[4]"
+        ],
+        "locations_truncated": false
+      },
+      {
+        "doi": "10.6113/tkpe.2011.16.6.627",
+        "count": 9,
+        "locations": [
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:41",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:42",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:43",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:44",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:45",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:46",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:47",
+          "datasets/literature/oa_benchmark_extracts_v017.jsonl:48",
+          "datasets/literature/oa_benchmark_manifest_v017.json#papers[5]"
         ],
         "locations_truncated": false
       },
@@ -2499,18 +2845,6 @@
         "locations_truncated": false
       },
       {
-        "doi": "10.1109/tpel.2026.3653171",
-        "count": 5,
-        "locations": [
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:71",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:72",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:73",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:74",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:75"
-        ],
-        "locations_truncated": false
-      },
-      {
         "doi": "10.24295/cpsstpea.2026.00021",
         "count": 5,
         "locations": [
@@ -2531,18 +2865,6 @@
           "datasets/literature/zotero_numeric_extracts_v013.jsonl:116",
           "datasets/literature/zotero_numeric_extracts_v013.jsonl:117",
           "datasets/literature/zotero_numeric_extracts_v013.jsonl:118"
-        ],
-        "locations_truncated": false
-      },
-      {
-        "doi": "10.13334/j.0258-8013.pcsee.250539",
-        "count": 5,
-        "locations": [
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:139",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:140",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:141",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:142",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:143"
         ],
         "locations_truncated": false
       },
@@ -2711,18 +3033,6 @@
         "locations_truncated": false
       },
       {
-        "doi": "10.3390/electronics15071451",
-        "count": 5,
-        "locations": [
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:304",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:305",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:306",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:307",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:308"
-        ],
-        "locations_truncated": false
-      },
-      {
         "doi": "10.1109/access.2026.3745478",
         "count": 5,
         "locations": [
@@ -2831,18 +3141,6 @@
         "locations_truncated": false
       },
       {
-        "doi": "10.13334/j.0258-8013.pcsee.241835",
-        "count": 5,
-        "locations": [
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:395",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:396",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:397",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:398",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:399"
-        ],
-        "locations_truncated": false
-      },
-      {
         "doi": "10.13334/j.0258-8013.pcsee.2014.18.020",
         "count": 2,
         "locations": [
@@ -2911,18 +3209,6 @@
           "datasets/literature/zotero_numeric_extracts_v013.jsonl:464",
           "datasets/literature/zotero_numeric_extracts_v013.jsonl:465",
           "datasets/literature/zotero_numeric_extracts_v013.jsonl:466"
-        ],
-        "locations_truncated": false
-      },
-      {
-        "doi": "10.1109/tpel.2024.3368145",
-        "count": 5,
-        "locations": [
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:467",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:468",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:469",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:470",
-          "datasets/literature/zotero_numeric_extracts_v013.jsonl:471"
         ],
         "locations_truncated": false
       },

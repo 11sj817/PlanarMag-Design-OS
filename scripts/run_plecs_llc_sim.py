@@ -112,6 +112,12 @@ LONG_SUMMARY_SCHEMA_VERSION = "plecs_llc_long_summary_v016"
 LONG_SUMMARY_STATUS = "UNVERIFIED_LIVE_WAVEFORM_RETURNED"
 DEFAULT_LONG_WAVEFORM_MAX_BYTES = 150_000
 MAX_LONG_SUMMARY_SIGNALS = 64
+#: V0.1.7 partial-window labels.  Only applied when window_info explicitly says the
+#: window is shorter than the model header TimeSpan; full-window behaviour/labels
+#: stay byte-for-byte compatible with V0.1.6.
+PARTIAL_WINDOW_CLASSIFICATION = "PARTIAL_WINDOW_SIMULATION_UNVERIFIED"
+PARTIAL_WAVEFORM_STATUS = "UNVERIFIED_LIVE_PARTIAL_WAVEFORM"
+FULL_WINDOW_CLASSIFICATION = "FULL_WINDOW_SIMULATION_UNVERIFIED"
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -1238,19 +1244,81 @@ def compact_long_simulate_result(
             elif method == "plecs.close":
                 rpc_elapsed["close"] = float(elapsed)
 
-    summary: dict[str, Any] = {
-        "schema_version": LONG_SUMMARY_SCHEMA_VERSION,
-        "generated_at": _utc_now_iso(),
-        "status": LONG_SUMMARY_STATUS,
-        "verification_status": "UNVERIFIED",
-        "physical_verification": "UNVERIFIED",
-        "hardware_release": "NOT_RELEASED",
-        "verification_note": (
+    partial_window = bool(
+        isinstance(window_info, dict) and window_info.get("covers_full_model_header_window") is False
+    )
+    summary_status = PARTIAL_WAVEFORM_STATUS if partial_window else LONG_SUMMARY_STATUS
+    first_time = _json_safe_number(times[0]) if times else None
+    last_time = _json_safe_number(times[-1]) if times else None
+    model_start_time = _json_safe_number(window_info.get("start_time_s")) if isinstance(window_info, dict) else None
+    begins_at_model_start = bool(
+        first_time is not None and model_start_time is not None and abs(first_time - model_start_time) <= 1e-12
+    )
+    startup_transient = {
+        "time_first_s": first_time,
+        "time_last_s": last_time,
+        "window_duration_s": (last_time - first_time) if (first_time is not None and last_time is not None) else None,
+        "model_start_time_s": model_start_time,
+        "includes_model_start": begins_at_model_start,
+        "startup_transient_complete": "UNVERIFIED",
+        "note": (
+            "Descriptive only: whether the returned samples begin at the model StartTime is derived from the "
+            "returned Time vector; whether a startup transient is present/decayed, whether steady state was "
+            "reached and whether the samples are numerically converged are NOT verified by any settling, "
+            "tolerance or energy-balance check."
+        ),
+    }
+    if partial_window:
+        verification_note = (
+            "The live XML-RPC plecs.simulate call returned a parsed result containing Time and Values for an "
+            "explicitly bounded PARTIAL WINDOW only (shorter than the model header TimeSpan). No convergence, "
+            "steady-state, tolerance, energy-balance, accuracy or physical-validity check was performed; the "
+            "returned samples may be dominated by the startup transient, are not a full-run/steady-state "
+            "result, and hardware remains NOT_RELEASED."
+        )
+    else:
+        verification_note = (
             "The live XML-RPC plecs.simulate call returned a parsed result containing Time and Values. "
             "No convergence, tolerance, energy-balance, accuracy or physical-validity check was performed; "
             "this is only a returned live waveform summary, not a verified physical simulation result, "
             "and hardware remains NOT_RELEASED."
-        ),
+        )
+    limitations = [
+        "Returned Time/Values prove only that a live XML-RPC simulation response was parsed; convergence, tolerance, energy balance, model validity and physical accuracy were NOT checked.",
+        "Statistics are descriptive summaries of the raw returned samples; signals are labelled positionally as signal_1..signal_N and absolute sample peaks are not interpreted as physical ratings.",
+        "The compact CSV (when written) uses .9g formatting and is not the raw response; the raw response was hashed and removed with the temporary directory.",
+    ]
+    if partial_window:
+        limitations.extend(
+            [
+                "PARTIAL WINDOW: SolverOpts.TimeSpan was shorter than the model header TimeSpan; returned samples cover only this bounded local window and are NOT a full-run or steady-state result.",
+                "Whether the samples are dominated by the startup transient, have reached periodic steady state, or are numerically converged is UNVERIFIED.",
+                "1001 specified OutputTimes may alias switching ripple; all physical and numerical validation remains UNVERIFIED and hardware remains NOT_RELEASED.",
+            ]
+        )
+    else:
+        limitations.append(
+            "1001 specified OutputTimes may alias switching ripple; all physical and numerical validation remains UNVERIFIED and hardware remains NOT_RELEASED."
+        )
+
+    summary: dict[str, Any] = {
+        "schema_version": LONG_SUMMARY_SCHEMA_VERSION,
+        "generated_at": _utc_now_iso(),
+        "status": summary_status,
+        "verification_status": "UNVERIFIED",
+        "window_classification": PARTIAL_WINDOW_CLASSIFICATION if partial_window else FULL_WINDOW_CLASSIFICATION,
+        "partial_window": partial_window,
+        "physical_verification": "UNVERIFIED",
+        "hardware_release": "NOT_RELEASED",
+        "validation_flags": {
+            "convergence_checked": False,
+            "steady_state_checked": False,
+            "energy_balance_checked": False,
+            "accuracy_checked": False,
+            "startup_transient_complete_checked": False,
+        },
+        "verification_note": verification_note,
+        "startup_transient": startup_transient,
         "run_id": run_id,
         "source_model": {
             "source_path": source_model_path,
@@ -1307,12 +1375,7 @@ def compact_long_simulate_result(
             ),
         },
         "other_result_keys": sorted(str(k) for k in raw_result.keys() if k not in ("Time", "Values"))[:20],
-        "limitations": [
-            "Returned Time/Values prove only that a live XML-RPC simulation response was parsed; convergence, tolerance, energy balance, model validity and physical accuracy were NOT checked.",
-            "Statistics are descriptive summaries of the raw returned samples; signals are labelled positionally as signal_1..signal_N and absolute sample peaks are not interpreted as physical ratings.",
-            "The compact CSV (when written) uses .9g formatting and is not the raw response; the raw response was hashed and removed with the temporary directory.",
-            "1001 specified OutputTimes may alias switching ripple; all physical and numerical validation remains UNVERIFIED and hardware remains NOT_RELEASED.",
-        ],
+        "limitations": limitations,
     }
     if waveform_sample_rows is not None:
         summary["waveform_csv"]["sample_rows"] = waveform_sample_rows
@@ -1462,6 +1525,8 @@ def run_llc_sim(
             "time_span_s": float(effective_time_span_s),
             "stop_time_s": float(start_time_s) + float(effective_time_span_s),
             "source": "cli_override" if using_override else "model_header",
+            "solver_opts_timespan_field_sent": bool(using_override),
+            "solver_opts_timespan_s": float(effective_time_span_s) if using_override else None,
             "model_header_time_span_s": header_time_span_s,
             "covers_full_model_header_window": full_window,
             "output_times_points": len(output_times),
@@ -1634,15 +1699,18 @@ def run_llc_sim(
                         )
                         if sim_raw.get("network_call_attempted"):
                             rpc_call_attempted = True
+                        solver_opts_summary: dict[str, Any] = {
+                            "Timeout": simulate_options["SolverOpts"]["Timeout"],
+                        }
+                        if "TimeSpan" in simulate_options["SolverOpts"]:
+                            solver_opts_summary["TimeSpan"] = simulate_options["SolverOpts"]["TimeSpan"]
+                        solver_opts_summary["OutputTimes"] = f"<{len(output_times)} linspace points {output_times[0]}..{output_times[-1]} s>"
+                        solver_opts_summary["OutputTimesOption"] = simulate_options["SolverOpts"]["OutputTimesOption"]
                         sim_params_summary = [
                             temp_model,
                             {
                                 "OutputFormat": simulate_options["OutputFormat"],
-                                "SolverOpts": {
-                                    "Timeout": simulate_options["SolverOpts"]["Timeout"],
-                                    "OutputTimes": f"<{len(output_times)} linspace points {output_times[0]}..{output_times[-1]} s>",
-                                    "OutputTimesOption": simulate_options["SolverOpts"]["OutputTimesOption"],
-                                },
+                                "SolverOpts": solver_opts_summary,
                             },
                         ]
                         simulate_record = _rpc_record(

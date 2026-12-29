@@ -1,0 +1,1253 @@
+{
+  "schema": "maxwell_via_v016_audit_v1",
+  "audit_revision": "V0.1.7",
+  "generated_at_utc": "2026-12-29T03:09:51.876804+00:00",
+  "read_only": true,
+  "hardware_release_status": "NOT_RELEASED",
+  "scope": "Independent read-only record-level audit of the V0.1.6 Maxwell 3D 2via coupon benchmark (VERIFIED_LIVE_BENCHMARK) and its partial first attempt / resume provenance; NOT a re-run and NOT transformer/hardware validation.",
+  "verdict": "VERIFIED_SCOPE_OK",
+  "verdict_basis": {
+    "summary": "VERIFIED_SCOPE_OK: all independent recomputations, provenance, cleanup, validator, history and scope checks pass for the simplified 2via coupon; residual limitations and recommended follow-ups are listed.",
+    "passed_count": 46,
+    "concern_count": 0,
+    "failed_count": 0,
+    "failed_ids": [],
+    "concern_ids": [],
+    "pass_ids": [
+      "input_complete_summary",
+      "input_partial_summary",
+      "input_reference_v014",
+      "input_history_v015",
+      "input_validator_v016",
+      "input_validator_v015",
+      "input_anchor_plan_v016",
+      "complete_identity_and_claims",
+      "required_optional_cases",
+      "optional_skip_allowed",
+      "reference_v014_hash_and_fields",
+      "geometry_signature_and_coupon",
+      "case_400k_coarse_status",
+      "case_400k_coarse_solve_evidence",
+      "case_400k_coarse_r_ac_recompute",
+      "case_400k_coarse_raw_loss_chain",
+      "case_400k_coarse_mesh_and_energy",
+      "case_400k_coarse_geometry_settings",
+      "case_400k_coarse_cleanup_manifest",
+      "case_100k_fine_status",
+      "case_100k_fine_solve_evidence",
+      "case_100k_fine_r_ac_recompute",
+      "case_100k_fine_raw_loss_chain",
+      "case_100k_fine_mesh_and_energy",
+      "case_100k_fine_geometry_settings",
+      "case_100k_fine_cleanup_manifest",
+      "case_400k_fine_status",
+      "case_400k_fine_solve_evidence",
+      "case_400k_fine_r_ac_recompute",
+      "case_400k_fine_raw_loss_chain",
+      "case_400k_fine_mesh_and_energy",
+      "case_400k_fine_geometry_settings",
+      "case_400k_fine_cleanup_manifest",
+      "mesh_convergence_100k_400k",
+      "frequency_trend_100k_to_400k",
+      "comparison_to_v014_matches",
+      "criteria_evaluations_match",
+      "partial_evidence_preserved",
+      "reuse_integrity",
+      "first_attempt_construct_failure_preserved",
+      "cleanup_reconciliation",
+      "validator_crosscheck_v016",
+      "history_v015_failed_preserved",
+      "scope_and_limitations",
+      "no_unresolved_error_traces",
+      "anchor_plan_dry_run_only"
+    ]
+  },
+  "inputs": {
+    "complete_summary": {
+      "path": "artifacts/maxwell_via3d_validation_v016_complete/via3d_validation_summary.json",
+      "exists": true,
+      "bytes": 137955,
+      "sha256": "6b68d517e7d6220101e9b4daa3fab5001c3624721f59ef9064db4cb5f949324d",
+      "error": null,
+      "hash_candidates": [
+        "47c023e6beee02a0c73149e57fa05d6f4477ce953162576f5b6045771cbef99e",
+        "6b68d517e7d6220101e9b4daa3fab5001c3624721f59ef9064db4cb5f949324d"
+      ],
+      "size_candidates": [
+        137955,
+        141585
+      ]
+    },
+    "partial_summary": {
+      "path": "artifacts/maxwell_via3d_validation_v016/via3d_validation_summary.json",
+      "exists": true,
+      "bytes": 118229,
+      "sha256": "6cf97c4273858767e0d31fcd18d329f9b0f2ed3ec236ef0040a1672b7a7791f2",
+      "error": null,
+      "hash_candidates": [
+        "45944431820d74f99cda8315db2eceb8fd5597762dd55c7b4206f99f6b83f18a",
+        "6cf97c4273858767e0d31fcd18d329f9b0f2ed3ec236ef0040a1672b7a7791f2"
+      ],
+      "size_candidates": [
+        118229,
+        121323
+      ]
+    },
+    "reference_v014": {
+      "path": "artifacts/maxwell_via3d/via3d_live_summary.json",
+      "exists": true,
+      "bytes": 38353,
+      "sha256": "2d3e225cab5c6a17745b1f77f196001bba8cc324dc314cfb7b5ffee2d352c496",
+      "error": null,
+      "hash_candidates": [
+        "2d3e225cab5c6a17745b1f77f196001bba8cc324dc314cfb7b5ffee2d352c496",
+        "b10695c68e8b38a85c2ecf093f69d45db03688fe61a7e660ac3ab16db0d155b0"
+      ],
+      "size_candidates": [
+        38353,
+        39391
+      ]
+    },
+    "history_v015": {
+      "path": "artifacts/maxwell_via3d_validation/via3d_validation_summary.json",
+      "exists": true,
+      "bytes": 130496,
+      "sha256": "ff850b7ad02e4730b177e1b6010755b30dbee7ed0b271e36702dde2c8e148fdd",
+      "error": null,
+      "hash_candidates": [
+        "e5c343dcf01f597d438552ea7f6b4ea199dce4b7d9f9171a693c727acab0a75f",
+        "ff850b7ad02e4730b177e1b6010755b30dbee7ed0b271e36702dde2c8e148fdd"
+      ],
+      "size_candidates": [
+        130496,
+        134025
+      ]
+    },
+    "validator_v016": {
+      "path": "artifacts/validation/maxwell_via_validation_v016_summary.json",
+      "exists": true,
+      "bytes": 22930,
+      "sha256": "d276001b6df03cf923aed53e365b71226ae500ff4573f0556ca54ddb081c9ab8",
+      "error": null,
+      "hash_candidates": [
+        "0b869b4c72140644151899c501c34c07deb2508703f83a5b9d32bdc7e7c08b48",
+        "d276001b6df03cf923aed53e365b71226ae500ff4573f0556ca54ddb081c9ab8"
+      ],
+      "size_candidates": [
+        22930,
+        23671
+      ]
+    },
+    "validator_v015": {
+      "path": "artifacts/validation/maxwell_via_validation_summary.json",
+      "exists": true,
+      "bytes": 34585,
+      "sha256": "bcbda9ceea42cae4c36c112edc0b38577c4dd9bee01db214341811f19242490d",
+      "error": null,
+      "hash_candidates": [
+        "45e598870be174bf4178a374b61d84e195b2eb614248fc7e00d79d5a61e924c7",
+        "bcbda9ceea42cae4c36c112edc0b38577c4dd9bee01db214341811f19242490d"
+      ],
+      "size_candidates": [
+        34585,
+        35509
+      ]
+    },
+    "anchor_plan_v016": {
+      "path": "artifacts/maxwell_via_anchor_plan_v016.json",
+      "exists": true,
+      "bytes": 108907,
+      "sha256": "425297ef5930d4c9d48b2784de4c2a62adc2b2be5b093e559bde1af2b28529e4",
+      "error": null,
+      "hash_candidates": [
+        "425297ef5930d4c9d48b2784de4c2a62adc2b2be5b093e559bde1af2b28529e4",
+        "886c7dbd2060e1dfdbe7d016626d2ea93e7424faa7e162ad09e53fab13c52c4f"
+      ],
+      "size_candidates": [
+        108907,
+        111966
+      ]
+    }
+  },
+  "recomputed": {
+    "case_matrix": {
+      "expected_required": [
+        "400k_coarse",
+        "100k_fine",
+        "400k_fine"
+      ],
+      "expected_optional": [
+        "100k_coarse_repro"
+      ],
+      "derived_solved": [
+        "400k_coarse",
+        "100k_fine",
+        "400k_fine"
+      ],
+      "derived_failed_required": [],
+      "derived_skipped": [
+        "100k_coarse_repro"
+      ],
+      "derived_counts": {
+        "executed_case_count": 3,
+        "solved_case_count": 3,
+        "failed_case_count": 0,
+        "skipped_case_count": 1,
+        "skipped_budget_count": 1,
+        "not_run_count": 0
+      }
+    },
+    "optional_case": {
+      "optional_case_status": "SKIPPED_BUDGET",
+      "required": false,
+      "skipped_reason": "skipped: remaining budget 303.8 s - reserve 15 s = 288.8 s < gate 300 s",
+      "reproducibility": {
+        "performed": false,
+        "required": false,
+        "passed": null
+      },
+      "budget_gate": {
+        "remaining_budget_s": 303.8,
+        "reserve_s": 15.0,
+        "usable_s": 288.8,
+        "gate_s": 300.0,
+        "total_budget_s": 580.0,
+        "elapsed_s": 277.13,
+        "remaining_at_end_s": 302.87
+      }
+    },
+    "reference_v014": {
+      "sha256": "2d3e225cab5c6a17745b1f77f196001bba8cc324dc314cfb7b5ffee2d352c496",
+      "bytes": 38353,
+      "schema_version": "maxwell_via3d_live_v1",
+      "status": "UNVERIFIED_LIVE",
+      "run_id": "20261228T051542Z_56228",
+      "frequency_hz": 100000.0,
+      "mesh_max_length_mm": 0.2,
+      "mesh_max_elements": 150000,
+      "total_mesh_elements": 179101,
+      "top_copper_tets": 31085,
+      "raw_solid_loss_w": 0.001208164069,
+      "r_ac_recomputed_ohm": 0.002416328138,
+      "r_ac_recomputed_mohm": 2.416328138,
+      "r_ac_reported_ohm": 0.002416328138,
+      "energy_error_pct": 0.029817,
+      "delta_energy_pct": 0.10037,
+      "adaptive_passes": 2,
+      "geometry_signature_sha256": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+      "reference_sha256_matches": true,
+      "hardware_release_status": "NOT_RELEASED"
+    },
+    "coupon_geometry": {
+      "geometry_signature_recomputed": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+      "r_dc_naive_recomputed": {
+        "mean_via_x_from_terminal_m": 0.006,
+        "strip_one_way_ohm": 0.0009852216748768472,
+        "strips_two_way_ohm": 0.0019704433497536944,
+        "barrel_single_ohm": 0.001080733831074939,
+        "barrels_parallel_ohm": 0.0005403669155374695,
+        "r_dc_naive_total_ohm": 0.002510810265291164
+      },
+      "skin_depth_recomputed": [
+        {
+          "frequency_hz": 100000.0,
+          "skin_depth_m": 0.00020898067849388921,
+          "strip_thickness_over_skin_depth": 0.16747959788552144
+        },
+        {
+          "frequency_hz": 400000.0,
+          "skin_depth_m": 0.00010449033924694461,
+          "strip_thickness_over_skin_depth": 0.3349591957710429
+        }
+      ],
+      "model_scope": "TWO_LAYER_COPPER_STRIPS_WITH_VERTICAL_PLATED_VIA_BARRELS_COUPON_NOT_A_TRANSFORMER_NO_CAPTURE_PADS"
+    },
+    "energy_posterior": {
+      "400k_coarse": {
+        "passed": true,
+        "target_percent": 1.0,
+        "completed_passes": 2,
+        "final_energy_error_pct": 0.045006,
+        "final_delta_energy_pct": 0.10474,
+        "pass_1_tets": 137227,
+        "final_tets": 179100
+      },
+      "100k_fine": {
+        "passed": true,
+        "target_percent": 1.0,
+        "completed_passes": 2,
+        "final_energy_error_pct": 0.018533,
+        "final_delta_energy_pct": 0.094785,
+        "pass_1_tets": 232884,
+        "final_tets": 303938
+      },
+      "400k_fine": {
+        "passed": true,
+        "target_percent": 1.0,
+        "completed_passes": 2,
+        "final_energy_error_pct": 0.025114,
+        "final_delta_energy_pct": 0.09704,
+        "pass_1_tets": 232884,
+        "final_tets": 303941
+      }
+    },
+    "mesh_convergence": {
+      "tolerance_relative": 0.05,
+      "per_frequency": {
+        "100k": {
+          "frequency_hz": 100000.0,
+          "coarse": {
+            "case_id": "v014_100k_coarse",
+            "source": "artifacts/maxwell_via3d/via3d_live_summary.json",
+            "valid": true,
+            "r_ac_equivalent_ohm": 0.002416328138,
+            "total_mesh_elements": 179101,
+            "top_copper_tets": 31085,
+            "mesh_max_length_mm": 0.2
+          },
+          "fine": {
+            "case_id": "100k_fine",
+            "source": "100k_fine",
+            "valid": true,
+            "r_ac_equivalent_ohm": 0.002415683894,
+            "total_mesh_elements": 303938,
+            "top_copper_tets": 52799,
+            "mesh_max_length_mm": 0.15
+          },
+          "delta_r_ac_mohm": -0.0006442440000000577,
+          "signed_relative_change_pct": -0.026662107263846203,
+          "abs_relative_change": 0.000266621072638462,
+          "element_growth_pct": 69.70201171406079,
+          "top_copper_tets_growth_pct": 69.85362715135918,
+          "mesh_max_length_decreased": true,
+          "mesh_element_increase": true,
+          "top_copper_tets_increase": true,
+          "abs_relative_change_le_0.05": true,
+          "passed": true
+        },
+        "400k": {
+          "frequency_hz": 400000.0,
+          "coarse": {
+            "case_id": "400k_coarse",
+            "source": "400k_coarse",
+            "valid": true,
+            "r_ac_equivalent_ohm": 0.002561313438,
+            "total_mesh_elements": 179100,
+            "top_copper_tets": 32172,
+            "mesh_max_length_mm": 0.2
+          },
+          "fine": {
+            "case_id": "400k_fine",
+            "source": "400k_fine",
+            "valid": true,
+            "r_ac_equivalent_ohm": 0.002561306864,
+            "total_mesh_elements": 303941,
+            "top_copper_tets": 53110,
+            "mesh_max_length_mm": 0.15
+          },
+          "delta_r_ac_mohm": -6.5739999997524445e-06,
+          "signed_relative_change_pct": -0.000256665189906853,
+          "abs_relative_change": 2.5666518990685297e-06,
+          "element_growth_pct": 69.70463428252373,
+          "top_copper_tets_growth_pct": 65.08143727464876,
+          "mesh_max_length_decreased": true,
+          "mesh_element_increase": true,
+          "top_copper_tets_increase": true,
+          "abs_relative_change_le_0.05": true,
+          "passed": true
+        }
+      },
+      "all_passed": true
+    },
+    "frequency_trend": {
+      "coarse": {
+        "r_ac_100k_ohm": 0.002416328138,
+        "r_ac_400k_ohm": 0.002561313438,
+        "ratio_400k_over_100k": 1.0600023224163604,
+        "relative_change_pct": 6.000232241636039
+      },
+      "fine": {
+        "r_ac_100k_ohm": 0.002415683894,
+        "r_ac_400k_ohm": 0.002561306864,
+        "ratio_400k_over_100k": 1.0602822953622757,
+        "relative_change_pct": 6.0282295362275695
+      },
+      "passed": true,
+      "note": "coarse trend pairs V0.1.6 400k_coarse with read-only V0.1.4 100k coarse (same coupon/mesh settings); fine trend pairs 400k_fine with 100k_fine"
+    },
+    "comparison_to_v014": {
+      "reference_r_ac_mohm": 2.416328138,
+      "cases": [
+        {
+          "case_id": "400k_coarse",
+          "r_ac_mohm": 2.561313438,
+          "relative_difference_vs_v014": 0.06000232241636046,
+          "same_mesh_as_v014": true
+        },
+        {
+          "case_id": "100k_fine",
+          "r_ac_mohm": 2.415683894,
+          "relative_difference_vs_v014": -0.000266621072638462,
+          "same_mesh_as_v014": false
+        },
+        {
+          "case_id": "400k_fine",
+          "r_ac_mohm": 2.561306864,
+          "relative_difference_vs_v014": 0.05999960175938661,
+          "same_mesh_as_v014": false
+        }
+      ]
+    },
+    "energy_summary": {
+      "max_energy_error_pct": 0.045006,
+      "max_delta_energy_pct": 0.10474,
+      "all_required_le_1pct": true
+    },
+    "partial_summary": {
+      "sha256": "6cf97c4273858767e0d31fcd18d329f9b0f2ed3ec236ef0040a1672b7a7791f2",
+      "bytes": 118229,
+      "run_id": "v016_20261228_mem2",
+      "status": "UNVERIFIED_LIVE",
+      "elapsed_s": 774.67,
+      "generated_at_utc": "2026-12-28T13:37:59.428076+00:00",
+      "resume_source_sha256_matches": true,
+      "statuses": {
+        "400k_coarse": [
+          "SOLVED",
+          true,
+          true
+        ],
+        "100k_fine": [
+          "SOLVED",
+          true,
+          true
+        ],
+        "400k_fine": [
+          "FAILED",
+          false,
+          true
+        ],
+        "100k_coarse_repro": [
+          "SKIPPED_BUDGET",
+          false,
+          false
+        ]
+      }
+    },
+    "reuse": {
+      "reused_case_ids": [
+        "400k_coarse",
+        "100k_fine"
+      ],
+      "reused_deep_equal": {
+        "400k_coarse": true,
+        "100k_fine": true
+      },
+      "cumulative_elapsed_s_recomputed": 1051.8
+    },
+    "first_attempt_failure": {
+      "case_id": "400k_fine",
+      "case_status": "FAILED",
+      "failure_stage": "construct",
+      "runner_error": "Exception: Failed to start new AEDT gRPC session on port 0 on machine 127.0.0.1.",
+      "analyze_called": false,
+      "results_count": 0,
+      "cleanup_files": 6,
+      "cleanup_bytes": 29802,
+      "partial_finished_at_utc": "2026-12-28T13:37:59.427608+00:00",
+      "resume_400k_fine_started_at_utc": "2026-12-28T13:45:23.886006+00:00",
+      "resume_workdir": "<TEMP>/maxwell_via_validation_tmp_v016_20261228_resume400kfine_400k_fine",
+      "root_cause_note": "observed failure is runner stage 'construct' gRPC startup failure; 'manual process cleanup interference' is narrative context not provable from compact JSON"
+    },
+    "cleanup": {
+      "partial_first_attempt": {
+        "deleted_file_count": 88,
+        "total_bytes_deleted": 723384279,
+        "per_case": [
+          {
+            "case_id": "400k_coarse",
+            "workdir": "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_400k_coarse",
+            "deleted_file_count": 41,
+            "total_bytes_deleted": 268752471,
+            "sum_listed_bytes": 268752471,
+            "listed_count": 41,
+            "removed": true,
+            "status": "deleted_after_hash_manifest"
+          },
+          {
+            "case_id": "100k_fine",
+            "workdir": "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_100k_fine",
+            "deleted_file_count": 41,
+            "total_bytes_deleted": 454602006,
+            "sum_listed_bytes": 454602006,
+            "listed_count": 41,
+            "removed": true,
+            "status": "deleted_after_hash_manifest"
+          },
+          {
+            "case_id": "400k_fine",
+            "workdir": "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_400k_fine",
+            "deleted_file_count": 6,
+            "total_bytes_deleted": 29802,
+            "sum_listed_bytes": 29802,
+            "listed_count": 6,
+            "removed": true,
+            "status": "deleted_after_hash_manifest"
+          }
+        ]
+      },
+      "reused_400k_coarse_100k_fine": {
+        "deleted_file_count": 82,
+        "total_bytes_deleted": 723354477
+      },
+      "new_400k_fine_resume": {
+        "deleted_file_count": 41,
+        "total_bytes_deleted": 454767850
+      },
+      "failed_first_attempt_construct": {
+        "deleted_file_count": 6,
+        "total_bytes_deleted": 29802
+      },
+      "campaign_raw_cleanup_total": {
+        "deleted_file_count": 123,
+        "total_bytes_deleted": 1178122327
+      },
+      "reused_plus_new": {
+        "deleted_file_count": 123,
+        "total_bytes_deleted": 1178122327
+      },
+      "actual_first_plus_resume_deletions": {
+        "deleted_file_count": 129,
+        "total_bytes_deleted": 1178152129
+      },
+      "campaign_vs_actual_delta": {
+        "deleted_file_count": 6,
+        "total_bytes_deleted": 29802,
+        "explained_by_failed_construct": true
+      },
+      "complete_per_case": [
+        {
+          "case_id": "400k_coarse",
+          "workdir": "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_400k_coarse",
+          "deleted_file_count": 41,
+          "total_bytes_deleted": 268752471,
+          "sum_listed_bytes": 268752471,
+          "listed_count": 41,
+          "removed": true,
+          "status": "deleted_after_hash_manifest"
+        },
+        {
+          "case_id": "100k_fine",
+          "workdir": "<TEMP>/maxwell_via_validation_tmp_v016_20261228_mem2_100k_fine",
+          "deleted_file_count": 41,
+          "total_bytes_deleted": 454602006,
+          "sum_listed_bytes": 454602006,
+          "listed_count": 41,
+          "removed": true,
+          "status": "deleted_after_hash_manifest"
+        },
+        {
+          "case_id": "400k_fine",
+          "workdir": "<TEMP>/maxwell_via_validation_tmp_v016_20261228_resume400kfine_400k_fine",
+          "deleted_file_count": 41,
+          "total_bytes_deleted": 454767850,
+          "sum_listed_bytes": 454767850,
+          "listed_count": 41,
+          "removed": true,
+          "status": "deleted_after_hash_manifest"
+        }
+      ]
+    },
+    "validator_v016": {
+      "overall_status": "VERIFIED",
+      "counts": {
+        "verified": 1,
+        "unverified_live": 0,
+        "failed": 0,
+        "auxiliary": 0,
+        "total": 1
+      },
+      "file_status": "VERIFIED",
+      "declared_status": "VERIFIED_LIVE_BENCHMARK",
+      "input_sha256_matches": true,
+      "points": [
+        {
+          "path": "cases/#0/results/#0",
+          "frequency_hz": 400000.0,
+          "r_ac_ohm": 0.002561313438,
+          "mesh_elements": 179100,
+          "core_checks_passed": true
+        },
+        {
+          "path": "cases/#1/results/#0",
+          "frequency_hz": 100000.0,
+          "r_ac_ohm": 0.002415683894,
+          "mesh_elements": 303938,
+          "core_checks_passed": true
+        },
+        {
+          "path": "cases/#2/results/#0",
+          "frequency_hz": 400000.0,
+          "r_ac_ohm": 0.002561306864,
+          "mesh_elements": 303941,
+          "core_checks_passed": true
+        }
+      ],
+      "checks_count": 20,
+      "required_checks": [
+        "adaptive_convergence",
+        "amplitude_convention_peak",
+        "campaign_cases_status",
+        "claim_consistency",
+        "declared_status_not_failed",
+        "frequency_coverage",
+        "json_parse",
+        "mesh_convergence",
+        "mesh_statistics",
+        "normal_completion",
+        "numeric_values",
+        "r_ac_finite_positive",
+        "r_ac_peak_arithmetic",
+        "raw_loss_consistency",
+        "raw_sd_source",
+        "result_points",
+        "solve_evidence"
+      ],
+      "mesh_comparison_frequencies_hz": [
+        400000.0
+      ],
+      "mesh_scope_note": "Validator's own mesh comparison covers 400 kHz within the v016 file; the 100 kHz convergence pair depends on the read-only V0.1.4 reference outside validator input."
+    },
+    "history_v015": {
+      "sha256": "ff850b7ad02e4730b177e1b6010755b30dbee7ed0b271e36702dde2c8e148fdd",
+      "bytes": 130496,
+      "run_id": "v015_20261228",
+      "status": "FAILED",
+      "failed_required_cases": [
+        "400k_coarse",
+        "100k_fine",
+        "400k_fine"
+      ],
+      "optional_repro": {
+        "case_status": "SOLVED",
+        "r_ac_equivalent_ohm": 0.002416328138,
+        "matches_v014_exactly": true
+      },
+      "raw_cleanup_total": {
+        "deleted_file_count": 89,
+        "total_bytes_deleted": 268629673
+      }
+    },
+    "scope": {
+      "hardware_release_status": "NOT_RELEASED",
+      "model_scope": "TWO_LAYER_COPPER_STRIPS_WITH_VERTICAL_PLATED_VIA_BARRELS_COUPON_NOT_A_TRANSFORMER_NO_CAPTURE_PADS",
+      "limitations_count": 9,
+      "missing_limitation_groups": []
+    },
+    "anchor_plan": {
+      "status": "UNVERIFIED_DRY_RUN_NOT_EXECUTED",
+      "plan_only": true,
+      "executed_entries": 86,
+      "executed_true_entries": 0,
+      "artifact_kind": "offline_dry_run_plan_only"
+    },
+    "cases": {
+      "400k_coarse": {
+        "case_id": "400k_coarse",
+        "required": true,
+        "case_status": "SOLVED",
+        "solved": true,
+        "frequency_hz": 400000.0,
+        "frequency_khz": 400.0,
+        "mesh_level": "coarse",
+        "mesh_max_length_mm": 0.2,
+        "result_count": 1,
+        "raw_solid_loss_w": 0.001280656719,
+        "amplitude_a": 1.0,
+        "r_ac_recomputed_ohm": 0.002561313438,
+        "r_ac_recomputed_mohm": 2.561313438,
+        "r_ac_reported_ohm": 0.002561313438,
+        "r_ac_reported_mohm": 2.561313438,
+        "r_ac_rel_diff": 0.0,
+        "r_ac_over_r_dc_naive_reported": 1.0201142927472375,
+        "total_mesh_elements": 179100,
+        "top_copper_tets": 32172,
+        "adaptive_passes_recorded": 2,
+        "pass_tets": [
+          137227,
+          179100
+        ],
+        "energy_error_pct": 0.045006,
+        "delta_energy_pct": 0.10474,
+        "final_pass_tetrahedra": 179100,
+        "total_energy_j": 6.4398e-10,
+        "cleanup_files": 41,
+        "cleanup_bytes": 268752471,
+        "cleanup_files_listed": 41,
+        "cleanup_bytes_summed": 268752471
+      },
+      "100k_fine": {
+        "case_id": "100k_fine",
+        "required": true,
+        "case_status": "SOLVED",
+        "solved": true,
+        "frequency_hz": 100000.0,
+        "frequency_khz": 100.0,
+        "mesh_level": "fine",
+        "mesh_max_length_mm": 0.15,
+        "result_count": 1,
+        "raw_solid_loss_w": 0.001207841947,
+        "amplitude_a": 1.0,
+        "r_ac_recomputed_ohm": 0.002415683894,
+        "r_ac_recomputed_mohm": 2.415683894,
+        "r_ac_reported_ohm": 0.002415683894,
+        "r_ac_reported_mohm": 2.415683894,
+        "r_ac_rel_diff": 0.0,
+        "r_ac_over_r_dc_naive_reported": 0.9621132776912025,
+        "total_mesh_elements": 303938,
+        "top_copper_tets": 52799,
+        "adaptive_passes_recorded": 2,
+        "pass_tets": [
+          232884,
+          303938
+        ],
+        "energy_error_pct": 0.018533,
+        "delta_energy_pct": 0.094785,
+        "final_pass_tetrahedra": 303938,
+        "total_energy_j": 6.6135e-10,
+        "cleanup_files": 41,
+        "cleanup_bytes": 454602006,
+        "cleanup_files_listed": 41,
+        "cleanup_bytes_summed": 454602006
+      },
+      "400k_fine": {
+        "case_id": "400k_fine",
+        "required": true,
+        "case_status": "SOLVED",
+        "solved": true,
+        "frequency_hz": 400000.0,
+        "frequency_khz": 400.0,
+        "mesh_level": "fine",
+        "mesh_max_length_mm": 0.15,
+        "result_count": 1,
+        "raw_solid_loss_w": 0.001280653432,
+        "amplitude_a": 1.0,
+        "r_ac_recomputed_ohm": 0.002561306864,
+        "r_ac_recomputed_mohm": 2.561306864,
+        "r_ac_reported_ohm": 0.002561306864,
+        "r_ac_reported_mohm": 2.561306864,
+        "r_ac_rel_diff": 0.0,
+        "r_ac_over_r_dc_naive_reported": 1.0201116744689507,
+        "total_mesh_elements": 303941,
+        "top_copper_tets": 53110,
+        "adaptive_passes_recorded": 2,
+        "pass_tets": [
+          232884,
+          303941
+        ],
+        "energy_error_pct": 0.025114,
+        "delta_energy_pct": 0.09704,
+        "final_pass_tetrahedra": 303941,
+        "total_energy_j": 6.4388e-10,
+        "cleanup_files": 41,
+        "cleanup_bytes": 454767850,
+        "cleanup_files_listed": 41,
+        "cleanup_bytes_summed": 454767850
+      }
+    }
+  },
+  "differences": [],
+  "checks": [
+    {
+      "id": "input_complete_summary",
+      "status": "PASS",
+      "detail": "V0.1.6 complete summary present (137955 B, sha256 6b68d517e7d6220101e9b4daa3fab5001c3624721f59ef9064db4cb5f949324d)"
+    },
+    {
+      "id": "input_partial_summary",
+      "status": "PASS",
+      "detail": "V0.1.6 first partial attempt summary (must remain read-only) present (118229 B, sha256 6cf97c4273858767e0d31fcd18d329f9b0f2ed3ec236ef0040a1672b7a7791f2)"
+    },
+    {
+      "id": "input_reference_v014",
+      "status": "PASS",
+      "detail": "V0.1.4 read-only reference summary present (38353 B, sha256 2d3e225cab5c6a17745b1f77f196001bba8cc324dc314cfb7b5ffee2d352c496)"
+    },
+    {
+      "id": "input_history_v015",
+      "status": "PASS",
+      "detail": "V0.1.5 FAILED historical summary present (130496 B, sha256 ff850b7ad02e4730b177e1b6010755b30dbee7ed0b271e36702dde2c8e148fdd)"
+    },
+    {
+      "id": "input_validator_v016",
+      "status": "PASS",
+      "detail": "V0.1.6 independent validator output present (22930 B, sha256 d276001b6df03cf923aed53e365b71226ae500ff4573f0556ca54ddb081c9ab8)"
+    },
+    {
+      "id": "input_validator_v015",
+      "status": "PASS",
+      "detail": "V0.1.5 validator summary present (sha256 bcbda9ceea42cae4c36c112edc0b38577c4dd9bee01db214341811f19242490d)"
+    },
+    {
+      "id": "input_anchor_plan_v016",
+      "status": "PASS",
+      "detail": "V0.1.6 anchor dry-run plan present (sha256 425297ef5930d4c9d48b2784de4c2a62adc2b2be5b093e559bde1af2b28529e4)"
+    },
+    {
+      "id": "complete_identity_and_claims",
+      "status": "PASS",
+      "detail": "complete summary declares VERIFIED_LIVE_BENCHMARK (schema v1, V0.1.6, L3_MAXWELL_3D_LIVE, hardware NOT_RELEASED)",
+      "observed": {
+        "status": "VERIFIED_LIVE_BENCHMARK",
+        "campaign_label": "V0.1.6",
+        "hardware_release_status": "NOT_RELEASED"
+      }
+    },
+    {
+      "id": "required_optional_cases",
+      "status": "PASS",
+      "detail": "required cases [400k_coarse, 100k_fine, 400k_fine] SOLVED with postchecks passed; optional 100k_coarse_repro is SKIPPED_BUDGET (not a required failure)",
+      "observed": {
+        "expected_required": [
+          "400k_coarse",
+          "100k_fine",
+          "400k_fine"
+        ],
+        "expected_optional": [
+          "100k_coarse_repro"
+        ],
+        "derived_solved": [
+          "400k_coarse",
+          "100k_fine",
+          "400k_fine"
+        ],
+        "derived_failed_required": [],
+        "derived_skipped": [
+          "100k_coarse_repro"
+        ],
+        "derived_counts": {
+          "executed_case_count": 3,
+          "solved_case_count": 3,
+          "failed_case_count": 0,
+          "skipped_case_count": 1,
+          "skipped_budget_count": 1,
+          "not_run_count": 0
+        }
+      }
+    },
+    {
+      "id": "optional_skip_allowed",
+      "status": "PASS",
+      "detail": "optional 100k_coarse_repro correctly reported as SKIPPED_BUDGET (budget gate 288.8 s < 300 s), NOT counted as solved; exact same-mesh reproducibility explicitly not confirmed",
+      "observed": {
+        "optional_case_status": "SKIPPED_BUDGET",
+        "required": false,
+        "skipped_reason": "skipped: remaining budget 303.8 s - reserve 15 s = 288.8 s < gate 300 s",
+        "reproducibility": {
+          "performed": false,
+          "required": false,
+          "passed": null
+        },
+        "budget_gate": {
+          "remaining_budget_s": 303.8,
+          "reserve_s": 15.0,
+          "usable_s": 288.8,
+          "gate_s": 300.0,
+          "total_budget_s": 580.0,
+          "elapsed_s": 277.13,
+          "remaining_at_end_s": 302.87
+        }
+      }
+    },
+    {
+      "id": "reference_v014_hash_and_fields",
+      "status": "PASS",
+      "detail": "V0.1.4 reference sha256 2d3e225cab5c6a17745b1f77f196001bba8cc324dc314cfb7b5ffee2d352c496 matches; schema maxwell_via3d_live_v1, status UNVERIFIED_LIVE, 100 kHz 0.2 mm coarse, 179101 elements / 31085 tets, R_ac=0.002416328138 ohm, geometry signature e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+      "observed": {
+        "sha256": "2d3e225cab5c6a17745b1f77f196001bba8cc324dc314cfb7b5ffee2d352c496",
+        "status": "UNVERIFIED_LIVE",
+        "r_ac_equivalent_ohm": 0.002416328138,
+        "geometry_signature_sha256": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815"
+      }
+    },
+    {
+      "id": "geometry_signature_and_coupon",
+      "status": "PASS",
+      "detail": "coupon geometry confirmed (2 strips 12x3x0.035 mm + 2 plated barrels, inner 0.3 mm / plating 25 um / pitch 1.0 mm, no pads/antipads/core); geometry signature e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815 recomputed and equals V0.1.4 reference; naive R_dc and skin depths independently reproduced",
+      "observed": {
+        "geometry_signature_recomputed": "e7d8dd920e0fb08422e9a0c5963a8a962bf12c56ff317a6657c5b49da3d90815",
+        "model_scope": "TWO_LAYER_COPPER_STRIPS_WITH_VERTICAL_PLATED_VIA_BARRELS_COUPON_NOT_A_TRANSFORMER_NO_CAPTURE_PADS"
+      }
+    },
+    {
+      "id": "case_400k_coarse_status",
+      "status": "PASS",
+      "detail": "400k_coarse: required SOLVED with postchecks_passed=true and empty failed_postchecks",
+      "observed": {
+        "case_status": "SOLVED",
+        "solved": true,
+        "required": true,
+        "postchecks_passed": true
+      }
+    },
+    {
+      "id": "case_400k_coarse_solve_evidence",
+      "status": "PASS",
+      "detail": "400k_coarse: analyze_called/analyze_returned/is_solved/solve_completed true, normal completion, no error traces, cleanup/release ok"
+    },
+    {
+      "id": "case_400k_coarse_r_ac_recompute",
+      "status": "PASS",
+      "detail": "400k_coarse: R_ac = 2*0.001280656719/1.0^2 = 0.002561313438 ohm = 2.561313438 mOhm matches reported 0.002561313438",
+      "observed": {
+        "raw_solid_loss_w": 0.001280656719,
+        "amplitude_a": 1.0,
+        "r_ac_recomputed_ohm": 0.002561313438,
+        "r_ac_recomputed_mohm": 2.561313438,
+        "r_ac_reported_ohm": 0.002561313438,
+        "rel_diff": 0.0
+      }
+    },
+    {
+      "id": "case_400k_coarse_raw_loss_chain",
+      "status": "PASS",
+      "detail": "400k_coarse: raw .sd SolidLoss provenance (sd_files sha256, raw_points, PyAEDT W crosscheck ratio~1, postprocess) consistent at 400000.0 Hz"
+    },
+    {
+      "id": "case_400k_coarse_mesh_and_energy",
+      "status": "PASS",
+      "detail": "400k_coarse: 179100 elements / 32172 top_copper tets, 2 adaptive passes, final Energy Error 0.045006% / Delta Energy 0.10474% <= 1.0%",
+      "observed": {
+        "total_mesh_elements": 179100,
+        "top_copper_tets": 32172,
+        "adaptive_passes": 2,
+        "energy_error_pct": 0.045006,
+        "delta_energy_pct": 0.10474
+      }
+    },
+    {
+      "id": "case_400k_coarse_geometry_settings",
+      "status": "PASS",
+      "detail": "400k_coarse: frequency 400 kHz, mesh 0.2 mm / 150000 max elements, setup readback, terminals and geometry signature match (V0.1.4-referenced coupon)"
+    },
+    {
+      "id": "case_400k_coarse_cleanup_manifest",
+      "status": "PASS",
+      "detail": "400k_coarse: cleanup manifest 41 files / 268752471 B verified (all SHA-256 listed, removed, workdir sanitized)"
+    },
+    {
+      "id": "case_100k_fine_status",
+      "status": "PASS",
+      "detail": "100k_fine: required SOLVED with postchecks_passed=true and empty failed_postchecks",
+      "observed": {
+        "case_status": "SOLVED",
+        "solved": true,
+        "required": true,
+        "postchecks_passed": true
+      }
+    },
+    {
+      "id": "case_100k_fine_solve_evidence",
+      "status": "PASS",
+      "detail": "100k_fine: analyze_called/analyze_returned/is_solved/solve_completed true, normal completion, no error traces, cleanup/release ok"
+    },
+    {
+      "id": "case_100k_fine_r_ac_recompute",
+      "status": "PASS",
+      "detail": "100k_fine: R_ac = 2*0.001207841947/1.0^2 = 0.002415683894 ohm = 2.415683894 mOhm matches reported 0.002415683894",
+      "observed": {
+        "raw_solid_loss_w": 0.001207841947,
+        "amplitude_a": 1.0,
+        "r_ac_recomputed_ohm": 0.002415683894,
+        "r_ac_recomputed_mohm": 2.415683894,
+        "r_ac_reported_ohm": 0.002415683894,
+        "rel_diff": 0.0
+      }
+    },
+    {
+      "id": "case_100k_fine_raw_loss_chain",
+      "status": "PASS",
+      "detail": "100k_fine: raw .sd SolidLoss provenance (sd_files sha256, raw_points, PyAEDT W crosscheck ratio~1, postprocess) consistent at 100000.0 Hz"
+    },
+    {
+      "id": "case_100k_fine_mesh_and_energy",
+      "status": "PASS",
+      "detail": "100k_fine: 303938 elements / 52799 top_copper tets, 2 adaptive passes, final Energy Error 0.018533% / Delta Energy 0.094785% <= 1.0%",
+      "observed": {
+        "total_mesh_elements": 303938,
+        "top_copper_tets": 52799,
+        "adaptive_passes": 2,
+        "energy_error_pct": 0.018533,
+        "delta_energy_pct": 0.094785
+      }
+    },
+    {
+      "id": "case_100k_fine_geometry_settings",
+      "status": "PASS",
+      "detail": "100k_fine: frequency 100 kHz, mesh 0.15 mm / 300000 max elements, setup readback, terminals and geometry signature match (V0.1.4-referenced coupon)"
+    },
+    {
+      "id": "case_100k_fine_cleanup_manifest",
+      "status": "PASS",
+      "detail": "100k_fine: cleanup manifest 41 files / 454602006 B verified (all SHA-256 listed, removed, workdir sanitized)"
+    },
+    {
+      "id": "case_400k_fine_status",
+      "status": "PASS",
+      "detail": "400k_fine: required SOLVED with postchecks_passed=true and empty failed_postchecks",
+      "observed": {
+        "case_status": "SOLVED",
+        "solved": true,
+        "required": true,
+        "postchecks_passed": true
+      }
+    },
+    {
+      "id": "case_400k_fine_solve_evidence",
+      "status": "PASS",
+      "detail": "400k_fine: analyze_called/analyze_returned/is_solved/solve_completed true, normal completion, no error traces, cleanup/release ok"
+    },
+    {
+      "id": "case_400k_fine_r_ac_recompute",
+      "status": "PASS",
+      "detail": "400k_fine: R_ac = 2*0.001280653432/1.0^2 = 0.002561306864 ohm = 2.561306864 mOhm matches reported 0.002561306864",
+      "observed": {
+        "raw_solid_loss_w": 0.001280653432,
+        "amplitude_a": 1.0,
+        "r_ac_recomputed_ohm": 0.002561306864,
+        "r_ac_recomputed_mohm": 2.561306864,
+        "r_ac_reported_ohm": 0.002561306864,
+        "rel_diff": 0.0
+      }
+    },
+    {
+      "id": "case_400k_fine_raw_loss_chain",
+      "status": "PASS",
+      "detail": "400k_fine: raw .sd SolidLoss provenance (sd_files sha256, raw_points, PyAEDT W crosscheck ratio~1, postprocess) consistent at 400000.0 Hz"
+    },
+    {
+      "id": "case_400k_fine_mesh_and_energy",
+      "status": "PASS",
+      "detail": "400k_fine: 303941 elements / 53110 top_copper tets, 2 adaptive passes, final Energy Error 0.025114% / Delta Energy 0.09704% <= 1.0%",
+      "observed": {
+        "total_mesh_elements": 303941,
+        "top_copper_tets": 53110,
+        "adaptive_passes": 2,
+        "energy_error_pct": 0.025114,
+        "delta_energy_pct": 0.09704
+      }
+    },
+    {
+      "id": "case_400k_fine_geometry_settings",
+      "status": "PASS",
+      "detail": "400k_fine: frequency 400 kHz, mesh 0.15 mm / 300000 max elements, setup readback, terminals and geometry signature match (V0.1.4-referenced coupon)"
+    },
+    {
+      "id": "case_400k_fine_cleanup_manifest",
+      "status": "PASS",
+      "detail": "400k_fine: cleanup manifest 41 files / 454767850 B verified (all SHA-256 listed, removed, workdir sanitized)"
+    },
+    {
+      "id": "mesh_convergence_100k_400k",
+      "status": "PASS",
+      "detail": "100k: 179101->303938 elements, 31085->52799 tets, R_ac change -0.0266621% (abs 0.000266621); 400k: 179100->303941 elements, 32172->53110 tets, R_ac change -0.000256665% (abs 2.56665e-06); tolerance 5%, mesh max length 0.20->0.15 mm",
+      "observed": {
+        "100k": {
+          "abs_relative_change": 0.0002666210726,
+          "signed_relative_change_pct": -0.02666210726,
+          "passed": true
+        },
+        "400k": {
+          "abs_relative_change": 2.566651899e-06,
+          "signed_relative_change_pct": -0.0002566651899,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "frequency_trend_100k_to_400k",
+      "status": "PASS",
+      "detail": "100->400 kHz ratio coarse 1.060002322 (+6.000%) and fine 1.060282295 (+6.028%), increasing on both meshes",
+      "observed": {
+        "coarse_ratio": 1.060002322,
+        "fine_ratio": 1.060282295
+      }
+    },
+    {
+      "id": "comparison_to_v014_matches",
+      "status": "PASS",
+      "detail": "comparison_to_v014 matches independent recompute: 400k_coarse same coarse mesh (+6.000%); 100k_fine (-0.02666%) and 400k_fine (+6.000%) explicitly marked mesh-change comparisons, not exact reproducibility",
+      "observed": {
+        "reference_r_ac_mohm": 2.416328138,
+        "cases": [
+          {
+            "case_id": "400k_coarse",
+            "r_ac_mohm": 2.561313438,
+            "relative_difference_vs_v014": 0.06000232242,
+            "same_mesh_as_v014": true
+          },
+          {
+            "case_id": "100k_fine",
+            "r_ac_mohm": 2.415683894,
+            "relative_difference_vs_v014": -0.0002666210726,
+            "same_mesh_as_v014": false
+          },
+          {
+            "case_id": "400k_fine",
+            "r_ac_mohm": 2.561306864,
+            "relative_difference_vs_v014": 0.05999960176,
+            "same_mesh_as_v014": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "criteria_evaluations_match",
+      "status": "PASS",
+      "detail": "all 11 criteria evaluations consistent with recompute; max final Energy Error 0.045006% / Delta Energy 0.10474% <= 1%; process/temp cleanup ok with no leftover PIDs or temp dirs",
+      "observed": {
+        "max_energy_error_pct": 0.045006,
+        "max_delta_energy_pct": 0.10474
+      }
+    },
+    {
+      "id": "partial_evidence_preserved",
+      "status": "PASS",
+      "detail": "first partial summary preserved read-only: sha256 6cf97c4273858767e0d31fcd18d329f9b0f2ed3ec236ef0040a1672b7a7791f2 equals resume_source_sha256; run_id v016_20261228_mem2, status UNVERIFIED_LIVE, 2 solved / 1 FAILED (construct) / 1 SKIPPED_BUDGET; distinct from complete summary",
+      "observed": {
+        "sha256": "6cf97c4273858767e0d31fcd18d329f9b0f2ed3ec236ef0040a1672b7a7791f2",
+        "status": "UNVERIFIED_LIVE",
+        "run_id": "v016_20261228_mem2"
+      }
+    },
+    {
+      "id": "reuse_integrity",
+      "status": "PASS",
+      "detail": "reused 400k_coarse/100k_fine are deep-equal copies of partial cases; pending 400k_fine (prior FAILED) and 100k_coarse_repro (prior SKIPPED_BUDGET) consistent; cumulative elapsed 1051.80 s",
+      "observed": {
+        "reused_case_ids": [
+          "400k_coarse",
+          "100k_fine"
+        ],
+        "reused_deep_equal": {
+          "400k_coarse": true,
+          "100k_fine": true
+        },
+        "cumulative_elapsed_s_recomputed": 1051.8
+      }
+    },
+    {
+      "id": "first_attempt_construct_failure_preserved",
+      "status": "PASS",
+      "detail": "first-attempt 400k_fine construct failure retained in read-only partial summary (analyze never called, 0 results, 6 cleanup files / 29,802 B); complete 400k_fine is a new SOLVED resume run in a distinct workdir",
+      "observed": {
+        "partial_400k_fine_status": "FAILED",
+        "stage": "construct",
+        "cleanup_bytes": 29802
+      }
+    },
+    {
+      "id": "cleanup_reconciliation",
+      "status": "PASS",
+      "detail": "cleanup reconciled: partial 88 files/723,384,279 B (reused 82/723,354,477 + failed construct 6/29,802) + new resume 41/454,767,850 = campaign total 123 files/1,178,122,327 B; actual first+resume deletions 129/1,178,152,129 B; difference 6 files/29,802 B is the retained failed construct attempt",
+      "observed": {
+        "campaign_total": [
+          123,
+          1178122327
+        ],
+        "actual_deletions": [
+          129,
+          1178152129
+        ]
+      }
+    },
+    {
+      "id": "validator_crosscheck_v016",
+      "status": "PASS",
+      "detail": "independent validator output VERIFIED: 1 file, 3 points (400k_coarse, 100k_fine, 400k_fine), all 20 checks PASS, input sha256 matches complete summary, campaign 4 cases / 3 required solved / optional skipped allowed, derived status VERIFIED",
+      "observed": {
+        "overall_status": "VERIFIED",
+        "n_points": 3,
+        "n_checks": 20
+      }
+    },
+    {
+      "id": "history_v015_failed_preserved",
+      "status": "PASS",
+      "detail": "V0.1.5 FAILED record intact (sha256 ff850b7ad02e4730b177e1b6010755b30dbee7ed0b271e36702dde2c8e148fdd): 3 required cases FAILED in analyze, optional 100k_coarse_repro SOLVED and reproduced V0.1.4 R_ac=2.416328138 mOhm with relative difference 0; validator keeps V0.1.4 UNVERIFIED_LIVE and V0.1.5 FAILED",
+      "observed": {
+        "sha256": "ff850b7ad02e4730b177e1b6010755b30dbee7ed0b271e36702dde2c8e148fdd",
+        "bytes": 130496,
+        "run_id": "v015_20261228",
+        "status": "FAILED",
+        "failed_required_cases": [
+          "400k_coarse",
+          "100k_fine",
+          "400k_fine"
+        ],
+        "optional_repro": {
+          "case_status": "SOLVED",
+          "r_ac_equivalent_ohm": 0.002416328138,
+          "matches_v014_exactly": true
+        },
+        "raw_cleanup_total": {
+          "deleted_file_count": 89,
+          "total_bytes_deleted": 268629673
+        }
+      }
+    },
+    {
+      "id": "scope_and_limitations",
+      "status": "PASS",
+      "detail": "scope hygiene ok: simplified coupon NOT a transformer, hardware NOT_RELEASED, all 8 required limitation caveat groups present, no overclaim wording and no fabricated DC-anchor/terminal-balance claims",
+      "observed": {
+        "hardware_release_status": "NOT_RELEASED",
+        "model_scope": "TWO_LAYER_COPPER_STRIPS_WITH_VERTICAL_PLATED_VIA_BARRELS_COUPON_NOT_A_TRANSFORMER_NO_CAPTURE_PADS",
+        "limitations_count": 9,
+        "missing_limitation_groups": []
+      }
+    },
+    {
+      "id": "no_unresolved_error_traces",
+      "status": "PASS",
+      "detail": "no analyze false/error traces or missing evidence on any solved required case; only non-executed item is optional 100k_coarse_repro (SKIPPED_BUDGET)",
+      "observed": {
+        "required_solved": 3,
+        "error_traces": 0
+      }
+    },
+    {
+      "id": "anchor_plan_dry_run_only",
+      "status": "PASS",
+      "detail": "anchor plan is dry-run only: status UNVERIFIED_DRY_RUN_NOT_EXECUTED, 86 executed entries all false (0 true); DC anchor / low-frequency anchor / 100 kHz terminal balance are planned, NOT executed",
+      "observed": {
+        "status": "UNVERIFIED_DRY_RUN_NOT_EXECUTED",
+        "plan_only": true,
+        "executed_entries": 86,
+        "executed_true_entries": 0,
+        "artifact_kind": "offline_dry_run_plan_only"
+      }
+    }
+  ],
+  "notes": [
+    "checkpoint_meta.completed_case_ids includes the skipped optional case '100k_coarse_repro' (finalized records, not solved cases); campaign counts, criteria and validator correctly treat it as skipped. Recommend clarifying the field label.",
+    "First partial 400k_fine failure is recorded as runner FAILED at stage 'construct' (AEDT gRPC session startup); the attribution to manual process-cleanup interference is narrative context and cannot be independently proven from the retained JSON.",
+    "Independent validator's mesh convergence comparison is at 400 kHz within v016 (179100 -> 303941 elements, relative change 2.57e-6); the 100 kHz pair uses the externally referenced V0.1.4 100 kHz coarse summary (verified separately here by hash/fields)."
+  ],
+  "residual_limitations": [
+    "Simplified 2via coupon only: two 12x3x0.035 mm copper strips + two plated via barrels (inner 0.30 mm, plating 25 um, barrel 1.6 mm, pitch 1.0 mm); no capture pads, antipads, dielectric loss, magnetic core, temperature dependence, surface roughness, full winding or transformer stackup. This is NOT transformer-level validation.",
+    "Peak-phasor convention R_ac = 2*SolidLoss/I_peak^2 is inherited from the separately validated block benchmark; there is no on-coupon DC / low-frequency anchor, terminal current balance, terminal power balance or field export. Those remain planned only in artifacts/maxwell_via_anchor_plan_v016.json (all executed=false).",
+    "Mesh convergence is a two-level copper-mesh check (0.20 -> 0.15 mm max edge): the 100 kHz pair reuses the read-only V0.1.4 100 kHz coarse solve (UNVERIFIED_LIVE single-point reference, verified here by SHA-256/fields), while the independent validator's in-file mesh comparison covers 400 kHz only. Not a formal asymptotic multi-level grid study.",
+    "Optional exact 100 kHz coarse-mesh reproduction (100k_coarse_repro) was skipped on budget (288.8 s usable < 300 s gate); exact same-mesh reproducibility vs V0.1.4 is therefore NOT confirmed. The reported 100 kHz -0.0267% is a mesh-change comparison (V0.1.4 coarse vs new fine).",
+    "Raw .aedt/.aedtresults files were deleted after SHA-256 manifests; this audit verifies retained-summary internal consistency and cross-file provenance hashes, not the deleted raw solver files, and did not re-run AEDT.",
+    "First partial 400k_fine failure root-cause wording ('manual process cleanup interference') is narrative; the summary itself only records runner FAILED at stage 'construct' with an AEDT gRPC startup error at 0 analyze calls / 0 results.",
+    "Hardware remains NOT_RELEASED; no fabrication, insulation, thermal or energization claim."
+  ],
+  "recommendations": [
+    "Execute the dry-run anchor plan (DC conduction anchor, 100 Hz-1 kHz low-frequency anchor, 100 kHz terminal current/power balance, optional field export) under an explicit AEDT budget before using this coupon R_ac for loss/thermal/design decisions.",
+    "Treat R_ac = 2.416-2.561 mOhm as a validated simplified-coupon benchmark only (L3 research evidence); do not propagate to full planar-transformer or production loss models without coupon-to-winding validation.",
+    "If exact reproducibility is required, run the optional 100k_coarse_repro case with sufficient budget (gate 300 s usable) and compare against V0.1.4 R_ac=2.416328138 mOhm within 1%.",
+    "Rename/clarify checkpoint_meta.completed_case_ids so skipped optional cases are not labeled 'completed' (campaign counts already handle it correctly).",
+    "Keep scripts/audit_maxwell_via_v016.py in read-only CI: it independently re-derives R_ac, mesh change, frequency trend, energy posterior, cleanup and validator/history cross-checks without importing the runner or launching AEDT."
+  ]
+}

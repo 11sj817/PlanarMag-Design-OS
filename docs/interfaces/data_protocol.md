@@ -1,4 +1,4 @@
-# 统一数据协议（V0.1.3）
+# 统一数据协议（V0.1.7 增补；核心协议 schema_version 0.1.0 未变）
 
 代码源：`src/planarmag/core/models.py`；JSON Schema：`schemas/`（由 `scripts/export_schemas.py` 生成）。`schema_version = "0.1.0"`。
 
@@ -78,6 +78,7 @@ active_rounds(round_id PK, target_name, model_id, model_version, acquisition,
   - `artifacts/data_factory/femm_coupled_probe/n20_full/n20_coupled_full_summary.json`：全 12 布局耦合结果；`n20_mesh_sensitivity.json`：最佳布局两档网格；`artifacts/plecs_llc16k_structure.json`：PLECS 模型只读结构，不是仿真结果；`artifacts/plecs_live/probe_summary.json`：RPC 端口探测（BLOCKED/UNVERIFIED）。
   - 大体积原始求解文件（`.aedt/.aedtresults/.fem/.ans/.fec/.anc` 临时、PDF、下载文件）不进入仓库：先写 `raw_cleanup_manifest`（相对路径、size、SHA-256），再删除；`artifacts/archive/**` 现有历史快照不自动清理；已有 tracked V0.1/V0.1.2 FEMM 原始 `.fec/.anc` 保留。
   - **V0.1.4**：`artifacts/maxwell_v012/ac_crosscheck_femm2d.json`（同截面 FEMM 2-D AC 交叉验证，auxiliary_probe_record）；`artifacts/maxwell_via3d/via3d_live_summary.json`（2via 100 kHz 真实求解，`UNVERIFIED_LIVE`，临时 268.3 MB 清理）；`artifacts/data_factory/femm_ac_probe/foil_scan_v014.json`（18 组单箔 2-D AC 扫描，临时 49.2 MB 清理）；`datasets/literature/curated_benchmark_points_v014.jsonl`（10 条人工回原页复核基准，`source_type` 本地 Zotero/DOI、`curated` 状态）。所有新文件按同一 provenance/清理/验证规则处理。
+  - **V0.1.5–V0.1.7 增补（向后兼容）**：`artifacts/maxwell_via3d_validation*`、`artifacts/maxwell_via3d_lowfreq_v017/`（低频锚点 `UNVERIFIED_LIVE`，非认证 R_dc）；FEMM AC `*_v014..v017.json` 研究探针（`VERIFIED_LIVE_AC*` 仅自身 2-D 范围，不混入 L2 DC）；`artifacts/plecs_live/llc_sim_*_v015..v017.json`（包含 V0.1.7 局部窗口 `UNVERIFIED_LIVE_PARTIAL_WAVEFORM`；非稳态、不可用于损耗/热/放行）；`experiments/l4_measurements.py` 的 `L4MeasurementRecord` 扩展校验（导入恒为 `UNVERIFIED_L4_IMPORT`，真实 L4=0）；模型评估 `applicability` 增补 `joint_feature_in_domain/outside/support/decisions/fallback_to_real_simulation/warnings`，旧 metadata 无字段时从训练行推断，未联合支持的退化 `staggered=1, n_rows<=1` 返回 `OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION`（KI-14 门禁加固，未改 v003 历史评估文件）；`analysis` 记录（curated reproduction/FBW/N=20/Maxwell audit）为离线/只读/`UNVERIFIED_EXTERNAL_REFERENCE`，不改变证据等级。
 - 结构化检索：`SimulationStore.search_samples(target_name, tier, solver, project_id, param_filters, feature_filters)`；过滤器支持等值或 `[min,max]`，走 SQLite `json_extract`。
 - 模型状态：`CANDIDATE`, `RELEASED_RESEARCH`, `SUPERSEDED`（以及未来 `REJECTED` 等）；`RELEASED_RESEARCH` 不等于制造放行。
 

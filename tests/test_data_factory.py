@@ -156,12 +156,22 @@ class TestStoreAndFactory(unittest.TestCase):
         self.assertFalse(dom2["in_domain"][0])
 
     def test_frozen_verification_reevaluation_matches(self):
+        # Evaluate from a temporary model copy so the delivered v003 evaluation
+        # record (hashed by V0.1.7 integrity tests) is never rewritten by tests.
+        model_copy = Path(self.tmp.name) / "models" / MODEL_ID / "v003"
+        shutil.copytree(MODEL_DIR, model_copy)
+        with self.store.transaction() as con:
+            con.execute(
+                "UPDATE models SET artifact_dir=? WHERE model_id=? AND version='v003'",
+                (str(model_copy), MODEL_ID),
+            )
         payload = evaluate_frozen_model(self.store, MODEL_ID, "v003", split="VERIFY2")
         fresh = self.store.get_model(MODEL_ID, "v003")
         self.assertAlmostEqual(payload["metrics"]["r2"], fresh["metrics"]["verify2"]["r2"], places=12)
         self.assertAlmostEqual(payload["metrics"]["mape_pct"], fresh["metrics"]["verify2"]["mape_pct"], places=12)
         self.assertEqual(payload["metrics"]["n"], 5)
         self.assertTrue(payload["all_in_domain"])
+        self.assertTrue((model_copy / "evaluation_verify2.json").exists())
 
     def test_active_learning_interface_excludes_test_family_and_existing(self):
         sel = select_active_batch(self.store, MODEL_ID, "v003", budget=4)

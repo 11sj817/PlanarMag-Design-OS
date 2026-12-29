@@ -1,0 +1,3596 @@
+{
+ "schema_version": "fbw-external-trends-v017",
+ "analysis_id": "fbw_external_trends_v017",
+ "title": "FBW-open ANSYS Maxwell SolidLoss sweeps: independent external-reference trend and usability analysis (V0.1.7)",
+ "status": "UNVERIFIED_EXTERNAL_REFERENCE",
+ "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+ "analysis_status": "EXTERNAL_TREND_ANALYSIS_ONLY_NOT_VALIDATION",
+ "pm_dos_validation": false,
+ "hardware_status": "NOT_RELEASED",
+ "scope": "Read-only offline re-analysis of the MIT-licensed FBW-open ANSYS SolidLoss sweeps already collected in planar3d_benchmarks_v015.json. External reference trend analysis only; no solver, network, input modification, training use, Maxwell/FEMM reproduction or hardware release is claimed.",
+ "source": {
+  "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE",
+  "manifest": {
+   "path": "datasets/external/planar3d_benchmarks_v015.json",
+   "schema_version": "planar3d-benchmarks-v015",
+   "sha256": "1f44ebd08c3238b07c2142ce13da2088bf6b3d466ea225aa6fe2384d548705a7",
+   "pinned_sha256": "1f44ebd08c3238b07c2142ce13da2088bf6b3d466ea225aa6fe2384d548705a7",
+   "sha256_ok": true
+  },
+  "files": {
+   "FBW_tab": {
+    "path": "planar3d/sources/FBW-open/ansys_fr_vs_freq_fbw.tab",
+    "bytes": 30368,
+    "sha256": "28bda646353182b808053436adf2d4efd58626f233f46921172360e786c080f5",
+    "manifest_sha256": "28bda646353182b808053436adf2d4efd58626f233f46921172360e786c080f5",
+    "pinned_sha256": "28bda646353182b808053436adf2d4efd58626f233f46921172360e786c080f5",
+    "sha256_ok": true,
+    "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE"
+   },
+   "INT_tab": {
+    "path": "planar3d/sources/FBW-open/ansys_fr_vs_freq_int.tab",
+    "bytes": 30388,
+    "sha256": "81b4cdeeafb10fae83f9f853d19bee8b9f337dab046359a39e68a5c6f3cabb0e",
+    "manifest_sha256": "81b4cdeeafb10fae83f9f853d19bee8b9f337dab046359a39e68a5c6f3cabb0e",
+    "pinned_sha256": "81b4cdeeafb10fae83f9f853d19bee8b9f337dab046359a39e68a5c6f3cabb0e",
+    "sha256_ok": true,
+    "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE"
+   },
+   "data_readme": {
+    "path": "planar3d/sources/FBW-open/data_README.md",
+    "bytes": 3808,
+    "sha256": "2a5913d6e3f8aa43c6b5f05eb48b5029e6219b483a0ce19b5bd167a9b4ccb298",
+    "manifest_sha256": "2a5913d6e3f8aa43c6b5f05eb48b5029e6219b483a0ce19b5bd167a9b4ccb298",
+    "pinned_sha256": "2a5913d6e3f8aa43c6b5f05eb48b5029e6219b483a0ce19b5bd167a9b4ccb298",
+    "sha256_ok": true,
+    "documented_statements": {
+     "ansys_prefix": {
+      "line": 11,
+      "text": "| `ansys_` | ANSYS Maxwell / Simplorer FEA simulations |"
+     },
+     "fbw_table_description": {
+      "line": 21,
+      "text": "| `ansys_fr_vs_freq_fbw.tab` | FBW winding AC loss vs frequency + copper thickness | fig09 |"
+     },
+     "int_table_description": {
+      "line": 22,
+      "text": "| `ansys_fr_vs_freq_int.tab` | INT winding AC loss vs frequency + copper thickness | fig09 |"
+     }
+    },
+    "verification_status": "UNVERIFIED_EXTERNAL_REFERENCE"
+   }
+  },
+  "provenance": {
+   "source_repo": "woutershans/FBW-open",
+   "commit": "252c7c85dabcaf6904393ac2c2ddeb6680109f31",
+   "license": "MIT",
+   "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+   "source_paths": {
+    "FBW": "data/ansys_fr_vs_freq_fbw.tab",
+    "INT": "data/ansys_fr_vs_freq_int.tab"
+   },
+   "retrieved_at": "2026-12-28T12:39:44Z",
+   "manifest_generated_at": "2026-12-28T12:39:44Z",
+   "doc_ref": "docs/research/github_planar3d_data_v015.md",
+   "upstream_verification_status": "UNVERIFIED"
+  }
+ },
+ "integrity": {
+  "status": "PASS_WITH_NOTES",
+  "checks": [
+   {
+    "check": "manifest_sha256",
+    "passed": true,
+    "expected": "1f44ebd08c3238b07c2142ce13da2088bf6b3d466ea225aa6fe2384d548705a7",
+    "observed": "1f44ebd08c3238b07c2142ce13da2088bf6b3d466ea225aa6fe2384d548705a7"
+   },
+   {
+    "check": "manifest_schema",
+    "passed": true,
+    "expected": "planar3d-benchmarks-v015",
+    "observed": "planar3d-benchmarks-v015"
+   },
+   {
+    "check": "fbw_tab_sha256_manifest_and_pinned",
+    "passed": true,
+    "observed": "28bda646353182b808053436adf2d4efd58626f233f46921172360e786c080f5",
+    "manifest_sha256": "28bda646353182b808053436adf2d4efd58626f233f46921172360e786c080f5",
+    "pinned_sha256": "28bda646353182b808053436adf2d4efd58626f233f46921172360e786c080f5",
+    "bytes": 30368
+   },
+   {
+    "check": "fbw_tab_structure",
+    "passed": true,
+    "numeric_rows": 858,
+    "oz_values": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "points_per_oz": 143,
+    "frequency_khz_min": 0.2,
+    "frequency_khz_max": 10000.0,
+    "frequency_grid_identical_across_oz": true,
+    "frequency_grid_strictly_increasing": true
+   },
+   {
+    "check": "int_tab_sha256_manifest_and_pinned",
+    "passed": true,
+    "observed": "81b4cdeeafb10fae83f9f853d19bee8b9f337dab046359a39e68a5c6f3cabb0e",
+    "manifest_sha256": "81b4cdeeafb10fae83f9f853d19bee8b9f337dab046359a39e68a5c6f3cabb0e",
+    "pinned_sha256": "81b4cdeeafb10fae83f9f853d19bee8b9f337dab046359a39e68a5c6f3cabb0e",
+    "bytes": 30388
+   },
+   {
+    "check": "int_tab_structure",
+    "passed": true,
+    "numeric_rows": 858,
+    "oz_values": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "points_per_oz": 143,
+    "frequency_khz_min": 0.2,
+    "frequency_khz_max": 10000.0,
+    "frequency_grid_identical_across_oz": true,
+    "frequency_grid_strictly_increasing": true
+   },
+   {
+    "check": "data_readme_sha256_manifest_and_pinned",
+    "passed": true,
+    "observed": "2a5913d6e3f8aa43c6b5f05eb48b5029e6219b483a0ce19b5bd167a9b4ccb298",
+    "manifest_sha256": "2a5913d6e3f8aa43c6b5f05eb48b5029e6219b483a0ce19b5bd167a9b4ccb298",
+    "pinned_sha256": "2a5913d6e3f8aa43c6b5f05eb48b5029e6219b483a0ce19b5bd167a9b4ccb298",
+    "bytes": 3808
+   },
+   {
+    "check": "frequency_grids_identical_across_oz_and_tables",
+    "passed": true,
+    "n_points": 143
+   },
+   {
+    "check": "manifest_contexts_and_48_selected_cases",
+    "passed": true,
+    "selected_cases_checked": 48
+   },
+   {
+    "check": "input_files_unchanged_after_analysis",
+    "passed": true,
+    "files_checked": 4
+   }
+  ],
+  "missing_or_invalid": {
+   "expected_numeric_rows_per_table": 858,
+   "observed_numeric_rows": {
+    "FBW": 858,
+    "INT": 858
+   },
+   "expected_points_per_oz": 143,
+   "observed_points_per_oz": {
+    "FBW": 143,
+    "INT": 143
+   },
+   "missing_cells": 0,
+   "nonfinite_values": 0,
+   "nonpositive_frequency_or_loss_values": 0,
+   "duplicate_oz_frequency_pairs": 0,
+   "blank_lines_skipped": 0,
+   "frequency_bounds_checked_khz": [
+    0.2,
+    10000.0
+   ]
+  },
+  "anomalies": [
+   {
+    "id": "AN-01",
+    "severity": "NOTE",
+    "kind": "FREQUENCY_GRID_IRREGULARITY",
+    "summary": "Grid is not uniformly 30 points/decade: three intervals differ from the median log-step, including the near-duplicate pair 1000.0 and 1002.37446725455 kHz.",
+    "evidence": {
+     "n_points": 143,
+     "median_log10_step": 0.03333333333333342,
+     "n_regular_intervals": 139,
+     "irregular_intervals": [
+      {
+       "from_khz": 928.317766722555,
+       "to_khz": 1000.0,
+       "log10_step": 0.03230333766935251,
+       "ratio_to_median_step": 0.9691001300805727
+      },
+      {
+       "from_khz": 1000.0,
+       "to_khz": 1002.37446725455,
+       "log10_step": 0.0010299956639835647,
+       "ratio_to_median_step": 0.030899869919506856
+      },
+      {
+       "from_khz": 9283.17766722556,
+       "to_khz": 10000.0,
+       "log10_step": 0.03230333766935207,
+       "ratio_to_median_step": 0.9691001300805594
+      }
+     ],
+     "identical_in_both_tables": true
+    }
+   },
+   {
+    "id": "AN-02",
+    "severity": "NOTE",
+    "kind": "SHALLOW_LOW_FREQUENCY_LOSS_DIP",
+    "summary": "Every curve dips by 0.055-0.070% from 0.2 kHz to a single local minimum at 1.26-3.70 kHz, then rises strictly to 10 MHz; data are not frequency-monotonic over the full sweep.",
+    "evidence": {
+     "min_freq_khz_range": {
+      "FBW": [
+       1.85223745625759,
+       3.69569959484458
+      ],
+      "INT": [
+       1.26191468896039,
+       2.71871278175705
+      ]
+     },
+     "dip_below_first_pct_range": {
+      "FBW": [
+       0.06263609734570297,
+       0.06957294328899799
+      ],
+      "INT": [
+       0.05500832443967596,
+       0.05886118090578929
+      ]
+     },
+     "all_curves_single_local_minimum_then_rise": true
+    }
+   },
+   {
+    "id": "AN-03",
+    "severity": "NOTE",
+    "kind": "SMALL_P_TIMES_OZ_DRIFT_AT_LOW_FREQUENCY",
+    "summary": "At 0.2 kHz P*oz is not exactly constant across copper weights: it rises slightly from oz1 to oz6 in both tables.",
+    "evidence": {
+     "FBW_drift_pct": 0.6571614366675638,
+     "INT_drift_pct": 0.7153569365597523
+    }
+   },
+   {
+    "id": "AN-04",
+    "severity": "NOTE",
+    "kind": "FBW_1OZ_HIGH_FREQUENCY_OUTLIER",
+    "summary": "At 10 MHz FBW 1 oz loss is above all thicker FBW entries (and above the 2-6 oz cluster), unlike the fixed-current 1-D plateau expectation and unlike INT where 1 oz is below the 2-6 oz cluster.",
+    "evidence": {
+     "FBW_10mhz_by_oz_w": {
+      "1": 6.7212318436813,
+      "2": 4.75076851590584,
+      "3": 4.93248792961424,
+      "4": 5.07192313200411,
+      "5": 5.06555600077024,
+      "6": 5.05740841247461
+     },
+     "FBW_1oz_vs_6oz_pct": 32.89873578536196,
+     "FBW_1oz_vs_all_oz_min_pct": 41.4767278426267,
+     "INT_10mhz_by_oz_w": {
+      "1": 9.26493603892496,
+      "2": 10.0343740762163,
+      "3": 10.0108306859185,
+      "4": 10.0070090623142,
+      "5": 10.0108671955502,
+      "6": 10.0108377081861
+     },
+     "INT_1oz_vs_6oz_pct": -7.450941579556314
+    }
+   },
+   {
+    "id": "AN-05",
+    "severity": "NOTE",
+    "kind": "NONCONSTANT_BUT_TINY_RATIO_AT_0P2KHZ",
+    "summary": "INT/FBW at 0.2 kHz is numerically nonconstant and strictly increasing with oz, matching the V0.1.6 rounded range 1.0915-1.0922, but its total span is only 0.0578% of the mean.",
+    "evidence": {
+     "by_oz": {
+      "1": 1.0915433856947956,
+      "2": 1.091929256320712,
+      "3": 1.0920558555206326,
+      "4": 1.0921170761040233,
+      "5": 1.0921523192127776,
+      "6": 1.0921744675977407
+     },
+     "range": 0.0006310819029451409,
+     "range_pct_of_mean": 0.0577916268470093,
+     "strictly_increasing_with_oz": true,
+     "v016_observation_check": {
+      "v016_rounded_4dp_range": [
+       1.0915,
+       1.0922
+      ],
+      "observed_rounded_4dp_range": [
+       1.0915,
+       1.0922
+      ],
+      "matches_v016_rounded_range": true,
+      "finding": "Nonconstant confirmed in the raw data: the ratio increases monotonically with oz at 0.2 kHz by 0.0578% of its mean (absolute range 0.000631082), so it is numerically nonzero but tiny."
+     }
+    }
+   }
+  ],
+  "input_files_unchanged_after_analysis": true
+ },
+ "upstream_metadata_gaps": {
+  "status": "NOT_DOCUMENTED_IN_PINNED_DATA_README",
+  "missing_fields": [
+   "solver_product_version_and_solver_type",
+   "solver_dimensionality_2d_or_3d",
+   "excitation_current_voltage_waveform_and_terminals",
+   "conductor_width_length_and_turns",
+   "copper_thickness_in_si_units",
+   "number_of_layers_layer_order_and_stackup",
+   "dielectric_and_core_geometry",
+   "mesh_adaptive_passes_and_convergence_criteria",
+   "material_temperature_conductivity_and_permeability",
+   "boundary_conditions_and_loss_normalisation_definition"
+  ],
+  "inferred_values": {},
+  "note": "The pinned data/README.md only states that 'ansys_' files come from ANSYS Maxwell/Simplorer FEA and describes these tables as FBW/INT winding AC loss vs frequency + copper thickness. No geometry, stackup, layer count, excitation, solver dimensionality or mesh data exist in the pinned inputs; none is guessed here. oz is used only as an ordinal thickness proxy."
+ },
+ "data_summary": {
+  "tables": {
+   "FBW": {
+    "numeric_rows": 858,
+    "oz_values": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "points_per_oz": 143,
+    "frequency_khz_min": 0.2,
+    "frequency_khz_max": 10000.0,
+    "solid_loss_w_min": 1.06795998224576,
+    "solid_loss_w_min_at": {
+     "oz": 6,
+     "freq_khz": 1.85223745625759
+    },
+    "solid_loss_w_max": 6.7212318436813,
+    "solid_loss_w_max_at": {
+     "oz": 1,
+     "freq_khz": 10000.0
+    }
+   },
+   "INT": {
+    "numeric_rows": 858,
+    "oz_values": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "points_per_oz": 143,
+    "frequency_khz_min": 0.2,
+    "frequency_khz_max": 10000.0,
+    "solid_loss_w_min": 1.16652365386035,
+    "solid_loss_w_min_at": {
+     "oz": 6,
+     "freq_khz": 1.26191468896039
+    },
+    "solid_loss_w_max": 10.0343740762163,
+    "solid_loss_w_max_at": {
+     "oz": 2,
+     "freq_khz": 10000.0
+    }
+   }
+  },
+  "manifest_consistency": {
+   "datasets_checked": [
+    "fbw_open_ansys_fr_vs_freq_fbw",
+    "fbw_open_ansys_fr_vs_freq_int"
+   ],
+   "case_counts_by_dataset": {
+    "fbw_open_ansys_fr_vs_freq_fbw": 24,
+    "fbw_open_ansys_fr_vs_freq_int": 24
+   },
+   "selected_cases_checked": 48,
+   "selected_case_mismatches": 0,
+   "selected_frequencies_khz": [
+    0.2,
+    100.237446725454,
+    1000.0,
+    10000.0
+   ],
+   "contexts_by_winding": {
+    "FBW": {
+     "dataset_id": "fbw_open_ansys_fr_vs_freq_fbw",
+     "numeric_rows_match": true,
+     "oz_values_match": true,
+     "points_per_oz_match": true,
+     "first_row_loss_match": true,
+     "last_row_loss_match": true,
+     "header_match": true
+    },
+    "INT": {
+     "dataset_id": "fbw_open_ansys_fr_vs_freq_int",
+     "numeric_rows_match": true,
+     "oz_values_match": true,
+     "points_per_oz_match": true,
+     "first_row_loss_match": true,
+     "last_row_loss_match": true,
+     "header_match": true
+    }
+   },
+   "manifest_context_and_48_selected_cases_consistent": true,
+   "provenance": {
+    "source_repo": "woutershans/FBW-open",
+    "commit": "252c7c85dabcaf6904393ac2c2ddeb6680109f31",
+    "license": "MIT",
+    "evidence_type": "FEM_SIMULATION_EXTERNAL_UNSPECIFIED_DIMENSION",
+    "source_paths": {
+     "FBW": "data/ansys_fr_vs_freq_fbw.tab",
+     "INT": "data/ansys_fr_vs_freq_int.tab"
+    },
+    "retrieved_at": "2026-12-28T12:39:44Z",
+    "manifest_generated_at": "2026-12-28T12:39:44Z",
+    "doc_ref": "docs/research/github_planar3d_data_v015.md",
+    "upstream_verification_status": "UNVERIFIED"
+   }
+  }
+ },
+ "frequency_trends": {
+  "grid": {
+   "n_points": 143,
+   "n_intervals": 142,
+   "strictly_increasing": true,
+   "median_log10_step": 0.03333333333333342,
+   "approx_points_per_decade": 29.99999999999992,
+   "n_regular_intervals": 139,
+   "irregular_intervals": [
+    {
+     "from_khz": 928.317766722555,
+     "to_khz": 1000.0,
+     "log10_step": 0.03230333766935251,
+     "ratio_to_median_step": 0.9691001300805727
+    },
+    {
+     "from_khz": 1000.0,
+     "to_khz": 1002.37446725455,
+     "log10_step": 0.0010299956639835647,
+     "ratio_to_median_step": 0.030899869919506856
+    },
+    {
+     "from_khz": 9283.17766722556,
+     "to_khz": 10000.0,
+     "log10_step": 0.03230333766935207,
+     "ratio_to_median_step": 0.9691001300805594
+    }
+   ],
+   "min_log10_step": {
+    "from_khz": 1000.0,
+    "to_khz": 1002.37446725455,
+    "log10_step": 0.0010299956639835647,
+    "freq_ratio": 1.00237446725455,
+    "freq_gap_pct": 0.2374467254550039,
+    "near_duplicate": true
+   },
+   "identical_across_oz_and_tables": true
+  },
+  "by_table": {
+   "FBW": {
+    "by_oz": {
+     "1": {
+      "n_points": 143,
+      "first_loss_w": 6.37035753132554,
+      "last_loss_w": 6.7212318436813,
+      "first_to_last_ratio": 1.055079218180514,
+      "first_to_last_log_slope": 0.004955355925274133,
+      "min_loss_w": 6.36636738798095,
+      "min_freq_khz": 3.69569959484458,
+      "max_loss_w": 6.7212318436813,
+      "max_freq_khz": 10000.0,
+      "dip_below_first_pct": 0.06263609734570297,
+      "strictly_increasing": false,
+      "strictly_decreasing": false,
+      "increasing_steps": 104,
+      "decreasing_steps": 38,
+      "equal_steps": 0,
+      "turning_points": [
+       {
+        "index": 38,
+        "freq_khz": 3.69569959484458,
+        "loss_w": 6.36636738798095,
+        "kind": "local_min"
+       }
+      ],
+      "strictly_decreasing_before_min": true,
+      "strictly_increasing_after_min": true
+     },
+     "2": {
+      "n_points": 143,
+      "first_loss_w": 3.19760360999626,
+      "last_loss_w": 4.75076851590584,
+      "first_to_last_ratio": 1.485727780971387,
+      "first_to_last_log_slope": 0.03659083670571392,
+      "min_loss_w": 3.19555983499812,
+      "min_freq_khz": 2.71871278175705,
+      "max_loss_w": 4.75076851590584,
+      "max_freq_khz": 10000.0,
+      "dip_below_first_pct": 0.06391583346200269,
+      "strictly_increasing": false,
+      "strictly_decreasing": false,
+      "increasing_steps": 108,
+      "decreasing_steps": 34,
+      "equal_steps": 0,
+      "turning_points": [
+       {
+        "index": 34,
+        "freq_khz": 2.71871278175705,
+        "loss_w": 3.19555983499812,
+        "kind": "local_min"
+       }
+      ],
+      "strictly_decreasing_before_min": true,
+      "strictly_increasing_after_min": true
+     },
+     "3": {
+      "n_points": 143,
+      "first_loss_w": 2.1345318003947,
+      "last_loss_w": 4.93248792961424,
+      "first_to_last_ratio": 2.3108055493491197,
+      "first_to_last_log_slope": 0.07741343347237502,
+      "min_loss_w": 2.13313789610472,
+      "min_freq_khz": 2.51785082358834,
+      "max_loss_w": 4.93248792961424,
+      "max_freq_khz": 10000.0,
+      "dip_below_first_pct": 0.06530257781693916,
+      "strictly_increasing": false,
+      "strictly_decreasing": false,
+      "increasing_steps": 109,
+      "decreasing_steps": 33,
+      "equal_steps": 0,
+      "turning_points": [
+       {
+        "index": 33,
+        "freq_khz": 2.51785082358834,
+        "loss_w": 2.13313789610472,
+        "kind": "local_min"
+       }
+      ],
+      "strictly_decreasing_before_min": true,
+      "strictly_increasing_after_min": true
+     },
+     "4": {
+      "n_points": 143,
+      "first_loss_w": 1.60196276356295,
+      "last_loss_w": 5.07192313200411,
+      "first_to_last_ratio": 3.1660680556167033,
+      "first_to_last_log_slope": 0.10651701233667289,
+      "min_loss_w": 1.60089368547842,
+      "min_freq_khz": 2.15955032465542,
+      "max_loss_w": 5.07192313200411,
+      "max_freq_khz": 10000.0,
+      "dip_below_first_pct": 0.0667355140110959,
+      "strictly_increasing": false,
+      "strictly_decreasing": false,
+      "increasing_steps": 111,
+      "decreasing_steps": 31,
+      "equal_steps": 0,
+      "turning_points": [
+       {
+        "index": 31,
+        "freq_khz": 2.15955032465542,
+        "loss_w": 1.60089368547842,
+        "kind": "local_min"
+       }
+      ],
+      "strictly_decreasing_before_min": true,
+      "strictly_increasing_after_min": true
+     },
+     "5": {
+      "n_points": 143,
+      "first_loss_w": 1.28209009919186,
+      "last_loss_w": 5.06555600077024,
+      "first_to_last_ratio": 3.9510140542877696,
+      "first_to_last_log_slope": 0.12698710014692383,
+      "min_loss_w": 1.2812161427619,
+      "min_freq_khz": 2.0,
+      "max_loss_w": 5.06555600077024,
+      "max_freq_khz": 10000.0,
+      "dip_below_first_pct": 0.0681665376334184,
+      "strictly_increasing": false,
+      "strictly_decreasing": false,
+      "increasing_steps": 112,
+      "decreasing_steps": 30,
+      "equal_steps": 0,
+      "turning_points": [
+       {
+        "index": 30,
+        "freq_khz": 2.0,
+        "loss_w": 1.2812161427619,
+        "kind": "local_min"
+       }
+      ],
+      "strictly_decreasing_before_min": true,
+      "strictly_increasing_after_min": true
+     },
+     "6": {
+      "n_points": 143,
+      "first_loss_w": 1.06870351073321,
+      "last_loss_w": 5.05740841247461,
+      "first_to_last_ratio": 4.732283895095331,
+      "first_to_last_log_slope": 0.14366356668261587,
+      "min_loss_w": 1.06795998224576,
+      "min_freq_khz": 1.85223745625759,
+      "max_loss_w": 5.05740841247461,
+      "max_freq_khz": 10000.0,
+      "dip_below_first_pct": 0.06957294328899799,
+      "strictly_increasing": false,
+      "strictly_decreasing": false,
+      "increasing_steps": 113,
+      "decreasing_steps": 29,
+      "equal_steps": 0,
+      "turning_points": [
+       {
+        "index": 29,
+        "freq_khz": 1.85223745625759,
+        "loss_w": 1.06795998224576,
+        "kind": "local_min"
+       }
+      ],
+      "strictly_decreasing_before_min": true,
+      "strictly_increasing_after_min": true
+     }
+    },
+    "all_curves_have_single_local_minimum": true,
+    "all_curves_strictly_increasing_after_minimum": true,
+    "all_curves_strictly_decreasing_before_minimum": true
+   },
+   "INT": {
+    "by_oz": {
+     "1": {
+      "n_points": 143,
+      "first_loss_w": 6.95352162782942,
+      "last_loss_w": 9.26493603892496,
+      "first_to_last_ratio": 1.3324091783715442,
+      "first_to_last_log_slope": 0.026524454417688813,
+      "min_loss_w": 6.9496966120924,
+      "min_freq_khz": 2.71871278175705,
+      "max_loss_w": 9.26493603892496,
+      "max_freq_khz": 10000.0,
+      "dip_below_first_pct": 0.05500832443967596,
+      "strictly_increasing": false,
+      "strictly_decreasing": false,
+      "increasing_steps": 108,
+      "decreasing_steps": 34,
+      "equal_steps": 0,
+      "turning_points": [
+       {
+        "index": 34,
+        "freq_khz": 2.71871278175705,
+        "loss_w": 6.9496966120924,
+        "kind": "local_min"
+       }
+      ],
+      "strictly_decreasing_before_min": true,
+      "strictly_increasing_after_min": true
+     },
+     "2": {
+      "n_points": 143,
+      "first_loss_w": 3.49155693187164,
+      "last_loss_w": 10.0343740762163,
+      "first_to_last_ratio": 2.8738967377620277,
+      "first_to_last_log_slope": 0.09756843712175893,
+      "min_loss_w": 3.48961067456349,
+      "min_freq_khz": 2.15955032465542,
+      "max_loss_w": 10.0343740762163,
+      "max_freq_khz": 10000.0,
+      "dip_below_first_pct": 0.05574181793756017,
+      "strictly_increasing": false,
+      "strictly_decreasing": false,
+      "increasing_steps": 111,
+      "decreasing_steps": 31,
+      "equal_steps": 0,
+      "turning_points": [
+       {
+        "index": 31,
+        "freq_khz": 2.15955032465542,
+        "loss_w": 3.48961067456349,
+        "kind": "local_min"
+       }
+      ],
+      "strictly_decreasing_before_min": true,
+      "strictly_increasing_after_min": true
+     },
+     "3": {
+      "n_points": 143,
+      "first_loss_w": 2.33102795141603,
+      "last_loss_w": 10.0108306859185,
+      "first_to_last_ratio": 4.29459916164335,
+      "first_to_last_log_slope": 0.13469390832517364,
+      "min_loss_w": 2.32970877291436,
+      "min_freq_khz": 1.71539179718179,
+      "max_loss_w": 10.0108306859185,
+      "max_freq_khz": 10000.0,
+      "dip_below_first_pct": 0.05659213570856636,
+      "strictly_increasing": false,
+      "strictly_decreasing": false,
+      "increasing_steps": 114,
+      "decreasing_steps": 28,
+      "equal_steps": 0,
+      "turning_points": [
+       {
+        "index": 28,
+        "freq_khz": 1.71539179718179,
+        "loss_w": 2.32970877291436,
+        "kind": "local_min"
+       }
+      ],
+      "strictly_decreasing_before_min": true,
+      "strictly_increasing_after_min": true
+     },
+     "4": {
+      "n_points": 143,
+      "first_loss_w": 1.74953088936989,
+      "last_loss_w": 10.0070090623142,
+      "first_to_last_ratio": 5.7198241672190875,
+      "first_to_last_log_slope": 0.1611805731209224,
+      "min_loss_w": 1.74852624108457,
+      "min_freq_khz": 1.58865646944856,
+      "max_loss_w": 10.0070090623142,
+      "max_freq_khz": 10000.0,
+      "dip_below_first_pct": 0.05742386667328958,
+      "strictly_increasing": false,
+      "strictly_decreasing": false,
+      "increasing_steps": 115,
+      "decreasing_steps": 27,
+      "equal_steps": 0,
+      "turning_points": [
+       {
+        "index": 27,
+        "freq_khz": 1.58865646944856,
+        "loss_w": 1.74852624108457,
+        "kind": "local_min"
+       }
+      ],
+      "strictly_decreasing_before_min": true,
+      "strictly_increasing_after_min": true
+     },
+     "5": {
+      "n_points": 143,
+      "first_loss_w": 1.40023767527213,
+      "last_loss_w": 10.0108671955502,
+      "first_to_last_ratio": 7.149405684720368,
+      "first_to_last_log_slope": 0.18179940295701288,
+      "min_loss_w": 1.39942284326045,
+      "min_freq_khz": 1.36258413811592,
+      "max_loss_w": 10.0108671955502,
+      "max_freq_khz": 10000.0,
+      "dip_below_first_pct": 0.05819240733695441,
+      "strictly_increasing": false,
+      "strictly_decreasing": false,
+      "increasing_steps": 117,
+      "decreasing_steps": 25,
+      "equal_steps": 0,
+      "turning_points": [
+       {
+        "index": 25,
+        "freq_khz": 1.36258413811592,
+        "loss_w": 1.39942284326045,
+        "kind": "local_min"
+       }
+      ],
+      "strictly_decreasing_before_min": true,
+      "strictly_increasing_after_min": true
+     },
+     "6": {
+      "n_points": 143,
+      "first_loss_w": 1.16721068785488,
+      "last_loss_w": 10.0108377081861,
+      "first_to_last_ratio": 8.576718678428305,
+      "first_to_last_log_slope": 0.19862249904293328,
+      "min_loss_w": 1.16652365386035,
+      "min_freq_khz": 1.26191468896039,
+      "max_loss_w": 10.0108377081861,
+      "max_freq_khz": 10000.0,
+      "dip_below_first_pct": 0.05886118090578929,
+      "strictly_increasing": false,
+      "strictly_decreasing": false,
+      "increasing_steps": 118,
+      "decreasing_steps": 24,
+      "equal_steps": 0,
+      "turning_points": [
+       {
+        "index": 24,
+        "freq_khz": 1.26191468896039,
+        "loss_w": 1.16652365386035,
+        "kind": "local_min"
+       }
+      ],
+      "strictly_decreasing_before_min": true,
+      "strictly_increasing_after_min": true
+     }
+    },
+    "all_curves_have_single_local_minimum": true,
+    "all_curves_strictly_increasing_after_minimum": true,
+    "all_curves_strictly_decreasing_before_minimum": true
+   }
+  },
+  "dip_below_first_pct_range": {
+   "FBW": [
+    0.06263609734570297,
+    0.06957294328899799
+   ],
+   "INT": [
+    0.05500832443967596,
+    0.05886118090578929
+   ]
+  },
+  "min_freq_khz_range": {
+   "FBW": [
+    1.85223745625759,
+    3.69569959484458
+   ],
+   "INT": [
+    1.26191468896039,
+    2.71871278175705
+   ]
+  },
+  "all_12_curves_have_one_local_minimum_then_strict_rise": true
+ },
+ "band_power_law_fits": {
+  "definitions": [
+   {
+    "name": "low_0p2_2khz",
+    "freq_min_khz": 0.2,
+    "freq_max_khz": 2.0
+   },
+   {
+    "name": "low_2_20khz",
+    "freq_min_khz": 2.0,
+    "freq_max_khz": 20.0
+   },
+   {
+    "name": "mid_20_200khz",
+    "freq_min_khz": 20.0,
+    "freq_max_khz": 200.0
+   },
+   {
+    "name": "mid_200_1000khz",
+    "freq_min_khz": 200.0,
+    "freq_max_khz": 1000.0
+   },
+   {
+    "name": "high_1_10mhz",
+    "freq_min_khz": 1000.0,
+    "freq_max_khz": 10000.0
+   },
+   {
+    "name": "high_2_10mhz",
+    "freq_min_khz": 2000.0,
+    "freq_max_khz": 10000.0
+   }
+  ],
+  "model": "log10(SolidLoss_w) = intercept + slope * log10(freq_khz) over grid points inside each band",
+  "by_table": {
+   "FBW": {
+    "1": {
+     "low_0p2_2khz": {
+      "slope": -0.00021307544727412257,
+      "prefactor": 6.366623456671123,
+      "r2": 0.7533096059966242,
+      "n": 31,
+      "x_min": 0.2,
+      "x_max": 2.0,
+      "freq_min_khz": 0.2,
+      "freq_max_khz": 2.0,
+      "band": "low_0p2_2khz"
+     },
+     "low_2_20khz": {
+      "slope": 6.7398830161452e-06,
+      "prefactor": 6.366319971055544,
+      "r2": 0.7694799226879876,
+      "n": 31,
+      "x_min": 2.0,
+      "x_max": 20.0,
+      "freq_min_khz": 2.0,
+      "freq_max_khz": 20.0,
+      "band": "low_2_20khz"
+     },
+     "mid_20_200khz": {
+      "slope": 5.182836138415576e-05,
+      "prefactor": 6.365379964472909,
+      "r2": 0.9078631801661027,
+      "n": 31,
+      "x_min": 20.0,
+      "x_max": 200.0,
+      "freq_min_khz": 20.0,
+      "freq_max_khz": 200.0,
+      "band": "mid_20_200khz"
+     },
+     "mid_200_1000khz": {
+      "slope": 0.0005976416631513371,
+      "prefactor": 6.34628044731636,
+      "r2": 0.9053730016155699,
+      "n": 22,
+      "x_min": 200.0,
+      "x_max": 1000.0,
+      "freq_min_khz": 200.0,
+      "freq_max_khz": 1000.0,
+      "band": "mid_200_1000khz"
+     },
+     "high_1_10mhz": {
+      "slope": 0.01844129068689867,
+      "prefactor": 5.5656323614615335,
+      "r2": 0.7891814746361182,
+      "n": 32,
+      "x_min": 1000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 1000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_1_10mhz"
+     },
+     "high_2_10mhz": {
+      "slope": 0.02869334763023939,
+      "prefactor": 5.097182099595024,
+      "r2": 0.881268883047648,
+      "n": 22,
+      "x_min": 2000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 2000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_2_10mhz"
+     }
+    },
+    "2": {
+     "low_0p2_2khz": {
+      "slope": -0.00021796730994306973,
+      "prefactor": 3.195683560580315,
+      "r2": 0.7517843357300937,
+      "n": 31,
+      "x_min": 0.2,
+      "x_max": 2.0,
+      "freq_min_khz": 0.2,
+      "freq_max_khz": 2.0,
+      "band": "low_0p2_2khz"
+     },
+     "low_2_20khz": {
+      "slope": 1.277215346693858e-05,
+      "prefactor": 3.195514439580064,
+      "r2": 0.8969880383008556,
+      "n": 31,
+      "x_min": 2.0,
+      "x_max": 20.0,
+      "freq_min_khz": 2.0,
+      "freq_max_khz": 20.0,
+      "band": "low_2_20khz"
+     },
+     "mid_20_200khz": {
+      "slope": 0.00021314059245785668,
+      "prefactor": 3.1933159764905903,
+      "r2": 0.8247786688585779,
+      "n": 31,
+      "x_min": 20.0,
+      "x_max": 200.0,
+      "freq_min_khz": 20.0,
+      "freq_max_khz": 200.0,
+      "band": "mid_20_200khz"
+     },
+     "mid_200_1000khz": {
+      "slope": 0.00544897572094014,
+      "prefactor": 3.101837626180707,
+      "r2": 0.8698229550598024,
+      "n": 22,
+      "x_min": 200.0,
+      "x_max": 1000.0,
+      "freq_min_khz": 200.0,
+      "freq_max_khz": 1000.0,
+      "band": "mid_200_1000khz"
+     },
+     "high_1_10mhz": {
+      "slope": 0.15117757230317277,
+      "prefactor": 1.0721203771745533,
+      "r2": 0.874199801978672,
+      "n": 32,
+      "x_min": 1000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 1000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_1_10mhz"
+     },
+     "high_2_10mhz": {
+      "slope": 0.2180890349658282,
+      "prefactor": 0.6041507705649908,
+      "r2": 0.9457281741479405,
+      "n": 22,
+      "x_min": 2000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 2000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_2_10mhz"
+     }
+    },
+    "3": {
+     "low_0p2_2khz": {
+      "slope": -0.00022293673415781713,
+      "prefactor": 2.1332187023391884,
+      "r2": 0.750007893757366,
+      "n": 31,
+      "x_min": 0.2,
+      "x_max": 2.0,
+      "freq_min_khz": 0.2,
+      "freq_max_khz": 2.0,
+      "band": "low_0p2_2khz"
+     },
+     "low_2_20khz": {
+      "slope": 2.1218185688131804e-05,
+      "prefactor": 2.1330869339580083,
+      "r2": 0.8823328428503826,
+      "n": 31,
+      "x_min": 2.0,
+      "x_max": 20.0,
+      "freq_min_khz": 2.0,
+      "freq_max_khz": 20.0,
+      "band": "low_2_20khz"
+     },
+     "mid_20_200khz": {
+      "slope": 0.000772600840704194,
+      "prefactor": 2.1275201415197733,
+      "r2": 0.7833364354066498,
+      "n": 31,
+      "x_min": 20.0,
+      "x_max": 200.0,
+      "freq_min_khz": 20.0,
+      "freq_max_khz": 200.0,
+      "band": "mid_20_200khz"
+     },
+     "mid_200_1000khz": {
+      "slope": 0.02380090911836515,
+      "prefactor": 1.8722191576743483,
+      "r2": 0.8728693896808605,
+      "n": 22,
+      "x_min": 200.0,
+      "x_max": 1000.0,
+      "freq_min_khz": 200.0,
+      "freq_max_khz": 1000.0,
+      "band": "mid_200_1000khz"
+     },
+     "high_1_10mhz": {
+      "slope": 0.33728610803318076,
+      "prefactor": 0.19661501561045325,
+      "r2": 0.9407642197179881,
+      "n": 32,
+      "x_min": 1000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 1000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_1_10mhz"
+     },
+     "high_2_10mhz": {
+      "slope": 0.440464325073774,
+      "prefactor": 0.08123043136730979,
+      "r2": 0.9812963862895789,
+      "n": 22,
+      "x_min": 2000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 2000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_2_10mhz"
+     }
+    },
+    "4": {
+     "low_0p2_2khz": {
+      "slope": -0.00022791708057206856,
+      "prefactor": 1.600953492395214,
+      "r2": 0.7481190485940026,
+      "n": 31,
+      "x_min": 0.2,
+      "x_max": 2.0,
+      "freq_min_khz": 0.2,
+      "freq_max_khz": 2.0,
+      "band": "low_0p2_2khz"
+     },
+     "low_2_20khz": {
+      "slope": 3.821297275403005e-05,
+      "prefactor": 1.6008230929827791,
+      "r2": 0.8392741961471385,
+      "n": 31,
+      "x_min": 2.0,
+      "x_max": 20.0,
+      "freq_min_khz": 2.0,
+      "freq_max_khz": 20.0,
+      "band": "low_2_20khz"
+     },
+     "mid_20_200khz": {
+      "slope": 0.0021931463068560852,
+      "prefactor": 1.5888238759160254,
+      "r2": 0.7696209129341796,
+      "n": 31,
+      "x_min": 20.0,
+      "x_max": 200.0,
+      "freq_min_khz": 20.0,
+      "freq_max_khz": 200.0,
+      "band": "mid_20_200khz"
+     },
+     "mid_200_1000khz": {
+      "slope": 0.06346075363437985,
+      "prefactor": 1.1320494894059476,
+      "r2": 0.8936966977270147,
+      "n": 22,
+      "x_min": 200.0,
+      "x_max": 1000.0,
+      "freq_min_khz": 200.0,
+      "freq_max_khz": 1000.0,
+      "band": "mid_200_1000khz"
+     },
+     "high_1_10mhz": {
+      "slope": 0.46625713746317404,
+      "prefactor": 0.0656228305985283,
+      "r2": 0.9817953560599412,
+      "n": 32,
+      "x_min": 1000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 1000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_1_10mhz"
+     },
+     "high_2_10mhz": {
+      "slope": 0.5445495483431299,
+      "prefactor": 0.03358229970516364,
+      "r2": 0.9983312709260795,
+      "n": 22,
+      "x_min": 2000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 2000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_2_10mhz"
+     }
+    },
+    "5": {
+     "low_0p2_2khz": {
+      "slope": -0.0002328032714938858,
+      "prefactor": 1.2812634213702094,
+      "r2": 0.7460219008314624,
+      "n": 31,
+      "x_min": 0.2,
+      "x_max": 2.0,
+      "freq_min_khz": 0.2,
+      "freq_max_khz": 2.0,
+      "band": "low_0p2_2khz"
+     },
+     "low_2_20khz": {
+      "slope": 7.075712006051936e-05,
+      "prefactor": 1.2811095800754537,
+      "r2": 0.8054210140914504,
+      "n": 31,
+      "x_min": 2.0,
+      "x_max": 20.0,
+      "freq_min_khz": 2.0,
+      "freq_max_khz": 20.0,
+      "band": "low_2_20khz"
+     },
+     "mid_20_200khz": {
+      "slope": 0.005078559870007219,
+      "prefactor": 1.2588798098250573,
+      "r2": 0.7670693773139259,
+      "n": 31,
+      "x_min": 20.0,
+      "x_max": 200.0,
+      "freq_min_khz": 20.0,
+      "freq_max_khz": 200.0,
+      "band": "mid_20_200khz"
+     },
+     "mid_200_1000khz": {
+      "slope": 0.1226643083712673,
+      "prefactor": 0.6592319634769899,
+      "r2": 0.9192985655598042,
+      "n": 22,
+      "x_min": 200.0,
+      "x_max": 1000.0,
+      "freq_min_khz": 200.0,
+      "freq_max_khz": 1000.0,
+      "band": "mid_200_1000khz"
+     },
+     "high_1_10mhz": {
+      "slope": 0.5221831451432113,
+      "prefactor": 0.04129570681105837,
+      "r2": 0.9969212629694949,
+      "n": 32,
+      "x_min": 1000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 1000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_1_10mhz"
+     },
+     "high_2_10mhz": {
+      "slope": 0.5470082582834299,
+      "prefactor": 0.03342855850305188,
+      "r2": 0.998966569993293,
+      "n": 22,
+      "x_min": 2000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 2000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_2_10mhz"
+     }
+    },
+    "6": {
+     "low_0p2_2khz": {
+      "slope": -0.00023750868715924345,
+      "prefactor": 1.0679988440141408,
+      "r2": 0.7434988510479335,
+      "n": 31,
+      "x_min": 0.2,
+      "x_max": 2.0,
+      "freq_min_khz": 0.2,
+      "freq_max_khz": 2.0,
+      "band": "low_0p2_2khz"
+     },
+     "low_2_20khz": {
+      "slope": 0.0001274887689789744,
+      "prefactor": 1.0677983352142058,
+      "r2": 0.7853797483495714,
+      "n": 31,
+      "x_min": 2.0,
+      "x_max": 20.0,
+      "freq_min_khz": 2.0,
+      "freq_max_khz": 20.0,
+      "band": "low_2_20khz"
+     },
+     "mid_20_200khz": {
+      "slope": 0.01009143494180307,
+      "prefactor": 1.0312569113069512,
+      "r2": 0.7703701949563421,
+      "n": 31,
+      "x_min": 20.0,
+      "x_max": 200.0,
+      "freq_min_khz": 20.0,
+      "freq_max_khz": 200.0,
+      "band": "mid_20_200khz"
+     },
+     "mid_200_1000khz": {
+      "slope": 0.19386823210600335,
+      "prefactor": 0.37769351991968814,
+      "r2": 0.9398748024124147,
+      "n": 22,
+      "x_min": 200.0,
+      "x_max": 1000.0,
+      "freq_min_khz": 200.0,
+      "freq_max_khz": 1000.0,
+      "band": "mid_200_1000khz"
+     },
+     "high_1_10mhz": {
+      "slope": 0.5351145113609156,
+      "prefactor": 0.03732227771413571,
+      "r2": 0.9991308201135777,
+      "n": 32,
+      "x_min": 1000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 1000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_1_10mhz"
+     },
+     "high_2_10mhz": {
+      "slope": 0.5221551419157067,
+      "prefactor": 0.041744241766811255,
+      "r2": 0.9987646556899464,
+      "n": 22,
+      "x_min": 2000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 2000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_2_10mhz"
+     }
+    }
+   },
+   "INT": {
+    "1": {
+     "low_0p2_2khz": {
+      "slope": -0.00018757059178891913,
+      "prefactor": 6.94992948173758,
+      "r2": 0.752109063415455,
+      "n": 31,
+      "x_min": 0.2,
+      "x_max": 2.0,
+      "freq_min_khz": 0.2,
+      "freq_max_khz": 2.0,
+      "band": "low_0p2_2khz"
+     },
+     "low_2_20khz": {
+      "slope": 1.914359601258127e-05,
+      "prefactor": 6.9495438083639485,
+      "r2": 0.8799626750397619,
+      "n": 31,
+      "x_min": 2.0,
+      "x_max": 20.0,
+      "freq_min_khz": 2.0,
+      "freq_max_khz": 20.0,
+      "band": "low_2_20khz"
+     },
+     "mid_20_200khz": {
+      "slope": 0.0001302578052503401,
+      "prefactor": 6.946982934918076,
+      "r2": 0.8935969307087164,
+      "n": 31,
+      "x_min": 20.0,
+      "x_max": 200.0,
+      "freq_min_khz": 20.0,
+      "freq_max_khz": 200.0,
+      "band": "mid_20_200khz"
+     },
+     "mid_200_1000khz": {
+      "slope": 0.0024091434193629574,
+      "prefactor": 6.859653568304733,
+      "r2": 0.8711381603477799,
+      "n": 22,
+      "x_min": 200.0,
+      "x_max": 1000.0,
+      "freq_min_khz": 200.0,
+      "freq_max_khz": 1000.0,
+      "band": "mid_200_1000khz"
+     },
+     "high_1_10mhz": {
+      "slope": 0.10217820817256743,
+      "prefactor": 3.2944356397135057,
+      "r2": 0.8056204917661802,
+      "n": 32,
+      "x_min": 1000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 1000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_1_10mhz"
+     },
+     "high_2_10mhz": {
+      "slope": 0.15780273126331387,
+      "prefactor": 2.0446759633132383,
+      "r2": 0.9001394299197489,
+      "n": 22,
+      "x_min": 2000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 2000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_2_10mhz"
+     }
+    },
+    "2": {
+     "low_0p2_2khz": {
+      "slope": -0.00019046050269330028,
+      "prefactor": 3.4897181959244916,
+      "r2": 0.7478392757880191,
+      "n": 31,
+      "x_min": 0.2,
+      "x_max": 2.0,
+      "freq_min_khz": 0.2,
+      "freq_max_khz": 2.0,
+      "band": "low_0p2_2khz"
+     },
+     "low_2_20khz": {
+      "slope": 3.7813127415415924e-05,
+      "prefactor": 3.489468762579126,
+      "r2": 0.9242456023391312,
+      "n": 31,
+      "x_min": 2.0,
+      "x_max": 20.0,
+      "freq_min_khz": 2.0,
+      "freq_max_khz": 20.0,
+      "band": "low_2_20khz"
+     },
+     "mid_20_200khz": {
+      "slope": 0.0009798050468401728,
+      "prefactor": 3.4780481717054896,
+      "r2": 0.7822738418335702,
+      "n": 31,
+      "x_min": 20.0,
+      "x_max": 200.0,
+      "freq_min_khz": 20.0,
+      "freq_max_khz": 200.0,
+      "band": "mid_20_200khz"
+     },
+     "mid_200_1000khz": {
+      "slope": 0.032441940194043804,
+      "prefactor": 2.9199453176431347,
+      "r2": 0.8642113146667133,
+      "n": 22,
+      "x_min": 200.0,
+      "x_max": 1000.0,
+      "freq_min_khz": 200.0,
+      "freq_max_khz": 1000.0,
+      "band": "mid_200_1000khz"
+     },
+     "high_1_10mhz": {
+      "slope": 0.45220306599065013,
+      "prefactor": 0.1461097249518761,
+      "r2": 0.9706524101279198,
+      "n": 32,
+      "x_min": 1000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 1000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_1_10mhz"
+     },
+     "high_2_10mhz": {
+      "slope": 0.5493908380729751,
+      "prefactor": 0.06360770365441018,
+      "r2": 0.9975963511448944,
+      "n": 22,
+      "x_min": 2000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 2000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_2_10mhz"
+     }
+    },
+    "3": {
+     "low_0p2_2khz": {
+      "slope": -0.00019317128193704493,
+      "prefactor": 2.329776420678552,
+      "r2": 0.7422158205154805,
+      "n": 31,
+      "x_min": 0.2,
+      "x_max": 2.0,
+      "freq_min_khz": 0.2,
+      "freq_max_khz": 2.0,
+      "band": "low_0p2_2khz"
+     },
+     "low_2_20khz": {
+      "slope": 7.866174631350162e-05,
+      "prefactor": 2.329507375740077,
+      "r2": 0.8666199735127673,
+      "n": 31,
+      "x_min": 2.0,
+      "x_max": 20.0,
+      "freq_min_khz": 2.0,
+      "freq_max_khz": 20.0,
+      "band": "low_2_20khz"
+     },
+     "mid_20_200khz": {
+      "slope": 0.004480587722619644,
+      "prefactor": 2.2939128146874883,
+      "r2": 0.7637119535458272,
+      "n": 31,
+      "x_min": 20.0,
+      "x_max": 200.0,
+      "freq_min_khz": 20.0,
+      "freq_max_khz": 200.0,
+      "band": "mid_20_200khz"
+     },
+     "mid_200_1000khz": {
+      "slope": 0.13668046794052274,
+      "prefactor": 1.1033918225424189,
+      "r2": 0.8915839811674273,
+      "n": 22,
+      "x_min": 200.0,
+      "x_max": 1000.0,
+      "freq_min_khz": 200.0,
+      "freq_max_khz": 1000.0,
+      "band": "mid_200_1000khz"
+     },
+     "high_1_10mhz": {
+      "slope": 0.5397777767699773,
+      "prefactor": 0.07121983127466504,
+      "r2": 0.9986206303131191,
+      "n": 32,
+      "x_min": 1000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 1000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_1_10mhz"
+     },
+     "high_2_10mhz": {
+      "slope": 0.5227498915487779,
+      "prefactor": 0.08250215541446584,
+      "r2": 0.9980264052106582,
+      "n": 22,
+      "x_min": 2000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 2000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_2_10mhz"
+     }
+    },
+    "4": {
+     "low_0p2_2khz": {
+      "slope": -0.00019531175755245194,
+      "prefactor": 1.74857471838281,
+      "r2": 0.7348731170500247,
+      "n": 31,
+      "x_min": 0.2,
+      "x_max": 2.0,
+      "freq_min_khz": 0.2,
+      "freq_max_khz": 2.0,
+      "band": "low_0p2_2khz"
+     },
+     "low_2_20khz": {
+      "slope": 0.00017709049583742795,
+      "prefactor": 1.7481733277583777,
+      "r2": 0.8112904081146936,
+      "n": 31,
+      "x_min": 2.0,
+      "x_max": 20.0,
+      "freq_min_khz": 2.0,
+      "freq_max_khz": 20.0,
+      "band": "low_2_20khz"
+     },
+     "mid_20_200khz": {
+      "slope": 0.013599516024594981,
+      "prefactor": 1.6679587218062024,
+      "r2": 0.7636991950791479,
+      "n": 31,
+      "x_min": 20.0,
+      "x_max": 200.0,
+      "freq_min_khz": 20.0,
+      "freq_max_khz": 200.0,
+      "band": "mid_20_200khz"
+     },
+     "mid_200_1000khz": {
+      "slope": 0.3048364976671726,
+      "prefactor": 0.33797603315645847,
+      "r2": 0.9368864664387815,
+      "n": 22,
+      "x_min": 200.0,
+      "x_max": 1000.0,
+      "freq_min_khz": 200.0,
+      "freq_max_khz": 1000.0,
+      "band": "mid_200_1000khz"
+     },
+     "high_1_10mhz": {
+      "slope": 0.5187449301654656,
+      "prefactor": 0.08588786134865573,
+      "r2": 0.9982145863866284,
+      "n": 32,
+      "x_min": 1000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 1000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_1_10mhz"
+     },
+     "high_2_10mhz": {
+      "slope": 0.4919892199179552,
+      "prefactor": 0.10797237949854027,
+      "r2": 0.9999139728580123,
+      "n": 22,
+      "x_min": 2000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 2000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_2_10mhz"
+     }
+    },
+    "5": {
+     "low_0p2_2khz": {
+      "slope": -0.00019655430640407804,
+      "prefactor": 1.3994602299557015,
+      "r2": 0.7245059072306004,
+      "n": 31,
+      "x_min": 0.2,
+      "x_max": 2.0,
+      "freq_min_khz": 0.2,
+      "freq_max_khz": 2.0,
+      "band": "low_0p2_2khz"
+     },
+     "low_2_20khz": {
+      "slope": 0.0003789674077389867,
+      "prefactor": 1.3988055467559724,
+      "r2": 0.7828966569849455,
+      "n": 31,
+      "x_min": 2.0,
+      "x_max": 20.0,
+      "freq_min_khz": 2.0,
+      "freq_max_khz": 20.0,
+      "band": "low_2_20khz"
+     },
+     "mid_20_200khz": {
+      "slope": 0.03175632289629648,
+      "prefactor": 1.2535004445295752,
+      "r2": 0.7712843267210546,
+      "n": 31,
+      "x_min": 20.0,
+      "x_max": 200.0,
+      "freq_min_khz": 20.0,
+      "freq_max_khz": 200.0,
+      "band": "mid_20_200khz"
+     },
+     "mid_200_1000khz": {
+      "slope": 0.45735960564347516,
+      "prefactor": 0.12626188565610041,
+      "r2": 0.9756822491526391,
+      "n": 22,
+      "x_min": 200.0,
+      "x_max": 1000.0,
+      "freq_min_khz": 200.0,
+      "freq_max_khz": 1000.0,
+      "band": "mid_200_1000khz"
+     },
+     "high_1_10mhz": {
+      "slope": 0.49915934900142644,
+      "prefactor": 0.10156576569975215,
+      "r2": 0.9996793602114847,
+      "n": 32,
+      "x_min": 1000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 1000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_1_10mhz"
+     },
+     "high_2_10mhz": {
+      "slope": 0.49119228805194415,
+      "prefactor": 0.10869345735387786,
+      "r2": 0.9999961703057378,
+      "n": 22,
+      "x_min": 2000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 2000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_2_10mhz"
+     }
+    },
+    "6": {
+     "low_0p2_2khz": {
+      "slope": -0.00019628368808107392,
+      "prefactor": 1.1665544591500594,
+      "r2": 0.7090164672667433,
+      "n": 31,
+      "x_min": 0.2,
+      "x_max": 2.0,
+      "freq_min_khz": 0.2,
+      "freq_max_khz": 2.0,
+      "band": "low_0p2_2khz"
+     },
+     "low_2_20khz": {
+      "slope": 0.0007422742161163254,
+      "prefactor": 1.1655059987479075,
+      "r2": 0.7697573803542788,
+      "n": 31,
+      "x_min": 2.0,
+      "x_max": 20.0,
+      "freq_min_khz": 2.0,
+      "freq_max_khz": 20.0,
+      "band": "low_2_20khz"
+     },
+     "mid_20_200khz": {
+      "slope": 0.0616523889445657,
+      "prefactor": 0.942485453914029,
+      "r2": 0.7855167089064,
+      "n": 31,
+      "x_min": 20.0,
+      "x_max": 200.0,
+      "freq_min_khz": 20.0,
+      "freq_max_khz": 200.0,
+      "band": "mid_20_200khz"
+     },
+     "mid_200_1000khz": {
+      "slope": 0.5429882149033173,
+      "prefactor": 0.07440828426638141,
+      "r2": 0.9949011400797227,
+      "n": 22,
+      "x_min": 200.0,
+      "x_max": 1000.0,
+      "freq_min_khz": 200.0,
+      "freq_max_khz": 1000.0,
+      "band": "mid_200_1000khz"
+     },
+     "high_1_10mhz": {
+      "slope": 0.4934995029967618,
+      "prefactor": 0.1065451607691372,
+      "r2": 0.9999882155486546,
+      "n": 32,
+      "x_min": 1000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 1000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_1_10mhz"
+     },
+     "high_2_10mhz": {
+      "slope": 0.4926697936013998,
+      "prefactor": 0.10729757705211965,
+      "r2": 0.9999905638620054,
+      "n": 22,
+      "x_min": 2000.0,
+      "x_max": 10000.0,
+      "freq_min_khz": 2000.0,
+      "freq_max_khz": 10000.0,
+      "band": "high_2_10mhz"
+     }
+    }
+   }
+  }
+ },
+ "copper_thickness_trends": {
+  "oz_role": "ordinal thickness proxy only; 1 oz is NOT converted to micrometres",
+  "selected_frequency_thickness_fits": [
+   {
+    "table": "FBW",
+    "freq_khz": 0.2,
+    "exponent": -0.9963961091772123,
+    "prefactor": 6.374689569807492,
+    "r2": 0.9999992121824697,
+    "n_oz": 6,
+    "p_1oz_w": 6.37035753132554,
+    "p_6oz_w": 1.06870351073321,
+    "p_1oz_over_p_6oz": 5.9608277387944595,
+    "argmin_oz": 6,
+    "argmax_oz": 1
+   },
+   {
+    "table": "FBW",
+    "freq_khz": 2.0,
+    "exponent": -0.9964357737035727,
+    "prefactor": 6.3707613591506105,
+    "r2": 0.999999194404675,
+    "n_oz": 6,
+    "p_1oz_w": 6.36638609842879,
+    "p_6oz_w": 1.06796007266843,
+    "p_1oz_over_p_6oz": 5.961258535182489,
+    "argmin_oz": 6,
+    "argmax_oz": 1
+   },
+   {
+    "table": "FBW",
+    "freq_khz": 20.0,
+    "exponent": -0.9962744709666895,
+    "prefactor": 6.370436675255396,
+    "r2": 0.9999993585811241,
+    "n_oz": 6,
+    "p_1oz_w": 6.36647729365387,
+    "p_6oz_w": 1.0683459655228,
+    "p_1oz_over_p_6oz": 5.9591906546288165,
+    "argmin_oz": 6,
+    "argmax_oz": 1
+   },
+   {
+    "table": "FBW",
+    "freq_khz": 100.237446725454,
+    "exponent": -0.9928633812177495,
+    "prefactor": 6.361213966923099,
+    "r2": 0.9999951778177117,
+    "n_oz": 6,
+    "p_1oz_w": 6.36683589242501,
+    "p_6oz_w": 1.07640391382358,
+    "p_1oz_over_p_6oz": 5.914913361666316,
+    "argmin_oz": 6,
+    "argmax_oz": 1
+   },
+   {
+    "table": "FBW",
+    "freq_khz": 200.0,
+    "exponent": -0.9830534165717945,
+    "prefactor": 6.334181412718894,
+    "r2": 0.9998976312048369,
+    "n_oz": 6,
+    "p_1oz_w": 6.36731855725785,
+    "p_6oz_w": 1.09963294890106,
+    "p_1oz_over_p_6oz": 5.790403573866313,
+    "argmin_oz": 6,
+    "argmax_oz": 1
+   },
+   {
+    "table": "FBW",
+    "freq_khz": 1000.0,
+    "exponent": -0.8207589938329086,
+    "prefactor": 5.948978348478049,
+    "r2": 0.9820499771095937,
+    "n_oz": 6,
+    "p_1oz_w": 6.37397947341472,
+    "p_6oz_w": 1.5162791097006,
+    "p_1oz_over_p_6oz": 4.203698008260041,
+    "argmin_oz": 6,
+    "argmax_oz": 1
+   },
+   {
+    "table": "FBW",
+    "freq_khz": 2000.0,
+    "exponent": -0.6226039413405906,
+    "prefactor": 5.610231362781627,
+    "r2": 0.9123415193671338,
+    "n_oz": 6,
+    "p_1oz_w": 6.38863578413333,
+    "p_6oz_w": 2.1676993993483,
+    "p_1oz_over_p_6oz": 2.9471963622142523,
+    "argmin_oz": 5,
+    "argmax_oz": 1
+   },
+   {
+    "table": "FBW",
+    "freq_khz": 10000.0,
+    "exponent": -0.1298301527146653,
+    "prefactor": 6.030163445004728,
+    "r2": 0.4703103548350932,
+    "n_oz": 6,
+    "p_1oz_w": 6.7212318436813,
+    "p_6oz_w": 5.05740841247461,
+    "p_1oz_over_p_6oz": 1.3289873578536195,
+    "argmin_oz": 2,
+    "argmax_oz": 1
+   },
+   {
+    "table": "INT",
+    "freq_khz": 0.2,
+    "exponent": -0.9960779488782526,
+    "prefactor": 6.958703357787129,
+    "r2": 0.9999990529241161,
+    "n_oz": 6,
+    "p_1oz_w": 6.95352162782942,
+    "p_6oz_w": 1.16721068785488,
+    "p_1oz_over_p_6oz": 5.957383444293782,
+    "argmin_oz": 6,
+    "argmax_oz": 1
+   },
+   {
+    "table": "INT",
+    "freq_khz": 2.0,
+    "exponent": -0.9960945764871786,
+    "prefactor": 6.954890792195803,
+    "r2": 0.999999051352897,
+    "n_oz": 6,
+    "p_1oz_w": 6.94970529119194,
+    "p_6oz_w": 1.16653821976383,
+    "p_1oz_over_p_6oz": 5.957546159609698,
+    "argmin_oz": 6,
+    "argmax_oz": 1
+   },
+   {
+    "table": "INT",
+    "freq_khz": 20.0,
+    "exponent": -0.9951345448015785,
+    "prefactor": 6.952283509499742,
+    "r2": 0.9999996975641138,
+    "n_oz": 6,
+    "p_1oz_w": 6.95000624658414,
+    "p_6oz_w": 1.1690439316806,
+    "p_1oz_over_p_6oz": 5.9450342782181975,
+    "argmin_oz": 6,
+    "argmax_oz": 1
+   },
+   {
+    "table": "INT",
+    "freq_khz": 100.237446725454,
+    "exponent": -0.9734146981880222,
+    "prefactor": 6.886021403960008,
+    "r2": 0.9996711209390051,
+    "n_oz": 6,
+    "p_1oz_w": 6.95095715529245,
+    "p_6oz_w": 1.22606879169004,
+    "p_1oz_over_p_6oz": 5.669304367262378,
+    "argmin_oz": 6,
+    "argmax_oz": 1
+   },
+   {
+    "table": "INT",
+    "freq_khz": 200.0,
+    "exponent": -0.9150698038191178,
+    "prefactor": 6.71427832812112,
+    "r2": 0.9953890160803761,
+    "n_oz": 6,
+    "p_1oz_w": 6.9523693607855,
+    "p_6oz_w": 1.38817812823977,
+    "p_1oz_over_p_6oz": 5.008268909697637,
+    "argmin_oz": 6,
+    "argmax_oz": 1
+   },
+   {
+    "table": "INT",
+    "freq_khz": 1000.0,
+    "exponent": -0.42905275441015933,
+    "prefactor": 5.832853606443077,
+    "r2": 0.7502761453168928,
+    "n_oz": 6,
+    "p_1oz_w": 6.98256557604696,
+    "p_6oz_w": 3.210497480997,
+    "p_1oz_over_p_6oz": 2.1749170081512,
+    "argmin_oz": 3,
+    "argmax_oz": 1
+   },
+   {
+    "table": "INT",
+    "freq_khz": 2000.0,
+    "exponent": -0.21167294239462664,
+    "prefactor": 6.042627765665749,
+    "r2": 0.531488846785045,
+    "n_oz": 6,
+    "p_1oz_w": 7.06771183235391,
+    "p_6oz_w": 4.53572470123575,
+    "p_1oz_over_p_6oz": 1.5582321013504912,
+    "argmin_oz": 3,
+    "argmax_oz": 1
+   },
+   {
+    "table": "INT",
+    "freq_khz": 10000.0,
+    "exponent": 0.03819209348266209,
+    "prefactor": 9.480260887097739,
+    "r2": 0.6338701875841086,
+    "n_oz": 6,
+    "p_1oz_w": 9.26493603892496,
+    "p_6oz_w": 10.0108377081861,
+    "p_1oz_over_p_6oz": 0.9254905842044369,
+    "argmin_oz": 1,
+    "argmax_oz": 2
+   }
+  ],
+  "p_times_oz_at_first_frequency": {
+   "FBW": {
+    "frequency_khz": 0.2,
+    "values_w_oz_by_oz": {
+     "1": 6.37035753132554,
+     "2": 6.39520721999252,
+     "3": 6.403595401184099,
+     "4": 6.4078510542518,
+     "5": 6.4104504959593,
+     "6": 6.41222106439926
+    },
+    "drift_first_to_last_pct": 0.6571614366675638
+   },
+   "INT": {
+    "frequency_khz": 0.2,
+    "values_w_oz_by_oz": {
+     "1": 6.95352162782942,
+     "2": 6.98311386374328,
+     "3": 6.99308385424809,
+     "4": 6.99812355747956,
+     "5": 7.00118837636065,
+     "6": 7.00326412712928
+    },
+    "drift_first_to_last_pct": 0.7153569365597523
+   }
+  },
+  "normalized_rise_vs_first_frequency": {
+   "FBW": {
+    "100.237446725454": {
+     "freq_khz": 100.237446725454,
+     "by_oz": {
+      "1": 0.9994471834770321,
+      "2": 0.9995768724969786,
+      "3": 1.0000008841575796,
+      "4": 1.0010721740453004,
+      "5": 1.0032752620703311,
+      "6": 1.0072053689475455
+     },
+     "strictly_increasing_with_oz": true
+    },
+    "1000.0": {
+     "freq_khz": 1000.0,
+     "by_oz": {
+      "1": 1.0005685618226872,
+      "2": 1.0098108202675617,
+      "3": 1.044964150046672,
+      "4": 1.122717138788635,
+      "5": 1.2473065156193845,
+      "6": 1.4188024035406417
+     },
+     "strictly_increasing_with_oz": true
+    },
+    "10000.0": {
+     "freq_khz": 10000.0,
+     "by_oz": {
+      "1": 1.055079218180514,
+      "2": 1.485727780971387,
+      "3": 2.3108055493491197,
+      "4": 3.1660680556167033,
+      "5": 3.9510140542877696,
+      "6": 4.732283895095331
+     },
+     "strictly_increasing_with_oz": true
+    }
+   },
+   "INT": {
+    "100.237446725454": {
+     "freq_khz": 100.237446725454,
+     "by_oz": {
+      "1": 0.9996311980210565,
+      "2": 1.0002946320956676,
+      "3": 1.0029358855834793,
+      "4": 1.0099259183778255,
+      "5": 1.024473433814206,
+      "6": 1.0504262893131404
+     },
+     "strictly_increasing_with_oz": true
+    },
+    "1000.0": {
+     "freq_khz": 1000.0,
+     "by_oz": {
+      "1": 1.0041768688978114,
+      "2": 1.062557786681635,
+      "3": 1.2834196781221732,
+      "4": 1.7129670459404278,
+      "5": 2.241777378882664,
+      "6": 2.750572381150234
+     },
+     "strictly_increasing_with_oz": true
+    },
+    "10000.0": {
+     "freq_khz": 10000.0,
+     "by_oz": {
+      "1": 1.3324091783715442,
+      "2": 2.8738967377620277,
+      "3": 4.29459916164335,
+      "4": 5.7198241672190875,
+      "5": 7.149405684720368,
+      "6": 8.576718678428305
+     },
+     "strictly_increasing_with_oz": true
+    }
+   }
+  },
+  "best_oz_transitions": {
+   "FBW": [
+    {
+     "since_freq_khz": 0.2,
+     "best_oz": 6
+    },
+    {
+     "since_freq_khz": 1588.65646944856,
+     "best_oz": 5
+    },
+    {
+     "since_freq_khz": 2517.85082358833,
+     "best_oz": 4
+    },
+    {
+     "since_freq_khz": 3990.52462993776,
+     "best_oz": 3
+    },
+    {
+     "since_freq_khz": 8597.32469416456,
+     "best_oz": 2
+    }
+   ],
+   "INT": [
+    {
+     "since_freq_khz": 0.2,
+     "best_oz": 6
+    },
+    {
+     "since_freq_khz": 399.052462993776,
+     "best_oz": 5
+    },
+    {
+     "since_freq_khz": 632.455532033676,
+     "best_oz": 4
+    },
+    {
+     "since_freq_khz": 1000.0,
+     "best_oz": 3
+    },
+    {
+     "since_freq_khz": 2159.55032465542,
+     "best_oz": 2
+    },
+    {
+     "since_freq_khz": 6829.0977476672,
+     "best_oz": 1
+    }
+   ]
+  },
+  "ten_mhz_endpoint": {
+   "FBW": {
+    "freq_khz": 10000.0,
+    "by_oz": {
+     "1": 6.7212318436813,
+     "2": 4.75076851590584,
+     "3": 4.93248792961424,
+     "4": 5.07192313200411,
+     "5": 5.06555600077024,
+     "6": 5.05740841247461
+    },
+    "argmin_oz": 2,
+    "argmax_oz": 1,
+    "spread_2_6oz_max_over_min_m1_pct": 6.760056084042532,
+    "spread_all_oz_max_over_min_m1_pct": 41.4767278426267,
+    "oz1_over_oz6_m1_pct": 32.89873578536196,
+    "oz1_over_min_all_oz_m1_pct": 41.4767278426267
+   },
+   "INT": {
+    "freq_khz": 10000.0,
+    "by_oz": {
+     "1": 9.26493603892496,
+     "2": 10.0343740762163,
+     "3": 10.0108306859185,
+     "4": 10.0070090623142,
+     "5": 10.0108671955502,
+     "6": 10.0108377081861
+    },
+    "argmin_oz": 1,
+    "argmax_oz": 2,
+    "spread_2_6oz_max_over_min_m1_pct": 0.27345847027515635,
+    "spread_all_oz_max_over_min_m1_pct": 8.30483917059639,
+    "oz1_over_oz6_m1_pct": -7.450941579556314,
+    "oz1_over_min_all_oz_m1_pct": 0.0
+   }
+  }
+ },
+ "cross_winding_ratio_int_over_fbw": {
+  "definition": "R(oz, f) = SolidLoss_INT(oz, f) / SolidLoss_FBW(oz, f), same tabulated oz and frequency",
+  "ratios_by_oz": {
+   "1": [
+    1.0915433856947956,
+    1.0915549477864777,
+    1.0915648667596367,
+    1.091573376037248,
+    1.0915806761005546,
+    1.091586938734131,
+    1.0915923116746036,
+    1.0915969215447003,
+    1.0916008769715853,
+    1.091604271271247,
+    1.0916071844967137,
+    1.0916096853761201,
+    1.09161183289949,
+    1.0916136777318628,
+    1.0916152633883893,
+    1.0916166273194405,
+    1.0916178017022649,
+    1.0916188142392833,
+    1.0916196888000689,
+    1.0916204460548138,
+    1.0916211038267298,
+    1.0916216776410188,
+    1.0916221809970188,
+    1.0916226257438513,
+    1.0916230223072085,
+    1.0916233799803565,
+    1.0916237070888726,
+    1.0916240112107507,
+    1.0916242993298373,
+    1.0916245779758758,
+    1.0916248533696553,
+    1.0916251315327588,
+    1.0916254183918506,
+    1.0916257198621855,
+    1.0916260419287542,
+    1.091626390697011,
+    1.091626772428208,
+    1.0916271935540944,
+    1.0916276606539779,
+    1.0916281804096115,
+    1.0916287595112029,
+    1.0916294045267845,
+    1.0916301217302526,
+    1.0916309168804899,
+    1.0916317949779624,
+    1.0916327599979634,
+    1.0916338146272921,
+    1.0916349600405992,
+    1.0916361957426495,
+    1.0916375195223953,
+    1.0916389275361222,
+    1.0916404145607634,
+    1.0916419743945431,
+    1.091643600413925,
+    1.0916452862208224,
+    1.0916470263383744,
+    1.0916488168723464,
+    1.091650656090061,
+    1.0916525448402086,
+    1.0916544867989493,
+    1.0916564885124045,
+    1.091658559266644,
+    1.0916607107986516,
+    1.0916629569152818,
+    1.0916653130685168,
+    1.091667795943483,
+    1.0916704231307393,
+    1.091673212928729,
+    1.0916761843117886,
+    1.0916793571121992,
+    1.0916827523841055,
+    1.0916863929766527,
+    1.091690304254907,
+    1.091694514947082,
+    1.09169905807724,
+    1.0917039719726782,
+    1.0917093013346448,
+    1.0917150984224726,
+    1.0917214243949116,
+    1.091728350913309,
+    1.0917359620552975,
+    1.0917443566532634,
+    1.0917536511333525,
+    1.0917639828550485,
+    1.0917755140367071,
+    1.0917884362820143,
+    1.0918029757618,
+    1.0918193990369711,
+    1.0918380196838062,
+    1.0918592057520295,
+    1.0918833883159142,
+    1.0919110711485505,
+    1.0919428419094297,
+    1.0919793850290664,
+    1.0920214967228241,
+    1.0920701024471597,
+    1.092126277295445,
+    1.0921912698547265,
+    1.092266530152169,
+    1.0923537423075904,
+    1.092454862677644,
+    1.0925721644913486,
+    1.0927082898884575,
+    1.0928663105258583,
+    1.0930497982770995,
+    1.0932629073068507,
+    1.0935104695444815,
+    1.0937981057299937,
+    1.0941323535887515,
+    1.094520817170384,
+    1.0949723391800747,
+    1.0954797713376072,
+    1.0954972004217545,
+    1.0961073497908582,
+    1.0968166697633,
+    1.0976412811446545,
+    1.0985998932571133,
+    1.0997142043785344,
+    1.101009358326286,
+    1.102514463471987,
+    1.104263179144744,
+    1.1062943750694192,
+    1.1086528674540097,
+    1.1113902337330095,
+    1.1145657039654644,
+    1.118247123625683,
+    1.1225119744209682,
+    1.1274484309773953,
+    1.1331564185733605,
+    1.1397486201537252,
+    1.147351359146351,
+    1.1561052583583291,
+    1.166165541003664,
+    1.177701801165905,
+    1.1908970312173663,
+    1.205945642528226,
+    1.2230501800571534,
+    1.2424163998106024,
+    1.2642463692371948,
+    1.2887292766039942,
+    1.316029739612594,
+    1.346273537744111,
+    1.378458034837025
+   ],
+   "2": [
+    1.091929256320712,
+    1.0919414028649972,
+    1.0919518244219644,
+    1.091960766546901,
+    1.0919684395532332,
+    1.0919750244191,
+    1.0919806760752353,
+    1.0919855278965713,
+    1.091989694183315,
+    1.0919932732059476,
+    1.0919963493351752,
+    1.091998995181703,
+    1.0920012731200648,
+    1.0920032368329515,
+    1.092004932684265,
+    1.0920064006397945,
+    1.0920076752582228,
+    1.0920087865847166,
+    1.0920097606989343,
+    1.0920106205055191,
+    1.0920113860906875,
+    1.0920120752596942,
+    1.0920127039529666,
+    1.0920132865589067,
+    1.0920138362187393,
+    1.0920143651026912,
+    1.092014884611028,
+    1.0920154055937705,
+    1.092015938462932,
+    1.092016493346518,
+    1.0920170801371427,
+    1.0920177085338523,
+    1.092018388036485,
+    1.0920191278777696,
+    1.0920199369253254,
+    1.0920208235287874,
+    1.092021795333586,
+    1.0920228590690768,
+    1.0920240203554887,
+    1.092025283515435,
+    1.0920266514732362,
+    1.092028125758578,
+    1.0920297066292577,
+    1.0920313934025716,
+    1.092033184911879,
+    1.092035080161685,
+    1.092037079093814,
+    1.0920391834360563,
+    1.0920413975535506,
+    1.092043729255753,
+    1.092046190488306,
+    1.092048797895078,
+    1.0920515732088738,
+    1.0920545435305615,
+    1.0920577414997248,
+    1.0920612054165955,
+    1.092064979410009,
+    1.0920691136952776,
+    1.0920736650116418,
+    1.092078697322131,
+    1.09208428282462,
+    1.0920905033606934,
+    1.0920974522132922,
+    1.0921052363853585,
+    1.0921139793094836,
+    1.0921238240765792,
+    1.092134937131885,
+    1.092147512547399,
+    1.0921617769117584,
+    1.0921779949655879,
+    1.0921964761435192,
+    1.0922175821986035,
+    1.0922417361362042,
+    1.0922694326506281,
+    1.0923012503619212,
+    1.092337866016254,
+    1.0923800709970042,
+    1.0924287904253924,
+    1.0924851051919768,
+    1.0925502774628217,
+    1.092625780109475,
+    1.0927133307889974,
+    1.0928149315331188,
+    1.0929329146246207,
+    1.0930699960182406,
+    1.093229337480573,
+    1.0934146188847256,
+    1.093630122339466,
+    1.093880830035225,
+    1.094172537934594,
+    1.0945119878189067,
+    1.094907020447321,
+    1.095366753022357,
+    1.0959017844511327,
+    1.0965244326103578,
+    1.09724900788764,
+    1.0980921280365594,
+    1.099073079645805,
+    1.1002142321758506,
+    1.1015415103760648,
+    1.103084931484186,
+    1.1048792133146172,
+    1.1069644583047533,
+    1.109386918324175,
+    1.1121998423043855,
+    1.1154644059111256,
+    1.1192507178923374,
+    1.1236388908777175,
+    1.128720155384287,
+    1.1345979828898365,
+    1.14138916737951,
+    1.148965638436752,
+    1.1492247933333042,
+    1.1582509908646836,
+    1.1686293468677584,
+    1.1805368013593398,
+    1.1941648169946757,
+    1.2097175643417721,
+    1.2274088266483345,
+    1.2474572974953098,
+    1.270079940125123,
+    1.295483110033279,
+    1.3238512319520537,
+    1.3553329861412704,
+    1.39002521532786,
+    1.4279551052313042,
+    1.4690616304669253,
+    1.5131777065259306,
+    1.560014933213082,
+    1.6091530965100127,
+    1.6600366500441466,
+    1.7119800912446683,
+    1.7641834599021746,
+    1.8157581567442063,
+    1.8657620348969446,
+    1.913241479352287,
+    1.9572772370153735,
+    1.9970301992878707,
+    2.0317833764682254,
+    2.060976792364175,
+    2.0842328581717027,
+    2.1013707711305276,
+    2.1121580735034033
+   ],
+   "3": [
+    1.0920558555206326,
+    1.0920685481261623,
+    1.0920794404170673,
+    1.0920887885495478,
+    1.0920968126666988,
+    1.092103701938918,
+    1.0921096184756616,
+    1.0921147018208348,
+    1.0921190717958351,
+    1.0921228314062168,
+    1.0921260693127084,
+    1.0921288617583949,
+    1.0921312746562128,
+    1.0921333648226002,
+    1.0921351814809204,
+    1.0921367673534352,
+    1.0921381596711188,
+    1.0921393910094326,
+    1.092140490096348,
+    1.092141482374995,
+    1.09214239065084,
+    1.092143235516381,
+    1.0921440357597925,
+    1.0921448088195143,
+    1.092145570956041,
+    1.0921463376081724,
+    1.0921471235124545,
+    1.0921479429014396,
+    1.092148809558738,
+    1.0921497368625825,
+    1.0921507377755568,
+    1.0921518247791615,
+    1.0921530097949703,
+    1.0921543040597548,
+    1.0921557180526646,
+    1.0921572614325405,
+    1.092158943082589,
+    1.0921607712780792,
+    1.092162754010127,
+    1.0921648995026927,
+    1.092167216951694,
+    1.092169717409072,
+    1.092172414877396,
+    1.0921753274711623,
+    1.0921784786619073,
+    1.0921818984914216,
+    1.0921856247708783,
+    1.0921897041966453,
+    1.0921941934208619,
+    1.0921991601113692,
+    1.092204684035614,
+    1.092210858295367,
+    1.092217790754571,
+    1.092225605815594,
+    1.0922344466182095,
+    1.092244477805547,
+    1.0922558889599738,
+    1.092268898810195,
+    1.0922837603403401,
+    1.0923007668940707,
+    1.0923202593709775,
+    1.092342634657162,
+    1.092368355423698,
+    1.0923979614979817,
+    1.0924320830326366,
+    1.0924714557769293,
+    1.09251693885882,
+    1.0925695354304072,
+    1.0926304167253726,
+    1.0927009500620897,
+    1.0927827313858782,
+    1.0928776230407278,
+    1.0929877976342852,
+    1.0931157888447258,
+    1.093264550366467,
+    1.0934375242445482,
+    1.0936387201932993,
+    1.0938728076414381,
+    1.0941452225964745,
+    1.0944622916846944,
+    1.094831376057778,
+    1.0952610381798613,
+    1.0957612349740904,
+    1.0963435411533806,
+    1.0970214070019886,
+    1.097810455482238,
+    1.0987288238100004,
+    1.0997975551457262,
+    1.1010410465087688,
+    1.1024875589993774,
+    1.1041697966848558,
+    1.1061255598248256,
+    1.1083984776326905,
+    1.1110388239561124,
+    1.1141044166438194,
+    1.1176615978392557,
+    1.1217862862444512,
+    1.126565084758215,
+    1.1320964156473117,
+    1.1384916406727872,
+    1.1458761042508838,
+    1.154390013870106,
+    1.1641890404999582,
+    1.1754444874681413,
+    1.1883428336087458,
+    1.2030844135120384,
+    1.2198809541751696,
+    1.2389516516441752,
+    1.2605174540287016,
+    1.2847932298070333,
+    1.311977561658209,
+    1.3412574723459418,
+    1.3422400360771813,
+    1.3757061084052946,
+    1.4124399338397777,
+    1.4524259461801836,
+    1.4955504256133048,
+    1.5415847551440431,
+    1.5901724344254125,
+    1.6408220974235113,
+    1.6929086459346092,
+    1.7456841005144492,
+    1.7982988850594284,
+    1.8498330826929732,
+    1.8993359355511394,
+    1.945870729446289,
+    1.988561449689765,
+    2.0266373498722134,
+    2.059471852662002,
+    2.0866129216521885,
+    2.1078029680928787,
+    2.1229873529054175,
+    2.132311420076432,
+    2.1361067316790288,
+    2.1348677751354868,
+    2.129220902880688,
+    2.119887695969143,
+    2.1076452697411083,
+    2.093286194097036,
+    2.0775806468998725,
+    2.061243027406099,
+    2.044904729919635,
+    2.0295702348939
+   ],
+   "4": [
+    1.0921170761040233,
+    1.0921303591558646,
+    1.092141760737575,
+    1.09215154906988,
+    1.0921599552693966,
+    1.09216717689061,
+    1.0921733839541554,
+    1.0921787230537319,
+    1.0921833198294528,
+    1.092187282510724,
+    1.092190704639845,
+    1.092193666746159,
+    1.0921962385924158,
+    1.0921984808317828,
+    1.0922004459933798,
+    1.0922021801347992,
+    1.0922037236903963,
+    1.0922051126518493,
+    1.0922063788744791,
+    1.0922075512774736,
+    1.0922086561228161,
+    1.0922097177181127,
+    1.0922107587003913,
+    1.0922118005638422,
+    1.092212863850548,
+    1.092213968496887,
+    1.0922151339666222,
+    1.0922163793922706,
+    1.0922177236894526,
+    1.0922191856501136,
+    1.0922207839065623,
+    1.0922225371150922,
+    1.092224463976781,
+    1.0922265835237166,
+    1.0922289154437397,
+    1.0922314806521214,
+    1.092234302028855,
+    1.0922374054500232,
+    1.0922408210475878,
+    1.0922445846978608,
+    1.0922487397341993,
+    1.0922533387543765,
+    1.0922584456263744,
+    1.092264137513082,
+    1.0922705069967793,
+    1.0922776643101235,
+    1.0922857397324317,
+    1.0922948862161073,
+    1.092305282364723,
+    1.0923171359328168,
+    1.0923306879393606,
+    1.0923462176181036,
+    1.0923640483672838,
+    1.092384554896486,
+    1.0924081717635625,
+    1.092435403573876,
+    1.0924668369865431,
+    1.092503154872819,
+    1.092545152844753,
+    1.0925937585150596,
+    1.0926500538929942,
+    1.0927153013900328,
+    1.092790974002504,
+    1.0928787903844936,
+    1.0929807555692408,
+    1.0930992083149187,
+    1.0932368760832674,
+    1.0933969388654035,
+    1.0935831033049894,
+    1.093799688636954,
+    1.0940517263668563,
+    1.0943450758341862,
+    1.0946865581550629,
+    1.0950841113806935,
+    1.0955469701557201,
+    1.0960858735599321,
+    1.0967133051968647,
+    1.0974437701634634,
+    1.0982941138752023,
+    1.0992838882782472,
+    1.1004357712468338,
+    1.1017760453808703,
+    1.1033351424554687,
+    1.1051482596039446,
+    1.1072560528718802,
+    1.1097054123615302,
+    1.1125503215907564,
+    1.1158527999583006,
+    1.119683923135967,
+    1.1241249088812568,
+    1.129268246738477,
+    1.1352188370565544,
+    1.1420950881513556,
+    1.1500298982745636,
+    1.159171422304873,
+    1.1696834895285004,
+    1.1817455003059165,
+    1.1955515863953567,
+    1.2113087755024912,
+    1.2292338596819727,
+    1.249548639075517,
+    1.2724732074235066,
+    1.2982169800062129,
+    1.3269672568156985,
+    1.3588752809666806,
+    1.394040010727434,
+    1.4324901756001367,
+    1.4741656193445278,
+    1.5188993993346673,
+    1.5664025435788194,
+    1.6162536571003367,
+    1.666279508027711,
+    1.6678956086084924,
+    1.7206412192057652,
+    1.773689173858773,
+    1.8261503317369288,
+    1.87708335891728,
+    1.925537372942822,
+    1.9705983110985723,
+    2.011435209712186,
+    2.0473425967158176,
+    2.0777757065514093,
+    2.102376073060096,
+    2.1209860426329805,
+    2.1336517032607056,
+    2.1406145459619186,
+    2.142292846267181,
+    2.1392543003242386,
+    2.1321819271338396,
+    2.1218356200657476,
+    2.109012001826909,
+    2.094505267967677,
+    2.0790715086549887,
+    2.0633984971735,
+    2.0480822637844485,
+    2.0336109956503674,
+    2.0203561131856724,
+    2.0085698534892855,
+    1.9983884047516371,
+    1.989839601236447,
+    1.982854278305866,
+    1.977280594328771,
+    1.9730206475664882
+   ],
+   "5": [
+    1.0921523192127776,
+    1.0921661863386685,
+    1.0921780942523558,
+    1.0921883221170658,
+    1.0921971111442088,
+    1.092204668543099,
+    1.092211172046585,
+    1.09221677459888,
+    1.0922216086039034,
+    1.0922257878866526,
+    1.092229410692711,
+    1.0922325624573792,
+    1.092235317236864,
+    1.092237739763536,
+    1.0922398866695697,
+    1.092241808105171,
+    1.0922435486538942,
+    1.0922451482991102,
+    1.0922466434753235,
+    1.092248067753283,
+    1.092249452307892,
+    1.092250826815145,
+    1.0922522197066082,
+    1.0922536587553227,
+    1.0922551713998765,
+    1.0922567850869773,
+    1.0922585275199124,
+    1.092260427002273,
+    1.0922625126736758,
+    1.092264814845701,
+    1.0922673653695987,
+    1.092270198183866,
+    1.0922733500053605,
+    1.092276861269998,
+    1.0922807773490095,
+    1.0922851500984143,
+    1.0922900396976012,
+    1.0922955168713075,
+    1.092301665391388,
+    1.0923085849054093,
+    1.0923163939803189,
+    1.0923252334776214,
+    1.0923352701959923,
+    1.0923467008432615,
+    1.0923597565123582,
+    1.0923747076789572,
+    1.0923918699958048,
+    1.0924116109849586,
+    1.0924343579805627,
+    1.0924606074399128,
+    1.0924909360639647,
+    1.0925260138843156,
+    1.0925666198190234,
+    1.092613659965511,
+    1.092668189131507,
+    1.0927314359937106,
+    1.0928048325274655,
+    1.0928900482054469,
+    1.0929890298140859,
+    1.093104047633492,
+    1.0932377490997554,
+    1.093393221047736,
+    1.093574061961678,
+    1.0937844658273057,
+    1.0940293193714092,
+    1.0943143148780214,
+    1.0946460808868448,
+    1.0950323336020515,
+    1.0954820521445257,
+    1.096005681163756,
+    1.0966153649100792,
+    1.0973252172277632,
+    1.0981516324089446,
+    1.0991136424535146,
+    1.100233326406014,
+    1.1015362781158922,
+    1.103052138508028,
+    1.1048151987334034,
+    1.1068650797897686,
+    1.1092474933775864,
+    1.112015086740655,
+    1.1152283715270435,
+    1.1189567321451153,
+    1.1232795028993878,
+    1.1282870942518104,
+    1.134082136431205,
+    1.1407805927717716,
+    1.148512774146281,
+    1.1574241597572872,
+    1.1676758976059134,
+    1.1794448198813503,
+    1.1929227664735618,
+    1.2083149647815594,
+    1.225837172534503,
+    1.2457112581288685,
+    1.2681588825353542,
+    1.2933929723162907,
+    1.3216067521997696,
+    1.3529602574987882,
+    1.3875644871139554,
+    1.42546369219468,
+    1.466616716272018,
+    1.510878767558957,
+    1.5579854519037677,
+    1.6075412219612077,
+    1.6590144962471745,
+    1.7117414654525966,
+    1.764939979286886,
+    1.8177339177405363,
+    1.8691872239597473,
+    1.9183455141561387,
+    1.9629195653561071,
+    1.964282132292418,
+    2.006144889740379,
+    2.0431996376265436,
+    2.0748672379735287,
+    2.1007512938191137,
+    2.1206549774139716,
+    2.1345862660108503,
+    2.1427517519917725,
+    2.1455398959442955,
+    2.143495168015439,
+    2.137285008417613,
+    2.127661947722819,
+    2.115423510754514,
+    2.101372622004657,
+    2.0862810698292913,
+    2.070858142661171,
+    2.0557258963167717,
+    2.0414017453365814,
+    2.0282883410196795,
+    2.016670144437894,
+    2.0067157670966416,
+    1.998485069501586,
+    1.9919400994245726,
+    1.9869591031415033,
+    1.9833529923678312,
+    1.9808836605330136,
+    1.9792833980136941,
+    1.978274457370126,
+    1.977587489108431,
+    1.9769774548107675,
+    1.976262268945009
+   ],
+   "6": [
+    1.0921744675977407,
+    1.0921889397087778,
+    1.0922013725817972,
+    1.0922120591152398,
+    1.0922212508548323,
+    1.0922291639381563,
+    1.0922359850442451,
+    1.092241874553446,
+    1.0922469713914045,
+    1.0922513953668493,
+    1.0922552509835113,
+    1.0922586285838378,
+    1.0922616076273721,
+    1.0922642577727903,
+    1.0922666409866677,
+    1.0922688126539721,
+    1.0922708227615125,
+    1.0922727172491395,
+    1.0922745387929784,
+    1.092276327714056,
+    1.0922781227220488,
+    1.0922799617643728,
+    1.0922818824278913,
+    1.0922839227010186,
+    1.0922861215640627,
+    1.0922885193726992,
+    1.0922911585755255,
+    1.0922940842364315,
+    1.0922973448212518,
+    1.0923009929768661,
+    1.0923050866958823,
+    1.0923096905797007,
+    1.0923148775892129,
+    1.0923207310845966,
+    1.0923273473689274,
+    1.0923348386775869,
+    1.0923433366505026,
+    1.092352996268623,
+    1.092364000325459,
+    1.092376564382611,
+    1.0923909422916656,
+    1.092407432411974,
+    1.0924263845441289,
+    1.0924482078956668,
+    1.0924733802213753,
+    1.0925024584060687,
+    1.0925360908656285,
+    1.0925750320757313,
+    1.0926201596858878,
+    1.092672494665465,
+    1.0927332249780866,
+    1.0928037334061662,
+    1.0928856301649614,
+    1.092980791020119,
+    1.093091401749982,
+    1.0932200099114917,
+    1.093369585009168,
+    1.0935435883320492,
+    1.0937460540246071,
+    1.0939816830405131,
+    1.0942559521049187,
+    1.094575239960485,
+    1.0949469735883437,
+    1.0953797974679973,
+    1.0958837693316943,
+    1.09647058628561,
+    1.0971538457043335,
+    1.0979493457044702,
+    1.0988754305360495,
+    1.0999533866427278,
+    1.1012078954863656,
+    1.1026675494577916,
+    1.1043654371765783,
+    1.1063398040723493,
+    1.1086347932556435,
+    1.1113012701214326,
+    1.1143977315136349,
+    1.1179912961902712,
+    1.1221587677394353,
+    1.1269877527262828,
+    1.1325778058269027,
+    1.1390415586049139,
+    1.1465057691488245,
+    1.1551122049976739,
+    1.1650182411501278,
+    1.1763970186391457,
+    1.1894369673898941,
+    1.2043404531206503,
+    1.2213212641101365,
+    1.2406006189220116,
+    1.2624013582232814,
+    1.2869399988353034,
+    1.3144163915201637,
+    1.3450008556224515,
+    1.378818880601733,
+    1.4159337954714395,
+    1.4563282085842846,
+    1.4998854797689234,
+    1.5463729481050468,
+    1.5954290073608923,
+    1.6465562900044464,
+    1.6991230772094261,
+    1.7523745292565152,
+    1.8054544260240637,
+    1.8574369227831913,
+    1.9073665492411822,
+    1.954303551469401,
+    1.9973709248600577,
+    2.0357992495063315,
+    2.0689657356087254,
+    2.0964246012945784,
+    2.1173525774096666,
+    2.1179268570288756,
+    2.133428559106833,
+    2.143087491066276,
+    2.147248975430992,
+    2.1464221279332216,
+    2.141248375454552,
+    2.132464489669889,
+    2.1208627190462113,
+    2.107250739247236,
+    2.0924140600857184,
+    2.077083143274523,
+    2.061906874582228,
+    2.0474332821689454,
+    2.0340976354985933,
+    2.0222174484967517,
+    2.011993519702021,
+    2.00351599520706,
+    1.996774498690801,
+    1.991671519197433,
+    1.988038415001771,
+    1.9856534224141835,
+    1.9842609931256592,
+    1.9835915448379704,
+    1.983380449714499,
+    1.9833848855958631,
+    1.9833971105830803,
+    1.9832530131930934,
+    1.9828352175862618,
+    1.9820707684327492,
+    1.9809241420479335,
+    1.9794402373146998
+   ]
+  },
+  "global": {
+   "min_ratio": 1.0915433856947956,
+   "min_oz": 1,
+   "min_freq_khz": 0.2,
+   "max_ratio": 2.147248975430992,
+   "max_oz": 6,
+   "max_freq_khz": 1261.91468896039,
+   "max_over_min_m1_pct": 96.71677769035377
+  },
+  "at_0p2khz": {
+   "frequency_khz": 0.2,
+   "by_oz": {
+    "1": 1.0915433856947956,
+    "2": 1.091929256320712,
+    "3": 1.0920558555206326,
+    "4": 1.0921170761040233,
+    "5": 1.0921523192127776,
+    "6": 1.0921744675977407
+   },
+   "min": 1.0915433856947956,
+   "max": 1.0921744675977407,
+   "range": 0.0006310819029451409,
+   "mean": 1.091995393408447,
+   "range_pct_of_mean": 0.0577916268470093,
+   "max_over_min_m1_pct": 0.05781555833839214,
+   "strictly_increasing_with_oz": true,
+   "numerically_nonconstant": true,
+   "v016_observation_check": {
+    "v016_rounded_4dp_range": [
+     1.0915,
+     1.0922
+    ],
+    "observed_rounded_4dp_range": [
+     1.0915,
+     1.0922
+    ],
+    "matches_v016_rounded_range": true,
+    "finding": "Nonconstant confirmed in the raw data: the ratio increases monotonically with oz at 0.2 kHz by 0.0578% of its mean (absolute range 0.000631082), so it is numerically nonzero but tiny."
+   }
+  },
+  "selected_freqs": [
+   {
+    "freq_khz": 0.2,
+    "by_oz": {
+     "1": 1.0915433856947956,
+     "2": 1.091929256320712,
+     "3": 1.0920558555206326,
+     "4": 1.0921170761040233,
+     "5": 1.0921523192127776,
+     "6": 1.0921744675977407
+    },
+    "min": 1.0915433856947956,
+    "max": 1.0921744675977407,
+    "oz_at_min": 1,
+    "oz_at_max": 6,
+    "max_over_min_m1_pct": 0.05781555833839214,
+    "strictly_increasing_with_oz": true
+   },
+   {
+    "freq_khz": 100.237446725454,
+    "by_oz": {
+     "1": 1.0917443566532634,
+     "2": 1.0927133307889974,
+     "3": 1.0952610381798613,
+     "4": 1.1017760453808703,
+     "5": 1.1152283715270435,
+     "6": 1.1390415586049139
+    },
+    "min": 1.0917443566532634,
+    "max": 1.1390415586049139,
+    "oz_at_min": 1,
+    "oz_at_max": 6,
+    "max_over_min_m1_pct": 4.332259806374439,
+    "strictly_increasing_with_oz": true
+   },
+   {
+    "freq_khz": 1000.0,
+    "by_oz": {
+     "1": 1.0954797713376072,
+     "2": 1.148965638436752,
+     "3": 1.3412574723459418,
+     "4": 1.666279508027711,
+     "5": 1.9629195653561071,
+     "6": 2.1173525774096666
+    },
+    "min": 1.0954797713376072,
+    "max": 2.1173525774096666,
+    "oz_at_min": 1,
+    "oz_at_max": 6,
+    "max_over_min_m1_pct": 93.28084669462477,
+    "strictly_increasing_with_oz": true
+   },
+   {
+    "freq_khz": 10000.0,
+    "by_oz": {
+     "1": 1.378458034837025,
+     "2": 2.1121580735034033,
+     "3": 2.0295702348939,
+     "4": 1.9730206475664882,
+     "5": 1.976262268945009,
+     "6": 1.9794402373146998
+    },
+    "min": 1.378458034837025,
+    "max": 2.1121580735034033,
+    "oz_at_min": 1,
+    "oz_at_max": 2,
+    "max_over_min_m1_pct": 53.2261425537792,
+    "strictly_increasing_with_oz": false
+   }
+  ],
+  "by_oz": {
+   "1": {
+    "min_ratio": 1.0915433856947956,
+    "min_freq_khz": 0.2,
+    "max_ratio": 1.378458034837025,
+    "max_freq_khz": 10000.0,
+    "ratio_at_first_freq": 1.0915433856947956,
+    "ratio_at_10mhz": 1.378458034837025,
+    "ratio_10mhz_over_first_freq": 1.2628522630455048,
+    "spearman_freq_vs_ratio": 1.0,
+    "decreasing_steps": 0,
+    "increasing_steps": 142
+   },
+   "2": {
+    "min_ratio": 1.091929256320712,
+    "min_freq_khz": 0.2,
+    "max_ratio": 2.1121580735034033,
+    "max_freq_khz": 10000.0,
+    "ratio_at_first_freq": 1.091929256320712,
+    "ratio_at_10mhz": 2.1121580735034033,
+    "ratio_10mhz_over_first_freq": 1.9343360032502315,
+    "spearman_freq_vs_ratio": 1.0,
+    "decreasing_steps": 0,
+    "increasing_steps": 142
+   },
+   "3": {
+    "min_ratio": 1.0920558555206326,
+    "min_freq_khz": 0.2,
+    "max_ratio": 2.1361067316790288,
+    "max_freq_khz": 5023.77286301917,
+    "ratio_at_first_freq": 1.0920558555206326,
+    "ratio_at_10mhz": 2.0295702348939,
+    "ratio_10mhz_over_first_freq": 1.8584857401147414,
+    "spearman_freq_vs_ratio": 0.9983461374306445,
+    "decreasing_steps": 9,
+    "increasing_steps": 133
+   },
+   "4": {
+    "min_ratio": 1.0921170761040233,
+    "min_freq_khz": 0.2,
+    "max_ratio": 2.142292846267181,
+    "max_freq_khz": 2935.59853524414,
+    "ratio_at_first_freq": 1.0921170761040233,
+    "ratio_at_10mhz": 1.9730206475664882,
+    "ratio_10mhz_over_first_freq": 1.8066017744223601,
+    "spearman_freq_vs_ratio": 0.9921533865195837,
+    "decreasing_steps": 16,
+    "increasing_steps": 126
+   },
+   "5": {
+    "min_ratio": 1.0921523192127776,
+    "min_freq_khz": 0.2,
+    "max_ratio": 2.1455398959442955,
+    "max_freq_khz": 1852.23745625759,
+    "ratio_at_first_freq": 1.0921523192127776,
+    "ratio_at_10mhz": 1.976262268945009,
+    "ratio_10mhz_over_first_freq": 1.8095115801882808,
+    "spearman_freq_vs_ratio": 0.9833587773728619,
+    "decreasing_steps": 22,
+    "increasing_steps": 120
+   },
+   "6": {
+    "min_ratio": 1.0921744675977407,
+    "min_freq_khz": 0.2,
+    "max_ratio": 2.147248975430992,
+    "max_freq_khz": 1261.91468896039,
+    "ratio_at_first_freq": 1.0921744675977407,
+    "ratio_at_10mhz": 1.9794402373146998,
+    "ratio_10mhz_over_first_freq": 1.8123846473618062,
+    "spearman_freq_vs_ratio": 0.970550576184379,
+    "decreasing_steps": 25,
+    "increasing_steps": 117
+   }
+  },
+  "frequency_dependence": {
+   "all_oz_min_ratio_at_first_frequency": true,
+   "min_freq_khz_by_oz": {
+    "1": 0.2,
+    "2": 0.2,
+    "3": 0.2,
+    "4": 0.2,
+    "5": 0.2,
+    "6": 0.2
+   },
+   "max_freq_khz_by_oz": {
+    "1": 10000.0,
+    "2": 10000.0,
+    "3": 5023.77286301917,
+    "4": 2935.59853524414,
+    "5": 1852.23745625759,
+    "6": 1261.91468896039
+   },
+   "spearman_rho_by_oz": {
+    "1": 1.0,
+    "2": 1.0,
+    "3": 0.9983461374306445,
+    "4": 0.9921533865195837,
+    "5": 0.9833587773728619,
+    "6": 0.970550576184379
+   },
+   "spearman_rho_range": [
+    0.970550576184379,
+    1.0
+   ],
+   "ratio_10mhz_over_first_freq_by_oz": {
+    "1": 1.2628522630455048,
+    "2": 1.9343360032502315,
+    "3": 1.8584857401147414,
+    "4": 1.8066017744223601,
+    "5": 1.8095115801882808,
+    "6": 1.8123846473618062
+   },
+   "ratio_10mhz_over_first_freq_range": [
+    1.2628522630455048,
+    1.9343360032502315
+   ],
+   "varies_with_frequency_for_every_oz": true
+  },
+  "copper_weight_dependence": {
+   "varies_with_copper_weight_at_first_frequency": true,
+   "strictly_increasing_with_oz_at_first_frequency": true,
+   "max_cross_oz_spread_all_freqs": {
+    "freq_khz": 1261.91468896039,
+    "min": 1.0976412811446545,
+    "max": 2.147248975430992,
+    "oz_at_min": 1,
+    "oz_at_max": 6,
+    "max_over_min_m1_pct": 95.62392671600084
+   },
+   "cross_oz_spread_at_selected_freqs_pct": {
+    "0.2": 0.05781555833839214,
+    "100.237446725454": 4.332259806374439,
+    "1000.0": 93.28084669462477,
+    "10000.0": 53.2261425537792
+   },
+   "varies_with_copper_weight": true
+  }
+ },
+ "one_d_dowell_symmetric_comparison": {
+  "status": "DIMENSIONLESS_QUALITATIVE_TREND_COMPARISON_ONLY_NOT_VALIDATION",
+  "absolute_validation_allowed": false,
+  "mapping_of_oz_to_thickness_or_khz_to_delta_performed": false,
+  "feemm_or_maxwell_l3_reproduction_claimed": false,
+  "theoretical_reference": {
+   "status": "DIMENSIONLESS_QUALITATIVE_REFERENCE_ONLY",
+   "mapping_performed": false,
+   "absolute_validation_performed": false,
+   "maxwell_or_femm_reproduction_claimed": false,
+   "definitions": {
+    "delta": "Delta = h / skin_depth(f) = h * sqrt(pi * f * mu0 * mu_r / rho)",
+    "dowell_m": "engine.dowell_foil_factor: m-layer block, one-sided classical Dowell field",
+    "symmetric_slab": "eddy.slab_ac_resistance_factor(h/2, f) = Re[(z/2)*coth(z/2)] with fields +-K/2 on both faces",
+    "raw_shape": "F_R / Delta is proportional to fixed-current raw loss versus thickness at fixed frequency",
+    "reference_constants": {
+     "reference_frequency_hz": 1.0,
+     "rho_ohm_m": 1.724e-08,
+     "mu_r": 1.0,
+     "note": "Used only to evaluate dimensionless F_R(Delta); no observed oz or kHz is mapped to Delta."
+    }
+   },
+   "table": [
+    {
+     "delta_h_over_skin_depth": 0.1,
+     "dowell_m1_fr": 1.0000088888550251,
+     "dowell_m1_raw_shape_fr_over_delta": 10.00008888855025,
+     "dowell_m2_fr": 1.0000422220534384,
+     "dowell_m2_raw_shape_fr_over_delta": 10.000422220534384,
+     "dowell_m4_fr": 1.0001755548470914,
+     "dowell_m4_raw_shape_fr_over_delta": 10.001755548470914,
+     "symmetric_slab_fr": 1.0000005555554232,
+     "symmetric_slab_raw_shape_fr_over_delta": 10.000005555554232
+    },
+    {
+     "delta_h_over_skin_depth": 0.3,
+     "dowell_m1_fr": 1.0007197779021637,
+     "dowell_m1_raw_shape_fr_over_delta": 3.3357325930072124,
+     "dowell_m2_fr": 1.003418892982173,
+     "dowell_m2_raw_shape_fr_over_delta": 3.34472964327391,
+     "dowell_m4_fr": 1.0142153533022102,
+     "dowell_m4_raw_shape_fr_over_delta": 3.380717844340701,
+     "symmetric_slab_fr": 1.0000449991321607,
+     "symmetric_slab_raw_shape_fr_over_delta": 3.333483330440536
+    },
+    {
+     "delta_h_over_skin_depth": 1.0,
+     "dowell_m1_fr": 1.0856357047503276,
+     "dowell_m1_raw_shape_fr_over_delta": 1.0856357047503276,
+     "dowell_m2_fr": 1.4060090766532731,
+     "dowell_m2_raw_shape_fr_over_delta": 1.4060090766532731,
+     "dowell_m4_fr": 2.6875025642650545,
+     "dowell_m4_raw_shape_fr_over_delta": 2.6875025642650545,
+     "symmetric_slab_fr": 1.005542361774591,
+     "symmetric_slab_raw_shape_fr_over_delta": 1.005542361774591
+    },
+    {
+     "delta_h_over_skin_depth": 3.0,
+     "dowell_m1_fr": 3.010135854086726,
+     "dowell_m1_raw_shape_fr_over_delta": 1.0033786180289086,
+     "dowell_m2_fr": 9.538301428022944,
+     "dowell_m2_raw_shape_fr_over_delta": 3.1794338093409813,
+     "dowell_m4_fr": 35.650963723767816,
+     "dowell_m4_raw_shape_fr_over_delta": 11.883654574589272,
+     "symmetric_slab_fr": 1.3780944606026708,
+     "symmetric_slab_raw_shape_fr_over_delta": 0.45936482020089026
+    },
+    {
+     "delta_h_over_skin_depth": 10.0,
+     "dowell_m1_fr": 10.000000054456804,
+     "dowell_m1_raw_shape_fr_over_delta": 1.0000000054456804,
+     "dowell_m2_fr": 30.002511855721913,
+     "dowell_m2_raw_shape_fr_over_delta": 3.0002511855721914,
+     "dowell_m4_fr": 110.01255906078235,
+     "dowell_m4_raw_shape_fr_over_delta": 11.001255906078235,
+     "symmetric_slab_fr": 4.999372104140527,
+     "symmetric_slab_raw_shape_fr_over_delta": 0.49993721041405265
+    },
+    {
+     "delta_h_over_skin_depth": 30.0,
+     "dowell_m1_fr": 30.0,
+     "dowell_m1_raw_shape_fr_over_delta": 1.0,
+     "dowell_m2_fr": 90.0,
+     "dowell_m2_raw_shape_fr_over_delta": 3.0,
+     "dowell_m4_fr": 330.0,
+     "dowell_m4_raw_shape_fr_over_delta": 11.0,
+     "symmetric_slab_fr": 14.999999999997659,
+     "symmetric_slab_raw_shape_fr_over_delta": 0.49999999999992195
+    }
+   ],
+   "asymptotic_properties": {
+    "fr_strictly_increasing_with_delta_on_reference_table": {
+     "dowell_m1": true,
+     "dowell_m2": true,
+     "dowell_m4": true,
+     "symmetric_slab": true
+    },
+    "dowell_high_delta_fr_per_delta": {
+     "m1": 1.0,
+     "m2": 3.0,
+     "m4": 11.0
+    },
+    "symmetric_high_delta_fr_per_delta": 0.5,
+    "high_frequency_fr_log10_slope_in_strong_skin_limit": 0.5,
+    "raw_loss_shape_FR_over_delta_minimum": {
+     "dowell_m1": {
+      "delta_at_minimum": 1.58014875694616,
+      "raw_shape_min": 0.9171775559091131
+     },
+     "dowell_m2": {
+      "delta_at_minimum": 0.9632250604200369,
+      "raw_shape_min": 1.4029701130227457
+     },
+     "dowell_m4": {
+      "delta_at_minimum": 0.6616783598674778,
+      "raw_shape_min": 2.0159803277508237
+     },
+     "symmetric_slab": {
+      "delta_at_minimum": 3.1275812109757375,
+      "raw_shape_min": 0.45858337306330305
+     }
+    }
+   }
+  },
+  "comparisons": [
+   {
+    "id": "C1",
+    "topic": "low_frequency_inverse_thickness_scaling",
+    "assessment": "DIRECTIONALLY_CONSISTENT",
+    "data_evidence": "At 0.2 kHz, log-log exponent vs oz: FBW -0.9964 (R2 0.999999), INT -0.9961 (R2 0.999999); P(1oz)/P(6oz) = 5.9608 (FBW) / 5.9574 (INT). Residual P*oz drift oz1->oz6: +0.657% (FBW), +0.715% (INT).",
+    "one_d_expectation": "1-D DC limit (Delta<<1): F_R -> 1 and fixed-current loss rho*L*I^2/(w*h) scales as h^-1 (oz^-1), so thicker copper lowers raw loss; ideal 1-D DC scaling keeps P*oz constant.",
+    "can_quantitatively_validate": false,
+    "note": "Inverse-thickness direction agrees; the small P*oz drift is not explained by ideal 1-D DC scaling and its cause is undecidable."
+   },
+   {
+    "id": "C2",
+    "topic": "normalized_ac_penalty_increases_with_copper_weight",
+    "assessment": "DIRECTIONALLY_CONSISTENT",
+    "data_evidence": "Normalized rise P(f)/P(0.2 kHz) at 10 MHz is strictly increasing with oz: FBW 1oz=1.0551, 2oz=1.4857, 3oz=2.3108, 4oz=3.1661, 5oz=3.9510, 6oz=4.7323; INT 1oz=1.3324, 2oz=2.8739, 3oz=4.2946, 4oz=5.7198, 5oz=7.1494, 6oz=8.5767.",
+    "one_d_expectation": "At fixed frequency and current, Dowell F_R(Delta) and symmetric-slab F_R(Delta) are strictly increasing with Delta = h/skin_depth; thicker copper therefore has a larger relative AC penalty.",
+    "can_quantitatively_validate": false,
+    "note": "Ordinal direction agrees for both tables; magnitudes are not mapped because absolute thickness/frequency-to-Delta scale is unknown."
+   },
+   {
+    "id": "C3",
+    "topic": "minimum_raw_loss_copper_weight_shifts_thinner_with_frequency",
+    "assessment": "DIRECTIONALLY_CONSISTENT_ORDINAL_ONLY",
+    "data_evidence": "Best (minimum raw SolidLoss) oz transitions: FBW 6oz@0.2kHz -> 5oz@1588.66kHz -> 4oz@2517.85kHz -> 3oz@3990.52kHz -> 2oz@8597.32kHz; INT 6oz@0.2kHz -> 5oz@399.052kHz -> 4oz@632.456kHz -> 3oz@1000kHz -> 2oz@2159.55kHz -> 1oz@6829.1kHz. At 10 MHz best oz is FBW 2oz and INT 1oz.",
+    "one_d_expectation": "For fixed current, the fixed-frequency raw-loss shape F_R(Delta)/Delta has an interior minimum at finite Delta (Dowell m=1: 1.580, m=2: 0.963, m=4: 0.662; symmetric slab: 3.128). As f rises, Delta=h/delta(f) rises, so the loss-minimising thickness shifts thinner roughly as f^-1/2.",
+    "can_quantitatively_validate": false,
+    "note": "Transition ordering agrees qualitatively with Dowell-type proximity/plateau behaviour; absolute transition frequencies are not predicted because Delta(kHz,oz) is not mapped. Slab/m=1 minima are shallow."
+   },
+   {
+    "id": "C4",
+    "topic": "high_frequency_power_law_slope",
+    "assessment": "PARTIALLY_CONSISTENT",
+    "data_evidence": "OLS slopes over 2-10 MHz (FBW): 1oz=0.029, 2oz=0.218, 3oz=0.440, 4oz=0.545, 5oz=0.547, 6oz=0.522; (INT): 1oz=0.158, 2oz=0.549, 3oz=0.523, 4oz=0.492, 5oz=0.491, 6oz=0.493. 1-10 MHz slopes (FBW): 1oz=0.018, 2oz=0.151, 3oz=0.337, 4oz=0.466, 5oz=0.522, 6oz=0.535; (INT): 1oz=0.102, 2oz=0.452, 3oz=0.540, 4oz=0.519, 5oz=0.499, 6oz=0.493.",
+    "one_d_expectation": "In the strong-skin limit (Delta>>1) both Dowell and symmetric-slab F_R scale as Delta ~ sqrt(f), so the log-log frequency slope approaches 0.5 for every thickness; finite-Delta curves are flatter.",
+    "can_quantitatively_validate": false,
+    "note": "Thicker-copper subsets sit near 0.5 (FBW 5-6 oz; INT 2-6 oz at 2-10 MHz) which is directionally consistent, but FBW 1-3 oz and INT 1 oz are far below 0.5 and no Delta scale is available to check whether that is finite-Delta behaviour or another effect."
+   },
+   {
+    "id": "C5",
+    "topic": "high_frequency_raw_loss_plateau_across_thickness",
+    "assessment": "MIXED_INT_PARTIAL_CONSISTENT_FBW_OZ1_NOT_EXPLAINED",
+    "data_evidence": "At 10 MHz, INT 2-6 oz span 0.273% (1 oz is 7.45% below 6 oz); FBW 2-6 oz span 6.760% while FBW 1 oz is +32.90% vs 6 oz and +41.48% vs the all-oz minimum. 10 MHz raw SolidLoss by oz: FBW 1oz=6.7212, 2oz=4.7508, 3oz=4.9325, 4oz=5.0719, 5oz=5.0656, 6oz=5.0574 W; INT 1oz=9.2649, 2oz=10.0344, 3oz=10.0108, 4oz=10.0070, 5oz=10.0109, 6oz=10.0108 W.",
+    "one_d_expectation": "At fixed current, strong-skin loss becomes independent of thickness (P ~ I^2*rho*L*C/(w*delta) ~ sqrt(f)); thinner foils not yet asymptotic should sit at or below the plateau, not above it.",
+    "can_quantitatively_validate": false,
+    "note": "INT 2-6 oz plateau with 1 oz below is directionally consistent; the FBW 1 oz value above all thicker foils is not explained by simple fixed-current 1-D thickness scaling. Cause is undecidable (undocumented geometry/excitation/2-D/3-D effects possible)."
+   },
+   {
+    "id": "C6",
+    "topic": "frequency_monotonicity_and_low_band_dip",
+    "assessment": "SMALL_SYSTEMATIC_DEVIATION_FROM_SIMPLE_1D",
+    "data_evidence": "All 12 curves have exactly one local minimum at 1.262-3.696 kHz and then rise strictly to 10 MHz; dip below the 0.2 kHz value is 0.0626-0.0696% (FBW) and 0.0550-0.0589% (INT).",
+    "one_d_expectation": "At fixed thickness, Dowell/symmetric-slab F_R increases monotonically with frequency from its DC value; no low-frequency loss dip is predicted.",
+    "can_quantitatively_validate": false,
+    "note": "The dip is shallow (0.06-0.07%) and systematic across all curves; because no mesh/tolerance metadata exist, physics vs numerical/solver effects cannot be distinguished."
+   },
+   {
+    "id": "C7",
+    "topic": "fbw_vs_int_relative_frequency_rise",
+    "assessment": "DESCRIPTIVE_ONLY_NOT_A_1D_TEST",
+    "data_evidence": "R=INT/FBW ranges from 1.091543 (1 oz, 0.2 kHz) to 2.147249 (6 oz, 1261.91 kHz); at 10 MHz by oz: 1oz=1.3785, 2oz=2.1122, 3oz=2.0296, 4oz=1.9730, 5oz=1.9763, 6oz=1.9794. 10 MHz/0.2 kHz ratio-of-R spans 1.263-1.934.",
+    "one_d_expectation": "A single 1-D slab has no FBW/INT configuration; Dowell m-layer F_R depends on layer count and field distribution, which are not documented or mapped.",
+    "can_quantitatively_validate": false,
+    "note": "FBW's relative frequency rise is smaller than INT's for the same oz, compatible with a lower proximity/field-balance penalty, but that remains an interpretation; the 0.2 kHz R offset (~1.092) shows the tables are not like-for-like."
+   },
+   {
+    "id": "C8",
+    "topic": "absolute_loss_or_skin_depth_ratio_mapping",
+    "assessment": "NOT_TESTABLE_UNDECIDABLE",
+    "data_evidence": "Only (oz, Freq [kHz], SolidLoss [W]) are tabulated; no geometry, current, turns, layer count, stackup, solver dimensionality, mesh/convergence or temperature is present.",
+    "one_d_expectation": "Absolute P/R_ac or Delta mapping needs thickness h, current I_rms, length/width, layer number/order and boundary fields; none is available.",
+    "can_quantitatively_validate": false,
+    "note": "Assigning 1 oz = 35 um, a layer count, or mapping kHz to Delta would fabricate missing inputs; explicitly not done. No L3/FEMM reproduction is claimed."
+   }
+  ],
+  "assessment_counts": {
+   "DIRECTIONALLY_CONSISTENT": 2,
+   "DIRECTIONALLY_CONSISTENT_ORDINAL_ONLY": 1,
+   "PARTIALLY_CONSISTENT": 1,
+   "MIXED_INT_PARTIAL_CONSISTENT_FBW_OZ1_NOT_EXPLAINED": 1,
+   "SMALL_SYSTEMATIC_DEVIATION_FROM_SIMPLE_1D": 1,
+   "DESCRIPTIVE_ONLY_NOT_A_1D_TEST": 1,
+   "NOT_TESTABLE_UNDECIDABLE": 1
+  },
+  "all_comparisons_quantitative_validation": false
+ },
+ "epistemic_classification": {
+  "direct_observations": [
+   {
+    "id": "OBS-01",
+    "statement": "Each table has 858 numeric rows = 6 oz x 143 frequencies, 0.2-10000 kHz; FBW and INT share the same strictly increasing frequency grid; no non-finite, non-positive, duplicate (oz,f) or missing cells were found.",
+    "evidence": "integrity / data_summary; parsed raw .tab rows"
+   },
+   {
+    "id": "OBS-02",
+    "statement": "The grid has 139 of 142 intervals at median log10 step 0.03333333 (~30.0 pts/decade); the 1000.0 -> 1002.374467 kHz interval is only 0.2374% wide.",
+    "evidence": "frequency_trends.grid / anomalies[AN-01]"
+   },
+   {
+    "id": "OBS-03",
+    "statement": "All 12 loss curves are non-monotonic in frequency: each falls by 0.0550-0.0696% to a single minimum at 1.2619-3.6957 kHz, then rises strictly to 10 MHz.",
+    "evidence": "frequency_trends.by_table / anomalies[AN-02]"
+   },
+   {
+    "id": "OBS-04",
+    "statement": "At 0.2 kHz raw loss scales nearly as oz^-1 (FBW exponent -0.9964, INT -0.9961); P*oz drifts by +0.657% (FBW) and +0.715% (INT) from oz1 to oz6.",
+    "evidence": "copper_thickness_trends / anomalies[AN-03]"
+   },
+   {
+    "id": "OBS-05",
+    "statement": "At 10 MHz the normalized rise P/P(0.2 kHz) increases monotonically with oz: FBW 1.0551 (1 oz) to 4.7323 (6 oz); INT 1.3324 (1 oz) to 8.5767 (6 oz).",
+    "evidence": "copper_thickness_trends.normalized_rise_vs_first_frequency"
+   },
+   {
+    "id": "OBS-06",
+    "statement": "The raw-loss-minimising copper weight shifts thinner as frequency rises: FBW 6 -> 5 -> 4 -> 3 -> 2 oz; INT 6 -> 5 -> 4 -> 3 -> 2 -> 1 oz. At 10 MHz FBW 1 oz is +41.48% above the all-oz minimum, while INT 2-6 oz span only 0.273%.",
+    "evidence": "copper_thickness_trends.best_oz_transitions / ten_mhz_endpoint / anomalies[AN-04]"
+   },
+   {
+    "id": "OBS-07",
+    "statement": "R=INT/FBW at 0.2 kHz is 1.091543 (1 oz) to 1.092174 (6 oz): nonconstant, strictly increasing with oz, rounded range [1.0915, 1.0922] (matches V0.1.6: True), total span 0.000631082 = 0.0578% of mean.",
+    "evidence": "cross_winding_ratio_int_over_fbw.at_0p2khz / anomalies[AN-05]"
+   },
+   {
+    "id": "OBS-08",
+    "statement": "R varies strongly with frequency and copper weight: minimum 1.091543 at 1 oz/0.2 kHz, maximum 2.147249 at 6 oz/1261.91 kHz; at 10 MHz it spans 1.3785-2.1122 across oz.",
+    "evidence": "cross_winding_ratio_int_over_fbw"
+   },
+   {
+    "id": "OBS-09",
+    "statement": "Both raw .tab files, README and manifest match their pinned SHA-256 values; manifest dataset contexts and all 48 selected structured cases match the raw tables.",
+    "evidence": "source / integrity / data_summary.manifest_consistency"
+   }
+  ],
+  "interpretation_assumptions": [
+   {
+    "id": "ASM-01",
+    "assumption": "Integer oz (1-6) is used only as an ordered thickness proxy (thicker oz means thicker copper).",
+    "supported_by_pinned_source": false,
+    "why_needed": "To discuss thickness trends without converting oz to SI thickness.",
+    "if_false_or_different": "Thickness ordering/interpretation would change; no oz-to-mm conclusion is drawn."
+   },
+   {
+    "id": "ASM-02",
+    "assumption": "Within each table, the undocumented excitation/current and winding layout are identical across oz and frequency, so Watts may be compared across the sweep.",
+    "supported_by_pinned_source": false,
+    "why_needed": "To read raw SolidLoss versus oz/f as a thickness/frequency response rather than a changed excitation.",
+    "if_false_or_different": "Raw cross-oz/cross-frequency comparisons could mix geometry/excitation changes; within-table trend conclusions would weaken."
+   },
+   {
+    "id": "ASM-03",
+    "assumption": "The FBW and INT tables are treated as two different winding arrangements without assuming identical conductor geometry, turns or normalization.",
+    "supported_by_pinned_source": false,
+    "why_needed": "The 0.2 kHz ratio ~1.092 already indicates non-identical DC loss scaling.",
+    "if_false_or_different": "Cross-table R remains a data ratio, never an efficiency or same-geometry comparison regardless."
+   },
+   {
+    "id": "ASM-04",
+    "assumption": "The SolidLoss column is the copper winding AC/eddy loss of the simulated winding, as described by 'winding AC loss' in the pinned README; no core/other loss is assumed.",
+    "supported_by_pinned_source": true,
+    "why_needed": "To interpret the column as winding loss at all.",
+    "if_false_or_different": "The column could include other loss contributions; only the tabulated number itself remains certain."
+   },
+   {
+    "id": "ASM-05",
+    "assumption": "1-D Dowell/symmetric-slab theory is applied only through dimensionless Delta and fixed-current shim-free foil assumptions for ordinal/trend comparison.",
+    "supported_by_pinned_source": false,
+    "why_needed": "To contextualize signs and high-frequency slopes without claiming an absolute model match.",
+    "if_false_or_different": "Trend comparisons are qualitative context only and are not used as validation either way."
+   }
+  ],
+  "undecidable_or_not_testable": [
+   {
+    "id": "UND-01",
+    "question": "Is the external data a Maxwell 2-D or 3-D solve, what excitation/mesh/convergence/temperature produced it, and can any L3 or FEMM 2-D model be reproduced or validated from it?",
+    "why": "The pinned README provides none of these settings; absolute loss/R_ac and field topology are unavailable. NOT_TESTABLE."
+   },
+   {
+    "id": "UND-02",
+    "question": "What absolute copper thickness, layer count/order, width/length, current, or Delta=h/skin_depth corresponds to each (oz, kHz)?",
+    "why": "No geometry or current metadata; converting oz to micrometres or fitting a Delta scale would be fabrication/calibration without authority."
+   },
+   {
+    "id": "UND-03",
+    "question": "Is the 0.055-0.070% low-frequency dip physical (2-D/3-D redistribution, temperature, etc.) or a numerical/mesh artifact?",
+    "why": "No error bars, mesh-convergence or repeat-run data are present."
+   },
+   {
+    "id": "UND-04",
+    "question": "Why is FBW 1 oz loss at 10 MHz above all thicker FBW entries (41.5% above the 2 oz minimum) while INT 2-6 oz form a tight plateau?",
+    "why": "Could reflect undocumented geometry/excitation differences, 2-D/3-D effects, layer/field-balance details or solver setup; cannot be attributed from the table alone."
+   },
+   {
+    "id": "UND-05",
+    "question": "What causes the 0.0578% oz-dependence of INT/FBW at 0.2 kHz, the 0.66-0.72% P*oz drift, and deviations from simple 1-D slopes?",
+    "why": "The tiny variations are numerically real in the data but have no uncertainty estimate or documented setup; physics vs numerical/model-configuration differences cannot be separated."
+   },
+   {
+    "id": "UND-06",
+    "question": "Is FBW intrinsically lower-loss than INT for equivalent designs?",
+    "why": "0.2 kHz R~1.092 indicates non-identical normalization/geometry; only descriptive same-table ratios are available."
+   },
+   {
+    "id": "UND-07",
+    "question": "Do these trends generalize to other copper weights, frequencies, temperatures, cores, waveforms or hardware?",
+    "why": "Only 1-6 oz, 0.2-10000 kHz, sinusoidal/undocumented excitation, one undocumented temperature/material state exist; hardware is NOT_RELEASED."
+   }
+  ],
+  "prohibited_inferences": [
+   "DO_NOT_TREAT_AS_PM_DOS_VALIDATION_OR_ACCEPTANCE_EVIDENCE",
+   "DO_NOT_REPRODUCE_OR_CALIBRATE_MAXWELL_L3_OR_FEMM_2D_FROM_THESE_TRENDS",
+   "DO_NOT_USE_AS_TRAINING_DATA_SURROGATE_TARGET_OR_DESIGN_RELEASE_INPUT",
+   "DO_NOT_COMPARE_ABSOLUTE_SOLIDLOSS_ACROSS_FBW_AND_INT_AS_LIKE_FOR_LIKE",
+   "DO_NOT_ASSIGN_GEOMETRY_LAYERS_CURRENT_TEMPERATURE_OR_OZ_TO_UM_FROM_THIS_ANALYSIS",
+   "DO_NOT_TREAT_MAXWELL_DIMENSIONALITY_AS_CONFIRMED_3D",
+   "HARDWARE_IS_NOT_RELEASED"
+  ],
+  "counts": {
+   "direct_observations": 9,
+   "interpretation_assumptions": 5,
+   "undecidable_or_not_testable": 7
+  }
+ },
+ "limitations": [
+  "External third-party ANSYS Maxwell SolidLoss exports: not produced, rerun, reviewed or validated by PM-DOS; status stays UNVERIFIED_EXTERNAL_REFERENCE and hardware NOT_RELEASED.",
+  "Solver dimensionality/type, excitation, current, terminals, conductor width/length/turns, layer count/order, stackup, mesh/convergence, temperature and conductivity are absent from the pinned README; SolidLoss [W] cannot be converted to R_ac and absolute comparison is impossible.",
+  "No error bars, mesh-convergence or numerical-tolerance metadata are provided; tiny features (0.055-0.070% low-frequency dip, 0.0578% ratio spread at 0.2 kHz, 0.66-0.72% P*oz drift) cannot be separated into physics vs discretisation/solver effects.",
+  "The 1-D Dowell/symmetric-slab comparison is dimensionless trend context only; no mapping from oz to thickness or from kHz to skin-depth ratio is performed, and no layer count/field arrangement is assumed.",
+  "FBW and INT tables are probably not identical designs (0.2 kHz INT/FBW ratio about 1.092); cross-table ratios are descriptive data ratios, not efficiency ratios of equivalent windings.",
+  "Only 1-6 oz and 0.2-10000 kHz are covered; no extrapolation, thermal/insulation/core-loss/3-D conclusion or hardware qualification follows.",
+  "The result is not measurement data (L4), not FEMM 2-D AC validation (L2) and not Maxwell 3-D validation (L3)."
+ ],
+ "prohibited_inferences": [
+  "DO_NOT_TREAT_AS_PM_DOS_VALIDATION_OR_ACCEPTANCE_EVIDENCE",
+  "DO_NOT_REPRODUCE_OR_CALIBRATE_MAXWELL_L3_OR_FEMM_2D_FROM_THESE_TRENDS",
+  "DO_NOT_USE_AS_TRAINING_DATA_SURROGATE_TARGET_OR_DESIGN_RELEASE_INPUT",
+  "DO_NOT_COMPARE_ABSOLUTE_SOLIDLOSS_ACROSS_FBW_AND_INT_AS_LIKE_FOR_LIKE",
+  "DO_NOT_ASSIGN_GEOMETRY_LAYERS_CURRENT_TEMPERATURE_OR_OZ_TO_UM_FROM_THIS_ANALYSIS",
+  "DO_NOT_TREAT_MAXWELL_DIMENSIONALITY_AS_CONFIRMED_3D",
+  "HARDWARE_IS_NOT_RELEASED"
+ ],
+ "reproduce": {
+  "analysis": "python scripts/analyze_fbw_trends_v017.py",
+  "tests": "python -m unittest tests.test_analyze_fbw_trends_v017 -v",
+  "writes": "only artifacts/validation/fbw_external_trends_v017.json and .md; source .tab/README/manifest are read-only"
+ }
+}

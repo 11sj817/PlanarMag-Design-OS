@@ -2,7 +2,18 @@
 
 本路线用于控制建设节奏，不代表功能已具备。每个版本完成后必须更新验收记录；任何 Maxwell/PLECS/实测数据都必须真实运行/采集并记录失败与边界。
 
-## V0.1.6（当前交付：Maxwell 2via 多频/两档网格 VERIFIED_LIVE_BENCHMARK、FEMM 网格/1 MHz/温度、域门禁漏洞 KI-14、解析模块、PLECS 600 s 超时与基准复现）
+## V0.1.7（当前交付：KI-14 域门禁离线加固、Maxwell 100 Hz/1 kHz 准直流锚点、FEMM 400 kHz 网格/间隙/1 MHz 3 档/100°C 宽频、PLECS 0.2 ms 局部窗口、L0 瞬态热/LLC 联合示例、40 条基准与审计）
+
+- **KI-14 域门禁加固 + 追加 held-out**：`experiments/domain.py` 联合特征支持检查拒识未支持的退化 `staggered=1, n_rows<=1`；P1/P2 由域内→`OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION`，P3 2×4 rect 仍域内；硬预测数值不变；TEST/VERIFY2 域覆盖保持 1.0；v003/DB/官方评估哈希未变、未重训；**仅为离线门禁修复，不是模型精度提升，KI-14 仍 OPEN/HIGH**。5 个新非退化 `r3_staggered` held-out 真实 FEMM 点 5/5 PASSED、全部域内、误差 0.144–0.967%（R²=0.9951、MAPE=0.3622%），仅观察非官方 VERIFY2，不关闭 KI-14；清理 2,184,632 B。
+- **Maxwell 3D 2via 低频锚点**：真实 AEDT 100 Hz SOLVED（SolidLoss 0.001193494496 W → R_ac=**2.386988992 mΩ**，179,096 单元/2 passes，能量 0.0282%/Δ0.1007%）+ 可选 1 kHz SOLVED（2.386992622 mΩ），wall 318.75 s ≤700 s；相对 naive/ladder −4.93%/−1.28%，低于 100 kHz 1.21%；状态 **`UNVERIFIED_LIVE`**（100 Hz EddyCurrent 准直流，非 DC Conduction/非认证 R_dc，单粗网格/无低频网格收敛/无端子功率平衡）；临时 82 文件/536,484,779 B 清理、无残留。V0.1.6 2via 独立只读审计 `VERIFIED_SCOPE_OK`（46/0/0），首轮 partial 保留、清理对账闭环。
+- **FEMM 2-D AC V0.1.7**：4 层 400 kHz 3 档网格 8/8（最细两档 −0.233%/−0.232%，空气 ≤0.0431%，0.020 mm 完全复现 v015）；4 层间隙 0.1/0.2/0.5/0.8 mm 8/8（block −26.39%、interleaved −14.13%，Dowell 无 gap 依赖，0.2 mm 复现）；1 MHz 3 档网格 12/12（最细两档 0.0359%/0.1800%/0.0077%，6/6 复现 v016）；100°C 宽频 16/16（25 kHz–1 MHz，R_ac/R_dc 1.0152–5.1761 严格单调）。均为 2-D 孤立研究 coupon，非生产 AC 模型/训练数据。
+- **PLECS 首次真实返回局部窗口**：真正设置 `SolverOpts.TimeSpan=0.0002 s`，`plecs.simulate` 15.895 s 无 fault 返回 1001 点 × 53 列；仅为 0.2 ms 启动局部窗口，状态 `UNVERIFIED_LIVE_PARTIAL_WAVEFORM`，非稳态、无周期纹波、Plain 信号无名/多数恒定、未做收敛/能量/信号映射验证，不能用于损耗/热/应力/放行；源模型未变，临时 580,293 B 清理。只读诊断确认 45 s 尝试也未设 TimeSpan，推断 CScript Ts=5 ns (~9,500 万 tick) + radau/MaxStep 2e-7 为完整窗口瓶颈。
+- **新模块/示例（L0，非实测/FEA/PLECS）**：`analytical/thermal_dynamic.py`（39 测试；一阶瞬态阶跃/脉冲/分段恒定功率递推、τ/半衰期、过孔阵列/串并联；无默认值；curated 稳态 sanity Fineline/TI 16/40 孔，未编造热容）；LLC FHA + 损耗 + 显式 1-D 热联合示例（22 测试；主例 2.573965 W、97.4506%、T_w 95.114°C/T_core 99.949°C；3 拒绝 + 1 显式外推；理想解析非 PLECS/实验/设计放行）；N=20 等温温度缩放（18 测试；100°C 孔壁 0.3831–0.4742 W、总铜损 1.8835–2.1822 W、0/12 通过、N_min 31–38；无新求解，T 为输入）。
+- **数据/文献/审计**：curated v017 +10（累计 40 条/31 来源，全部 `CURATED_NOT_REPRODUCED`）；v016 基准复现 1 REPRODUCED_L0（3.466942 mΩ）/4 单位 sanity/5 缺输入；FBW 外部趋势（2×858 行；仅无量纲外部参考 `UNVERIFIED_EXTERNAL_REFERENCE`）；OA v017 6 篇/48 片段（逐行 license/caution/warnings）清理 6 PDF/21,008,589 B；数据集 29 文件/976 记录/0 failures/90 warnings；独立 V0.1.6 进度审计（成熟度主观约 27–32%）与解析模块审计（正常域 VERIFIED、243 测试；P2/P3 加固项 list）。
+- V0.1.7 记录清理合计 **907,641,989 B ≈ 907.64 MB**（Maxwell 536.48 MB + FEMM 0.348 GB 级四批 + v003 2.18 MB + PLECS 0.58 MB + OA 21.01 MB）；全部先哈希后删除。
+- 仍未完成：KI-14 更通用联合支持/重训与独立多族验证；Maxwell 真实 DC Conduction/端子电流与复功率平衡/完整绕组与磁芯；PLECS 完整窗口/稳态/收敛/信号映射；L4 真实实验；热/绝缘/EMC；AC/耦合代理重训；解析模块 P2/P3 边界加固。
+
+## V0.1.6（历史：Maxwell 2via 多频/两档网格 VERIFIED_LIVE_BENCHMARK、FEMM 网格/1 MHz/温度、域门禁漏洞 KI-14、解析模块、PLECS 600 s 超时与基准复现）
 
 - **Maxwell 3D 2via**：首轮内存感知重试 SOLVED `400k_coarse`（2.561313438 mΩ）与 `100k_fine`（2.415683894 mΩ），`400k_fine` 因操作干扰 construct 失败（partial 目录保留）；`--resume-from` 仅补跑 `400k_fine` SOLVED（**2.561306864 mΩ**，SolidLoss 0.001280653432 W，303,941 单元/53,110 铜 tets，2 passes，0.0251%/0.0970%），100/400 kHz 网格变化 **−0.0267%/−0.00026%**，频率趋势 **+6.000%/+6.028%**，所有必需判据通过 → **`VERIFIED_LIVE_BENCHMARK`**，独立校验器 `VERIFIED`；可选 100k coarse 精确复现因预算跳过；实际 raw 删除 **1,178,152,129 B**（首轮+续跑，不重复计数），无残留。仅为简化 coupon，无焊盘/反焊盘/磁芯/热/DC 锚点/端子功率平衡（DC/低频锚点仅有 dry-run 计划）。
 - **域门禁漏洞（KI-14 OPEN/HIGH）**：独立 FEMM 检查未见退化族 `r1_staggered`：特征/原始参数域判域内并会用硬预测，但真实 FEMM 偏差 **+4.44%/+4.73%**（预注册 2% 容限；对照 2×4 rect −0.03%）；未改 DB/未重训，v003 不得再用于该联合特征，需收紧门禁/重训并独立复验。

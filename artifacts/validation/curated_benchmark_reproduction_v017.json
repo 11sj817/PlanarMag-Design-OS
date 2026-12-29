@@ -1,0 +1,1229 @@
+{
+  "schema": "pmdos_curated_benchmark_reproduction_v017",
+  "schema_version": "0.1.7",
+  "record_id": "CURATED-BENCHMARK-L0-REPRO-V017",
+  "target_id": "PM-DOS-V0.1.7",
+  "version": "0.1.7",
+  "generated_at": "2026-12-29T02:25:32Z",
+  "hardware_status": "NOT_RELEASED",
+  "hardware_release_status": "NOT_RELEASED",
+  "scope": "L0 reproduction of the v016 curated benchmark point #10 Siemens 2022 plated-through-hole via-barrel DC resistance from complete record inputs; record-internal unit/arithmetic sanity only for four v016 rows (Hu 2001 analytic 23% error, Mensouri 2025 secondary Rac 0.2 mohm, Souza 2026 PT-B 65.2 degC, Mukherjee 2021 predicted loss 55 W) with target_quantity_reproduced=false; classification and gap reasons with missing inputs for the remaining five v016 rows. No FEM/3D/thermal solver, no experiment, no PDF re-read, no dataset change. Research-only; hardware is NOT_RELEASED.",
+  "methodology": {
+    "reproduction_rule": "Only inputs present in the curated JSONL record are used. Missing or non-physical inputs produce NOT_REPRODUCIBLE_MISSING_INPUTS with outputs=null; no parameter is guessed, back-filled from memory, or taken from the prior assessment.",
+    "L0_formula_siemens_via_barrel": "R = rho * L / [pi*(d_drill/2)^2 - pi*((d_drill - 2*b)/2)^2] = rho * L / [pi*b*(d_drill - b)] = rho * L / via_barrel_area(d_finished=d_drill-2*b, b) = via_dc_resistance(d_finished, b, L, rho)",
+    "tolerance_rel_for_L0": 0.001,
+    "tolerance_statement": "Pre-declared 0.1% relative tolerance vs the reported rounded 3.47 mohm and the record curator recomputation 3.467 mohm, plus exact area/helper identity checks; tolerance applies only to the 1-D isothermal DC barrel formula.",
+    "sanity_scope": "UNIT_SANITY_ONLY rows check only unit conversion and record-internal arithmetic; they never reproduce the target physical quantity and always carry target_quantity_reproduced=false.",
+    "text_hash_normalization": "For .json/.jsonl/.md/.txt/.csv inputs, CRLF is replaced by LF before byte count and SHA-256; binary files are hashed as-is. Dataset/document hashes are therefore cross-platform deterministic.",
+    "classification_as_reproduction": false,
+    "prior_assessment_usage": "docs/research/curated_benchmarks_v016.md §5 is cited for triage only (used_as_reproduction=false); it is never counted as reproduction.",
+    "solver_runs_performed": []
+  },
+  "status_definitions": {
+    "REPRODUCED_L0": "L0 闭式复现（仅限所声明的 1-D 公式范围）",
+    "UNIT_SANITY_ONLY": "仅单位/记录内算术核对，目标物理量未复现",
+    "NOT_REPRODUCIBLE_MISSING_INPUTS": "缺参数/能力，不可复现（不编造输入）"
+  },
+  "classification_definitions": {
+    "IMMEDIATE_L0": "可立即 L0",
+    "NEEDS_FEMM": "需 FEMM",
+    "NEEDS_MAXWELL_3D": "需 Maxwell/3D",
+    "NOT_REPRODUCIBLE_MISSING_INPUTS": "缺参数不可复现"
+  },
+  "classification_rules": {
+    "IMMEDIATE_L0": "Target-defining inputs complete in the record; L0 closed-form recomputation possible now.",
+    "NEEDS_FEMM": "Target requires a 2-D gapped-core/multi-conductor eddy-current FE model beyond the single-foil probe; record also lacks required geometry/conditions; no solver run.",
+    "NEEDS_MAXWELL_3D": "Target requires full 3-D winding/interconnect/core geometry and a 3-D eddy-current/loss solver; record lacks complete 3-D geometry or solver setup; no solver run.",
+    "NOT_REPRODUCIBLE_MISSING_INPUTS": "Target-defining inputs (or equations/loss breakdown/model/thermal model) are absent; cannot close without inventing parameters."
+  },
+  "inputs": {
+    "datasets": [
+      {
+        "version": "v016",
+        "path": "datasets/literature/curated_benchmark_points_v016.jsonl",
+        "bytes": 37488,
+        "sha256": "94422d193798bd9863f7af7d93479aa8f8ec89c0c31406a866bc400a59160cf5",
+        "records": 10
+      }
+    ],
+    "core_loss_material_dataset": {
+      "path": "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+      "available": true,
+      "bytes": 125341,
+      "sha256": "42c40c8e60b8eb20df1ba19ce3cdf6ab89c4293d9abe401ca8f5b233d4dc5553",
+      "row_count": 41,
+      "materials_available": [
+        "3C90",
+        "3C94",
+        "3C95",
+        "3C96",
+        "3C98",
+        "3F3",
+        "3F36",
+        "3F4",
+        "N87",
+        "PC95"
+      ],
+      "material_lookup_performed": false,
+      "note": "Read-only completeness/hash check only. No v016 row supplies a complete material + temperature + B(t)/frequency point that could be recomputed with the Steinmetz dataset, so no material parameter was selected, fitted or added."
+    },
+    "prior_assessment_documents": [
+      {
+        "path": "docs/research/curated_benchmarks_v016.md",
+        "bytes": 54111,
+        "sha256": "56fcd8fd30da0017760dd35ae910de485040812b6475e61e44c9aa12fb86696c"
+      }
+    ],
+    "pdf_full_text_in_repo": false,
+    "network_used": false,
+    "solvers_used": false
+  },
+  "summary": {
+    "total_cases": 10,
+    "by_status": {
+      "REPRODUCED_L0": 1,
+      "UNIT_SANITY_ONLY": 4,
+      "NOT_REPRODUCIBLE_MISSING_INPUTS": 5
+    },
+    "by_classification": {
+      "IMMEDIATE_L0": 1,
+      "NEEDS_FEMM": 1,
+      "NEEDS_MAXWELL_3D": 5,
+      "NOT_REPRODUCIBLE_MISSING_INPUTS": 3
+    },
+    "reproduced_l0_case_ids": [
+      "siemens2022_via_barrel_dc_resistance_calc_3p47mohm"
+    ],
+    "unit_sanity_only_case_ids": [
+      "hu2001_planar_inductor_analytic_rac_error_23pct",
+      "mensouri2025_matrix_secondary_rac_fea_300khz",
+      "souza2026_ptb_max_temperature_measured_operating_65p2c",
+      "mukherjee2021_mv_planar_transformer_loss_predicted_55w"
+    ],
+    "not_reproducible_case_ids": [
+      "lin2026_asym_leakage_measured_600khz",
+      "hu2001_planar_inductor_rac_fea_1mhz",
+      "mensouri2025_matrix_integrated_leakage_fea_15p33uh",
+      "prakash2026_planar_secondary_winding_loss_simulated_12p2w",
+      "taylor2017_pcb_planar_2d_fea_error_21pct_5mhz"
+    ],
+    "classification_only_case_ids": [
+      "lin2026_asym_leakage_measured_600khz",
+      "hu2001_planar_inductor_rac_fea_1mhz",
+      "mensouri2025_matrix_integrated_leakage_fea_15p33uh",
+      "prakash2026_planar_secondary_winding_loss_simulated_12p2w",
+      "taylor2017_pcb_planar_2d_fea_error_21pct_5mhz"
+    ],
+    "sanity_checked_case_ids": [
+      "hu2001_planar_inductor_analytic_rac_error_23pct",
+      "mensouri2025_matrix_secondary_rac_fea_300khz",
+      "souza2026_ptb_max_temperature_measured_operating_65p2c",
+      "mukherjee2021_mv_planar_transformer_loss_predicted_55w"
+    ],
+    "solver_runs_performed": [],
+    "assessment_is_not_reproduction": true,
+    "datasets_modified": false,
+    "hardware_status": "NOT_RELEASED"
+  },
+  "cases": [
+    {
+      "case_id": "lin2026_asym_leakage_measured_600khz",
+      "case_ref": "v016#1",
+      "dataset_version": "v016",
+      "dataset_line": 1,
+      "reported": {
+        "quantity": "leakage_inductance_measured_positive_half_cycle_asymmetric_assembly_600khz",
+        "value": 1.8,
+        "unit": "uH",
+        "value_si": 1.8e-06,
+        "unit_si": "H"
+      },
+      "provenance": {
+        "case_id": "lin2026_asym_leakage_measured_600khz",
+        "dataset_version": "v016",
+        "dataset_path": "datasets/literature/curated_benchmark_points_v016.jsonl",
+        "dataset_line": 1,
+        "dataset_sha256": "94422d193798bd9863f7af7d93479aa8f8ec89c0c31406a866bc400a59160cf5",
+        "source_title": "Impact of Asymmetrical Leakage Inductance on a 380 V–12 V LLC Converter with Synchronous Rectifier for DC Transformer Application",
+        "year": 2026,
+        "source_kind": "PAPER_EXPERIMENT",
+        "topic": "leakage_inductance",
+        "quantity": "leakage_inductance_measured_positive_half_cycle_asymmetric_assembly_600khz",
+        "doi": "10.3390/en19020382",
+        "source_url": "https://doi.org/10.3390/en19020382",
+        "zotero_key": "N4YUXSXM",
+        "attachment_key": "7U32RTMK",
+        "pdf_filename": "PCB_2026_leak_9f74233.pdf",
+        "pdf_sha256": "9f742339059c5b5f",
+        "page": 13,
+        "location": "p.13 §5.1 (Fig. 16; Table 4 p.12; Table 1 p.4)",
+        "quote": "The leakage inductance is measured at 600 kHz, with the values of 1.8 µH and 1.6 µH for the positive and negative half-cycles, respectively.",
+        "notes": "p.13 Section 5.1: with the asymmetric assembly of Fig. 5c (E core - air gap - winding - E core) and Ll directly used as resonant inductance, 'The leakage inductance is measured at 600 kHz, with the values of 1.8 µH and 1.6 µH for the positive and negative half-cycles, respectively.' p.12 Table 4: core PC200EE22/12/16, Vin 380 V, Vout 12 V, fs 600 kHz, Cr 33 nF, gap length lg 1 mm. p.4 Table 1: TDK PC200 EE 22/12/16, lc 65 mm, Bs 530 mT, ur 800, Ac 79 mm2, window height 7 mm. p.6: 4-layer 1.6 mm FR4 PCB; secondary single-turn half-cycle windings on layers 1 and 4; primary split into two 8-turn sections in series on layers 2 and 3 (16:1 center-tapped). p.3: target 380 V-12 V half-bridge LLC, 16:1. p.11: impedance analyzer measurement with secondary winding shorted and output filter capacitors present; FEA at 500 kHz. p.10 Table 3: 1D analytical |Ll+ - Ll-| about 0.2 uH in the high-current region. p.13: heavy load 250 W (light load 50 W). Independent quantity: measured asymmetric leakage inductance for the Fig. 5c assembly (positive half-cycle). Copper thickness is not reported in the paper.",
+        "scope_limits": "Measured with an impedance analyzer at 600 kHz, secondary winding shorted, output filter capacitors present (p.11); value is specific to the asymmetric Fig. 5c assembly (winding adjacent to one outer core leg) with PC200 EE22/12/16 core, 1 mm gap and the stated 4-layer PCB; copper thickness, copper weight, track width and measurement temperature are not reported; only the 1.8/1.6 uH pair at 600 kHz is stated (400 kHz and 1 MHz plots in Fig. 13 are not digitized); single prototype and operating condition; not a universal leakage value or design rule.",
+        "license_note": "CC BY 4.0 (MDPI Energies, open access); metadata and short quote only; no full text or PDF copied; attribution: J. Lin et al., Energies 2026, 19, 382, https://doi.org/10.3390/en19020382.",
+        "retrieved_at": "2026-12-28T13:35:00Z",
+        "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+        "dataset_status": "CURATED_NOT_REPRODUCED",
+        "record_provenance": {
+          "source_type": "ZOTERO_PDF_PAGE",
+          "attachment_key": "7U32RTMK",
+          "zotero_key": "N4YUXSXM",
+          "pdf_filename": "PCB_2026_leak_9f74233.pdf",
+          "pdf_sha256": "9f742339059c5b5f",
+          "page": 13,
+          "quote_normalization": "PDF text layer, whitespace collapsed to single spaces; quote is a verbatim substring",
+          "full_text_copied": false,
+          "pdf_modified": false,
+          "locator_matches_top_level": true
+        }
+      },
+      "classification": "NEEDS_MAXWELL_3D",
+      "status": "NOT_REPRODUCIBLE_MISSING_INPUTS",
+      "formula": null,
+      "inputs": null,
+      "outputs": null,
+      "comparison_to_source": null,
+      "missing_inputs": [
+        "copper_thickness_or_copper_weight",
+        "track_width_and_winding_layout_dimensions",
+        "asymmetric_winding_vertical_position_and_3d_winding_geometry",
+        "measurement_temperature_c",
+        "impedance_analyzer_model_fixture_and_shorting_details",
+        "leakage_inductance_analytic_or_3d_fem_model_setup"
+      ],
+      "classification_reason": "目标 1.8 µH 是 380 V–12 V LLC 样机在 600 kHz、Fig. 5c 非对称装配（E core–气隙–绕组–E core）下实测正半周漏感（负半周 1.6 µH）。记录给出磁芯 PC200 EE22/12/16、1 mm 气隙、16:1 中心抽头、4 层 1.6 mm FR4、600 kHz 与测量条件（副边短路、滤波电容在路），但未给铜厚/铜重、线宽与版图、绕组在窗口中的垂直位置与完整 3-D 几何、测量温度与阻抗分析仪/夹具细节；仓库无漏感解析或 3-D 提取模型。完整复现需补齐几何/温度并用 Maxwell 3D 求解非对称漏感场；当前仅分类，未做数值复算。",
+      "limitations": [
+        "Classification only in V0.1.7; no FEMM / Maxwell / thermal solver / experiment was run and no numeric reproduction is claimed.",
+        "Prior assessment findings (docs/research/curated_benchmarks_v016.md §5) are cited for triage only and are not counted as reproduction."
+      ],
+      "prior_assessment": {
+        "document": "docs/research/curated_benchmarks_v016.md",
+        "location": "§5 #1",
+        "finding": "不可直接（可作未来漏感/3-D FEA 目标）：缺铜厚/线宽且漏感随绕组在窗口内的位置/气隙边界变化，仓库无漏感解析/2-D 提取模型。",
+        "used_as_reproduction": false
+      },
+      "run_in_this_record": false
+    },
+    {
+      "case_id": "hu2001_planar_inductor_rac_fea_1mhz",
+      "case_ref": "v016#2",
+      "dataset_version": "v016",
+      "dataset_line": 2,
+      "reported": {
+        "quantity": "AC_resistance_planar_PCB_inductor_finite_element_1MHz",
+        "value": 0.655,
+        "unit": "mohm",
+        "value_si": 0.000655,
+        "unit_si": "ohm"
+      },
+      "provenance": {
+        "case_id": "hu2001_planar_inductor_rac_fea_1mhz",
+        "dataset_version": "v016",
+        "dataset_path": "datasets/literature/curated_benchmark_points_v016.jsonl",
+        "dataset_line": 2,
+        "dataset_sha256": "94422d193798bd9863f7af7d93479aa8f8ec89c0c31406a866bc400a59160cf5",
+        "source_title": "AC Resistance of Planar Power Inductors and the Quasidistributed Gap Technique",
+        "year": 2001,
+        "source_kind": "PAPER_SIMULATION",
+        "topic": "planar_winding_ac_resistance",
+        "quantity": "AC_resistance_planar_PCB_inductor_finite_element_1MHz",
+        "doi": "10.1109/63.931082",
+        "source_url": "https://doi.org/10.1109/63.931082",
+        "zotero_key": "YBEUK3DS",
+        "attachment_key": "RZ5BKKIK",
+        "pdf_filename": "2001_Hu_hu_931082.pdf",
+        "pdf_sha256": "573cbea20d8e22b8",
+        "page": 8,
+        "location": "p.8 §IV design example (printed page 564)",
+        "quote": "Comparing these to a finite-element simulation, which gives an ac resistance of 0.655 m , we see that the errors are 23% for the quick estimate, 13% using (3) without included in and 1.8% with included.",
+        "notes": "p.8 (Section IV design example, printed page 564): for a 100 nH single-turn PCB planar inductor the text compares analytical estimates to 'a finite-element simulation, which gives an ac resistance of 0.655 m[ohm]' (PDF text layer drops the ohm glyph; rendered page reads 0.655 mΩ). Same page: dc resistance 0.345 mΩ; quick estimate 0.80 mΩ (23% error); closed-form (3) without gap included in s 0.738 mΩ (13% error); including gap in s 0.667 mΩ (1.8% error). p.7: VRM design example at 1 MHz switching, 5 V input, 1 V output, 100 nH, 7 A dc current with 8 A pk-pk ripple (3-11 A). p.8: single-turn winding fabricated as a PCB trace on 0.5 mm substrate, ferrite core with 0.06 mm gap, conductor 1.51 skin depths thick. Trace width, copper conductivity and exact core part are not stated in the text. Independent quantity: FEA AC resistance of the single-turn planar PCB inductor at 1 MHz (separate from the companion analytical-error entry).",
+        "scope_limits": "FEA simulation result, not a measurement; single-turn single-layer PCB planar inductor with gapped ferrite core in an illustrative VRM design example; trace width, copper conductivity and exact core material/part are not numerically stated (figures only), so the value cannot be fully reconstructed from the text; PDF text layer drops the ohm glyph in 'mΩ' (quote is the verbatim normalized text layer; rendered page confirmed by crop); the paper's design rules cover single winding layers thicker than one skin depth, not multilayer transformers; not a universal error bound.",
+        "license_note": "Copyrighted IEEE source paper; metadata and short quote only; no full text or PDF copied.",
+        "retrieved_at": "2026-12-28T13:35:00Z",
+        "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+        "dataset_status": "CURATED_NOT_REPRODUCED",
+        "record_provenance": {
+          "source_type": "ZOTERO_PDF_PAGE",
+          "attachment_key": "RZ5BKKIK",
+          "zotero_key": "YBEUK3DS",
+          "pdf_filename": "2001_Hu_hu_931082.pdf",
+          "pdf_sha256": "573cbea20d8e22b8",
+          "page": 8,
+          "quote_normalization": "PDF text layer, whitespace collapsed to single spaces; quote is a verbatim substring",
+          "full_text_copied": false,
+          "pdf_modified": false,
+          "locator_matches_top_level": true
+        }
+      },
+      "classification": "NEEDS_FEMM",
+      "status": "NOT_REPRODUCIBLE_MISSING_INPUTS",
+      "formula": null,
+      "inputs": null,
+      "outputs": null,
+      "comparison_to_source": null,
+      "missing_inputs": [
+        "trace_width_and_winding_length",
+        "absolute_copper_thickness_and_copper_conductivity",
+        "exact_core_part_material_and_core_geometry",
+        "temperature_c",
+        "three_dimensional_trace_end_and_termination_geometry",
+        "fea_mesh_boundary_and_excitation_setup"
+      ],
+      "classification_reason": "目标 0.655 mΩ 是 1 MHz 单匝 PCB 平面电感（100 nH、0.5 mm 基板、0.06 mm 磁芯气隙、导体厚 1.51 趋肤深度、7 A DC + 8 A pk-pk 纹波）的 FEA AC 电阻。记录缺走线宽度/长度、绝对铜厚与电导率、磁芯牌号/材质与完整磁芯几何、温度（temperature_c = null）与 FEA 网格/边界/激励设置；现有 FEMM 2-D AC 探针仅验证单箔 10×0.5 mm、0–400 kHz、无磁芯/气隙，1 MHz 与有气隙/有限长走线均超域。需先补齐输入并扩展带气隙磁芯的 2-D FEMM AC 能力（3-D 端接/有限长效应另需 Maxwell 3D 核对）才能复现；当前仅分类。",
+      "limitations": [
+        "Classification only in V0.1.7; no FEMM / Maxwell / thermal solver / experiment was run and no numeric reproduction is claimed.",
+        "Prior assessment findings (docs/research/curated_benchmarks_v016.md §5) are cited for triage only and are not counted as reproduction."
+      ],
+      "prior_assessment": {
+        "document": "docs/research/curated_benchmarks_v016.md",
+        "location": "§5 #2",
+        "finding": "部分可（需补假设，且超出当前 FEMM 探针已验证范围）：1 MHz/有气隙/有限长走线超域，缺线宽、电导率、磁芯牌号；0.655 mΩ 含气隙边缘磁通与 3-D 端接效应，不能由 L0 m=1 单板公式复算。",
+        "used_as_reproduction": false
+      },
+      "run_in_this_record": false
+    },
+    {
+      "case_id": "hu2001_planar_inductor_analytic_rac_error_23pct",
+      "case_ref": "v016#3",
+      "dataset_version": "v016",
+      "dataset_line": 3,
+      "reported": {
+        "quantity": "quick_analytic_AC_resistance_relative_error_vs_FEA_percent",
+        "value": 23,
+        "unit": "%",
+        "value_si": 0.23,
+        "unit_si": "1"
+      },
+      "provenance": {
+        "case_id": "hu2001_planar_inductor_analytic_rac_error_23pct",
+        "dataset_version": "v016",
+        "dataset_path": "datasets/literature/curated_benchmark_points_v016.jsonl",
+        "dataset_line": 3,
+        "dataset_sha256": "94422d193798bd9863f7af7d93479aa8f8ec89c0c31406a866bc400a59160cf5",
+        "source_title": "AC Resistance of Planar Power Inductors and the Quasidistributed Gap Technique",
+        "year": 2001,
+        "source_kind": "PAPER_SIMULATION",
+        "topic": "ac_resistance_model_deviation",
+        "quantity": "quick_analytic_AC_resistance_relative_error_vs_FEA_percent",
+        "doi": "10.1109/63.931082",
+        "source_url": "https://doi.org/10.1109/63.931082",
+        "zotero_key": "YBEUK3DS",
+        "attachment_key": "RZ5BKKIK",
+        "pdf_filename": "2001_Hu_hu_931082.pdf",
+        "pdf_sha256": "573cbea20d8e22b8",
+        "page": 8,
+        "location": "p.8 §IV design example (printed page 564)",
+        "quote": "The simplified formula based on (9) provided a quick esti- mate of ac resistance with about 23% error in this case. More careful analysis using (3) resulted in error of 2% to 13%, with most of the error being due to the uncertainty in defining the parameter for this geometry.",
+        "notes": "p.8 printed page 564: the simplified formula based on (9) gives about 23% error for the quick estimate (0.80 mΩ vs FEA 0.655 mΩ) and closed-form (3) gives 2% to 13% error (0.738 mΩ without and 0.667 mΩ with the 0.06 mm gap included in s; errors 13% and 1.8%). Curator arithmetic: 0.80/0.655 = 1.221 (+22.1%); 0.738/0.655 = 1.127 (+12.7%); 0.667/0.655 = 1.018 (+1.8%). Conditions as in the companion FEA entry (1 MHz, 100 nH, 0.5 mm PCB substrate, 0.06 mm core gap, conductor 1.51 skin depths thick, 7 A dc / 3-11 A ripple). Independent quantity: percentage error of the quick analytical AC-resistance estimate relative to FEA.",
+        "scope_limits": "Analytical-vs-FEA deviation (no measurement) from one illustrative design example; the 23% figure is a rounded 'about 23%' statement; closed-form error range 2%-13% depends on how the gap g is included in the spacing parameter s; trace width, conductivity and core details are not numerically stated; not a universal error bound and not a measured validation.",
+        "license_note": "Copyrighted IEEE source paper; metadata and short quote only; no full text or PDF copied.",
+        "retrieved_at": "2026-12-28T13:35:00Z",
+        "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+        "dataset_status": "CURATED_NOT_REPRODUCED",
+        "record_provenance": {
+          "source_type": "ZOTERO_PDF_PAGE",
+          "attachment_key": "RZ5BKKIK",
+          "zotero_key": "YBEUK3DS",
+          "pdf_filename": "2001_Hu_hu_931082.pdf",
+          "pdf_sha256": "573cbea20d8e22b8",
+          "page": 8,
+          "quote_normalization": "PDF text layer, whitespace collapsed to single spaces; quote is a verbatim substring",
+          "full_text_copied": false,
+          "pdf_modified": false,
+          "locator_matches_top_level": true
+        }
+      },
+      "classification": "NOT_REPRODUCIBLE_MISSING_INPUTS",
+      "status": "UNIT_SANITY_ONLY",
+      "formula": {
+        "sanity_scope": "Unit conversion and record-internal ratio/error arithmetic only; target analytic error is NOT reproduced.",
+        "ratio_definition": "error_pct = (estimate_mohm - fea_mohm) / fea_mohm * 100",
+        "percent_to_fraction": "value_fraction = value_percent / 100",
+        "target_model": null
+      },
+      "inputs": {
+        "record_fields": {
+          "value": "value (percent, rounded 'about 23%' quick-estimate error)",
+          "value_si": "value_si (fraction)",
+          "quick_estimate_mohm": "conditions.quick_estimate_mohm",
+          "closed_form_without_gap_mohm": "conditions.closed_form_without_gap_mohm",
+          "closed_form_with_gap_mohm": "conditions.closed_form_with_gap_mohm",
+          "fea_reference_mohm": "conditions.reference (parsed 'finite-element simulation: 0.655 mohm')",
+          "curator_quick_over_FEA_ratio": "conditions.curator_quick_over_FEA_ratio",
+          "closed_form_error_range_pct": "conditions.closed_form_error_range_pct"
+        },
+        "from_record": {
+          "value_percent": 23.0,
+          "value_si_fraction": 0.23,
+          "unit": "%",
+          "unit_si": "1",
+          "quick_estimate_mohm": 0.8,
+          "closed_form_without_gap_mohm": 0.738,
+          "closed_form_with_gap_mohm": 0.667,
+          "fea_reference_mohm_parsed": 0.655,
+          "dc_resistance_mohm": 0.345,
+          "frequency_hz": 1000000.0,
+          "core_air_gap_mm": 0.06,
+          "pcb_substrate_thickness_mm": 0.5,
+          "conductor_thickness_skin_depths": 1.51,
+          "temperature_c": null
+        }
+      },
+      "outputs": {
+        "unit_sanity": {
+          "value_percent": 23.0,
+          "value_si_fraction": 0.23,
+          "record_value_si": 0.23,
+          "matches_record_value_si": true
+        },
+        "ratio_sanity": {
+          "fea_reference_mohm_parsed": 0.655,
+          "quick_over_fea_computed": 1.2213740458015268,
+          "record_curator_quick_over_fea_ratio": 1.221,
+          "curator_ratio_rel_diff_pct": 0.030634381779415878,
+          "curator_ratio_consistent": true,
+          "quick_abs_error_mohm": 0.14500000000000002,
+          "quick_rel_error_pct_computed": 22.137404580152673,
+          "reported_quick_error_pct_rounded": 23.0,
+          "quick_error_abs_diff_pp": -0.8625954198473273,
+          "quick_error_consistent_with_about_statement": true,
+          "closed_form_without_gap_over_fea": 1.1267175572519084,
+          "closed_form_without_gap_rel_error_pct": 12.671755725190833,
+          "closed_form_with_gap_over_fea": 1.0183206106870228,
+          "closed_form_with_gap_rel_error_pct": 1.8320610687022916,
+          "record_closed_form_error_range_pct": [
+            2.0,
+            13.0
+          ],
+          "without_gap_within_record_range": true,
+          "with_gap_within_record_range": false,
+          "with_gap_below_range_low_pp": 0.16793893129770843,
+          "note": "0.667/0.655 gives 1.83%, slightly below the printed range lower bound 2%; notes separately quote 1.8%. The rounded record values are reported as-is and not silently adjusted."
+        },
+        "sanity_checks_pass": true,
+        "target_quantity_reproduced": false
+      },
+      "comparison_to_source": {
+        "unit_matches_record_value_si": true,
+        "curator_ratio_matches": true,
+        "quick_error_consistent_with_reported_about_value": true,
+        "closed_form_without_gap_within_record_range": true,
+        "closed_form_with_gap_within_record_range": false,
+        "target_quantity_reproduced": false
+      },
+      "missing_inputs": [
+        "paper_eq3_eq9_exact_expressions_and_spacing_parameter_s_definition",
+        "trace_width_and_winding_length",
+        "copper_conductivity_and_absolute_copper_thickness",
+        "exact_core_part_material_and_gapped_core_3d_geometry",
+        "temperature_c",
+        "fringing_flux_analytic_model_or_fea_setup"
+      ],
+      "classification_reason": "记录内可核对单位换算（23% = 0.23）与电阻比值：quick/FEA = 0.8/0.655 = 1.221374（相对 FEA 偏差 22.1374%，与记录 23% 相差 0.8626 个百分点）；闭式不含气隙 0.738/0.655 → 12.6718%（记录区间 2%–13% 内：True），含气隙 0.667/0.655 → 1.8321%（低于区间下界 0.1679 个百分点，notes 另述 1.8%，未静默修改）。仅是记录内单位/比值算术 sanity，论文式(9)/(3) 与目标 23% 解析-vs-FEA 偏差未复现，且缺走线宽/长、电导率、磁芯完整几何与温度，故分类为 NOT_REPRODUCIBLE_MISSING_INPUTS。",
+      "limitations": [
+        "仅做记录内单位换算与 0.80/0.738/0.667/0.655 mΩ 比值/误差算术核对，不是目标 23% 的复现。",
+        "未实现论文式(3)/(9) 或准分布气隙/边缘磁通解析模型；未使用任何记录外几何/电导率/温度。",
+        "0.667/0.655 算得 1.83%，略低于记录印刷区间 2%–13% 的下界（notes 另述 1.8%），仅如实标注，不调参、不修改记录。",
+        "文献单点仅作 research-only benchmark reference，不是通用误差上界或设计规则。"
+      ],
+      "prior_assessment": {
+        "document": "docs/research/curated_benchmarks_v016.md",
+        "location": "§5 #3",
+        "finding": "不可直接（可作未来 fringing 解析式的回归目标）：23% 是论文式(9) vs 其 FEA 的偏差，仓库 L0 无准分布气隙/边缘磁通公式与 s/g 定义，不能直接复算 23% 或 0.738 vs 0.667 mΩ。",
+        "used_as_reproduction": false
+      },
+      "run_in_this_record": true
+    },
+    {
+      "case_id": "mensouri2025_matrix_secondary_rac_fea_300khz",
+      "case_ref": "v016#4",
+      "dataset_version": "v016",
+      "dataset_line": 4,
+      "reported": {
+        "quantity": "secondary_winding_AC_resistance_interleaved_five_leg_matrix_FEA_300khz",
+        "value": 0.2,
+        "unit": "mohm",
+        "value_si": 0.0002,
+        "unit_si": "ohm"
+      },
+      "provenance": {
+        "case_id": "mensouri2025_matrix_secondary_rac_fea_300khz",
+        "dataset_version": "v016",
+        "dataset_path": "datasets/literature/curated_benchmark_points_v016.jsonl",
+        "dataset_line": 4,
+        "dataset_sha256": "94422d193798bd9863f7af7d93479aa8f8ec89c0c31406a866bc400a59160cf5",
+        "source_title": "Matrix Transformer with Integrated Leakage Inductance",
+        "year": 2025,
+        "source_kind": "PAPER_SIMULATION",
+        "topic": "planar_winding_ac_resistance",
+        "quantity": "secondary_winding_AC_resistance_interleaved_five_leg_matrix_FEA_300khz",
+        "doi": "10.1109/gpecom65896.2025.11061939",
+        "source_url": "https://doi.org/10.1109/gpecom65896.2025.11061939",
+        "zotero_key": "3QAR6ENH",
+        "attachment_key": "Q25XKDU4",
+        "pdf_filename": "2025_Mensouri_GPECOM_Matrix Transformer with Integrated Leakage Inductanc.pdf",
+        "pdf_sha256": "67ced65ee7bd57f3",
+        "page": 6,
+        "location": "p.6 Table III",
+        "quote": "TABLE III: Comparisons of separate winding and interleaved winding structures Winding structure Core loss(W) Winding loss(W) Rac(mΩ) Separate winding 22.23 2.99 0.5 Interleaved winding 25.99 1.79 0.2",
+        "notes": "p.6 Table III 'Comparisons of separate winding and interleaved winding structures': Separate winding: core loss 22.23 W, winding loss 2.99 W, Rac 0.5 mΩ; Interleaved winding: core loss 25.99 W, winding loss 1.79 W, Rac 0.2 mΩ. p.5-6 text states interleaved winding reduces winding losses by 40% and the secondary-winding AC resistance by 60%. p.2 Table I: matrix transformer for a DAB converter 270 V/28 V, ratio 10, 300 kHz, max primary voltage 320 V, primary leakage target 15 µH. p.3 Table II: N49 core, 300 kHz, ratio 10, winding width 10 mm, winding thickness 0.105 mm, air gap 0.5 mm; 270 V RMS primary, 0.5 ohm load; primary windings in series, secondary in parallel on a five-leg core. p.4: Altair Flux 3D FEA with Steinmetz core loss and RAC*I^2 winding loss. Independent quantity: FEA secondary winding AC resistance of the interleaved five-leg matrix transformer at 300 kHz.",
+        "scope_limits": "FEA only (Altair Flux 3D; no hardware prototype or measurement reported); non-standard five-leg matrix core with integrated-leakage central leg rather than a conventional two-leg planar transformer; single operating point 300 kHz, 270 V RMS, 0.5 ohm load; Rac is reported for the secondary winding; interleaving raises simulated core loss from 22.23 W to 25.99 W (+17%); temperature not reported.",
+        "license_note": "Copyrighted IEEE paper (open-archive HAL copy); metadata and short quote only; no full text or PDF copied; attribution: S. Mensouri, F. Sixdenier, C. Martin, GPECOM 2025, https://doi.org/10.1109/gpecom65896.2025.11061939.",
+        "retrieved_at": "2026-12-28T13:35:00Z",
+        "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+        "dataset_status": "CURATED_NOT_REPRODUCED",
+        "record_provenance": {
+          "source_type": "ZOTERO_PDF_PAGE",
+          "attachment_key": "Q25XKDU4",
+          "zotero_key": "3QAR6ENH",
+          "pdf_filename": "2025_Mensouri_GPECOM_Matrix Transformer with Integrated Leakage Inductanc.pdf",
+          "pdf_sha256": "67ced65ee7bd57f3",
+          "page": 6,
+          "quote_normalization": "PDF text layer, whitespace collapsed to single spaces; quote is a verbatim substring",
+          "full_text_copied": false,
+          "pdf_modified": false,
+          "locator_matches_top_level": true
+        }
+      },
+      "classification": "NEEDS_MAXWELL_3D",
+      "status": "UNIT_SANITY_ONLY",
+      "formula": {
+        "sanity_scope": "Unit conversion and record-internal Table III arithmetic only; 3-D FEA Rac is NOT reproduced.",
+        "percentage_change": "(new - old) / old * 100",
+        "mohm_to_ohm": "value_ohm = value_mohm * 1e-3",
+        "target_model": null
+      },
+      "inputs": {
+        "record_fields": {
+          "value": "value (mohm, interleaved secondary winding Rac)",
+          "value_si": "value_si (ohm)",
+          "separate_winding_rac_mohm": "conditions.separate_winding_rac_mohm",
+          "separate_winding_loss_w": "conditions.separate_winding_loss_w",
+          "interleaved_winding_loss_w": "conditions.interleaved_winding_loss_w",
+          "separate_core_loss_w": "conditions.separate_core_loss_w",
+          "interleaved_core_loss_w": "conditions.interleaved_core_loss_w"
+        },
+        "from_record": {
+          "interleaved_winding_rac_mohm": 0.2,
+          "interleaved_winding_rac_ohm": 0.0002,
+          "separate_winding_rac_mohm": 0.5,
+          "separate_winding_loss_w": 2.99,
+          "interleaved_winding_loss_w": 1.79,
+          "separate_core_loss_w": 22.23,
+          "interleaved_core_loss_w": 25.99,
+          "frequency_hz": 300000.0,
+          "turns_ratio": 10.0,
+          "winding_thickness_mm": 0.105,
+          "winding_width_mm": 10.0,
+          "central_leg_air_gap_mm": 0.5,
+          "primary_voltage_rms_v": 270.0,
+          "load_resistance_ohm": 0.5,
+          "temperature_c": null,
+          "simulation": "Altair Flux 3D FEA (Steinmetz core loss, RAC*I^2 winding loss)"
+        }
+      },
+      "outputs": {
+        "unit_sanity": {
+          "interleaved_winding_rac_mohm": 0.2,
+          "interleaved_winding_rac_ohm": 0.0002,
+          "record_value_si_ohm": 0.0002,
+          "matches_record_value_si": true
+        },
+        "table_iii_arithmetic": {
+          "separate_winding_rac_mohm": 0.5,
+          "interleaved_winding_rac_mohm": 0.2,
+          "rac_reduction_pct": 60.0,
+          "separate_winding_loss_w": 2.99,
+          "interleaved_winding_loss_w": 1.79,
+          "winding_loss_reduction_pct": 40.13377926421405,
+          "separate_core_loss_w": 22.23,
+          "interleaved_core_loss_w": 25.99,
+          "core_loss_change_pct": 16.914080071974798,
+          "note": "Arithmetic from Table III record values only (60.0% Rac reduction, 40.13% winding-loss reduction, +16.91% core-loss change, matching the rounded ~60%/~40%/+17% quoted in notes/curation). Does not reproduce the 3-D FEA values themselves."
+        },
+        "sanity_checks_pass": true,
+        "target_quantity_reproduced": false
+      },
+      "comparison_to_source": {
+        "unit_matches_record_value_si": true,
+        "rac_reduction_pct_from_record": 60.0,
+        "winding_loss_reduction_pct_from_record": 40.13377926421405,
+        "core_loss_change_pct_from_record": 16.914080071974798,
+        "target_quantity_reproduced": false
+      },
+      "missing_inputs": [
+        "complete_five_leg_matrix_core_geometry_leg_diameters_and_window",
+        "winding_turn_count_layers_and_parallel_branch_layout",
+        "per_layer_copper_conductivity_and_temperature_c",
+        "full_3d_winding_termination_and_via_geometry",
+        "three_dimensional_solver_excitation_and_loss_mesh_setup",
+        "secondary_winding_current_waveform_and_parallel_sharing_definition"
+      ],
+      "classification_reason": "记录内可核对单位换算 0.2 mΩ = 0.0002 Ω 与 Table III 算术：分离→交错副边 Rac 0.5→0.2 mΩ 降 60.0000%；绕组损耗 2.99→1.79 W 降 40.1338%；磁芯损耗 22.23→25.99 W 变化 +16.9141%（与正文约 40%/60%/+17% 一致）。这只是记录内算术 sanity；目标 0.2 mΩ 为 Altair Flux 3D FEA 结果，缺完整五柱磁芯/绕组/端接 3-D 几何、匝数/并联支路、铜电导率与温度、3-D 求解设置，平台无 3-D 矩阵变压器模型，未复现，分类 NEEDS_MAXWELL_3D。",
+      "limitations": [
+        "仅核对记录内单位换算与 Table III 数值的百分比变化，不是目标 0.2 mΩ（3-D FEA 副边 Rac）的复现。",
+        "未运行 Altair Flux / Maxwell / FEMM；未推断缺失的五柱磁芯尺寸、匝数/层数/并联支路或温度。",
+        "百分比为按表内四舍五入值（0.5/0.2 mohm、2.99/1.79 W、22.23/25.99 W）的算术结果，保留 4 位小数不代表源数据精度。",
+        "文献单点（仅 FEA、无样机实测）仅作 research-only benchmark reference，不是设计规则或误差界。"
+      ],
+      "prior_assessment": {
+        "document": "docs/research/curated_benchmarks_v016.md",
+        "location": "§5 #4",
+        "finding": "不可直接（3-D 矩阵变压器 FEA 基准）：需五柱矩阵磁芯 + 串联原边/并联副边 + 0.5 mm 气隙完整 3-D 几何与材料；当前 FEMM 单箔 2-D 探针或 Maxwell 单块/双箔算例不能重建。",
+        "used_as_reproduction": false
+      },
+      "run_in_this_record": true
+    },
+    {
+      "case_id": "mensouri2025_matrix_integrated_leakage_fea_15p33uh",
+      "case_ref": "v016#5",
+      "dataset_version": "v016",
+      "dataset_line": 5,
+      "reported": {
+        "quantity": "primary_leakage_inductance_integrated_five_leg_matrix_FEA_optimized_core",
+        "value": 15.33,
+        "unit": "uH",
+        "value_si": 1.533e-05,
+        "unit_si": "H"
+      },
+      "provenance": {
+        "case_id": "mensouri2025_matrix_integrated_leakage_fea_15p33uh",
+        "dataset_version": "v016",
+        "dataset_path": "datasets/literature/curated_benchmark_points_v016.jsonl",
+        "dataset_line": 5,
+        "dataset_sha256": "94422d193798bd9863f7af7d93479aa8f8ec89c0c31406a866bc400a59160cf5",
+        "source_title": "Matrix Transformer with Integrated Leakage Inductance",
+        "year": 2025,
+        "source_kind": "PAPER_SIMULATION",
+        "topic": "leakage_inductance",
+        "quantity": "primary_leakage_inductance_integrated_five_leg_matrix_FEA_optimized_core",
+        "doi": "10.1109/gpecom65896.2025.11061939",
+        "source_url": "https://doi.org/10.1109/gpecom65896.2025.11061939",
+        "zotero_key": "3QAR6ENH",
+        "attachment_key": "Q25XKDU4",
+        "pdf_filename": "2025_Mensouri_GPECOM_Matrix Transformer with Integrated Leakage Inductanc.pdf",
+        "pdf_sha256": "67ced65ee7bd57f3",
+        "page": 6,
+        "location": "p.6 text (Fig. 13/14)",
+        "quote": "The FEA simulation results prove that with these dimen- sions, the core losses are reduced by 24%, and the leakage inductance value is 15.33µH.",
+        "notes": "p.6: 'The FEA simulation results prove that with these dimensions, the core losses are reduced by 24%, and the leakage inductance value is 15.33µH.' The optimised core (p.6, Fig. 13) has increased leg diameters, reduced leg height, winding width reduced to 7 mm and central-leg air gap reduced to 0.35 mm. p.5: for the separate-winding baseline the desired 15 µH is reached with central air gap 0.4-0.5 mm; the earlier interleaved baseline is stated as 4.95 µH (p.6, Fig. 12). p.2 Table I: target primary leakage inductance 15 µH, ratio 10, 300 kHz, DAB 270 V/28 V, P about 1 kW. p.3-4: Altair Flux 3D FEA, short-circuit impedance method, Steinmetz core loss. Independent quantity: FEA integrated primary leakage inductance after core-geometry optimisation.",
+        "scope_limits": "FEA only, no measured prototype; the 15.33 µH is tied to a specific optimised five-leg core geometry whose full dimensions are shown only in Fig. 13 (not tabulated); target is 15 µH for a 270 V/28 V, 300 kHz, ~1 kW DAB; temperature not reported; not a conventional planar transformer.",
+        "license_note": "Copyrighted IEEE paper (open-archive HAL copy); metadata and short quote only; no full text or PDF copied; attribution: S. Mensouri, F. Sixdenier, C. Martin, GPECOM 2025, https://doi.org/10.1109/gpecom65896.2025.11061939.",
+        "retrieved_at": "2026-12-28T13:35:00Z",
+        "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+        "dataset_status": "CURATED_NOT_REPRODUCED",
+        "record_provenance": {
+          "source_type": "ZOTERO_PDF_PAGE",
+          "attachment_key": "Q25XKDU4",
+          "zotero_key": "3QAR6ENH",
+          "pdf_filename": "2025_Mensouri_GPECOM_Matrix Transformer with Integrated Leakage Inductanc.pdf",
+          "pdf_sha256": "67ced65ee7bd57f3",
+          "page": 6,
+          "quote_normalization": "PDF text layer, whitespace collapsed to single spaces; quote is a verbatim substring",
+          "full_text_copied": false,
+          "pdf_modified": false,
+          "locator_matches_top_level": true
+        }
+      },
+      "classification": "NEEDS_MAXWELL_3D",
+      "status": "NOT_REPRODUCIBLE_MISSING_INPUTS",
+      "formula": null,
+      "inputs": null,
+      "outputs": null,
+      "comparison_to_source": null,
+      "missing_inputs": [
+        "complete_optimized_five_leg_core_geometry_fig13",
+        "winding_turn_count_layers_and_3d_layout",
+        "air_gap_and_winding_position_geometry",
+        "copper_and_core_material_properties_at_temperature",
+        "temperature_c",
+        "3d_short_circuit_excitation_and_solver_setup"
+      ],
+      "classification_reason": "目标 15.33 µH 为优化后五柱集成漏感矩阵变压器（300 kHz、N49、10:1、绕组宽 7 mm、中柱气隙 0.35 mm，Fig. 13 几何）的 Altair Flux 3D 短路阻抗法 FEA 漏感。记录给出频率/匝比/材料/优化后绕组宽与气隙及基线 4.95 µH/目标 15 µH，但完整优化磁芯几何只在 Fig. 13（未列表）、缺匝数/层数/3-D 绕组及气隙位置、铜/磁芯属性与温度、3-D 激励/网格设置；仓库无漏感提取模型，需 Maxwell 3D 重建后才能复现；当前仅分类。",
+      "limitations": [
+        "Classification only in V0.1.7; no FEMM / Maxwell / thermal solver / experiment was run and no numeric reproduction is claimed.",
+        "Prior assessment findings (docs/research/curated_benchmarks_v016.md §5) are cited for triage only and are not counted as reproduction."
+      ],
+      "prior_assessment": {
+        "document": "docs/research/curated_benchmarks_v016.md",
+        "location": "§5 #5",
+        "finding": "不可直接：同 #4，15.33 µH 绑定未列表的 Fig. 13 优化五柱几何，仓库无漏感提取/3-D 矩阵变压器模型，仅作目标量级参考。",
+        "used_as_reproduction": false
+      },
+      "run_in_this_record": false
+    },
+    {
+      "case_id": "prakash2026_planar_secondary_winding_loss_simulated_12p2w",
+      "case_ref": "v016#6",
+      "dataset_version": "v016",
+      "dataset_line": 6,
+      "reported": {
+        "quantity": "secondary_PCB_winding_loss_simulated_at_100degC",
+        "value": 12.2,
+        "unit": "W",
+        "value_si": 12.2,
+        "unit_si": "W"
+      },
+      "provenance": {
+        "case_id": "prakash2026_planar_secondary_winding_loss_simulated_12p2w",
+        "dataset_version": "v016",
+        "dataset_path": "datasets/literature/curated_benchmark_points_v016.jsonl",
+        "dataset_line": 6,
+        "dataset_sha256": "94422d193798bd9863f7af7d93479aa8f8ec89c0c31406a866bc400a59160cf5",
+        "source_title": "High-Density, High-Efficiency GaN-Based 800 V/50 V LLC Converter for Future Datacenters",
+        "year": 2026,
+        "source_kind": "PAPER_SIMULATION",
+        "topic": "winding_loss",
+        "quantity": "secondary_PCB_winding_loss_simulated_at_100degC",
+        "doi": "10.1109/APEC51134.2026.11517167",
+        "source_url": "https://doi.org/10.1109/APEC51134.2026.11517167",
+        "zotero_key": "YY66EZPY",
+        "attachment_key": "XLDNN8C7",
+        "pdf_filename": "Prakash和Li - 2026 - 面向未来数据中心的高密度高效 GaN 基 800 V50 V LLC 变换器.pdf",
+        "pdf_sha256": "3179766b8f61a9c7",
+        "page": 6,
+        "location": "p.6 text",
+        "quote": "The simulations result in a total secondary winding loss of 12.2 W at a winding temperature of 100 °C.",
+        "notes": "p.6: 'The simulations result in a total secondary winding loss of 12.2 W at a winding temperature of 100 °C.' Same page: 'The total simulated termination loss under these conditions is approximately 18 W at a winding temperature of 100 °C.' p.5-6: two EI cores integrated into one four-leg magnetic structure; 8-layer PCB stack-up with four primary layers in series and four secondary layers in parallel through a via array; perfectly interleaved; air gap at the mid-plane. p.7 Table II: 800 V input, 50 V output, 6 kW rated power, 615 kHz operating frequency, DMEGC DMR59 core, Lm/Lr = 13 µH / 70 nH; p.7 text reports measured Lm = 13 µH and Lr = 85 nH (inconsistent with Table II 70 nH; recorded as a source inconsistency). Independent quantity: simulated secondary PCB winding loss at 100 °C (excludes termination loss and core loss).",
+        "scope_limits": "Simulation result only (no measured winding loss or loss breakdown table); 12.2 W covers only the secondary PCB winding layers at 100 °C winding temperature and excludes SR termination loss (~18 W simulated) and core loss; single 6 kW, 800 V/50 V, 615 kHz design point; integrated 4-leg matrix-style planar transformer; copper thickness and per-layer track dimensions are not tabulated in the text; p.7 text Lr = 85 nH conflicts with Table II 70 nH.",
+        "license_note": "Copyrighted IEEE source paper; metadata and short quote only; no full text or PDF copied.",
+        "retrieved_at": "2026-12-28T13:35:00Z",
+        "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+        "dataset_status": "CURATED_NOT_REPRODUCED",
+        "record_provenance": {
+          "source_type": "ZOTERO_PDF_PAGE",
+          "attachment_key": "XLDNN8C7",
+          "zotero_key": "YY66EZPY",
+          "pdf_filename": "Prakash和Li - 2026 - 面向未来数据中心的高密度高效 GaN 基 800 V50 V LLC 变换器.pdf",
+          "pdf_sha256": "3179766b8f61a9c7",
+          "page": 6,
+          "quote_normalization": "PDF text layer, whitespace collapsed to single spaces; quote is a verbatim substring",
+          "full_text_copied": false,
+          "pdf_modified": false,
+          "locator_matches_top_level": true
+        }
+      },
+      "classification": "NEEDS_MAXWELL_3D",
+      "status": "NOT_REPRODUCIBLE_MISSING_INPUTS",
+      "formula": null,
+      "inputs": null,
+      "outputs": null,
+      "comparison_to_source": null,
+      "missing_inputs": [
+        "per_layer_copper_thickness",
+        "per_layer_track_width_length_and_layout",
+        "winding_current_waveform_and_harmonic_spectrum",
+        "core_geometry_material_parameters_and_air_gap_layout",
+        "parallel_branch_current_sharing_and_termination_geometry",
+        "simulation_loss_model_mesh_and_excitation_setup"
+      ],
+      "classification_reason": "目标 12.2 W 为 6 kW、800 V/50 V、615 kHz LLC DCX 平面变压器在 100 °C 绕组温度下副边 PCB 绕组损耗仿真值（两个 EI 合并四柱、8 层 PCB 四原边串联/四副边并联交错、气隙在中面；同页端接损耗约 18 W 另计，不含磁芯损耗）。记录给出频率、温度 100 °C、拓扑与 DMR59，但正文未列逐层铜厚、线宽/匝长/版图、绕组电流波形/谐波、并联支路均流、磁芯/气隙完整几何及仿真设置；平台无 3-D 多层绕组损耗模型，需补齐几何与激励后做 3-D 涡流/损耗仿真；当前仅分类。",
+      "limitations": [
+        "Classification only in V0.1.7; no FEMM / Maxwell / thermal solver / experiment was run and no numeric reproduction is claimed.",
+        "Prior assessment findings (docs/research/curated_benchmarks_v016.md §5) are cited for triage only and are not counted as reproduction."
+      ],
+      "prior_assessment": {
+        "document": "docs/research/curated_benchmarks_v016.md",
+        "location": "§5 #6",
+        "finding": "不可直接（3-D 多层集成平面变压器损耗基准）：缺逐层铜厚/版图/损耗分项；12.2 W 只是副边绕组且端接另约 18 W，当前模型不能由输入直接得到 12.2 W。",
+        "used_as_reproduction": false
+      },
+      "run_in_this_record": false
+    },
+    {
+      "case_id": "taylor2017_pcb_planar_2d_fea_error_21pct_5mhz",
+      "case_ref": "v016#7",
+      "dataset_version": "v016",
+      "dataset_line": 7,
+      "reported": {
+        "quantity": "2D_FEA_copper_loss_relative_error_vs_measurement_at_5MHz_percent",
+        "value": 21,
+        "unit": "%",
+        "value_si": 0.21,
+        "unit_si": "1"
+      },
+      "provenance": {
+        "case_id": "taylor2017_pcb_planar_2d_fea_error_21pct_5mhz",
+        "dataset_version": "v016",
+        "dataset_path": "datasets/literature/curated_benchmark_points_v016.jsonl",
+        "dataset_line": 7,
+        "dataset_sha256": "94422d193798bd9863f7af7d93479aa8f8ec89c0c31406a866bc400a59160cf5",
+        "source_title": "Numerical modelling of PCB planar inductors: impact of 3D modelling on high-frequency copper loss evaluation",
+        "year": 2017,
+        "source_kind": "PAPER_EXPERIMENT",
+        "topic": "ac_resistance_model_deviation",
+        "quantity": "2D_FEA_copper_loss_relative_error_vs_measurement_at_5MHz_percent",
+        "doi": "10.1049/iet-pel.2017.0086",
+        "source_url": "https://doi.org/10.1049/iet-pel.2017.0086",
+        "zotero_key": "VUQRYNC6",
+        "attachment_key": "APBKTUNI",
+        "pdf_filename": "Taylor_2017_IET-PEL_PCB-Copper-Loss-2D-3D.pdf",
+        "pdf_sha256": "f63e105ef98fed53",
+        "page": 14,
+        "location": "p.14 Discussion item 2 (Fig. 8b context)",
+        "quote": "3D modeling of PCB enables to compute copper losses precisely (ϵr < 5% for f < 6MHz). Same computation with 2D models can reach more than 21% at 5MHz.",
+        "notes": "p.14 (Discussion, item 2): '3D modeling of PCB enables to compute copper losses precisely (er < 5% for f < 6MHz). Same computation with 2D models can reach more than 21% at 5MHz.' p.10: measurement on a 4-turn 2-layer PCB with HP4294 impedance analyzer from 1 kHz to 30 MHz; '2D simulations underestimate the resistance between 100kHz and 30MHz. The resistance value and thus the copper looses are calculated with 10% error.' p.8: PCB windings of 2, 4 and 8 turns on 2 layers, copper thickness ht = 35 um, conductor widths 7, 3, 1.5 mm respectively, so the 4-turn PCB has wt = 3 mm; inductor simulations use an ideal lossless double E32/6/20 3F3 ferrite core. p.12: 2D vs 3D difference for the 4-turn planar inductor is 5%-10% up to 4 MHz; meshes 3D 60 um, 2D about 10 um; measurement validity limited to about 8 MHz by parasitic capacitance. p.14: 2D simulations overestimate losses about 4.6% along y in [-10, 13] mm with core. p.16: with magnetic material 2D vs 3D differences stay below 5%. Independent quantity: 2D FEA copper-loss error relative to measurement at 5 MHz for the 4-turn 2-layer PCB.",
+        "scope_limits": "The 21% is an approximate bound ('can reach more than 21% at 5MHz') taken from simulation-vs-measurement relative-error curves (Fig. 8b), not a single tabulated measurement; object is a 4-turn, 2-layer, 35 um copper PCB winding without magnetic core (measurement), 3 mm track width; measurement valid only up to about 8 MHz because of parasitic capacitance; FEA is frequency-domain sinusoidal small-signal without core loss; value is a model error, not a measured resistance; single prototype; not a universal error bound.",
+        "license_note": "IET Power Electronics paper deposited in HAL (hal-01886541); metadata and short quote only; no full text or PDF copied; attribution: L. Taylor, X. Margueron, Y. Le Menach, P. Le Moigne, IET Power Electron. 10(14), 2017.",
+        "retrieved_at": "2026-12-28T13:35:00Z",
+        "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+        "dataset_status": "CURATED_NOT_REPRODUCED",
+        "record_provenance": {
+          "source_type": "ZOTERO_PDF_PAGE",
+          "attachment_key": "APBKTUNI",
+          "zotero_key": "VUQRYNC6",
+          "pdf_filename": "Taylor_2017_IET-PEL_PCB-Copper-Loss-2D-3D.pdf",
+          "pdf_sha256": "f63e105ef98fed53",
+          "page": 14,
+          "quote_normalization": "PDF text layer, whitespace collapsed to single spaces; quote is a verbatim substring",
+          "full_text_copied": false,
+          "pdf_modified": false,
+          "locator_matches_top_level": true
+        }
+      },
+      "classification": "NOT_REPRODUCIBLE_MISSING_INPUTS",
+      "status": "NOT_REPRODUCIBLE_MISSING_INPUTS",
+      "formula": null,
+      "inputs": null,
+      "outputs": null,
+      "comparison_to_source": null,
+      "missing_inputs": [
+        "exact_turn_layout_trace_lengths_pitch_and_termination_geometry",
+        "excitation_current_amplitude_and_waveform",
+        "temperature_c",
+        "absolute_measured_and_2d_fea_resistance_values_or_digitized_fig8b_curves",
+        "measurement_fixture_contact_and_dielectric_stackup_details",
+        "2d_and_3d_fem_boundary_mesh_and_excitation_setup"
+      ],
+      "classification_reason": "目标 21% 为 5 MHz 下 4 匝 2 层 PCB（35 µm 铜、3 mm 线宽、无磁芯；HP4294 实测 1 kHz–30 MHz、有效约 ≤8 MHz；2D 网格约 10 µm、3D 60 µm）2D FEA 相对实测铜损误差的曲线近似界（原文 “can reach more than 21% at 5MHz”，3D <5% @ f<6 MHz），不是单点表格值。记录缺完整匝长/节距/端接版图、激励电流（conditions 未列）、温度（null）、实测与 2D FEA 绝对电阻值或数字化 Fig. 8b 数据及夹具/介质细节；无法由记录直接复算 21%，且 5 MHz 远超当前 FEMM 探针验证域，仅作 2-D 外推边界警示；当前仅分类。",
+      "limitations": [
+        "Classification only in V0.1.7; no FEMM / Maxwell / thermal solver / experiment was run and no numeric reproduction is claimed.",
+        "Prior assessment findings (docs/research/curated_benchmarks_v016.md §5) are cited for triage only and are not counted as reproduction."
+      ],
+      "prior_assessment": {
+        "document": "docs/research/curated_benchmarks_v016.md",
+        "location": "§5 #7",
+        "finding": "不可直接对照（重要边界警示）：4 匝 2 层 35 µm、3 mm 线宽、无磁芯、5 MHz，远超 FEMM AC 探针验证域；21% 由误差曲线支持，非单点表格实测值。",
+        "used_as_reproduction": false
+      },
+      "run_in_this_record": false
+    },
+    {
+      "case_id": "souza2026_ptb_max_temperature_measured_operating_65p2c",
+      "case_ref": "v016#8",
+      "dataset_version": "v016",
+      "dataset_line": 8,
+      "reported": {
+        "quantity": "maximum_core_temperature_measured_PT-B_operating_approx350V_84W",
+        "value": 65.2,
+        "unit": "degC",
+        "value_si": 65.2,
+        "unit_si": "degC"
+      },
+      "provenance": {
+        "case_id": "souza2026_ptb_max_temperature_measured_operating_65p2c",
+        "dataset_version": "v016",
+        "dataset_path": "datasets/literature/curated_benchmark_points_v016.jsonl",
+        "dataset_line": 8,
+        "dataset_sha256": "94422d193798bd9863f7af7d93479aa8f8ec89c0c31406a866bc400a59160cf5",
+        "source_title": "Design, FEA-Based Physical Insights, and Experimental Verification of a Planar Transformer for Two-Switch Flyback Converters",
+        "year": 2026,
+        "source_kind": "PAPER_EXPERIMENT",
+        "topic": "planar_transformer_thermal",
+        "quantity": "maximum_core_temperature_measured_PT-B_operating_approx350V_84W",
+        "doi": "10.18618/rep.e202623",
+        "source_url": "https://doi.org/10.18618/rep.e202623",
+        "zotero_key": "W9A845LJ",
+        "attachment_key": "MXHU3GPB",
+        "pdf_filename": "PCB_2026_ptb_ba98d3e.pdf",
+        "pdf_sha256": "ba98d3ee6eced644",
+        "page": 9,
+        "location": "p.9 Table 7",
+        "quote": "Total Losses [W] 11.6 10.4 10.2 Tamb - Environmental temperature [°C] 28.0 27.0 25.0 Tmax - Environmental temperature [°C] 77.8 65.2 59.0",
+        "notes": "p.9 Table 7 'Efficiency, losses, and temperature rise for each PT': columns PT-A / PT-B / PT-B*. Total Losses [W] 11.6 / 10.4 / 10.2; Tamb 28.0 / 27.0 / 25.0 degC; Tmax 77.8 / 65.2 / 59.0 degC. The table header mislabels Tmax as 'Environmental temperature'; p.9 body text clarifies 'PT-A prototype exhibited the highest core temperature (77.8°C), while PT-B maintained a lower maximum temperature of 65.2°C, and PT-B achieved the lowest value at 59.0°C' (PT-B* intended). p.9: PT-B Vin 352.6 V, Pin 94.3 W, Po 83.9 W, efficiency 88.93%, total losses 10.4 W, Tamb 27.0 degC. p.8: converter switching frequency 160 kHz, duty cycle 23%, input 350 V, output 48 V / 84 W. Curator arithmetic: rise = 65.2 - 27.0 = 38.2 K. Independent quantity: measured maximum (core) temperature at the ~350 V / 84 W operating point; distinct from the two v015 rows for this paper (small-signal 160 kHz primary Rac 1.42 ohm and leakage 1.98 uH at p.7 Table 5).",
+        "scope_limits": "Table 7 header mislabels Tmax as environmental temperature (body text identifies core/maximum temperature); thermocouple location and method are not detailed; single operating point per prototype (~352.6 V input, 83.9 W output, 160 kHz switching); ambient 27.0 degC; total loss 10.4 W is converter-level input-minus-output loss, not separated into core and winding loss; same three prototypes as the v015 entries; not a thermal-model validation.",
+        "license_note": "Copyrighted source paper; metadata and short quote only; no full text or PDF copied.",
+        "retrieved_at": "2026-12-28T13:35:00Z",
+        "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+        "dataset_status": "CURATED_NOT_REPRODUCED",
+        "record_provenance": {
+          "source_type": "ZOTERO_PDF_PAGE",
+          "attachment_key": "MXHU3GPB",
+          "zotero_key": "W9A845LJ",
+          "pdf_filename": "PCB_2026_ptb_ba98d3e.pdf",
+          "pdf_sha256": "ba98d3ee6eced644",
+          "page": 9,
+          "quote_normalization": "PDF text layer, whitespace collapsed to single spaces; quote is a verbatim substring",
+          "full_text_copied": false,
+          "pdf_modified": false,
+          "locator_matches_top_level": true
+        }
+      },
+      "classification": "NOT_REPRODUCIBLE_MISSING_INPUTS",
+      "status": "UNIT_SANITY_ONLY",
+      "formula": {
+        "sanity_scope": "Unit conversion, power balance, efficiency and temperature-rise arithmetic only; thermal target is NOT reproduced.",
+        "temperature_rise": "rise_K = value_degC - ambient_temperature_c",
+        "power_balance": "computed_total_loss_w = input_power_w - output_power_w",
+        "efficiency": "efficiency_pct = output_power_w / input_power_w * 100",
+        "target_model": null
+      },
+      "inputs": {
+        "record_fields": {
+          "value": "value (degC, PT-B max core temperature)",
+          "value_si": "value_si (degC)",
+          "ambient_temperature_c": "conditions.ambient_temperature_c",
+          "curator_rise_above_ambient_k": "conditions.curator_rise_above_ambient_k",
+          "input_power_w": "conditions.input_power_w",
+          "output_power_w": "conditions.output_power_w",
+          "total_loss_w": "conditions.total_loss_w",
+          "efficiency_pct": "conditions.efficiency_pct"
+        },
+        "from_record": {
+          "temperature_c": 65.2,
+          "temperature_si_c": 65.2,
+          "ambient_temperature_c": 27.0,
+          "curator_rise_above_ambient_k": 38.2,
+          "input_power_w": 94.3,
+          "output_power_w": 83.9,
+          "total_loss_w": 10.4,
+          "efficiency_pct_recorded": 88.93,
+          "frequency_hz": 160000.0,
+          "duty_cycle_pct": 23.0,
+          "input_voltage_v": 352.6,
+          "output_voltage_v": 48.0
+        }
+      },
+      "outputs": {
+        "unit_sanity": {
+          "temperature_c": 65.2,
+          "temperature_si_c": 65.2,
+          "record_value_si_c": 65.2,
+          "matches_record_value_si": true
+        },
+        "temperature_rise_sanity": {
+          "computed_rise_k": 38.2,
+          "record_curator_rise_k": 38.2,
+          "abs_diff_k": 0.0,
+          "rise_matches_record_curator": true
+        },
+        "power_balance_sanity": {
+          "input_power_w": 94.3,
+          "output_power_w": 83.9,
+          "computed_total_loss_w": 10.399999999999991,
+          "record_total_loss_w": 10.4,
+          "abs_diff_w": -8.881784197001252e-15,
+          "power_balance_consistent_within_rounding": true,
+          "rounding_tolerance_w": 0.05,
+          "note": "Converter-level input minus output loss only; not separated into core and winding loss."
+        },
+        "efficiency_sanity": {
+          "computed_efficiency_pct": 88.97136797454932,
+          "record_efficiency_pct": 88.93,
+          "diff_pp": 0.041367974549316955,
+          "efficiency_consistent_within_rounding": true,
+          "rounding_tolerance_pp": 0.1
+        },
+        "sanity_checks_pass": true,
+        "target_quantity_reproduced": false
+      },
+      "comparison_to_source": {
+        "unit_matches_record_value_si": true,
+        "temperature_rise_matches_record_curator": true,
+        "power_balance_matches_record_total_loss": true,
+        "efficiency_matches_record_within_rounding": true,
+        "target_quantity_reproduced": false
+      },
+      "missing_inputs": [
+        "loss_breakdown_between_core_windings_and_other_components",
+        "planar_transformer_thermal_network_or_thermal_fem",
+        "thermocouple_location_attachment_and_measurement_uncertainty",
+        "boundary_conditions_airflow_ambient_control_and_emissivity",
+        "neighboring_component_heat_coupling_and_loss_map",
+        "core_and_winding_material_thermal_properties_and_geometry_tolerances"
+      ],
+      "classification_reason": "记录内可核对单位换算 65.2 °C = 65.2 °C 与算术：温升 65.2 − 27 = 38.2 K（记录整理者 38.2 K，差 0.000e+00 K）；Pin − Pout = 94.3 − 83.9 = 10.4000 W（记录 total_loss_w 10.4 W，差 8.882e-15 W）；效率 83.9/94.3 = 88.9714%（记录 88.93%，差 +0.0414 个百分点，舍入范围内）。这只是记录内算术 sanity；目标 65.2 °C 为实测最高（磁芯）温度，缺磁芯/绕组损耗拆分、热电偶位置/不确定度、边界/气流/邻近器件热耦合与平面变压器热模型，未复现，分类 NOT_REPRODUCIBLE_MISSING_INPUTS。",
+      "limitations": [
+        "仅核对记录内单位换算、温升、变换器级功率差与效率舍入一致性，不是目标 65.2 °C 温度的复现。",
+        "总损耗 10.4 W 是变换器输入减输出（含其他器件），不是磁芯/绕组损耗拆分；温度是单原型单工况实测，热电偶位置与方法未详述。",
+        "未运行热网络/CFD/FEA；未推断缺失的损耗分解、边界条件或热阻参数。",
+        "记录 Table 7 表头把 Tmax 误标为 environmental temperature（正文明确为磁芯/最高温度）；本记录只按正文与记录数值做算术核对。"
+      ],
+      "prior_assessment": {
+        "document": "docs/research/curated_benchmarks_v016.md",
+        "location": "§5 #8",
+        "finding": "不可直接（热设计量级参考）：仓库无平面变压器热网络/CFD，只有过孔一维热阻；65.2 °C / 10.4 W 为变换器级运行结果，损耗未分解为磁芯/绕组，不能由当前模型算出 65.2 °C。",
+        "used_as_reproduction": false
+      },
+      "run_in_this_record": true
+    },
+    {
+      "case_id": "mukherjee2021_mv_planar_transformer_loss_predicted_55w",
+      "case_ref": "v016#9",
+      "dataset_version": "v016",
+      "dataset_line": 9,
+      "reported": {
+        "quantity": "transformer_total_loss_predicted_3D_FEM_and_iGSE_at_200khz",
+        "value": 55,
+        "unit": "W",
+        "value_si": 55.0,
+        "unit_si": "W"
+      },
+      "provenance": {
+        "case_id": "mukherjee2021_mv_planar_transformer_loss_predicted_55w",
+        "dataset_version": "v016",
+        "dataset_path": "datasets/literature/curated_benchmark_points_v016.jsonl",
+        "dataset_line": 9,
+        "dataset_sha256": "94422d193798bd9863f7af7d93479aa8f8ec89c0c31406a866bc400a59160cf5",
+        "source_title": "A High-Frequency Planar Transformer with Medium-Voltage Isolation",
+        "year": 2021,
+        "source_kind": "PAPER_SIMULATION",
+        "topic": "transformer_loss",
+        "quantity": "transformer_total_loss_predicted_3D_FEM_and_iGSE_at_200khz",
+        "doi": null,
+        "source_url": "<ZOTERO_DATA>/storage/Y6H9BNCY/Mukherjee_2021_APEC_High-Frequency-Planar-Transformer-MV-Isolation.pdf",
+        "zotero_key": "NSASLEZA",
+        "attachment_key": "Y6H9BNCY",
+        "pdf_filename": "Mukherjee_2021_APEC_High-Frequency-Planar-Transformer-MV-Isolation.pdf",
+        "pdf_sha256": "33ac309be9d6f61b",
+        "page": 9,
+        "location": "p.9 (report page 6; Table I p.6)",
+        "quote": "Predicted transformer loss of approximately 55 W per transformer, with 7.5 kW three phase power processed by the converter module, is consistent with the experimental results. Out of a total loss of 55 W, 15 W is the core loss and 40 W is the conduction loss.",
+        "notes": "p.9 (report page 6): 'Predicted transformer loss of approximately 55 W per transformer, with 7.5 kW three phase power processed by the converter module, is consistent with the experimental results. Out of a total loss of 55 W, 15 W is the core loss and 40 W is the conduction loss.' p.6 Table I: P 7.5 kW, VDC,link 1000 V, n = 1, fsw 200 kHz, core EILP 102, 30 primary turns, 2 oz copper, 12 layers (5 turns/layer). p.6: core loss estimated by iGSE and AC winding losses by Dowell equations up to the 11th harmonic, averaged over the line cycle. p.6-7: 3D Ansys Maxwell eddy-current impedance matrices at 200 kHz (with air gap Eq. 2: R about 4.44 ohm); p.7: 5 mil Panasonic Felios RF775 polyimide dielectric, air gap used to assist ZVS. p.8-9: 7.5 kW three-phase dc-ac module at 97% efficiency, 1000 V dc link. Independent quantity: predicted transformer-level total loss (core + conduction) for the MV planar transformer.",
+        "scope_limits": "Predicted loss from 3D FEM impedance matrices + iGSE/Dowell loss models, stated by the authors to be consistent with experiment, but no numeric measured loss is reported; 55 W is per transformer, line-cycle averaged at 7.5 kW / 200 kHz, 1:1, 1000 V dc link; 15 W core and 40 W conduction loss are model outputs; 12-layer 30:30 turn 2 oz EILP 102 transformer with air gap and 5 mil polyimide (MV-isolation design, not a conventional low-voltage planar transformer); winding temperature not reported; NREL conference preprint NREL/CP-5D00-79583.",
+        "license_note": "NREL/IEEE conference preprint (NREL/CP-5D00-79583, IEEE copyright notice); metadata and short quote only; no full text or PDF copied.",
+        "retrieved_at": "2026-12-28T13:35:00Z",
+        "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+        "dataset_status": "CURATED_NOT_REPRODUCED",
+        "record_provenance": {
+          "source_type": "ZOTERO_PDF_PAGE",
+          "attachment_key": "Y6H9BNCY",
+          "zotero_key": "NSASLEZA",
+          "pdf_filename": "Mukherjee_2021_APEC_High-Frequency-Planar-Transformer-MV-Isolation.pdf",
+          "pdf_sha256": "33ac309be9d6f61b",
+          "page": 9,
+          "quote_normalization": "PDF text layer, whitespace collapsed to single spaces; quote is a verbatim substring",
+          "full_text_copied": false,
+          "pdf_modified": false,
+          "locator_matches_top_level": true
+        }
+      },
+      "classification": "NEEDS_MAXWELL_3D",
+      "status": "UNIT_SANITY_ONLY",
+      "formula": {
+        "sanity_scope": "Unit conversion and sum of the two reported loss components only; predicted 3-D FEM/iGSE/Dowell loss is NOT reproduced.",
+        "component_sum": "sum_w = predicted_core_loss_w + predicted_conduction_loss_w",
+        "target_model": null
+      },
+      "inputs": {
+        "record_fields": {
+          "value": "value (W, predicted transformer total loss)",
+          "value_si": "value_si (W)",
+          "predicted_core_loss_w": "conditions.predicted_core_loss_w",
+          "predicted_conduction_loss_w": "conditions.predicted_conduction_loss_w",
+          "temperature_c": "conditions.temperature_c"
+        },
+        "from_record": {
+          "predicted_total_loss_w": 55.0,
+          "predicted_total_loss_si_w": 55.0,
+          "predicted_core_loss_w": 15.0,
+          "predicted_conduction_loss_w": 40.0,
+          "frequency_hz": 200000.0,
+          "copper_thickness_oz": 2.0,
+          "turns_ratio": 1.0,
+          "core": "EILP 102 planar core (air gap used to assist ZVS)",
+          "loss_model": "iGSE core loss + Dowell AC winding loss averaged over line cycle + 3D Ansys Maxwell eddy-current impedance matrices at 200 kHz",
+          "turns": "30 primary turns, 30:30 (1:1), 12 layers (5 turns/layer)",
+          "temperature_c": null
+        }
+      },
+      "outputs": {
+        "unit_sanity": {
+          "predicted_total_loss_w": 55.0,
+          "predicted_total_loss_si_w": 55.0,
+          "record_value_si_w": 55.0,
+          "matches_record_value_si": true
+        },
+        "loss_component_sum_sanity": {
+          "predicted_core_loss_w": 15.0,
+          "predicted_conduction_loss_w": 40.0,
+          "sum_w": 55.0,
+          "reported_total_w": 55.0,
+          "sum_minus_reported_w": 0.0,
+          "sum_matches_reported_total": true,
+          "note": "Adds the two reported loss components only (15 W core + 40 W conduction = 55 W in this row); does not reproduce the iGSE / Dowell / 3-D Maxwell loss prediction."
+        },
+        "sanity_checks_pass": true,
+        "target_quantity_reproduced": false
+      },
+      "comparison_to_source": {
+        "unit_matches_record_value_si": true,
+        "component_sum_matches_reported_total": true,
+        "target_quantity_reproduced": false
+      },
+      "missing_inputs": [
+        "full_3d_planar_transformer_winding_and_core_geometry",
+        "line_cycle_voltage_and_current_waveforms_and_harmonic_spectrum",
+        "per_layer_trace_width_length_and_winding_termination_layout",
+        "core_material_grade_and_steinmetz_igse_parameters_at_declared_temperature",
+        "operating_temperature_c",
+        "three_dimensional_maxwell_geometry_excitation_and_mesh_settings",
+        "air_gap_geometry_and_dielectric_layout_details"
+      ],
+      "classification_reason": "记录内可核对单位换算 55 W = 55 W 与分量相加：磁芯 15 W + 导通 40 W = 55 W（记录总值 55 W，差 0.000e+00 W）。这只是记录内算术 sanity；目标 55 W 为 3D Maxwell 阻抗矩阵 + 工频周期平均 iGSE + 多谐波 Dowell 的预测值，缺完整 3-D 绕组/磁芯/气隙几何、工频周期波形/谐波、每层走线与端接、磁芯牌号与温度相关损耗参数、运行温度（null）和 3-D 求解设置，且无实测损耗数字，未复现，分类 NEEDS_MAXWELL_3D。",
+      "limitations": [
+        "仅核对单位换算与记录内两个损耗分量相加（15 W + 40 W），不是目标 55 W 预测值的复现。",
+        "未运行 Maxwell / FEMM / iGSE / Dowell 多谐波模型；未推断缺失的 3-D 几何、波形、磁芯牌号/温度相关参数或运行温度。",
+        "记录无实测损耗数值，作者“与实验一致”为文字陈述，本记录不把它当作实测证据。",
+        "中压隔离设计、NREL 会议预印本、单工作点；仅作 research-only benchmark reference，不是设计规则。"
+      ],
+      "prior_assessment": {
+        "document": "docs/research/curated_benchmarks_v016.md",
+        "location": "§5 #9",
+        "finding": "不可直接（高功率中压平面变压器损耗量级参考）：55 W 来自 3-D FEM 阻抗矩阵 + 多谐波 Dowell + 工频周期平均 iGSE，缺完整 3-D 几何/电流波形/磁芯损耗参数且无实测损耗数字。",
+        "used_as_reproduction": false
+      },
+      "run_in_this_record": true
+    },
+    {
+      "case_id": "siemens2022_via_barrel_dc_resistance_calc_3p47mohm",
+      "case_ref": "v016#10",
+      "dataset_version": "v016",
+      "dataset_line": 10,
+      "reported": {
+        "quantity": "via_barrel_DC_resistance_calculated_8mil_drill_0p7mil_plating_82mil_board",
+        "value": 3.47,
+        "unit": "mohm",
+        "value_si": 0.00347,
+        "unit_si": "ohm"
+      },
+      "provenance": {
+        "case_id": "siemens2022_via_barrel_dc_resistance_calc_3p47mohm",
+        "dataset_version": "v016",
+        "dataset_path": "datasets/literature/curated_benchmark_points_v016.jsonl",
+        "dataset_line": 10,
+        "dataset_sha256": "94422d193798bd9863f7af7d93479aa8f8ec89c0c31406a866bc400a59160cf5",
+        "source_title": "Distribution of currents in via arrays",
+        "year": 2022,
+        "source_kind": "ENGINEERING_TECHNICAL_GUIDE_CALCULATION",
+        "topic": "via_dc_resistance",
+        "quantity": "via_barrel_DC_resistance_calculated_8mil_drill_0p7mil_plating_82mil_board",
+        "doi": null,
+        "source_url": "<ZOTERO_DATA>/storage/MFTZAIJE/YH3S72YV.pdf",
+        "zotero_key": "YH3S72YV",
+        "attachment_key": "MFTZAIJE",
+        "pdf_filename": "YH3S72YV.pdf",
+        "pdf_sha256": "e20d8b82dad8702e",
+        "page": 3,
+        "location": "p.3 text (formula p.2-3)",
+        "quote": "As an example, a via with an 8-mil drill via with 1/2-oz (0.7-mil) plating that goes all the way through an 82-mil board, the resistance of that via would be 3.47 mΩ end to end.",
+        "notes": "p.3: 'As an example, a via with an 8-mil drill via with 1/2-oz (0.7-mil) plating that goes all the way through an 82-mil board, the resistance of that via would be 3.47 mΩ end to end.' p.2-3 formula: rho * length / [pi*(d/2)^2 - pi*((d - plating thickness*2)/2)^2] with copper resistivity 1.724e-8 ohm-m (p.2). Curator recomputation: ro = 4 mil = 0.1016 mm, ri = (8 - 2*0.7)/2 = 3.3 mil = 0.08382 mm, A = pi*(ro^2 - ri^2) = 0.010354 mm2 = 1.0354e-8 m2, L = 82 mil = 2.0828 mm, R = 1.724e-8 * 0.0020828 / 1.0354e-8 = 3.467e-3 ohm, consistent with 3.47 mΩ. p.3 second example: 30-mil drill, 2-oz (2.7-mil) plating, 3-mil via length gives 8.8 µΩ. p.5: same 8-mil/0.7-mil via over 88.4 mil gives 3.737 mΩ; p.4: DC drop simulation of a 5x5 stitching via array gives via currents from 9.7 A down to 0.003 A. Siemens white paper (PDF metadata creation date 2022-12-02). Independent quantity: analytical DC barrel resistance of a single plated through-hole via (not a planar transformer winding).",
+        "scope_limits": "Vendor white paper (Siemens Digital Industries Software, 2022), not peer-reviewed; 3.47 mΩ is an analytical calculation, not a measurement or FEA; assumes uniform current density in a pure copper cylindrical barrel (rho = 1.724e-8 ohm-m) with no pads, planes, thermal effects, skin/proximity effect or temperature dependence; example is a general PCB power-distribution via, not a planar transformer winding; the 5x5 array current-sharing figures are DC simulation only.",
+        "license_note": "Vendor white paper (Siemens Digital Industries Software); metadata and short quote only; no full text or PDF copied; internal research use.",
+        "retrieved_at": "2026-12-28T13:35:00Z",
+        "verification_status": "CURATED_FROM_SOURCE_PAGE_AND_SNIPPET",
+        "dataset_status": "CURATED_NOT_REPRODUCED",
+        "record_provenance": {
+          "source_type": "ZOTERO_PDF_PAGE",
+          "attachment_key": "MFTZAIJE",
+          "zotero_key": "YH3S72YV",
+          "pdf_filename": "YH3S72YV.pdf",
+          "pdf_sha256": "e20d8b82dad8702e",
+          "page": 3,
+          "quote_normalization": "PDF text layer, whitespace collapsed to single spaces; quote is a verbatim substring",
+          "full_text_copied": false,
+          "pdf_modified": false,
+          "locator_matches_top_level": true
+        }
+      },
+      "classification": "IMMEDIATE_L0",
+      "status": "REPRODUCED_L0",
+      "formula": {
+        "resistance_reported": "R = rho * L / [pi*(d/2)^2 - pi*((d - 2*t)/2)^2]",
+        "l0_closed_form": "R = rho * L / A; A = pi * ((d_drill/2)^2 - ((d_drill - 2*b)/2)^2) = pi * b * (d_drill - b) = pi * b * (d_finished + b)",
+        "area_identity": "pi * ((d_drill/2)^2 - ((d_drill - 2*b)/2)^2) == pi * b * (d_drill - b) == planarmag.analytical.conductor.via_barrel_area(d_drill - 2*b, b) (finished inner diameter = drill diameter - 2*plating; copper barrel only, no pads)",
+        "resistance_helper_identity": "planarmag.analytical.conductor.via_dc_resistance(d_finished, b, L, rho) == rho * L / A (same annular barrel area)",
+        "model_layer": "L0_THEORY_CLOSED_FORM_DC_COPPER_BARREL_ONLY"
+      },
+      "inputs": {
+        "record_fields": {
+          "drill_diameter_mil": "conditions.drill_diameter_mil",
+          "plating_thickness_mil": "conditions.plating_thickness_mil",
+          "board_thickness_mil": "conditions.board_thickness_mil",
+          "copper_resistivity_ohm_m": "conditions.copper_resistivity_ohm_m",
+          "curator_recomputed_dc_resistance_mohm": "conditions.curator_recomputed_dc_resistance_mohm",
+          "formula": "conditions.formula",
+          "reported_value": "value / value_si (unit mohm / ohm)"
+        },
+        "reported_engineering": {
+          "drill_diameter_mil": 8.0,
+          "plating_thickness_mil": 0.7,
+          "board_thickness_mil": 82.0,
+          "copper_resistivity_ohm_m": 1.724e-08,
+          "finished_inner_diameter_mil": 6.6,
+          "curator_recomputed_dc_resistance_mohm": 3.467
+        },
+        "si": {
+          "drill_diameter_m": 0.0002032,
+          "plating_thickness_m": 1.778e-05,
+          "barrel_length_m": 0.0020828,
+          "copper_resistivity_ohm_m": 1.724e-08,
+          "finished_inner_diameter_m": 0.00016764000000000001
+        }
+      },
+      "outputs": {
+        "finished_inner_diameter_m": 0.00016764000000000001,
+        "area_record_formula_m2": 1.0357100872752855e-08,
+        "area_via_barrel_area_m2": 1.0357100872752855e-08,
+        "area_mm2": 0.010357100872752855,
+        "area_identity_abs_diff_m2": 0.0,
+        "area_identity_rel_diff": 0.0,
+        "area_identity_holds": true,
+        "dc_resistance_ohm": 0.0034669423848583234,
+        "dc_resistance_mohm": 3.4669423848583234,
+        "dc_resistance_via_dc_resistance_ohm": 0.0034669423848583234,
+        "helper_identity_rel_diff": 0.0,
+        "helper_identity_holds": true,
+        "target_quantity_reproduced": true,
+        "tolerance_check": "PASS",
+        "tolerance_definition": "|relative difference vs reported mohm value (and record curator recomputation when present)| <= 0.1% and record-formula/PM-DOS via_barrel_area + via_dc_resistance identities verified"
+      },
+      "comparison_to_source": {
+        "reported_value_mohm": 3.47,
+        "reported_value_si_ohm": 0.00347,
+        "reported_value_si_consistent": true,
+        "abs_diff_mohm": -0.003057615141676795,
+        "rel_diff_pct": -0.08811571013477795,
+        "within_tolerance": true,
+        "tolerance_rel": 0.001,
+        "record_curator_recomputed_mohm": 3.467,
+        "computed_minus_curator_mohm": -5.761514167668125e-05,
+        "computed_vs_curator_rel_diff_pct": -0.0016618154507263123,
+        "curator_within_tolerance": true,
+        "record_curator_vs_reported_rel_diff_pct": -0.08645533141210703
+      },
+      "missing_inputs": [],
+      "classification_reason": "记录内 d_drill=8 mil、b=0.7 mil、L=82 mil、rho=1.724e-08 Ω·m、公式及报告值 3.47 mΩ 齐全；用 L0 闭式 R = rho*L/A（A = pi*((d/2)^2 - ((d-2b)/2)^2) = via_barrel_area(d-2b, b)）直接复算，得 3.466942 mΩ，对 3.47 mΩ 偏差 -0.0881%，对整理者 3.467 mΩ 偏差 -0.0017%，均在 0.1% 容差内。temperature_c 为 null 不阻塞：记录显式给出 rho，公式为等温 DC 桶电阻且原文明确忽略温度依赖；未推断或补造温度。",
+      "limitations": [
+        "仅复现一维理想直圆柱铜筒等温 DC 电阻闭式公式（均匀电流密度），不是板级/3-D 场仿真或热签核。",
+        "不含焊盘/铜平面扩散、过孔阵列均流、趋肤/邻近效应、镀层粗糙度或温度修正；记录 temperature_c=null，计算只使用记录显式 rho=1.724e-8 Ω·m，未用默认温度/电导率替代任何缺失输入。",
+        "厂商白皮书解析算例（非同行评审、非实测、非 FEA）；conditions 中另两个算例（8.8 µΩ、3.737 mΩ）未在本条复算（其几何仅编码在键名/notes，未作为独立数值字段给出）。",
+        "单点仅作 DC 桶电阻解析 sanity check，不是设计规则、材料数据或硬件放行证据。"
+      ],
+      "prior_assessment": {
+        "document": "docs/research/curated_benchmarks_v016.md",
+        "location": "§5 #10",
+        "finding": "可（L0 桶电阻公式直接复算）：孔径、镀层、板厚、电阻率全部显式；R = 3.467 mΩ 与原文 3.47 mΩ 相差约 0.09%；与耦合桶模型解析 R_b 同型，可直接做 DC 桶电阻单元校核。",
+        "used_as_reproduction": false
+      },
+      "run_in_this_record": true
+    }
+  ],
+  "limitations": [
+    "The single REPRODUCED_L0 check covers only an ideal 1-D isothermal DC copper barrel with uniform current density; pads/planes, via arrays, skin/proximity effects and temperature dependence are excluded. Not a board-level or thermal validation.",
+    "Four UNIT_SANITY_ONLY rows check only unit conversion and record-internal arithmetic; target quantities (23% analytic error, 0.2 mohm 3-D FEA Rac, 65.2 degC measured temperature, 55 W predicted loss) are NOT reproduced and are marked target_quantity_reproduced=false.",
+    "Five classification-only rows were not numerically reproduced; missing inputs and reasons are listed, and the v016 curated assessment is cited only as triage (used_as_reproduction=false).",
+    "No FEMM, Maxwell, PLECS, CFD, thermal-network or experimental work was performed. All literature points remain research-only references, not design rules, not material data, not error bounds.",
+    "hardware_status is NOT_RELEASED; nothing in this artifact authorizes fabrication, thermal qualification, insulation coordination or energization."
+  ]
+}

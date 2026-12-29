@@ -551,14 +551,15 @@ def _cleanup_record(obj: Any) -> dict[str, Any] | None:
     """
     if not isinstance(obj, dict):
         return None
-    for key in ("raw_cleanup", "raw_cleanup_total", "raw_artifacts"):
+    keys = ("raw_cleanup", "raw_cleanup_total", "raw_cleanup_totals", "raw_artifacts")
+    for key in keys:
         res = _cleanup_from_dict(obj.get(key))
         if res:
             return res
     for parent in ("summary", "overall"):
         sub = obj.get(parent)
         if isinstance(sub, dict):
-            for key in ("raw_cleanup", "raw_cleanup_total", "raw_artifacts"):
+            for key in keys:
                 res = _cleanup_from_dict(sub.get(key))
                 if res:
                     return res
@@ -4233,7 +4234,7 @@ def _assess_femm_ac_dispatch(path: Path, data: Any) -> tuple[str, dict[str, Any]
         if sid == "femm_ac_two_foil_proximity_v015" or "two_foil_proximity_v015" in name:
             return _assess_femm_ac_two_foil(data)
         status, metrics, notes = _assess_femm_ac(data)
-        if name.endswith("_v016.json"):
+        if name.endswith("_v016.json") or name.endswith("_v017.json"):
             sub = name[:-5]
             metrics["subkind"] = sub
             kr = _v016_key_results(data)
@@ -5047,6 +5048,286 @@ def _scan_validation_and_models_new(root: Path) -> list[dict[str, Any]]:
     return items
 
 
+def _assess_v017_analysis(kind: str, data: Any) -> tuple[str, dict[str, Any], list[str]]:
+    """Compact, conservative assessment of V0.1.7 analysis/validation artifacts.
+
+    These artifacts are mostly offline records, audits, ideal analytical examples
+    or externally-sourced observations.  Only artifacts whose own status records
+    a verified, read-only check/replay are mapped to VERIFIED; illustrative
+    examples, external references and partial benchmark reproduction records stay
+    UNVERIFIED and say why.
+    """
+    if not isinstance(data, dict):
+        return STATUS_UNVERIFIED, {"json_type": type(data).__name__}, ["顶层不是对象"]
+    notes: list[str] = []
+    limitations = _limitations_list(data, 2) or []
+    cleanup = _cleanup_record(data)
+    cleanup_note = (
+        f"清理 {cleanup.get('files')} 文件 / {_fmt_mb(cleanup.get('bytes'))} (ok={cleanup.get('ok')})"
+        if cleanup
+        else "无新求解/无清理清单"
+    )
+    metrics: dict[str, Any] = {
+        "subkind": kind,
+        "cleanup_record": cleanup,
+        "cleanup_ok": cleanup.get("ok") if cleanup else None,
+        "status_text": data.get("status"),
+        "limitations": limitations,
+    }
+    if kind == "v017_domain_gate":
+        s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        p1 = s.get("P1") if isinstance(s.get("P1"), dict) else {}
+        p2 = s.get("P2") if isinstance(s.get("P2"), dict) else {}
+        p3 = s.get("P3") if isinstance(s.get("P3"), dict) else {}
+        cov = data.get("test_verify2_coverage") if isinstance(data.get("test_verify2_coverage"), dict) else {}
+        test_cov = (cov.get("TEST") or {}).get("recomputed_domain_coverage") if isinstance(cov.get("TEST"), dict) else None
+        v2_cov = (cov.get("VERIFY2") or {}).get("recomputed_domain_coverage") if isinstance(cov.get("VERIFY2"), dict) else None
+        status_txt = str(data.get("status") or "")
+        status = (
+            STATUS_VERIFIED
+            if status_txt.startswith("VERIFIED")
+            and p1.get("after_in_domain") is False
+            and p2.get("after_in_domain") is False
+            and p3.get("after_in_domain") is True
+            else STATUS_UNVERIFIED
+        )
+        metrics.update(
+            {
+                "v017_render": {
+                    "quantity": f"P1/P2/P3 replay; TEST={test_cov}, VERIFY2={v2_cov}",
+                    "key_result": (
+                        f"P1 in_domain {p1.get('before_in_domain')}→{p1.get('after_in_domain')}; "
+                        f"P2 {p2.get('before_in_domain')}→{p2.get('after_in_domain')}; "
+                        f"P3 {p3.get('before_in_domain')}→{p3.get('after_in_domain')}; "
+                        f"decision={p1.get('after_decision')}"
+                    ),
+                    "cleanup_note": "离线 gate replay；v003/DB/历史评估未改；非模型精度提升",
+                },
+                "summary": s,
+                "coverage": cov,
+            }
+        )
+        notes = ["离线域门禁加固重放（KI-14）；P1/P2 回退真实仿真，P3 仍域内；非模型物理精度提升，v003 未重训"]
+    elif kind == "v017_additional_heldout":
+        s = data.get("independent_observation_summary") if isinstance(data.get("independent_observation_summary"), dict) else {}
+        m = s.get("metrics_all_femm_verified_points") if isinstance(s.get("metrics_all_femm_verified_points"), dict) else {}
+        status_txt = str(data.get("status") or "")
+        status = STATUS_VERIFIED if status_txt.startswith("VERIFIED") and s.get("n_femm_verified") == s.get("n_points") else STATUS_UNVERIFIED
+        metrics.update(
+            {
+                "v017_render": {
+                    "quantity": f"n={s.get('n_points')} (FEMM verified {s.get('n_femm_verified')}, in-domain {s.get('n_in_domain')})",
+                    "key_result": (
+                        f"R²={m.get('r2')}; MAPE={m.get('mape_pct')}%; max rel={m.get('max_abs_rel_error_pct')}%; "
+                        f"domain coverage={s.get('domain_coverage')}"
+                    ),
+                    "cleanup_note": cleanup_note,
+                },
+                "summary": s,
+            }
+        )
+        notes = ["独立观察，非官方 VERIFY2/TEST 指标；不修改 v003 状态/评估，不能用于晋级/发布；仅 r3_staggered 同族补充点"]
+    elif kind == "v017_maxwell_v016_audit":
+        basis = data.get("verdict_basis") if isinstance(data.get("verdict_basis"), dict) else {}
+        verdict = str(data.get("verdict") or "")
+        status = STATUS_VERIFIED if verdict == "VERIFIED_SCOPE_OK" and not data.get("differences") else STATUS_UNVERIFIED
+        metrics.update(
+            {
+                "v017_render": {
+                    "quantity": (
+                        f"checks passed={basis.get('passed_count')}, concern={basis.get('concern_count')}, "
+                        f"failed={basis.get('failed_count')}; differences={len(data.get('differences') or [])}"
+                    ),
+                    "key_result": f"verdict={verdict}; scope={_clip(data.get('scope'), 120)}",
+                    "cleanup_note": "只读审计，无新求解；审计首轮 partial 保留与复用清理对账",
+                },
+                "verdict": verdict,
+                "verdict_basis": basis,
+            }
+        )
+        notes = ["仅审计 V0.1.6 简化 2via coupon 记录一致性（VERIFIED_SCOPE_OK），不是完整变压器验证或硬件放行"] + [
+            f"限制: {x}" for x in limitations[:2]
+        ]
+    elif kind == "v017_curated_reproduction":
+        s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        by_status = s.get("by_status") if isinstance(s.get("by_status"), dict) else {}
+        status = STATUS_UNVERIFIED
+        metrics.update(
+            {
+                "v017_render": {
+                    "quantity": f"total_cases={s.get('total_cases')}; by_status={_fmt_counts_brief(by_status)}",
+                    "key_result": (
+                        f"REPRODUCED_L0={by_status.get('REPRODUCED_L0')}, UNIT_SANITY_ONLY={by_status.get('UNIT_SANITY_ONLY')}, "
+                        f"NOT_REPRODUCIBLE_MISSING_INPUTS={by_status.get('NOT_REPRODUCIBLE_MISSING_INPUTS')}; "
+                        f"classifications={_fmt_counts_brief(s.get('by_classification') or {})}"
+                    ),
+                    "cleanup_note": "离线复算，无新求解/无清理清单",
+                },
+                "summary": s,
+            }
+        )
+        notes = ["仅 1/10 条 L0 闭式复现（Siemens 过孔桶 DC 电阻），4 条仅单位/算术 sanity，5 条缺输入未复算；不是目标量验证或设计规则"] + [
+            f"限制: {x}" for x in limitations[:1]
+        ]
+    elif kind == "v017_fbw_external_trends":
+        s = data.get("data_summary") if isinstance(data.get("data_summary"), dict) else {}
+        tables = s.get("tables") if isinstance(s.get("tables"), dict) else {}
+        fbw = tables.get("FBW") if isinstance(tables.get("FBW"), dict) else {}
+        integ = tables.get("INT") if isinstance(tables.get("INT"), dict) else {}
+        status = STATUS_UNVERIFIED
+        metrics.update(
+            {
+                "v017_render": {
+                    "quantity": f"FBW rows={fbw.get('numeric_rows')}, INT rows={integ.get('numeric_rows')}; 6 oz × 143 freq",
+                    "key_result": (
+                        "低频 P∝oz^-1；10 MHz 归一化上升随铜厚单调增；0.2 kHz INT/FBW 比值 1.0915–1.0922；"
+                        "所有曲线低频浅谷；1 MHz 附近近似重复频点"
+                    ),
+                    "cleanup_note": "只读外部分析，无新求解；源外部数据/哈希未改",
+                },
+                "status_text": data.get("verification_status") or data.get("status"),
+            }
+        )
+        notes = ["外部参考趋势仅无量纲/描述性分析，缺几何/激励/维度，不是 PM-DOS 验证、FEMM 复现或训练/设计放行依据"]
+    elif kind == "v017_n20_temperature":
+        sm = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        by_t = sm.get("by_temperature") if isinstance(sm.get("by_temperature"), dict) else {}
+        t100 = by_t.get("100") if isinstance(by_t.get("100"), dict) else {}
+        c100 = t100.get("coupled") if isinstance(t100.get("coupled"), dict) else {}
+        status_txt = str(data.get("status") or "")
+        status = STATUS_VERIFIED if status_txt.startswith("VERIFIED") else STATUS_UNVERIFIED
+        metrics.update(
+            {
+                "v017_render": {
+                    "quantity": f"layouts={sm.get('n_layouts')}; temperatures={sm.get('temperatures_c')}; new_solver_runs={data.get('new_solver_runs')}",
+                    "key_result": (
+                        f"100°C 孔壁 {c100.get('p_barrel_w_range')} W, 总铜损 {c100.get('p_total_w_range')} W, "
+                        f"0.25W 通过={c100.get('barrel_budget_0p25w_pass_count')}/12, N_min={c100.get('n_min_fixed_S_range')}"
+                    ),
+                    "cleanup_note": "只读温度线性缩放后处理，无新 FEMM/AEDT 求解/无清理清单",
+                },
+                "summary": sm,
+            }
+        )
+        notes = ["仅 0 Hz 2-D 等温集总 R_b 数据的均匀等温线性外推；T 为输入而非热预测，未建模自热/梯度/AC/3-D/磁芯"] + [
+            f"限制: {x}" for x in limitations[:1]
+        ]
+    elif kind == "v017_llc_fha_budget":
+        s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        status = STATUS_UNVERIFIED
+        metrics.update(
+            {
+                "v017_render": {
+                    "quantity": (
+                        f"scenarios={s.get('total')} (in-domain={s.get('computed_in_domain')}, "
+                        f"extrapolation={s.get('computed_extrapolation')}, rejected={s.get('rejected')})"
+                    ),
+                    "key_result": (
+                        f"nominal f={s.get('nominal_frequency_hz')} Hz, core={s.get('nominal_core_record_id')}: "
+                        f"P_loss={s.get('nominal_total_loss_w')} W, eff={s.get('nominal_efficiency_percent')}%, "
+                        f"T_winding={s.get('nominal_winding_temperature_c')} °C, T_core={s.get('nominal_core_temperature_c')} °C"
+                    ),
+                    "cleanup_note": "离线理想 FHA + 显式 L0/L1/热示例；不调用 PLECS/FEMM/Maxwell，无清理清单",
+                },
+                "summary": s,
+            }
+        )
+        notes = ["研究级理想解析示例 + 显式 illustrative 假设；非 PLECS 波形/实验验证、非设计放行；波形/单频 FHA/磁芯形状等失配已记录"]
+    elif kind == "v017_thermal_dynamic":
+        s = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        status = STATUS_UNVERIFIED
+        metrics.update(
+            {
+                "v017_render": {
+                    "quantity": (
+                        f"curated steady-state={s.get('curated_steady_state_combination_examples')}; "
+                        f"illustrative={s.get('illustrative_examples_computed')}; defaults={s.get('material_or_geometry_defaults_built_into_module')}"
+                    ),
+                    "key_result": (
+                        "一阶阶跃/脉冲/分段恒定功率精确递推 + 过孔阵列热阻示例；"
+                        f"curated 热容编造={s.get('curated_heat_capacities_fabricated')}, "
+                        f"实测/FEA 表述={s.get('transient_results_presented_as_measured_or_fea')}, L4 校准={s.get('l4_measurements_calibrated')}"
+                    ),
+                    "cleanup_note": "离线解析/示例，无新求解/无清理清单",
+                },
+                "summary": s,
+            }
+        )
+        notes = ["仅单节点线性恒物性集总模型；瞬态参数为显式合成，仅稳态并联为 curated sanity；非实测/FEA/热签核"]
+    else:
+        metrics["v017_render"] = {"quantity": "—", "key_result": "—", "cleanup_note": cleanup_note}
+        status = STATUS_UNVERIFIED
+    metrics["quantity"] = metrics["v017_render"]["quantity"]
+    metrics["key_result"] = metrics["v017_render"]["key_result"]
+    metrics["cleanup_note"] = metrics["v017_render"]["cleanup_note"]
+    metrics["title"] = data.get("title") or data.get("study_id") or data.get("artifact") or kind
+    for lim in limitations:
+        if lim not in notes and len(notes) < 5:
+            notes.append(f"限制: {lim}")
+    return status, metrics, notes
+
+
+def _scan_v017_artifacts(root: Path) -> list[dict[str, Any]]:
+    """Scan V0.1.7 artifacts; missing optional files are simply skipped (no placeholder)."""
+    items: list[dict[str, Any]] = []
+    lowfreq_rel = "artifacts/maxwell_via3d_lowfreq_v017/via3d_lowfreq_summary.json"
+    lowfreq_path = root / lowfreq_rel
+    if lowfreq_path.is_file():
+        data, exists, note = _load_json_file(lowfreq_path)
+        if data is None:
+            items.append(
+                make_item(lowfreq_rel, True, "maxwell_via3d_validation", STATUS_UNVERIFIED, {"bytes": _safe_size(lowfreq_path)}, [note or "不可用"])
+            )
+        else:
+            status, metrics, notes = _assess_maxwell_via3d_validation(data)
+            items.append(make_item(lowfreq_rel, True, "maxwell_via3d_validation", status, metrics, notes))
+    specs = (
+        (
+            "artifacts/models/via-coupon-kgeom-dc/domain_gate_hardening_v017.json",
+            "v017_domain_gate",
+        ),
+        (
+            "artifacts/models/via-coupon-kgeom-dc/additional_heldout_check_v017.json",
+            "v017_additional_heldout",
+        ),
+        (
+            "artifacts/validation/maxwell_via_v016_audit.json",
+            "v017_maxwell_v016_audit",
+        ),
+        (
+            "artifacts/validation/curated_benchmark_reproduction_v017.json",
+            "v017_curated_reproduction",
+        ),
+        (
+            "artifacts/validation/fbw_external_trends_v017.json",
+            "v017_fbw_external_trends",
+        ),
+        (
+            "artifacts/benchmark-001/n20_coupled_temperature_v017.json",
+            "v017_n20_temperature",
+        ),
+        (
+            "artifacts/analytical/llc_fha_budget_examples_v017.json",
+            "v017_llc_fha_budget",
+        ),
+        (
+            "artifacts/analytical/thermal_dynamic_examples_v017.json",
+            "v017_thermal_dynamic",
+        ),
+    )
+    for rel, kind in specs:
+        p = root / rel
+        if not p.is_file():
+            continue
+        data, exists, note = _load_json_file(p)
+        if data is None:
+            items.append(make_item(rel, True, kind, STATUS_UNVERIFIED, {"bytes": _safe_size(p)}, [note or "不可用"]))
+            continue
+        status, metrics, notes = _assess_v017_analysis(kind, data)
+        items.append(make_item(rel, True, kind, status, metrics, notes))
+    return items
+
+
 def _scan_femm_coupled_new(root: Path) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     probe_dir = root / "artifacts" / "data_factory" / "femm_coupled_probe"
@@ -5302,6 +5583,7 @@ def scan_all(root: Path) -> list[dict[str, Any]]:
         status, metrics, notes = _summarize_plecs_structure(data)
         items.append(make_item(_rel(root, struct_path), True, "plecs_structure", status, metrics, notes))
     items.extend(_scan_validation_and_models_new(root))
+    items.extend(_scan_v017_artifacts(root))
     items.extend(_scan_datasets(root))
     items.extend(_scan_docs_and_misc(root))
     return items
@@ -5633,7 +5915,11 @@ def _render_ac_study_cells(it: dict[str, Any]) -> tuple[Any, ...]:
         "multilayer_mesh_v016": "V0.1.6 多层铜/空气网格收敛",
         "temperature_sweep_v016": "V0.1.6 温度扫描探针",
         "two_foil_convergence_v016": "V0.1.6 双箔网格/空气盒收敛",
-    }.get(sub, f"V0.1.6 {sub[:-5]}" if isinstance(sub, str) and sub.endswith("_v016") else sub)
+        "multilayer_mesh_400k_v017": "V0.1.7 4 层 400 kHz 铜/空气网格",
+        "multilayer_gap_sweep_v017": "V0.1.7 4 层间隙扫描",
+        "foil_1mhz_mesh_v017": "V0.1.7 1 MHz 3 档网格收敛",
+        "freq_sweep_100c_v017": "V0.1.7 100°C 宽频扫描",
+    }.get(sub, f"V0.1.7 {sub[:-5]}" if isinstance(sub, str) and sub.endswith("_v017") else (f"V0.1.6 {sub[:-5]}" if isinstance(sub, str) and sub.endswith("_v016") else sub))
     key_results = ""
     if sub == "foil_scan_v014":
         byf = kr.get("r_ac_over_r_dc_range_by_frequency_khz") or {}
@@ -5696,7 +5982,7 @@ def _render_ac_study_cells(it: dict[str, Any]) -> tuple[Any, ...]:
             f"{kr.get('cases')} cases; " + "; ".join(parts)
             + f"; checks {m.get('validation_checks_total')} 项通过, 失败={m.get('validation_checks_failed')}"
         )
-    elif sub.endswith("_v016"):
+    elif sub.endswith("_v016") or sub.endswith("_v017"):
         parts = []
         if kr.get("cases_recorded") is not None:
             parts.append(
@@ -5763,13 +6049,25 @@ def _render_analysis_cells(it: dict[str, Any]) -> tuple[Any, ...]:
         "dowell_femm_comparison": "V0.1.5 Dowell vs FEMM 离线对照",
         "ood_family_check": "V0.1.5 v003 OOD 门禁检查",
         "core_loss_examples": "V0.1.5 核心损耗示例 (L0)",
+        "v017_domain_gate": "V0.1.7 v003 域门禁加固 (KI-14)",
+        "v017_additional_heldout": "V0.1.7 独立 held-out 观察 (FEMM)",
+        "v017_maxwell_v016_audit": "V0.1.7 V0.1.6 Maxwell 2via 独立审计",
+        "v017_curated_reproduction": "V0.1.7 v016 文献基准 L0 复现记录",
+        "v017_fbw_external_trends": "V0.1.7 FBW 外部参考趋势分析",
+        "v017_n20_temperature": "V0.1.7 N=20 耦合等温温度缩放",
+        "v017_llc_fha_budget": "V0.1.7 LLC FHA 联合预算示例 (L0)",
+        "v017_thermal_dynamic": "V0.1.7 L0 瞬态热 / 过孔阵列示例",
     }.get(kind, kind)
     if not it["exists"]:
         return (cat, header, it["status"], "—", "—", "—", "; ".join(it["notes"]) or "—")
     qty = "—"
     kpi = "—"
     cleanup = "—"
-    if kind == "ac_model_comparison":
+    if isinstance(m.get("v017_render"), dict):
+        qty = m["v017_render"].get("quantity") or "—"
+        kpi = m["v017_render"].get("key_result") or "—"
+        cleanup = m["v017_render"].get("cleanup_note") or "—"
+    elif kind == "ac_model_comparison":
         qty = f"matched={m.get('matched_count')}; unmatched={(m.get('unmatched') or {}).get('count')}"
         kpi = (
             f"FEMM 2-D vs Maxwell 3-D 最大|rel|={_pct(m.get('max_relative_difference'), 2)}, "
@@ -6405,6 +6703,14 @@ def render_markdown(summary: dict[str, Any]) -> str:
         + by_kind.get("dowell_femm_comparison", [])
         + by_kind.get("ood_family_check", [])
         + by_kind.get("core_loss_examples", [])
+        + by_kind.get("v017_domain_gate", [])
+        + by_kind.get("v017_additional_heldout", [])
+        + by_kind.get("v017_maxwell_v016_audit", [])
+        + by_kind.get("v017_curated_reproduction", [])
+        + by_kind.get("v017_fbw_external_trends", [])
+        + by_kind.get("v017_n20_temperature", [])
+        + by_kind.get("v017_llc_fha_budget", [])
+        + by_kind.get("v017_thermal_dynamic", [])
     )
     if not analysis_items:
         lines.append("| — | — | — | — | — | — | 当前未发现 V0.1.5 对比/模型/分析文件 |")

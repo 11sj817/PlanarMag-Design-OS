@@ -156,6 +156,21 @@ OFFLINE_TESTS: list[tuple[str, str]] = [
     ("test_plecs_waveform_analysis", "V0.1.6 PLECS waveform analysis module (synthetic only)"),
     ("test_reproduce_curated_benchmarks_v016", "V0.1.6 curated benchmark L0 reproduction records"),
     ("test_thermal", "V0.1.6 L0 thermal resistance / 1-D network module (offline)"),
+    # --- V0.1.7 offline additions (pure stdlib/base deps, no solver/network) ---
+    ("test_analyze_fbw_trends_v017", "V0.1.7 FBW external SolidLoss trend analysis (read-only)"),
+    ("test_assess_n20_coupled_temperature_v017", "V0.1.7 N=20 coupled isothermal temperature scaling (offline)"),
+    ("test_audit_maxwell_via_v016", "V0.1.7 independent read-only audit of V0.1.6 Maxwell 2via benchmark"),
+    ("test_curated_benchmark_points_v017", "V0.1.7 curated literature benchmark points schema/provenance"),
+    ("test_femm_ac_1mhz_mesh_v017", "V0.1.7 FEMM AC 1 MHz 3-level mesh convergence summary (live opt-in)"),
+    ("test_femm_ac_freq_sweep_100c_v017", "V0.1.7 FEMM AC 100 C wide frequency sweep summary (live opt-in)"),
+    ("test_femm_ac_multilayer_gap_v017", "V0.1.7 FEMM AC multilayer inter-layer gap sweep summary (live opt-in)"),
+    ("test_femm_ac_multilayer_mesh_400k_v017", "V0.1.7 FEMM AC multilayer 400 kHz mesh convergence summary (live opt-in)"),
+    ("test_llc_fha_budget_v017", "V0.1.7 LLC FHA + loss budget + thermal illustrative example (offline)"),
+    ("test_maxwell_via_lowfreq_v017", "V0.1.7 Maxwell 2via 100 Hz/1 kHz low-frequency anchor record tests"),
+    ("test_oa_benchmark_extraction_v017", "V0.1.7 OA PDF snippet extraction with license/caution fields (synthetic)"),
+    ("test_plecs_llc_local_v017", "V0.1.7 PLECS bounded TimeSpan partial-window record tests (offline)"),
+    ("test_reproduce_curated_benchmarks_v017", "V0.1.7 v016 curated benchmark L0 reproduction records"),
+    ("test_thermal_dynamic_v017", "V0.1.7 L0 transient thermal / via-array module (offline)"),
 ]
 
 # Listed only for transparency in the summary; these are NEVER executed here.
@@ -172,6 +187,8 @@ EXCLUDED_TESTS: dict[str, str] = {
     "test_sharing_budget": "tracked n20_layout_scan.csv stores Windows absolute artifact_dir paths",
     "test_ood_family_check": "imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
     "test_independent_family_check_v016": "imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
+    "test_domain_joint_support_v017": "imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
+    "test_additional_heldout_check_v017": "imports planarmag.experiments.models -> optional [ml] extra (joblib/scikit-learn)",
 }
 
 _RAN_RE = re.compile(r"^Ran (\d+) tests? in [\d.]+s$", re.MULTILINE)

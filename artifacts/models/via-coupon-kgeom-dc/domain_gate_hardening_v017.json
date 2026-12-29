@@ -1,0 +1,696 @@
+{
+  "schema_version": "1.0",
+  "check_id": "domain_gate_hardening_v017",
+  "kind": "offline_domain_gate_hardening_replay_for_ki14_degenerate_staggered_joint_feature",
+  "created_at_utc": "2026-12-29T02:20:50+00:00",
+  "status": "VERIFIED_OFFLINE_GATE_HARDENING",
+  "status_subtype": "P1_P2_OOD_REJECTED_P3_UNCHANGED_TEST_VERIFY2_COVERAGE_1_0",
+  "hardware_status": "NOT_RELEASED",
+  "scope": "Offline read-only replay of the hardened applicability-domain gate on stored evidence: real FEMM P1/P2 (r1_staggered, degenerate n_rows=1) and P3 (r2_rect control) from independent_family_check_v016.json, plus existing v003 TEST and VERIFY2 evaluation splits. No new solver runs, no retraining/refit, no main DB write, no edits to v003 model/metadata/evaluation files or historical v016 artifacts.",
+  "not_a_model_accuracy_improvement": true,
+  "rule": {
+    "name": "joint_feature_support_degenerate_staggered_n_rows_le_1",
+    "reason_code": "degenerate_staggered_joint_feature",
+    "fallback_reason_code": "joint_feature_support_unavailable",
+    "condition": "Query has pattern='staggered' (or 8-D feature staggered>=0.5) AND n_rows<=1 AND the joint combination (staggered=1, n_rows<=1) is absent from training/validation rows -> joint_feature_in_domain=False, in_domain = feature_in_domain AND raw_param_in_domain AND joint_feature_in_domain = False, decision='OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION', would_be_used=False.",
+    "conservative_fallback": "If joint support cannot be established from metadata/training params/training features (no parsed training rows), a degenerate staggered query is rejected with both 'joint_feature_support_unavailable' and 'degenerate_staggered_joint_feature'.",
+    "rationale": "For n_rows=1 only row 0 exists; FemmViaCoupon.positions_m shifts odd rows only, so pattern 'staggered' applies zero lateral shift and produces exactly the same hole layout as 'rect' for the same (n_cols, pitch_x). The raw design key and feature 'staggered' still differ (1 vs 0), so marginal feature/raw-parameter boxes admit the unobserved joint combination (staggered=1, n_rows=1) even though v003 never jointly observed it (training/validation has r1_rect n_rows=1 rect, r2_staggered n_rows=2 staggered, r3_rect; TEST/VERIFY/VERIFY2 are r3_staggered n_rows=3). Real FEMM v016 evidence shows large surrogate deviations (+4.4402%/+4.7268%) on that rejected combination.",
+    "implementation": {
+      "module": "src/planarmag/experiments/domain.py",
+      "helper_functions": [
+        "build_joint_feature_support",
+        "normalize_joint_feature_support",
+        "resolve_joint_feature_support",
+        "check_joint_feature_support"
+      ],
+      "combined_entrypoints": [
+        "combine_domains",
+        "evaluate_domain"
+      ],
+      "new_result_fields": [
+        "joint_feature_in_domain",
+        "joint_feature_outside",
+        "joint_feature_details",
+        "joint_feature_warnings",
+        "joint_feature_support",
+        "joint_feature_rule",
+        "decisions",
+        "fallback_to_real_simulation",
+        "any_fallback_to_real_simulation",
+        "warnings"
+      ],
+      "preserved_behavior": "check_raw_param_domain remains a pure raw-box check; old feature/raw result keys and raw-parameter rejection behavior are unchanged. Non-degenerate queries (r1_rect, r2_staggered/r2_rect/r3_rect, r3_staggered) remain in-domain when feature and raw boxes pass.",
+      "metadata_compatibility": "Old metadata without joint_feature_support (e.g. v003) is handled by inferring support from training_sample_ids rows (params primary, 8-D training features fallback). New optional evaluate_domain kwargs joint_feature_support/meta allow stored support to be reused.",
+      "training_support": {
+        "rule": "degenerate_staggered_n_rows_le_1_requires_joint_training_support",
+        "max_n_rows_degenerate": 1,
+        "support_available": true,
+        "n_training_rows": 32,
+        "n_parsed_rows": 32,
+        "observed_pattern_n_rows": [
+          {
+            "pattern": "rect",
+            "n_rows": 1,
+            "n_rows_le_1": true,
+            "count": 7
+          },
+          {
+            "pattern": "rect",
+            "n_rows": 2,
+            "n_rows_le_1": false,
+            "count": 8
+          },
+          {
+            "pattern": "rect",
+            "n_rows": 3,
+            "n_rows_le_1": false,
+            "count": 8
+          },
+          {
+            "pattern": "staggered",
+            "n_rows": 2,
+            "n_rows_le_1": false,
+            "count": 9
+          }
+        ],
+        "degenerate_staggered_joint_supported": false,
+        "degenerate_staggered_training_row_count": 0,
+        "source": "inferred_from_training_rows",
+        "inferred_from_params_only_matches_features_fallback": true
+      }
+    }
+  },
+  "training_support_evidence": {
+    "metadata_has_joint_feature_support_field": false,
+    "training_sample_ids_count": 32,
+    "training_rows_loaded": 32,
+    "support_resolved_from_old_metadata": {
+      "rule": "degenerate_staggered_n_rows_le_1_requires_joint_training_support",
+      "max_n_rows_degenerate": 1,
+      "support_available": true,
+      "n_training_rows": 32,
+      "n_parsed_rows": 32,
+      "observed_pattern_n_rows": [
+        {
+          "pattern": "rect",
+          "n_rows": 1,
+          "n_rows_le_1": true,
+          "count": 7
+        },
+        {
+          "pattern": "rect",
+          "n_rows": 2,
+          "n_rows_le_1": false,
+          "count": 8
+        },
+        {
+          "pattern": "rect",
+          "n_rows": 3,
+          "n_rows_le_1": false,
+          "count": 8
+        },
+        {
+          "pattern": "staggered",
+          "n_rows": 2,
+          "n_rows_le_1": false,
+          "count": 9
+        }
+      ],
+      "degenerate_staggered_joint_supported": false,
+      "degenerate_staggered_training_row_count": 0,
+      "source": "inferred_from_training_rows",
+      "inferred_from_params_only_matches_features_fallback": true
+    }
+  },
+  "before_after_table": {
+    "P1": {
+      "family": "r1_staggered",
+      "role": "unseen_family_in_domain",
+      "coupon_id": "v016-r1c2-staggered-p1.4x1.2",
+      "params": {
+        "n_rows": 1,
+        "n_cols": 2,
+        "n_vias": 2,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.4,
+        "pitch_y_mm": 1.2,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "physical_design_hash": "bcaa6891ac6e9a600d7b65466c9c12e887a6d65df34fcbf74c28136c7cc68216",
+      "femm_evidence": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "kcl_current_residual_pass": true,
+        "kcl_residual_pass": true,
+        "k_geom_target_femm": 1.209821310076108,
+        "femm_eval_source": "artifacts/models/via-coupon-kgeom-dc/independent_family_check_v016.json"
+      },
+      "before": {
+        "feature_in_domain": true,
+        "raw_param_in_domain": true,
+        "in_domain": true,
+        "decision": "IN_DOMAIN",
+        "fallback_to_real_simulation": false,
+        "would_be_used": true,
+        "point_verdict": "IN_DOMAIN_LARGE_DEVIATION",
+        "k_geom_pred": 1.2635402195542844,
+        "k_geom_std": 0.04147178145763445,
+        "k_geom_target_femm": 1.209821310076108,
+        "abs_error": 0.05371890947817648,
+        "signed_error": 0.05371890947817648,
+        "rel_error_pct": 4.44023501907047,
+        "within_2pct_tolerance": false,
+        "in_domain_large_deviation": true
+      },
+      "after": {
+        "feature_in_domain": true,
+        "raw_param_in_domain": true,
+        "raw_param_outside": [],
+        "joint_feature_in_domain": false,
+        "joint_feature_outside": [
+          "degenerate_staggered_joint_feature"
+        ],
+        "joint_feature_details": {
+          "degenerate_staggered_joint_feature": {
+            "pattern": "staggered",
+            "staggered": 1.0,
+            "n_rows": 1.0,
+            "rule": "degenerate_staggered_n_rows_le_1_requires_joint_training_support",
+            "max_n_rows_degenerate": 1.0,
+            "joint_supported_in_training": false,
+            "support_available": true,
+            "reason_codes": [
+              "degenerate_staggered_joint_feature"
+            ],
+            "note": "staggered=1 with n_rows<=1 is geometrically degenerate (only row 0 exists, so no odd-row shift is applied and the hole layout equals rect), and this joint feature was not observed in training/validation; marginal feature/raw boxes must not admit it. Fall back to real simulation."
+          }
+        },
+        "in_domain": false,
+        "decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+        "fallback_to_real_simulation": true,
+        "would_be_used": false,
+        "point_verdict": "OOD_REJECTED",
+        "k_geom_pred": 1.2635402195542844,
+        "k_geom_std": 0.04147178145763445,
+        "k_geom_target_femm": 1.209821310076108,
+        "abs_error": 0.05371890947817648,
+        "signed_error": 0.05371890947817648,
+        "rel_error_pct": 4.44023501907047,
+        "within_2pct_tolerance": false,
+        "in_domain_large_deviation": false,
+        "hard_prediction_numeric_unchanged": true,
+        "k_geom_pred_delta_vs_before": 0.0,
+        "k_geom_std_delta_vs_before": 0.0,
+        "warnings": [
+          "query[0]: joint_feature_outside=['degenerate_staggered_joint_feature'] -> out of domain, fallback_to_real_simulation=True (unsupported degenerate staggered joint feature)"
+        ],
+        "prediction_status_after": "HARD_PREDICTION_OBSERVATION_ONLY_OOD_FALLBACK_REQUIRED"
+      },
+      "change": {
+        "in_domain_changed": true,
+        "would_be_used_changed": true,
+        "point_verdict_changed": true,
+        "prediction_numeric_change": false
+      }
+    },
+    "P2": {
+      "family": "r1_staggered",
+      "role": "unseen_family_in_domain",
+      "coupon_id": "v016-r1c4-staggered-p1.3x1.1",
+      "params": {
+        "n_rows": 1,
+        "n_cols": 4,
+        "n_vias": 4,
+        "pattern": "staggered",
+        "pitch_x_mm": 1.3,
+        "pitch_y_mm": 1.1,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "physical_design_hash": "e1099f30ba36af69f5bbc6bb38fe6ac97c7afd126efb091560f2c5547e2a7e5d",
+      "femm_evidence": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "kcl_current_residual_pass": true,
+        "kcl_residual_pass": true,
+        "k_geom_target_femm": 1.5702595690333747,
+        "femm_eval_source": "artifacts/models/via-coupon-kgeom-dc/independent_family_check_v016.json"
+      },
+      "before": {
+        "feature_in_domain": true,
+        "raw_param_in_domain": true,
+        "in_domain": true,
+        "decision": "IN_DOMAIN",
+        "fallback_to_real_simulation": false,
+        "would_be_used": true,
+        "point_verdict": "IN_DOMAIN_LARGE_DEVIATION",
+        "k_geom_pred": 1.6444827097235482,
+        "k_geom_std": 0.043735687616468524,
+        "k_geom_target_femm": 1.5702595690333747,
+        "abs_error": 0.07422314069017344,
+        "signed_error": 0.07422314069017344,
+        "rel_error_pct": 4.72680709316511,
+        "within_2pct_tolerance": false,
+        "in_domain_large_deviation": true
+      },
+      "after": {
+        "feature_in_domain": true,
+        "raw_param_in_domain": true,
+        "raw_param_outside": [],
+        "joint_feature_in_domain": false,
+        "joint_feature_outside": [
+          "degenerate_staggered_joint_feature"
+        ],
+        "joint_feature_details": {
+          "degenerate_staggered_joint_feature": {
+            "pattern": "staggered",
+            "staggered": 1.0,
+            "n_rows": 1.0,
+            "rule": "degenerate_staggered_n_rows_le_1_requires_joint_training_support",
+            "max_n_rows_degenerate": 1.0,
+            "joint_supported_in_training": false,
+            "support_available": true,
+            "reason_codes": [
+              "degenerate_staggered_joint_feature"
+            ],
+            "note": "staggered=1 with n_rows<=1 is geometrically degenerate (only row 0 exists, so no odd-row shift is applied and the hole layout equals rect), and this joint feature was not observed in training/validation; marginal feature/raw boxes must not admit it. Fall back to real simulation."
+          }
+        },
+        "in_domain": false,
+        "decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+        "fallback_to_real_simulation": true,
+        "would_be_used": false,
+        "point_verdict": "OOD_REJECTED",
+        "k_geom_pred": 1.6444827097235482,
+        "k_geom_std": 0.043735687616468524,
+        "k_geom_target_femm": 1.5702595690333747,
+        "abs_error": 0.07422314069017344,
+        "signed_error": 0.07422314069017344,
+        "rel_error_pct": 4.72680709316511,
+        "within_2pct_tolerance": false,
+        "in_domain_large_deviation": false,
+        "hard_prediction_numeric_unchanged": true,
+        "k_geom_pred_delta_vs_before": 0.0,
+        "k_geom_std_delta_vs_before": 0.0,
+        "warnings": [
+          "query[0]: joint_feature_outside=['degenerate_staggered_joint_feature'] -> out of domain, fallback_to_real_simulation=True (unsupported degenerate staggered joint feature)"
+        ],
+        "prediction_status_after": "HARD_PREDICTION_OBSERVATION_ONLY_OOD_FALLBACK_REQUIRED"
+      },
+      "change": {
+        "in_domain_changed": true,
+        "would_be_used_changed": true,
+        "point_verdict_changed": true,
+        "prediction_numeric_change": false
+      }
+    },
+    "P3": {
+      "family": "r2_rect",
+      "role": "within_family_unseen_combination_control",
+      "coupon_id": "v016-r2c4-rect-p1.4x1.2",
+      "params": {
+        "n_rows": 2,
+        "n_cols": 4,
+        "n_vias": 8,
+        "pattern": "rect",
+        "pitch_x_mm": 1.4,
+        "pitch_y_mm": 1.2,
+        "finished_diameter_mm": 0.3,
+        "plating_um": 25.0,
+        "barrel_length_mm": 1.6,
+        "inlet_length_mm": 3.0,
+        "pad_width_mm": 4.0,
+        "edge_margin_mm": 1.2,
+        "copper_thickness_um": 35.0,
+        "temp_c": 20.0
+      },
+      "physical_design_hash": "fd6e3302f012194b740f946e6ac1e6a0f218ee88dc37ade294ed972f875d7434",
+      "femm_evidence": {
+        "status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "converged": true,
+        "kcl_current_residual_pass": true,
+        "kcl_residual_pass": true,
+        "k_geom_target_femm": 1.5665839830948138,
+        "femm_eval_source": "artifacts/models/via-coupon-kgeom-dc/independent_family_check_v016.json"
+      },
+      "before": {
+        "feature_in_domain": true,
+        "raw_param_in_domain": true,
+        "in_domain": true,
+        "decision": "IN_DOMAIN",
+        "fallback_to_real_simulation": false,
+        "would_be_used": true,
+        "point_verdict": "IN_DOMAIN_PASS",
+        "k_geom_pred": 1.566131243471135,
+        "k_geom_std": 0.0018037142976620388,
+        "k_geom_target_femm": 1.5665839830948138,
+        "abs_error": 0.0004527396236788661,
+        "signed_error": -0.0004527396236788661,
+        "rel_error_pct": 0.028899799089256047,
+        "within_2pct_tolerance": true,
+        "in_domain_large_deviation": false
+      },
+      "after": {
+        "feature_in_domain": true,
+        "raw_param_in_domain": true,
+        "raw_param_outside": [],
+        "joint_feature_in_domain": true,
+        "joint_feature_outside": [],
+        "joint_feature_details": {},
+        "in_domain": true,
+        "decision": "IN_DOMAIN",
+        "fallback_to_real_simulation": false,
+        "would_be_used": true,
+        "point_verdict": "IN_DOMAIN_PASS",
+        "k_geom_pred": 1.566131243471135,
+        "k_geom_std": 0.0018037142976620388,
+        "k_geom_target_femm": 1.5665839830948138,
+        "abs_error": 0.0004527396236788661,
+        "signed_error": -0.0004527396236788661,
+        "rel_error_pct": 0.028899799089256047,
+        "within_2pct_tolerance": true,
+        "in_domain_large_deviation": false,
+        "hard_prediction_numeric_unchanged": true,
+        "k_geom_pred_delta_vs_before": 0.0,
+        "k_geom_std_delta_vs_before": 0.0,
+        "warnings": [],
+        "prediction_status_after": "FROZEN_V003_IN_DOMAIN_PREDICTION_RESEARCH_ONLY"
+      },
+      "change": {
+        "in_domain_changed": false,
+        "would_be_used_changed": false,
+        "point_verdict_changed": false,
+        "prediction_numeric_change": false
+      }
+    }
+  },
+  "summary": {
+    "P1": {
+      "family": "r1_staggered",
+      "before_in_domain": true,
+      "after_in_domain": false,
+      "before_would_be_used": true,
+      "after_would_be_used": false,
+      "after_decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+      "before_verdict": "IN_DOMAIN_LARGE_DEVIATION",
+      "after_verdict": "OOD_REJECTED",
+      "rel_error_pct_unchanged_observation": 4.44023501907047
+    },
+    "P2": {
+      "family": "r1_staggered",
+      "before_in_domain": true,
+      "after_in_domain": false,
+      "before_would_be_used": true,
+      "after_would_be_used": false,
+      "after_decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION",
+      "before_verdict": "IN_DOMAIN_LARGE_DEVIATION",
+      "after_verdict": "OOD_REJECTED",
+      "rel_error_pct_unchanged_observation": 4.72680709316511
+    },
+    "P3": {
+      "family": "r2_rect",
+      "before_in_domain": true,
+      "after_in_domain": true,
+      "before_would_be_used": true,
+      "after_would_be_used": true,
+      "after_decision": "IN_DOMAIN",
+      "before_verdict": "IN_DOMAIN_PASS",
+      "after_verdict": "IN_DOMAIN_PASS",
+      "rel_error_pct_unchanged_observation": 0.028899799089256047
+    },
+    "n_points": 3,
+    "n_out_of_domain_after": 2,
+    "n_in_domain_after": 1,
+    "ood_fallback_points_after": [
+      "P1",
+      "P2"
+    ],
+    "unchanged_in_domain_control_points": [
+      "P3"
+    ],
+    "all_hard_predictions_numerically_unchanged": true
+  },
+  "femm_evidence_readonly_reference": {
+    "source_json": "artifacts/models/via-coupon-kgeom-dc/independent_family_check_v016.json",
+    "source_sha256": "38de48e311ce572f9074b2657f2c919bd3bf936cea0168d60874ab08914db886",
+    "source_status": "FAILED",
+    "source_status_subtype": "IN_DOMAIN_LARGE_DEVIATION_GATE_LOOPHOLE",
+    "tolerance_pct": 2.0,
+    "note": "Real FEMM L2 2-D DC targets and observed errors are read-only references from the historical v016 check (3 VERIFIED_LIVE_DC solves, KCL passed). Not re-solved and not altered by this domain-gate hardening; hard predictions remain numerically identical, so the observed errors are unchanged. For P1/P2 these errors are now outside the surrogate domain (not usable predictions, fallback to real simulation); P3 remains an in-domain control.",
+    "points": {
+      "P1": {
+        "family": "r1_staggered",
+        "femm_status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "k_geom_target_femm": 1.209821310076108,
+        "k_geom_pred_frozen": 1.2635402195542844,
+        "k_geom_std_frozen": 0.04147178145763445,
+        "abs_error": 0.05371890947817648,
+        "signed_error": 0.05371890947817648,
+        "rel_error_pct": 4.44023501907047,
+        "within_2pct_tolerance": false,
+        "v016_verdict": "IN_DOMAIN_LARGE_DEVIATION",
+        "after_use_decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION"
+      },
+      "P2": {
+        "family": "r1_staggered",
+        "femm_status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "k_geom_target_femm": 1.5702595690333747,
+        "k_geom_pred_frozen": 1.6444827097235482,
+        "k_geom_std_frozen": 0.043735687616468524,
+        "abs_error": 0.07422314069017344,
+        "signed_error": 0.07422314069017344,
+        "rel_error_pct": 4.72680709316511,
+        "within_2pct_tolerance": false,
+        "v016_verdict": "IN_DOMAIN_LARGE_DEVIATION",
+        "after_use_decision": "OUT_OF_DOMAIN_FALLBACK_TO_REAL_SIMULATION"
+      },
+      "P3": {
+        "family": "r2_rect",
+        "femm_status": "VERIFIED_LIVE_DC",
+        "solver_status": "PASSED",
+        "k_geom_target_femm": 1.5665839830948138,
+        "k_geom_pred_frozen": 1.566131243471135,
+        "k_geom_std_frozen": 0.0018037142976620388,
+        "abs_error": 0.0004527396236788661,
+        "signed_error": -0.0004527396236788661,
+        "rel_error_pct": 0.028899799089256047,
+        "within_2pct_tolerance": true,
+        "v016_verdict": "IN_DOMAIN_PASS",
+        "after_use_decision": "IN_DOMAIN"
+      }
+    }
+  },
+  "test_verify2_coverage": {
+    "TEST": {
+      "evaluation_file": "artifacts/models/via-coupon-kgeom-dc/v003/evaluation.json",
+      "evaluation_file_sha256": "f62f53384b6e67d2e7a29a2eb808583a38e8e5491b7d6e45e3f02e019b31e999",
+      "n_samples": 4,
+      "families": [
+        "r3_staggered"
+      ],
+      "recorded_domain_coverage": 1.0,
+      "recorded_in_domain": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "recomputed_domain_coverage": 1.0,
+      "recomputed_in_domain": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "recomputed_joint_feature_in_domain": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "recomputed_raw_param_in_domain": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "recomputed_outside_features": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "coverage_preserved": true,
+      "recorded_metrics_readonly_reference": {
+        "n": 4,
+        "mae": 0.003241418849729949,
+        "rmse": 0.0035265866504861224,
+        "r2": 0.99856438801468,
+        "mape_pct": 0.22763257186782243,
+        "max_abs_error": 0.004867911890694465,
+        "max_abs_rel_error_pct": 0.3660407325072742,
+        "mean_error_bias": 0.003241418849729949
+      },
+      "recorded_metrics_unchanged": true,
+      "note": "Existing evaluation files were only read; SHA-256 before/after unchanged. Recomputed domain coverage uses the hardened evaluate_domain with v003 metadata (old, no joint_feature_support field) and training rows read from DB ro&immutable=1."
+    },
+    "VERIFY2": {
+      "evaluation_file": "artifacts/models/via-coupon-kgeom-dc/v003/evaluation_verify2.json",
+      "evaluation_file_sha256": "7abd555e87cae727294ea175085c935520bba3e53682995be1b446bc23590e2e",
+      "n_samples": 5,
+      "families": [
+        "r3_staggered"
+      ],
+      "recorded_domain_coverage": 1.0,
+      "recorded_in_domain": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "recomputed_domain_coverage": 1.0,
+      "recomputed_in_domain": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "recomputed_joint_feature_in_domain": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "recomputed_raw_param_in_domain": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "recomputed_outside_features": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "coverage_preserved": true,
+      "recorded_metrics_readonly_reference": {
+        "n": 5,
+        "mae": 0.009009044457304327,
+        "rmse": 0.01038206393431004,
+        "r2": 0.989194041805209,
+        "mape_pct": 0.5953622904900072,
+        "max_abs_error": 0.017580347680560715,
+        "max_abs_rel_error_pct": 1.0930642881429384,
+        "mean_error_bias": -0.008022277347195229
+      },
+      "recorded_metrics_unchanged": true,
+      "note": "Existing evaluation files were only read; SHA-256 before/after unchanged. Recomputed domain coverage uses the hardened evaluate_domain with v003 metadata (old, no joint_feature_support field) and training rows read from DB ro&immutable=1."
+    }
+  },
+  "v003_integrity": {
+    "model_dir": "artifacts/models/via-coupon-kgeom-dc/v003",
+    "v003_files": {
+      "artifact_manifest.json": {
+        "size_bytes": 84,
+        "sha256_before": "a8b82fd654973e433aff97895d03955c35b99f17864a430bc9ab7868e66cdb74",
+        "sha256_after": "a8b82fd654973e433aff97895d03955c35b99f17864a430bc9ab7868e66cdb74",
+        "unchanged": true
+      },
+      "evaluation.json": {
+        "size_bytes": 15027,
+        "sha256_before": "f62f53384b6e67d2e7a29a2eb808583a38e8e5491b7d6e45e3f02e019b31e999",
+        "sha256_after": "f62f53384b6e67d2e7a29a2eb808583a38e8e5491b7d6e45e3f02e019b31e999",
+        "unchanged": true
+      },
+      "evaluation_verify.json": {
+        "size_bytes": 6159,
+        "sha256_before": "9b9a4040ee79ff77ef92b1fafa6c4fd5718c38e9ab5f4b11b96078761703eaf1",
+        "sha256_after": "9b9a4040ee79ff77ef92b1fafa6c4fd5718c38e9ab5f4b11b96078761703eaf1",
+        "unchanged": true
+      },
+      "evaluation_verify2.json": {
+        "size_bytes": 6171,
+        "sha256_before": "7abd555e87cae727294ea175085c935520bba3e53682995be1b446bc23590e2e",
+        "sha256_after": "7abd555e87cae727294ea175085c935520bba3e53682995be1b446bc23590e2e",
+        "unchanged": true
+      },
+      "metadata.json": {
+        "size_bytes": 16198,
+        "sha256_before": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "sha256_after": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+        "unchanged": true,
+        "matches_v016_integrity": true
+      },
+      "model.joblib": {
+        "size_bytes": 18385,
+        "sha256_before": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "sha256_after": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+        "unchanged": true,
+        "matches_v016_integrity": true
+      }
+    },
+    "model_files_unchanged": true,
+    "existing_evaluation_files_unchanged": true,
+    "existing_evaluation_metrics_unchanged": true,
+    "metadata_sha256": "97fab781bb94bee5fcd065441123da9c454516c8674335719d61399108cecb3d",
+    "model_sha256": "ce64033e6373f0aa50db7dbb7f34bffc495b68cfb21211c169b789f38ef3a593",
+    "data_hash": "123b3f45187ef88582e0dddfc2560246d90966d478909687db777bf464c2e36b",
+    "model_type": "gpr",
+    "metadata_has_joint_feature_support_field": false,
+    "model_retrained_or_refit": false,
+    "model_status_changed": false,
+    "model_status_in_db_readonly_note": "Historical read-only DB record remains RELEASED_RESEARCH; this offline hardening does not promote, rollback, or rewrite model status."
+  },
+  "database_integrity": {
+    "db_path_relative": "databases/simulation_factory.sqlite",
+    "opened_mode": "ro&immutable=1 (PRAGMA query_only=ON)",
+    "sha256_before": "3a6a0cc4f241723bb6c4d7831de366e151106985ede21ca98a4786bada284c5c",
+    "sha256_after": "3a6a0cc4f241723bb6c4d7831de366e151106985ede21ca98a4786bada284c5c",
+    "unchanged": true,
+    "size_bytes_before": 565248,
+    "size_bytes_after": 565248,
+    "mtime_ns_before": 1798463001302151900,
+    "mtime_ns_after": 1798463001302151900,
+    "matches_v016_census_sha256": true,
+    "main_db_written": false
+  },
+  "historical_v016_artifact_integrity": {
+    "path": "artifacts/models/via-coupon-kgeom-dc/independent_family_check_v016.json",
+    "sha256_before": "38de48e311ce572f9074b2657f2c919bd3bf936cea0168d60874ab08914db886",
+    "sha256_after": "38de48e311ce572f9074b2657f2c919bd3bf936cea0168d60874ab08914db886",
+    "unchanged": true,
+    "status_preserved": "FAILED"
+  },
+  "limitations": [
+    "Not a model accuracy improvement: the frozen v003 model, its features and its numeric predictions are unchanged (P1 K_pred=1.263540, P2 K_pred=1.644483, P3 K_pred=1.566131). The real-FEMM deviations on P1/P2 (+4.4402%/+4.7268%) remain historical observations; the gate only refuses to use those unreliable in-domain predictions and forces fallback to real simulation.",
+    "The new rule specifically rejects the unsupported degenerate joint combination staggered=1 with n_rows<=1; it is not an exhaustive joint-feature or combinatorial coverage proof for other unobserved combinations inside the marginal feature/raw boxes.",
+    "Offline replay covers 3 stored real FEMM L2 DC points (P1/P2/P3) and the existing v003 TEST (4 r3_staggered) and VERIFY2 (5 r3_staggered) splits; no new FEMM solves, no retraining, no model status change, no DB writes. VERIFY split (5 r3_staggered) is also n_rows=3 and is unaffected by construction, but only TEST/VERIFY2 coverage was recomputed here.",
+    "Old metadata without joint_feature_support is inferred from training_sample_ids rows; if training rows/features are unavailable, degenerate staggered queries are conservatively rejected with joint_feature_support_unavailable.",
+    "v003 remains in the DB as historical RELEASED_RESEARCH; the KI-14 entry in scripts/build_report.py reads the historical v016 FAILED artifact and was not modified in this task. No claim is made that KI-14's model-accuracy issue is resolved — only that the domain gate now rejects this input class.",
+    "L2 FEMM 2-D DC current-flow evidence only (0 Hz, fixed-0 V via electrodes, analytical barrel resistance); no AC skin/proximity/eddy-current, 3-D, thermal or insulation physics. Research evidence only; all physical designs remain NOT_RELEASED."
+  ]
+}

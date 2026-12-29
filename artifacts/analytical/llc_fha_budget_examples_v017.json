@@ -1,0 +1,3279 @@
+{
+ "schema_version": "llc_fha_budget_examples_v017",
+ "artifact": "artifacts/analytical/llc_fha_budget_examples_v017.json",
+ "artifact_markdown": "artifacts/analytical/llc_fha_budget_examples_v017.md",
+ "module": "planarmag.analytical.system_budget",
+ "tool_version": "0.1.7",
+ "schema_tool_version": "1.0",
+ "loss_budget_tool_version": "0.1.6",
+ "model_level": "L0_IDEAL_FHA_PLUS_L0_L1_LOSS_BUDGET_PLUS_L0_1D_THERMAL_ILLUSTRATIVE",
+ "status": "RESEARCH_ONLY_NOT_RELEASED",
+ "hardware_status": "NOT_RELEASED",
+ "generated_on": "2026-12-29",
+ "generator": "scripts/run_llc_fha_budget_v017.py",
+ "disclaimer": "Research-only illustrative V0.1.7 L0/L1 pipeline: ideal LLC FHA operating point (planarmag.analytical.llc) -> planar-transformer loss budget (loss_budget: Dowell-type 1-D copper foil, classical sinusoidal Steinmetz core loss from the v013 dataset, lumped DC via/copper-bar I^2R) -> steady-state 1-D lumped thermal network (thermal). It is an ideal analytical + assumption example, NOT a PLECS waveform reproduction, NOT a converged simulation or experimental validation and NOT a design release; hardware remains NOT_RELEASED. LLC16K values come only from static text parsing of artifacts/plecs_llc16k_structure.json (simulation_executed=false).",
+ "plecs_relationship": {
+  "plecs_invoked_by_this_pipeline": false,
+  "simulation_used_for_this_artifact": false,
+  "experimental_data_used": false,
+  "source_structure_artifact": "artifacts/plecs_llc16k_structure.json",
+  "source_structure_flags": {
+   "read_only": true,
+   "executed": false,
+   "simulation_executed": false,
+   "model_modified": false
+  },
+  "v016_long_attempt_reference": "artifacts/plecs_live/llc_sim_run_long_v016.json",
+  "v016_long_attempt_observed": {
+   "status": "FAILED",
+   "live_simulation_executed": false,
+   "simulation_result_received": false,
+   "allow_extended_sim_timeout": true,
+   "model_name": "LLC16K",
+   "model_time_span_s": 0.475,
+   "wall_elapsed_s": 602.175,
+   "raw_result_file": null,
+   "result_summary": null,
+   "fault": "plecs.simulate failed: XML-RPC fault -34000: Simulation error: Simulation exceeded maximum runtime of 600 seconds.",
+   "waveforms_available": false
+  },
+  "relationship": "This V0.1.7 pipeline never invokes PLECS and consumes no PLECS waveform. Its only PLECS-adjacent input is the static text parse in artifacts/plecs_llc16k_structure.json (read_only=true, executed=false, simulation_executed=false). The V0.1.6 bounded live attempt on the unchanged LLC16K model requested the full 0.475 s model window with SolverOpts.Timeout=600 s and FAILED with XML-RPC fault -34000 'Simulation exceeded maximum runtime of 600 seconds' (wall_elapsed_s=602.175) and returned no waveforms. Therefore this artifact provides no comparison against, reproduction of, or validation of PLECS results; FHA loss/thermal numbers are independent ideal analytical arithmetic, not a PLECS surrogate. Any separate PLECS probe/waveform work is out of scope and is not consumed here."
+ },
+ "structure_parameter_relation": {
+  "source_artifact": "artifacts/plecs_llc16k_structure.json",
+  "source_sha256": "19dae52500ddd0ceee3417030e7114410bb4f9acf85fe836480efa7e290e3b16",
+  "source_size_bytes": 157822,
+  "source_schema_version": "plecs_llc16k_structure_v013",
+  "source_generated_at": "2026-12-28T03:48:36+00:00",
+  "source_flags": {
+   "read_only": true,
+   "executed": false,
+   "simulation_executed": false,
+   "model_modified": false
+  },
+  "source_model": "LLC16K.plecs (sibling research model; static text parsed read-only in v013 structure artifact; never launched or modified by this V0.1.7 pipeline)",
+  "cross_checks": {
+   "lr_component_equals_L_ext_plus_Lp3_plus_L_stray": true,
+   "lm_component_equals_Lmag3": true,
+   "cr_component_equals_C_r": true,
+   "turns_ratio_equals_na3": true,
+   "na3_equals_inverse_T1_n_second_winding": true,
+   "V_DC_equals_48": true,
+   "R_o_equals_Load_R": true,
+   "fSeed_equals_125000": true
+  },
+  "extracted_values": {
+   "V_DC_v": 48.0,
+   "R_o_ohm": 1.425,
+   "fSeed_hz": 125000.0,
+   "f_min_hz": 114678.89908256881,
+   "f_max_hz": 155000.0,
+   "L_ext_h": 3.3372922299999998e-06,
+   "Lp3_h": 1.0658729087905526e-07,
+   "L_stray_h": 0.0,
+   "Lr_h": 3.443879520879055e-06,
+   "Lm_h": 1.2238751426830944e-05,
+   "Lmag3_h": 1.2238751426830944e-05,
+   "Cr_f": 3.3e-07,
+   "C_r_f": 3.3e-07,
+   "na3_primary_to_secondary_ratio": 2.2472258528184392,
+   "nb3_primary_to_secondary_ratio": 2.240889653957258,
+   "n_eq_comparison_value_only": 2.1949269545224652,
+   "T1_n_values": [
+    1.0,
+    0.44499310060260033,
+    0.44625133514899695
+   ],
+   "V_set_v": 12.109182537414966,
+   "R_wp_ohm": 0.0125,
+   "R_ws_ohm": 0.00371405,
+   "t_dead_s": 1.5e-07
+  },
+  "fha_mapping": {
+   "lr_h": "Lr component L = L_ext + Lp3 + L_stray (resolved value)",
+   "lm_h": "Lm component L = Lmag3 (resolved value; T1 Lm=inf)",
+   "cr_f": "Cr component C = C_r (resolved value)",
+   "turns_ratio": "n = Np/Ns_half = na3 = 1/T1.n[1]; nb3 differs by ~0.28%; n_eq is comparison-only",
+   "vin_v": "V_DC = 48 V bus parameter",
+   "r_load_ohm": "R_o = 1.425 ohm steady load resistor (Step_R/R_extra transient branch excluded)",
+   "fsw_hz": "nominal scenario uses model fSeed = 125 kHz; 400 kHz scenarios are deliberate domain tests",
+   "bridge_topology": "half_bridge (model comment '48 V HB-LLC' and QH/QL half-bridge leg)",
+   "rectifier_topology": "center_tapped (two secondary windings T1 n=[1, 1/na3, 1/nb3] with SR_A/SR_B, ideal rectifier in FHA)"
+  },
+  "excluded_model_effects": [
+   "R_pri/QH/QL, R_wp/R_ws winding resistances, SR Rweak/Ron and diode drops",
+   "dead time t_dead, Coss, snubbers, L_sc and L_sense",
+   "core loss/saturation, thermal, controller, soft-start/load-step transients and mode switching"
+  ]
+ },
+ "dataset": {
+  "path": "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+  "sha256": "42c40c8e60b8eb20df1ba19ce3cdf6ab89c4293d9abe401ca8f5b233d4dc5553",
+  "size_bytes": 125341,
+  "record_count": 41,
+  "used_record_ids": [
+   "tdk_pc95_100c"
+  ],
+  "pc95_used_row": {
+   "record_id": "tdk_pc95_100c",
+   "material": "PC95",
+   "manufacturer": "TDK Corporation",
+   "temp_c": 100.0,
+   "f_min_hz": 100000.0,
+   "f_max_hz": 300000.0,
+   "b_max_t": 0.2,
+   "calculation_range_b_t": [
+    0.05,
+    0.2
+   ],
+   "verification_status": "PRIMARY_DATASHEET_READ",
+   "source_url": "https://product.tdk.com/system/files/dam/doc/product/ferrite/ferrite/ferrite-core/catalog/ferrite_material_characteristics_en.pdf",
+   "source_page_or_table": "p. 6/22, 'PC95 series for switching power supplies - Steinmetz constant', table row PC95, column 100 °C (calculation range 100-300 kHz, 50-200 mT; test core T20X5X10)"
+  }
+ },
+ "artifact_view": {
+  "budget_omitted_top_keys": [
+   "disclaimer",
+   "units",
+   "source_tier_notes",
+   "assumptions",
+   "exclusions",
+   "limitations"
+  ],
+  "budget_provenance_omitted_key": "core (identical to budget.core.provenance; replaced by core_provenance_note)",
+  "budget_full_payload_note": "Each computed scenario's 'budget' block is a verbatim subset of loss_budget.compute_loss_budget(...).as_dict(): only the listed top-level keys (identical shared boilerplate or module documentation) and the duplicate provenance.core copy are omitted. 'spec.winding_template_ref' / 'spec.thermal_template_ref' resolve to shared_illustrative_setup.winding_template / thermal_template via scripts/run_llc_fha_budget_v017.resolve_scenario_spec().",
+  "fha_note": "Each 'fha' block is verbatim planarmag.analytical.llc.llc_fha_point(...).as_dict(); 'fha_summary' repeats selected fields for convenience."
+ },
+ "shared_illustrative_setup": {
+  "winding_template": {
+   "foil_layers": [
+    {
+     "layer_id": "P1",
+     "width_m": 0.008,
+     "thickness_m": 7e-05,
+     "length_m": 0.075,
+     "current_rms_from": "resonant_current_rms_a",
+     "current_sign": 1.0
+    },
+    {
+     "layer_id": "S1",
+     "width_m": 0.008,
+     "thickness_m": 7e-05,
+     "length_m": 0.075,
+     "current_rms_from": "resonant_current_rms_a",
+     "current_sign": -1.0
+    },
+    {
+     "layer_id": "S2",
+     "width_m": 0.008,
+     "thickness_m": 7e-05,
+     "length_m": 0.075,
+     "current_rms_from": "resonant_current_rms_a",
+     "current_sign": -1.0
+    },
+    {
+     "layer_id": "P2",
+     "width_m": 0.008,
+     "thickness_m": 7e-05,
+     "length_m": 0.075,
+     "current_rms_from": "resonant_current_rms_a",
+     "current_sign": 1.0
+    }
+   ],
+   "via_groups": [
+    {
+     "group_id": "primary_via_group",
+     "n_vias": 8,
+     "finished_diameter_m": 0.0003,
+     "plating_thickness_m": 2.5e-05,
+     "barrel_length_m": 0.0016,
+     "current_rms_from": "resonant_current_rms_a",
+     "sharing_factor": 1.0
+    },
+    {
+     "group_id": "secondary_via_group",
+     "n_vias": 8,
+     "finished_diameter_m": 0.0003,
+     "plating_thickness_m": 2.5e-05,
+     "barrel_length_m": 0.0016,
+     "current_rms_from": "secondary_winding_current_rms_a",
+     "sharing_factor": 1.0
+    }
+   ],
+   "copper_bars": [
+    {
+     "bar_id": "primary_terminal_bars",
+     "n_bars": 2,
+     "width_m": 0.01,
+     "thickness_m": 0.0005,
+     "length_m": 0.03,
+     "current_rms_from": "resonant_current_rms_a",
+     "current_divisor": 2.0
+    },
+    {
+     "bar_id": "secondary_terminal_bars",
+     "n_bars": 2,
+     "width_m": 0.01,
+     "thickness_m": 0.0005,
+     "length_m": 0.03,
+     "current_rms_from": "secondary_winding_current_rms_a",
+     "current_divisor": 2.0
+    }
+   ]
+  },
+  "thermal_template": {
+   "ambient_temperature_c": 85.0,
+   "k_copper_w_m_k": 384.0,
+   "k_copper_source": "quoted copper conductivity in the Fineline 2021 worked via-thermal example (curated benchmark v014); supplied explicitly here, not a built-in default",
+   "winding_to_ambient_plane_wall": {
+    "length_m": 0.0016,
+    "area_m2": 0.00015,
+    "k_w_m_k": 0.3
+   },
+   "winding_to_ambient_vias": {
+    "n_vias": 8,
+    "finished_diameter_m": 0.0003,
+    "plating_thickness_m": 2.5e-05,
+    "length_m": 0.0016
+   },
+   "winding_to_core_plane_wall": {
+    "length_m": 0.0006,
+    "area_m2": 0.0002,
+    "k_w_m_k": 0.3
+   },
+   "core_to_ambient_plane_wall": {
+    "length_m": 0.001,
+    "area_m2": 0.0002,
+    "k_w_m_k": 0.6
+   }
+  },
+  "notes": [
+   "All winding, via, copper-bar, core-volume and thermal numbers are illustrative assumptions for arithmetic transparency; they are NOT extracted from a PCB layout, core datasheet, thermal measurement or the LLC16K PLECS model.",
+   "Foil stack: 4 layers in balanced interleaved order P1,S1,S2,P2 with widths 8 mm, thickness 70 um, length 75 mm per layer, carrying +I_r_rms, -I_r_rms, -I_r_rms, +I_r_rms (1-D window closure). This is a primary-referred balanced Dowell stack, not a winding-accurate representation of the 9:4:4 center-tapped secondary.",
+   "Via groups: 8 vias per side, finished hole 0.3 mm, plating 25 um, barrel length 1.6 mm, sharing_factor=1.0 (ideal equal sharing, lumped DC I^2R). Primary group carries I_r_rms; secondary group carries the FHA secondary half-winding RMS current.",
+   "Copper-bar groups: 2 parallel bars per side, 10 mm x 0.5 mm x 30 mm, lumped DC I^2R; each bar carries half of I_r_rms (primary) or half of the secondary half-winding RMS current (secondary).",
+   "Core: PC95, B_pk = 0.1 T peak sinusoidal, V_core = 4e-05 m^3 (40 cm^3), fixed loss temperature 100 C (matches the discrete tdk_pc95_100c row). B_pk and V_core are explicit assumptions, not derived from geometry; no core shape factor is applied.",
+   "Thermal network: ambient 85 C; winding->ambient plane wall L=1.6 mm, A=150 mm^2, k=0.30 W/(m*K) in parallel with 8 identical thermal vias (d=0.3 mm, 25 um plating, L=1.6 mm, k=384 W/(m*K)); winding->core plane wall L=0.6 mm, A=200 mm^2, k=0.30 W/(m*K); core->ambient plane wall L=1.0 mm, A=200 mm^2, k=0.60 W/(m*K). The non-copper conductivities and the 85 C ambient are illustrative only."
+  ]
+ },
+ "formulas": {
+  "fha_fr_hz": "1 / (2*pi*sqrt(Lr*Cr))",
+  "fha_fp_hz": "1 / (2*pi*sqrt((Lr+Lm)*Cr))",
+  "fha_r_ac_ohm": "(8 / pi^2) * n^2 * R_load",
+  "fha_gain": "H(j*omega) = Z_p / (Z_series + Z_p); Z_p = j*omega*Lm || R_ac",
+  "fha_output_voltage_v": "Vo = k_inv * |H| * Vin / n; k_inv = 1 (full bridge) or 1/2 (half bridge)",
+  "fha_currents": "I_rms = |I_pk|/sqrt(2); I_sec_rms = n*|I_ac_pk|/sqrt(2); I_winding_rms = I_sec_rms/sqrt(2) (center-tapped)",
+  "fha_output_power_w": "P_out = Vo^2 / R_load",
+  "mapping_foil": "I_layer_rms = current_sign * fha[current_rms_from] / current_divisor; sum(I_layer/width_m) = 0",
+  "mapping_via_bar": "I_via_total or I_bar = fha[current_rms_from] / current_divisor",
+  "budget_core_w": "P_core = P_v * V_core; P_v = k_SI * frequency_hz^alpha * b_pk_t^beta (core_materials Steinmetz)",
+  "budget_foil_w": "P_layer = p_total_w_per_m(frequency_hz, rho(T), layer currents) * length_m (loss_budget / Dowell 1-D)",
+  "budget_via_w": "A = pi*t*(d+t); R_single = rho(T)*L/A; P_via = sharing_factor * R_single * I_total^2 / N",
+  "budget_bar_w": "R_bar = rho(T)*L/(w*t); P_bar = n_bars * I_bar^2 * R_bar",
+  "budget_total_w": "P_total = P_foil + P_core + P_via + P_bar",
+  "budget_efficiency": "eta = P_out / (P_out + P_total) (post-hoc, ideal FHA P_out)",
+  "thermal_plane_wall": "R_th = length_m / (k_w_m_k * area_m2)",
+  "thermal_via": "A = pi*t*(d+t); R_via = length_m / (k_w_m_k * A); R_array = 1 / sum(1/R_via)",
+  "thermal_parallel": "R_eq = 1 / sum(1/R_i)",
+  "thermal_series": "R_eq = sum(R_i)",
+  "thermal_network": "For unknown nodes: sum_j (T_i - T_j)/R_ij = P_i; ambient node fixed at T_ambient; branch flow i->j = (T_i - T_j)/R_ij",
+  "thermal_lumped_check": "DeltaT_lumped = P_total * (R_wa || (R_wc + R_ca))"
+ },
+ "units": {
+  "lr_h": "H",
+  "lm_h": "H",
+  "cr_f": "F",
+  "turns_ratio": "dimensionless (Np/Ns_half)",
+  "vin_v": "V",
+  "r_load_ohm": "ohm",
+  "fsw_hz": "Hz",
+  "fr_hz": "Hz",
+  "fn": "dimensionless",
+  "k_ratio": "dimensionless",
+  "q_factor": "dimensionless",
+  "gain_magnitude": "V/V",
+  "output_voltage_v": "V",
+  "current_rms_a": "A RMS",
+  "resonant_current_rms_a": "A RMS",
+  "magnetizing_current_rms_a": "A RMS",
+  "ac_load_branch_current_rms_a": "A RMS (primary-referred)",
+  "secondary_current_rms_a": "A RMS",
+  "secondary_winding_current_rms_a": "A RMS (center-tapped half winding, full-cycle RMS)",
+  "output_current_a": "A DC",
+  "output_power_w": "W",
+  "frequency_hz": "Hz",
+  "temperature_c": "degC",
+  "b_pk_t": "T (peak, sinusoidal)",
+  "volume_m3": "m^3",
+  "width_m": "m",
+  "thickness_m": "m",
+  "length_m": "m",
+  "pv_w_m3": "W/m^3",
+  "power_w": "W",
+  "thermal_resistance_k_per_w": "K/W",
+  "temperature_k": "K (absolute)",
+  "temperature_rise_k": "K (difference; 1 K = 1 degC)",
+  "efficiency": "dimensionless (0..1)",
+  "efficiency_percent": "%"
+ },
+ "assumptions": [
+  "LLC tank operating point is the ideal lossless FHA of planarmag.analytical.llc.llc_fha_point at the caller-supplied fsw, Vin, R_load, Lr, Lm, Cr, turns ratio and bridge/rectifier topologies.",
+  "FHA RMS currents are mapped into explicit foil / via / copper-bar geometries; the current source field of each element (current_rms_from plus sign or divisor) is declared in the winding template, never inferred.",
+  "Copper foil layers form a closed 1-D magnetic window (sum I_layer/width_m = 0) evaluated by loss_budget.compute_loss_budget / Dowell-type 1-D diffusion at frequency_hz = fsw_hz and copper rho(T) at the fixed budget temperature_c.",
+  "Core loss is classical sinusoidal Steinmetz via core_materials / loss_budget with an explicit material, record, temperature, flux density B_pk and volume V_core; B_pk and V_core are caller assumptions, not derived from core geometry.",
+  "Output power in the efficiency arithmetic is the ideal FHA output power Vo^2/R_load; losses are added post hoc without re-solving the tank or rectifier.",
+  "Thermal rise is a steady-state 1-D conduction network with explicit resistances built from plane_wall_thermal_resistance, via_barrel_thermal_resistance, thermal_resistance_parallel and thermal_resistance_series, solved by solve_thermal_network_1d with a fixed ambient-temperature boundary.",
+  "All winding, via, copper-bar, core-volume and thermal numbers are illustrative assumptions for arithmetic transparency; they are NOT extracted from a PCB layout, core datasheet, thermal measurement or the LLC16K PLECS model.",
+  "Foil stack: 4 layers in balanced interleaved order P1,S1,S2,P2 with widths 8 mm, thickness 70 um, length 75 mm per layer, carrying +I_r_rms, -I_r_rms, -I_r_rms, +I_r_rms (1-D window closure). This is a primary-referred balanced Dowell stack, not a winding-accurate representation of the 9:4:4 center-tapped secondary.",
+  "Via groups: 8 vias per side, finished hole 0.3 mm, plating 25 um, barrel length 1.6 mm, sharing_factor=1.0 (ideal equal sharing, lumped DC I^2R). Primary group carries I_r_rms; secondary group carries the FHA secondary half-winding RMS current.",
+  "Copper-bar groups: 2 parallel bars per side, 10 mm x 0.5 mm x 30 mm, lumped DC I^2R; each bar carries half of I_r_rms (primary) or half of the secondary half-winding RMS current (secondary).",
+  "Core: PC95, B_pk = 0.1 T peak sinusoidal, V_core = 4e-05 m^3 (40 cm^3), fixed loss temperature 100 C (matches the discrete tdk_pc95_100c row). B_pk and V_core are explicit assumptions, not derived from geometry; no core shape factor is applied.",
+  "Thermal network: ambient 85 C; winding->ambient plane wall L=1.6 mm, A=150 mm^2, k=0.30 W/(m*K) in parallel with 8 identical thermal vias (d=0.3 mm, 25 um plating, L=1.6 mm, k=384 W/(m*K)); winding->core plane wall L=0.6 mm, A=200 mm^2, k=0.30 W/(m*K); core->ambient plane wall L=1.0 mm, A=200 mm^2, k=0.60 W/(m*K). The non-copper conductivities and the 85 C ambient are illustrative only."
+ ],
+ "limitations": [
+  "Research-only illustrative L0/L1 coupling (V0.1.7); not a PLECS waveform reproduction, not a converged time-domain simulation, not experimental validation and not a design release (hardware remains NOT_RELEASED).",
+  "FHA currents are single-frequency sinusoidal RMS phasors: actual LLC tank and rectifier currents contain harmonics, dead time and commutation intervals, and a center-tapped secondary half winding conducts only on alternate half-cycles; the sinusoid-based Dowell 1-D stack and classical Steinmetz core loss are therefore waveform-mismatched approximations, not waveform-validated results.",
+  "The illustrative 4-layer foil stack uses window-closing primary-referred signed currents (+I_r,-I_r,-I_r,+I_r); it does not separately represent the center-tapped secondary half-winding FHA RMS current, multi-turn layer geometry, the physical Np:Ns turns, leakage inductance or a winding layout.",
+  "Core loss uses vendor reference-fit coefficients reported for small test cores (e.g. PC95 T20X5X10) without a planar-core shape factor; B_pk and V_core are caller assumptions. Extrapolated core points are flagged reference arithmetic only.",
+  "Vias and copper bars are lumped DC I^2R elements with sharing_factor=1.0; skin and proximity effects, pad/land/contact/solder resistance and 3-D current crowding are excluded and their geometry/lengths are illustrative.",
+  "Efficiency is post-hoc arithmetic eta = P_out/(P_out + P_loss) using the ideal lossless FHA output power; losses are not fed back into the tank voltage, FHA gain or operating point, and no temperature iteration is performed.",
+  "Thermal model is steady-state 1-D conduction only with explicit illustrative k values and areas; it excludes spreading/constriction, contact/interface layers, convection, radiation, temperature-dependent k, anisotropy and transient heat capacity; it is not a thermal qualification.",
+  "Loss is evaluated at one fixed uniform temperature_c (chosen to match a discrete core dataset row); thermal node temperatures are one-way estimates compared with that fixed temperature as a consistency warning only.",
+  "Out-of-domain core conditions, missing discrete temperatures, capacitive FHA operating regions and malformed inputs are rejected explicitly; no loss or temperature result is produced for rejected scenarios."
+ ],
+ "summary": {
+  "total": 5,
+  "computed_in_domain": 1,
+  "computed_extrapolation": 1,
+  "rejected": 3,
+  "rejection_stages": {
+   "core_domain": 2,
+   "fha_operating_region": 1
+  },
+  "all_outcomes_match_expectations": true,
+  "nominal_scenario_id": "llc16k_125khz_pc95_100c_100mt_illustrative",
+  "nominal_frequency_hz": 125000.0,
+  "nominal_core_record_id": "tdk_pc95_100c",
+  "nominal_total_loss_w": 2.5739649476177706,
+  "nominal_efficiency_percent": 97.45063438165137,
+  "nominal_winding_temperature_c": 95.11361066032441,
+  "nominal_core_temperature_c": 99.9488605545746,
+  "extrapolated_scenario_id": "llc16k_400khz_pc95_100c_extrapolated_warning",
+  "extrapolated_total_loss_w": 20.891019938979202,
+  "plecs_or_solver_results_used": false
+ },
+ "scenarios": [
+  {
+   "spec": {
+    "scenario_id": "llc16k_125khz_pc95_100c_100mt_illustrative",
+    "category": "llc16k_structure_derived_in_domain_illustrative",
+    "expected_status": "computed_in_domain",
+    "description": "LLC16K static-structure-derived half-bridge/center-tapped LLC inputs at the model fSeed=125 kHz, R_load=R_o=1.425 ohm, Vin=48 V, PC95 at the discrete tdk_pc95_100c row (100 C), B_pk=0.1 T, V_core=4e-05 m^3, with illustrative 4-layer foil stack, via groups, copper bars and 85 C-ambient thermal network. 125 kHz is inside the PC95 declared frequency range [100000, 300000] Hz and 0.1 T is inside the declared flux-density range [0.05, 0.2] T, so the core record is used in-domain without extrapolation.",
+    "notes": [
+     "Illustrative coupling only: FHA is ideal lossless sinusoidal; real LLC waveforms are non-sinusoidal.",
+     "All winding/core-volume/thermal values are explicit assumptions, not LLC16K layout or datasheet extractions.",
+     "No PLECS execution: parameters come from static text parsing (simulation_executed=false)."
+    ],
+    "require_inductive": true,
+    "llc": {
+     "lr_h": 3.443879520879055e-06,
+     "lm_h": 1.2238751426830944e-05,
+     "cr_f": 3.3e-07,
+     "turns_ratio": 2.2472258528184392,
+     "vin_v": 48.0,
+     "r_load_ohm": 1.425,
+     "fsw_hz": 125000.0,
+     "bridge_topology": "half_bridge",
+     "rectifier_topology": "center_tapped"
+    },
+    "core": {
+     "material": "PC95",
+     "b_pk_t": 0.1,
+     "volume_m3": 4e-05,
+     "temperature_c": 100.0,
+     "record_id": null,
+     "manufacturer": null,
+     "allow_extrapolation": false
+    },
+    "winding_template_ref": "shared_winding_template_v017",
+    "thermal_template_ref": "shared_thermal_template_v017",
+    "source_refs": [
+     "artifacts/plecs_llc16k_structure.json",
+     "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+     "docs/research/core_loss_materials_v013.md",
+     "src/planarmag/analytical/llc.py",
+     "src/planarmag/analytical/loss_budget.py",
+     "src/planarmag/analytical/thermal.py",
+     "src/planarmag/analytical/core_materials.py",
+     "artifacts/analytical/llc_fha_examples_v016.json",
+     "artifacts/analytical/loss_budget_examples_v016.json"
+    ]
+   },
+   "scenario_id": "llc16k_125khz_pc95_100c_100mt_illustrative",
+   "description": "LLC16K static-structure-derived half-bridge/center-tapped LLC inputs at the model fSeed=125 kHz, R_load=R_o=1.425 ohm, Vin=48 V, PC95 at the discrete tdk_pc95_100c row (100 C), B_pk=0.1 T, V_core=4e-05 m^3, with illustrative 4-layer foil stack, via groups, copper bars and 85 C-ambient thermal network. 125 kHz is inside the PC95 declared frequency range [100000, 300000] Hz and 0.1 T is inside the declared flux-density range [0.05, 0.2] T, so the core record is used in-domain without extrapolation.",
+   "status": "computed_in_domain",
+   "expected_status": "computed_in_domain",
+   "outcome_matches_expectation": true,
+   "rejection_stage": null,
+   "error_type": null,
+   "error_message": null,
+   "source_refs": [
+    "artifacts/plecs_llc16k_structure.json",
+    "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+    "docs/research/core_loss_materials_v013.md",
+    "src/planarmag/analytical/llc.py",
+    "src/planarmag/analytical/loss_budget.py",
+    "src/planarmag/analytical/thermal.py",
+    "src/planarmag/analytical/core_materials.py",
+    "artifacts/analytical/llc_fha_examples_v016.json",
+    "artifacts/analytical/loss_budget_examples_v016.json"
+   ],
+   "inputs": {
+    "llc": {
+     "lr_h": 3.443879520879055e-06,
+     "lm_h": 1.2238751426830944e-05,
+     "cr_f": 3.3e-07,
+     "turns_ratio": 2.2472258528184392,
+     "vin_v": 48.0,
+     "r_load_ohm": 1.425,
+     "fsw_hz": 125000.0,
+     "bridge_topology": "half_bridge",
+     "rectifier_topology": "center_tapped"
+    },
+    "core": {
+     "material": "PC95",
+     "b_pk_t": 0.1,
+     "volume_m3": 4e-05,
+     "temperature_c": 100.0,
+     "record_id": null,
+     "manufacturer": null,
+     "allow_extrapolation": false
+    },
+    "require_inductive": true
+   },
+   "fha": {
+    "lr_h": 3.443879520879055e-06,
+    "lm_h": 1.2238751426830944e-05,
+    "cr_f": 3.3e-07,
+    "turns_ratio": 2.2472258528184392,
+    "vin_v": 48.0,
+    "r_load_ohm": 1.425,
+    "fsw_hz": 125000.0,
+    "bridge_topology": "half_bridge",
+    "rectifier_topology": "center_tapped",
+    "fr_hz": 149292.91117634947,
+    "fp_hz": 69960.6281906878,
+    "fn": 0.8372802098576942,
+    "k_ratio": 3.5537687519646406,
+    "zr_ohm": 3.230479615802946,
+    "r_ac_ohm": 5.833088302547068,
+    "q_factor": 0.5538197689193782,
+    "omega_rad_s": 785398.1633974483,
+    "input_fundamental_voltage_peak_v": 30.557749073643905,
+    "input_fundamental_voltage_rms_v": 21.607591587770543,
+    "gain_real": 1.0817406914157361,
+    "gain_imag": 0.24308289548739734,
+    "gain_magnitude": 1.108716473018748,
+    "gain_phase_rad": 0.22104275038822055,
+    "gain_phase_deg": 12.664816689208777,
+    "gain_db": 0.8964100042030527,
+    "normalized_dc_gain": 0.554358236509374,
+    "dc_voltage_gain": 0.24668559050889596,
+    "output_voltage_v": 11.840908344427007,
+    "tank_voltage_peak_v": 33.87987977632238,
+    "input_impedance_real_ohm": 4.26317341026909,
+    "input_impedance_imag_ohm": 1.4335634001802635,
+    "input_impedance_magnitude_ohm": 4.4977496093448535,
+    "input_impedance_phase_rad": 0.3243882878330478,
+    "input_impedance_phase_deg": 18.58607981630859,
+    "operating_region": "inductive",
+    "zvs_phase_criterion_satisfied": true,
+    "resonant_current_rms_a": 4.804089481299055,
+    "magnetizing_current_rms_a": 2.4922974156655813,
+    "ac_load_branch_current_rms_a": 4.107034128929889,
+    "secondary_current_rms_a": 9.229433272938905,
+    "secondary_winding_current_rms_a": 6.526194853803851,
+    "output_current_a": 8.30940936451018,
+    "output_power_w": 98.3909546814885,
+    "ac_load_power_w": 98.39095468148847
+   },
+   "fha_summary": {
+    "fsw_hz": 125000.0,
+    "fr_hz": 149292.91117634947,
+    "fp_hz": 69960.6281906878,
+    "fn": 0.8372802098576942,
+    "k_ratio": 3.5537687519646406,
+    "zr_ohm": 3.230479615802946,
+    "r_ac_ohm": 5.833088302547068,
+    "q_factor": 0.5538197689193782,
+    "gain_magnitude": 1.108716473018748,
+    "gain_phase_deg": 12.664816689208777,
+    "normalized_dc_gain": 0.554358236509374,
+    "output_voltage_v": 11.840908344427007,
+    "output_current_a": 8.30940936451018,
+    "output_power_w": 98.3909546814885,
+    "resonant_current_rms_a": 4.804089481299055,
+    "magnetizing_current_rms_a": 2.4922974156655813,
+    "ac_load_branch_current_rms_a": 4.107034128929889,
+    "secondary_current_rms_a": 9.229433272938905,
+    "secondary_winding_current_rms_a": 6.526194853803851,
+    "input_impedance_phase_deg": 18.58607981630859,
+    "operating_region": "inductive",
+    "zvs_phase_criterion_satisfied": true
+   },
+   "core_domain_diagnostics": {
+    "query": {
+     "material": "PC95",
+     "manufacturer": null,
+     "temperature_c": 100.0,
+     "frequency_hz": 125000.0,
+     "b_pk_t": 0.1,
+     "record_id": null,
+     "allow_extrapolation": false
+    },
+    "matched_count": 1,
+    "excluded_count": 40,
+    "matched_record_ids": [
+     "tdk_pc95_100c"
+    ],
+    "material_specific_exclusions": [
+     {
+      "record_id": "tdk_pc95_25c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=25 and no temperature interpolation rule is declared"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_60c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=60 and no temperature interpolation rule is declared"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_80c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=80 and no temperature interpolation rule is declared"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_120c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=120 and no temperature interpolation rule is declared"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_140c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=140 and no temperature interpolation rule is declared"
+      ]
+     }
+    ],
+    "overlap": {
+     "has_overlap": false
+    },
+    "frequency_gap": {
+     "in_declared_gap": false
+    }
+   },
+   "resolved_loss_inputs": {
+    "frequency_hz": 125000.0,
+    "temperature_c": 100.0,
+    "output_power_w": 98.3909546814885,
+    "foil_layers": [
+     {
+      "layer_id": "P1",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": 1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": 4.804089481299055
+     },
+     {
+      "layer_id": "S1",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": -1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": -4.804089481299055
+     },
+     {
+      "layer_id": "S2",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": -1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": -4.804089481299055
+     },
+     {
+      "layer_id": "P2",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": 1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": 4.804089481299055
+     }
+    ],
+    "via_groups": [
+     {
+      "group_id": "primary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_divisor": 1.0,
+      "total_current_rms_a": 4.804089481299055,
+      "sharing_factor": 1.0
+     },
+     {
+      "group_id": "secondary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "current_rms_from": "secondary_winding_current_rms_a",
+      "current_divisor": 1.0,
+      "total_current_rms_a": 6.526194853803851,
+      "sharing_factor": 1.0
+     }
+    ],
+    "copper_bars": [
+     {
+      "bar_id": "primary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_divisor": 2.0,
+      "current_per_bar_rms_a": 2.4020447406495276
+     },
+     {
+      "bar_id": "secondary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_rms_from": "secondary_winding_current_rms_a",
+      "current_divisor": 2.0,
+      "current_per_bar_rms_a": 3.2630974269019255
+     }
+    ]
+   },
+   "budget": {
+    "schema_version": "1.0",
+    "tool": "planarmag.analytical.loss_budget",
+    "tool_version": "0.1.6",
+    "status": "RESEARCH_ONLY_NOT_RELEASED",
+    "extrapolation": false,
+    "warnings": [
+     "TDK PC95 constants are manufacturer reference-fit values: the formula deviates from the same document's p.4 overview table at 100 kHz / 200 mT (up to about -16%, e.g. 236 vs 280 kW/m^3 at 100 C) and applies to the T20X5X10 test core; reference estimate only.",
+     "scope: L0/L1 research-only loss budget (NOT_RELEASED); excludes thermal effects, leakage inductance, terminations/contacts, gap fringing, non-sinusoidal waveforms, AC core effects beyond classical sinusoidal Steinmetz, and 3-D proximity/crowding beyond the 1-D Dowell foil model; not a design release."
+    ],
+    "inputs": {
+     "frequency_hz": 125000.0,
+     "temperature_c": 100.0,
+     "core": {
+      "material": "PC95",
+      "record_id": null,
+      "manufacturer": null,
+      "b_pk_t": 0.1,
+      "volume_m3": 4e-05,
+      "allow_extrapolation": false,
+      "verify_status": null
+     },
+     "copper_foil": {
+      "layers": [
+       {
+        "layer_id": "P1",
+        "width_m": 0.008,
+        "thickness_m": 7e-05,
+        "length_m": 0.075,
+        "current_rms_a": 4.804089481299055
+       },
+       {
+        "layer_id": "S1",
+        "width_m": 0.008,
+        "thickness_m": 7e-05,
+        "length_m": 0.075,
+        "current_rms_a": -4.804089481299055
+       },
+       {
+        "layer_id": "S2",
+        "width_m": 0.008,
+        "thickness_m": 7e-05,
+        "length_m": 0.075,
+        "current_rms_a": -4.804089481299055
+       },
+       {
+        "layer_id": "P2",
+        "width_m": 0.008,
+        "thickness_m": 7e-05,
+        "length_m": 0.075,
+        "current_rms_a": 4.804089481299055
+       }
+      ],
+      "rho_ohm_m_derived": 2.2660256e-08,
+      "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+     },
+     "via_groups": [
+      {
+       "group_id": "primary_via_group",
+       "n_vias": 8,
+       "finished_diameter_m": 0.0003,
+       "plating_thickness_m": 2.5e-05,
+       "barrel_length_m": 0.0016,
+       "total_current_rms_a": 4.804089481299055,
+       "sharing_factor": 1.0
+      },
+      {
+       "group_id": "secondary_via_group",
+       "n_vias": 8,
+       "finished_diameter_m": 0.0003,
+       "plating_thickness_m": 2.5e-05,
+       "barrel_length_m": 0.0016,
+       "total_current_rms_a": 6.526194853803851,
+       "sharing_factor": 1.0
+      }
+     ],
+     "copper_bars": [
+      {
+       "bar_id": "primary_terminal_bars",
+       "n_bars": 2,
+       "width_m": 0.01,
+       "thickness_m": 0.0005,
+       "length_m": 0.03,
+       "current_per_bar_rms_a": 2.4020447406495276
+      },
+      {
+       "bar_id": "secondary_terminal_bars",
+       "n_bars": 2,
+       "width_m": 0.01,
+       "thickness_m": 0.0005,
+       "length_m": 0.03,
+       "current_per_bar_rms_a": 3.2630974269019255
+      }
+     ],
+     "output": {
+      "mode": "output_power_w",
+      "output_power_w": 98.3909546814885
+     }
+    },
+    "result": {
+     "copper_foil_loss_w": 0.28045254071125514,
+     "copper_foil_dc_loss_w": 0.28016908749700087,
+     "copper_foil_ac_excess_over_dc_w": 0.00028345321425427006,
+     "copper_foil_f_r_total": 1.0010117219454389,
+     "core_loss_w": 2.277388255973966,
+     "core_loss_density_w_m3": 56934.70639934915,
+     "core_volume_m3": 4e-05,
+     "via_loss_w": 0.0116598202465477,
+     "copper_bar_loss_w": 0.004464330686001687,
+     "total_loss_w": 2.5739649476177706,
+     "output_power_w": 98.3909546814885,
+     "input_power_w": 100.96491962910626,
+     "efficiency": 0.9745063438165137,
+     "efficiency_percent": 97.45063438165137,
+     "loss_fraction_of_input": 0.025493656183486382,
+     "loss_shares_of_total": {
+      "copper_foil": 0.10895740478937628,
+      "core": 0.8847782710023736,
+      "via": 0.004529906383278054,
+      "copper_bar": 0.0017344178249721186
+     },
+     "output_mode": "output_power_w"
+    },
+    "copper_foil": {
+     "layer_count": 4,
+     "frequency_hz": 125000.0,
+     "temperature_c": 100.0,
+     "rho_ohm_m": 2.2660256e-08,
+     "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)",
+     "mu_r": 1.0,
+     "p_dc_w": 0.28016908749700087,
+     "p_loss_w": 0.28045254071125514,
+     "p_ac_excess_w": 0.00028345321425427006,
+     "f_r_total": 1.0010117219454389,
+     "layers": [
+      {
+       "layer_id": "P1",
+       "thickness_m": 7e-05,
+       "width_m": 0.008,
+       "length_m": 0.075,
+       "current_rms_a": 4.804089481299055,
+       "h_bottom_a_per_m": 0.0,
+       "h_top_a_per_m": 600.5111851623818,
+       "p_dc_w_per_m": 0.9338969583233362,
+       "p_total_w_per_m": 0.9348418023708505,
+       "p_dc_w": 0.07004227187425022,
+       "p_total_w": 0.07011313517781378,
+       "f_r": 1.0010117219454389
+      },
+      {
+       "layer_id": "S1",
+       "thickness_m": 7e-05,
+       "width_m": 0.008,
+       "length_m": 0.075,
+       "current_rms_a": -4.804089481299055,
+       "h_bottom_a_per_m": 600.5111851623818,
+       "h_top_a_per_m": 0.0,
+       "p_dc_w_per_m": 0.9338969583233362,
+       "p_total_w_per_m": 0.9348418023708505,
+       "p_dc_w": 0.07004227187425022,
+       "p_total_w": 0.07011313517781378,
+       "f_r": 1.0010117219454389
+      },
+      {
+       "layer_id": "S2",
+       "thickness_m": 7e-05,
+       "width_m": 0.008,
+       "length_m": 0.075,
+       "current_rms_a": -4.804089481299055,
+       "h_bottom_a_per_m": 0.0,
+       "h_top_a_per_m": 600.5111851623818,
+       "p_dc_w_per_m": 0.9338969583233362,
+       "p_total_w_per_m": 0.9348418023708505,
+       "p_dc_w": 0.07004227187425022,
+       "p_total_w": 0.07011313517781378,
+       "f_r": 1.0010117219454389
+      },
+      {
+       "layer_id": "P2",
+       "thickness_m": 7e-05,
+       "width_m": 0.008,
+       "length_m": 0.075,
+       "current_rms_a": 4.804089481299055,
+       "h_bottom_a_per_m": 600.5111851623818,
+       "h_top_a_per_m": 0.0,
+       "p_dc_w_per_m": 0.9338969583233362,
+       "p_total_w_per_m": 0.9348418023708505,
+       "p_dc_w": 0.07004227187425022,
+       "p_total_w": 0.07011313517781378,
+       "f_r": 1.0010117219454389
+      }
+     ],
+     "source_tier": "L1",
+     "model": "1-D foil boundary-field diffusion (Dowell-type), layer-resolved, scaled basis",
+     "limitations": "1-D Dowell-type foil diffusion: infinite-width foil, sinusoidal steady state at frequency_hz, uniform copper, tangential field, closed 1-D magnetic window. p_total_w_per_m (engine p_ac_w_per_m) is total 1-D copper loss including DC, 1-D skin and 1-D inter-layer proximity; it is not an incremental AC-only loss. Excludes layer ends, vias/terminations, fringing, 3-D crowding, harmonics, temperature gradients and core interaction.",
+     "warnings": [],
+     "extrapolation": false,
+     "provenance": {
+      "module": "planarmag.solvers.dowell.engine",
+      "function": "foil_layer_sequence_loss",
+      "engine_model": "1-D foil boundary-field diffusion (Dowell-type), layer-resolved, scaled basis",
+      "engine_limitations": "Dowell 1-D foil approximation (Dowell 1966, Proc. IEE 113(8):1387-1394): infinite-width foil, sinusoidal steady state, tangential field, uniform material; excludes ends, vias/terminations, fringing, 3-D effects and core loss.",
+      "closed_window_tolerance_a_per_m": 2.4020447406495274e-06,
+      "mu_r": 1.0,
+      "rho_ohm_m": 2.2660256e-08,
+      "temperature_c": 100.0,
+      "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+     }
+    },
+    "core": {
+     "pv_w_m3": 56934.70639934915,
+     "record_id": "tdk_pc95_100c",
+     "material": "PC95",
+     "manufacturer": "TDK Corporation",
+     "source_url": "https://product.tdk.com/system/files/dam/doc/product/ferrite/ferrite/ferrite-core/catalog/ferrite_material_characteristics_en.pdf",
+     "conditions": {
+      "frequency_hz": 125000.0,
+      "b_pk_t": 0.1,
+      "temperature_c": 100.0,
+      "waveform": "sinusoidal",
+      "record_frequency_range_hz": {
+       "min": 100000.0,
+       "max": 300000.0,
+       "upper_inclusive": true,
+       "rule": "[f_min, f_max]"
+      },
+      "record_b_range_t": {
+       "min": 0.05,
+       "max": 0.2
+      },
+      "record_b_range_basis": {
+       "min_declared": true,
+       "min_inferred": false,
+       "min_source": "calculation_range_b_t",
+       "max_source": "b_max_t",
+       "note": "both bounds are recorded in the dataset (calculation_range_b_t / b_max_t)."
+      },
+      "record_temp_c": 100.0,
+      "record_temperature_model": {
+       "type": "discrete_exact",
+       "temperature_interpolation": "not_defined"
+      },
+      "frequency_overlap": {
+       "frequency_hz": 125000.0,
+       "has_overlap": false,
+       "groups": []
+      },
+      "frequency_gap": {
+       "frequency_hz": 125000.0,
+       "in_declared_gap": false,
+       "gaps": []
+      },
+      "reference_point": null,
+      "vendor_material_status": null,
+      "domain_assessment": {
+       "frequency_hz": {
+        "status": "in_declared_range",
+        "detail": "declared frequency range [100000, 300000] Hz"
+       },
+       "b_pk_t": {
+        "status": "in_declared_range",
+        "detail": "declared flux-density range [0.05, 0.2] T (calculation_range_b_t / b_max_t=0.2 T)"
+       },
+       "temperature_c": {
+        "status": "discrete_exact",
+        "detail": "discrete temp_c=100 C"
+       }
+      }
+     },
+     "units": {
+      "pv_w_m3": "W/m^3",
+      "frequency_hz": "Hz",
+      "b_pk_t": "T (peak, sinusoidal)",
+      "temperature_c": "degC",
+      "k_SI": "W/m^3 / (Hz^alpha * T^beta)",
+      "formula": "P_v[W/m^3] = k_SI * frequency_hz^alpha * b_pk_t^beta"
+     },
+     "warnings": [
+      "TDK PC95 constants are manufacturer reference-fit values: the formula deviates from the same document's p.4 overview table at 100 kHz / 200 mT (up to about -16%, e.g. 236 vs 280 kW/m^3 at 100 C) and applies to the T20X5X10 test core; reference estimate only."
+     ],
+     "extrapolation": false,
+     "extrapolation_reasons": [],
+     "k_si": 0.005247559005733246,
+     "alpha": 1.903,
+     "beta": 2.664,
+     "k_source": "vendor_reported_k_converted_to_SI",
+     "verification_status": "PRIMARY_DATASHEET_READ",
+     "provenance": {
+      "record_id": "tdk_pc95_100c",
+      "material": "PC95",
+      "manufacturer": "TDK Corporation",
+      "source_url": "https://product.tdk.com/system/files/dam/doc/product/ferrite/ferrite/ferrite-core/catalog/ferrite_material_characteristics_en.pdf",
+      "source_title": "TDK Corporation, 'Mn-Zn Ferrite - Material characteristics' (ferrite_material_characteristics_en.pdf, edition 20261123, November 2026, 22 pages)",
+      "source_page_or_table": "p. 6/22, 'PC95 series for switching power supplies - Steinmetz constant', table row PC95, column 100 °C (calculation range 100-300 kHz, 50-200 mT; test core T20X5X10)",
+      "retrieved_at": "2026-12-28",
+      "verification_status": "PRIMARY_DATASHEET_READ",
+      "source_type": "manufacturer_datasheet",
+      "source_sha256": "ab3313f962da16de9dc3d94735582781385abc8b399c4638ee76133c3cb254d4",
+      "mdt_response_sha256": null,
+      "license_note": "TDK Corporation material characteristics PDF; copyright remains with TDK Corporation; values cited with provenance for internal research use only - confirm TDK terms before redistribution.",
+      "usage_note": "Research-only manufacturer reference values for sinusoidal core loss (L0/L1 estimates) within the printed calculation range 100-300 kHz, 50-200 mT, 25-140 C; TDK states calculated values are reference values only; not for hardware release.",
+      "notes": "TDK Corporation 'Mn-Zn Ferrite - Material characteristics', p. 6/22, 'PC95 series for switching power supplies - Steinmetz constant', PC95 table column 100 °C. Printed formula: Pcv[kW/m^3] = k * Freq.[kHz]^alpha * B[mT]^beta. Printed calculation range: 100-300 kHz, 50-200 mT; test core T20X5X10; TDK notes that outside the range the difference from measured values may increase and that calculated values are reference values only. SI conversion: k_SI = k * 1000^(1 + beta - alpha) = 0.00524755901 W/m^3/(Hz^alpha*T^beta) (P[W/m^3] = 1000*Pcv[kW/m^3], f[Hz] = 1000*Freq.[kHz], B[T] = B[mT]/1000). Cross-check: these constants give 236.0 kW/m^3 at 100 kHz/200 mT/100 C vs 280 kW/m^3 in the same document's p.4/22 overview table (-15.7%) - reference fit, not an exact reproduction."
+     },
+     "volume_m3": 4e-05,
+     "p_core_w": 2.277388255973966,
+     "source_tier": "L0",
+     "model": "classical sinusoidal Steinmetz via core_materials.steinmetz_loss_density; P_core = P_v * V_core",
+     "volume_note": "V_core is an explicit caller input; no core geometry, dimensions or default volume is inferred, and no core shape factor is applied."
+    },
+    "via_groups": [
+     {
+      "group_id": "primary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "total_current_rms_a": 4.804089481299055,
+      "sharing_factor": 1.0,
+      "temperature_c": 100.0,
+      "rho_ohm_m": 2.2660256e-08,
+      "barrel_area_m2": 2.5525440310417068e-08,
+      "single_via_resistance_ohm": 0.001420402906241095,
+      "loss_w": 0.0040977337926479274,
+      "loss_per_via_w": 0.0005122167240809909,
+      "current_per_via_average_a": 0.6005111851623819,
+      "average_current_density_a_per_m2": 23525987.32321613,
+      "sharing_adjusted_peak_current_density_a_per_m2": 23525987.32321613,
+      "source_tier": "L0",
+      "model": "lumped DC via barrel: A = pi*t*(d+t); R_single = rho(T)*L/A; P_group = sharing_factor * R_single * I_total^2 / N",
+      "limitations": "DC only; excludes pad/land/contact/solder resistance, skin and proximity effects, layout current crowding beyond the scalar sharing_factor, and thermal feedback. sharing_factor=1.0 is an ideal equal-sharing assumption.",
+      "warnings": [],
+      "extrapolation": false,
+      "provenance": {
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "via_barrel_area",
+        "via_dc_resistance",
+        "parallel_via_loss"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)",
+       "sharing_factor_note": "sharing_factor = N * sum(I_k^2) / I_total^2 >= 1; 1.0 = ideal equal sharing"
+      }
+     },
+     {
+      "group_id": "secondary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "total_current_rms_a": 6.526194853803851,
+      "sharing_factor": 1.0,
+      "temperature_c": 100.0,
+      "rho_ohm_m": 2.2660256e-08,
+      "barrel_area_m2": 2.5525440310417068e-08,
+      "single_via_resistance_ohm": 0.001420402906241095,
+      "loss_w": 0.007562086453899774,
+      "loss_per_via_w": 0.0009452608067374717,
+      "current_per_via_average_a": 0.8157743567254814,
+      "average_current_density_a_per_m2": 31959266.786577605,
+      "sharing_adjusted_peak_current_density_a_per_m2": 31959266.786577605,
+      "source_tier": "L0",
+      "model": "lumped DC via barrel: A = pi*t*(d+t); R_single = rho(T)*L/A; P_group = sharing_factor * R_single * I_total^2 / N",
+      "limitations": "DC only; excludes pad/land/contact/solder resistance, skin and proximity effects, layout current crowding beyond the scalar sharing_factor, and thermal feedback. sharing_factor=1.0 is an ideal equal-sharing assumption.",
+      "warnings": [],
+      "extrapolation": false,
+      "provenance": {
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "via_barrel_area",
+        "via_dc_resistance",
+        "parallel_via_loss"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)",
+       "sharing_factor_note": "sharing_factor = N * sum(I_k^2) / I_total^2 >= 1; 1.0 = ideal equal sharing"
+      }
+     }
+    ],
+    "copper_bars": [
+     {
+      "bar_id": "primary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_per_bar_rms_a": 2.4020447406495276,
+      "total_current_rms_a": 4.804089481299055,
+      "temperature_c": 100.0,
+      "rho_ohm_m": 2.2660256e-08,
+      "single_bar_resistance_ohm": 0.000135961536,
+      "loss_per_bar_w": 0.0007844734449916022,
+      "loss_w": 0.0015689468899832044,
+      "current_density_a_per_m2": 480408.94812990545,
+      "source_tier": "L0",
+      "model": "lumped DC rectangular copper bar: R_bar = rho(T)*L/(w*t); P_group = N_bars * I_bar^2 * R_bar",
+      "limitations": "DC only; excludes skin and proximity effects, contacts, terminations, joints, pad copper and thermal feedback. This is a user-defined bar segment, not a complete termination or busbar system model.",
+      "warnings": [],
+      "extrapolation": false,
+      "provenance": {
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "foil_dc_resistance"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+      }
+     },
+     {
+      "bar_id": "secondary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_per_bar_rms_a": 3.2630974269019255,
+      "total_current_rms_a": 6.526194853803851,
+      "temperature_c": 100.0,
+      "rho_ohm_m": 2.2660256e-08,
+      "single_bar_resistance_ohm": 0.000135961536,
+      "loss_per_bar_w": 0.001447691898009241,
+      "loss_w": 0.002895383796018482,
+      "current_density_a_per_m2": 652619.4853803851,
+      "source_tier": "L0",
+      "model": "lumped DC rectangular copper bar: R_bar = rho(T)*L/(w*t); P_group = N_bars * I_bar^2 * R_bar",
+      "limitations": "DC only; excludes skin and proximity effects, contacts, terminations, joints, pad copper and thermal feedback. This is a user-defined bar segment, not a complete termination or busbar system model.",
+      "warnings": [],
+      "extrapolation": false,
+      "provenance": {
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "foil_dc_resistance"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+      }
+     }
+    ],
+    "source_tiers": {
+     "copper_foil": "L1",
+     "core": "L0",
+     "via": "L0",
+     "copper_bar": "L0",
+     "aggregate": "L0+L1_research_budget_not_design_release"
+    },
+    "provenance": {
+     "generator": "planarmag.analytical.loss_budget.compute_loss_budget",
+     "tool_version": "0.1.6",
+     "schema_version": "1.0",
+     "status": "RESEARCH_ONLY_NOT_RELEASED",
+     "hardware_status": "NOT_RELEASED",
+     "source_tiers": {
+      "copper_foil": "L1",
+      "core": "L0",
+      "via": "L0",
+      "copper_bar": "L0",
+      "aggregate": "L0+L1_research_budget_not_design_release"
+     },
+     "core_dataset": {
+      "record_id": "tdk_pc95_100c",
+      "material": "PC95",
+      "manufacturer": "TDK Corporation",
+      "verification_status": "PRIMARY_DATASHEET_READ",
+      "k_source": "vendor_reported_k_converted_to_SI",
+      "dataset_note": "datasets/core_loss/steinmetz_parameters_v013.jsonl (default relative dataset)"
+     },
+     "copper_foil": {
+      "module": "planarmag.solvers.dowell.engine",
+      "function": "foil_layer_sequence_loss",
+      "engine_model": "1-D foil boundary-field diffusion (Dowell-type), layer-resolved, scaled basis",
+      "engine_limitations": "Dowell 1-D foil approximation (Dowell 1966, Proc. IEE 113(8):1387-1394): infinite-width foil, sinusoidal steady state, tangential field, uniform material; excludes ends, vias/terminations, fringing, 3-D effects and core loss.",
+      "closed_window_tolerance_a_per_m": 2.4020447406495274e-06,
+      "mu_r": 1.0,
+      "rho_ohm_m": 2.2660256e-08,
+      "temperature_c": 100.0,
+      "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+     },
+     "via_groups": [
+      {
+       "group_id": "primary_via_group",
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "via_barrel_area",
+        "via_dc_resistance",
+        "parallel_via_loss"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)",
+       "sharing_factor_note": "sharing_factor = N * sum(I_k^2) / I_total^2 >= 1; 1.0 = ideal equal sharing"
+      },
+      {
+       "group_id": "secondary_via_group",
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "via_barrel_area",
+        "via_dc_resistance",
+        "parallel_via_loss"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)",
+       "sharing_factor_note": "sharing_factor = N * sum(I_k^2) / I_total^2 >= 1; 1.0 = ideal equal sharing"
+      }
+     ],
+     "copper_bars": [
+      {
+       "bar_id": "primary_terminal_bars",
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "foil_dc_resistance"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+      },
+      {
+       "bar_id": "secondary_terminal_bars",
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "foil_dc_resistance"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+      }
+     ],
+     "constants": {
+      "rho20_ohm_m": 1.724e-08,
+      "alpha20_per_k": 0.00393,
+      "reference_temp_c": 20.0,
+      "mu_0_h_per_m": 1.2566370614359173e-06
+     },
+     "temperature_bound": {
+      "copper_implementation_bound_c": [
+       -40.0,
+       200.0
+      ],
+      "source": "implementation_budget_bound_not_material_limit",
+      "note": "[-40, 200] degC is an implementation budget bound for the linear rho(T) = rho20*(1 + alpha20*(T - 20 C)) copper model (not a material limit or vendor statement); outside it ValueError is raised unless allow_extrapolation=True is passed explicitly."
+     },
+     "core_provenance_note": "identical copy of budget.core.provenance omitted from this artifact view"
+    }
+   },
+   "thermal": {
+    "model": "steady-state 1-D conduction network: node 0 = winding (foil+via+bar loss), node 1 = core (core loss), node 2 = ambient fixed-temperature boundary; edges 0-1 winding-to-core plane wall, 0-2 winding-to-ambient (plane wall || thermal via array), 1-2 core-to-ambient plane wall",
+    "k_copper_source": "quoted copper conductivity in the Fineline 2021 worked via-thermal example (curated benchmark v014); supplied explicitly here, not a built-in default",
+    "losses_w": {
+     "copper_foil_w": 0.28045254071125514,
+     "via_w": 0.0116598202465477,
+     "copper_bar_w": 0.004464330686001687,
+     "winding_total_w": 0.2965766916438045,
+     "core_w": 2.277388255973966,
+     "total_loss_w": 2.5739649476177706
+    },
+    "resistances_k_per_w": {
+     "winding_to_ambient_plane_wall": 35.55555555555556,
+     "via_barrel_single": 163.23583906861063,
+     "winding_to_ambient_via_array": 20.40447988357633,
+     "winding_to_ambient_parallel": 12.96447745948691,
+     "winding_to_core": 9.999999999999998,
+     "core_to_ambient": 8.333333333333334,
+     "winding_to_ambient_passive_equivalent_series_parallel": 7.594208052781267
+    },
+    "power_injection_w": {
+     "winding_node_w": 0.2965766916438045,
+     "core_node_w": 2.277388255973966,
+     "total_w": 2.5739649476177706
+    },
+    "network": {
+     "node_names": [
+      "winding",
+      "core",
+      "ambient"
+     ],
+     "edges": [
+      {
+       "node_a": 0,
+       "node_b": 1,
+       "label": "winding_to_core",
+       "resistance_k_per_w": 9.999999999999998
+      },
+      {
+       "node_a": 0,
+       "node_b": 2,
+       "label": "winding_to_ambient",
+       "resistance_k_per_w": 12.96447745948691
+      },
+      {
+       "node_a": 1,
+       "node_b": 2,
+       "label": "core_to_ambient",
+       "resistance_k_per_w": 8.333333333333334
+      }
+     ],
+     "fixed_nodes": [
+      2
+     ],
+     "node_temperatures_k": [
+      368.2636106603244,
+      373.09886055457457,
+      358.15
+     ],
+     "branch_heat_flows_w": [
+      -0.4835249894250183,
+      0.7801016810688084,
+      1.7938632665489511
+     ],
+     "total_power_injection_w": 2.5739649476177706,
+     "boundary_heat_out_w": 2.5739649476177595,
+     "energy_residual_w": 1.4432899320127035e-14
+    },
+    "node_temperatures_c": {
+     "winding": 95.11361066032441,
+     "core": 99.9488605545746,
+     "ambient": 85.0
+    },
+    "temperature_rise_k": {
+     "winding": 10.113610660324412,
+     "core": 14.948860554574594
+    },
+    "equivalent_thermal_resistance_k_per_w": 3.929195177923715,
+    "lumped_single_node_check": {
+     "thermal_resistance_k_per_w": 7.594208052781267,
+     "power_w": 2.5739649476177706,
+     "temperature_rise_k": 19.547225332775586,
+     "note": "All loss injected at the winding node through the passive equivalent R_th = R_wa || (R_wc + R_ca); compare with the distributed-source network (core loss injected at the core node)."
+    },
+    "fixed_temperature_comparison": {
+     "fixed_loss_temperature_c": 100.0,
+     "winding_estimated_c": 95.11361066032441,
+     "winding_delta_k": -4.886389339675588,
+     "core_estimated_c": 99.9488605545746,
+     "core_delta_k": -0.05113944542540594
+    },
+    "checks": {
+     "energy_balance_ok": true,
+     "energy_residual_within_tolerance": true,
+     "winding_rise_nonnegative": true,
+     "core_rise_nonnegative": true,
+     "total_loss_equals_winding_plus_core": true
+    }
+   },
+   "warnings": [
+    "TDK PC95 constants are manufacturer reference-fit values: the formula deviates from the same document's p.4 overview table at 100 kHz / 200 mT (up to about -16%, e.g. 236 vs 280 kW/m^3 at 100 C) and applies to the T20X5X10 test core; reference estimate only.",
+    "scope: L0/L1 research-only loss budget (NOT_RELEASED); excludes thermal effects, leakage inductance, terminations/contacts, gap fringing, non-sinusoidal waveforms, AC core effects beyond classical sinusoidal Steinmetz, and 3-D proximity/crowding beyond the 1-D Dowell foil model; not a design release.",
+    "waveform mismatch: FHA currents are sinusoidal fundamental RMS phasors (I_r_rms=4.804089481 A, I_m_rms=2.492297416 A, I_ac_rms=4.107034129 A, I_secondary_winding_rms=6.526194854 A); actual LLC tank/rectifier currents are non-sinusoidal and center-tapped secondary half-windings conduct on alternate half-cycles; Dowell 1-D and Steinmetz sinusoidal loss terms are approximations, not waveform-validated.",
+    "Dowell foil stack currents are window-closing primary-referred signed RMS currents (+/-I_r_rms=4.804089481 A); the center-tapped secondary half-winding FHA RMS current (6.526194854 A) differs from I_r_rms, so secondary copper loss is not represented at its own FHA current in this illustrative balanced stack.",
+    "post-hoc efficiency: eta = P_out/(P_out + P_loss) uses the ideal lossless FHA output power P_out=98.39095468 W; losses are not fed back into the tank operating point, FHA gain or output voltage.",
+    "core flux density B_pk=0.1 T and core volume V_core=4e-05 m^3 are explicit illustrative inputs (not derived from geometry); core loss uses record 'tdk_pc95_100c' (PC95), a small-test-core reference fit without planar-core shape factor.",
+    "one-way thermal check: losses are evaluated at fixed uniform temperature_c=100.0 C; the steady-state network at ambient 85.0 C estimates winding 95.11361066032441 C and core 99.9488605545746 C; no electrothermal iteration is performed and thermal k values/areas are illustrative.",
+    "temperature consistency: fixed loss temperature 100.0 C vs estimated winding 95.11361066032441 C (delta -4.886389339675588 K) and core 99.9488605545746 C (delta -0.05113944542540594 K); copper rho(T) and core loss would change with the actual temperature and PC95 discrete temperatures are not interpolated."
+   ],
+   "checks": {
+    "foil_window_closed": true,
+    "foil_window_net_a_per_m": 0.0,
+    "budget_total_loss_equals_component_sum": true,
+    "budget_output_power_equals_fha_output_power": true,
+    "budget_efficiency_definition_consistent": true,
+    "thermal_boundary_heat_equals_total_loss": true,
+    "thermal_energy_residual_within_tolerance": true
+   }
+  },
+  {
+   "spec": {
+    "scenario_id": "llc16k_400khz_pc95_100c_out_of_core_frequency_rejected",
+    "category": "core_frequency_out_of_declared_domain_rejected",
+    "expected_status": "rejected",
+    "description": "Same LLC16K tank/load and illustrative winding/thermal setup but fsw=400 kHz. The ideal FHA point is computable (inductive), but 400 kHz lies outside the PC95 declared frequency range [100000, 300000] Hz; allow_extrapolation=False, so compute_loss_budget / core_materials raises ValueError. The pipeline records the refusal, the core-domain diagnostics and produces no loss or thermal result.",
+    "notes": [
+     "Demonstrates strict domain refusal: no loss/efficiency/temperature numbers are forced.",
+     "The FHA block is still reported for transparency; it is not a loss estimate."
+    ],
+    "require_inductive": true,
+    "llc": {
+     "lr_h": 3.443879520879055e-06,
+     "lm_h": 1.2238751426830944e-05,
+     "cr_f": 3.3e-07,
+     "turns_ratio": 2.2472258528184392,
+     "vin_v": 48.0,
+     "r_load_ohm": 1.425,
+     "fsw_hz": 400000.0,
+     "bridge_topology": "half_bridge",
+     "rectifier_topology": "center_tapped"
+    },
+    "core": {
+     "material": "PC95",
+     "b_pk_t": 0.1,
+     "volume_m3": 4e-05,
+     "temperature_c": 100.0,
+     "record_id": null,
+     "manufacturer": null,
+     "allow_extrapolation": false
+    },
+    "winding_template_ref": "shared_winding_template_v017",
+    "thermal_template_ref": "shared_thermal_template_v017",
+    "source_refs": [
+     "artifacts/plecs_llc16k_structure.json",
+     "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+     "docs/research/core_loss_materials_v013.md",
+     "src/planarmag/analytical/llc.py",
+     "src/planarmag/analytical/loss_budget.py",
+     "src/planarmag/analytical/thermal.py",
+     "src/planarmag/analytical/core_materials.py",
+     "artifacts/analytical/loss_budget_examples_v016.json"
+    ]
+   },
+   "scenario_id": "llc16k_400khz_pc95_100c_out_of_core_frequency_rejected",
+   "description": "Same LLC16K tank/load and illustrative winding/thermal setup but fsw=400 kHz. The ideal FHA point is computable (inductive), but 400 kHz lies outside the PC95 declared frequency range [100000, 300000] Hz; allow_extrapolation=False, so compute_loss_budget / core_materials raises ValueError. The pipeline records the refusal, the core-domain diagnostics and produces no loss or thermal result.",
+   "status": "rejected",
+   "expected_status": "rejected",
+   "outcome_matches_expectation": true,
+   "rejection_stage": "core_domain",
+   "error_type": "ValueError",
+   "error_message": "no record for material 'PC95' covers the requested conditions (frequency_hz=400000 Hz, b_pk_t=0.1 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - tdk_pc95_100c: frequency_hz: frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz\nPass allow_extrapolation=True (and record_id=<id> if more than one record remains) to override explicitly.",
+   "source_refs": [
+    "artifacts/plecs_llc16k_structure.json",
+    "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+    "docs/research/core_loss_materials_v013.md",
+    "src/planarmag/analytical/llc.py",
+    "src/planarmag/analytical/loss_budget.py",
+    "src/planarmag/analytical/thermal.py",
+    "src/planarmag/analytical/core_materials.py",
+    "artifacts/analytical/loss_budget_examples_v016.json"
+   ],
+   "inputs": {
+    "llc": {
+     "lr_h": 3.443879520879055e-06,
+     "lm_h": 1.2238751426830944e-05,
+     "cr_f": 3.3e-07,
+     "turns_ratio": 2.2472258528184392,
+     "vin_v": 48.0,
+     "r_load_ohm": 1.425,
+     "fsw_hz": 400000.0,
+     "bridge_topology": "half_bridge",
+     "rectifier_topology": "center_tapped"
+    },
+    "core": {
+     "material": "PC95",
+     "b_pk_t": 0.1,
+     "volume_m3": 4e-05,
+     "temperature_c": 100.0,
+     "record_id": null,
+     "manufacturer": null,
+     "allow_extrapolation": false
+    },
+    "require_inductive": true
+   },
+   "fha": {
+    "lr_h": 3.443879520879055e-06,
+    "lm_h": 1.2238751426830944e-05,
+    "cr_f": 3.3e-07,
+    "turns_ratio": 2.2472258528184392,
+    "vin_v": 48.0,
+    "r_load_ohm": 1.425,
+    "fsw_hz": 400000.0,
+    "bridge_topology": "half_bridge",
+    "rectifier_topology": "center_tapped",
+    "fr_hz": 149292.91117634947,
+    "fp_hz": 69960.6281906878,
+    "fn": 2.6792966715446216,
+    "k_ratio": 3.5537687519646406,
+    "zr_ohm": 3.230479615802946,
+    "r_ac_ohm": 5.833088302547068,
+    "q_factor": 0.5538197689193782,
+    "omega_rad_s": 2513274.1228718343,
+    "input_fundamental_voltage_peak_v": 30.557749073643905,
+    "input_fundamental_voltage_rms_v": 21.607591587770543,
+    "gain_real": 0.3913478461043427,
+    "gain_imag": -0.4023590546066035,
+    "gain_magnitude": 0.5612895380055004,
+    "gain_phase_rad": -0.7992704154256267,
+    "gain_phase_deg": -45.79482149355642,
+    "gain_db": -5.016261052233135,
+    "normalized_dc_gain": 0.2806447690027502,
+    "dc_voltage_gain": 0.12488498592643435,
+    "output_voltage_v": 5.994479324468848,
+    "tank_voltage_peak_v": 17.151744860033592,
+    "input_impedance_real_ohm": 5.630600949478507,
+    "input_impedance_imag_ohm": 8.51746060239098,
+    "input_impedance_magnitude_ohm": 10.21032821047153,
+    "input_impedance_phase_rad": 0.9866813544128614,
+    "input_impedance_phase_deg": 56.53267733210875,
+    "operating_region": "inductive",
+    "zvs_phase_criterion_satisfied": true,
+    "resonant_current_rms_a": 2.1162484831398642,
+    "magnetizing_current_rms_a": 0.39429052057443303,
+    "ac_load_branch_current_rms_a": 2.0791927827349053,
+    "secondary_current_rms_a": 4.672415774355391,
+    "secondary_winding_current_rms_a": 3.3038968785696903,
+    "output_current_a": 4.206652157521999,
+    "output_power_w": 25.216689383497894,
+    "ac_load_power_w": 25.216689383497894
+   },
+   "fha_summary": {
+    "fsw_hz": 400000.0,
+    "fr_hz": 149292.91117634947,
+    "fp_hz": 69960.6281906878,
+    "fn": 2.6792966715446216,
+    "k_ratio": 3.5537687519646406,
+    "zr_ohm": 3.230479615802946,
+    "r_ac_ohm": 5.833088302547068,
+    "q_factor": 0.5538197689193782,
+    "gain_magnitude": 0.5612895380055004,
+    "gain_phase_deg": -45.79482149355642,
+    "normalized_dc_gain": 0.2806447690027502,
+    "output_voltage_v": 5.994479324468848,
+    "output_current_a": 4.206652157521999,
+    "output_power_w": 25.216689383497894,
+    "resonant_current_rms_a": 2.1162484831398642,
+    "magnetizing_current_rms_a": 0.39429052057443303,
+    "ac_load_branch_current_rms_a": 2.0791927827349053,
+    "secondary_current_rms_a": 4.672415774355391,
+    "secondary_winding_current_rms_a": 3.3038968785696903,
+    "input_impedance_phase_deg": 56.53267733210875,
+    "operating_region": "inductive",
+    "zvs_phase_criterion_satisfied": true
+   },
+   "core_domain_diagnostics": {
+    "query": {
+     "material": "PC95",
+     "manufacturer": null,
+     "temperature_c": 100.0,
+     "frequency_hz": 400000.0,
+     "b_pk_t": 0.1,
+     "record_id": null,
+     "allow_extrapolation": false
+    },
+    "matched_count": 0,
+    "excluded_count": 41,
+    "matched_record_ids": [],
+    "material_specific_exclusions": [
+     {
+      "record_id": "tdk_pc95_25c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=25 and no temperature interpolation rule is declared",
+       "frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_60c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=60 and no temperature interpolation rule is declared",
+       "frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_80c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=80 and no temperature interpolation rule is declared",
+       "frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_100c",
+      "reasons": [
+       "frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_120c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=120 and no temperature interpolation rule is declared",
+       "frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_140c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=140 and no temperature interpolation rule is declared",
+       "frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz"
+      ]
+     }
+    ],
+    "overlap": {
+     "has_overlap": false
+    },
+    "frequency_gap": {
+     "in_declared_gap": false
+    }
+   },
+   "resolved_loss_inputs": {
+    "frequency_hz": 400000.0,
+    "temperature_c": 100.0,
+    "output_power_w": 25.216689383497894,
+    "foil_layers": [
+     {
+      "layer_id": "P1",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": 1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": 2.1162484831398642
+     },
+     {
+      "layer_id": "S1",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": -1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": -2.1162484831398642
+     },
+     {
+      "layer_id": "S2",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": -1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": -2.1162484831398642
+     },
+     {
+      "layer_id": "P2",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": 1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": 2.1162484831398642
+     }
+    ],
+    "via_groups": [
+     {
+      "group_id": "primary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_divisor": 1.0,
+      "total_current_rms_a": 2.1162484831398642,
+      "sharing_factor": 1.0
+     },
+     {
+      "group_id": "secondary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "current_rms_from": "secondary_winding_current_rms_a",
+      "current_divisor": 1.0,
+      "total_current_rms_a": 3.3038968785696903,
+      "sharing_factor": 1.0
+     }
+    ],
+    "copper_bars": [
+     {
+      "bar_id": "primary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_divisor": 2.0,
+      "current_per_bar_rms_a": 1.0581242415699321
+     },
+     {
+      "bar_id": "secondary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_rms_from": "secondary_winding_current_rms_a",
+      "current_divisor": 2.0,
+      "current_per_bar_rms_a": 1.6519484392848451
+     }
+    ]
+   },
+   "budget": null,
+   "thermal": null,
+   "warnings": [
+    "rejected at core_domain: no record for material 'PC95' covers the requested conditions (frequency_hz=400000 Hz, b_pk_t=0.1 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - tdk_pc95_100c: frequency_hz: frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz\nPass allow_extrapolation=True (and record_id=<id> if more than one record remains) to override explicitly."
+   ],
+   "checks": {}
+  },
+  {
+   "spec": {
+    "scenario_id": "llc16k_125khz_pc95_90c_temperature_missing_rejected",
+    "category": "core_discrete_temperature_missing_rejected",
+    "expected_status": "rejected",
+    "description": "Same as the nominal 125 kHz scenario but with temperature_c=90 C. PC95 has only discrete stored temperatures 25/60/80/100/120/140 C and no interpolation rule is declared, so the core loss stage refuses the evaluation; no loss or thermal result is produced.",
+    "notes": [
+     "Demonstrates strict discrete-temperature refusal (90 C lies between 80 C and 100 C)."
+    ],
+    "require_inductive": true,
+    "llc": {
+     "lr_h": 3.443879520879055e-06,
+     "lm_h": 1.2238751426830944e-05,
+     "cr_f": 3.3e-07,
+     "turns_ratio": 2.2472258528184392,
+     "vin_v": 48.0,
+     "r_load_ohm": 1.425,
+     "fsw_hz": 125000.0,
+     "bridge_topology": "half_bridge",
+     "rectifier_topology": "center_tapped"
+    },
+    "core": {
+     "material": "PC95",
+     "b_pk_t": 0.1,
+     "volume_m3": 4e-05,
+     "temperature_c": 90.0,
+     "record_id": null,
+     "manufacturer": null,
+     "allow_extrapolation": false
+    },
+    "winding_template_ref": "shared_winding_template_v017",
+    "thermal_template_ref": "shared_thermal_template_v017",
+    "source_refs": [
+     "artifacts/plecs_llc16k_structure.json",
+     "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+     "docs/research/core_loss_materials_v013.md",
+     "src/planarmag/analytical/llc.py",
+     "src/planarmag/analytical/loss_budget.py",
+     "src/planarmag/analytical/thermal.py",
+     "src/planarmag/analytical/core_materials.py",
+     "artifacts/analytical/loss_budget_examples_v016.json"
+    ]
+   },
+   "scenario_id": "llc16k_125khz_pc95_90c_temperature_missing_rejected",
+   "description": "Same as the nominal 125 kHz scenario but with temperature_c=90 C. PC95 has only discrete stored temperatures 25/60/80/100/120/140 C and no interpolation rule is declared, so the core loss stage refuses the evaluation; no loss or thermal result is produced.",
+   "status": "rejected",
+   "expected_status": "rejected",
+   "outcome_matches_expectation": true,
+   "rejection_stage": "core_domain",
+   "error_type": "ValueError",
+   "error_message": "no record for material 'PC95' at temperature_c=90 C: stored discrete temperatures are [25, 60, 80, 100, 120, 140] C and no temperature interpolation rule is declared. Pass record_id=<id> with allow_extrapolation=True to use one record outside its stored temperature explicitly.",
+   "source_refs": [
+    "artifacts/plecs_llc16k_structure.json",
+    "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+    "docs/research/core_loss_materials_v013.md",
+    "src/planarmag/analytical/llc.py",
+    "src/planarmag/analytical/loss_budget.py",
+    "src/planarmag/analytical/thermal.py",
+    "src/planarmag/analytical/core_materials.py",
+    "artifacts/analytical/loss_budget_examples_v016.json"
+   ],
+   "inputs": {
+    "llc": {
+     "lr_h": 3.443879520879055e-06,
+     "lm_h": 1.2238751426830944e-05,
+     "cr_f": 3.3e-07,
+     "turns_ratio": 2.2472258528184392,
+     "vin_v": 48.0,
+     "r_load_ohm": 1.425,
+     "fsw_hz": 125000.0,
+     "bridge_topology": "half_bridge",
+     "rectifier_topology": "center_tapped"
+    },
+    "core": {
+     "material": "PC95",
+     "b_pk_t": 0.1,
+     "volume_m3": 4e-05,
+     "temperature_c": 90.0,
+     "record_id": null,
+     "manufacturer": null,
+     "allow_extrapolation": false
+    },
+    "require_inductive": true
+   },
+   "fha": {
+    "lr_h": 3.443879520879055e-06,
+    "lm_h": 1.2238751426830944e-05,
+    "cr_f": 3.3e-07,
+    "turns_ratio": 2.2472258528184392,
+    "vin_v": 48.0,
+    "r_load_ohm": 1.425,
+    "fsw_hz": 125000.0,
+    "bridge_topology": "half_bridge",
+    "rectifier_topology": "center_tapped",
+    "fr_hz": 149292.91117634947,
+    "fp_hz": 69960.6281906878,
+    "fn": 0.8372802098576942,
+    "k_ratio": 3.5537687519646406,
+    "zr_ohm": 3.230479615802946,
+    "r_ac_ohm": 5.833088302547068,
+    "q_factor": 0.5538197689193782,
+    "omega_rad_s": 785398.1633974483,
+    "input_fundamental_voltage_peak_v": 30.557749073643905,
+    "input_fundamental_voltage_rms_v": 21.607591587770543,
+    "gain_real": 1.0817406914157361,
+    "gain_imag": 0.24308289548739734,
+    "gain_magnitude": 1.108716473018748,
+    "gain_phase_rad": 0.22104275038822055,
+    "gain_phase_deg": 12.664816689208777,
+    "gain_db": 0.8964100042030527,
+    "normalized_dc_gain": 0.554358236509374,
+    "dc_voltage_gain": 0.24668559050889596,
+    "output_voltage_v": 11.840908344427007,
+    "tank_voltage_peak_v": 33.87987977632238,
+    "input_impedance_real_ohm": 4.26317341026909,
+    "input_impedance_imag_ohm": 1.4335634001802635,
+    "input_impedance_magnitude_ohm": 4.4977496093448535,
+    "input_impedance_phase_rad": 0.3243882878330478,
+    "input_impedance_phase_deg": 18.58607981630859,
+    "operating_region": "inductive",
+    "zvs_phase_criterion_satisfied": true,
+    "resonant_current_rms_a": 4.804089481299055,
+    "magnetizing_current_rms_a": 2.4922974156655813,
+    "ac_load_branch_current_rms_a": 4.107034128929889,
+    "secondary_current_rms_a": 9.229433272938905,
+    "secondary_winding_current_rms_a": 6.526194853803851,
+    "output_current_a": 8.30940936451018,
+    "output_power_w": 98.3909546814885,
+    "ac_load_power_w": 98.39095468148847
+   },
+   "fha_summary": {
+    "fsw_hz": 125000.0,
+    "fr_hz": 149292.91117634947,
+    "fp_hz": 69960.6281906878,
+    "fn": 0.8372802098576942,
+    "k_ratio": 3.5537687519646406,
+    "zr_ohm": 3.230479615802946,
+    "r_ac_ohm": 5.833088302547068,
+    "q_factor": 0.5538197689193782,
+    "gain_magnitude": 1.108716473018748,
+    "gain_phase_deg": 12.664816689208777,
+    "normalized_dc_gain": 0.554358236509374,
+    "output_voltage_v": 11.840908344427007,
+    "output_current_a": 8.30940936451018,
+    "output_power_w": 98.3909546814885,
+    "resonant_current_rms_a": 4.804089481299055,
+    "magnetizing_current_rms_a": 2.4922974156655813,
+    "ac_load_branch_current_rms_a": 4.107034128929889,
+    "secondary_current_rms_a": 9.229433272938905,
+    "secondary_winding_current_rms_a": 6.526194853803851,
+    "input_impedance_phase_deg": 18.58607981630859,
+    "operating_region": "inductive",
+    "zvs_phase_criterion_satisfied": true
+   },
+   "core_domain_diagnostics": {
+    "query": {
+     "material": "PC95",
+     "manufacturer": null,
+     "temperature_c": 90.0,
+     "frequency_hz": 125000.0,
+     "b_pk_t": 0.1,
+     "record_id": null,
+     "allow_extrapolation": false
+    },
+    "matched_count": 0,
+    "excluded_count": 41,
+    "matched_record_ids": [],
+    "material_specific_exclusions": [
+     {
+      "record_id": "tdk_pc95_25c",
+      "reasons": [
+       "temperature_c=90 does not match the record's discrete temp_c=25 and no temperature interpolation rule is declared"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_60c",
+      "reasons": [
+       "temperature_c=90 does not match the record's discrete temp_c=60 and no temperature interpolation rule is declared"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_80c",
+      "reasons": [
+       "temperature_c=90 does not match the record's discrete temp_c=80 and no temperature interpolation rule is declared"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_100c",
+      "reasons": [
+       "temperature_c=90 does not match the record's discrete temp_c=100 and no temperature interpolation rule is declared"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_120c",
+      "reasons": [
+       "temperature_c=90 does not match the record's discrete temp_c=120 and no temperature interpolation rule is declared"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_140c",
+      "reasons": [
+       "temperature_c=90 does not match the record's discrete temp_c=140 and no temperature interpolation rule is declared"
+      ]
+     }
+    ],
+    "overlap": {
+     "has_overlap": false
+    },
+    "frequency_gap": {
+     "in_declared_gap": false
+    }
+   },
+   "resolved_loss_inputs": {
+    "frequency_hz": 125000.0,
+    "temperature_c": 90.0,
+    "output_power_w": 98.3909546814885,
+    "foil_layers": [
+     {
+      "layer_id": "P1",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": 1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": 4.804089481299055
+     },
+     {
+      "layer_id": "S1",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": -1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": -4.804089481299055
+     },
+     {
+      "layer_id": "S2",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": -1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": -4.804089481299055
+     },
+     {
+      "layer_id": "P2",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": 1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": 4.804089481299055
+     }
+    ],
+    "via_groups": [
+     {
+      "group_id": "primary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_divisor": 1.0,
+      "total_current_rms_a": 4.804089481299055,
+      "sharing_factor": 1.0
+     },
+     {
+      "group_id": "secondary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "current_rms_from": "secondary_winding_current_rms_a",
+      "current_divisor": 1.0,
+      "total_current_rms_a": 6.526194853803851,
+      "sharing_factor": 1.0
+     }
+    ],
+    "copper_bars": [
+     {
+      "bar_id": "primary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_divisor": 2.0,
+      "current_per_bar_rms_a": 2.4020447406495276
+     },
+     {
+      "bar_id": "secondary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_rms_from": "secondary_winding_current_rms_a",
+      "current_divisor": 2.0,
+      "current_per_bar_rms_a": 3.2630974269019255
+     }
+    ]
+   },
+   "budget": null,
+   "thermal": null,
+   "warnings": [
+    "rejected at core_domain: no record for material 'PC95' at temperature_c=90 C: stored discrete temperatures are [25, 60, 80, 100, 120, 140] C and no temperature interpolation rule is declared. Pass record_id=<id> with allow_extrapolation=True to use one record outside its stored temperature explicitly."
+   ],
+   "checks": {}
+  },
+  {
+   "spec": {
+    "scenario_id": "llc16k_125khz_heavy_load_0p5ohm_capacitive_rejected",
+    "category": "fha_capacitive_operating_region_rejected",
+    "expected_status": "rejected",
+    "description": "Same LLC16K tank, PC95 100 C / 0.1 T core and winding setup at fsw=125 kHz (inside the PC95 frequency domain) but R_load=0.5 ohm. The FHA input impedance is capacitive, so the inductive ZVS phase criterion fails; with require_inductive=True the pipeline refuses the loss/thermal mapping even though the core conditions are in-domain.",
+    "notes": [
+     "Demonstrates a physical-mapping refusal: loss/thermal arithmetic is not applied to an FHA capacitive-region point."
+    ],
+    "require_inductive": true,
+    "llc": {
+     "lr_h": 3.443879520879055e-06,
+     "lm_h": 1.2238751426830944e-05,
+     "cr_f": 3.3e-07,
+     "turns_ratio": 2.2472258528184392,
+     "vin_v": 48.0,
+     "r_load_ohm": 0.5,
+     "fsw_hz": 125000.0,
+     "bridge_topology": "half_bridge",
+     "rectifier_topology": "center_tapped"
+    },
+    "core": {
+     "material": "PC95",
+     "b_pk_t": 0.1,
+     "volume_m3": 4e-05,
+     "temperature_c": 100.0,
+     "record_id": null,
+     "manufacturer": null,
+     "allow_extrapolation": false
+    },
+    "winding_template_ref": "shared_winding_template_v017",
+    "thermal_template_ref": "shared_thermal_template_v017",
+    "source_refs": [
+     "artifacts/plecs_llc16k_structure.json",
+     "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+     "docs/research/core_loss_materials_v013.md",
+     "src/planarmag/analytical/llc.py",
+     "src/planarmag/analytical/loss_budget.py",
+     "src/planarmag/analytical/thermal.py",
+     "src/planarmag/analytical/core_materials.py",
+     "artifacts/analytical/llc_fha_examples_v016.json"
+    ]
+   },
+   "scenario_id": "llc16k_125khz_heavy_load_0p5ohm_capacitive_rejected",
+   "description": "Same LLC16K tank, PC95 100 C / 0.1 T core and winding setup at fsw=125 kHz (inside the PC95 frequency domain) but R_load=0.5 ohm. The FHA input impedance is capacitive, so the inductive ZVS phase criterion fails; with require_inductive=True the pipeline refuses the loss/thermal mapping even though the core conditions are in-domain.",
+   "status": "rejected",
+   "expected_status": "rejected",
+   "outcome_matches_expectation": true,
+   "rejection_stage": "fha_operating_region",
+   "error_type": "FHA_OPERATING_REGION_REJECTION",
+   "error_message": "FHA operating_region='capacitive' at fsw_hz=125000.0 (input impedance phase -20.616786038301562 deg): the inductive ZVS phase criterion is not satisfied; refusing loss/thermal estimate (require_inductive=True).",
+   "source_refs": [
+    "artifacts/plecs_llc16k_structure.json",
+    "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+    "docs/research/core_loss_materials_v013.md",
+    "src/planarmag/analytical/llc.py",
+    "src/planarmag/analytical/loss_budget.py",
+    "src/planarmag/analytical/thermal.py",
+    "src/planarmag/analytical/core_materials.py",
+    "artifacts/analytical/llc_fha_examples_v016.json"
+   ],
+   "inputs": {
+    "llc": {
+     "lr_h": 3.443879520879055e-06,
+     "lm_h": 1.2238751426830944e-05,
+     "cr_f": 3.3e-07,
+     "turns_ratio": 2.2472258528184392,
+     "vin_v": 48.0,
+     "r_load_ohm": 0.5,
+     "fsw_hz": 125000.0,
+     "bridge_topology": "half_bridge",
+     "rectifier_topology": "center_tapped"
+    },
+    "core": {
+     "material": "PC95",
+     "b_pk_t": 0.1,
+     "volume_m3": 4e-05,
+     "temperature_c": 100.0,
+     "record_id": null,
+     "manufacturer": null,
+     "allow_extrapolation": false
+    },
+    "require_inductive": true
+   },
+   "fha": {
+    "lr_h": 3.443879520879055e-06,
+    "lm_h": 1.2238751426830944e-05,
+    "cr_f": 3.3e-07,
+    "turns_ratio": 2.2472258528184392,
+    "vin_v": 48.0,
+    "r_load_ohm": 0.5,
+    "fsw_hz": 125000.0,
+    "bridge_topology": "half_bridge",
+    "rectifier_topology": "center_tapped",
+    "fr_hz": 149292.91117634947,
+    "fp_hz": 69960.6281906878,
+    "fn": 0.8372802098576942,
+    "k_ratio": 3.5537687519646406,
+    "zr_ohm": 3.230479615802946,
+    "r_ac_ohm": 2.0466976500165153,
+    "q_factor": 1.578386341420228,
+    "omega_rad_s": 785398.1633974483,
+    "input_fundamental_voltage_peak_v": 30.557749073643905,
+    "input_fundamental_voltage_rms_v": 21.607591587770543,
+    "gain_real": 0.8058417551872474,
+    "gain_imag": 0.51609049546126,
+    "gain_magnitude": 0.9569379989888125,
+    "gain_phase_rad": 0.5696228115978267,
+    "gain_phase_deg": 32.63698301893111,
+    "gain_db": -0.38232399408312273,
+    "normalized_dc_gain": 0.47846899949440624,
+    "dc_voltage_gain": 0.21291540362723985,
+    "output_voltage_v": 10.219939374107513,
+    "tank_voltage_peak_v": 29.241871252135034,
+    "input_impedance_real_ohm": 1.9579308156035873,
+    "input_impedance_imag_ohm": -0.7365925432954021,
+    "input_impedance_magnitude_ohm": 2.091903834675131,
+    "input_impedance_phase_rad": -0.35983079754756003,
+    "input_impedance_phase_deg": -20.616786038301562,
+    "operating_region": "capacitive",
+    "zvs_phase_criterion_satisfied": false,
+    "resonant_current_rms_a": 10.329151478957046,
+    "magnetizing_current_rms_a": 2.1511127144511013,
+    "ac_load_branch_current_rms_a": 10.102677089017908,
+    "secondary_current_rms_a": 22.702997137117574,
+    "secondary_winding_current_rms_a": 16.05344322891461,
+    "output_current_a": 20.439878748215026,
+    "output_power_w": 208.89432162086612,
+    "ac_load_power_w": 208.89432162086604
+   },
+   "fha_summary": {
+    "fsw_hz": 125000.0,
+    "fr_hz": 149292.91117634947,
+    "fp_hz": 69960.6281906878,
+    "fn": 0.8372802098576942,
+    "k_ratio": 3.5537687519646406,
+    "zr_ohm": 3.230479615802946,
+    "r_ac_ohm": 2.0466976500165153,
+    "q_factor": 1.578386341420228,
+    "gain_magnitude": 0.9569379989888125,
+    "gain_phase_deg": 32.63698301893111,
+    "normalized_dc_gain": 0.47846899949440624,
+    "output_voltage_v": 10.219939374107513,
+    "output_current_a": 20.439878748215026,
+    "output_power_w": 208.89432162086612,
+    "resonant_current_rms_a": 10.329151478957046,
+    "magnetizing_current_rms_a": 2.1511127144511013,
+    "ac_load_branch_current_rms_a": 10.102677089017908,
+    "secondary_current_rms_a": 22.702997137117574,
+    "secondary_winding_current_rms_a": 16.05344322891461,
+    "input_impedance_phase_deg": -20.616786038301562,
+    "operating_region": "capacitive",
+    "zvs_phase_criterion_satisfied": false
+   },
+   "core_domain_diagnostics": {
+    "query": {
+     "material": "PC95",
+     "manufacturer": null,
+     "temperature_c": 100.0,
+     "frequency_hz": 125000.0,
+     "b_pk_t": 0.1,
+     "record_id": null,
+     "allow_extrapolation": false
+    },
+    "matched_count": 1,
+    "excluded_count": 40,
+    "matched_record_ids": [
+     "tdk_pc95_100c"
+    ],
+    "material_specific_exclusions": [
+     {
+      "record_id": "tdk_pc95_25c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=25 and no temperature interpolation rule is declared"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_60c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=60 and no temperature interpolation rule is declared"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_80c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=80 and no temperature interpolation rule is declared"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_120c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=120 and no temperature interpolation rule is declared"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_140c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=140 and no temperature interpolation rule is declared"
+      ]
+     }
+    ],
+    "overlap": {
+     "has_overlap": false
+    },
+    "frequency_gap": {
+     "in_declared_gap": false
+    }
+   },
+   "resolved_loss_inputs": {
+    "frequency_hz": 125000.0,
+    "temperature_c": 100.0,
+    "output_power_w": 208.89432162086612,
+    "foil_layers": [
+     {
+      "layer_id": "P1",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": 1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": 10.329151478957046
+     },
+     {
+      "layer_id": "S1",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": -1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": -10.329151478957046
+     },
+     {
+      "layer_id": "S2",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": -1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": -10.329151478957046
+     },
+     {
+      "layer_id": "P2",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": 1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": 10.329151478957046
+     }
+    ],
+    "via_groups": [
+     {
+      "group_id": "primary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_divisor": 1.0,
+      "total_current_rms_a": 10.329151478957046,
+      "sharing_factor": 1.0
+     },
+     {
+      "group_id": "secondary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "current_rms_from": "secondary_winding_current_rms_a",
+      "current_divisor": 1.0,
+      "total_current_rms_a": 16.05344322891461,
+      "sharing_factor": 1.0
+     }
+    ],
+    "copper_bars": [
+     {
+      "bar_id": "primary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_divisor": 2.0,
+      "current_per_bar_rms_a": 5.164575739478523
+     },
+     {
+      "bar_id": "secondary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_rms_from": "secondary_winding_current_rms_a",
+      "current_divisor": 2.0,
+      "current_per_bar_rms_a": 8.026721614457305
+     }
+    ]
+   },
+   "budget": null,
+   "thermal": null,
+   "warnings": [
+    "rejected at fha_operating_region: FHA operating_region='capacitive' at fsw_hz=125000.0 (input impedance phase -20.616786038301562 deg): the inductive ZVS phase criterion is not satisfied; refusing loss/thermal estimate (require_inductive=True)."
+   ],
+   "checks": {}
+  },
+  {
+   "spec": {
+    "scenario_id": "llc16k_400khz_pc95_100c_extrapolated_warning",
+    "category": "core_frequency_extrapolated_warning_path",
+    "expected_status": "computed_extrapolation",
+    "description": "Same as the 400 kHz rejected scenario but with allow_extrapolation=True explicitly set. core_materials/loss_budget select tdk_pc95_100c (the unique 100 C row) and flag the out-of-range frequency extrapolation; the budget and thermal network are computed as flagged reference arithmetic.",
+    "notes": [
+     "Warning path only: extrapolated 400 kHz core loss and the resulting thermal estimate are not valid design values."
+    ],
+    "require_inductive": true,
+    "llc": {
+     "lr_h": 3.443879520879055e-06,
+     "lm_h": 1.2238751426830944e-05,
+     "cr_f": 3.3e-07,
+     "turns_ratio": 2.2472258528184392,
+     "vin_v": 48.0,
+     "r_load_ohm": 1.425,
+     "fsw_hz": 400000.0,
+     "bridge_topology": "half_bridge",
+     "rectifier_topology": "center_tapped"
+    },
+    "core": {
+     "material": "PC95",
+     "b_pk_t": 0.1,
+     "volume_m3": 4e-05,
+     "temperature_c": 100.0,
+     "record_id": null,
+     "manufacturer": null,
+     "allow_extrapolation": true
+    },
+    "winding_template_ref": "shared_winding_template_v017",
+    "thermal_template_ref": "shared_thermal_template_v017",
+    "source_refs": [
+     "artifacts/plecs_llc16k_structure.json",
+     "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+     "docs/research/core_loss_materials_v013.md",
+     "src/planarmag/analytical/llc.py",
+     "src/planarmag/analytical/loss_budget.py",
+     "src/planarmag/analytical/thermal.py",
+     "src/planarmag/analytical/core_materials.py",
+     "artifacts/analytical/loss_budget_examples_v016.json"
+    ]
+   },
+   "scenario_id": "llc16k_400khz_pc95_100c_extrapolated_warning",
+   "description": "Same as the 400 kHz rejected scenario but with allow_extrapolation=True explicitly set. core_materials/loss_budget select tdk_pc95_100c (the unique 100 C row) and flag the out-of-range frequency extrapolation; the budget and thermal network are computed as flagged reference arithmetic.",
+   "status": "computed_extrapolation",
+   "expected_status": "computed_extrapolation",
+   "outcome_matches_expectation": true,
+   "rejection_stage": null,
+   "error_type": null,
+   "error_message": null,
+   "source_refs": [
+    "artifacts/plecs_llc16k_structure.json",
+    "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+    "docs/research/core_loss_materials_v013.md",
+    "src/planarmag/analytical/llc.py",
+    "src/planarmag/analytical/loss_budget.py",
+    "src/planarmag/analytical/thermal.py",
+    "src/planarmag/analytical/core_materials.py",
+    "artifacts/analytical/loss_budget_examples_v016.json"
+   ],
+   "inputs": {
+    "llc": {
+     "lr_h": 3.443879520879055e-06,
+     "lm_h": 1.2238751426830944e-05,
+     "cr_f": 3.3e-07,
+     "turns_ratio": 2.2472258528184392,
+     "vin_v": 48.0,
+     "r_load_ohm": 1.425,
+     "fsw_hz": 400000.0,
+     "bridge_topology": "half_bridge",
+     "rectifier_topology": "center_tapped"
+    },
+    "core": {
+     "material": "PC95",
+     "b_pk_t": 0.1,
+     "volume_m3": 4e-05,
+     "temperature_c": 100.0,
+     "record_id": null,
+     "manufacturer": null,
+     "allow_extrapolation": true
+    },
+    "require_inductive": true
+   },
+   "fha": {
+    "lr_h": 3.443879520879055e-06,
+    "lm_h": 1.2238751426830944e-05,
+    "cr_f": 3.3e-07,
+    "turns_ratio": 2.2472258528184392,
+    "vin_v": 48.0,
+    "r_load_ohm": 1.425,
+    "fsw_hz": 400000.0,
+    "bridge_topology": "half_bridge",
+    "rectifier_topology": "center_tapped",
+    "fr_hz": 149292.91117634947,
+    "fp_hz": 69960.6281906878,
+    "fn": 2.6792966715446216,
+    "k_ratio": 3.5537687519646406,
+    "zr_ohm": 3.230479615802946,
+    "r_ac_ohm": 5.833088302547068,
+    "q_factor": 0.5538197689193782,
+    "omega_rad_s": 2513274.1228718343,
+    "input_fundamental_voltage_peak_v": 30.557749073643905,
+    "input_fundamental_voltage_rms_v": 21.607591587770543,
+    "gain_real": 0.3913478461043427,
+    "gain_imag": -0.4023590546066035,
+    "gain_magnitude": 0.5612895380055004,
+    "gain_phase_rad": -0.7992704154256267,
+    "gain_phase_deg": -45.79482149355642,
+    "gain_db": -5.016261052233135,
+    "normalized_dc_gain": 0.2806447690027502,
+    "dc_voltage_gain": 0.12488498592643435,
+    "output_voltage_v": 5.994479324468848,
+    "tank_voltage_peak_v": 17.151744860033592,
+    "input_impedance_real_ohm": 5.630600949478507,
+    "input_impedance_imag_ohm": 8.51746060239098,
+    "input_impedance_magnitude_ohm": 10.21032821047153,
+    "input_impedance_phase_rad": 0.9866813544128614,
+    "input_impedance_phase_deg": 56.53267733210875,
+    "operating_region": "inductive",
+    "zvs_phase_criterion_satisfied": true,
+    "resonant_current_rms_a": 2.1162484831398642,
+    "magnetizing_current_rms_a": 0.39429052057443303,
+    "ac_load_branch_current_rms_a": 2.0791927827349053,
+    "secondary_current_rms_a": 4.672415774355391,
+    "secondary_winding_current_rms_a": 3.3038968785696903,
+    "output_current_a": 4.206652157521999,
+    "output_power_w": 25.216689383497894,
+    "ac_load_power_w": 25.216689383497894
+   },
+   "fha_summary": {
+    "fsw_hz": 400000.0,
+    "fr_hz": 149292.91117634947,
+    "fp_hz": 69960.6281906878,
+    "fn": 2.6792966715446216,
+    "k_ratio": 3.5537687519646406,
+    "zr_ohm": 3.230479615802946,
+    "r_ac_ohm": 5.833088302547068,
+    "q_factor": 0.5538197689193782,
+    "gain_magnitude": 0.5612895380055004,
+    "gain_phase_deg": -45.79482149355642,
+    "normalized_dc_gain": 0.2806447690027502,
+    "output_voltage_v": 5.994479324468848,
+    "output_current_a": 4.206652157521999,
+    "output_power_w": 25.216689383497894,
+    "resonant_current_rms_a": 2.1162484831398642,
+    "magnetizing_current_rms_a": 0.39429052057443303,
+    "ac_load_branch_current_rms_a": 2.0791927827349053,
+    "secondary_current_rms_a": 4.672415774355391,
+    "secondary_winding_current_rms_a": 3.3038968785696903,
+    "input_impedance_phase_deg": 56.53267733210875,
+    "operating_region": "inductive",
+    "zvs_phase_criterion_satisfied": true
+   },
+   "core_domain_diagnostics": {
+    "query": {
+     "material": "PC95",
+     "manufacturer": null,
+     "temperature_c": 100.0,
+     "frequency_hz": 400000.0,
+     "b_pk_t": 0.1,
+     "record_id": null,
+     "allow_extrapolation": true
+    },
+    "matched_count": 0,
+    "excluded_count": 41,
+    "matched_record_ids": [],
+    "material_specific_exclusions": [
+     {
+      "record_id": "tdk_pc95_25c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=25 and no temperature interpolation rule is declared",
+       "frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_60c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=60 and no temperature interpolation rule is declared",
+       "frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_80c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=80 and no temperature interpolation rule is declared",
+       "frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_100c",
+      "reasons": [
+       "frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_120c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=120 and no temperature interpolation rule is declared",
+       "frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz"
+      ]
+     },
+     {
+      "record_id": "tdk_pc95_140c",
+      "reasons": [
+       "temperature_c=100 does not match the record's discrete temp_c=140 and no temperature interpolation rule is declared",
+       "frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz"
+      ]
+     }
+    ],
+    "overlap": {
+     "has_overlap": false
+    },
+    "frequency_gap": {
+     "in_declared_gap": false
+    }
+   },
+   "resolved_loss_inputs": {
+    "frequency_hz": 400000.0,
+    "temperature_c": 100.0,
+    "output_power_w": 25.216689383497894,
+    "foil_layers": [
+     {
+      "layer_id": "P1",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": 1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": 2.1162484831398642
+     },
+     {
+      "layer_id": "S1",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": -1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": -2.1162484831398642
+     },
+     {
+      "layer_id": "S2",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": -1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": -2.1162484831398642
+     },
+     {
+      "layer_id": "P2",
+      "width_m": 0.008,
+      "thickness_m": 7e-05,
+      "length_m": 0.075,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_sign": 1.0,
+      "current_divisor": 1.0,
+      "current_rms_a": 2.1162484831398642
+     }
+    ],
+    "via_groups": [
+     {
+      "group_id": "primary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_divisor": 1.0,
+      "total_current_rms_a": 2.1162484831398642,
+      "sharing_factor": 1.0
+     },
+     {
+      "group_id": "secondary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "current_rms_from": "secondary_winding_current_rms_a",
+      "current_divisor": 1.0,
+      "total_current_rms_a": 3.3038968785696903,
+      "sharing_factor": 1.0
+     }
+    ],
+    "copper_bars": [
+     {
+      "bar_id": "primary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_rms_from": "resonant_current_rms_a",
+      "current_divisor": 2.0,
+      "current_per_bar_rms_a": 1.0581242415699321
+     },
+     {
+      "bar_id": "secondary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_rms_from": "secondary_winding_current_rms_a",
+      "current_divisor": 2.0,
+      "current_per_bar_rms_a": 1.6519484392848451
+     }
+    ]
+   },
+   "budget": {
+    "schema_version": "1.0",
+    "tool": "planarmag.analytical.loss_budget",
+    "tool_version": "0.1.6",
+    "status": "RESEARCH_ONLY_NOT_RELEASED",
+    "extrapolation": true,
+    "warnings": [
+     "extrapolation: frequency_hz: frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz",
+     "TDK PC95 constants are manufacturer reference-fit values: the formula deviates from the same document's p.4 overview table at 100 kHz / 200 mT (up to about -16%, e.g. 236 vs 280 kW/m^3 at 100 C) and applies to the T20X5X10 test core; reference estimate only.",
+     "scope: L0/L1 research-only loss budget (NOT_RELEASED); excludes thermal effects, leakage inductance, terminations/contacts, gap fringing, non-sinusoidal waveforms, AC core effects beyond classical sinusoidal Steinmetz, and 3-D proximity/crowding beyond the 1-D Dowell foil model; not a design release."
+    ],
+    "inputs": {
+     "frequency_hz": 400000.0,
+     "temperature_c": 100.0,
+     "core": {
+      "material": "PC95",
+      "record_id": null,
+      "manufacturer": null,
+      "b_pk_t": 0.1,
+      "volume_m3": 4e-05,
+      "allow_extrapolation": true,
+      "verify_status": null
+     },
+     "copper_foil": {
+      "layers": [
+       {
+        "layer_id": "P1",
+        "width_m": 0.008,
+        "thickness_m": 7e-05,
+        "length_m": 0.075,
+        "current_rms_a": 2.1162484831398642
+       },
+       {
+        "layer_id": "S1",
+        "width_m": 0.008,
+        "thickness_m": 7e-05,
+        "length_m": 0.075,
+        "current_rms_a": -2.1162484831398642
+       },
+       {
+        "layer_id": "S2",
+        "width_m": 0.008,
+        "thickness_m": 7e-05,
+        "length_m": 0.075,
+        "current_rms_a": -2.1162484831398642
+       },
+       {
+        "layer_id": "P2",
+        "width_m": 0.008,
+        "thickness_m": 7e-05,
+        "length_m": 0.075,
+        "current_rms_a": 2.1162484831398642
+       }
+      ],
+      "rho_ohm_m_derived": 2.2660256e-08,
+      "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+     },
+     "via_groups": [
+      {
+       "group_id": "primary_via_group",
+       "n_vias": 8,
+       "finished_diameter_m": 0.0003,
+       "plating_thickness_m": 2.5e-05,
+       "barrel_length_m": 0.0016,
+       "total_current_rms_a": 2.1162484831398642,
+       "sharing_factor": 1.0
+      },
+      {
+       "group_id": "secondary_via_group",
+       "n_vias": 8,
+       "finished_diameter_m": 0.0003,
+       "plating_thickness_m": 2.5e-05,
+       "barrel_length_m": 0.0016,
+       "total_current_rms_a": 3.3038968785696903,
+       "sharing_factor": 1.0
+      }
+     ],
+     "copper_bars": [
+      {
+       "bar_id": "primary_terminal_bars",
+       "n_bars": 2,
+       "width_m": 0.01,
+       "thickness_m": 0.0005,
+       "length_m": 0.03,
+       "current_per_bar_rms_a": 1.0581242415699321
+      },
+      {
+       "bar_id": "secondary_terminal_bars",
+       "n_bars": 2,
+       "width_m": 0.01,
+       "thickness_m": 0.0005,
+       "length_m": 0.03,
+       "current_per_bar_rms_a": 1.6519484392848451
+      }
+     ],
+     "output": {
+      "mode": "output_power_w",
+      "output_power_w": 25.216689383497894
+     }
+    },
+    "result": {
+     "copper_foil_loss_w": 0.05492748997830219,
+     "copper_foil_dc_loss_w": 0.05436649803993971,
+     "copper_foil_ac_excess_over_dc_w": 0.0005609919383624817,
+     "copper_foil_f_r_total": 1.010318706530451,
+     "core_loss_w": 20.8323126832918,
+     "core_loss_density_w_m3": 520807.81708229496,
+     "core_volume_m3": 4e-05,
+     "via_loss_w": 0.0027332532997577956,
+     "copper_bar_loss_w": 0.0010465124093432714,
+     "total_loss_w": 20.891019938979202,
+     "output_power_w": 25.216689383497894,
+     "input_power_w": 46.10770932247709,
+     "efficiency": 0.5469083099993646,
+     "efficiency_percent": 54.69083099993646,
+     "loss_fraction_of_input": 0.4530916900006355,
+     "loss_shares_of_total": {
+      "copper_foil": 0.002629239268295204,
+      "core": 0.9971898329589038,
+      "via": 0.0001308338849774393,
+      "copper_bar": 5.009388782357398e-05
+     },
+     "output_mode": "output_power_w"
+    },
+    "copper_foil": {
+     "layer_count": 4,
+     "frequency_hz": 400000.0,
+     "temperature_c": 100.0,
+     "rho_ohm_m": 2.2660256e-08,
+     "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)",
+     "mu_r": 1.0,
+     "p_dc_w": 0.05436649803993971,
+     "p_loss_w": 0.05492748997830219,
+     "p_ac_excess_w": 0.0005609919383624817,
+     "f_r_total": 1.010318706530451,
+     "layers": [
+      {
+       "layer_id": "P1",
+       "thickness_m": 7e-05,
+       "width_m": 0.008,
+       "length_m": 0.075,
+       "current_rms_a": 2.1162484831398642,
+       "h_bottom_a_per_m": 0.0,
+       "h_top_a_per_m": 264.531060392483,
+       "p_dc_w_per_m": 0.18122166013313237,
+       "p_total_w_per_m": 0.1830916332610073,
+       "p_dc_w": 0.013591624509984928,
+       "p_total_w": 0.013731872494575548,
+       "f_r": 1.010318706530451
+      },
+      {
+       "layer_id": "S1",
+       "thickness_m": 7e-05,
+       "width_m": 0.008,
+       "length_m": 0.075,
+       "current_rms_a": -2.1162484831398642,
+       "h_bottom_a_per_m": 264.531060392483,
+       "h_top_a_per_m": 0.0,
+       "p_dc_w_per_m": 0.18122166013313237,
+       "p_total_w_per_m": 0.1830916332610073,
+       "p_dc_w": 0.013591624509984928,
+       "p_total_w": 0.013731872494575548,
+       "f_r": 1.010318706530451
+      },
+      {
+       "layer_id": "S2",
+       "thickness_m": 7e-05,
+       "width_m": 0.008,
+       "length_m": 0.075,
+       "current_rms_a": -2.1162484831398642,
+       "h_bottom_a_per_m": 0.0,
+       "h_top_a_per_m": 264.531060392483,
+       "p_dc_w_per_m": 0.18122166013313237,
+       "p_total_w_per_m": 0.1830916332610073,
+       "p_dc_w": 0.013591624509984928,
+       "p_total_w": 0.013731872494575548,
+       "f_r": 1.010318706530451
+      },
+      {
+       "layer_id": "P2",
+       "thickness_m": 7e-05,
+       "width_m": 0.008,
+       "length_m": 0.075,
+       "current_rms_a": 2.1162484831398642,
+       "h_bottom_a_per_m": 264.531060392483,
+       "h_top_a_per_m": 0.0,
+       "p_dc_w_per_m": 0.18122166013313237,
+       "p_total_w_per_m": 0.1830916332610073,
+       "p_dc_w": 0.013591624509984928,
+       "p_total_w": 0.013731872494575548,
+       "f_r": 1.010318706530451
+      }
+     ],
+     "source_tier": "L1",
+     "model": "1-D foil boundary-field diffusion (Dowell-type), layer-resolved, scaled basis",
+     "limitations": "1-D Dowell-type foil diffusion: infinite-width foil, sinusoidal steady state at frequency_hz, uniform copper, tangential field, closed 1-D magnetic window. p_total_w_per_m (engine p_ac_w_per_m) is total 1-D copper loss including DC, 1-D skin and 1-D inter-layer proximity; it is not an incremental AC-only loss. Excludes layer ends, vias/terminations, fringing, 3-D crowding, harmonics, temperature gradients and core interaction.",
+     "warnings": [],
+     "extrapolation": false,
+     "provenance": {
+      "module": "planarmag.solvers.dowell.engine",
+      "function": "foil_layer_sequence_loss",
+      "engine_model": "1-D foil boundary-field diffusion (Dowell-type), layer-resolved, scaled basis",
+      "engine_limitations": "Dowell 1-D foil approximation (Dowell 1966, Proc. IEE 113(8):1387-1394): infinite-width foil, sinusoidal steady state, tangential field, uniform material; excludes ends, vias/terminations, fringing, 3-D effects and core loss.",
+      "closed_window_tolerance_a_per_m": 1.058124241569932e-06,
+      "mu_r": 1.0,
+      "rho_ohm_m": 2.2660256e-08,
+      "temperature_c": 100.0,
+      "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+     }
+    },
+    "core": {
+     "pv_w_m3": 520807.81708229496,
+     "record_id": "tdk_pc95_100c",
+     "material": "PC95",
+     "manufacturer": "TDK Corporation",
+     "source_url": "https://product.tdk.com/system/files/dam/doc/product/ferrite/ferrite/ferrite-core/catalog/ferrite_material_characteristics_en.pdf",
+     "conditions": {
+      "frequency_hz": 400000.0,
+      "b_pk_t": 0.1,
+      "temperature_c": 100.0,
+      "waveform": "sinusoidal",
+      "record_frequency_range_hz": {
+       "min": 100000.0,
+       "max": 300000.0,
+       "upper_inclusive": true,
+       "rule": "[f_min, f_max]"
+      },
+      "record_b_range_t": {
+       "min": 0.05,
+       "max": 0.2
+      },
+      "record_b_range_basis": {
+       "min_declared": true,
+       "min_inferred": false,
+       "min_source": "calculation_range_b_t",
+       "max_source": "b_max_t",
+       "note": "both bounds are recorded in the dataset (calculation_range_b_t / b_max_t)."
+      },
+      "record_temp_c": 100.0,
+      "record_temperature_model": {
+       "type": "discrete_exact",
+       "temperature_interpolation": "not_defined"
+      },
+      "frequency_overlap": {
+       "frequency_hz": 400000.0,
+       "has_overlap": false,
+       "groups": []
+      },
+      "frequency_gap": {
+       "frequency_hz": 400000.0,
+       "in_declared_gap": false,
+       "gaps": []
+      },
+      "reference_point": null,
+      "vendor_material_status": null,
+      "domain_assessment": {
+       "frequency_hz": {
+        "status": "violation",
+        "detail": "declared frequency range [100000, 300000] Hz"
+       },
+       "b_pk_t": {
+        "status": "in_declared_range",
+        "detail": "declared flux-density range [0.05, 0.2] T (calculation_range_b_t / b_max_t=0.2 T)"
+       },
+       "temperature_c": {
+        "status": "discrete_exact",
+        "detail": "discrete temp_c=100 C"
+       }
+      }
+     },
+     "units": {
+      "pv_w_m3": "W/m^3",
+      "frequency_hz": "Hz",
+      "b_pk_t": "T (peak, sinusoidal)",
+      "temperature_c": "degC",
+      "k_SI": "W/m^3 / (Hz^alpha * T^beta)",
+      "formula": "P_v[W/m^3] = k_SI * frequency_hz^alpha * b_pk_t^beta"
+     },
+     "warnings": [
+      "extrapolation: frequency_hz: frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz",
+      "TDK PC95 constants are manufacturer reference-fit values: the formula deviates from the same document's p.4 overview table at 100 kHz / 200 mT (up to about -16%, e.g. 236 vs 280 kW/m^3 at 100 C) and applies to the T20X5X10 test core; reference estimate only."
+     ],
+     "extrapolation": true,
+     "extrapolation_reasons": [
+      "frequency_hz: frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz"
+     ],
+     "k_si": 0.005247559005733246,
+     "alpha": 1.903,
+     "beta": 2.664,
+     "k_source": "vendor_reported_k_converted_to_SI",
+     "verification_status": "PRIMARY_DATASHEET_READ",
+     "provenance": {
+      "record_id": "tdk_pc95_100c",
+      "material": "PC95",
+      "manufacturer": "TDK Corporation",
+      "source_url": "https://product.tdk.com/system/files/dam/doc/product/ferrite/ferrite/ferrite-core/catalog/ferrite_material_characteristics_en.pdf",
+      "source_title": "TDK Corporation, 'Mn-Zn Ferrite - Material characteristics' (ferrite_material_characteristics_en.pdf, edition 20261123, November 2026, 22 pages)",
+      "source_page_or_table": "p. 6/22, 'PC95 series for switching power supplies - Steinmetz constant', table row PC95, column 100 °C (calculation range 100-300 kHz, 50-200 mT; test core T20X5X10)",
+      "retrieved_at": "2026-12-28",
+      "verification_status": "PRIMARY_DATASHEET_READ",
+      "source_type": "manufacturer_datasheet",
+      "source_sha256": "ab3313f962da16de9dc3d94735582781385abc8b399c4638ee76133c3cb254d4",
+      "mdt_response_sha256": null,
+      "license_note": "TDK Corporation material characteristics PDF; copyright remains with TDK Corporation; values cited with provenance for internal research use only - confirm TDK terms before redistribution.",
+      "usage_note": "Research-only manufacturer reference values for sinusoidal core loss (L0/L1 estimates) within the printed calculation range 100-300 kHz, 50-200 mT, 25-140 C; TDK states calculated values are reference values only; not for hardware release.",
+      "notes": "TDK Corporation 'Mn-Zn Ferrite - Material characteristics', p. 6/22, 'PC95 series for switching power supplies - Steinmetz constant', PC95 table column 100 °C. Printed formula: Pcv[kW/m^3] = k * Freq.[kHz]^alpha * B[mT]^beta. Printed calculation range: 100-300 kHz, 50-200 mT; test core T20X5X10; TDK notes that outside the range the difference from measured values may increase and that calculated values are reference values only. SI conversion: k_SI = k * 1000^(1 + beta - alpha) = 0.00524755901 W/m^3/(Hz^alpha*T^beta) (P[W/m^3] = 1000*Pcv[kW/m^3], f[Hz] = 1000*Freq.[kHz], B[T] = B[mT]/1000). Cross-check: these constants give 236.0 kW/m^3 at 100 kHz/200 mT/100 C vs 280 kW/m^3 in the same document's p.4/22 overview table (-15.7%) - reference fit, not an exact reproduction."
+     },
+     "volume_m3": 4e-05,
+     "p_core_w": 20.8323126832918,
+     "source_tier": "L0",
+     "model": "classical sinusoidal Steinmetz via core_materials.steinmetz_loss_density; P_core = P_v * V_core",
+     "volume_note": "V_core is an explicit caller input; no core geometry, dimensions or default volume is inferred, and no core shape factor is applied."
+    },
+    "via_groups": [
+     {
+      "group_id": "primary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "total_current_rms_a": 2.1162484831398642,
+      "sharing_factor": 1.0,
+      "temperature_c": 100.0,
+      "rho_ohm_m": 2.2660256e-08,
+      "barrel_area_m2": 2.5525440310417068e-08,
+      "single_via_resistance_ohm": 0.001420402906241095,
+      "loss_w": 0.0007951606588595293,
+      "loss_per_via_w": 9.939508235744116e-05,
+      "current_per_via_average_a": 0.26453106039248303,
+      "average_current_density_a_per_m2": 10363427.904690307,
+      "sharing_adjusted_peak_current_density_a_per_m2": 10363427.904690307,
+      "source_tier": "L0",
+      "model": "lumped DC via barrel: A = pi*t*(d+t); R_single = rho(T)*L/A; P_group = sharing_factor * R_single * I_total^2 / N",
+      "limitations": "DC only; excludes pad/land/contact/solder resistance, skin and proximity effects, layout current crowding beyond the scalar sharing_factor, and thermal feedback. sharing_factor=1.0 is an ideal equal-sharing assumption.",
+      "warnings": [],
+      "extrapolation": false,
+      "provenance": {
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "via_barrel_area",
+        "via_dc_resistance",
+        "parallel_via_loss"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)",
+       "sharing_factor_note": "sharing_factor = N * sum(I_k^2) / I_total^2 >= 1; 1.0 = ideal equal sharing"
+      }
+     },
+     {
+      "group_id": "secondary_via_group",
+      "n_vias": 8,
+      "finished_diameter_m": 0.0003,
+      "plating_thickness_m": 2.5e-05,
+      "barrel_length_m": 0.0016,
+      "total_current_rms_a": 3.3038968785696903,
+      "sharing_factor": 1.0,
+      "temperature_c": 100.0,
+      "rho_ohm_m": 2.2660256e-08,
+      "barrel_area_m2": 2.5525440310417068e-08,
+      "single_via_resistance_ohm": 0.001420402906241095,
+      "loss_w": 0.0019380926408982663,
+      "loss_per_via_w": 0.0002422615801122833,
+      "current_per_via_average_a": 0.4129871098212113,
+      "average_current_density_a_per_m2": 16179431.375084607,
+      "sharing_adjusted_peak_current_density_a_per_m2": 16179431.375084607,
+      "source_tier": "L0",
+      "model": "lumped DC via barrel: A = pi*t*(d+t); R_single = rho(T)*L/A; P_group = sharing_factor * R_single * I_total^2 / N",
+      "limitations": "DC only; excludes pad/land/contact/solder resistance, skin and proximity effects, layout current crowding beyond the scalar sharing_factor, and thermal feedback. sharing_factor=1.0 is an ideal equal-sharing assumption.",
+      "warnings": [],
+      "extrapolation": false,
+      "provenance": {
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "via_barrel_area",
+        "via_dc_resistance",
+        "parallel_via_loss"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)",
+       "sharing_factor_note": "sharing_factor = N * sum(I_k^2) / I_total^2 >= 1; 1.0 = ideal equal sharing"
+      }
+     }
+    ],
+    "copper_bars": [
+     {
+      "bar_id": "primary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_per_bar_rms_a": 1.0581242415699321,
+      "total_current_rms_a": 2.1162484831398642,
+      "temperature_c": 100.0,
+      "rho_ohm_m": 2.2660256e-08,
+      "single_bar_resistance_ohm": 0.000135961536,
+      "loss_per_bar_w": 0.00015222619451183116,
+      "loss_w": 0.00030445238902366233,
+      "current_density_a_per_m2": 211624.8483139864,
+      "source_tier": "L0",
+      "model": "lumped DC rectangular copper bar: R_bar = rho(T)*L/(w*t); P_group = N_bars * I_bar^2 * R_bar",
+      "limitations": "DC only; excludes skin and proximity effects, contacts, terminations, joints, pad copper and thermal feedback. This is a user-defined bar segment, not a complete termination or busbar system model.",
+      "warnings": [],
+      "extrapolation": false,
+      "provenance": {
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "foil_dc_resistance"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+      }
+     },
+     {
+      "bar_id": "secondary_terminal_bars",
+      "n_bars": 2,
+      "width_m": 0.01,
+      "thickness_m": 0.0005,
+      "length_m": 0.03,
+      "current_per_bar_rms_a": 1.6519484392848451,
+      "total_current_rms_a": 3.3038968785696903,
+      "temperature_c": 100.0,
+      "rho_ohm_m": 2.2660256e-08,
+      "single_bar_resistance_ohm": 0.000135961536,
+      "loss_per_bar_w": 0.0003710300101598046,
+      "loss_w": 0.0007420600203196092,
+      "current_density_a_per_m2": 330389.687856969,
+      "source_tier": "L0",
+      "model": "lumped DC rectangular copper bar: R_bar = rho(T)*L/(w*t); P_group = N_bars * I_bar^2 * R_bar",
+      "limitations": "DC only; excludes skin and proximity effects, contacts, terminations, joints, pad copper and thermal feedback. This is a user-defined bar segment, not a complete termination or busbar system model.",
+      "warnings": [],
+      "extrapolation": false,
+      "provenance": {
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "foil_dc_resistance"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+      }
+     }
+    ],
+    "source_tiers": {
+     "copper_foil": "L1",
+     "core": "L0",
+     "via": "L0",
+     "copper_bar": "L0",
+     "aggregate": "L0+L1_research_budget_not_design_release"
+    },
+    "provenance": {
+     "generator": "planarmag.analytical.loss_budget.compute_loss_budget",
+     "tool_version": "0.1.6",
+     "schema_version": "1.0",
+     "status": "RESEARCH_ONLY_NOT_RELEASED",
+     "hardware_status": "NOT_RELEASED",
+     "source_tiers": {
+      "copper_foil": "L1",
+      "core": "L0",
+      "via": "L0",
+      "copper_bar": "L0",
+      "aggregate": "L0+L1_research_budget_not_design_release"
+     },
+     "core_dataset": {
+      "record_id": "tdk_pc95_100c",
+      "material": "PC95",
+      "manufacturer": "TDK Corporation",
+      "verification_status": "PRIMARY_DATASHEET_READ",
+      "k_source": "vendor_reported_k_converted_to_SI",
+      "dataset_note": "datasets/core_loss/steinmetz_parameters_v013.jsonl (default relative dataset)"
+     },
+     "copper_foil": {
+      "module": "planarmag.solvers.dowell.engine",
+      "function": "foil_layer_sequence_loss",
+      "engine_model": "1-D foil boundary-field diffusion (Dowell-type), layer-resolved, scaled basis",
+      "engine_limitations": "Dowell 1-D foil approximation (Dowell 1966, Proc. IEE 113(8):1387-1394): infinite-width foil, sinusoidal steady state, tangential field, uniform material; excludes ends, vias/terminations, fringing, 3-D effects and core loss.",
+      "closed_window_tolerance_a_per_m": 1.058124241569932e-06,
+      "mu_r": 1.0,
+      "rho_ohm_m": 2.2660256e-08,
+      "temperature_c": 100.0,
+      "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+     },
+     "via_groups": [
+      {
+       "group_id": "primary_via_group",
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "via_barrel_area",
+        "via_dc_resistance",
+        "parallel_via_loss"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)",
+       "sharing_factor_note": "sharing_factor = N * sum(I_k^2) / I_total^2 >= 1; 1.0 = ideal equal sharing"
+      },
+      {
+       "group_id": "secondary_via_group",
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "via_barrel_area",
+        "via_dc_resistance",
+        "parallel_via_loss"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)",
+       "sharing_factor_note": "sharing_factor = N * sum(I_k^2) / I_total^2 >= 1; 1.0 = ideal equal sharing"
+      }
+     ],
+     "copper_bars": [
+      {
+       "bar_id": "primary_terminal_bars",
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "foil_dc_resistance"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+      },
+      {
+       "bar_id": "secondary_terminal_bars",
+       "module": "planarmag.analytical.conductor",
+       "functions": [
+        "foil_dc_resistance"
+       ],
+       "rho_model": "planarmag.analytical.conductor.copper_resistivity: rho(T) = rho20 * (1 + alpha20 * (T - 20 C)) with rho20=1.724e-08 ohm*m, alpha20=3.93e-03 1/K, T_ref=20 C (conventional annealed copper constants)"
+      }
+     ],
+     "constants": {
+      "rho20_ohm_m": 1.724e-08,
+      "alpha20_per_k": 0.00393,
+      "reference_temp_c": 20.0,
+      "mu_0_h_per_m": 1.2566370614359173e-06
+     },
+     "temperature_bound": {
+      "copper_implementation_bound_c": [
+       -40.0,
+       200.0
+      ],
+      "source": "implementation_budget_bound_not_material_limit",
+      "note": "[-40, 200] degC is an implementation budget bound for the linear rho(T) = rho20*(1 + alpha20*(T - 20 C)) copper model (not a material limit or vendor statement); outside it ValueError is raised unless allow_extrapolation=True is passed explicitly."
+     },
+     "core_provenance_note": "identical copy of budget.core.provenance omitted from this artifact view"
+    }
+   },
+   "thermal": {
+    "model": "steady-state 1-D conduction network: node 0 = winding (foil+via+bar loss), node 1 = core (core loss), node 2 = ambient fixed-temperature boundary; edges 0-1 winding-to-core plane wall, 0-2 winding-to-ambient (plane wall || thermal via array), 1-2 core-to-ambient plane wall",
+    "k_copper_source": "quoted copper conductivity in the Fineline 2021 worked via-thermal example (curated benchmark v014); supplied explicitly here, not a built-in default",
+    "losses_w": {
+     "copper_foil_w": 0.05492748997830219,
+     "via_w": 0.0027332532997577956,
+     "copper_bar_w": 0.0010465124093432714,
+     "winding_total_w": 0.05870725568740326,
+     "core_w": 20.8323126832918,
+     "total_loss_w": 20.891019938979202
+    },
+    "resistances_k_per_w": {
+     "winding_to_ambient_plane_wall": 35.55555555555556,
+     "via_barrel_single": 163.23583906861063,
+     "winding_to_ambient_via_array": 20.40447988357633,
+     "winding_to_ambient_parallel": 12.96447745948691,
+     "winding_to_core": 9.999999999999998,
+     "core_to_ambient": 8.333333333333334,
+     "winding_to_ambient_passive_equivalent_series_parallel": 7.594208052781267
+    },
+    "power_injection_w": {
+     "winding_node_w": 0.05870725568740326,
+     "core_node_w": 20.8323126832918,
+     "total_w": 20.891019938979202
+    },
+    "network": {
+     "node_names": [
+      "winding",
+      "core",
+      "ambient"
+     ],
+     "edges": [
+      {
+       "node_a": 0,
+       "node_b": 1,
+       "label": "winding_to_core",
+       "resistance_k_per_w": 9.999999999999998
+      },
+      {
+       "node_a": 0,
+       "node_b": 2,
+       "label": "winding_to_ambient",
+       "resistance_k_per_w": 12.96447745948691
+      },
+      {
+       "node_a": 1,
+       "node_b": 2,
+       "label": "core_to_ambient",
+       "resistance_k_per_w": 8.333333333333334
+      }
+     ],
+     "fixed_nodes": [
+      2
+     ],
+     "node_temperatures_k": [
+      430.50716090367604,
+      485.7319489711791,
+      358.15
+     ],
+     "branch_heat_flows_w": [
+      -5.52247880675031,
+      5.5811860624377,
+      15.309833876541497
+     ],
+     "total_power_injection_w": 20.891019938979202,
+     "boundary_heat_out_w": 20.8910199389792,
+     "energy_residual_w": 1.2823075934420558e-14
+    },
+    "node_temperatures_c": {
+     "winding": 157.35716090367606,
+     "core": 212.58194897117914,
+     "ambient": 85.0
+    },
+    "temperature_rise_k": {
+     "winding": 72.35716090367606,
+     "core": 127.58194897117914
+    },
+    "equivalent_thermal_resistance_k_per_w": 3.4635532929950212,
+    "lumped_single_node_check": {
+     "thermal_resistance_k_per_w": 7.594208052781267,
+     "power_w": 20.891019938979202,
+     "temperature_rise_k": 158.65075185140986,
+     "note": "All loss injected at the winding node through the passive equivalent R_th = R_wa || (R_wc + R_ca); compare with the distributed-source network (core loss injected at the core node)."
+    },
+    "fixed_temperature_comparison": {
+     "fixed_loss_temperature_c": 100.0,
+     "winding_estimated_c": 157.35716090367606,
+     "winding_delta_k": 57.35716090367606,
+     "core_estimated_c": 212.58194897117914,
+     "core_delta_k": 112.58194897117914
+    },
+    "checks": {
+     "energy_balance_ok": true,
+     "energy_residual_within_tolerance": true,
+     "winding_rise_nonnegative": true,
+     "core_rise_nonnegative": true,
+     "total_loss_equals_winding_plus_core": true
+    }
+   },
+   "warnings": [
+    "extrapolation: frequency_hz: frequency_hz=400000 is outside declared frequency range [100000, 300000] Hz",
+    "TDK PC95 constants are manufacturer reference-fit values: the formula deviates from the same document's p.4 overview table at 100 kHz / 200 mT (up to about -16%, e.g. 236 vs 280 kW/m^3 at 100 C) and applies to the T20X5X10 test core; reference estimate only.",
+    "scope: L0/L1 research-only loss budget (NOT_RELEASED); excludes thermal effects, leakage inductance, terminations/contacts, gap fringing, non-sinusoidal waveforms, AC core effects beyond classical sinusoidal Steinmetz, and 3-D proximity/crowding beyond the 1-D Dowell foil model; not a design release.",
+    "waveform mismatch: FHA currents are sinusoidal fundamental RMS phasors (I_r_rms=2.116248483 A, I_m_rms=0.3942905206 A, I_ac_rms=2.079192783 A, I_secondary_winding_rms=3.303896879 A); actual LLC tank/rectifier currents are non-sinusoidal and center-tapped secondary half-windings conduct on alternate half-cycles; Dowell 1-D and Steinmetz sinusoidal loss terms are approximations, not waveform-validated.",
+    "Dowell foil stack currents are window-closing primary-referred signed RMS currents (+/-I_r_rms=2.116248483 A); the center-tapped secondary half-winding FHA RMS current (3.303896879 A) differs from I_r_rms, so secondary copper loss is not represented at its own FHA current in this illustrative balanced stack.",
+    "post-hoc efficiency: eta = P_out/(P_out + P_loss) uses the ideal lossless FHA output power P_out=25.21668938 W; losses are not fed back into the tank operating point, FHA gain or output voltage.",
+    "core flux density B_pk=0.1 T and core volume V_core=4e-05 m^3 are explicit illustrative inputs (not derived from geometry); core loss uses record 'tdk_pc95_100c' (PC95), a small-test-core reference fit without planar-core shape factor.",
+    "one-way thermal check: losses are evaluated at fixed uniform temperature_c=100.0 C; the steady-state network at ambient 85.0 C estimates winding 157.35716090367606 C and core 212.58194897117914 C; no electrothermal iteration is performed and thermal k values/areas are illustrative.",
+    "temperature consistency: fixed loss temperature 100.0 C vs estimated winding 157.35716090367606 C (delta 57.35716090367606 K) and core 212.58194897117914 C (delta 112.58194897117914 K); copper rho(T) and core loss would change with the actual temperature and PC95 discrete temperatures are not interpolated.",
+    "extrapolation: budget was computed with allow_extrapolation=True outside the declared core dataset domain; values are flagged extrapolated reference arithmetic, not valid design estimates.",
+    "thermal estimate range [157.35716090367606, 212.58194897117914] C lies outside the copper implementation temperature bound [-40, 200] C used by rho(T); result is outside the intended temperature range."
+   ],
+   "checks": {
+    "foil_window_closed": true,
+    "foil_window_net_a_per_m": 0.0,
+    "budget_total_loss_equals_component_sum": true,
+    "budget_output_power_equals_fha_output_power": true,
+    "budget_efficiency_definition_consistent": true,
+    "thermal_boundary_heat_equals_total_loss": true,
+    "thermal_energy_residual_within_tolerance": true
+   }
+  }
+ ],
+ "sources": [
+  {
+   "ref": "artifacts/plecs_llc16k_structure.json",
+   "role": "static read-only LLC16K parameter source (not a simulation result)"
+  },
+  {
+   "ref": "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+   "role": "v013 vendor Steinmetz dataset (41 rows, read-only)"
+  },
+  {
+   "ref": "docs/research/core_loss_materials_v013.md",
+   "role": "dataset provenance and caveats report"
+  },
+  {
+   "ref": "artifacts/plecs_live/llc_sim_run_long_v016.json",
+   "role": "failed V0.1.6 600 s PLECS attempt (no waveforms), cited read-only"
+  },
+  {
+   "ref": "src/planarmag/analytical/llc.py",
+   "role": "L0 ideal LLC FHA model (unchanged, read-only call)"
+  },
+  {
+   "ref": "src/planarmag/analytical/loss_budget.py",
+   "role": "L0/L1 loss-budget aggregator (unchanged, read-only call)"
+  },
+  {
+   "ref": "src/planarmag/analytical/thermal.py",
+   "role": "L0 1-D thermal resistance tools (unchanged, read-only call)"
+  },
+  {
+   "ref": "src/planarmag/analytical/core_materials.py",
+   "role": "explicit Steinmetz dataset access (unchanged, read-only call)"
+  },
+  {
+   "ref": "src/planarmag/analytical/system_budget.py",
+   "role": "V0.1.7 coupling module (new)"
+  },
+  {
+   "ref": "scripts/run_llc_fha_budget_v017.py",
+   "role": "V0.1.7 example generator (new)"
+  }
+ ],
+ "reproduction": {
+  "command": "python scripts/run_llc_fha_budget_v017.py",
+  "test_command": "python -m unittest tests.test_llc_fha_budget_v017 -v",
+  "inputs_read_only": [
+   "artifacts/plecs_llc16k_structure.json",
+   "datasets/core_loss/steinmetz_parameters_v013.jsonl",
+   "artifacts/plecs_live/llc_sim_run_long_v016.json"
+  ],
+  "no_external_solver_invoked": true
+ }
+}
