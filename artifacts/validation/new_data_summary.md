@@ -1,6 +1,6 @@
 # 新产出数据汇总 (new_data_summary)
 
-- 生成时间 (UTC): `2026-12-29T03:14:15+00:00`
+- 生成时间 (UTC): `2026-12-29T03:22:32+00:00`
 - 统计: 共 94 项；VERIFIED 39；UNVERIFIED 53；NOT_FOUND 2（文件存在 92 项）
 - 状态说明: `VERIFIED` 仅表示文件存在且其自身记录的真实求解/通过校验证据满足脚本核对规则；`UNVERIFIED` 表示存在但未求解/未通过校验/仅元数据/仅存在性；`NOT_FOUND` 表示缺失（`availability=NOT_AVAILABLE`）。任何阶段均为 `NOT_RELEASED`，不构成物理放行。
 - 清理记录（artifact 自报，详见 §8）: 27 项；合计 859 文件 / 3524.173 MB（3524173173 B）；先前失败尝试另计 34 文件 / 198762617 B；all_records_ok=True

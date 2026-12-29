@@ -583,14 +583,14 @@ def analyze_layout(
     # --- 20 degC data identity checks (no temperature dependence) -----------
     i_total = float(c["i_total_a"])
     via_currents = [float(x) for x in c["via_currents_a"]]
-    sum_i2 = sum(x * x for x in via_currents)
-    sum_i = sum(via_currents)
+    sum_i2 = math.fsum(x * x for x in via_currents)
+    sum_i = math.fsum(via_currents)
     s_recomputed = n_vias * sum_i2 / (i_total * i_total)
     p_barrel_recomputed = float(c["single_via_r_dc_ohm"]) * sum_i2
     old_i_total = float(old["i_total_a"])
     old_via_currents = [float(x) for x in old_block["via_currents_a"]]
-    old_sum_i2 = sum(x * x for x in old_via_currents)
-    old_sum_i = sum(old_via_currents)
+    old_sum_i2 = math.fsum(x * x for x in old_via_currents)
+    old_sum_i = math.fsum(old_via_currents)
     old_s_recomputed = n_vias * old_sum_i2 / (old_i_total * old_i_total)
     old_p_barrel_recomputed = float(old["single_via_r_dc_ohm"]) * old_sum_i2
 
