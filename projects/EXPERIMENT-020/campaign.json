@@ -1,0 +1,99 @@
+{
+  "id": "PM020-20261229-01a2c024",
+  "objective": "同一双过孔串联回路的位置对照，直流与涡流、稳态接口及同截面损耗校验",
+  "model_version": "terminal-1.0",
+  "units": "SI",
+  "output": "artifacts/experiments/PM020-20261229-01a2c024",
+  "solver": {
+    "aedt": "2026.1",
+    "pyaedt": "1.9.0",
+    "plecs": "4.7",
+    "femm": "4.2",
+    "cores": 2
+  },
+  "material": {
+    "sigma_s_m": 58000000,
+    "temperature_c": 20,
+    "mu_r": 1
+  },
+  "geometry": {
+    "length_m": 0.012,
+    "width_m": 0.003,
+    "foil_m": 0.000035,
+    "drill_m": 0.0003,
+    "plating_m": 0.000025,
+    "height_m": 0.0016,
+    "pad_m": 0.0008,
+    "antipad_m": 0.0007
+  },
+  "ports": [
+    "top_xmin_in",
+    "bottom_xmin_out"
+  ],
+  "current_peak_a": 1,
+  "frequencies_hz": [
+    100000,
+    0,
+    100,
+    400000
+  ],
+  "layouts": {
+    "axial": [
+      [
+        0.0055,
+        0
+      ],
+      [
+        0.0065,
+        0
+      ]
+    ],
+    "transverse": [
+      [
+        0.006,
+        -0.0005
+      ],
+      [
+        0.006,
+        0.0005
+      ]
+    ]
+  },
+  "mesh_m": {
+    "coarse": 0.0002,
+    "fine": 0.00015
+  },
+  "limits": {
+    "energy_pct": 1,
+    "kcl_fraction": 0.02,
+    "via_sum_fraction": 0.05,
+    "power_fraction": 0.03,
+    "mesh_fraction": 0.05,
+    "repeat_fraction": 0.01,
+    "dc_anchor_fraction": 0.05,
+    "steady_fraction": 0.01,
+    "plecs_balance_fraction": 0.03
+  },
+  "budget": {
+    "max_passes": 12,
+    "case_s": 600,
+    "campaign_s": 5400,
+    "retries": 1,
+    "min_free_gib": 3
+  },
+  "plecs": {
+    "cycles": 16,
+    "samples_per_cycle": 256,
+    "timeout_s": 150,
+    "drive_hz": 125000
+  },
+  "constraints": {
+    "min_land_m": 0.0001,
+    "min_clearance_m": 0.0001
+  },
+  "versions": {
+    "material": "Cu58-20",
+    "operating_point": "1Apeak-DC1A-v1",
+    "geometry": "bare-and-landed-v1"
+  }
+}

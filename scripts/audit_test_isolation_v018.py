@@ -64,7 +64,7 @@ SKIP_DIR_NAMES = {
     ".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
     ".venv", "venv", "node_modules",
 }
-PROTECTED_TOP_LEVEL = ("artifacts", "databases", "datasets", "docs", "src", "scripts", "tests")
+PROTECTED_TOP_LEVEL = ("artifacts", "databases", "datasets", "docs", "src", "scripts", "tests", "projects", "adapters")
 PROTECTED_ROOT_FILES = ("AGENTS.md", "README.md", "pyproject.toml", ".gitignore", ".gitattributes")
 
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2, "info": 3}
@@ -189,8 +189,6 @@ def snapshot_tree(root: Path) -> dict[str, Any]:
         rel = _rel_posix(path, root)
         if rel == "artifacts/validation/test_isolation_snapshot_v018.json":
             continue
-        if rel.startswith("artifacts/experiments/PM020-") or rel.startswith("projects/EXPERIMENT-020/"):
-            continue  # concurrent external experiment workspace, not part of this delivery
         size: int | None = None
         try:
             st = path.stat()

@@ -1,4 +1,89 @@
-# PlanarMag Design OS (PM-DOS) — V0.1.8
+# PlanarMag Design OS · V1.0-dev Studio 第二轮
+
+2026-12-30，PM-V1-R2 修订 4。实验内核 0.2.0。整体 PARTIAL，硬件 NOT_RELEASED，本机实测 0 条。研究前沿 E0036 / E0115 已通过双网格二维交流和 KiCad 连通性检查。Maxwell 候选三维场与热边界仍待验证。首轮 E0141 的 0.7468 W 仅作历史筛选记录。
+
+[研究简报与波形](docs/v1/round2.md) · [候选复算表](artifacts/v1_studio/round2/r4/validation/peak.csv) · [原始输入](projects/V1-STUDIO-DEMO/peak_screen.json) · [交付清单](artifacts/DELIVERY_MANIFEST.json) · [私有数据包](https://github.com/11sj817/PlanarMag-Design-OS/releases/tag/data-v1-r2-20261230-01a2c024)
+
+### 运行 Studio 与真实求解
+
+在工程根目录，用具备本项目依赖、FEMM 4.2、pyfemm 和 KiCad 10 的 Python 环境执行。Studio 中选择“端接峰值扫描”，点击“一键自动设计 · FEMM”，可点击点载入项目、加入对比、保存版本并导出所选研究板。默认教学项目与下列峰值扫描条件对应。
+
+```powershell
+python scripts/run_studio.py --port 8765 --no-browser
+```
+
+命令行直接从配置生成 144 个组合、求解前沿和反馈候选、记录结果、复排、检查研究板，并准备 Maxwell B/C。每个新实验请选独立输出目录。同目录重复执行时对配置、源码、布线和原生证据做回读。下列第二条命令独立积分原生解。
+
+```powershell
+python scripts/run_v1_design.py --config projects/V1-STUDIO-DEMO/peak_screen.json --out artifacts/local/peak1 --execute --boards
+python scripts/audit_v1_design.py artifacts/local/peak1
+python scripts/analyze_v1_feedback.py artifacts/local/peak1 --out artifacts/local/feedback1 --thermal-demo --wave artifacts/v1_studio/round2/plecs_guarded
+```
+
+第三条需归档波形；T1 方形参考另需原 R1.6K 绕组文件。温度结果采用演示热阻。独立 9:4:4 工况只回填匹配的支路。可替换配置为 round2.json、termination_sweep.json 或 nsga2.json。需要请求 Maxwell B 时给第一条命令追加 `--maxwell-b`，预检受阻返回 4；已落盘的二维结果可继续审计。针对实际 R1.6K 模型的 PLECS 命令为 `python scripts/run_v1_plecs_window.py --allow-live --out artifacts/local/llc1`。离线测试命令为 `python scripts/run_v1_studio_tests.py --out artifacts/local/test1/studio_tests.json`。
+
+### 从私有归档复核
+
+下载同一私有 Release 的 PM-V1-R2-project.zip 和 PM-V1-R2-data.zip，解压到同一个独立短目录，例如 D:/PM-R2。工程包保存原始字节，数据包补齐场解、波形与数据库。两包路径互补，分别按 project-files.json 和 files.json 校验。历史试跑与旧编号在 PM-V1-R2-history.zip，解压到独立历史目录。旧项目的 457 个文件在 Git 和本地之间存在换行差异，逐字节复核请使用工程包。
+
+源码分支为 research/v1-r2-20261230-01a2c024。可用 git -c core.autocrlf=false clone --single-branch --branch research/v1-r2-20261230-01a2c024 https://github.com/11sj817/PlanarMag-Design-OS.git PM-R2 获取源码。下列命令回读本次已求解结果。
+
+```powershell
+python scripts/audit_v1_design.py artifacts/v1_studio/round2/r4/peak
+```
+
+## V0.2.0 历史实验
+
+> 首轮、SPPS 和 400 kHz 专项的 Maxwell 结果及场采样文件由 R12 私有归档提供。完整回放原工程前执行 `python scripts/restore_v1_history.py --github --scope all`，完整恢复预留 20 GB。只取本轮转存的结果用 `--scope results`，只取场样本用 `--scope fields`。用 `--check` 代替 `--github` 做只读检查。已存在的文件逐件校验，差异会中止恢复。[原版 R12](https://github.com/11sj817/PlanarMag-Design-OS/releases/tag/data-pm020-r12-20261229-01a2c024) · [转存清单](artifacts/archive/PM-V1-R2/history.json)
+>
+> 在 Windows 上另存完整 R12 快照时，请选择短目录，例如 `D:/PM020-R12`。原版审计脚本在本机读取 260 字符的路径时报告文件缺失。短目录复核通过。[完整恢复与复算记录](artifacts/archive/PM020-20261229-01a2c024/github/full-replay.json)
+
+PM-DOS 把平面变压器的几何、材料、端口和激励送入原生求解器，从场数据和波形独立复算电流、损耗与电感，再生成带原始证据的对照表、图和数据库。V0.2.0 以双过孔端接、四层单磁柱 SPPS 和 100 W LLC 为验证对象。硬件 **NOT_RELEASED**。
+
+[中文研究简报](artifacts/experiments/PM020-20261229-01a2c024/report/研究简报.md) · [本轮验收](artifacts/experiments/PM020-20261229-01a2c024/validation/验收与交付.md) · [状态矩阵](docs/architecture/status_matrix.md) · [试片与实测规程](projects/EXPERIMENT-020/低能量试片与测量.md) · [交付清单](artifacts/DELIVERY_MANIFEST.json)
+
+从工程根目录执行以下命令，使用本机 Python 3.13、AEDT 2026 R1、PyAEDT 1.9.0、FEMM 4.2 和 PLECS 4.7 的本地 RPC 接口。工作进程在 ASCII 短路径内串行求解。所有输入和结果按实验 ID 归档。
+
+```powershell
+python scripts/experiment020.py --config projects/EXPERIMENT-020/campaign.json --only all --live --replicate --report
+```
+
+| 操作 | 参数或入口 | 通过条件 |
+|---|---|---|
+| 预览 | 省略所有开关，或使用已安装的 `planarmag experiment` | 输出实验清单与输入哈希 |
+| 单例 | `--case bare.axial.100000.fine --live`，多个工况重复传 `--case` | 原生回执和单例校验成功，跨网格验收由报告执行 |
+| 分批 | `--only bare`、`landed`、`spps`、`plecs` 或 `all` | 同一签名逐文件核验，已完成的算例复用 |
+| 重复与续跑 | `--replicate` 补到两次独立粗网格，`--repeat` 强制增加一次选中工况 | 重复原命令和同一 `--scratch`，恢复进程已退出、回执匹配且锁已释放的算例 |
+| 重新提取 | `--report` | 从工程、场文件和原始波形重新计算，更新 CSV、JSON、图和实验库。选中项缺失、越限或独立校验报错时退出码非零 |
+| 只读复核 | `python scripts/audit_experiment020.py` | 独立检查本轮完整矩阵、回执、RMS、功率、端口、网格、绕组、图文链接与数据库 |
+
+[实验输入](projects/EXPERIMENT-020/campaign.json)和[绕组输入](projects/EXPERIMENT-020/winding.json)采用 SI，温度字段标注 ℃。改变材料、层叠、激励、布局或判据时使用新 ID 和对应的 `artifacts/experiments/<id>` 目录。运行预算单列。默认每次最多 5400 s，单例 600 s，2 个核，启动前检查可用物理内存与暂存盘。达到时限时先查 [events.jsonl](artifacts/experiments/PM020-20261229-01a2c024/events.jsonl) 和 `pending.json`，再按原命令续跑。求解器入口仅在启动前的暂态条件已解除时有限重试。
+
+PLECS 从同一 AHB 工作区的 R1.6K 工程读取原模型与热启动参数，可用 `--llc-root` 指向包含 `04_PLECS` 和 `07_核验记录` 的目录。6 kW 按既有八层模型和本机双单元波形独立复算。16.5 kW 的孔功能、逐层连接和激励待确认。仿真与试片证据、代理模型训练集各自保留来源。
+
+原生工程的相对路径、求解耗时、回执和提取结果列在 [native_index.csv](artifacts/experiments/PM020-20261229-01a2c024/report/native_index.csv)，路径从[实验目录](artifacts/experiments/PM020-20261229-01a2c024/)起算。本机保留原生工程、导出场量、波形、报告、数据库和失败记录。首轮端接的 `Coupon.aedtresults` 可按需恢复。编辑前复制完整算例目录，改动归档文件会使校验失效。验收和交付清单绑定生成时的快照，复跑后的派生文件具有新的生成时间和哈希。
+
+## 400 kHz 带焊盘双孔局部加密
+
+[窄环带输入](projects/EXPERIMENT-020/band400.json) · [网格及采样简报](artifacts/experiments/PM020-BAND-400-01a2c024/report/研究简报.md) · [实验验收](artifacts/experiments/PM020-BAND-400-01a2c024/validation/验收与交付.md) · [原生工程索引](artifacts/experiments/PM020-BAND-400-01a2c024/report/native_index.csv)
+
+1 A 峰值、20 ℃ 的细网格结果中，纵排和横排的回路电阻分别为 2.603890 和 2.630538 mΩ，两孔电流幅值不均衡分别为 24.3167% 和 0.00150%。横排的总铜损高 13.324 µW。两种布局的采样峰值均有指标超过 5%，四目标排名为空。峰值原始值、位置及平移敏感度保存在[每孔采样表](artifacts/experiments/PM020-BAND-400-01a2c024/report/rim_samples.csv)。
+
+~~~powershell
+python scripts/experiment020.py --config projects/EXPERIMENT-020/band400.json --live --replicate --report
+python scripts/audit_experiment020.py --config projects/EXPERIMENT-020/band400.json
+python artifacts/experiments/PM020-BAND-400-01a2c024/validation/compare_band.py
+~~~
+
+原始端口、激励、材料、铜体和 5% 网格判据沿用 V0.2.0。背景长度上限固定 200 µm，孔壁和铜箔交界各取宽 24 µm 的面，单独指定 16、10 µm 两档长度上限。程序复核分面前后铜体积、八个面面积、端口面号及原生网格设置。配置中的 `mesh_m` 作用于局部，`rim.global_m` 作用于背景。单例预算 1150 s，启动前可用物理内存至少 5 GiB。
+
+首条命令核对缓存并补足两次独立粗档和一次细档，生成同色标场图和实验库。`summary.json` 中 `states` 为电气检查，`peak_states` 为采样峰值，`combined_states` 记录两者合并判定。任一选中项未通过时命令返回非零。第二条命令独立核对原始回执、相量、损耗、网格及峰值判定，包括超限时退出排名的行为。若只需重建报表，使用 `--report` 并省略 `--live --replicate`。
+
+当前归档的第一条命令预期返回 1，判据和原因见[峰值误差图](artifacts/experiments/PM020-BAND-400-01a2c024/report/checks_1.png)与[退选记录](artifacts/experiments/PM020-BAND-400-01a2c024/report/pareto.csv)。第二条复算判定本身，第三条需要同目录下原版 PM020-20261229-01a2c024 的数据，复核同坐标相量及两组损耗估算。这两项对当前归档预期返回 0。
+
+局部网格任务超时后，调度器读取本轮独立 AEDT 会话的 PID、工程名、暂存路径、求解状态与锁，满足归属条件时通过 Windows COM 请求停止该次求解。若退出回执尚未写完或接口不可用，查看对应目录中的 `pending.json` 与 `events.jsonl`，沿用本次暂存路径恢复。
+
+## V0.1.8 及更早版本记录
 
 **Status: executable research platform with real Maxwell 3D / FEMM AC / literature-data increments — NOT_RELEASED for any physical hardware, PCB fabrication, or 800 V/high-power test.**
 

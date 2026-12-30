@@ -1,0 +1,216 @@
+{
+  "schema": "PM-V1-R2",
+  "project": {
+    "schema_version": "1.0.0",
+    "id": "V1-STUDIO-DEMO-LLC-100W",
+    "name": "100 W 48V/12V LLC 四层 SPPS 教学示例",
+    "description": "V1 Studio 可运行示例。磁芯几何为 TEACHING_EXAMPLE_ASSUMPTION，非厂商数据；材料损耗参数来自本仓库 Ferroxcube 3C95 Steinmetz 记录（显式 200 kHz/100°C）；所有结果研究用途，硬件 NOT_RELEASED。 全窗高 3 mm、上下轭各 2 mm 为固定示教假设。",
+    "study_status": "TEACHING_EXAMPLE",
+    "hardware": "NOT_RELEASED",
+    "topology": "LLC",
+    "input_voltage_v": 48.0,
+    "output_voltage_v": 12.0,
+    "output_power_w": 100.0,
+    "frequency_hz": 200000.0,
+    "switching_frequency_hz": 200000.0,
+    "efficiency_target": 0.96,
+    "ambient_c": 40.0,
+    "max_temp_c": 100.0,
+    "constraints": {
+      "bmax_t": 0.3,
+      "j_max_a_mm2": 20.0,
+      "max_footprint_m": 0.03,
+      "max_height_m": 0.012,
+      "via_peak_j_proxy_limit_a_mm2": 20.0
+    },
+    "core": {
+      "core_id": "EXAMPLE-E-CORE-01",
+      "shape": "E",
+      "material": "3C95",
+      "temperature_c": 100.0,
+      "ae_m2": 0.00013,
+      "le_m": 0.074,
+      "ve_m3": 9.6e-06,
+      "aw_m2": 0.0001,
+      "bmax_t": 0.3,
+      "gap_m": 0.0002,
+      "mu_r": 2300.0,
+      "data_status": "TEACHING_EXAMPLE_ASSUMPTION",
+      "source": "parametric teaching example; not a vendor datasheet",
+      "temp_c": 100.0
+    },
+    "winding": {
+      "sequence": "SPPS",
+      "layer_sequence": "SPPS",
+      "layer_count": 4,
+      "layers": 4,
+      "primary_turns": 4,
+      "secondary_turns": 1,
+      "primary_turns_total": 4,
+      "secondary_turns_total": 1,
+      "primary_series_parallel": "series",
+      "secondary_series_parallel": "parallel",
+      "parallel_primary": 1,
+      "parallel_secondary": 2,
+      "mean_turn_length_m": 0.055,
+      "primary_current_rms_a": 2.17,
+      "secondary_current_rms_a": 8.333,
+      "windings": {
+        "P": {
+          "connection": "series",
+          "turns_per_layer": 2,
+          "expected_turns": 4
+        },
+        "S": {
+          "connection": "parallel",
+          "turns_per_layer": 1,
+          "expected_turns": 1
+        }
+      },
+      "foil_thickness_m": 0.00014,
+      "foil_width_m": 0.006,
+      "sigma_s_m": 58000000.0,
+      "layer_currents_a": {
+        "P1": 2.17,
+        "P2": 2.17,
+        "S1": 4.1665,
+        "S2": 4.1665
+      },
+      "current_direction": {
+        "P1": 1,
+        "P2": 1,
+        "S1": -1,
+        "S2": -1
+      },
+      "dot_polarity": {
+        "P1": 1,
+        "P2": 1,
+        "S1": 1,
+        "S2": 1
+      },
+      "center_tap": false,
+      "rectifier": "full_bridge",
+      "dielectric_thickness_m": 0.0002,
+      "copper_temperature_c": 20,
+      "window_height_m": 0.003,
+      "yoke_m": 0.002,
+      "resolved_inputs": {
+        "sequence": "SPPS",
+        "primary_turns": 4,
+        "secondary_turns": 1
+      }
+    },
+    "vias": {
+      "count": 24,
+      "type": "plated_through_hole",
+      "finished_diameter_m": 0.0003,
+      "plating_m": 2.5e-05,
+      "length_m": 0.00116,
+      "sigma_s_m": 58000000.0,
+      "pitch_m": 0.001,
+      "arrangement": "rectangular",
+      "layers": "1-4",
+      "allow_direct_copper": true,
+      "location_preference": "near_core_leg",
+      "primary_count": 6,
+      "feed_width_m": 0.0015,
+      "feed_position": "center",
+      "bank_orientation": "double_row"
+    },
+    "terminations": {
+      "primary": "interior_series",
+      "secondary": "C2",
+      "sr_pads": true,
+      "output_cap": false
+    },
+    "thermal": {
+      "rth_core_ambient_k_per_w": null,
+      "rth_winding_ambient_k_per_w": null,
+      "cooling": "natural",
+      "explicit_thermal_inputs": false
+    },
+    "optimization": {
+      "population": 24,
+      "generations": 12,
+      "seed": 20261230
+    },
+    "routing": "winding_board",
+    "design_schema": "PM-V1-R2",
+    "geometry": {
+      "edge_clearance_m": 0.00055,
+      "post_clearance_m": 0.00055
+    }
+  },
+  "options": {
+    "algorithm": "enumerate",
+    "variables": {
+      "primary_via_count": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "via_count": [
+        24
+      ],
+      "via_finished_diameter_m": [
+        0.0003,
+        0.00035,
+        0.0004
+      ],
+      "core_scale": [
+        0.8,
+        0.85,
+        0.9
+      ],
+      "secondary_termination": [
+        "C2"
+      ],
+      "via_pitch_m": [
+        0.001,
+        0.0011
+      ],
+      "bank_orientation": [
+        "double_row"
+      ],
+      "feed_position": [
+        "center"
+      ],
+      "feed_width_m": [
+        0.0015,
+        0.0016
+      ]
+    },
+    "objectives": [
+      "conduction_loss_w",
+      "via_peak_to_mean",
+      "via_effective_area_mm2",
+      "volume_m3",
+      "via_peak_j_proxy_a_mm2"
+    ],
+    "population": 16,
+    "generations": 6,
+    "seed": 20261230
+  },
+  "execute": true,
+  "max_cases": 3,
+  "timeout_s": 120,
+  "source_sha256": {
+    "auto_design": "04be47effbc555b0a057b247427e773370bc5a5e8c061d6dcda90a09eb813fb0",
+    "design_state": "c5917317d8240f196b3c4ce400bb3db03d6ac727a758ee20676b94fbe5f4ea34",
+    "optimizer": "77f184ea56511b686c6b652d1246bf5eee2cff651041d1ce539ed13a02aba6e4",
+    "termination_designer": "11c192d3113c97eb230798c9a88330ce181c82609604a045b4c67d698c357745",
+    "pcb_geometry": "a083e6a25a100a74e1002f818e7febc8b40b54c06fc0e686919fc123b76e96c4",
+    "winding_ac": "cf65bf7ddddb81b8cb4ca7d4a1c70d104a2b7a61300d7a7a7e68e924961b1c42",
+    "winding_board": "124b55a0dd301ae39ed9a32c73703e8c9f5e63b7993bd5b47e798d9153f08c5a",
+    "loss_analyzer": "8514b64d3d657391e9870669f0227df57a3e64376df39d127fa331833930884b",
+    "femm_runner": "a3fdc2cfb49b6aca1e9f0d3b44e4c0f99f172b2f7c52dbdf5765b335cc3b5278",
+    "active_learning": "1f2f335677387dd3920d5badf2e2600da5bacbc227efccb0a0fa8cf6902c84d5",
+    "thermal_coupled": "e22bae481f956ba1af0f800cb02d34cca934414629c5ea101788dd57c9bbfa62",
+    "design_theory": "a84a7b37a7813c63aadeef23422792ff0cf9dddc6ab1c2393e8acb01743f052c",
+    "winding_designer": "0bba1b318db3e83f027881aa865f3c2ba399c40b468abc2e4065164c53b29a17",
+    "via_designer": "589107ec2f964f68dd2854eda4de69ff65476950fb0461c00c7b871d791a6f61",
+    "wave_feedback": "22442e9001832bfe799f8fbf0c43ac8d6a5e5b09b8ad9d7677b98ab63facc380",
+    "dowell": "d3f8ca7b6541a2ddbdf17912fb7dfb2368316484d49f57c8561790bfbb7d8570"
+  }
+}

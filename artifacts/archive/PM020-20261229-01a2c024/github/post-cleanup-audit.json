@@ -1,0 +1,1530 @@
+{
+  "schema_version": 1,
+  "audit": "independent_delivery_audit",
+  "generated_at": "2026-12-29T17:08:36+00:00",
+  "root": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS",
+  "db_path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\databases\\simulation_factory.sqlite",
+  "overall_status": "VERIFIED",
+  "all_required_verified": true,
+  "required_item_count": 6,
+  "item_status_counts": {
+    "VERIFIED": 6,
+    "FAILED": 0,
+    "UNVERIFIED": 0
+  },
+  "problem_count": 0,
+  "failed_problem_count": 0,
+  "unverified_problem_count": 0,
+  "items": [
+    {
+      "id": "db_integrity",
+      "title": "SQLite integrity, foreign keys, run/sample counts and failed runs",
+      "required": true,
+      "status": "VERIFIED",
+      "evidence": "integrity_check=['ok']; foreign_key_violations=0; runs=82; samples=82; failed_runs=0",
+      "observed": {
+        "db_path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\databases\\simulation_factory.sqlite",
+        "read_only": true,
+        "tables": [
+          "active_rounds",
+          "models",
+          "runs",
+          "samples"
+        ],
+        "integrity_check": [
+          "ok"
+        ],
+        "foreign_key_check": {
+          "violations": 0,
+          "rows": []
+        },
+        "runs_count": 82,
+        "samples_count": 82,
+        "runs_by_status": {
+          "PASSED": 82
+        },
+        "runs_by_tier": {
+          "L1_DOWELL": 24,
+          "L2_FEMM_2D": 58
+        },
+        "samples_by_split": {
+          "FIT": 28,
+          "LAYOUT_SCAN": 12,
+          "TEST": 4,
+          "UNASSIGNED": 24,
+          "VAL": 4,
+          "VERIFY": 5,
+          "VERIFY2": 5
+        },
+        "samples_by_target": {
+          "f_r_total": 24,
+          "geometry_factor_total": 58
+        },
+        "models_by_status": {
+          "CANDIDATE": 2,
+          "RELEASED_RESEARCH": 1
+        },
+        "failed_runs_count": 0,
+        "failed_runs": [],
+        "orphan_samples": []
+      },
+      "problems": []
+    },
+    {
+      "id": "cross_split_duplicates",
+      "title": "Cross-split duplicate physical designs",
+      "required": true,
+      "status": "VERIFIED",
+      "evidence": "checked 82 samples; cross-split duplicate groups=0 (same-split duplicate groups=0)",
+      "observed": {
+        "checked_samples": 82,
+        "cross_split_group_count": 0,
+        "involved_sample_count": 0,
+        "same_split_duplicate_group_count": 0,
+        "duplicate_groups": [],
+        "duplicate_samples": [],
+        "parse_errors": []
+      },
+      "problems": []
+    },
+    {
+      "id": "femm_l2_recompute",
+      "title": "FEMM L2 raw artifact recompute (KCL/k_geom/target_value) and .fec/.anc SHA-256",
+      "required": true,
+      "status": "VERIFIED",
+      "evidence": "L2 FEMM samples=58; verified=58; problems=0 FAILED/0 UNVERIFIED; max_recomputed_kcl_residual=8.260e-14; max_abs_target_diff=0.000e+00; artifact_files_hashed=116; hash_mismatches=0",
+      "observed": {
+        "femm_l2_sample_count": 58,
+        "verified_sample_count": 58,
+        "problem_sample_count": 0,
+        "max_kcl_via_residual_recomputed": 8.260059303211165e-14,
+        "max_abs_target_value_diff": 0.0,
+        "artifact_files_hashed": 116,
+        "artifact_hash_mismatches": 0,
+        "failed_samples": [],
+        "samples": [
+          {
+            "sample_id": "sample-AL-20261228T032346Z-01-kg",
+            "run_id": "femm-AL-20261228T032346Z-01",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_active\\AL-20261228T032346Z-01",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_active\\AL-20261228T032346Z-01\\AL-20261228T032346Z-01.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.1775921681008175,
+            "kcl_via_residual_recomputed": 7.360778653264788e-14,
+            "target_value_db": 1.1775921681008175,
+            "k_geom_raw_metric": 1.1775921681008175,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-AL-20261228T032346Z-02-kg",
+            "run_id": "femm-AL-20261228T032346Z-02",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_active\\AL-20261228T032346Z-02",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_active\\AL-20261228T032346Z-02\\AL-20261228T032346Z-02.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.2776096496474725,
+            "kcl_via_residual_recomputed": 2.886579864025407e-14,
+            "target_value_db": 1.2776096496474725,
+            "k_geom_raw_metric": 1.2776096496474725,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-AL-20261228T032346Z-03-kg",
+            "run_id": "femm-AL-20261228T032346Z-03",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_active\\AL-20261228T032346Z-03",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_active\\AL-20261228T032346Z-03\\AL-20261228T032346Z-03.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.4700366236616234,
+            "kcl_via_residual_recomputed": 1.4765966227514582e-14,
+            "target_value_db": 1.4700366236616234,
+            "k_geom_raw_metric": 1.4700366236616234,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-AL-20261228T032346Z-04-kg",
+            "run_id": "femm-AL-20261228T032346Z-04",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_active\\AL-20261228T032346Z-04",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_active\\AL-20261228T032346Z-04\\AL-20261228T032346Z-04.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5057543679433654,
+            "kcl_via_residual_recomputed": 5.517808432387028e-14,
+            "target_value_db": 1.5057543679433654,
+            "k_geom_raw_metric": 1.5057543679433654,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-AL-20261228T032346Z-05-kg",
+            "run_id": "femm-AL-20261228T032346Z-05",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_active\\AL-20261228T032346Z-05",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_active\\AL-20261228T032346Z-05\\AL-20261228T032346Z-05.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.492897578076241,
+            "kcl_via_residual_recomputed": 4.9960036108132044e-14,
+            "target_value_db": 1.492897578076241,
+            "k_geom_raw_metric": 1.492897578076241,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-AL-20261228T032346Z-06-kg",
+            "run_id": "femm-AL-20261228T032346Z-06",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_active\\AL-20261228T032346Z-06",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_active\\AL-20261228T032346Z-06\\AL-20261228T032346Z-06.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5891770549724131,
+            "kcl_via_residual_recomputed": 3.1308289294429414e-14,
+            "target_value_db": 1.5891770549724131,
+            "k_geom_raw_metric": 1.5891770549724131,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-expand-01-kg",
+            "run_id": "femm-expand-01",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-01",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-01\\expand-01.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.4121134459921385,
+            "kcl_via_residual_recomputed": 9.547918011776346e-15,
+            "target_value_db": 1.4121134459921385,
+            "k_geom_raw_metric": 1.4121134459921385,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-expand-02-kg",
+            "run_id": "femm-expand-02",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-02",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-02\\expand-02.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.248994402066346,
+            "kcl_via_residual_recomputed": 6.483702463810914e-14,
+            "target_value_db": 1.248994402066346,
+            "k_geom_raw_metric": 1.248994402066346,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-expand-03-kg",
+            "run_id": "femm-expand-03",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-03",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-03\\expand-03.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.4387741992205898,
+            "kcl_via_residual_recomputed": 1.176836406102666e-14,
+            "target_value_db": 1.4387741992205898,
+            "k_geom_raw_metric": 1.4387741992205898,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-expand-04-kg",
+            "run_id": "femm-expand-04",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-04",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-04\\expand-04.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.3502014410568648,
+            "kcl_via_residual_recomputed": 9.992007221626409e-15,
+            "target_value_db": 1.3502014410568648,
+            "k_geom_raw_metric": 1.3502014410568648,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-expand-05-kg",
+            "run_id": "femm-expand-05",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-05",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-05\\expand-05.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5579347320901276,
+            "kcl_via_residual_recomputed": 1.6986412276764895e-14,
+            "target_value_db": 1.5579347320901276,
+            "k_geom_raw_metric": 1.5579347320901276,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-expand-06-kg",
+            "run_id": "femm-expand-06",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-06",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-06\\expand-06.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.256424068213044,
+            "kcl_via_residual_recomputed": 7.416289804496046e-14,
+            "target_value_db": 1.256424068213044,
+            "k_geom_raw_metric": 1.256424068213044,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-expand-07-kg",
+            "run_id": "femm-expand-07",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-07",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-07\\expand-07.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.4099434711604806,
+            "kcl_via_residual_recomputed": 1.2878587085651816e-14,
+            "target_value_db": 1.4099434711604806,
+            "k_geom_raw_metric": 1.4099434711604806,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-expand-08-kg",
+            "run_id": "femm-expand-08",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-08",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-08\\expand-08.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.4034730701892357,
+            "kcl_via_residual_recomputed": 4.0190073491430667e-14,
+            "target_value_db": 1.4034730701892357,
+            "k_geom_raw_metric": 1.4034730701892357,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-expand-09-kg",
+            "run_id": "femm-expand-09",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-09",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-09\\expand-09.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5127956090409955,
+            "kcl_via_residual_recomputed": 7.482903185973555e-14,
+            "target_value_db": 1.5127956090409955,
+            "k_geom_raw_metric": 1.5127956090409955,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-expand-10-kg",
+            "run_id": "femm-expand-10",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-10",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_domain_expansion\\expand-10\\expand-10.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.3906605001532701,
+            "kcl_via_residual_recomputed": 5.10702591327572e-15,
+            "target_value_db": 1.3906605001532701,
+            "k_geom_raw_metric": 1.3906605001532701,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r1_rect-1-kg",
+            "run_id": "femm-init-r1_rect-1",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r1_rect-1",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r1_rect-1\\init-r1_rect-1.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.1935704138029481,
+            "kcl_via_residual_recomputed": 8.260059303211165e-14,
+            "target_value_db": 1.1935704138029481,
+            "k_geom_raw_metric": 1.1935704138029481,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r1_rect-2-kg",
+            "run_id": "femm-init-r1_rect-2",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r1_rect-2",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r1_rect-2\\init-r1_rect-2.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.3764441750379937,
+            "kcl_via_residual_recomputed": 2.1094237467877974e-14,
+            "target_value_db": 1.3764441750379937,
+            "k_geom_raw_metric": 1.3764441750379937,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r1_rect-3-kg",
+            "run_id": "femm-init-r1_rect-3",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r1_rect-3",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r1_rect-3\\init-r1_rect-3.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5453689306716534,
+            "kcl_via_residual_recomputed": 4.807265696626928e-14,
+            "target_value_db": 1.5453689306716534,
+            "k_geom_raw_metric": 1.5453689306716534,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r1_rect-4-kg",
+            "run_id": "femm-init-r1_rect-4",
+            "split": "VAL",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r1_rect-4",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r1_rect-4\\init-r1_rect-4.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.3392095566782136,
+            "kcl_via_residual_recomputed": 4.796163466380676e-14,
+            "target_value_db": 1.3392095566782136,
+            "k_geom_raw_metric": 1.3392095566782136,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r2_rect-1-kg",
+            "run_id": "femm-init-r2_rect-1",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_rect-1",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_rect-1\\init-r2_rect-1.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.231972993351171,
+            "kcl_via_residual_recomputed": 2.55351295663786e-14,
+            "target_value_db": 1.231972993351171,
+            "k_geom_raw_metric": 1.231972993351171,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r2_rect-2-kg",
+            "run_id": "femm-init-r2_rect-2",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_rect-2",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_rect-2\\init-r2_rect-2.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.4140792747368287,
+            "kcl_via_residual_recomputed": 1.8762769116165146e-14,
+            "target_value_db": 1.4140792747368287,
+            "k_geom_raw_metric": 1.4140792747368287,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r2_rect-3-kg",
+            "run_id": "femm-init-r2_rect-3",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_rect-3",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_rect-3\\init-r2_rect-3.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.538943177145435,
+            "kcl_via_residual_recomputed": 1.3322676295501878e-14,
+            "target_value_db": 1.538943177145435,
+            "k_geom_raw_metric": 1.538943177145435,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r2_rect-4-kg",
+            "run_id": "femm-init-r2_rect-4",
+            "split": "VAL",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_rect-4",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_rect-4\\init-r2_rect-4.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.3848724616366013,
+            "kcl_via_residual_recomputed": 2.964295475749168e-14,
+            "target_value_db": 1.3848724616366013,
+            "k_geom_raw_metric": 1.3848724616366013,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r2_staggered-1-kg",
+            "run_id": "femm-init-r2_staggered-1",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_staggered-1",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_staggered-1\\init-r2_staggered-1.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.3145656672524935,
+            "kcl_via_residual_recomputed": 7.593925488436071e-14,
+            "target_value_db": 1.3145656672524935,
+            "k_geom_raw_metric": 1.3145656672524935,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r2_staggered-2-kg",
+            "run_id": "femm-init-r2_staggered-2",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_staggered-2",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_staggered-2\\init-r2_staggered-2.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5113336361028045,
+            "kcl_via_residual_recomputed": 5.5067062021407764e-14,
+            "target_value_db": 1.5113336361028045,
+            "k_geom_raw_metric": 1.5113336361028045,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r2_staggered-3-kg",
+            "run_id": "femm-init-r2_staggered-3",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_staggered-3",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_staggered-3\\init-r2_staggered-3.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.6452086051312789,
+            "kcl_via_residual_recomputed": 4.18554080283684e-14,
+            "target_value_db": 1.6452086051312789,
+            "k_geom_raw_metric": 1.6452086051312789,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r2_staggered-4-kg",
+            "run_id": "femm-init-r2_staggered-4",
+            "split": "VAL",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_staggered-4",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r2_staggered-4\\init-r2_staggered-4.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.4611341652517604,
+            "kcl_via_residual_recomputed": 1.354472090042691e-14,
+            "target_value_db": 1.4611341652517604,
+            "k_geom_raw_metric": 1.4611341652517604,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r3_rect-1-kg",
+            "run_id": "femm-init-r3_rect-1",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r3_rect-1",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r3_rect-1\\init-r3_rect-1.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.245124193822356,
+            "kcl_via_residual_recomputed": 2.3314683517128287e-14,
+            "target_value_db": 1.245124193822356,
+            "k_geom_raw_metric": 1.245124193822356,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r3_rect-2-kg",
+            "run_id": "femm-init-r3_rect-2",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r3_rect-2",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r3_rect-2\\init-r3_rect-2.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.3967994863745852,
+            "kcl_via_residual_recomputed": 1.1546319456101628e-14,
+            "target_value_db": 1.3967994863745852,
+            "k_geom_raw_metric": 1.3967994863745852,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r3_rect-3-kg",
+            "run_id": "femm-init-r3_rect-3",
+            "split": "FIT",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r3_rect-3",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r3_rect-3\\init-r3_rect-3.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.488374201335475,
+            "kcl_via_residual_recomputed": 1.7985612998927536e-14,
+            "target_value_db": 1.488374201335475,
+            "k_geom_raw_metric": 1.488374201335475,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-init-r3_rect-4-kg",
+            "run_id": "femm-init-r3_rect-4",
+            "split": "VAL",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r3_rect-4",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\init-r3_rect-4\\init-r3_rect-4.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.379661194070046,
+            "kcl_via_residual_recomputed": 4.440892098500626e-15,
+            "target_value_db": 1.379661194070046,
+            "k_geom_raw_metric": 1.379661194070046,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-layout20-r4c5-rect-p1.0-kg",
+            "run_id": "femm-layout20-r4c5-rect-p1.0",
+            "split": "LAYOUT_SCAN",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-rect-p1.0",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-rect-p1.0\\layout20-r4c5-rect-p1.0.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5653572819484656,
+            "kcl_via_residual_recomputed": 3.397282455352979e-14,
+            "target_value_db": 1.5653572819484656,
+            "k_geom_raw_metric": 1.5653572819484656,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-layout20-r4c5-rect-p1.2-kg",
+            "run_id": "femm-layout20-r4c5-rect-p1.2",
+            "split": "LAYOUT_SCAN",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-rect-p1.2",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-rect-p1.2\\layout20-r4c5-rect-p1.2.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5975244468672873,
+            "kcl_via_residual_recomputed": 1.2212453270876722e-14,
+            "target_value_db": 1.5975244468672873,
+            "k_geom_raw_metric": 1.5975244468672873,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-layout20-r4c5-rect-p1.4-kg",
+            "run_id": "femm-layout20-r4c5-rect-p1.4",
+            "split": "LAYOUT_SCAN",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-rect-p1.4",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-rect-p1.4\\layout20-r4c5-rect-p1.4.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.624047345685051,
+            "kcl_via_residual_recomputed": 4.440892098500626e-16,
+            "target_value_db": 1.624047345685051,
+            "k_geom_raw_metric": 1.624047345685051,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-layout20-r4c5-staggered-p1.0-kg",
+            "run_id": "femm-layout20-r4c5-staggered-p1.0",
+            "split": "LAYOUT_SCAN",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-staggered-p1.0",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-staggered-p1.0\\layout20-r4c5-staggered-p1.0.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.6812306324820994,
+            "kcl_via_residual_recomputed": 3.108624468950438e-14,
+            "target_value_db": 1.6812306324820994,
+            "k_geom_raw_metric": 1.6812306324820994,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-layout20-r4c5-staggered-p1.2-kg",
+            "run_id": "femm-layout20-r4c5-staggered-p1.2",
+            "split": "LAYOUT_SCAN",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-staggered-p1.2",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-staggered-p1.2\\layout20-r4c5-staggered-p1.2.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.7298178008765586,
+            "kcl_via_residual_recomputed": 6.439293542825908e-15,
+            "target_value_db": 1.7298178008765586,
+            "k_geom_raw_metric": 1.7298178008765586,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-layout20-r4c5-staggered-p1.4-kg",
+            "run_id": "femm-layout20-r4c5-staggered-p1.4",
+            "split": "LAYOUT_SCAN",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-staggered-p1.4",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r4c5-staggered-p1.4\\layout20-r4c5-staggered-p1.4.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.772686209123212,
+            "kcl_via_residual_recomputed": 1.3322676295501878e-15,
+            "target_value_db": 1.772686209123212,
+            "k_geom_raw_metric": 1.772686209123212,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-layout20-r5c4-rect-p1.0-kg",
+            "run_id": "femm-layout20-r5c4-rect-p1.0",
+            "split": "LAYOUT_SCAN",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-rect-p1.0",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-rect-p1.0\\layout20-r5c4-rect-p1.0.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.4628091297458368,
+            "kcl_via_residual_recomputed": 4.1744385725905886e-14,
+            "target_value_db": 1.4628091297458368,
+            "k_geom_raw_metric": 1.4628091297458368,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-layout20-r5c4-rect-p1.2-kg",
+            "run_id": "femm-layout20-r5c4-rect-p1.2",
+            "split": "LAYOUT_SCAN",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-rect-p1.2",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-rect-p1.2\\layout20-r5c4-rect-p1.2.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.4837000488196053,
+            "kcl_via_residual_recomputed": 1.4765966227514582e-14,
+            "target_value_db": 1.4837000488196053,
+            "k_geom_raw_metric": 1.4837000488196053,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-layout20-r5c4-rect-p1.4-kg",
+            "run_id": "femm-layout20-r5c4-rect-p1.4",
+            "split": "LAYOUT_SCAN",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-rect-p1.4",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-rect-p1.4\\layout20-r5c4-rect-p1.4.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.497250256964729,
+            "kcl_via_residual_recomputed": 2.5979218776228663e-14,
+            "target_value_db": 1.497250256964729,
+            "k_geom_raw_metric": 1.497250256964729,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-layout20-r5c4-staggered-p1.0-kg",
+            "run_id": "femm-layout20-r5c4-staggered-p1.0",
+            "split": "LAYOUT_SCAN",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-staggered-p1.0",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-staggered-p1.0\\layout20-r5c4-staggered-p1.0.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5841739875488832,
+            "kcl_via_residual_recomputed": 3.3306690738754696e-15,
+            "target_value_db": 1.5841739875488832,
+            "k_geom_raw_metric": 1.5841739875488832,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-layout20-r5c4-staggered-p1.2-kg",
+            "run_id": "femm-layout20-r5c4-staggered-p1.2",
+            "split": "LAYOUT_SCAN",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-staggered-p1.2",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-staggered-p1.2\\layout20-r5c4-staggered-p1.2.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.6079551701387365,
+            "kcl_via_residual_recomputed": 3.042011087472929e-14,
+            "target_value_db": 1.6079551701387365,
+            "k_geom_raw_metric": 1.6079551701387365,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-layout20-r5c4-staggered-p1.4-kg",
+            "run_id": "femm-layout20-r5c4-staggered-p1.4",
+            "split": "LAYOUT_SCAN",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-staggered-p1.4",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\layout20-r5c4-staggered-p1.4\\layout20-r5c4-staggered-p1.4.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.614672833067834,
+            "kcl_via_residual_recomputed": 3.1086244689504383e-15,
+            "target_value_db": 1.614672833067834,
+            "k_geom_raw_metric": 1.614672833067834,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-test-r3_staggered-1-kg",
+            "run_id": "femm-test-r3_staggered-1",
+            "split": "TEST",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\test-r3_staggered-1",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\test-r3_staggered-1\\test-r3_staggered-1.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.329882567262573,
+            "kcl_via_residual_recomputed": 1.8762769116165146e-14,
+            "target_value_db": 1.329882567262573,
+            "k_geom_raw_metric": 1.329882567262573,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-test-r3_staggered-2-kg",
+            "run_id": "femm-test-r3_staggered-2",
+            "split": "TEST",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\test-r3_staggered-2",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\test-r3_staggered-2\\test-r3_staggered-2.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.4917909080221772,
+            "kcl_via_residual_recomputed": 4.75175454539567e-14,
+            "target_value_db": 1.4917909080221772,
+            "k_geom_raw_metric": 1.4917909080221772,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-test-r3_staggered-3-kg",
+            "run_id": "femm-test-r3_staggered-3",
+            "split": "TEST",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\test-r3_staggered-3",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\test-r3_staggered-3\\test-r3_staggered-3.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5898487223103683,
+            "kcl_via_residual_recomputed": 2.398081733190338e-14,
+            "target_value_db": 1.5898487223103683,
+            "k_geom_raw_metric": 1.5898487223103683,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-test-r3_staggered-4-kg",
+            "run_id": "femm-test-r3_staggered-4",
+            "split": "TEST",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\test-r3_staggered-4",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_initial\\test-r3_staggered-4\\test-r3_staggered-4.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.4549461226607756,
+            "kcl_via_residual_recomputed": 2.3092638912203256e-14,
+            "target_value_db": 1.4549461226607756,
+            "k_geom_raw_metric": 1.4549461226607756,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-verify-r3_staggered-1-kg",
+            "run_id": "femm-verify-r3_staggered-1",
+            "split": "VERIFY",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-1",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-1\\verify-r3_staggered-1.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.3580983679498766,
+            "kcl_via_residual_recomputed": 2.55351295663786e-15,
+            "target_value_db": 1.3580983679498766,
+            "k_geom_raw_metric": 1.3580983679498766,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-verify-r3_staggered-2-kg",
+            "run_id": "femm-verify-r3_staggered-2",
+            "split": "VERIFY",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-2",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-2\\verify-r3_staggered-2.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5241555458147635,
+            "kcl_via_residual_recomputed": 2.986499936241671e-14,
+            "target_value_db": 1.5241555458147635,
+            "k_geom_raw_metric": 1.5241555458147635,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-verify-r3_staggered-3-kg",
+            "run_id": "femm-verify-r3_staggered-3",
+            "split": "VERIFY",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-3",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-3\\verify-r3_staggered-3.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.6243004582325113,
+            "kcl_via_residual_recomputed": 3.197442310920451e-14,
+            "target_value_db": 1.6243004582325113,
+            "k_geom_raw_metric": 1.6243004582325113,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-verify-r3_staggered-4-kg",
+            "run_id": "femm-verify-r3_staggered-4",
+            "split": "VERIFY",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-4",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-4\\verify-r3_staggered-4.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5657836893326562,
+            "kcl_via_residual_recomputed": 1.5210055437364645e-14,
+            "target_value_db": 1.5657836893326562,
+            "k_geom_raw_metric": 1.5657836893326562,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-verify-r3_staggered-5-kg",
+            "run_id": "femm-verify-r3_staggered-5",
+            "split": "VERIFY",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-5",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify\\verify-r3_staggered-5\\verify-r3_staggered-5.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.346458300802767,
+            "kcl_via_residual_recomputed": 4.529709940470639e-14,
+            "target_value_db": 1.346458300802767,
+            "k_geom_raw_metric": 1.346458300802767,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-verify2-r3_staggered-1-kg",
+            "run_id": "femm-verify2-r3_staggered-1",
+            "split": "VERIFY2",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-1",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-1\\verify2-r3_staggered-1.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.3126998421595741,
+            "kcl_via_residual_recomputed": 7.771561172376096e-15,
+            "target_value_db": 1.3126998421595741,
+            "k_geom_raw_metric": 1.3126998421595741,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-verify2-r3_staggered-2-kg",
+            "run_id": "femm-verify2-r3_staggered-2",
+            "split": "VERIFY2",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-2",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-2\\verify2-r3_staggered-2.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.6083544098242242,
+            "kcl_via_residual_recomputed": 1.3766765505351941e-14,
+            "target_value_db": 1.6083544098242242,
+            "k_geom_raw_metric": 1.6083544098242242,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-verify2-r3_staggered-3-kg",
+            "run_id": "femm-verify2-r3_staggered-3",
+            "split": "VERIFY2",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-3",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-3\\verify2-r3_staggered-3.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.4695019325841576,
+            "kcl_via_residual_recomputed": 2.55351295663786e-15,
+            "target_value_db": 1.4695019325841576,
+            "k_geom_raw_metric": 1.4695019325841576,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-verify2-r3_staggered-4-kg",
+            "run_id": "femm-verify2-r3_staggered-4",
+            "split": "VERIFY2",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-4",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-4\\verify2-r3_staggered-4.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5090260579678374,
+            "kcl_via_residual_recomputed": 7.527312106958561e-14,
+            "target_value_db": 1.5090260579678374,
+            "k_geom_raw_metric": 1.5090260579678374,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          },
+          {
+            "sample_id": "sample-verify2-r3_staggered-5-kg",
+            "run_id": "femm-verify2-r3_staggered-5",
+            "split": "VERIFY2",
+            "verified": true,
+            "raw_json_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-5",
+            "raw_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_verify2\\verify2-r3_staggered-5\\verify2-r3_staggered-5.json",
+            "raw_status": "PASSED",
+            "k_geom_recomputed": 1.5504046083755978,
+            "kcl_via_residual_recomputed": 9.2148511043888e-15,
+            "target_value_db": 1.5504046083755978,
+            "k_geom_raw_metric": 1.5504046083755978,
+            "target_abs_diff": 0.0,
+            "artifacts_hashed": 2
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "model_release_evaluation",
+      "title": "RELEASED_RESEARCH models: status, TEST/VERIFY2 domain coverage and metric recomputation",
+      "required": true,
+      "status": "VERIFIED",
+      "evidence": "released_models=1; statuses={'via-coupon-kgeom-dc:v003': 'VERIFIED'}; via-coupon-kgeom-dc:v003 TEST: coverage=1.0; via-coupon-kgeom-dc:v003 VERIFY2: coverage=1.0",
+      "observed": {
+        "model_count": 3,
+        "model_statuses": {
+          "CANDIDATE": 2,
+          "RELEASED_RESEARCH": 1
+        },
+        "released_model_count": 1,
+        "checked_models": [
+          {
+            "model": "via-coupon-kgeom-dc:v003",
+            "model_id": "via-coupon-kgeom-dc",
+            "version": "v003",
+            "status": "VERIFIED",
+            "target_name": "geometry_factor_total",
+            "model_type": "gpr",
+            "artifact_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\models\\via-coupon-kgeom-dc\\v003",
+            "splits": {
+              "TEST": {
+                "split": "TEST",
+                "file": "evaluation.json",
+                "present": true,
+                "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\models\\via-coupon-kgeom-dc\\v003\\evaluation.json",
+                "prediction_count": 4,
+                "metrics_recomputed": {
+                  "n": 4,
+                  "mae": 0.003241418849729949,
+                  "rmse": 0.0035265866504861224,
+                  "r2": 0.99856438801468,
+                  "mape_pct": 0.22763257186782243,
+                  "max_abs_error": 0.004867911890694465,
+                  "max_abs_rel_error_pct": 0.3660407325072742,
+                  "mean_error_bias": 0.003241418849729949
+                },
+                "metrics_match": true,
+                "metrics_mismatches": [],
+                "max_metric_abs_diff": 0.0,
+                "prediction_sample_ids": [
+                  "sample-test-r3_staggered-1-kg",
+                  "sample-test-r3_staggered-2-kg",
+                  "sample-test-r3_staggered-3-kg",
+                  "sample-test-r3_staggered-4-kg"
+                ],
+                "prediction_db_sample_errors": [],
+                "db_split_sample_ids": [
+                  "sample-test-r3_staggered-1-kg",
+                  "sample-test-r3_staggered-2-kg",
+                  "sample-test-r3_staggered-3-kg",
+                  "sample-test-r3_staggered-4-kg"
+                ],
+                "domain_coverage_from_in_domain": 1.0,
+                "domain_recomputed": {
+                  "n": 4,
+                  "sample_ids": [
+                    "sample-test-r3_staggered-1-kg",
+                    "sample-test-r3_staggered-2-kg",
+                    "sample-test-r3_staggered-3-kg",
+                    "sample-test-r3_staggered-4-kg"
+                  ],
+                  "feature_in_domain": [
+                    true,
+                    true,
+                    true,
+                    true
+                  ],
+                  "feature_outside_z": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "feature_outside_features": [
+                    [],
+                    [],
+                    [],
+                    []
+                  ],
+                  "raw_param_in_domain": [
+                    true,
+                    true,
+                    true,
+                    true
+                  ],
+                  "raw_param_outside": [
+                    [],
+                    [],
+                    [],
+                    []
+                  ],
+                  "combined_in_domain": [
+                    true,
+                    true,
+                    true,
+                    true
+                  ],
+                  "domain_coverage": 1.0,
+                  "out_of_domain_sample_ids": []
+                }
+              },
+              "VERIFY2": {
+                "split": "VERIFY2",
+                "file": "evaluation_verify2.json",
+                "present": true,
+                "path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\models\\via-coupon-kgeom-dc\\v003\\evaluation_verify2.json",
+                "prediction_count": 5,
+                "metrics_recomputed": {
+                  "n": 5,
+                  "mae": 0.009009044457304327,
+                  "rmse": 0.01038206393431004,
+                  "r2": 0.989194041805209,
+                  "mape_pct": 0.5953622904900072,
+                  "max_abs_error": 0.017580347680560715,
+                  "max_abs_rel_error_pct": 1.0930642881429384,
+                  "mean_error_bias": -0.008022277347195229
+                },
+                "metrics_match": true,
+                "metrics_mismatches": [],
+                "max_metric_abs_diff": 0.0,
+                "prediction_sample_ids": [
+                  "sample-verify2-r3_staggered-1-kg",
+                  "sample-verify2-r3_staggered-2-kg",
+                  "sample-verify2-r3_staggered-3-kg",
+                  "sample-verify2-r3_staggered-4-kg",
+                  "sample-verify2-r3_staggered-5-kg"
+                ],
+                "prediction_db_sample_errors": [],
+                "db_split_sample_ids": [
+                  "sample-verify2-r3_staggered-1-kg",
+                  "sample-verify2-r3_staggered-2-kg",
+                  "sample-verify2-r3_staggered-3-kg",
+                  "sample-verify2-r3_staggered-4-kg",
+                  "sample-verify2-r3_staggered-5-kg"
+                ],
+                "domain_coverage_from_in_domain": 1.0,
+                "stored_domain_coverage": 1.0,
+                "stored_all_in_domain": true,
+                "stored_n_in_domain": 5,
+                "stored_n_out_of_domain": 0,
+                "domain_recomputed": {
+                  "n": 5,
+                  "sample_ids": [
+                    "sample-verify2-r3_staggered-1-kg",
+                    "sample-verify2-r3_staggered-2-kg",
+                    "sample-verify2-r3_staggered-3-kg",
+                    "sample-verify2-r3_staggered-4-kg",
+                    "sample-verify2-r3_staggered-5-kg"
+                  ],
+                  "feature_in_domain": [
+                    true,
+                    true,
+                    true,
+                    true,
+                    true
+                  ],
+                  "feature_outside_z": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "feature_outside_features": [
+                    [],
+                    [],
+                    [],
+                    [],
+                    []
+                  ],
+                  "raw_param_in_domain": [
+                    true,
+                    true,
+                    true,
+                    true,
+                    true
+                  ],
+                  "raw_param_outside": [
+                    [],
+                    [],
+                    [],
+                    [],
+                    []
+                  ],
+                  "combined_in_domain": [
+                    true,
+                    true,
+                    true,
+                    true,
+                    true
+                  ],
+                  "domain_coverage": 1.0,
+                  "out_of_domain_sample_ids": []
+                }
+              }
+            },
+            "metadata_path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\models\\via-coupon-kgeom-dc\\v003\\metadata.json",
+            "feature_domain_from_training": {
+              "feature_min": {
+                "inv_sqrt_n": 0.2886751345948129,
+                "log_n": 0.6931471805599453,
+                "staggered": 0.0,
+                "n_rows": 1.0,
+                "d_over_px": 0.2142857142857143,
+                "d_over_py": 0.25,
+                "px_over_py": 0.8333333333333334,
+                "inlet_over_width": 0.75
+              },
+              "feature_max": {
+                "inv_sqrt_n": 0.7071067811865475,
+                "log_n": 2.4849066497880004,
+                "staggered": 1.0,
+                "n_rows": 3.0,
+                "d_over_px": 0.3,
+                "d_over_py": 0.3,
+                "px_over_py": 1.2,
+                "inlet_over_width": 0.75
+              },
+              "feature_mean": {
+                "inv_sqrt_n": 0.43917638873364556,
+                "log_n": 1.6993832569651321,
+                "staggered": 0.28125,
+                "n_rows": 2.03125,
+                "d_over_px": 0.2578125,
+                "d_over_py": 0.2546875,
+                "px_over_py": 1.003125,
+                "inlet_over_width": 0.75
+              },
+              "feature_std": {
+                "inv_sqrt_n": 0.10543792076112575,
+                "log_n": 0.4569792362739311,
+                "staggered": 0.4496092053105675,
+                "n_rows": 0.6839396446324778,
+                "d_over_px": 0.031610642209434096,
+                "d_over_py": 0.01457402977045127,
+                "px_over_py": 0.1360043338259647,
+                "inlet_over_width": 0.0
+              }
+            },
+            "raw_param_domain": {
+              "n_rows": {
+                "min": 1.0,
+                "max": 3.0
+              },
+              "n_cols": {
+                "min": 2.0,
+                "max": 4.0
+              },
+              "pitch_x_mm": {
+                "min": 1.0,
+                "max": 1.4
+              },
+              "pitch_y_mm": {
+                "min": 1.0,
+                "max": 1.2
+              },
+              "finished_diameter_mm": {
+                "min": 0.3,
+                "max": 0.3
+              },
+              "plating_um": {
+                "min": 25.0,
+                "max": 25.0
+              },
+              "barrel_length_mm": {
+                "min": 1.6,
+                "max": 1.6
+              },
+              "inlet_length_mm": {
+                "min": 3.0,
+                "max": 3.0
+              },
+              "pad_width_mm": {
+                "min": 4.0,
+                "max": 4.0
+              },
+              "edge_margin_mm": {
+                "min": 1.2,
+                "max": 1.2
+              },
+              "copper_thickness_um": {
+                "min": 35.0,
+                "max": 35.0
+              },
+              "temp_c": {
+                "min": 20.0,
+                "max": 20.0
+              }
+            },
+            "raw_param_domain_source": "metadata",
+            "raw_param_abs_tol": 1e-09,
+            "problems": []
+          }
+        ],
+        "released_model_statuses": {
+          "via-coupon-kgeom-dc:v003": "VERIFIED"
+        }
+      },
+      "problems": []
+    },
+    {
+      "id": "delivery_manifest",
+      "title": "Delivery manifest file existence/SHA-256 and local report image references",
+      "required": true,
+      "status": "VERIFIED",
+      "evidence": "manifest=C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\DELIVERY_MANIFEST.json: checked=4680/4680, missing=0, sha256_mismatches=0, size_mismatches=0; report_local_images=29, missing_images=0",
+      "observed": {
+        "manifest_path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\DELIVERY_MANIFEST.json",
+        "manifest_exists": true,
+        "manifest_entry_count": 4680,
+        "manifest_checked": 4680,
+        "manifest_missing": [],
+        "manifest_mismatched": [],
+        "manifest_size_mismatched": [],
+        "report_images": [
+          {
+            "report": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\V0_1_RUN_REPORT.md",
+            "exists": true,
+            "refs": [
+              {
+                "ref": "benchmark-001/via_scan_loss_vs_diameter.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\benchmark-001\\via_scan_loss_vs_diameter.png",
+                "exists": true
+              },
+              {
+                "ref": "benchmark-001/pareto_via.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\benchmark-001\\pareto_via.png",
+                "exists": true
+              },
+              {
+                "ref": "benchmark-001/copper_exit_variants.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\benchmark-001\\copper_exit_variants.png",
+                "exists": true
+              },
+              {
+                "ref": "data_factory/femm_layout_n20/n20_layout_scan.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\femm_layout_n20\\n20_layout_scan.png",
+                "exists": true
+              },
+              {
+                "ref": "benchmark-001/dowell_fr_scan.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\benchmark-001\\dowell_fr_scan.png",
+                "exists": true
+              },
+              {
+                "ref": "data_factory/figures/model_v003_parity.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\figures\\model_v003_parity.png",
+                "exists": true
+              },
+              {
+                "ref": "data_factory/figures/femm_kgeom_dataset.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\figures\\femm_kgeom_dataset.png",
+                "exists": true
+              },
+              {
+                "ref": "data_factory/figures/active_learning_round.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\data_factory\\figures\\active_learning_round.png",
+                "exists": true
+              }
+            ]
+          },
+          {
+            "report": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-20261229-01a2c024\\report\\研究简报.md",
+            "exists": true,
+            "refs": [
+              {
+                "ref": "path_bare_1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-20261229-01a2c024\\report\\path_bare_1.png",
+                "exists": true
+              },
+              {
+                "ref": "path_bare_2.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-20261229-01a2c024\\report\\path_bare_2.png",
+                "exists": true
+              },
+              {
+                "ref": "path_landed_1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-20261229-01a2c024\\report\\path_landed_1.png",
+                "exists": true
+              },
+              {
+                "ref": "path_landed_2.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-20261229-01a2c024\\report\\path_landed_2.png",
+                "exists": true
+              },
+              {
+                "ref": "bare_100000_fine_1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-20261229-01a2c024\\report\\bare_100000_fine_1.png",
+                "exists": true
+              },
+              {
+                "ref": "landed_100000_fine_1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-20261229-01a2c024\\report\\landed_100000_fine_1.png",
+                "exists": true
+              },
+              {
+                "ref": "plecs_1798527798-a9087ff1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-20261229-01a2c024\\report\\plecs_1798527798-a9087ff1.png",
+                "exists": true
+              },
+              {
+                "ref": "../foil/comparison.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-20261229-01a2c024\\foil\\comparison.png",
+                "exists": true
+              },
+              {
+                "ref": "winding_1798533834-7f14991b.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-20261229-01a2c024\\report\\winding_1798533834-7f14991b.png",
+                "exists": true
+              },
+              {
+                "ref": "winding_1798533962-749c71bb.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-20261229-01a2c024\\report\\winding_1798533962-749c71bb.png",
+                "exists": true
+              }
+            ]
+          },
+          {
+            "report": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-BAND-400-01a2c024\\report\\研究简报.md",
+            "exists": true,
+            "refs": [
+              {
+                "ref": "path_landed_1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-BAND-400-01a2c024\\report\\path_landed_1.png",
+                "exists": true
+              },
+              {
+                "ref": "path_landed_2.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-BAND-400-01a2c024\\report\\path_landed_2.png",
+                "exists": true
+              },
+              {
+                "ref": "landed_400000_coarse_1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-BAND-400-01a2c024\\report\\landed_400000_coarse_1.png",
+                "exists": true
+              },
+              {
+                "ref": "landed_400000_fine_1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-BAND-400-01a2c024\\report\\landed_400000_fine_1.png",
+                "exists": true
+              },
+              {
+                "ref": "checks_1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-BAND-400-01a2c024\\report\\checks_1.png",
+                "exists": true
+              },
+              {
+                "ref": "rim_400000_mid_1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-BAND-400-01a2c024\\report\\rim_400000_mid_1.png",
+                "exists": true
+              },
+              {
+                "ref": "rim_400000_upper_1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-BAND-400-01a2c024\\report\\rim_400000_upper_1.png",
+                "exists": true
+              },
+              {
+                "ref": "rim_400000_lower_1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-BAND-400-01a2c024\\report\\rim_400000_lower_1.png",
+                "exists": true
+              }
+            ]
+          },
+          {
+            "report": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-BAND-400-01a2c024\\validation\\验收与交付.md",
+            "exists": true,
+            "refs": [
+              {
+                "ref": "../report/landed_400000_fine_1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-BAND-400-01a2c024\\report\\landed_400000_fine_1.png",
+                "exists": true
+              },
+              {
+                "ref": "../report/checks_1.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-BAND-400-01a2c024\\report\\checks_1.png",
+                "exists": true
+              },
+              {
+                "ref": "origins.png",
+                "external": false,
+                "resolved": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\experiments\\PM020-BAND-400-01a2c024\\validation\\origins.png",
+                "exists": true
+              }
+            ]
+          }
+        ],
+        "missing_report_images": [],
+        "missing_reports": [],
+        "manifest_generated_at": "2026-12-29T17:05:13.574249+00:00",
+        "manifest_version": "0.2.0"
+      },
+      "problems": []
+    },
+    {
+      "id": "kicad_drc_consistency",
+      "title": "KiCad DRC JSON drc_clean and counts vs actual violations/unconnected lengths",
+      "required": true,
+      "status": "VERIFIED",
+      "evidence": "raw DRC: violations=0, unconnected=0, expected drc_clean=True; capability report: drc_clean=True, violation_count=0, unconnected_count=0",
+      "observed": {
+        "capability_report_path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\capability\\capability_report.json",
+        "drc_json_path": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\capability\\kicad_via_coupon_drc.json",
+        "capability_report_exists": true,
+        "drc_json_exists": true,
+        "violations_count": 0,
+        "unconnected_items_count": 0,
+        "expected_drc_clean_from_raw_lists": true,
+        "capability_drc_clean": true,
+        "capability_drc_summary": {
+          "drc_clean": true,
+          "violation_count": 0,
+          "unconnected_count": 0,
+          "report_exists": true,
+          "other_report_items_count": 0
+        }
+      },
+      "problems": []
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "PM020-BAND-400-01a2c024",
+  "objective": "固定全局网格和铜体几何，在两孔上下转角的窄环带上比较两档网格，复核 400 kHz 采样峰值、铜损与均流。",
+  "model_version": "terminal-rim-1.0",
+  "units": "SI",
+  "output": "artifacts/experiments/PM020-BAND-400-01a2c024",
+  "solver": {
+    "aedt": "2026.1",
+    "pyaedt": "1.9.0",
+    "plecs": "4.7",
+    "femm": "4.2",
+    "cores": 2
+  },
+  "material": {
+    "sigma_s_m": 58000000,
+    "temperature_c": 20,
+    "mu_r": 1
+  },
+  "geometry": {
+    "length_m": 0.012,
+    "width_m": 0.003,
+    "foil_m": 0.000035,
+    "drill_m": 0.0003,
+    "plating_m": 0.000025,
+    "height_m": 0.0016,
+    "pad_m": 0.0008,
+    "antipad_m": 0.0007
+  },
+  "ports": [
+    "top_xmin_in",
+    "bottom_xmin_out"
+  ],
+  "current_peak_a": 1,
+  "frequencies_hz": [
+    400000
+  ],
+  "layouts": {
+    "axial": [
+      [
+        0.0055,
+        0
+      ],
+      [
+        0.0065,
+        0
+      ]
+    ],
+    "transverse": [
+      [
+        0.006,
+        -0.0005
+      ],
+      [
+        0.006,
+        0.0005
+      ]
+    ]
+  },
+  "mesh_m": {
+    "coarse": 0.000016,
+    "fine": 0.00001
+  },
+  "limits": {
+    "energy_pct": 1,
+    "kcl_fraction": 0.02,
+    "via_sum_fraction": 0.05,
+    "power_fraction": 0.03,
+    "mesh_fraction": 0.05,
+    "repeat_fraction": 0.01,
+    "dc_anchor_fraction": 0.05,
+    "steady_fraction": 0.01,
+    "plecs_balance_fraction": 0.03
+  },
+  "budget": {
+    "max_passes": 12,
+    "case_s": 1150,
+    "campaign_s": 6600,
+    "retries": 1,
+    "min_free_gib": 5
+  },
+  "plecs": {
+    "cycles": 16,
+    "samples_per_cycle": 256,
+    "timeout_s": 150,
+    "drive_hz": 125000
+  },
+  "constraints": {
+    "min_land_m": 0.0001,
+    "min_clearance_m": 0.0001
+  },
+  "versions": {
+    "material": "Cu58-20",
+    "operating_point": "1Apeak-DC1A-v1",
+    "geometry": "bare-and-landed-v1"
+  },
+  "rim": {
+    "global_m": 0.0002,
+    "selection": "transition_bands",
+    "half_span_m": 0.00025,
+    "pitch_m": 0.0000025,
+    "offset_m": 0.000005,
+    "corner": "sharp",
+    "sampling_fraction": 0.05,
+    "band_width_m": 0.000024
+  }
+}

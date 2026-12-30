@@ -1,0 +1,27 @@
+id,name,status,codes,detail
+input_valid,input_valid,PASS,,core/winding/via/constraint inputs are finite and positive
+layer_stack_valid,layer_stack_valid,PASS,,"4 copper layer(s) sequence=SPPS names=['S1', 'P1', 'P2', 'S2']"
+turns_valid,turns_valid,PASS,,"turns per layer: S1=1, P1=2, P2=2, S2=1"
+copper_thickness_positive,copper_thickness_positive,PASS,,"copper thickness S1=140.0um, P1=140.0um, P2=140.0um, S2=140.0um"
+copper_width_positive,copper_width_positive,PASS,,"resolved track widths S1=5.176mm, P1=2.463mm, P2=2.463mm, S2=5.176mm"
+corner_radius_valid,corner_radius_valid,PASS,,rect shape: square inner window (corner radius not used)
+dielectric_positive,dielectric_positive,PASS,,interlayer dielectric 0.200 mm; stack thickness 1.160 mm
+polygon_self_intersection,polygon_self_intersection,PASS,,12 closed copper polygon(s) simple with positive area; no self-intersection
+winding_continuity,winding_continuity,PASS,,turn-to-turn continuity verified: 0 bridge polygon(s) overlap adjacent ring ends; rectangular SpiralSpec turn polygons share validated junction seams
+copper_width_min,copper_width_min,PASS,,"minimum copper width 0.500 mm >= research rule 0.150 mm (track widths [5.176, 2.463, 2.463, 5.176] mm)"
+copper_spacing,copper_spacing,PASS,,design turn spacing 0.250 mm >= research rule 0.150 mm; no separable non-adjacent turn pair to measure for this layer count (single-turn custom ring or 1-2 turn SpiralSpec; adjacent-turn spacing enforced by construction)
+copper_to_core_clearance,copper_to_core_clearance,PASS,,min copper-to-post clearance 0.550 mm (req 0.550 mm); min copper-to-core-window clearance 0.550 mm (req 0.550 mm); no copper-core interference
+interlayer_clearance,interlayer_clearance,PASS,,4 copper layers separated by 3 dielectric layer(s) of 0.200 mm; no z overlap; stack height 1.160 mm
+ports_valid,ports_valid,PASS,,8 ports (2 per layer) finite and inside board outline
+ports_connected,ports_connected,PASS,,every layer/post has inner+outer ports; outer terminals have connected lead-outs; single-turn inner terminals exit through the spiral opening; multi-turn inner terminals are pad/via landing ports (same-layer escape blocked by outer turns)
+lead_clearance,lead_clearance,PASS,,6 lead polygon(s) clear of unrelated-post copper and other leads; min unrelated clearance 4.926 mm >= turn spacing 0.250 mm
+via_config_valid,via_config_valid,PASS,,"24 via(s): finished 0.400 mm, pad 0.700 mm, antipad 0.900 mm, (-2.750,-15.975) mm, (-1.650,-15.975) mm, (-0.550,-15.975) mm, (0.550,-15.975) mm, (1.650,-15.975) mm, (2.750,-15.975) mm, (-2.750,-14.875) mm, (-1.650,-14.875) mm"
+via_array_spacing,via_array_spacing,PASS,,"via hole-to-hole, pad-to-pad and antipad webs meet research rules"
+via_board_bounds,via_board_bounds,PASS,,all vias and antipads inside board; board-edge clearance met
+via_to_copper_clearance,via_to_copper_clearance,PASS,,min via antipad-to-copper clearance 0.900 mm >= required 0.200 mm (V20-S1-P1-lead-inner)
+via_to_core_clearance,via_to_core_clearance,PASS,,min via antipad-to-core clearance 0.350 mm >= required 0.200 mm (V19)
+footprint_constraint,footprint_constraint,PASS,,board footprint 23.310 x 28.949 mm <= max_footprint_m=30.000 mm
+height_constraint,height_constraint,PASS,,PCB stack height 1.160 mm <= max_height_m=12.000 mm (core half-height not modelled; stack only)
+core_geometry_assumptions,core_geometry_assumptions,WARN,DEFAULT_ASSUMPTIONS_APPLIED|TEACHING_EXAMPLE_ASSUMPTION,"geometry derived with explicit defaults/teaching assumptions (core dimensions from Ae/Aw, track-width fit, lead/via defaults, etc.); see result.assumptions and result.warnings; NOT vendor datasheet geometry"
+hardware_not_released,hardware_not_released,PASS,,"Research/teaching geometry only; not a fabrication drawing, not DRC/insulation/thermal signed off; hardware NOT_RELEASED"
+export_files,export_files,PASS,,"exported 6 file(s): checks.csv, cross_section.svg, geometry.json, layers_top.svg, model.obj, preview.png"

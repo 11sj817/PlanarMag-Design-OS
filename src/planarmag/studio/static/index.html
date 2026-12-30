@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>PlanarMag Design OS · V1 科研工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="app-header" id="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">PM</div>
+      <div class="brand-text">
+        <h1>PlanarMag Design OS · V1 科研工作台</h1>
+        <p class="brand-sub">平面变压器自动化设计 · 本地离线单页应用 · 确定性设计 / 受控求解任务 / 研究报告</p>
+      </div>
+    </div>
+    <div class="header-status">
+      <span class="hardware-badge" id="hardware-badge" title="硬件未放行：所有结果仅用于研究，不构成制造、上电、绝缘或热签核">研究用途 · 硬件 NOT_RELEASED</span>
+      <span class="backend-badge" id="backend-status">后端连接中…</span>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <nav class="sidebar" id="sidebar" aria-label="功能导航">
+      <div class="sidebar-title">工作台导航</div>
+      <button type="button" class="nav-item active" data-panel="project"><span class="nav-glyph">项</span><span>项目/参数</span></button>
+      <button type="button" class="nav-item" data-panel="cores"><span class="nav-glyph">芯</span><span>磁芯库</span></button>
+      <button type="button" class="nav-item" data-panel="winding"><span class="nav-glyph">绕</span><span>绕组设计</span></button>
+      <button type="button" class="nav-item" data-panel="geometry"><span class="nav-glyph">板</span><span>PCB 几何与层叠</span></button>
+      <button type="button" class="nav-item" data-panel="vias"><span class="nav-glyph">孔</span><span>过孔设计</span></button>
+      <button type="button" class="nav-item" data-panel="terminations"><span class="nav-glyph">端</span><span>端接设计</span></button>
+      <button type="button" class="nav-item" data-panel="theory"><span class="nav-glyph">理</span><span>理论/损耗/热</span></button>
+      <button type="button" class="nav-item" data-panel="femm"><span class="nav-glyph">FE</span><span>FEMM</span></button>
+      <button type="button" class="nav-item" data-panel="maxwell"><span class="nav-glyph">MX</span><span>Maxwell</span></button>
+      <button type="button" class="nav-item" data-panel="plecs"><span class="nav-glyph">PL</span><span>PLECS</span></button>
+      <button type="button" class="nav-item" data-panel="optimize"><span class="nav-glyph">优</span><span>优化</span></button>
+      <button type="button" class="nav-item" data-panel="dataml"><span class="nav-glyph">数</span><span>数据库/ML</span></button>
+      <button type="button" class="nav-item" data-panel="literature"><span class="nav-glyph">文</span><span>文献/基准</span></button>
+      <button type="button" class="nav-item" data-panel="l4"><span class="nav-glyph">L4</span><span>L4 实验</span></button>
+      <button type="button" class="nav-item" data-panel="export"><span class="nav-glyph">出</span><span>报告/导出</span></button>
+      <button type="button" class="nav-item" data-panel="jobs"><span class="nav-glyph">任</span><span>任务日志</span></button>
+      <div class="sidebar-foot">
+        <span class="mini-badge">研究用途 · 硬件 NOT_RELEASED</span>
+      </div>
+    </nav>
+
+    <main class="content" id="main-content">
+      <div class="banner hidden" id="global-banner" role="status" aria-live="polite"></div>
+      <div id="active-design" class="design-strip hidden" aria-live="polite"></div>
+
+      <!-- 1. 项目/参数 -->
+      <section class="panel" id="panel-project" data-title="项目/参数" aria-labelledby="h-project">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-project">项目/参数</h2>
+            <p class="panel-desc">保存项目会记录版本差异。一键自动设计使用优化面板中的参数，筛选候选后提交 FEMM 交流复核并归档。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn" id="btn-reload-project">重新加载</button>
+            <button type="button" class="btn" id="btn-save-project">保存项目</button>
+            <button type="button" class="btn accent" id="btn-design-all">运行全部设计</button>
+            <button type="button" class="btn primary" id="btn-auto-design">一键自动设计 · FEMM</button>
+          </div>
+        </div>
+        <div class="inline-status">
+          <span id="project-source-state" class="muted">项目尚未加载</span>
+          <span id="project-save-state" class="muted"></span>
+        </div>
+        <details class="version-history" id="version-history">
+          <summary>设计版本与差异 <span class="muted" id="version-count"></span></summary>
+          <div class="toolbar">
+            <label class="field-inline">保存记录 <select id="version-select"></select></label>
+            <button type="button" class="btn small" id="btn-load-version" disabled>载入该版本</button>
+            <button type="button" class="btn small" id="btn-refresh-versions">刷新</button>
+          </div>
+          <div id="version-changes" aria-live="polite"></div>
+        </details>
+        <div class="quick-grid" id="quick-actions" aria-label="一键设计入口">
+          <button type="button" class="btn small" data-quick="theory">理论计算 →</button>
+          <button type="button" class="btn small" data-quick="winding">绕组设计 →</button>
+          <button type="button" class="btn small" data-quick="geometry">PCB 几何 →</button>
+          <button type="button" class="btn small" data-quick="vias">过孔设计 →</button>
+          <button type="button" class="btn small" data-quick="terminations">端接设计 →</button>
+          <button type="button" class="btn small" data-quick="losses">损耗分析 →</button>
+          <button type="button" class="btn small" data-quick="thermal">热分析 →</button>
+          <button type="button" class="btn small" id="btn-env-refresh">刷新环境检查 (/api/environment)</button>
+          <button type="button" class="btn small" id="btn-load-bootstrap">加载服务概况 (/api/bootstrap)</button>
+        </div>
+        <div id="project-form-fields" class="form-fields"></div>
+        <div id="project-env" class="result-area"></div>
+        <div id="result-project" class="result-area"></div>
+      </section>
+
+      <!-- 2. 磁芯库 -->
+      <section class="panel hidden" id="panel-cores" data-title="磁芯库" aria-labelledby="h-cores">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-cores">磁芯库</h2>
+            <p class="panel-desc">查询本地磁芯库（<code>GET /api/cores?q=&amp;material=</code>）。磁芯几何可能是教学假设（<code>TEACHING_EXAMPLE_ASSUMPTION</code>），材料损耗参数来自本地 Steinmetz 摘录，均需核对来源与适用范围。</p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="field-inline">关键字 <input type="search" id="cores-q" placeholder="如 E、PQ、3C95"></label>
+          <label class="field-inline">材料 <select id="cores-material"><option value="">全部材料</option></select></label>
+          <button type="button" class="btn primary" id="btn-cores">查询磁芯库</button>
+        </div>
+        <div id="result-cores" class="result-area"></div>
+      </section>
+
+      <!-- 3. 绕组设计 -->
+      <section class="panel hidden" id="panel-winding" data-title="绕组设计" aria-labelledby="h-winding">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-winding">绕组设计</h2>
+            <p class="panel-desc">调用 <code>POST /api/design/winding</code>：层序/匝比/连接/MMF/Dowell 检查。结果仅 L0/L1 离线分析，<code>UNVERIFIED</code>/<code>WARN</code> 如实显示。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn primary" id="btn-winding">运行绕组设计</button>
+          </div>
+        </div>
+        <div id="result-winding" class="result-area"></div>
+      </section>
+
+      <!-- 4. PCB 几何与层叠 -->
+      <section class="panel hidden" id="panel-geometry" data-title="PCB 几何与层叠" aria-labelledby="h-geometry">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-geometry">PCB 几何与层叠</h2>
+            <p class="panel-desc">调用 <code>POST /api/design/geometry</code> 生成参数化平面绕组几何，并读取 <code>/api/geometry/preview.svg</code>、<code>/api/geometry/preview.png</code> 预览。几何为研究/教学布局，<strong>不是制造图</strong>，不代表 DRC、绝缘或热签核。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn primary" id="btn-geometry">生成几何并导出</button>
+            <button type="button" class="btn" id="btn-geometry-preview">刷新服务端预览</button>
+          </div>
+        </div>
+        <div class="preview-grid" id="geometry-previews">
+          <div class="preview-placeholder muted">尚无几何预览：点击“生成几何并导出”或“刷新服务端预览”。</div>
+        </div>
+        <div id="result-geometry" class="result-area"></div>
+      </section>
+
+      <!-- 5. 过孔设计 -->
+      <section class="panel hidden" id="panel-vias" data-title="过孔设计" aria-labelledby="h-vias">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-vias">过孔设计</h2>
+            <p class="panel-desc">调用 <code>POST /api/design/vias</code>：候选过孔阵列、Pareto 前沿、直流/交流解析评估与制造复杂度。缺显式电流/均流依据时保持 <code>UNVERIFIED</code>，不虚构实测结果。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn primary" id="btn-vias">运行过孔设计</button>
+          </div>
+        </div>
+        <div id="result-vias" class="result-area"></div>
+      </section>
+
+      <!-- 6. 端接设计 -->
+      <section class="panel hidden" id="panel-terminations" data-title="端接设计" aria-labelledby="h-terminations">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-terminations">端接设计</h2>
+            <p class="panel-desc">调用 <code>POST /api/design/terminations</code>：副边/原边端接候选方案比较、检查与未验证项。端接几何缺省值为显式假设，需后续高精度复核。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn primary" id="btn-terminations">运行端接设计</button>
+          </div>
+        </div>
+        <div id="result-terminations" class="result-area"></div>
+      </section>
+
+      <!-- 7. 理论/损耗/热 -->
+      <section class="panel hidden" id="panel-theory" data-title="理论/损耗/热" aria-labelledby="h-theory">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-theory">理论/损耗/热</h2>
+            <p class="panel-desc">分别调用 <code>/api/design/theory</code>、<code>/api/design/losses</code>、<code>/api/design/thermal</code>。理论记录含数值/单位/状态；损耗为 L1 Dowell/Steinmetz 近似；热为集总热网络，缺边界时 <code>UNVERIFIED</code>，不伪造温度。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn primary" id="btn-theory">理论计算</button>
+            <button type="button" class="btn primary" id="btn-losses">损耗分析</button>
+            <button type="button" class="btn primary" id="btn-thermal">热分析</button>
+            <button type="button" class="btn accent" id="btn-theory-all">依次运行三项</button>
+          </div>
+        </div>
+        <div class="theory-block">
+          <h3>理论计算记录</h3>
+          <div id="result-theory" class="result-area"></div>
+        </div>
+        <div class="theory-block">
+          <h3>损耗分析</h3>
+          <div id="result-losses" class="result-area"></div>
+        </div>
+        <div class="theory-block">
+          <h3>热分析</h3>
+          <div id="result-thermal" class="result-area"></div>
+        </div>
+      </section>
+
+      <!-- 8. FEMM -->
+      <section class="panel hidden" id="panel-femm" data-title="FEMM" aria-labelledby="h-femm">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-femm">FEMM（2-D 自动化入口）</h2>
+            <p class="panel-desc">已有证据只读来自 <code>GET /api/existing</code>；通过 <code>POST /api/jobs</code>（<code>kind=femm_sweep</code>）提交计划或受控任务。状态 <code>SOLVED_UNVERIFIED</code> / <code>BLOCKED</code> / <code>UNVERIFIED</code> / <code>NOT_RELEASED</code> 按返回原样显示，不升级、不伪造。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn" id="btn-femm-refresh">刷新已有证据</button>
+            <button type="button" class="btn primary" id="btn-femm-submit">计划/提交 FEMM 任务</button>
+          </div>
+        </div>
+        <div class="governance-note">治理限制：默认仅计划/dry-run（<code>allow_live=false</code>）；真实 FEMM 求解需主控授权、资源锁与预算，2-D 结果不构成 3-D/热/制造证据。本页面不直接启动求解器。</div>
+        <div class="toolbar">
+          <label class="field-inline">模型 <select id="femm-model"><option value="winding">按生成绕组做交流截面</option><option value="sweep">过孔与铜箔扫描</option></select></label>
+          <label class="check-inline"><input type="checkbox" id="femm-allow-live"> 允许真实求解 allow_live（默认关闭）</label>
+        </div>
+        <div class="solver-grid">
+          <div>
+            <h3>已有 FEMM 真实证据（只读）</h3>
+            <div id="existing-femm" class="result-area"><div class="muted">正在读取 /api/existing …</div></div>
+          </div>
+          <div>
+            <h3>任务提交结果</h3>
+            <div id="result-femm" class="result-area"><div class="muted">尚未提交任务。</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Maxwell -->
+      <section class="panel hidden" id="panel-maxwell" data-title="Maxwell" aria-labelledby="h-maxwell">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-maxwell">Maxwell（3-D 建模规格与证据）</h2>
+            <p class="panel-desc">已有证据只读来自 <code>GET /api/existing</code>；<code>POST /api/jobs</code>（<code>kind=maxwell_case</code>）按阶段生成干跑 case spec 或受控任务。A–C 规格为 <code>PLANNED</code>，D–F 为 <code>DESIGN_ONLY</code>，缺材料卡/激励/内存门槛时 <code>BLOCKED</code> 如实显示。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn" id="btn-maxwell-refresh">刷新已有证据</button>
+            <button type="button" class="btn primary" id="btn-maxwell-submit">计划/提交 Maxwell 任务</button>
+          </div>
+        </div>
+        <div class="governance-note">治理限制：不触碰运行中的 AEDT 进程；真实求解需内存门槛、主控授权与预算。本页面只提交任务请求并显示后端返回状态，不伪造求解/收敛结果。</div>
+        <div class="toolbar">
+          <label class="field-inline">阶段 <select id="maxwell-stage"><option value="A">A · 双过孔+焊盘+反焊盘</option><option value="B" selected>B · 当前四层绕组</option><option value="C">C · 带磁芯+气隙</option><option value="D">D · 八层四柱（设计占位）</option><option value="E">E · 十六层四柱（设计占位）</option><option value="F">F · 磁集成（设计占位）</option></select></label>
+          <label class="check-inline"><input type="checkbox" id="maxwell-allow-live"> 允许真实求解 allow_live（默认关闭）</label>
+        </div>
+        <div class="solver-grid">
+          <div>
+            <h3>已有 Maxwell 真实证据（只读）</h3>
+            <div id="existing-maxwell" class="result-area"><div class="muted">正在读取 /api/existing …</div></div>
+          </div>
+          <div>
+            <h3>任务提交结果</h3>
+            <div id="result-maxwell" class="result-area"><div class="muted">尚未提交任务。</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. PLECS -->
+      <section class="panel hidden" id="panel-plecs" data-title="PLECS" aria-labelledby="h-plecs">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-plecs">PLECS（窗口化仿真任务）</h2>
+            <p class="panel-desc">已有证据只读来自 <code>GET /api/existing</code>；<code>POST /api/jobs</code>（<code>kind=plecs_window</code>）提交稳态窗口任务。历史结果为 <code>UNVERIFIED</code>/部分窗口，不代表稳态、收敛或损耗验证。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn" id="btn-plecs-refresh">刷新已有证据</button>
+            <button type="button" class="btn primary" id="btn-plecs-submit">计划/提交 PLECS 任务</button>
+          </div>
+        </div>
+        <div class="governance-note">治理限制：不修改 PLECS 模型/注册表，不结束用户 PLECS 进程；默认仅计划（<code>allow_live=false</code>）。真实 RPC 仿真需显式授权与资源锁，窗口波形需独立验证。</div>
+        <label class="check-inline"><input type="checkbox" id="plecs-allow-live"> 允许真实求解 allow_live（默认关闭；须主控授权）</label>
+        <div class="solver-grid">
+          <div>
+            <h3>已有 PLECS 证据（只读）</h3>
+            <div id="existing-plecs" class="result-area"><div class="muted">正在读取 /api/existing …</div></div>
+          </div>
+          <div>
+            <h3>任务提交结果</h3>
+            <div id="result-plecs" class="result-area"><div class="muted">尚未提交任务。</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. 优化 -->
+      <section class="panel hidden" id="panel-optimize" data-title="优化" aria-labelledby="h-optimize">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-optimize">优化（Pareto 筛选）</h2>
+            <p class="panel-desc">点击可行散点载入完整方案，重算几何、端接和损耗。将候选加入对比后，可继续搜索其他层序或工况。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn" id="btn-optimize">运行优化</button>
+            <button type="button" class="btn primary" id="btn-auto-optimize">一键自动设计 · FEMM</button>
+          </div>
+        </div>
+        <div class="high-fidelity-note">高精度复核提示：优化候选<strong>必须</strong>经 FEMM（2-D）、Maxwell（3-D）、PLECS 时域窗口与低能量实测复核后才能进入后续阶段；优化结果不构成硬件放行（硬件 <strong>NOT_RELEASED</strong>）。</div>
+        <div class="toolbar">
+          <label class="field-inline">算法 <select id="opt-algorithm">
+            <option value="nsga2">nsga2（多目标进化）</option>
+            <option value="peak_screen">端接峰值扫描（144 组，默认上限 20 A/mm²）</option>
+            <option value="sweep">sweep（网格扫描）</option>
+            <option value="enumerate">enumerate（枚举）</option>
+            <option value="bayes">bayes（贝叶斯）</option>
+            <option value="surrogate">surrogate（代理模型）</option>
+          </select></label>
+          <label class="field-inline">评估器 <select id="opt-evaluator">
+            <option value="studio">studio（几何与损耗）</option>
+            <option value="auto">auto（后端默认）</option>
+            <option value="fast_l0">fast_l0（解析初筛）</option>
+          </select></label>
+          <label class="field-inline">种群规模 <input type="number" id="opt-population" min="4" max="200" step="1" value="16"></label>
+          <label class="field-inline">迭代代数 <input type="number" id="opt-generations" min="1" max="100" step="1" value="6"></label>
+          <label class="field-inline">随机种子 <input type="number" id="opt-seed" step="1" value="20261230"></label>
+        </div>
+        <div id="auto-design-status" aria-live="polite"></div>
+        <div id="auto-design-result" class="result-area"></div>
+        <div id="pareto-chart" class="chart-area"><div class="muted">运行优化后在此查看 Pareto 前沿。</div></div>
+        <div id="pareto-detail" class="result-area"></div>
+        <div id="candidate-comparison" class="result-area"></div>
+        <div id="result-optimize" class="result-area"></div>
+      </section>
+
+      <!-- 12. 数据库/ML -->
+      <section class="panel hidden" id="panel-dataml" data-title="数据库/ML" aria-labelledby="h-dataml">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-dataml">数据库/ML</h2>
+            <p class="panel-desc">读取本地数据实验室与模型摘要（<code>GET /api/datasets</code>、<code>GET /api/models</code>），按契约调用 <code>POST /api/models/train</code>。训练按几何族分组、无泄漏；真实 L4 实验数为 0，模型仅为研究候选，不用于制造决策。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn" id="btn-datasets">刷新数据集</button>
+            <button type="button" class="btn" id="btn-models">刷新模型</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="field-inline">训练算法 <input type="text" id="train-algorithm" list="train-alg-list" value="gpr" placeholder="gpr"></label>
+          <datalist id="train-alg-list"><option value="gpr"></option><option value="random_forest"></option><option value="gradient_boosting"></option><option value="ridge"></option></datalist>
+          <label class="field-inline">数据集（可选） <input type="text" id="train-dataset" placeholder="默认由后端选择"></label>
+          <label class="check-inline"><input type="checkbox" id="train-quick" checked> quick 快速训练</label>
+          <button type="button" class="btn primary" id="btn-train">训练模型</button>
+        </div>
+        <div class="two-col">
+          <div>
+            <h3>数据集摘要（/api/datasets）</h3>
+            <div id="result-datasets" class="result-area"><div class="muted">正在加载 /api/datasets …</div></div>
+          </div>
+          <div>
+            <h3>模型摘要（/api/models）</h3>
+            <div id="result-models" class="result-area"><div class="muted">正在加载 /api/models …</div></div>
+          </div>
+        </div>
+        <h3>训练结果</h3>
+        <div id="result-train" class="result-area"><div class="muted">尚未训练。</div></div>
+      </section>
+
+      <!-- 13. 文献/基准 -->
+      <section class="panel hidden" id="panel-literature" data-title="文献/基准" aria-labelledby="h-literature">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-literature">文献/基准</h2>
+            <p class="panel-desc">本地只读文献目录与基准事实（<code>GET /api/literature?q=</code>、<code>GET /api/benchmarks</code>）。不联网、不访问 Zotero；curated 数据多为 <code>CURATED_NOT_REPRODUCED</code>，文献结论不是通用设计规则。</p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="field-inline">文献检索 <input type="search" id="lit-q" placeholder="如 via resistance、Shindo、Prakash、LLC"></label>
+          <button type="button" class="btn primary" id="btn-lit-search">检索文献</button>
+          <button type="button" class="btn" id="btn-benchmarks">刷新基准事实</button>
+        </div>
+        <h3>文献检索结果（/api/literature）</h3>
+        <div id="result-literature" class="result-area"><div class="muted">正在加载本地文献统计 …</div></div>
+        <h3>基准事实（/api/benchmarks）</h3>
+        <div id="result-benchmarks" class="result-area"><div class="muted">尚未加载基准。</div></div>
+      </section>
+
+      <!-- 14. L4 实验 -->
+      <section class="panel hidden" id="panel-l4" data-title="L4 实验" aria-labelledby="h-l4">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-l4">L4 实验</h2>
+            <p class="panel-desc">读取低能量测量模板摘要（<code>GET /api/l4/template</code>）并提交实验记录校验（<code>POST /api/l4/import</code>）。合成/演示记录永远不会成为真实 L4 数据；当前真实 L4 实验数为 0，低能量测量需正式审批与安全计划。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn" id="btn-l4-template">加载 L4 模板</button>
+          </div>
+        </div>
+        <div class="governance-note">安全边界：L4 涉及硬件测量；800 V+ 或高能量试验需正式工程评审与低能量测试计划。本页面仅做记录校验/导入，不执行任何测量或上电操作。</div>
+        <h3>模板摘要（/api/l4/template）</h3>
+        <div id="result-l4-template" class="result-area"><div class="muted">正在加载 /api/l4/template …</div></div>
+        <h3>记录导入/校验</h3>
+        <textarea id="l4-record" class="code-input" rows="9" spellcheck="false" placeholder='粘贴一条实验记录 JSON，例如：{"record_id": "L4-DEMO-001", "synthetic": true, "notes": "demo only"}'></textarea>
+        <div class="toolbar">
+          <button type="button" class="btn primary" id="btn-l4-import">校验并导入记录</button>
+        </div>
+        <div id="result-l4-import" class="result-area"><div class="muted">尚未提交记录。</div></div>
+      </section>
+
+      <!-- 15. 报告/导出 -->
+      <section class="panel hidden" id="panel-export" data-title="报告/导出" aria-labelledby="h-export">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-export">报告/导出</h2>
+            <p class="panel-desc">研究报告和 KiCad 均使用当前表单中的完整方案。导出前可在上方核对候选编号和几何哈希。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn primary" id="btn-export-report">生成研究报告</button>
+            <label class="field-inline">KiCad 研究板类型 <select id="kicad-mode"><option value="winding">完整绕组研究板</option><option value="coupon">过孔阵列试片</option></select></label>
+            <button type="button" class="btn accent" id="btn-export-kicad">导出 KiCad 研究板</button>
+          </div>
+        </div>
+        <div class="governance-note">覆盖范围以导出结果为准。DRC 用于检查布线规则和未连接项。Gerber 与钻孔发布包须经独立审核，硬件 <strong>NOT_RELEASED</strong>。</div>
+        <h3>研究报告导出结果（/api/export/report）</h3>
+        <div id="result-report" class="result-area"><div class="muted">尚未生成报告。</div></div>
+        <h3>KiCad 研究板导出结果（/api/export/kicad）</h3>
+        <div id="result-kicad" class="result-area"><div class="muted">尚未导出 KiCad 研究板。</div></div>
+      </section>
+
+      <!-- 16. 任务日志 -->
+      <section class="panel hidden" id="panel-jobs" data-title="任务日志" aria-labelledby="h-jobs">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-jobs">任务日志</h2>
+            <p class="panel-desc">列出 <code>GET /api/jobs</code>，轮询所选任务 <code>GET /api/jobs/{id}</code> 与 <code>/logs?after=</code>，支持暂停/恢复/取消（<code>/pause</code>、<code>/resume</code>、<code>/cancel</code>）。终态：SUCCEEDED / FAILED / CANCELLED；非终态：PENDING / RUNNING / PAUSED / BLOCKED。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn" id="btn-jobs-refresh">刷新任务列表</button>
+          </div>
+        </div>
+        <div class="jobs-layout">
+          <div class="jobs-list-col">
+            <h3>任务列表</h3>
+            <div id="jobs-list" class="result-area"><div class="muted">正在加载 /api/jobs …</div></div>
+          </div>
+          <div class="jobs-detail-col">
+            <h3>任务详情与控制</h3>
+            <div id="job-detail" class="result-area"><div class="muted">请选择一个任务。</div></div>
+            <div class="job-controls">
+              <button type="button" class="btn small" id="btn-job-pause">暂停</button>
+              <button type="button" class="btn small" id="btn-job-resume">恢复</button>
+              <button type="button" class="btn small danger" id="btn-job-cancel">取消</button>
+              <button type="button" class="btn small" id="btn-job-refresh">刷新所选</button>
+              <span id="job-control-msg" class="muted"></span>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" id="job-progress-bar"><span id="job-progress-fill"></span></div><span id="job-progress-text" class="muted">无活动任务</span></div>
+            <h3>日志</h3>
+            <pre id="job-logs" class="log-view" aria-live="off">（选择任务后显示日志）</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="app-footer">
+    <span>PlanarMag Design OS · V1 科研工作台</span>
+    <span>研究用途 · 硬件 NOT_RELEASED · 不构成制造、上电、绝缘或热签核 · 本地离线，无外部资源</span>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

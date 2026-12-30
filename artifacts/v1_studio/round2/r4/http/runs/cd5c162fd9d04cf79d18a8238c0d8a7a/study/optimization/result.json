@@ -1,0 +1,4535 @@
+{
+  "ok": true,
+  "status": "PARETO_READY_RESEARCH_ONLY",
+  "algorithm": "enumerate",
+  "algorithm_effective": "ENUMERATE_CARTESIAN_PRODUCT",
+  "optimizer_version": "1.0.0",
+  "seed": 20261230,
+  "elapsed_s": 0.3258,
+  "evaluations": 3,
+  "evaluations_cached": 0,
+  "evaluations_failed": 0,
+  "truncated": false,
+  "grid_size": 3,
+  "population": null,
+  "generations_requested": null,
+  "generations_completed": null,
+  "evaluator": {
+    "name": "STUDIO_MODULES_V1",
+    "version": "1.0.0",
+    "source": "planarmag.studio.{design_theory,winding_designer,via_designer,termination_designer,loss_analyzer,thermal_coupled} or inline L0_FAST_EVALUATOR_V1",
+    "forced_fast_l0": false,
+    "modules_available": {
+      "design_theory": true,
+      "winding_designer": true,
+      "via_designer": true,
+      "termination_designer": true,
+      "loss_analyzer": true,
+      "thermal_coupled": true
+    },
+    "module_import_errors": {},
+    "candidate_evaluator_counts": {
+      "STUDIO_MODULES_V1": 3
+    },
+    "fallback_candidates": 0,
+    "metric_source_counts": {
+      "core_physics:design_theory": 3,
+      "winding:winding_designer": 3,
+      "via:via_designer": 3,
+      "termination:routed leads and L0 DC rails; barrels separately accounted": 3,
+      "losses:loss_analyzer": 3,
+      "core_loss:N/A": 3,
+      "via_sharing:L0 resistive rail sensitivity, assumed feed geometry": 3,
+      "via_area:allocated pitch cells for 2 primary and 2 secondary banks": 3,
+      "copper_geometry:5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1": 3,
+      "thermal:N/A": 3
+    },
+    "notes": [
+      "优先调用 Studio 模块；缺失/异常时回退到与 design_theory/via_designer 公式一致的内联 L0 快速评估器并标注",
+      "L0_FAST_EVALUATOR 只做 L0 解析（B_pk/Lm/铜箔 J/Dowell 经典 F_R/过孔圆柱孔壁 R；磁芯损耗仅显式 Steinmetz；不含端接/热/DRC/绝缘）",
+      "所有评估器均为解析/经验快速模型，不是 FEM/电路/热求解器"
+    ]
+  },
+  "variables": [
+    {
+      "name": "core_scale",
+      "type": "discrete",
+      "unit": "1",
+      "description": "参数化磁芯几何相似缩放 s：Ae, Aw ∝ s^2；Le, MLT ∝ s；Ve ∝ s^3",
+      "default": 0.8,
+      "values": [
+        0.8
+      ]
+    },
+    {
+      "name": "primary_via_count",
+      "type": "integer",
+      "unit": "1",
+      "description": "原边每处换层并联孔数",
+      "default": 6,
+      "values": [
+        1,
+        5,
+        6
+      ]
+    },
+    {
+      "name": "secondary_termination",
+      "type": "categorical",
+      "unit": "1",
+      "description": "副边端接方案（termination_designer scheme id，如 C1/C2/C3/C3B）",
+      "default": "C2",
+      "values": [
+        "C2"
+      ]
+    },
+    {
+      "name": "via_count",
+      "type": "integer",
+      "unit": "1",
+      "description": "副边两端合计孔数",
+      "default": 24,
+      "values": [
+        24
+      ]
+    },
+    {
+      "name": "via_finished_diameter_m",
+      "type": "discrete",
+      "unit": "m",
+      "description": "过孔成品孔径",
+      "default": 0.0003,
+      "values": [
+        0.0003
+      ]
+    }
+  ],
+  "bounds": {
+    "core_scale": {
+      "type": "discrete",
+      "values": [
+        0.8
+      ],
+      "unit": "1"
+    },
+    "primary_via_count": {
+      "type": "integer",
+      "values": [
+        1,
+        5,
+        6
+      ],
+      "unit": "1"
+    },
+    "secondary_termination": {
+      "type": "categorical",
+      "values": [
+        "C2"
+      ],
+      "unit": "1"
+    },
+    "via_count": {
+      "type": "integer",
+      "values": [
+        24
+      ],
+      "unit": "1"
+    },
+    "via_finished_diameter_m": {
+      "type": "discrete",
+      "values": [
+        0.0003
+      ],
+      "unit": "m"
+    }
+  },
+  "fixed": {
+    "gap_m": {
+      "value": 0.0002,
+      "source": "project.core.gap_m (fixed)",
+      "reason": "未提供 target_lm_h 且 L0 Dowell 无经验证气隙边缘损耗模型，gap_m 不参与目标/硬约束，故保持项目基准值不参与搜索"
+    },
+    "layer_sequence": {
+      "value": "PSPS",
+      "source": "project.winding.layer_sequence (fixed)",
+      "reason": "L0 经典 Dowell 回退不区分层序；默认不将中性层序变量纳入搜索，可用 options.include_layer_sequence 或 options.variables 启用"
+    },
+    "via_type": {
+      "value": "plated_through_hole",
+      "source": "project.vias.type (fixed)",
+      "reason": "默认固定为项目过孔类型；可用 options.include_via_type 或 options.variables 启用盲/埋孔类型筛选"
+    }
+  },
+  "supported_variables": [
+    "core_scale",
+    "ae_m2",
+    "gap_m",
+    "primary_turns",
+    "secondary_turns",
+    "foil_thickness_m",
+    "foil_width_m",
+    "layer_sequence",
+    "layers",
+    "via_count",
+    "primary_via_count",
+    "via_pitch_m",
+    "feed_width_m",
+    "bank_orientation",
+    "feed_position",
+    "via_type",
+    "via_finished_diameter_m",
+    "secondary_termination"
+  ],
+  "objectives": [
+    {
+      "name": "conduction_loss_w",
+      "label": "铜导体损耗（可计算项：绕组铜损+过孔+端接；不含磁芯）",
+      "unit": "W",
+      "direction": "minimize",
+      "source": "loss_analyzer p_cu_w + via_designer loss + termination_designer p_dc",
+      "available": true,
+      "active": true,
+      "weight": 1.0,
+      "normalized_weight": 0.2,
+      "status": "ACTIVE",
+      "reason": null,
+      "quality": "L0_L1_ANALYTICAL",
+      "pareto_range": {
+        "min": 0.15045941049060313,
+        "max": 0.15047736695568592
+      }
+    },
+    {
+      "name": "via_peak_to_mean",
+      "label": "孔电流峰均比（直流导轨敏感度）",
+      "unit": "1",
+      "direction": "minimize",
+      "source": "design_state.via_screen L0",
+      "available": true,
+      "active": true,
+      "weight": 1.0,
+      "normalized_weight": 0.2,
+      "status": "ACTIVE",
+      "reason": null,
+      "quality": "L0_L1_ANALYTICAL",
+      "pareto_range": {
+        "min": 1.4482658497205556,
+        "max": 1.4482658497205556
+      }
+    },
+    {
+      "name": "via_effective_area_mm2",
+      "label": "过孔组有效占位面积（via_designer 模型）",
+      "unit": "mm^2",
+      "direction": "minimize",
+      "source": "via_designer candidate.effective_area_mm2",
+      "available": true,
+      "active": true,
+      "weight": 1.0,
+      "normalized_weight": 0.2,
+      "status": "ACTIVE",
+      "reason": null,
+      "quality": "L0_L1_ANALYTICAL",
+      "pareto_range": {
+        "min": 34.0,
+        "max": 36.0
+      }
+    },
+    {
+      "name": "volume_m3",
+      "label": "磁芯有效体积（参数化几何相似缩放估计）",
+      "unit": "m^3",
+      "direction": "minimize",
+      "source": "project.core.ve_m3 * core_scale^3（显式假设；不含铜/PCB/过孔体积）",
+      "available": true,
+      "active": true,
+      "weight": 1.0,
+      "normalized_weight": 0.2,
+      "status": "ACTIVE",
+      "reason": null,
+      "quality": "PARAMETRIC_CORE_VOLUME_ESTIMATE",
+      "note": "仅磁芯有效体积（Ae/Ve 几何相似缩放），不含铜/PCB/过孔",
+      "pareto_range": {
+        "min": 4.915200000000001e-06,
+        "max": 4.915200000000001e-06
+      }
+    },
+    {
+      "name": "via_peak_j_proxy_a_mm2",
+      "label": "孔壁峰值电流密度（导轨估计）",
+      "unit": "A/mm^2",
+      "direction": "minimize",
+      "source": "design_state.routed_losses L0",
+      "available": true,
+      "active": true,
+      "weight": 1.0,
+      "normalized_weight": 0.2,
+      "status": "ACTIVE",
+      "reason": null,
+      "quality": "L0_L1_ANALYTICAL",
+      "pareto_range": {
+        "min": 19.69995290149186,
+        "max": 22.298630235025335
+      }
+    },
+    {
+      "name": "total_loss_w",
+      "label": "总损耗（绕组铜损+过孔+端接+磁芯）",
+      "unit": "W",
+      "direction": "minimize",
+      "source": "loss_analyzer 铜损 + via_designer/termination_designer + loss_analyzer 磁芯损耗",
+      "available": false,
+      "active": false,
+      "weight": 0.0,
+      "normalized_weight": 0.0,
+      "status": "N/A",
+      "reason": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+      "quality": "N/A"
+    },
+    {
+      "name": "winding_copper_loss_w",
+      "label": "绕组铜损（Dowell/模块解析）",
+      "unit": "W",
+      "direction": "minimize",
+      "source": "loss_analyzer.summary.p_cu_w",
+      "available": true,
+      "active": false,
+      "weight": 0.0,
+      "normalized_weight": 0.0,
+      "status": "AVAILABLE_NOT_ACTIVE",
+      "reason": "available but not in active objective set"
+    },
+    {
+      "name": "core_loss_w",
+      "label": "磁芯损耗（Steinmetz；数据域外推时 UNVERIFIED）",
+      "unit": "W",
+      "direction": "minimize",
+      "source": "loss_analyzer.core.p_core_w",
+      "available": false,
+      "active": false,
+      "weight": 0.0,
+      "normalized_weight": 0.0,
+      "status": "N/A",
+      "reason": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+      "quality": "N/A"
+    },
+    {
+      "name": "cost",
+      "label": "成本（仅项目/选项显式成本系数模型）",
+      "unit": "currency",
+      "direction": "minimize",
+      "source": "project.cost_model / options.cost_model",
+      "available": false,
+      "active": false,
+      "weight": 0.0,
+      "normalized_weight": 0.0,
+      "status": "N/A",
+      "reason": "no explicit cost coefficients in project/options (not fabricated)",
+      "quality": "N/A",
+      "note": "项目未提供显式 cost coefficients（cost_model/core_cost_per_m3/copper_cost_per_m3/via_cost_each 等）；成本 N/A，不编造"
+    },
+    {
+      "name": "temperature_rise_k",
+      "label": "绕组温升（仅显式 Rth 一维集总热网络）",
+      "unit": "K",
+      "direction": "minimize",
+      "source": "thermal_coupled.analyze_thermal nodes.winding.temperature_rise_k",
+      "available": false,
+      "active": false,
+      "weight": 0.0,
+      "normalized_weight": 0.0,
+      "status": "N/A",
+      "reason": "thermal Rth/boundary inputs missing (project.thermal null/incomplete); not fabricated",
+      "quality": "N/A"
+    }
+  ],
+  "constraints": [
+    {
+      "name": "bmax_t",
+      "label": "峰值磁通密度上限",
+      "unit": "T",
+      "operator": "<=",
+      "limit": 0.3,
+      "limit_source": "project.constraints.bmax_t or project.core.bmax_t",
+      "type": "hard",
+      "status": "ENABLED",
+      "note": "B_pk = V_pri,pk/(4 f N_p A_e)（对称双极性方波，design_theory/inline L0）"
+    },
+    {
+      "name": "foil_current_density",
+      "label": "铜箔电流密度上限",
+      "unit": "A/mm^2",
+      "operator": "<=",
+      "limit": 20.0,
+      "limit_source": "project.constraints.j_max_a_mm2",
+      "type": "hard",
+      "status": "ENABLED",
+      "note": "J = I_rms/(w_f t_f parallel)（design_theory 定义；不含端部/过孔）"
+    },
+    {
+      "name": "via_current_density",
+      "label": "过孔孔壁平均电流密度上限",
+      "unit": "A/mm^2",
+      "operator": "<=",
+      "limit": 20.0,
+      "limit_source": "project.constraints.j_max_a_mm2",
+      "type": "hard",
+      "status": "ENABLED",
+      "note": "J_via = (I_via/N_via)/A_barrel；J_max 仅来自项目约束，不是通用标准"
+    },
+    {
+      "name": "via_geometry",
+      "label": "过孔层跨度/类型几何合法性",
+      "unit": "1",
+      "operator": "==",
+      "limit": "PASS",
+      "limit_source": "via_designer checks.layer_span / rejection_reasons",
+      "type": "hard",
+      "status": "ENABLED",
+      "note": "通孔/盲孔/埋孔层跨度合法性与孔径工艺检查"
+    },
+    {
+      "name": "via_drc",
+      "label": "过孔阵列几何 DRC（教学间距规则）",
+      "unit": "1",
+      "operator": "==",
+      "limit": "PASS",
+      "limit_source": "via_designer checks.drc (teaching_rules)",
+      "type": "hard",
+      "status": "ENABLED",
+      "note": "仅孔径/焊盘/反焊盘/间距教学规则；非板厂 DFM 认证"
+    },
+    {
+      "name": "turns_ratio",
+      "label": "匝比约束（相对名义匝比）",
+      "unit": "1",
+      "operator": "within",
+      "limit": {
+        "target": 4.0,
+        "rel_tol": 0.01
+      },
+      "limit_source": "options.turns_ratio_target or Vin/Vout",
+      "type": "hard",
+      "status": "ENABLED",
+      "note": "|Np/Ns - target|/target <= rel_tol；偏差由 repair 优先修复"
+    },
+    {
+      "name": "lm_target",
+      "label": "励磁电感目标约束",
+      "unit": "H",
+      "operator": "within",
+      "limit": {
+        "target": null,
+        "rel_tol": 0.1
+      },
+      "limit_source": "project/options target_lm_h",
+      "type": "hard",
+      "status": "N/A",
+      "note": "未提供 target_lm_h 时 N/A，不编造目标电感"
+    },
+    {
+      "name": "secondary_termination_checks",
+      "label": "副边端接方案检查",
+      "unit": "failures",
+      "operator": "==",
+      "limit": 0,
+      "limit_source": "termination_designer scheme.checks",
+      "type": "hard",
+      "status": "ENABLED",
+      "note": "所选副边端接必须通过全部硬约束。"
+    },
+    {
+      "name": "primary_termination_checks",
+      "label": "原边 C4 换层",
+      "unit": "failures",
+      "operator": "==",
+      "limit": 0,
+      "limit_source": "termination_designer.C4",
+      "type": "hard",
+      "status": "ENABLED",
+      "note": "每处孔组和引入铜箔均须通过"
+    },
+    {
+      "name": "design_consistency",
+      "label": "实际绕组几何与材料口径",
+      "unit": "failures",
+      "operator": "==",
+      "limit": 0,
+      "limit_source": "design_state",
+      "type": "hard",
+      "status": "ENABLED",
+      "note": "缺失几何或校验数据时淘汰"
+    },
+    {
+      "name": "winding_design_checks",
+      "label": "绕组设计合法性检查",
+      "unit": "failures",
+      "operator": "==",
+      "limit": 0,
+      "limit_source": "winding_designer checks / inline L0",
+      "type": "hard",
+      "status": "ENABLED",
+      "note": "层序/匝数/整数匝/连接/MMF 等 FAIL 检查数必须为 0"
+    },
+    {
+      "name": "foil_fits_window",
+      "label": "铜箔宽度窗口适配（方窗假设）",
+      "unit": "m",
+      "operator": "<=",
+      "limit": "window_fill*sqrt(Aw)*s",
+      "limit_source": "explicit assumption: foil_width_m <= 0.8*sqrt(core.aw_m2)",
+      "type": "hard",
+      "status": "ENABLED",
+      "note": "显式几何相似假设：窗口为正方形，窗口宽度≈sqrt(Aw)，箔宽不超过填充系数×窗口宽度；越界由 repair 夹紧"
+    },
+    {
+      "name": "thermal_limit",
+      "label": "最高温度约束（环境+Rth 温升）",
+      "unit": "degC",
+      "operator": "<=",
+      "limit": 100.0,
+      "limit_source": "project.max_temp_c",
+      "type": "hard",
+      "status": "N/A",
+      "note": "仅当项目提供显式数值热阻/热边界并可用 thermal_coupled 求解时纳入；缺 Rth 则 N/A，不编造温升"
+    },
+    {
+      "name": "pcb_footprint",
+      "label": "PCB 平面尺寸约束",
+      "unit": "m",
+      "operator": "<=",
+      "limit": 0.03,
+      "limit_source": "project.constraints.max_footprint_m",
+      "type": "hard",
+      "status": "ENABLED",
+      "note": "按实际生成的板宽、板深及显式磁芯外形取最大值。"
+    },
+    {
+      "name": "pcb_height",
+      "label": "PCB 高度约束",
+      "unit": "m",
+      "operator": "<=",
+      "limit": 0.012,
+      "limit_source": "project.constraints.max_height_m",
+      "type": "hard",
+      "status": "ENABLED",
+      "note": "磁芯外形高度或全窗高加两侧轭厚，缺失时阻止带高度约束的推荐"
+    },
+    {
+      "name": "leakage_inductance",
+      "label": "漏感约束/模型",
+      "unit": "H",
+      "operator": "N/A",
+      "limit": null,
+      "limit_source": "no validated leakage model",
+      "type": "informational",
+      "status": "UNVERIFIED",
+      "note": "L0 无完整绕组/绝缘/气隙边缘场耦合模型，漏感保持 UNVERIFIED，不作为硬约束、不伪造数值"
+    },
+    {
+      "name": "insulation_validation",
+      "label": "绝缘/耐压/爬电/局放",
+      "unit": "1",
+      "operator": "N/A",
+      "limit": null,
+      "limit_source": "no insulation model/test data",
+      "type": "informational",
+      "status": "UNVERIFIED",
+      "note": "缺少介质材料规格、耐压/间隙规则与绝缘试验数据；仅研究筛选，需高压绝缘评审与低能量实验"
+    },
+    {
+      "name": "manufacturing_dfm",
+      "label": "制造/板厂 DFM 与工艺假设",
+      "unit": "1",
+      "operator": "N/A",
+      "limit": null,
+      "limit_source": "no fab DFM rules",
+      "type": "informational",
+      "status": "UNVERIFIED",
+      "note": "过孔 DRC 仅为教学规则；盲/埋孔、铜厚/蚀刻公差、压合次数与板厂能力 UNVERIFIED，需板厂确认"
+    },
+    {
+      "name": "max_evaluations",
+      "label": "最大评估次数",
+      "unit": "1",
+      "operator": "<=",
+      "limit": 5000,
+      "limit_source": "options.max_evaluations",
+      "type": "optimizer",
+      "status": "ENFORCED",
+      "note": "优化器预算上限；达到后停止并记录 truncated",
+      "used": 3,
+      "satisfied": true
+    }
+  ],
+  "pareto": [
+    {
+      "project": {
+        "ambient_c": 40.0,
+        "constraints": {
+          "bmax_t": 0.3,
+          "j_max_a_mm2": 20.0,
+          "max_footprint_m": 0.03,
+          "max_height_m": 0.012
+        },
+        "core": {
+          "ae_m2": 8.32e-05,
+          "aw_m2": 6.400000000000001e-05,
+          "bmax_t": 0.3,
+          "core_id": "EXAMPLE-E-CORE-01",
+          "data_status": "TEACHING_EXAMPLE_ASSUMPTION",
+          "gap_m": 0.0002,
+          "le_m": 0.0592,
+          "material": "3C95",
+          "mu_r": 2300.0,
+          "shape": "E",
+          "source": "parametric teaching example; not a vendor datasheet",
+          "temp_c": 100.0,
+          "temperature_c": 100.0,
+          "ve_m3": 4.915200000000001e-06
+        },
+        "description": "V1 Studio 可运行示例。磁芯几何为 TEACHING_EXAMPLE_ASSUMPTION，非厂商数据；材料损耗参数来自本仓库 Ferroxcube 3C95 Steinmetz 记录（显式 200 kHz/100°C）；所有结果研究用途，硬件 NOT_RELEASED。 全窗高 3 mm、上下轭各 2 mm 为固定示教假设。",
+        "design_schema": "PM-V1-R2",
+        "efficiency_target": 0.96,
+        "frequency_hz": 200000.0,
+        "geometry": {
+          "edge_clearance_m": 0.00055,
+          "post_clearance_m": 0.00055
+        },
+        "hardware": "NOT_RELEASED",
+        "id": "V1-STUDIO-DEMO-LLC-100W",
+        "input_voltage_v": 48.0,
+        "max_temp_c": 100.0,
+        "name": "100 W 48V/12V LLC 四层 SPPS 教学示例",
+        "optimization": {
+          "generations": 12,
+          "population": 24,
+          "seed": 20261230
+        },
+        "output_power_w": 100.0,
+        "output_voltage_v": 12.0,
+        "routing": "winding_board",
+        "schema_version": "1.0.0",
+        "study_status": "TEACHING_EXAMPLE",
+        "switching_frequency_hz": 200000.0,
+        "terminations": {
+          "output_cap": false,
+          "primary": "interior_series",
+          "secondary": "C2",
+          "sr_pads": true
+        },
+        "thermal": {
+          "cooling": "natural",
+          "explicit_thermal_inputs": false,
+          "rth_core_ambient_k_per_w": null,
+          "rth_winding_ambient_k_per_w": null
+        },
+        "topology": "LLC",
+        "vias": {
+          "allow_direct_copper": true,
+          "arrangement": "rectangular",
+          "bank_orientation": "double_row",
+          "count": 24,
+          "feed_position": "center",
+          "feed_width_m": 0.0015,
+          "finished_diameter_m": 0.0003,
+          "layers": "1-4",
+          "length_m": 0.00116,
+          "location_preference": "near_core_leg",
+          "pitch_m": 0.001,
+          "plating_m": 2.5e-05,
+          "primary_count": 5,
+          "sigma_s_m": 58000000.0,
+          "type": "plated_through_hole"
+        },
+        "winding": {
+          "center_tap": false,
+          "copper_temperature_c": 20,
+          "current_direction": {
+            "P1": 1,
+            "P2": 1,
+            "S1": -1,
+            "S2": -1
+          },
+          "dielectric_thickness_m": 0.0002,
+          "dot_polarity": {
+            "P1": 1,
+            "P2": 1,
+            "S1": 1,
+            "S2": 1
+          },
+          "foil_thickness_m": 0.00014,
+          "foil_width_m": 0.006,
+          "layer_count": 4,
+          "layer_currents_a": {
+            "P1": 2.17,
+            "P2": 2.17,
+            "S1": 4.1665,
+            "S2": 4.1665
+          },
+          "layer_sequence": "PSPS",
+          "layers": 4,
+          "mean_turn_length_m": 0.044000000000000004,
+          "parallel_primary": 1,
+          "parallel_secondary": 2,
+          "primary_current_rms_a": 2.17,
+          "primary_series_parallel": "series",
+          "primary_turns": 4,
+          "primary_turns_total": 4,
+          "rectifier": "full_bridge",
+          "resolved_inputs": {
+            "sequence": "PSPS",
+            "primary_turns": 4,
+            "secondary_turns": 1
+          },
+          "secondary_current_rms_a": 8.333,
+          "secondary_series_parallel": "parallel",
+          "secondary_turns": 1,
+          "secondary_turns_total": 1,
+          "sequence": "PSPS",
+          "sigma_s_m": 58000000.0,
+          "windings": {
+            "P": {
+              "connection": "series",
+              "expected_turns": 4,
+              "turns_per_layer": 2
+            },
+            "S": {
+              "connection": "parallel",
+              "expected_turns": 1,
+              "turns_per_layer": 1
+            }
+          },
+          "window_height_m": 0.003,
+          "yoke_m": 0.002
+        }
+      },
+      "geometry_hash": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+      "layout_hash": "5a83db3d09229dccdbb736a63a9122dc3afffc2aea05aa8e3d5dc2fd64f49b9b",
+      "id": "E0002",
+      "rank": 1,
+      "score": null,
+      "feasible": true,
+      "violation": 0.0,
+      "evaluation_status": "OK",
+      "error": null,
+      "genes": [
+        0.0,
+        0.5,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "variables": {
+        "core_scale": 0.8,
+        "primary_via_count": 5,
+        "secondary_termination": "C2",
+        "via_count": 24,
+        "via_finished_diameter_m": 0.0003
+      },
+      "objectives": {
+        "conduction_loss_w": 0.15047736695568592,
+        "via_peak_to_mean": 1.4482658497205556,
+        "via_effective_area_mm2": 34.0,
+        "volume_m3": 4.915200000000001e-06,
+        "via_peak_j_proxy_a_mm2": 22.298630235025335
+      },
+      "objective_vector": [
+        0.15047736695568592,
+        1.4482658497205556,
+        34.0,
+        4.915200000000001e-06,
+        22.298630235025335
+      ],
+      "metrics": {
+        "primary_width_m": 0.0024628581622109457,
+        "secondary_width_m": 0.005175716324421892,
+        "width_adjusted": true,
+        "board_thickness_m": 0.00116,
+        "j_via_primary_a_mm2": 17.00264499738648,
+        "j_via_secondary_a_mm2": 13.602442469587322,
+        "primary_via_count": 5,
+        "j_secondary_term_a_mm2": 11.500133477287687,
+        "total_vias": 34,
+        "primary_groups": 2,
+        "routed_terminal": {
+          "banks": {
+            "C4": {
+              "count": 5,
+              "rows": 1,
+              "current_a": 2.17,
+              "rail_current_a": [
+                0.39055554919035745,
+                0.433074222558734,
+                0.5227404565018128,
+                0.43307422255873396,
+                0.3905555491903574
+              ],
+              "peak_to_mean": 1.2044710979304443,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0024628581622109457,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0004325707406576464,
+              "p_nonuniform_w": 0.0004379223778049988,
+              "p_rail_w": 8.309657712750114e-05,
+              "net": "P",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 17.00264499738648,
+              "peak_j_proxy_a_mm2": 20.47919448772367
+            },
+            "S_IN": {
+              "count": 12,
+              "rows": 2,
+              "current_a": 4.1665,
+              "rail_current_a": [
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785,
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785
+              ],
+              "peak_to_mean": 1.4482658497205556,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0015,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0006644605526497276,
+              "p_nonuniform_w": 0.0007373516226275674,
+              "p_rail_w": 0.0005812800423977695,
+              "net": "S",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 13.602442469587322,
+              "peak_j_proxy_a_mm2": 19.69995290149186
+            },
+            "P_OUT": {
+              "count": 5,
+              "rows": 2,
+              "current_a": 2.17,
+              "rail_current_a": [
+                0.36857959675616064,
+                0.5691823550682005,
+                0.36857959675616075,
+                0.4318292257097388,
+                0.43182922570973864
+              ],
+              "peak_to_mean": 1.3114800808023053,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.00078123124924997,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0004325707406576464,
+              "p_nonuniform_w": 0.0004449002110660563,
+              "p_rail_w": 0.0001224076988443467,
+              "net": "P",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 17.00264499738648,
+              "peak_j_proxy_a_mm2": 22.298630235025335
+            },
+            "S_OUT": {
+              "count": 12,
+              "rows": 2,
+              "current_a": 4.1665,
+              "rail_current_a": [
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785,
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785
+              ],
+              "peak_to_mean": 1.4482658497205556,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0015,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0006644605526497276,
+              "p_nonuniform_w": 0.0007373516226275674,
+              "p_rail_w": 0.0005812800423977695,
+              "net": "S",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 13.602442469587322,
+              "peak_j_proxy_a_mm2": 19.69995290149186
+            }
+          },
+          "leads": [
+            {
+              "group": "P_IN",
+              "layer": "P1",
+              "length_m": 0.003597619110796149,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.002670539544707453
+            },
+            {
+              "group": "P_OUT",
+              "layer": "P1",
+              "length_m": 0.000707106781186547,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.0005248906466564724
+            },
+            {
+              "group": "P_OUT",
+              "layer": "P2",
+              "length_m": 0.0029325427997386874,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.0021768484300485544
+            },
+            {
+              "group": "S_OUT",
+              "layer": "S1",
+              "length_m": 0.0089449642178255,
+              "width_m": 0.0015,
+              "current_rms_a": 4.1665,
+              "j_a_mm2": 19.840476190476192,
+              "p_dc_w": 0.012748940423451496
+            },
+            {
+              "group": "S_OUT",
+              "layer": "S2",
+              "length_m": 0.0089449642178255,
+              "width_m": 0.0015,
+              "current_rms_a": 4.1665,
+              "j_a_mm2": 19.840476190476192,
+              "p_dc_w": 0.012748940423451496
+            }
+          ],
+          "p_via_w": 0.00235752583412619,
+          "p_term_w": 0.03223822382908286,
+          "p_term_primary_w": 0.005577782897384328,
+          "p_term_secondary_w": 0.02666044093169853,
+          "p_via_uniform_w": 0.002194062586614748,
+          "primary_groups": 2,
+          "total_vias": 34,
+          "peak_to_mean": 1.4482658497205556,
+          "peak_j_proxy_a_mm2": 22.298630235025335,
+          "method": "L0 DC, layer-centre barrel spans, one rail to plane, C4 centre assumed"
+        },
+        "via_peak_j_proxy_a_mm2": 22.298630235025335,
+        "footprint_m": 0.028549471676029354,
+        "via_sharing": {
+          "primary": {
+            "count": 5,
+            "rows": 1,
+            "current_a": 2.17,
+            "rail_current_a": [
+              0.39055554919035745,
+              0.433074222558734,
+              0.5227404565018128,
+              0.43307422255873396,
+              0.3905555491903574
+            ],
+            "peak_to_mean": 1.2044710979304443,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.0024628581622109457,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.0004325707406576464,
+            "p_nonuniform_w": 0.0004379223778049988,
+            "p_rail_w": 8.309657712750114e-05,
+            "net": "P",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 17.00264499738648,
+            "peak_j_proxy_a_mm2": 20.47919448772367
+          },
+          "secondary": {
+            "count": 12,
+            "rows": 2,
+            "current_a": 4.1665,
+            "rail_current_a": [
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785,
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785
+            ],
+            "peak_to_mean": 1.4482658497205556,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.0015,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.0006644605526497276,
+            "p_nonuniform_w": 0.0007373516226275674,
+            "p_rail_w": 0.0005812800423977695,
+            "net": "S",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 13.602442469587322,
+            "peak_j_proxy_a_mm2": 19.69995290149186
+          }
+        },
+        "via_peak_to_mean": 1.4482658497205556,
+        "geometry_hash": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+        "layout_hash": "5a83db3d09229dccdbb736a63a9122dc3afffc2aea05aa8e3d5dc2fd64f49b9b",
+        "b_pk_t": 0.18028846153846154,
+        "delta_b_t": 0.3605769230769231,
+        "turns_ratio": 4.0,
+        "lm_h": 7.410479755820559e-06,
+        "gap_m": 0.0002,
+        "j_foil_primary_a_mm2": 6.293500875456592,
+        "j_foil_secondary_a_mm2": 5.750066738643843,
+        "j_foil_max_a_mm2": 6.293500875456592,
+        "j_via_mean_a_mm2": 13.602442469587322,
+        "j_via_limit_a_mm2": 20.0,
+        "p_cu_w": 0.11588161729247688,
+        "p_cu_dc_w": 0.10836666125976871,
+        "f_r_total": 1.0693474906889848,
+        "copper_model_method": "geometry_mmf_sheet",
+        "winding_copper_loss_w": 0.11588161729247688,
+        "core_loss_w": null,
+        "p_core_w": null,
+        "core_loss_status": "UNVERIFIED",
+        "core_loss_extrapolated": false,
+        "core_loss_record_id": null,
+        "p_via_w": 0.00235752583412619,
+        "p_term_w": 0.03223822382908286,
+        "p_term_secondary_w": 0.02666044093169853,
+        "p_term_primary_w": 0.005577782897384328,
+        "p_term_secondary_id": "C2",
+        "p_term_primary_id": "C4",
+        "conduction_loss_w": 0.15047736695568592,
+        "total_loss_w": null,
+        "volume_m3": 4.915200000000001e-06,
+        "via_effective_area_mm2": 34.0,
+        "via_count": 24.0,
+        "via_type": "plated_through_hole",
+        "via_loss_w": 0.00235752583412619,
+        "via_drc_status": "PASS",
+        "via_span_status": "PASS",
+        "winding_status": "PASS_WITH_WARNINGS",
+        "winding_checks_failed": [],
+        "mmf_max_turns": 4.5135,
+        "termination_scheme": "C2",
+        "termination_primary_id": "C4",
+        "termination_status": "L0_APPROXIMATE",
+        "termination_occupied_area_m2": 2.747858162210946e-05,
+        "termination_primary_fail_checks": [],
+        "temperature_rise_k": null,
+        "temperature_ambient_c": null,
+        "thermal_status": "N/A",
+        "copper_volume_m3": 1.7403050372798104e-07,
+        "winding_copper_volume_m3": 1.730237803621382e-07,
+        "cost": null,
+        "cost_model_enabled": false,
+        "cost_info": {
+          "enabled": false,
+          "reason": "no explicit cost coefficients"
+        },
+        "s_eff": 0.8,
+        "objective_na_reasons": {
+          "total_loss_w": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+          "core_loss_w": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+          "temperature_rise_k": "thermal Rth/boundary inputs missing (project.thermal null/incomplete); not fabricated",
+          "cost": "no explicit cost coefficients in project/options (not fabricated)"
+        }
+      },
+      "constraints": [
+        {
+          "name": "primary_termination_checks",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "generated_geometry"
+        },
+        {
+          "name": "design_consistency",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "generated_geometry"
+        },
+        {
+          "name": "bmax_t",
+          "status": "PASS",
+          "value": 0.18028846153846154,
+          "limit": 0.3,
+          "unit": "T",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "design_theory"
+        },
+        {
+          "name": "foil_current_density",
+          "status": "PASS",
+          "value": 6.293500875456592,
+          "limit": 20.0,
+          "unit": "A/mm^2",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "design_theory"
+        },
+        {
+          "name": "via_current_density",
+          "status": "PASS",
+          "value": 13.602442469587322,
+          "limit": 20.0,
+          "unit": "A/mm^2",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "via_designer"
+        },
+        {
+          "name": "via_geometry",
+          "status": "PASS",
+          "value": "PASS",
+          "limit": "PASS",
+          "unit": "",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "via_designer"
+        },
+        {
+          "name": "via_drc",
+          "status": "PASS",
+          "value": "PASS",
+          "limit": "PASS",
+          "unit": "",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "teaching spacing rules",
+          "source": "via_designer"
+        },
+        {
+          "name": "turns_ratio",
+          "status": "PASS",
+          "value": 4.0,
+          "limit": {
+            "target": 4.0,
+            "rel_tol": 0.01
+          },
+          "unit": "1",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "design_theory"
+        },
+        {
+          "name": "lm_target",
+          "status": "N/A",
+          "value": 7.410479755820559e-06,
+          "limit": {
+            "target": null,
+            "rel_tol": 0.1
+          },
+          "unit": "H",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "target_lm_h not provided (not fabricated)",
+          "source": "design_theory"
+        },
+        {
+          "name": "secondary_termination_checks",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "scheme=C2 status=L0_APPROXIMATE",
+          "source": "termination_designer"
+        },
+        {
+          "name": "winding_design_checks",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "winding_designer"
+        },
+        {
+          "name": "foil_fits_window",
+          "status": "PASS",
+          "value": 0.005175716324421892,
+          "limit": 0.0064,
+          "unit": "m",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "max width = 0.8*sqrt(Aw0)*s",
+          "source": "explicit_square_window_assumption"
+        },
+        {
+          "name": "thermal_limit",
+          "status": "N/A",
+          "value": null,
+          "limit": 100.0,
+          "unit": "degC",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "thermal Rth/boundary inputs missing; constraint N/A (not fabricated)",
+          "source": "N/A"
+        },
+        {
+          "name": "pcb_footprint",
+          "status": "PASS",
+          "value": 0.028549471676029354,
+          "limit": 0.03,
+          "unit": "m",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "board envelope and explicit core dimensions",
+          "source": "pcb_geometry"
+        },
+        {
+          "name": "pcb_height",
+          "status": "PASS",
+          "value": 0.007,
+          "limit": 0.012,
+          "unit": "m",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "core, full window, two yokes and board fit",
+          "source": "generated_geometry"
+        }
+      ],
+      "evaluator": "STUDIO_MODULES_V1",
+      "metric_sources": {
+        "core_physics": "design_theory",
+        "winding": "winding_designer",
+        "via": "via_designer",
+        "termination": "routed leads and L0 DC rails; barrels separately accounted",
+        "losses": "loss_analyzer",
+        "core_loss": "N/A",
+        "via_sharing": "L0 resistive rail sensitivity, assumed feed geometry",
+        "via_area": "allocated pitch cells for 2 primary and 2 secondary banks",
+        "copper_geometry": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+        "thermal": "N/A"
+      },
+      "warnings": [
+        "已按窗口适配，全部筛选使用各层成形宽度。",
+        "cost: no explicit cost coefficients in project.cost_model/project.cost/options.cost_model"
+      ],
+      "assumptions": [
+        "仅当参数化几何相似缩放变量生效时：Ae, Aw ∝ s^2；Le, MLT ∝ s；Ve ∝ s^3；窗口按正方形假设（宽度≈sqrt(Aw)）",
+        "实际引线与直流导轨估算，孔壁按各层中心跨距单计，未计三维端接交流损耗。",
+        "磁芯损耗 UNVERIFIED/N/A：未在材料数据域内计算，也未启用显式外推；总损耗 N/A",
+        "项目 thermal 缺少数值 Rth/热边界：温升与温度约束保持 N/A（未编造热阻/温升）"
+      ],
+      "high_fidelity_review_required": true,
+      "review_status": "HIGH_FIDELITY_REVIEW_REQUIRED",
+      "review_requirements": [
+        "FEMM 2-D AC 涡流/邻近损耗与气隙边缘场复核（含有限宽、端部、层序）",
+        "Maxwell 3-D 完整绕组+过孔+端接 AC 损耗、电流拥挤与端子功率平衡复核",
+        "PLECS/电路仿真 实际 LLC 拓扑波形、谐振电流、谐波与开关损耗复核",
+        "热复核：显式热阻/热网络或 CFD/温升实验（Rth、热点、环境与绝缘等级）",
+        "磁芯损耗复核：厂商损耗数据/实测（尤其 Steinmetz 数据域外推结果）",
+        "PCB DFM/绝缘/耐压/爬电/局放与板厂工艺确认（含原边换层端接通孔载流）"
+      ],
+      "hardware": "NOT_RELEASED",
+      "released_for_design": false,
+      "not_final_design": true,
+      "disclaimer": "研究用途筛选候选，非最终设计：L0/L1 解析/模块估算不得作为设计结论；必须完成 FEMM/Maxwell/PLECS/热/绝缘与实验复核；硬件 NOT_RELEASED。",
+      "equivalent_objective_duplicates": 0
+    },
+    {
+      "project": {
+        "ambient_c": 40.0,
+        "constraints": {
+          "bmax_t": 0.3,
+          "j_max_a_mm2": 20.0,
+          "max_footprint_m": 0.03,
+          "max_height_m": 0.012
+        },
+        "core": {
+          "ae_m2": 8.32e-05,
+          "aw_m2": 6.400000000000001e-05,
+          "bmax_t": 0.3,
+          "core_id": "EXAMPLE-E-CORE-01",
+          "data_status": "TEACHING_EXAMPLE_ASSUMPTION",
+          "gap_m": 0.0002,
+          "le_m": 0.0592,
+          "material": "3C95",
+          "mu_r": 2300.0,
+          "shape": "E",
+          "source": "parametric teaching example; not a vendor datasheet",
+          "temp_c": 100.0,
+          "temperature_c": 100.0,
+          "ve_m3": 4.915200000000001e-06
+        },
+        "description": "V1 Studio 可运行示例。磁芯几何为 TEACHING_EXAMPLE_ASSUMPTION，非厂商数据；材料损耗参数来自本仓库 Ferroxcube 3C95 Steinmetz 记录（显式 200 kHz/100°C）；所有结果研究用途，硬件 NOT_RELEASED。 全窗高 3 mm、上下轭各 2 mm 为固定示教假设。",
+        "design_schema": "PM-V1-R2",
+        "efficiency_target": 0.96,
+        "frequency_hz": 200000.0,
+        "geometry": {
+          "edge_clearance_m": 0.00055,
+          "post_clearance_m": 0.00055
+        },
+        "hardware": "NOT_RELEASED",
+        "id": "V1-STUDIO-DEMO-LLC-100W",
+        "input_voltage_v": 48.0,
+        "max_temp_c": 100.0,
+        "name": "100 W 48V/12V LLC 四层 SPPS 教学示例",
+        "optimization": {
+          "generations": 12,
+          "population": 24,
+          "seed": 20261230
+        },
+        "output_power_w": 100.0,
+        "output_voltage_v": 12.0,
+        "routing": "winding_board",
+        "schema_version": "1.0.0",
+        "study_status": "TEACHING_EXAMPLE",
+        "switching_frequency_hz": 200000.0,
+        "terminations": {
+          "output_cap": false,
+          "primary": "interior_series",
+          "secondary": "C2",
+          "sr_pads": true
+        },
+        "thermal": {
+          "cooling": "natural",
+          "explicit_thermal_inputs": false,
+          "rth_core_ambient_k_per_w": null,
+          "rth_winding_ambient_k_per_w": null
+        },
+        "topology": "LLC",
+        "vias": {
+          "allow_direct_copper": true,
+          "arrangement": "rectangular",
+          "bank_orientation": "double_row",
+          "count": 24,
+          "feed_position": "center",
+          "feed_width_m": 0.0015,
+          "finished_diameter_m": 0.0003,
+          "layers": "1-4",
+          "length_m": 0.00116,
+          "location_preference": "near_core_leg",
+          "pitch_m": 0.001,
+          "plating_m": 2.5e-05,
+          "primary_count": 6,
+          "sigma_s_m": 58000000.0,
+          "type": "plated_through_hole"
+        },
+        "winding": {
+          "center_tap": false,
+          "copper_temperature_c": 20,
+          "current_direction": {
+            "P1": 1,
+            "P2": 1,
+            "S1": -1,
+            "S2": -1
+          },
+          "dielectric_thickness_m": 0.0002,
+          "dot_polarity": {
+            "P1": 1,
+            "P2": 1,
+            "S1": 1,
+            "S2": 1
+          },
+          "foil_thickness_m": 0.00014,
+          "foil_width_m": 0.006,
+          "layer_count": 4,
+          "layer_currents_a": {
+            "P1": 2.17,
+            "P2": 2.17,
+            "S1": 4.1665,
+            "S2": 4.1665
+          },
+          "layer_sequence": "PSPS",
+          "layers": 4,
+          "mean_turn_length_m": 0.044000000000000004,
+          "parallel_primary": 1,
+          "parallel_secondary": 2,
+          "primary_current_rms_a": 2.17,
+          "primary_series_parallel": "series",
+          "primary_turns": 4,
+          "primary_turns_total": 4,
+          "rectifier": "full_bridge",
+          "resolved_inputs": {
+            "sequence": "PSPS",
+            "primary_turns": 4,
+            "secondary_turns": 1
+          },
+          "secondary_current_rms_a": 8.333,
+          "secondary_series_parallel": "parallel",
+          "secondary_turns": 1,
+          "secondary_turns_total": 1,
+          "sequence": "PSPS",
+          "sigma_s_m": 58000000.0,
+          "windings": {
+            "P": {
+              "connection": "series",
+              "expected_turns": 4,
+              "turns_per_layer": 2
+            },
+            "S": {
+              "connection": "parallel",
+              "expected_turns": 1,
+              "turns_per_layer": 1
+            }
+          },
+          "window_height_m": 0.003,
+          "yoke_m": 0.002
+        }
+      },
+      "geometry_hash": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+      "layout_hash": "43f82512e7d92f3afe40ae8f5e5c066845afc1dd0b83723dbf4b37c4b58bf3e0",
+      "id": "E0003",
+      "rank": 2,
+      "score": null,
+      "feasible": true,
+      "violation": 0.0,
+      "evaluation_status": "OK",
+      "error": null,
+      "genes": [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "variables": {
+        "core_scale": 0.8,
+        "primary_via_count": 6,
+        "secondary_termination": "C2",
+        "via_count": 24,
+        "via_finished_diameter_m": 0.0003
+      },
+      "objectives": {
+        "conduction_loss_w": 0.15045941049060313,
+        "via_peak_to_mean": 1.4482658497205556,
+        "via_effective_area_mm2": 36.0,
+        "volume_m3": 4.915200000000001e-06,
+        "via_peak_j_proxy_a_mm2": 19.69995290149186
+      },
+      "objective_vector": [
+        0.15045941049060313,
+        1.4482658497205556,
+        36.0,
+        4.915200000000001e-06,
+        19.69995290149186
+      ],
+      "metrics": {
+        "primary_width_m": 0.0024628581622109457,
+        "secondary_width_m": 0.005175716324421892,
+        "width_adjusted": true,
+        "board_thickness_m": 0.00116,
+        "j_via_primary_a_mm2": 14.1688708311554,
+        "j_via_secondary_a_mm2": 13.602442469587322,
+        "primary_via_count": 6,
+        "j_secondary_term_a_mm2": 11.500133477287687,
+        "total_vias": 36,
+        "primary_groups": 2,
+        "routed_terminal": {
+          "banks": {
+            "C4": {
+              "count": 6,
+              "rows": 1,
+              "current_a": 2.17,
+              "rail_current_a": [
+                0.3147371814824242,
+                0.34900172450089284,
+                0.4212610940166826,
+                0.42126109401668277,
+                0.34900172450089295,
+                0.31473718148242424
+              ],
+              "peak_to_mean": 1.1647772184793073,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0024628581622109457,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.00036047561721470536,
+              "p_nonuniform_w": 0.00036590860899629374,
+              "p_rail_w": 0.00011283111266533803,
+              "net": "P",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 14.1688708311554,
+              "peak_j_proxy_a_mm2": 16.50357795570578
+            },
+            "S_IN": {
+              "count": 12,
+              "rows": 2,
+              "current_a": 4.1665,
+              "rail_current_a": [
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785,
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785
+              ],
+              "peak_to_mean": 1.4482658497205556,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0015,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0006644605526497276,
+              "p_nonuniform_w": 0.0007373516226275674,
+              "p_rail_w": 0.0005812800423977695,
+              "net": "S",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 13.602442469587322,
+              "peak_j_proxy_a_mm2": 19.69995290149186
+            },
+            "P_OUT": {
+              "count": 6,
+              "rows": 2,
+              "current_a": 2.17,
+              "rail_current_a": [
+                0.2943238996162999,
+                0.4963522007673999,
+                0.2943238996163001,
+                0.2943238996162999,
+                0.4963522007673999,
+                0.2943238996163001
+              ],
+              "peak_to_mean": 1.372402398435207,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.00078123124924997,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.00036047561721470536,
+              "p_nonuniform_w": 0.00038547163570058107,
+              "p_rail_w": 0.00010924596594229218,
+              "net": "P",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 14.1688708311554,
+              "peak_j_proxy_a_mm2": 19.44539231179632
+            },
+            "S_OUT": {
+              "count": 12,
+              "rows": 2,
+              "current_a": 4.1665,
+              "rail_current_a": [
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785,
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785
+              ],
+              "peak_to_mean": 1.4482658497205556,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0015,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0006644605526497276,
+              "p_nonuniform_w": 0.0007373516226275674,
+              "p_rail_w": 0.0005812800423977695,
+              "net": "S",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 13.602442469587322,
+              "peak_j_proxy_a_mm2": 19.69995290149186
+            }
+          },
+          "leads": [
+            {
+              "group": "P_IN",
+              "layer": "P1",
+              "length_m": 0.003597619110796149,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.002670539544707453
+            },
+            {
+              "group": "P_OUT",
+              "layer": "P1",
+              "length_m": 0.0005000000000000004,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.00037115373563218433
+            },
+            {
+              "group": "P_OUT",
+              "layer": "P2",
+              "length_m": 0.0029325427997386874,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.0021768484300485544
+            },
+            {
+              "group": "S_OUT",
+              "layer": "S1",
+              "length_m": 0.0089449642178255,
+              "width_m": 0.0015,
+              "current_rms_a": 4.1665,
+              "j_a_mm2": 19.840476190476192,
+              "p_dc_w": 0.012748940423451496
+            },
+            {
+              "group": "S_OUT",
+              "layer": "S2",
+              "length_m": 0.0089449642178255,
+              "width_m": 0.0015,
+              "current_rms_a": 4.1665,
+              "j_a_mm2": 19.840476190476192,
+              "p_dc_w": 0.012748940423451496
+            }
+          ],
+          "p_via_w": 0.0022260834899520097,
+          "p_term_w": 0.03210105972069435,
+          "p_term_primary_w": 0.005440618788995822,
+          "p_term_secondary_w": 0.02666044093169853,
+          "p_via_uniform_w": 0.002049872339728866,
+          "primary_groups": 2,
+          "total_vias": 36,
+          "peak_to_mean": 1.4482658497205556,
+          "peak_j_proxy_a_mm2": 19.69995290149186,
+          "method": "L0 DC, layer-centre barrel spans, one rail to plane, C4 centre assumed"
+        },
+        "via_peak_j_proxy_a_mm2": 19.69995290149186,
+        "footprint_m": 0.028549471676029354,
+        "via_sharing": {
+          "primary": {
+            "count": 6,
+            "rows": 1,
+            "current_a": 2.17,
+            "rail_current_a": [
+              0.3147371814824242,
+              0.34900172450089284,
+              0.4212610940166826,
+              0.42126109401668277,
+              0.34900172450089295,
+              0.31473718148242424
+            ],
+            "peak_to_mean": 1.1647772184793073,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.0024628581622109457,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.00036047561721470536,
+            "p_nonuniform_w": 0.00036590860899629374,
+            "p_rail_w": 0.00011283111266533803,
+            "net": "P",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 14.1688708311554,
+            "peak_j_proxy_a_mm2": 16.50357795570578
+          },
+          "secondary": {
+            "count": 12,
+            "rows": 2,
+            "current_a": 4.1665,
+            "rail_current_a": [
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785,
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785
+            ],
+            "peak_to_mean": 1.4482658497205556,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.0015,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.0006644605526497276,
+            "p_nonuniform_w": 0.0007373516226275674,
+            "p_rail_w": 0.0005812800423977695,
+            "net": "S",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 13.602442469587322,
+            "peak_j_proxy_a_mm2": 19.69995290149186
+          }
+        },
+        "via_peak_to_mean": 1.4482658497205556,
+        "geometry_hash": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+        "layout_hash": "43f82512e7d92f3afe40ae8f5e5c066845afc1dd0b83723dbf4b37c4b58bf3e0",
+        "b_pk_t": 0.18028846153846154,
+        "delta_b_t": 0.3605769230769231,
+        "turns_ratio": 4.0,
+        "lm_h": 7.410479755820559e-06,
+        "gap_m": 0.0002,
+        "j_foil_primary_a_mm2": 6.293500875456592,
+        "j_foil_secondary_a_mm2": 5.750066738643843,
+        "j_foil_max_a_mm2": 6.293500875456592,
+        "j_via_mean_a_mm2": 13.602442469587322,
+        "j_via_limit_a_mm2": 20.0,
+        "p_cu_w": 0.11613226727995676,
+        "p_cu_dc_w": 0.1086021249994194,
+        "f_r_total": 1.069336969977131,
+        "copper_model_method": "geometry_mmf_sheet",
+        "winding_copper_loss_w": 0.11613226727995676,
+        "core_loss_w": null,
+        "p_core_w": null,
+        "core_loss_status": "UNVERIFIED",
+        "core_loss_extrapolated": false,
+        "core_loss_record_id": null,
+        "p_via_w": 0.0022260834899520097,
+        "p_term_w": 0.03210105972069435,
+        "p_term_secondary_w": 0.02666044093169853,
+        "p_term_primary_w": 0.005440618788995822,
+        "p_term_secondary_id": "C2",
+        "p_term_primary_id": "C4",
+        "conduction_loss_w": 0.15045941049060313,
+        "total_loss_w": null,
+        "volume_m3": 4.915200000000001e-06,
+        "via_effective_area_mm2": 36.0,
+        "via_count": 24.0,
+        "via_type": "plated_through_hole",
+        "via_loss_w": 0.0022260834899520097,
+        "via_drc_status": "PASS",
+        "via_span_status": "PASS",
+        "winding_status": "PASS_WITH_WARNINGS",
+        "winding_checks_failed": [],
+        "mmf_max_turns": 4.5135,
+        "termination_scheme": "C2",
+        "termination_primary_id": "C4",
+        "termination_status": "L0_APPROXIMATE",
+        "termination_occupied_area_m2": 2.747858162210946e-05,
+        "termination_primary_fail_checks": [],
+        "temperature_rise_k": null,
+        "temperature_ambient_c": null,
+        "thermal_status": "N/A",
+        "copper_volume_m3": 1.7443452289221075e-07,
+        "winding_copper_volume_m3": 1.7336858050484774e-07,
+        "cost": null,
+        "cost_model_enabled": false,
+        "cost_info": {
+          "enabled": false,
+          "reason": "no explicit cost coefficients"
+        },
+        "s_eff": 0.8,
+        "objective_na_reasons": {
+          "total_loss_w": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+          "core_loss_w": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+          "temperature_rise_k": "thermal Rth/boundary inputs missing (project.thermal null/incomplete); not fabricated",
+          "cost": "no explicit cost coefficients in project/options (not fabricated)"
+        }
+      },
+      "constraints": [
+        {
+          "name": "primary_termination_checks",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "generated_geometry"
+        },
+        {
+          "name": "design_consistency",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "generated_geometry"
+        },
+        {
+          "name": "bmax_t",
+          "status": "PASS",
+          "value": 0.18028846153846154,
+          "limit": 0.3,
+          "unit": "T",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "design_theory"
+        },
+        {
+          "name": "foil_current_density",
+          "status": "PASS",
+          "value": 6.293500875456592,
+          "limit": 20.0,
+          "unit": "A/mm^2",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "design_theory"
+        },
+        {
+          "name": "via_current_density",
+          "status": "PASS",
+          "value": 13.602442469587322,
+          "limit": 20.0,
+          "unit": "A/mm^2",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "via_designer"
+        },
+        {
+          "name": "via_geometry",
+          "status": "PASS",
+          "value": "PASS",
+          "limit": "PASS",
+          "unit": "",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "via_designer"
+        },
+        {
+          "name": "via_drc",
+          "status": "PASS",
+          "value": "PASS",
+          "limit": "PASS",
+          "unit": "",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "teaching spacing rules",
+          "source": "via_designer"
+        },
+        {
+          "name": "turns_ratio",
+          "status": "PASS",
+          "value": 4.0,
+          "limit": {
+            "target": 4.0,
+            "rel_tol": 0.01
+          },
+          "unit": "1",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "design_theory"
+        },
+        {
+          "name": "lm_target",
+          "status": "N/A",
+          "value": 7.410479755820559e-06,
+          "limit": {
+            "target": null,
+            "rel_tol": 0.1
+          },
+          "unit": "H",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "target_lm_h not provided (not fabricated)",
+          "source": "design_theory"
+        },
+        {
+          "name": "secondary_termination_checks",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "scheme=C2 status=L0_APPROXIMATE",
+          "source": "termination_designer"
+        },
+        {
+          "name": "winding_design_checks",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "winding_designer"
+        },
+        {
+          "name": "foil_fits_window",
+          "status": "PASS",
+          "value": 0.005175716324421892,
+          "limit": 0.0064,
+          "unit": "m",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "max width = 0.8*sqrt(Aw0)*s",
+          "source": "explicit_square_window_assumption"
+        },
+        {
+          "name": "thermal_limit",
+          "status": "N/A",
+          "value": null,
+          "limit": 100.0,
+          "unit": "degC",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "thermal Rth/boundary inputs missing; constraint N/A (not fabricated)",
+          "source": "N/A"
+        },
+        {
+          "name": "pcb_footprint",
+          "status": "PASS",
+          "value": 0.028549471676029354,
+          "limit": 0.03,
+          "unit": "m",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "board envelope and explicit core dimensions",
+          "source": "pcb_geometry"
+        },
+        {
+          "name": "pcb_height",
+          "status": "PASS",
+          "value": 0.007,
+          "limit": 0.012,
+          "unit": "m",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "core, full window, two yokes and board fit",
+          "source": "generated_geometry"
+        }
+      ],
+      "evaluator": "STUDIO_MODULES_V1",
+      "metric_sources": {
+        "core_physics": "design_theory",
+        "winding": "winding_designer",
+        "via": "via_designer",
+        "termination": "routed leads and L0 DC rails; barrels separately accounted",
+        "losses": "loss_analyzer",
+        "core_loss": "N/A",
+        "via_sharing": "L0 resistive rail sensitivity, assumed feed geometry",
+        "via_area": "allocated pitch cells for 2 primary and 2 secondary banks",
+        "copper_geometry": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+        "thermal": "N/A"
+      },
+      "warnings": [
+        "已按窗口适配，全部筛选使用各层成形宽度。",
+        "cost: no explicit cost coefficients in project.cost_model/project.cost/options.cost_model"
+      ],
+      "assumptions": [
+        "仅当参数化几何相似缩放变量生效时：Ae, Aw ∝ s^2；Le, MLT ∝ s；Ve ∝ s^3；窗口按正方形假设（宽度≈sqrt(Aw)）",
+        "实际引线与直流导轨估算，孔壁按各层中心跨距单计，未计三维端接交流损耗。",
+        "磁芯损耗 UNVERIFIED/N/A：未在材料数据域内计算，也未启用显式外推；总损耗 N/A",
+        "项目 thermal 缺少数值 Rth/热边界：温升与温度约束保持 N/A（未编造热阻/温升）"
+      ],
+      "high_fidelity_review_required": true,
+      "review_status": "HIGH_FIDELITY_REVIEW_REQUIRED",
+      "review_requirements": [
+        "FEMM 2-D AC 涡流/邻近损耗与气隙边缘场复核（含有限宽、端部、层序）",
+        "Maxwell 3-D 完整绕组+过孔+端接 AC 损耗、电流拥挤与端子功率平衡复核",
+        "PLECS/电路仿真 实际 LLC 拓扑波形、谐振电流、谐波与开关损耗复核",
+        "热复核：显式热阻/热网络或 CFD/温升实验（Rth、热点、环境与绝缘等级）",
+        "磁芯损耗复核：厂商损耗数据/实测（尤其 Steinmetz 数据域外推结果）",
+        "PCB DFM/绝缘/耐压/爬电/局放与板厂工艺确认（含原边换层端接通孔载流）"
+      ],
+      "hardware": "NOT_RELEASED",
+      "released_for_design": false,
+      "not_final_design": true,
+      "disclaimer": "研究用途筛选候选，非最终设计：L0/L1 解析/模块估算不得作为设计结论；必须完成 FEMM/Maxwell/PLECS/热/绝缘与实验复核；硬件 NOT_RELEASED。",
+      "equivalent_objective_duplicates": 0
+    }
+  ],
+  "pareto_size": 2,
+  "candidates": [
+    {
+      "project": {
+        "ambient_c": 40.0,
+        "constraints": {
+          "bmax_t": 0.3,
+          "j_max_a_mm2": 20.0,
+          "max_footprint_m": 0.03,
+          "max_height_m": 0.012
+        },
+        "core": {
+          "ae_m2": 8.32e-05,
+          "aw_m2": 6.400000000000001e-05,
+          "bmax_t": 0.3,
+          "core_id": "EXAMPLE-E-CORE-01",
+          "data_status": "TEACHING_EXAMPLE_ASSUMPTION",
+          "gap_m": 0.0002,
+          "le_m": 0.0592,
+          "material": "3C95",
+          "mu_r": 2300.0,
+          "shape": "E",
+          "source": "parametric teaching example; not a vendor datasheet",
+          "temp_c": 100.0,
+          "temperature_c": 100.0,
+          "ve_m3": 4.915200000000001e-06
+        },
+        "description": "V1 Studio 可运行示例。磁芯几何为 TEACHING_EXAMPLE_ASSUMPTION，非厂商数据；材料损耗参数来自本仓库 Ferroxcube 3C95 Steinmetz 记录（显式 200 kHz/100°C）；所有结果研究用途，硬件 NOT_RELEASED。 全窗高 3 mm、上下轭各 2 mm 为固定示教假设。",
+        "design_schema": "PM-V1-R2",
+        "efficiency_target": 0.96,
+        "frequency_hz": 200000.0,
+        "geometry": {
+          "edge_clearance_m": 0.00055,
+          "post_clearance_m": 0.00055
+        },
+        "hardware": "NOT_RELEASED",
+        "id": "V1-STUDIO-DEMO-LLC-100W",
+        "input_voltage_v": 48.0,
+        "max_temp_c": 100.0,
+        "name": "100 W 48V/12V LLC 四层 SPPS 教学示例",
+        "optimization": {
+          "generations": 12,
+          "population": 24,
+          "seed": 20261230
+        },
+        "output_power_w": 100.0,
+        "output_voltage_v": 12.0,
+        "routing": "winding_board",
+        "schema_version": "1.0.0",
+        "study_status": "TEACHING_EXAMPLE",
+        "switching_frequency_hz": 200000.0,
+        "terminations": {
+          "output_cap": false,
+          "primary": "interior_series",
+          "secondary": "C2",
+          "sr_pads": true
+        },
+        "thermal": {
+          "cooling": "natural",
+          "explicit_thermal_inputs": false,
+          "rth_core_ambient_k_per_w": null,
+          "rth_winding_ambient_k_per_w": null
+        },
+        "topology": "LLC",
+        "vias": {
+          "allow_direct_copper": true,
+          "arrangement": "rectangular",
+          "bank_orientation": "double_row",
+          "count": 24,
+          "feed_position": "center",
+          "feed_width_m": 0.0015,
+          "finished_diameter_m": 0.0003,
+          "layers": "1-4",
+          "length_m": 0.00116,
+          "location_preference": "near_core_leg",
+          "pitch_m": 0.001,
+          "plating_m": 2.5e-05,
+          "primary_count": 5,
+          "sigma_s_m": 58000000.0,
+          "type": "plated_through_hole"
+        },
+        "winding": {
+          "center_tap": false,
+          "copper_temperature_c": 20,
+          "current_direction": {
+            "P1": 1,
+            "P2": 1,
+            "S1": -1,
+            "S2": -1
+          },
+          "dielectric_thickness_m": 0.0002,
+          "dot_polarity": {
+            "P1": 1,
+            "P2": 1,
+            "S1": 1,
+            "S2": 1
+          },
+          "foil_thickness_m": 0.00014,
+          "foil_width_m": 0.006,
+          "layer_count": 4,
+          "layer_currents_a": {
+            "P1": 2.17,
+            "P2": 2.17,
+            "S1": 4.1665,
+            "S2": 4.1665
+          },
+          "layer_sequence": "PSPS",
+          "layers": 4,
+          "mean_turn_length_m": 0.044000000000000004,
+          "parallel_primary": 1,
+          "parallel_secondary": 2,
+          "primary_current_rms_a": 2.17,
+          "primary_series_parallel": "series",
+          "primary_turns": 4,
+          "primary_turns_total": 4,
+          "rectifier": "full_bridge",
+          "resolved_inputs": {
+            "sequence": "PSPS",
+            "primary_turns": 4,
+            "secondary_turns": 1
+          },
+          "secondary_current_rms_a": 8.333,
+          "secondary_series_parallel": "parallel",
+          "secondary_turns": 1,
+          "secondary_turns_total": 1,
+          "sequence": "PSPS",
+          "sigma_s_m": 58000000.0,
+          "windings": {
+            "P": {
+              "connection": "series",
+              "expected_turns": 4,
+              "turns_per_layer": 2
+            },
+            "S": {
+              "connection": "parallel",
+              "expected_turns": 1,
+              "turns_per_layer": 1
+            }
+          },
+          "window_height_m": 0.003,
+          "yoke_m": 0.002
+        }
+      },
+      "geometry_hash": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+      "layout_hash": "5a83db3d09229dccdbb736a63a9122dc3afffc2aea05aa8e3d5dc2fd64f49b9b",
+      "id": "E0002",
+      "rank": 1,
+      "score": null,
+      "feasible": true,
+      "violation": 0.0,
+      "evaluation_status": "OK",
+      "error": null,
+      "genes": [
+        0.0,
+        0.5,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "variables": {
+        "core_scale": 0.8,
+        "primary_via_count": 5,
+        "secondary_termination": "C2",
+        "via_count": 24,
+        "via_finished_diameter_m": 0.0003
+      },
+      "objectives": {
+        "conduction_loss_w": 0.15047736695568592,
+        "via_peak_to_mean": 1.4482658497205556,
+        "via_effective_area_mm2": 34.0,
+        "volume_m3": 4.915200000000001e-06,
+        "via_peak_j_proxy_a_mm2": 22.298630235025335
+      },
+      "objective_vector": [
+        0.15047736695568592,
+        1.4482658497205556,
+        34.0,
+        4.915200000000001e-06,
+        22.298630235025335
+      ],
+      "metrics": {
+        "primary_width_m": 0.0024628581622109457,
+        "secondary_width_m": 0.005175716324421892,
+        "width_adjusted": true,
+        "board_thickness_m": 0.00116,
+        "j_via_primary_a_mm2": 17.00264499738648,
+        "j_via_secondary_a_mm2": 13.602442469587322,
+        "primary_via_count": 5,
+        "j_secondary_term_a_mm2": 11.500133477287687,
+        "total_vias": 34,
+        "primary_groups": 2,
+        "routed_terminal": {
+          "banks": {
+            "C4": {
+              "count": 5,
+              "rows": 1,
+              "current_a": 2.17,
+              "rail_current_a": [
+                0.39055554919035745,
+                0.433074222558734,
+                0.5227404565018128,
+                0.43307422255873396,
+                0.3905555491903574
+              ],
+              "peak_to_mean": 1.2044710979304443,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0024628581622109457,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0004325707406576464,
+              "p_nonuniform_w": 0.0004379223778049988,
+              "p_rail_w": 8.309657712750114e-05,
+              "net": "P",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 17.00264499738648,
+              "peak_j_proxy_a_mm2": 20.47919448772367
+            },
+            "S_IN": {
+              "count": 12,
+              "rows": 2,
+              "current_a": 4.1665,
+              "rail_current_a": [
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785,
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785
+              ],
+              "peak_to_mean": 1.4482658497205556,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0015,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0006644605526497276,
+              "p_nonuniform_w": 0.0007373516226275674,
+              "p_rail_w": 0.0005812800423977695,
+              "net": "S",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 13.602442469587322,
+              "peak_j_proxy_a_mm2": 19.69995290149186
+            },
+            "P_OUT": {
+              "count": 5,
+              "rows": 2,
+              "current_a": 2.17,
+              "rail_current_a": [
+                0.36857959675616064,
+                0.5691823550682005,
+                0.36857959675616075,
+                0.4318292257097388,
+                0.43182922570973864
+              ],
+              "peak_to_mean": 1.3114800808023053,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.00078123124924997,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0004325707406576464,
+              "p_nonuniform_w": 0.0004449002110660563,
+              "p_rail_w": 0.0001224076988443467,
+              "net": "P",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 17.00264499738648,
+              "peak_j_proxy_a_mm2": 22.298630235025335
+            },
+            "S_OUT": {
+              "count": 12,
+              "rows": 2,
+              "current_a": 4.1665,
+              "rail_current_a": [
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785,
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785
+              ],
+              "peak_to_mean": 1.4482658497205556,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0015,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0006644605526497276,
+              "p_nonuniform_w": 0.0007373516226275674,
+              "p_rail_w": 0.0005812800423977695,
+              "net": "S",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 13.602442469587322,
+              "peak_j_proxy_a_mm2": 19.69995290149186
+            }
+          },
+          "leads": [
+            {
+              "group": "P_IN",
+              "layer": "P1",
+              "length_m": 0.003597619110796149,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.002670539544707453
+            },
+            {
+              "group": "P_OUT",
+              "layer": "P1",
+              "length_m": 0.000707106781186547,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.0005248906466564724
+            },
+            {
+              "group": "P_OUT",
+              "layer": "P2",
+              "length_m": 0.0029325427997386874,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.0021768484300485544
+            },
+            {
+              "group": "S_OUT",
+              "layer": "S1",
+              "length_m": 0.0089449642178255,
+              "width_m": 0.0015,
+              "current_rms_a": 4.1665,
+              "j_a_mm2": 19.840476190476192,
+              "p_dc_w": 0.012748940423451496
+            },
+            {
+              "group": "S_OUT",
+              "layer": "S2",
+              "length_m": 0.0089449642178255,
+              "width_m": 0.0015,
+              "current_rms_a": 4.1665,
+              "j_a_mm2": 19.840476190476192,
+              "p_dc_w": 0.012748940423451496
+            }
+          ],
+          "p_via_w": 0.00235752583412619,
+          "p_term_w": 0.03223822382908286,
+          "p_term_primary_w": 0.005577782897384328,
+          "p_term_secondary_w": 0.02666044093169853,
+          "p_via_uniform_w": 0.002194062586614748,
+          "primary_groups": 2,
+          "total_vias": 34,
+          "peak_to_mean": 1.4482658497205556,
+          "peak_j_proxy_a_mm2": 22.298630235025335,
+          "method": "L0 DC, layer-centre barrel spans, one rail to plane, C4 centre assumed"
+        },
+        "via_peak_j_proxy_a_mm2": 22.298630235025335,
+        "footprint_m": 0.028549471676029354,
+        "via_sharing": {
+          "primary": {
+            "count": 5,
+            "rows": 1,
+            "current_a": 2.17,
+            "rail_current_a": [
+              0.39055554919035745,
+              0.433074222558734,
+              0.5227404565018128,
+              0.43307422255873396,
+              0.3905555491903574
+            ],
+            "peak_to_mean": 1.2044710979304443,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.0024628581622109457,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.0004325707406576464,
+            "p_nonuniform_w": 0.0004379223778049988,
+            "p_rail_w": 8.309657712750114e-05,
+            "net": "P",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 17.00264499738648,
+            "peak_j_proxy_a_mm2": 20.47919448772367
+          },
+          "secondary": {
+            "count": 12,
+            "rows": 2,
+            "current_a": 4.1665,
+            "rail_current_a": [
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785,
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785
+            ],
+            "peak_to_mean": 1.4482658497205556,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.0015,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.0006644605526497276,
+            "p_nonuniform_w": 0.0007373516226275674,
+            "p_rail_w": 0.0005812800423977695,
+            "net": "S",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 13.602442469587322,
+            "peak_j_proxy_a_mm2": 19.69995290149186
+          }
+        },
+        "via_peak_to_mean": 1.4482658497205556,
+        "geometry_hash": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+        "layout_hash": "5a83db3d09229dccdbb736a63a9122dc3afffc2aea05aa8e3d5dc2fd64f49b9b",
+        "b_pk_t": 0.18028846153846154,
+        "delta_b_t": 0.3605769230769231,
+        "turns_ratio": 4.0,
+        "lm_h": 7.410479755820559e-06,
+        "gap_m": 0.0002,
+        "j_foil_primary_a_mm2": 6.293500875456592,
+        "j_foil_secondary_a_mm2": 5.750066738643843,
+        "j_foil_max_a_mm2": 6.293500875456592,
+        "j_via_mean_a_mm2": 13.602442469587322,
+        "j_via_limit_a_mm2": 20.0,
+        "p_cu_w": 0.11588161729247688,
+        "p_cu_dc_w": 0.10836666125976871,
+        "f_r_total": 1.0693474906889848,
+        "copper_model_method": "geometry_mmf_sheet",
+        "winding_copper_loss_w": 0.11588161729247688,
+        "core_loss_w": null,
+        "p_core_w": null,
+        "core_loss_status": "UNVERIFIED",
+        "core_loss_extrapolated": false,
+        "core_loss_record_id": null,
+        "p_via_w": 0.00235752583412619,
+        "p_term_w": 0.03223822382908286,
+        "p_term_secondary_w": 0.02666044093169853,
+        "p_term_primary_w": 0.005577782897384328,
+        "p_term_secondary_id": "C2",
+        "p_term_primary_id": "C4",
+        "conduction_loss_w": 0.15047736695568592,
+        "total_loss_w": null,
+        "volume_m3": 4.915200000000001e-06,
+        "via_effective_area_mm2": 34.0,
+        "via_count": 24.0,
+        "via_type": "plated_through_hole",
+        "via_loss_w": 0.00235752583412619,
+        "via_drc_status": "PASS",
+        "via_span_status": "PASS",
+        "winding_status": "PASS_WITH_WARNINGS",
+        "winding_checks_failed": [],
+        "mmf_max_turns": 4.5135,
+        "termination_scheme": "C2",
+        "termination_primary_id": "C4",
+        "termination_status": "L0_APPROXIMATE",
+        "termination_occupied_area_m2": 2.747858162210946e-05,
+        "termination_primary_fail_checks": [],
+        "temperature_rise_k": null,
+        "temperature_ambient_c": null,
+        "thermal_status": "N/A",
+        "copper_volume_m3": 1.7403050372798104e-07,
+        "winding_copper_volume_m3": 1.730237803621382e-07,
+        "cost": null,
+        "cost_model_enabled": false,
+        "cost_info": {
+          "enabled": false,
+          "reason": "no explicit cost coefficients"
+        },
+        "s_eff": 0.8,
+        "objective_na_reasons": {
+          "total_loss_w": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+          "core_loss_w": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+          "temperature_rise_k": "thermal Rth/boundary inputs missing (project.thermal null/incomplete); not fabricated",
+          "cost": "no explicit cost coefficients in project/options (not fabricated)"
+        }
+      },
+      "constraints": [
+        {
+          "name": "primary_termination_checks",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "generated_geometry"
+        },
+        {
+          "name": "design_consistency",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "generated_geometry"
+        },
+        {
+          "name": "bmax_t",
+          "status": "PASS",
+          "value": 0.18028846153846154,
+          "limit": 0.3,
+          "unit": "T",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "design_theory"
+        },
+        {
+          "name": "foil_current_density",
+          "status": "PASS",
+          "value": 6.293500875456592,
+          "limit": 20.0,
+          "unit": "A/mm^2",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "design_theory"
+        },
+        {
+          "name": "via_current_density",
+          "status": "PASS",
+          "value": 13.602442469587322,
+          "limit": 20.0,
+          "unit": "A/mm^2",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "via_designer"
+        },
+        {
+          "name": "via_geometry",
+          "status": "PASS",
+          "value": "PASS",
+          "limit": "PASS",
+          "unit": "",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "via_designer"
+        },
+        {
+          "name": "via_drc",
+          "status": "PASS",
+          "value": "PASS",
+          "limit": "PASS",
+          "unit": "",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "teaching spacing rules",
+          "source": "via_designer"
+        },
+        {
+          "name": "turns_ratio",
+          "status": "PASS",
+          "value": 4.0,
+          "limit": {
+            "target": 4.0,
+            "rel_tol": 0.01
+          },
+          "unit": "1",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "design_theory"
+        },
+        {
+          "name": "lm_target",
+          "status": "N/A",
+          "value": 7.410479755820559e-06,
+          "limit": {
+            "target": null,
+            "rel_tol": 0.1
+          },
+          "unit": "H",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "target_lm_h not provided (not fabricated)",
+          "source": "design_theory"
+        },
+        {
+          "name": "secondary_termination_checks",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "scheme=C2 status=L0_APPROXIMATE",
+          "source": "termination_designer"
+        },
+        {
+          "name": "winding_design_checks",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "winding_designer"
+        },
+        {
+          "name": "foil_fits_window",
+          "status": "PASS",
+          "value": 0.005175716324421892,
+          "limit": 0.0064,
+          "unit": "m",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "max width = 0.8*sqrt(Aw0)*s",
+          "source": "explicit_square_window_assumption"
+        },
+        {
+          "name": "thermal_limit",
+          "status": "N/A",
+          "value": null,
+          "limit": 100.0,
+          "unit": "degC",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "thermal Rth/boundary inputs missing; constraint N/A (not fabricated)",
+          "source": "N/A"
+        },
+        {
+          "name": "pcb_footprint",
+          "status": "PASS",
+          "value": 0.028549471676029354,
+          "limit": 0.03,
+          "unit": "m",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "board envelope and explicit core dimensions",
+          "source": "pcb_geometry"
+        },
+        {
+          "name": "pcb_height",
+          "status": "PASS",
+          "value": 0.007,
+          "limit": 0.012,
+          "unit": "m",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "core, full window, two yokes and board fit",
+          "source": "generated_geometry"
+        }
+      ],
+      "evaluator": "STUDIO_MODULES_V1",
+      "metric_sources": {
+        "core_physics": "design_theory",
+        "winding": "winding_designer",
+        "via": "via_designer",
+        "termination": "routed leads and L0 DC rails; barrels separately accounted",
+        "losses": "loss_analyzer",
+        "core_loss": "N/A",
+        "via_sharing": "L0 resistive rail sensitivity, assumed feed geometry",
+        "via_area": "allocated pitch cells for 2 primary and 2 secondary banks",
+        "copper_geometry": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+        "thermal": "N/A"
+      },
+      "warnings": [
+        "已按窗口适配，全部筛选使用各层成形宽度。",
+        "cost: no explicit cost coefficients in project.cost_model/project.cost/options.cost_model"
+      ],
+      "assumptions": [
+        "仅当参数化几何相似缩放变量生效时：Ae, Aw ∝ s^2；Le, MLT ∝ s；Ve ∝ s^3；窗口按正方形假设（宽度≈sqrt(Aw)）",
+        "实际引线与直流导轨估算，孔壁按各层中心跨距单计，未计三维端接交流损耗。",
+        "磁芯损耗 UNVERIFIED/N/A：未在材料数据域内计算，也未启用显式外推；总损耗 N/A",
+        "项目 thermal 缺少数值 Rth/热边界：温升与温度约束保持 N/A（未编造热阻/温升）"
+      ],
+      "high_fidelity_review_required": true,
+      "review_status": "HIGH_FIDELITY_REVIEW_REQUIRED",
+      "review_requirements": [
+        "FEMM 2-D AC 涡流/邻近损耗与气隙边缘场复核（含有限宽、端部、层序）",
+        "Maxwell 3-D 完整绕组+过孔+端接 AC 损耗、电流拥挤与端子功率平衡复核",
+        "PLECS/电路仿真 实际 LLC 拓扑波形、谐振电流、谐波与开关损耗复核",
+        "热复核：显式热阻/热网络或 CFD/温升实验（Rth、热点、环境与绝缘等级）",
+        "磁芯损耗复核：厂商损耗数据/实测（尤其 Steinmetz 数据域外推结果）",
+        "PCB DFM/绝缘/耐压/爬电/局放与板厂工艺确认（含原边换层端接通孔载流）"
+      ],
+      "hardware": "NOT_RELEASED",
+      "released_for_design": false,
+      "not_final_design": true,
+      "disclaimer": "研究用途筛选候选，非最终设计：L0/L1 解析/模块估算不得作为设计结论；必须完成 FEMM/Maxwell/PLECS/热/绝缘与实验复核；硬件 NOT_RELEASED。",
+      "equivalent_objective_duplicates": 0
+    },
+    {
+      "project": {
+        "ambient_c": 40.0,
+        "constraints": {
+          "bmax_t": 0.3,
+          "j_max_a_mm2": 20.0,
+          "max_footprint_m": 0.03,
+          "max_height_m": 0.012
+        },
+        "core": {
+          "ae_m2": 8.32e-05,
+          "aw_m2": 6.400000000000001e-05,
+          "bmax_t": 0.3,
+          "core_id": "EXAMPLE-E-CORE-01",
+          "data_status": "TEACHING_EXAMPLE_ASSUMPTION",
+          "gap_m": 0.0002,
+          "le_m": 0.0592,
+          "material": "3C95",
+          "mu_r": 2300.0,
+          "shape": "E",
+          "source": "parametric teaching example; not a vendor datasheet",
+          "temp_c": 100.0,
+          "temperature_c": 100.0,
+          "ve_m3": 4.915200000000001e-06
+        },
+        "description": "V1 Studio 可运行示例。磁芯几何为 TEACHING_EXAMPLE_ASSUMPTION，非厂商数据；材料损耗参数来自本仓库 Ferroxcube 3C95 Steinmetz 记录（显式 200 kHz/100°C）；所有结果研究用途，硬件 NOT_RELEASED。 全窗高 3 mm、上下轭各 2 mm 为固定示教假设。",
+        "design_schema": "PM-V1-R2",
+        "efficiency_target": 0.96,
+        "frequency_hz": 200000.0,
+        "geometry": {
+          "edge_clearance_m": 0.00055,
+          "post_clearance_m": 0.00055
+        },
+        "hardware": "NOT_RELEASED",
+        "id": "V1-STUDIO-DEMO-LLC-100W",
+        "input_voltage_v": 48.0,
+        "max_temp_c": 100.0,
+        "name": "100 W 48V/12V LLC 四层 SPPS 教学示例",
+        "optimization": {
+          "generations": 12,
+          "population": 24,
+          "seed": 20261230
+        },
+        "output_power_w": 100.0,
+        "output_voltage_v": 12.0,
+        "routing": "winding_board",
+        "schema_version": "1.0.0",
+        "study_status": "TEACHING_EXAMPLE",
+        "switching_frequency_hz": 200000.0,
+        "terminations": {
+          "output_cap": false,
+          "primary": "interior_series",
+          "secondary": "C2",
+          "sr_pads": true
+        },
+        "thermal": {
+          "cooling": "natural",
+          "explicit_thermal_inputs": false,
+          "rth_core_ambient_k_per_w": null,
+          "rth_winding_ambient_k_per_w": null
+        },
+        "topology": "LLC",
+        "vias": {
+          "allow_direct_copper": true,
+          "arrangement": "rectangular",
+          "bank_orientation": "double_row",
+          "count": 24,
+          "feed_position": "center",
+          "feed_width_m": 0.0015,
+          "finished_diameter_m": 0.0003,
+          "layers": "1-4",
+          "length_m": 0.00116,
+          "location_preference": "near_core_leg",
+          "pitch_m": 0.001,
+          "plating_m": 2.5e-05,
+          "primary_count": 6,
+          "sigma_s_m": 58000000.0,
+          "type": "plated_through_hole"
+        },
+        "winding": {
+          "center_tap": false,
+          "copper_temperature_c": 20,
+          "current_direction": {
+            "P1": 1,
+            "P2": 1,
+            "S1": -1,
+            "S2": -1
+          },
+          "dielectric_thickness_m": 0.0002,
+          "dot_polarity": {
+            "P1": 1,
+            "P2": 1,
+            "S1": 1,
+            "S2": 1
+          },
+          "foil_thickness_m": 0.00014,
+          "foil_width_m": 0.006,
+          "layer_count": 4,
+          "layer_currents_a": {
+            "P1": 2.17,
+            "P2": 2.17,
+            "S1": 4.1665,
+            "S2": 4.1665
+          },
+          "layer_sequence": "PSPS",
+          "layers": 4,
+          "mean_turn_length_m": 0.044000000000000004,
+          "parallel_primary": 1,
+          "parallel_secondary": 2,
+          "primary_current_rms_a": 2.17,
+          "primary_series_parallel": "series",
+          "primary_turns": 4,
+          "primary_turns_total": 4,
+          "rectifier": "full_bridge",
+          "resolved_inputs": {
+            "sequence": "PSPS",
+            "primary_turns": 4,
+            "secondary_turns": 1
+          },
+          "secondary_current_rms_a": 8.333,
+          "secondary_series_parallel": "parallel",
+          "secondary_turns": 1,
+          "secondary_turns_total": 1,
+          "sequence": "PSPS",
+          "sigma_s_m": 58000000.0,
+          "windings": {
+            "P": {
+              "connection": "series",
+              "expected_turns": 4,
+              "turns_per_layer": 2
+            },
+            "S": {
+              "connection": "parallel",
+              "expected_turns": 1,
+              "turns_per_layer": 1
+            }
+          },
+          "window_height_m": 0.003,
+          "yoke_m": 0.002
+        }
+      },
+      "geometry_hash": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+      "layout_hash": "43f82512e7d92f3afe40ae8f5e5c066845afc1dd0b83723dbf4b37c4b58bf3e0",
+      "id": "E0003",
+      "rank": 2,
+      "score": null,
+      "feasible": true,
+      "violation": 0.0,
+      "evaluation_status": "OK",
+      "error": null,
+      "genes": [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "variables": {
+        "core_scale": 0.8,
+        "primary_via_count": 6,
+        "secondary_termination": "C2",
+        "via_count": 24,
+        "via_finished_diameter_m": 0.0003
+      },
+      "objectives": {
+        "conduction_loss_w": 0.15045941049060313,
+        "via_peak_to_mean": 1.4482658497205556,
+        "via_effective_area_mm2": 36.0,
+        "volume_m3": 4.915200000000001e-06,
+        "via_peak_j_proxy_a_mm2": 19.69995290149186
+      },
+      "objective_vector": [
+        0.15045941049060313,
+        1.4482658497205556,
+        36.0,
+        4.915200000000001e-06,
+        19.69995290149186
+      ],
+      "metrics": {
+        "primary_width_m": 0.0024628581622109457,
+        "secondary_width_m": 0.005175716324421892,
+        "width_adjusted": true,
+        "board_thickness_m": 0.00116,
+        "j_via_primary_a_mm2": 14.1688708311554,
+        "j_via_secondary_a_mm2": 13.602442469587322,
+        "primary_via_count": 6,
+        "j_secondary_term_a_mm2": 11.500133477287687,
+        "total_vias": 36,
+        "primary_groups": 2,
+        "routed_terminal": {
+          "banks": {
+            "C4": {
+              "count": 6,
+              "rows": 1,
+              "current_a": 2.17,
+              "rail_current_a": [
+                0.3147371814824242,
+                0.34900172450089284,
+                0.4212610940166826,
+                0.42126109401668277,
+                0.34900172450089295,
+                0.31473718148242424
+              ],
+              "peak_to_mean": 1.1647772184793073,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0024628581622109457,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.00036047561721470536,
+              "p_nonuniform_w": 0.00036590860899629374,
+              "p_rail_w": 0.00011283111266533803,
+              "net": "P",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 14.1688708311554,
+              "peak_j_proxy_a_mm2": 16.50357795570578
+            },
+            "S_IN": {
+              "count": 12,
+              "rows": 2,
+              "current_a": 4.1665,
+              "rail_current_a": [
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785,
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785
+              ],
+              "peak_to_mean": 1.4482658497205556,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0015,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0006644605526497276,
+              "p_nonuniform_w": 0.0007373516226275674,
+              "p_rail_w": 0.0005812800423977695,
+              "net": "S",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 13.602442469587322,
+              "peak_j_proxy_a_mm2": 19.69995290149186
+            },
+            "P_OUT": {
+              "count": 6,
+              "rows": 2,
+              "current_a": 2.17,
+              "rail_current_a": [
+                0.2943238996162999,
+                0.4963522007673999,
+                0.2943238996163001,
+                0.2943238996162999,
+                0.4963522007673999,
+                0.2943238996163001
+              ],
+              "peak_to_mean": 1.372402398435207,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.00078123124924997,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.00036047561721470536,
+              "p_nonuniform_w": 0.00038547163570058107,
+              "p_rail_w": 0.00010924596594229218,
+              "net": "P",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 14.1688708311554,
+              "peak_j_proxy_a_mm2": 19.44539231179632
+            },
+            "S_OUT": {
+              "count": 12,
+              "rows": 2,
+              "current_a": 4.1665,
+              "rail_current_a": [
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785,
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785
+              ],
+              "peak_to_mean": 1.4482658497205556,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0015,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0006644605526497276,
+              "p_nonuniform_w": 0.0007373516226275674,
+              "p_rail_w": 0.0005812800423977695,
+              "net": "S",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 13.602442469587322,
+              "peak_j_proxy_a_mm2": 19.69995290149186
+            }
+          },
+          "leads": [
+            {
+              "group": "P_IN",
+              "layer": "P1",
+              "length_m": 0.003597619110796149,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.002670539544707453
+            },
+            {
+              "group": "P_OUT",
+              "layer": "P1",
+              "length_m": 0.0005000000000000004,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.00037115373563218433
+            },
+            {
+              "group": "P_OUT",
+              "layer": "P2",
+              "length_m": 0.0029325427997386874,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.0021768484300485544
+            },
+            {
+              "group": "S_OUT",
+              "layer": "S1",
+              "length_m": 0.0089449642178255,
+              "width_m": 0.0015,
+              "current_rms_a": 4.1665,
+              "j_a_mm2": 19.840476190476192,
+              "p_dc_w": 0.012748940423451496
+            },
+            {
+              "group": "S_OUT",
+              "layer": "S2",
+              "length_m": 0.0089449642178255,
+              "width_m": 0.0015,
+              "current_rms_a": 4.1665,
+              "j_a_mm2": 19.840476190476192,
+              "p_dc_w": 0.012748940423451496
+            }
+          ],
+          "p_via_w": 0.0022260834899520097,
+          "p_term_w": 0.03210105972069435,
+          "p_term_primary_w": 0.005440618788995822,
+          "p_term_secondary_w": 0.02666044093169853,
+          "p_via_uniform_w": 0.002049872339728866,
+          "primary_groups": 2,
+          "total_vias": 36,
+          "peak_to_mean": 1.4482658497205556,
+          "peak_j_proxy_a_mm2": 19.69995290149186,
+          "method": "L0 DC, layer-centre barrel spans, one rail to plane, C4 centre assumed"
+        },
+        "via_peak_j_proxy_a_mm2": 19.69995290149186,
+        "footprint_m": 0.028549471676029354,
+        "via_sharing": {
+          "primary": {
+            "count": 6,
+            "rows": 1,
+            "current_a": 2.17,
+            "rail_current_a": [
+              0.3147371814824242,
+              0.34900172450089284,
+              0.4212610940166826,
+              0.42126109401668277,
+              0.34900172450089295,
+              0.31473718148242424
+            ],
+            "peak_to_mean": 1.1647772184793073,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.0024628581622109457,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.00036047561721470536,
+            "p_nonuniform_w": 0.00036590860899629374,
+            "p_rail_w": 0.00011283111266533803,
+            "net": "P",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 14.1688708311554,
+            "peak_j_proxy_a_mm2": 16.50357795570578
+          },
+          "secondary": {
+            "count": 12,
+            "rows": 2,
+            "current_a": 4.1665,
+            "rail_current_a": [
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785,
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785
+            ],
+            "peak_to_mean": 1.4482658497205556,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.0015,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.0006644605526497276,
+            "p_nonuniform_w": 0.0007373516226275674,
+            "p_rail_w": 0.0005812800423977695,
+            "net": "S",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 13.602442469587322,
+            "peak_j_proxy_a_mm2": 19.69995290149186
+          }
+        },
+        "via_peak_to_mean": 1.4482658497205556,
+        "geometry_hash": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+        "layout_hash": "43f82512e7d92f3afe40ae8f5e5c066845afc1dd0b83723dbf4b37c4b58bf3e0",
+        "b_pk_t": 0.18028846153846154,
+        "delta_b_t": 0.3605769230769231,
+        "turns_ratio": 4.0,
+        "lm_h": 7.410479755820559e-06,
+        "gap_m": 0.0002,
+        "j_foil_primary_a_mm2": 6.293500875456592,
+        "j_foil_secondary_a_mm2": 5.750066738643843,
+        "j_foil_max_a_mm2": 6.293500875456592,
+        "j_via_mean_a_mm2": 13.602442469587322,
+        "j_via_limit_a_mm2": 20.0,
+        "p_cu_w": 0.11613226727995676,
+        "p_cu_dc_w": 0.1086021249994194,
+        "f_r_total": 1.069336969977131,
+        "copper_model_method": "geometry_mmf_sheet",
+        "winding_copper_loss_w": 0.11613226727995676,
+        "core_loss_w": null,
+        "p_core_w": null,
+        "core_loss_status": "UNVERIFIED",
+        "core_loss_extrapolated": false,
+        "core_loss_record_id": null,
+        "p_via_w": 0.0022260834899520097,
+        "p_term_w": 0.03210105972069435,
+        "p_term_secondary_w": 0.02666044093169853,
+        "p_term_primary_w": 0.005440618788995822,
+        "p_term_secondary_id": "C2",
+        "p_term_primary_id": "C4",
+        "conduction_loss_w": 0.15045941049060313,
+        "total_loss_w": null,
+        "volume_m3": 4.915200000000001e-06,
+        "via_effective_area_mm2": 36.0,
+        "via_count": 24.0,
+        "via_type": "plated_through_hole",
+        "via_loss_w": 0.0022260834899520097,
+        "via_drc_status": "PASS",
+        "via_span_status": "PASS",
+        "winding_status": "PASS_WITH_WARNINGS",
+        "winding_checks_failed": [],
+        "mmf_max_turns": 4.5135,
+        "termination_scheme": "C2",
+        "termination_primary_id": "C4",
+        "termination_status": "L0_APPROXIMATE",
+        "termination_occupied_area_m2": 2.747858162210946e-05,
+        "termination_primary_fail_checks": [],
+        "temperature_rise_k": null,
+        "temperature_ambient_c": null,
+        "thermal_status": "N/A",
+        "copper_volume_m3": 1.7443452289221075e-07,
+        "winding_copper_volume_m3": 1.7336858050484774e-07,
+        "cost": null,
+        "cost_model_enabled": false,
+        "cost_info": {
+          "enabled": false,
+          "reason": "no explicit cost coefficients"
+        },
+        "s_eff": 0.8,
+        "objective_na_reasons": {
+          "total_loss_w": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+          "core_loss_w": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+          "temperature_rise_k": "thermal Rth/boundary inputs missing (project.thermal null/incomplete); not fabricated",
+          "cost": "no explicit cost coefficients in project/options (not fabricated)"
+        }
+      },
+      "constraints": [
+        {
+          "name": "primary_termination_checks",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "generated_geometry"
+        },
+        {
+          "name": "design_consistency",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "generated_geometry"
+        },
+        {
+          "name": "bmax_t",
+          "status": "PASS",
+          "value": 0.18028846153846154,
+          "limit": 0.3,
+          "unit": "T",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "design_theory"
+        },
+        {
+          "name": "foil_current_density",
+          "status": "PASS",
+          "value": 6.293500875456592,
+          "limit": 20.0,
+          "unit": "A/mm^2",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "design_theory"
+        },
+        {
+          "name": "via_current_density",
+          "status": "PASS",
+          "value": 13.602442469587322,
+          "limit": 20.0,
+          "unit": "A/mm^2",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "via_designer"
+        },
+        {
+          "name": "via_geometry",
+          "status": "PASS",
+          "value": "PASS",
+          "limit": "PASS",
+          "unit": "",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "via_designer"
+        },
+        {
+          "name": "via_drc",
+          "status": "PASS",
+          "value": "PASS",
+          "limit": "PASS",
+          "unit": "",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "teaching spacing rules",
+          "source": "via_designer"
+        },
+        {
+          "name": "turns_ratio",
+          "status": "PASS",
+          "value": 4.0,
+          "limit": {
+            "target": 4.0,
+            "rel_tol": 0.01
+          },
+          "unit": "1",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "design_theory"
+        },
+        {
+          "name": "lm_target",
+          "status": "N/A",
+          "value": 7.410479755820559e-06,
+          "limit": {
+            "target": null,
+            "rel_tol": 0.1
+          },
+          "unit": "H",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "target_lm_h not provided (not fabricated)",
+          "source": "design_theory"
+        },
+        {
+          "name": "secondary_termination_checks",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "scheme=C2 status=L0_APPROXIMATE",
+          "source": "termination_designer"
+        },
+        {
+          "name": "winding_design_checks",
+          "status": "PASS",
+          "value": 0.0,
+          "limit": 0,
+          "unit": "failures",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "",
+          "source": "winding_designer"
+        },
+        {
+          "name": "foil_fits_window",
+          "status": "PASS",
+          "value": 0.005175716324421892,
+          "limit": 0.0064,
+          "unit": "m",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "max width = 0.8*sqrt(Aw0)*s",
+          "source": "explicit_square_window_assumption"
+        },
+        {
+          "name": "thermal_limit",
+          "status": "N/A",
+          "value": null,
+          "limit": 100.0,
+          "unit": "degC",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "thermal Rth/boundary inputs missing; constraint N/A (not fabricated)",
+          "source": "N/A"
+        },
+        {
+          "name": "pcb_footprint",
+          "status": "PASS",
+          "value": 0.028549471676029354,
+          "limit": 0.03,
+          "unit": "m",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "board envelope and explicit core dimensions",
+          "source": "pcb_geometry"
+        },
+        {
+          "name": "pcb_height",
+          "status": "PASS",
+          "value": 0.007,
+          "limit": 0.012,
+          "unit": "m",
+          "violation": 0.0,
+          "normalized_violation": 0.0,
+          "detail": "core, full window, two yokes and board fit",
+          "source": "generated_geometry"
+        }
+      ],
+      "evaluator": "STUDIO_MODULES_V1",
+      "metric_sources": {
+        "core_physics": "design_theory",
+        "winding": "winding_designer",
+        "via": "via_designer",
+        "termination": "routed leads and L0 DC rails; barrels separately accounted",
+        "losses": "loss_analyzer",
+        "core_loss": "N/A",
+        "via_sharing": "L0 resistive rail sensitivity, assumed feed geometry",
+        "via_area": "allocated pitch cells for 2 primary and 2 secondary banks",
+        "copper_geometry": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+        "thermal": "N/A"
+      },
+      "warnings": [
+        "已按窗口适配，全部筛选使用各层成形宽度。",
+        "cost: no explicit cost coefficients in project.cost_model/project.cost/options.cost_model"
+      ],
+      "assumptions": [
+        "仅当参数化几何相似缩放变量生效时：Ae, Aw ∝ s^2；Le, MLT ∝ s；Ve ∝ s^3；窗口按正方形假设（宽度≈sqrt(Aw)）",
+        "实际引线与直流导轨估算，孔壁按各层中心跨距单计，未计三维端接交流损耗。",
+        "磁芯损耗 UNVERIFIED/N/A：未在材料数据域内计算，也未启用显式外推；总损耗 N/A",
+        "项目 thermal 缺少数值 Rth/热边界：温升与温度约束保持 N/A（未编造热阻/温升）"
+      ],
+      "high_fidelity_review_required": true,
+      "review_status": "HIGH_FIDELITY_REVIEW_REQUIRED",
+      "review_requirements": [
+        "FEMM 2-D AC 涡流/邻近损耗与气隙边缘场复核（含有限宽、端部、层序）",
+        "Maxwell 3-D 完整绕组+过孔+端接 AC 损耗、电流拥挤与端子功率平衡复核",
+        "PLECS/电路仿真 实际 LLC 拓扑波形、谐振电流、谐波与开关损耗复核",
+        "热复核：显式热阻/热网络或 CFD/温升实验（Rth、热点、环境与绝缘等级）",
+        "磁芯损耗复核：厂商损耗数据/实测（尤其 Steinmetz 数据域外推结果）",
+        "PCB DFM/绝缘/耐压/爬电/局放与板厂工艺确认（含原边换层端接通孔载流）"
+      ],
+      "hardware": "NOT_RELEASED",
+      "released_for_design": false,
+      "not_final_design": true,
+      "disclaimer": "研究用途筛选候选，非最终设计：L0/L1 解析/模块估算不得作为设计结论；必须完成 FEMM/Maxwell/PLECS/热/绝缘与实验复核；硬件 NOT_RELEASED。",
+      "equivalent_objective_duplicates": 0
+    }
+  ],
+  "rejected": [
+    {
+      "id": "E0001",
+      "variables": {
+        "core_scale": 0.8,
+        "primary_via_count": 1,
+        "secondary_termination": "C2",
+        "via_count": 24,
+        "via_finished_diameter_m": 0.0003
+      },
+      "geometry_hash": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+      "metrics": {
+        "geometry_hash": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+        "layout_hash": "906c3ebd4019a0bc65dd96e266eaa84a8f3391d4f7c3c54cda50504222c09859",
+        "primary_width_m": 0.0024628581622109457,
+        "secondary_width_m": 0.005175716324421892,
+        "width_adjusted": true,
+        "footprint_m": 0.028549471676029354,
+        "total_vias": 26,
+        "primary_groups": 2,
+        "routed_terminal": {
+          "banks": {
+            "C4": {
+              "count": 1,
+              "rows": 1,
+              "current_a": 2.17,
+              "rail_current_a": [
+                2.17
+              ],
+              "peak_to_mean": 1.0,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0024628581622109457,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.002162853703288232,
+              "p_nonuniform_w": 0.002162853703288232,
+              "p_rail_w": 0.0,
+              "net": "P",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 85.01322498693241,
+              "peak_j_proxy_a_mm2": 85.01322498693241
+            },
+            "S_IN": {
+              "count": 12,
+              "rows": 2,
+              "current_a": 4.1665,
+              "rail_current_a": [
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785,
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785
+              ],
+              "peak_to_mean": 1.4482658497205556,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0015,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0006644605526497276,
+              "p_nonuniform_w": 0.0007373516226275674,
+              "p_rail_w": 0.0005812800423977695,
+              "net": "S",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 13.602442469587322,
+              "peak_j_proxy_a_mm2": 19.69995290149186
+            },
+            "P_OUT": {
+              "count": 1,
+              "rows": 1,
+              "current_a": 2.17,
+              "rail_current_a": [
+                2.17
+              ],
+              "peak_to_mean": 1.0,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.00078123124924997,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.002162853703288232,
+              "p_nonuniform_w": 0.002162853703288232,
+              "p_rail_w": 0.0,
+              "net": "P",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 85.01322498693241,
+              "peak_j_proxy_a_mm2": 85.01322498693241
+            },
+            "S_OUT": {
+              "count": 12,
+              "rows": 2,
+              "current_a": 4.1665,
+              "rail_current_a": [
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785,
+                0.22853667832406777,
+                0.3102383497708742,
+                0.502849971905058,
+                0.502849971905058,
+                0.3102383497708743,
+                0.22853667832406785
+              ],
+              "peak_to_mean": 1.4482658497205556,
+              "pitch_m": 0.001,
+              "rail_width_m": 0.0015,
+              "feed": "center",
+              "barrel_ohm": 0.0004593118782068492,
+              "p_uniform_w": 0.0006644605526497276,
+              "p_nonuniform_w": 0.0007373516226275674,
+              "p_rail_w": 0.0005812800423977695,
+              "net": "S",
+              "span_m": 0.00068,
+              "mean_j_a_mm2": 13.602442469587322,
+              "peak_j_proxy_a_mm2": 19.69995290149186
+            }
+          },
+          "leads": [
+            {
+              "group": "P_IN",
+              "layer": "P1",
+              "length_m": 0.0040130400171598905,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.0029789095872206736
+            },
+            {
+              "group": "P_OUT",
+              "layer": "P1",
+              "length_m": 0.0005000000000000004,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.00037115373563218433
+            },
+            {
+              "group": "P_OUT",
+              "layer": "P2",
+              "length_m": 0.0035948659360567504,
+              "width_m": 0.00078123124924997,
+              "current_rms_a": 2.17,
+              "j_a_mm2": 19.84047619047619,
+              "p_dc_w": 0.002668495842528701
+            },
+            {
+              "group": "S_OUT",
+              "layer": "S1",
+              "length_m": 0.0089449642178255,
+              "width_m": 0.0015,
+              "current_rms_a": 4.1665,
+              "j_a_mm2": 19.840476190476192,
+              "p_dc_w": 0.012748940423451496
+            },
+            {
+              "group": "S_OUT",
+              "layer": "S2",
+              "length_m": 0.0089449642178255,
+              "width_m": 0.0015,
+              "current_rms_a": 4.1665,
+              "j_a_mm2": 19.840476190476192,
+              "p_dc_w": 0.012748940423451496
+            }
+          ],
+          "p_via_w": 0.005800410651831599,
+          "p_term_w": 0.032679000097080094,
+          "p_term_primary_w": 0.006018559165381559,
+          "p_term_secondary_w": 0.02666044093169853,
+          "p_via_uniform_w": 0.005654628511875919,
+          "primary_groups": 2,
+          "total_vias": 26,
+          "peak_to_mean": 1.4482658497205556,
+          "peak_j_proxy_a_mm2": 85.01322498693241,
+          "method": "L0 DC, layer-centre barrel spans, one rail to plane, C4 centre assumed"
+        },
+        "board_thickness_m": 0.00116,
+        "primary_via_count": 1,
+        "j_via_primary_a_mm2": 85.01322498693241,
+        "j_via_secondary_a_mm2": 13.602442469587322,
+        "j_secondary_term_a_mm2": 11.500133477287687,
+        "via_peak_j_proxy_a_mm2": 85.01322498693241,
+        "via_peak_to_mean": 1.4482658497205556,
+        "via_sharing": {
+          "primary": {
+            "count": 1,
+            "rows": 1,
+            "current_a": 2.17,
+            "rail_current_a": [
+              2.17
+            ],
+            "peak_to_mean": 1.0,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.0024628581622109457,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.002162853703288232,
+            "p_nonuniform_w": 0.002162853703288232,
+            "p_rail_w": 0.0,
+            "net": "P",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 85.01322498693241,
+            "peak_j_proxy_a_mm2": 85.01322498693241
+          },
+          "secondary": {
+            "count": 12,
+            "rows": 2,
+            "current_a": 4.1665,
+            "rail_current_a": [
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785,
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785
+            ],
+            "peak_to_mean": 1.4482658497205556,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.0015,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.0006644605526497276,
+            "p_nonuniform_w": 0.0007373516226275674,
+            "p_rail_w": 0.0005812800423977695,
+            "net": "S",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 13.602442469587322,
+            "peak_j_proxy_a_mm2": 19.69995290149186
+          }
+        },
+        "b_pk_t": 0.18028846153846154,
+        "delta_b_t": 0.3605769230769231,
+        "turns_ratio": 4.0,
+        "lm_h": 7.410479755820559e-06,
+        "gap_m": 0.0002,
+        "gap_required_m": null,
+        "j_foil_primary_a_mm2": 6.293500875456592,
+        "j_foil_secondary_a_mm2": 5.750066738643843,
+        "j_foil_max_a_mm2": 6.293500875456592,
+        "j_via_mean_a_mm2": 13.602442469587322,
+        "j_via_limit_a_mm2": 20.0,
+        "p_cu_w": 0.11487901734255733,
+        "p_cu_dc_w": 0.1074248063011659,
+        "f_r_total": 1.0693900347420084,
+        "copper_model_method": "geometry_mmf_sheet",
+        "p_core_w": null,
+        "core_loss_available": false,
+        "core_loss_status": "UNVERIFIED",
+        "core_loss_extrapolated": false,
+        "core_loss_reason": "material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequency range [20000, 150000) Hz; b_pk_t: b_max_t is not declared (and no reference_b_t); a missing bound is not treated as coverage\n ",
+        "core_loss_record_id": null,
+        "p_via_w": 0.005800410651831599,
+        "p_term_w": 0.032679000097080094,
+        "p_term_secondary_w": 0.02666044093169853,
+        "p_term_primary_w": 0.006018559165381559,
+        "p_term_secondary_id": "C2",
+        "p_term_primary_id": "C4",
+        "winding_copper_loss_w": 0.11487901734255733,
+        "core_loss_w": null,
+        "conduction_loss_w": 0.15335842809146902,
+        "total_loss_w": null,
+        "volume_m3": 4.915200000000001e-06,
+        "via_effective_area_mm2": 26.0,
+        "via_count": 24.0,
+        "via_type": "plated_through_hole",
+        "via_loss_w": 0.005800410651831599,
+        "via_feasible": true,
+        "via_rejection_reasons": [],
+        "via_drc_status": "PASS",
+        "via_span_status": "PASS",
+        "via_source": "via_designer",
+        "winding_checks_failed": [],
+        "winding_status": "PASS_WITH_WARNINGS",
+        "mmf_max_turns": 4.5135,
+        "termination_scheme": "C2",
+        "termination_primary_id": "C4",
+        "termination_status": "L0_APPROXIMATE",
+        "termination_available": true,
+        "termination_checks_failed_count": 0,
+        "termination_occupied_area_m2": 2.747858162210946e-05,
+        "termination_primary_fail_checks": [
+          "C4.j_limit"
+        ],
+        "termination_loss_w": 0.032679000097080094,
+        "temperature_rise_k": null,
+        "temperature_ambient_c": null,
+        "thermal_status": "N/A",
+        "thermal_hotspot_c": null,
+        "copper_volume_m3": 1.7241442707106226e-07,
+        "winding_copper_volume_m3": 1.716445797913001e-07,
+        "s_eff": 0.8,
+        "cost": null,
+        "cost_model_enabled": false,
+        "solver_invoked": false,
+        "network_invoked": false,
+        "objective_na_reasons": {
+          "total_loss_w": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+          "core_loss_w": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+          "temperature_rise_k": "thermal Rth/boundary inputs missing (project.thermal null/incomplete); not fabricated",
+          "cost": "no explicit cost coefficients in project/options (not fabricated)"
+        },
+        "cost_info": {
+          "enabled": false,
+          "reason": "no explicit cost coefficients"
+        }
+      },
+      "violation": 2.0,
+      "feasible": false,
+      "failed_constraints": [
+        "primary_termination_checks: C4.j_limit, C4.barrel_current_density"
+      ],
+      "evaluation_status": "OK",
+      "error": null,
+      "reasons": [],
+      "high_fidelity_review_required": true,
+      "hardware": "NOT_RELEASED"
+    }
+  ],
+  "rejected_count": 1,
+  "selected": {
+    "project": {
+      "ambient_c": 40.0,
+      "constraints": {
+        "bmax_t": 0.3,
+        "j_max_a_mm2": 20.0,
+        "max_footprint_m": 0.03,
+        "max_height_m": 0.012
+      },
+      "core": {
+        "ae_m2": 8.32e-05,
+        "aw_m2": 6.400000000000001e-05,
+        "bmax_t": 0.3,
+        "core_id": "EXAMPLE-E-CORE-01",
+        "data_status": "TEACHING_EXAMPLE_ASSUMPTION",
+        "gap_m": 0.0002,
+        "le_m": 0.0592,
+        "material": "3C95",
+        "mu_r": 2300.0,
+        "shape": "E",
+        "source": "parametric teaching example; not a vendor datasheet",
+        "temp_c": 100.0,
+        "temperature_c": 100.0,
+        "ve_m3": 4.915200000000001e-06
+      },
+      "description": "V1 Studio 可运行示例。磁芯几何为 TEACHING_EXAMPLE_ASSUMPTION，非厂商数据；材料损耗参数来自本仓库 Ferroxcube 3C95 Steinmetz 记录（显式 200 kHz/100°C）；所有结果研究用途，硬件 NOT_RELEASED。 全窗高 3 mm、上下轭各 2 mm 为固定示教假设。",
+      "design_schema": "PM-V1-R2",
+      "efficiency_target": 0.96,
+      "frequency_hz": 200000.0,
+      "geometry": {
+        "edge_clearance_m": 0.00055,
+        "post_clearance_m": 0.00055
+      },
+      "hardware": "NOT_RELEASED",
+      "id": "V1-STUDIO-DEMO-LLC-100W",
+      "input_voltage_v": 48.0,
+      "max_temp_c": 100.0,
+      "name": "100 W 48V/12V LLC 四层 SPPS 教学示例",
+      "optimization": {
+        "generations": 12,
+        "population": 24,
+        "seed": 20261230
+      },
+      "output_power_w": 100.0,
+      "output_voltage_v": 12.0,
+      "routing": "winding_board",
+      "schema_version": "1.0.0",
+      "study_status": "TEACHING_EXAMPLE",
+      "switching_frequency_hz": 200000.0,
+      "terminations": {
+        "output_cap": false,
+        "primary": "interior_series",
+        "secondary": "C2",
+        "sr_pads": true
+      },
+      "thermal": {
+        "cooling": "natural",
+        "explicit_thermal_inputs": false,
+        "rth_core_ambient_k_per_w": null,
+        "rth_winding_ambient_k_per_w": null
+      },
+      "topology": "LLC",
+      "vias": {
+        "allow_direct_copper": true,
+        "arrangement": "rectangular",
+        "bank_orientation": "double_row",
+        "count": 24,
+        "feed_position": "center",
+        "feed_width_m": 0.0015,
+        "finished_diameter_m": 0.0003,
+        "layers": "1-4",
+        "length_m": 0.00116,
+        "location_preference": "near_core_leg",
+        "pitch_m": 0.001,
+        "plating_m": 2.5e-05,
+        "primary_count": 5,
+        "sigma_s_m": 58000000.0,
+        "type": "plated_through_hole"
+      },
+      "winding": {
+        "center_tap": false,
+        "copper_temperature_c": 20,
+        "current_direction": {
+          "P1": 1,
+          "P2": 1,
+          "S1": -1,
+          "S2": -1
+        },
+        "dielectric_thickness_m": 0.0002,
+        "dot_polarity": {
+          "P1": 1,
+          "P2": 1,
+          "S1": 1,
+          "S2": 1
+        },
+        "foil_thickness_m": 0.00014,
+        "foil_width_m": 0.006,
+        "layer_count": 4,
+        "layer_currents_a": {
+          "P1": 2.17,
+          "P2": 2.17,
+          "S1": 4.1665,
+          "S2": 4.1665
+        },
+        "layer_sequence": "PSPS",
+        "layers": 4,
+        "mean_turn_length_m": 0.044000000000000004,
+        "parallel_primary": 1,
+        "parallel_secondary": 2,
+        "primary_current_rms_a": 2.17,
+        "primary_series_parallel": "series",
+        "primary_turns": 4,
+        "primary_turns_total": 4,
+        "rectifier": "full_bridge",
+        "resolved_inputs": {
+          "sequence": "PSPS",
+          "primary_turns": 4,
+          "secondary_turns": 1
+        },
+        "secondary_current_rms_a": 8.333,
+        "secondary_series_parallel": "parallel",
+        "secondary_turns": 1,
+        "secondary_turns_total": 1,
+        "sequence": "PSPS",
+        "sigma_s_m": 58000000.0,
+        "windings": {
+          "P": {
+            "connection": "series",
+            "expected_turns": 4,
+            "turns_per_layer": 2
+          },
+          "S": {
+            "connection": "parallel",
+            "expected_turns": 1,
+            "turns_per_layer": 1
+          }
+        },
+        "window_height_m": 0.003,
+        "yoke_m": 0.002
+      }
+    },
+    "geometry_hash": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+    "layout_hash": "5a83db3d09229dccdbb736a63a9122dc3afffc2aea05aa8e3d5dc2fd64f49b9b",
+    "id": "E0002",
+    "rank": 1,
+    "score": null,
+    "feasible": true,
+    "violation": 0.0,
+    "evaluation_status": "OK",
+    "error": null,
+    "genes": [
+      0.0,
+      0.5,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "variables": {
+      "core_scale": 0.8,
+      "primary_via_count": 5,
+      "secondary_termination": "C2",
+      "via_count": 24,
+      "via_finished_diameter_m": 0.0003
+    },
+    "objectives": {
+      "conduction_loss_w": 0.15047736695568592,
+      "via_peak_to_mean": 1.4482658497205556,
+      "via_effective_area_mm2": 34.0,
+      "volume_m3": 4.915200000000001e-06,
+      "via_peak_j_proxy_a_mm2": 22.298630235025335
+    },
+    "objective_vector": [
+      0.15047736695568592,
+      1.4482658497205556,
+      34.0,
+      4.915200000000001e-06,
+      22.298630235025335
+    ],
+    "metrics": {
+      "primary_width_m": 0.0024628581622109457,
+      "secondary_width_m": 0.005175716324421892,
+      "width_adjusted": true,
+      "board_thickness_m": 0.00116,
+      "j_via_primary_a_mm2": 17.00264499738648,
+      "j_via_secondary_a_mm2": 13.602442469587322,
+      "primary_via_count": 5,
+      "j_secondary_term_a_mm2": 11.500133477287687,
+      "total_vias": 34,
+      "primary_groups": 2,
+      "routed_terminal": {
+        "banks": {
+          "C4": {
+            "count": 5,
+            "rows": 1,
+            "current_a": 2.17,
+            "rail_current_a": [
+              0.39055554919035745,
+              0.433074222558734,
+              0.5227404565018128,
+              0.43307422255873396,
+              0.3905555491903574
+            ],
+            "peak_to_mean": 1.2044710979304443,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.0024628581622109457,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.0004325707406576464,
+            "p_nonuniform_w": 0.0004379223778049988,
+            "p_rail_w": 8.309657712750114e-05,
+            "net": "P",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 17.00264499738648,
+            "peak_j_proxy_a_mm2": 20.47919448772367
+          },
+          "S_IN": {
+            "count": 12,
+            "rows": 2,
+            "current_a": 4.1665,
+            "rail_current_a": [
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785,
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785
+            ],
+            "peak_to_mean": 1.4482658497205556,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.0015,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.0006644605526497276,
+            "p_nonuniform_w": 0.0007373516226275674,
+            "p_rail_w": 0.0005812800423977695,
+            "net": "S",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 13.602442469587322,
+            "peak_j_proxy_a_mm2": 19.69995290149186
+          },
+          "P_OUT": {
+            "count": 5,
+            "rows": 2,
+            "current_a": 2.17,
+            "rail_current_a": [
+              0.36857959675616064,
+              0.5691823550682005,
+              0.36857959675616075,
+              0.4318292257097388,
+              0.43182922570973864
+            ],
+            "peak_to_mean": 1.3114800808023053,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.00078123124924997,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.0004325707406576464,
+            "p_nonuniform_w": 0.0004449002110660563,
+            "p_rail_w": 0.0001224076988443467,
+            "net": "P",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 17.00264499738648,
+            "peak_j_proxy_a_mm2": 22.298630235025335
+          },
+          "S_OUT": {
+            "count": 12,
+            "rows": 2,
+            "current_a": 4.1665,
+            "rail_current_a": [
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785,
+              0.22853667832406777,
+              0.3102383497708742,
+              0.502849971905058,
+              0.502849971905058,
+              0.3102383497708743,
+              0.22853667832406785
+            ],
+            "peak_to_mean": 1.4482658497205556,
+            "pitch_m": 0.001,
+            "rail_width_m": 0.0015,
+            "feed": "center",
+            "barrel_ohm": 0.0004593118782068492,
+            "p_uniform_w": 0.0006644605526497276,
+            "p_nonuniform_w": 0.0007373516226275674,
+            "p_rail_w": 0.0005812800423977695,
+            "net": "S",
+            "span_m": 0.00068,
+            "mean_j_a_mm2": 13.602442469587322,
+            "peak_j_proxy_a_mm2": 19.69995290149186
+          }
+        },
+        "leads": [
+          {
+            "group": "P_IN",
+            "layer": "P1",
+            "length_m": 0.003597619110796149,
+            "width_m": 0.00078123124924997,
+            "current_rms_a": 2.17,
+            "j_a_mm2": 19.84047619047619,
+            "p_dc_w": 0.002670539544707453
+          },
+          {
+            "group": "P_OUT",
+            "layer": "P1",
+            "length_m": 0.000707106781186547,
+            "width_m": 0.00078123124924997,
+            "current_rms_a": 2.17,
+            "j_a_mm2": 19.84047619047619,
+            "p_dc_w": 0.0005248906466564724
+          },
+          {
+            "group": "P_OUT",
+            "layer": "P2",
+            "length_m": 0.0029325427997386874,
+            "width_m": 0.00078123124924997,
+            "current_rms_a": 2.17,
+            "j_a_mm2": 19.84047619047619,
+            "p_dc_w": 0.0021768484300485544
+          },
+          {
+            "group": "S_OUT",
+            "layer": "S1",
+            "length_m": 0.0089449642178255,
+            "width_m": 0.0015,
+            "current_rms_a": 4.1665,
+            "j_a_mm2": 19.840476190476192,
+            "p_dc_w": 0.012748940423451496
+          },
+          {
+            "group": "S_OUT",
+            "layer": "S2",
+            "length_m": 0.0089449642178255,
+            "width_m": 0.0015,
+            "current_rms_a": 4.1665,
+            "j_a_mm2": 19.840476190476192,
+            "p_dc_w": 0.012748940423451496
+          }
+        ],
+        "p_via_w": 0.00235752583412619,
+        "p_term_w": 0.03223822382908286,
+        "p_term_primary_w": 0.005577782897384328,
+        "p_term_secondary_w": 0.02666044093169853,
+        "p_via_uniform_w": 0.002194062586614748,
+        "primary_groups": 2,
+        "total_vias": 34,
+        "peak_to_mean": 1.4482658497205556,
+        "peak_j_proxy_a_mm2": 22.298630235025335,
+        "method": "L0 DC, layer-centre barrel spans, one rail to plane, C4 centre assumed"
+      },
+      "via_peak_j_proxy_a_mm2": 22.298630235025335,
+      "footprint_m": 0.028549471676029354,
+      "via_sharing": {
+        "primary": {
+          "count": 5,
+          "rows": 1,
+          "current_a": 2.17,
+          "rail_current_a": [
+            0.39055554919035745,
+            0.433074222558734,
+            0.5227404565018128,
+            0.43307422255873396,
+            0.3905555491903574
+          ],
+          "peak_to_mean": 1.2044710979304443,
+          "pitch_m": 0.001,
+          "rail_width_m": 0.0024628581622109457,
+          "feed": "center",
+          "barrel_ohm": 0.0004593118782068492,
+          "p_uniform_w": 0.0004325707406576464,
+          "p_nonuniform_w": 0.0004379223778049988,
+          "p_rail_w": 8.309657712750114e-05,
+          "net": "P",
+          "span_m": 0.00068,
+          "mean_j_a_mm2": 17.00264499738648,
+          "peak_j_proxy_a_mm2": 20.47919448772367
+        },
+        "secondary": {
+          "count": 12,
+          "rows": 2,
+          "current_a": 4.1665,
+          "rail_current_a": [
+            0.22853667832406777,
+            0.3102383497708742,
+            0.502849971905058,
+            0.502849971905058,
+            0.3102383497708743,
+            0.22853667832406785,
+            0.22853667832406777,
+            0.3102383497708742,
+            0.502849971905058,
+            0.502849971905058,
+            0.3102383497708743,
+            0.22853667832406785
+          ],
+          "peak_to_mean": 1.4482658497205556,
+          "pitch_m": 0.001,
+          "rail_width_m": 0.0015,
+          "feed": "center",
+          "barrel_ohm": 0.0004593118782068492,
+          "p_uniform_w": 0.0006644605526497276,
+          "p_nonuniform_w": 0.0007373516226275674,
+          "p_rail_w": 0.0005812800423977695,
+          "net": "S",
+          "span_m": 0.00068,
+          "mean_j_a_mm2": 13.602442469587322,
+          "peak_j_proxy_a_mm2": 19.69995290149186
+        }
+      },
+      "via_peak_to_mean": 1.4482658497205556,
+      "geometry_hash": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+      "layout_hash": "5a83db3d09229dccdbb736a63a9122dc3afffc2aea05aa8e3d5dc2fd64f49b9b",
+      "b_pk_t": 0.18028846153846154,
+      "delta_b_t": 0.3605769230769231,
+      "turns_ratio": 4.0,
+      "lm_h": 7.410479755820559e-06,
+      "gap_m": 0.0002,
+      "j_foil_primary_a_mm2": 6.293500875456592,
+      "j_foil_secondary_a_mm2": 5.750066738643843,
+      "j_foil_max_a_mm2": 6.293500875456592,
+      "j_via_mean_a_mm2": 13.602442469587322,
+      "j_via_limit_a_mm2": 20.0,
+      "p_cu_w": 0.11588161729247688,
+      "p_cu_dc_w": 0.10836666125976871,
+      "f_r_total": 1.0693474906889848,
+      "copper_model_method": "geometry_mmf_sheet",
+      "winding_copper_loss_w": 0.11588161729247688,
+      "core_loss_w": null,
+      "p_core_w": null,
+      "core_loss_status": "UNVERIFIED",
+      "core_loss_extrapolated": false,
+      "core_loss_record_id": null,
+      "p_via_w": 0.00235752583412619,
+      "p_term_w": 0.03223822382908286,
+      "p_term_secondary_w": 0.02666044093169853,
+      "p_term_primary_w": 0.005577782897384328,
+      "p_term_secondary_id": "C2",
+      "p_term_primary_id": "C4",
+      "conduction_loss_w": 0.15047736695568592,
+      "total_loss_w": null,
+      "volume_m3": 4.915200000000001e-06,
+      "via_effective_area_mm2": 34.0,
+      "via_count": 24.0,
+      "via_type": "plated_through_hole",
+      "via_loss_w": 0.00235752583412619,
+      "via_drc_status": "PASS",
+      "via_span_status": "PASS",
+      "winding_status": "PASS_WITH_WARNINGS",
+      "winding_checks_failed": [],
+      "mmf_max_turns": 4.5135,
+      "termination_scheme": "C2",
+      "termination_primary_id": "C4",
+      "termination_status": "L0_APPROXIMATE",
+      "termination_occupied_area_m2": 2.747858162210946e-05,
+      "termination_primary_fail_checks": [],
+      "temperature_rise_k": null,
+      "temperature_ambient_c": null,
+      "thermal_status": "N/A",
+      "copper_volume_m3": 1.7403050372798104e-07,
+      "winding_copper_volume_m3": 1.730237803621382e-07,
+      "cost": null,
+      "cost_model_enabled": false,
+      "cost_info": {
+        "enabled": false,
+        "reason": "no explicit cost coefficients"
+      },
+      "s_eff": 0.8,
+      "objective_na_reasons": {
+        "total_loss_w": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+        "core_loss_w": "core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False).\n  - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequenc",
+        "temperature_rise_k": "thermal Rth/boundary inputs missing (project.thermal null/incomplete); not fabricated",
+        "cost": "no explicit cost coefficients in project/options (not fabricated)"
+      }
+    },
+    "constraints": [
+      {
+        "name": "primary_termination_checks",
+        "status": "PASS",
+        "value": 0.0,
+        "limit": 0,
+        "unit": "failures",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "",
+        "source": "generated_geometry"
+      },
+      {
+        "name": "design_consistency",
+        "status": "PASS",
+        "value": 0.0,
+        "limit": 0,
+        "unit": "failures",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "",
+        "source": "generated_geometry"
+      },
+      {
+        "name": "bmax_t",
+        "status": "PASS",
+        "value": 0.18028846153846154,
+        "limit": 0.3,
+        "unit": "T",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "",
+        "source": "design_theory"
+      },
+      {
+        "name": "foil_current_density",
+        "status": "PASS",
+        "value": 6.293500875456592,
+        "limit": 20.0,
+        "unit": "A/mm^2",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "",
+        "source": "design_theory"
+      },
+      {
+        "name": "via_current_density",
+        "status": "PASS",
+        "value": 13.602442469587322,
+        "limit": 20.0,
+        "unit": "A/mm^2",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "",
+        "source": "via_designer"
+      },
+      {
+        "name": "via_geometry",
+        "status": "PASS",
+        "value": "PASS",
+        "limit": "PASS",
+        "unit": "",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "",
+        "source": "via_designer"
+      },
+      {
+        "name": "via_drc",
+        "status": "PASS",
+        "value": "PASS",
+        "limit": "PASS",
+        "unit": "",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "teaching spacing rules",
+        "source": "via_designer"
+      },
+      {
+        "name": "turns_ratio",
+        "status": "PASS",
+        "value": 4.0,
+        "limit": {
+          "target": 4.0,
+          "rel_tol": 0.01
+        },
+        "unit": "1",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "",
+        "source": "design_theory"
+      },
+      {
+        "name": "lm_target",
+        "status": "N/A",
+        "value": 7.410479755820559e-06,
+        "limit": {
+          "target": null,
+          "rel_tol": 0.1
+        },
+        "unit": "H",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "target_lm_h not provided (not fabricated)",
+        "source": "design_theory"
+      },
+      {
+        "name": "secondary_termination_checks",
+        "status": "PASS",
+        "value": 0.0,
+        "limit": 0,
+        "unit": "failures",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "scheme=C2 status=L0_APPROXIMATE",
+        "source": "termination_designer"
+      },
+      {
+        "name": "winding_design_checks",
+        "status": "PASS",
+        "value": 0.0,
+        "limit": 0,
+        "unit": "failures",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "",
+        "source": "winding_designer"
+      },
+      {
+        "name": "foil_fits_window",
+        "status": "PASS",
+        "value": 0.005175716324421892,
+        "limit": 0.0064,
+        "unit": "m",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "max width = 0.8*sqrt(Aw0)*s",
+        "source": "explicit_square_window_assumption"
+      },
+      {
+        "name": "thermal_limit",
+        "status": "N/A",
+        "value": null,
+        "limit": 100.0,
+        "unit": "degC",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "thermal Rth/boundary inputs missing; constraint N/A (not fabricated)",
+        "source": "N/A"
+      },
+      {
+        "name": "pcb_footprint",
+        "status": "PASS",
+        "value": 0.028549471676029354,
+        "limit": 0.03,
+        "unit": "m",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "board envelope and explicit core dimensions",
+        "source": "pcb_geometry"
+      },
+      {
+        "name": "pcb_height",
+        "status": "PASS",
+        "value": 0.007,
+        "limit": 0.012,
+        "unit": "m",
+        "violation": 0.0,
+        "normalized_violation": 0.0,
+        "detail": "core, full window, two yokes and board fit",
+        "source": "generated_geometry"
+      }
+    ],
+    "evaluator": "STUDIO_MODULES_V1",
+    "metric_sources": {
+      "core_physics": "design_theory",
+      "winding": "winding_designer",
+      "via": "via_designer",
+      "termination": "routed leads and L0 DC rails; barrels separately accounted",
+      "losses": "loss_analyzer",
+      "core_loss": "N/A",
+      "via_sharing": "L0 resistive rail sensitivity, assumed feed geometry",
+      "via_area": "allocated pitch cells for 2 primary and 2 secondary banks",
+      "copper_geometry": "5f33d317296951b7d5ffce4380285ad8af9ec1e76b593c981046c2106b02ecb1",
+      "thermal": "N/A"
+    },
+    "warnings": [
+      "已按窗口适配，全部筛选使用各层成形宽度。",
+      "cost: no explicit cost coefficients in project.cost_model/project.cost/options.cost_model"
+    ],
+    "assumptions": [
+      "仅当参数化几何相似缩放变量生效时：Ae, Aw ∝ s^2；Le, MLT ∝ s；Ve ∝ s^3；窗口按正方形假设（宽度≈sqrt(Aw)）",
+      "实际引线与直流导轨估算，孔壁按各层中心跨距单计，未计三维端接交流损耗。",
+      "磁芯损耗 UNVERIFIED/N/A：未在材料数据域内计算，也未启用显式外推；总损耗 N/A",
+      "项目 thermal 缺少数值 Rth/热边界：温升与温度约束保持 N/A（未编造热阻/温升）"
+    ],
+    "high_fidelity_review_required": true,
+    "review_status": "HIGH_FIDELITY_REVIEW_REQUIRED",
+    "review_requirements": [
+      "FEMM 2-D AC 涡流/邻近损耗与气隙边缘场复核（含有限宽、端部、层序）",
+      "Maxwell 3-D 完整绕组+过孔+端接 AC 损耗、电流拥挤与端子功率平衡复核",
+      "PLECS/电路仿真 实际 LLC 拓扑波形、谐振电流、谐波与开关损耗复核",
+      "热复核：显式热阻/热网络或 CFD/温升实验（Rth、热点、环境与绝缘等级）",
+      "磁芯损耗复核：厂商损耗数据/实测（尤其 Steinmetz 数据域外推结果）",
+      "PCB DFM/绝缘/耐压/爬电/局放与板厂工艺确认（含原边换层端接通孔载流）"
+    ],
+    "hardware": "NOT_RELEASED",
+    "released_for_design": false,
+    "not_final_design": true,
+    "disclaimer": "研究用途筛选候选，非最终设计：L0/L1 解析/模块估算不得作为设计结论；必须完成 FEMM/Maxwell/PLECS/热/绝缘与实验复核；硬件 NOT_RELEASED。",
+    "equivalent_objective_duplicates": 0,
+    "selection_basis": "representative_by_id"
+  },
+  "ranking": [
+    {
+      "rank": 1,
+      "candidate_id": "E0002",
+      "score": null,
+      "objectives": {
+        "conduction_loss_w": 0.15047736695568592,
+        "via_peak_to_mean": 1.4482658497205556,
+        "via_effective_area_mm2": 34.0,
+        "volume_m3": 4.915200000000001e-06,
+        "via_peak_j_proxy_a_mm2": 22.298630235025335
+      },
+      "variables": {
+        "core_scale": 0.8,
+        "primary_via_count": 5,
+        "secondary_termination": "C2",
+        "via_count": 24,
+        "via_finished_diameter_m": 0.0003
+      },
+      "feasible": true,
+      "high_fidelity_review_required": true,
+      "hardware": "NOT_RELEASED"
+    },
+    {
+      "rank": 2,
+      "candidate_id": "E0003",
+      "score": null,
+      "objectives": {
+        "conduction_loss_w": 0.15045941049060313,
+        "via_peak_to_mean": 1.4482658497205556,
+        "via_effective_area_mm2": 36.0,
+        "volume_m3": 4.915200000000001e-06,
+        "via_peak_j_proxy_a_mm2": 19.69995290149186
+      },
+      "variables": {
+        "core_scale": 0.8,
+        "primary_via_count": 6,
+        "secondary_termination": "C2",
+        "via_count": 24,
+        "via_finished_diameter_m": 0.0003
+      },
+      "feasible": true,
+      "high_fidelity_review_required": true,
+      "hardware": "NOT_RELEASED"
+    }
+  ],
+  "preference": {
+    "method": "nondominated_id_order",
+    "weights": {},
+    "normalized_weights": {},
+    "directions": {
+      "conduction_loss_w": "minimize",
+      "via_peak_to_mean": "minimize",
+      "via_effective_area_mm2": "minimize",
+      "volume_m3": "minimize",
+      "via_peak_j_proxy_a_mm2": "minimize"
+    },
+    "note": "无权重时按编号展示前沿；首项用于回读。"
+  },
+  "history": [
+    {
+      "generation": 0,
+      "phase": "enumerate",
+      "evaluations": 3,
+      "grid_points_total": 3,
+      "grid_points_done": 3,
+      "feasible_unique": 2,
+      "min_violation": 0.0
+    }
+  ],
+  "files": {
+    "output_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\v1_studio\\round2\\r4\\http\\runs\\cd5c162fd9d04cf79d18a8238c0d8a7a\\study\\optimization",
+    "result_json": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\v1_studio\\round2\\r4\\http\\runs\\cd5c162fd9d04cf79d18a8238c0d8a7a\\study\\optimization\\result.json",
+    "pareto_csv": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\v1_studio\\round2\\r4\\http\\runs\\cd5c162fd9d04cf79d18a8238c0d8a7a\\study\\optimization\\pareto.csv",
+    "pareto_png": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\v1_studio\\round2\\r4\\http\\runs\\cd5c162fd9d04cf79d18a8238c0d8a7a\\study\\optimization\\pareto.png"
+  },
+  "warnings": [
+    "已按窗口适配，全部筛选使用各层成形宽度。",
+    "cost: no explicit cost coefficients in project.cost_model/project.cost/options.cost_model",
+    "objective total_loss_w is N/A: core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are...",
+    "objective core_loss_w is N/A: core loss N/A (UNVERIFIED): material record lookup rejected/failed: no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.180288461538 T, temperature_c=100 C) within its declared/reference domain; missing bounds are...",
+    "objective cost is N/A: no explicit cost coefficients in project/options (not fabricated)",
+    "objective temperature_rise_k is N/A: thermal Rth/boundary inputs missing (project.thermal null/incomplete); not fabricated"
+  ],
+  "assumptions": [
+    "研究用途/教学示例筛选：硬件 NOT_RELEASED；所有候选均非最终设计，必须完成 FEMM/Maxwell/PLECS/热/绝缘/实验高精度复核",
+    "未调用 FEMM/Maxwell/PLECS 等求解器、RPC 或网络；无求解器结果/收敛证据",
+    "未提供 target_lm_h 时不约束 Lm；漏感无验证模型，保持 UNVERIFIED 且不作为硬约束",
+    "绝缘/耐压/爬电/局放与板厂 DFM 未建模，仅显式边界说明（UNVERIFIED）",
+    "Pareto 非支配性基于目标向量（不使用权重的支配关系）；权重与归一化仅用于最终偏好排序",
+    "参数化磁芯几何相似缩放显式假设：s=core_scale（或 sqrt(Ae/Ae0)）；Ae, Aw ∝ s^2；Le, MLT ∝ s；Ve ∝ s^3；窗口按正方形假设 宽度≈sqrt(Aw)；mean_turn_length_m 随 s 缩放；该假设为教学参数化，不是厂商磁芯数据",
+    "原边 C4 和副边端接均通过硬约束才可入选。孔壁按理想均流初筛，峰均比为直流导轨敏感度，待三维复核。",
+    "仅当参数化几何相似缩放变量生效时：Ae, Aw ∝ s^2；Le, MLT ∝ s；Ve ∝ s^3；窗口按正方形假设（宽度≈sqrt(Aw)）",
+    "实际引线与直流导轨估算，孔壁按各层中心跨距单计，未计三维端接交流损耗。",
+    "磁芯损耗 UNVERIFIED/N/A：未在材料数据域内计算，也未启用显式外推；总损耗 N/A",
+    "项目 thermal 缺少数值 Rth/热边界：温升与温度约束保持 N/A（未编造热阻/温升）"
+  ],
+  "limitations": [
+    "L0/L1 解析/模块快速评估（Dowell 1-D、解析磁芯 Steinmetz、1-D 集总热、DC 端接/过孔）；不含 2-D/3-D 场、有限宽端部、气隙边缘场、电流拥挤、谐波波形（默认正弦）与温度耦合",
+    "磁芯损耗数据域外推（若启用）为 UNVERIFIED；温升仅在显式 Rth 提供时为 L0 估算；成本/尺寸/绝缘/制造假设为显式简化",
+    "Pareto 前沿为有限评估预算下的启发式近似，不保证全局最优；不同算法/种子/预算结果可能不同",
+    "所有候选仍需 FEMM/Maxwell/PLECS/热/绝缘/实验高精度复核，不得作为最终设计或制造放行依据"
+  ],
+  "high_fidelity_review_required": true,
+  "review_status": "HIGH_FIDELITY_REVIEW_REQUIRED",
+  "review_requirements": [
+    "FEMM 2-D AC 涡流/邻近损耗与气隙边缘场复核（含有限宽、端部、层序）",
+    "Maxwell 3-D 完整绕组+过孔+端接 AC 损耗、电流拥挤与端子功率平衡复核",
+    "PLECS/电路仿真 实际 LLC 拓扑波形、谐振电流、谐波与开关损耗复核",
+    "热复核：显式热阻/热网络或 CFD/温升实验（Rth、热点、环境与绝缘等级）",
+    "磁芯损耗复核：厂商损耗数据/实测（尤其 Steinmetz 数据域外推结果）",
+    "PCB DFM/绝缘/耐压/爬电/局放与板厂工艺确认（含原边换层端接通孔载流）"
+  ],
+  "hardware": "NOT_RELEASED",
+  "not_for_fabrication": true,
+  "released_for_design": false,
+  "provenance": {
+    "module": "planarmag.studio.optimizer",
+    "version": "1.0.0",
+    "evaluator": "STUDIO_MODULES_V1",
+    "solver_invoked": false,
+    "rpc_or_network_invoked": false,
+    "hardware": "NOT_RELEASED",
+    "source_tier": "L0_L1_ANALYTICAL_ONLY",
+    "high_fidelity_review_required": true
+  },
+  "baseline": {
+    "candidate_id": "E0003",
+    "variables": {
+      "core_scale": 0.8,
+      "primary_via_count": 6,
+      "secondary_termination": "C2",
+      "via_count": 24,
+      "via_finished_diameter_m": 0.0003
+    },
+    "feasible": true,
+    "violation": 0.0,
+    "objectives": {
+      "conduction_loss_w": 0.15045941049060313,
+      "via_peak_to_mean": 1.4482658497205556,
+      "via_effective_area_mm2": 36.0,
+      "volume_m3": 4.915200000000001e-06,
+      "via_peak_j_proxy_a_mm2": 19.69995290149186
+    },
+    "constraint_failures": []
+  }
+}

@@ -1,4 +1,42 @@
-# PM-DOS V0.1.8 模块状态矩阵（M01–M14 + 各版本新增能力）
+# PM-DOS V1.0-dev 模块状态矩阵（M01–M14 + 各版本新增能力）
+
+## V1.0-dev 第二轮 · PM-V1-R2 · 2026-12-30
+
+|项目|状态|验收边界|
+|---|---|---|
+|参数、布线、损耗与多目标约束|VERIFIED|4:1、8:2、SPPS、PSPS，硬约束与候选重算。旧 E0141 仅存档|
+|FEMM 与复排|VERIFIED|12 种求解输入，含重复性共 15 条、30 份双网格原生解。峰值筛选 144 → 7 → 2|
+|候选应用、版本、对比与导出|VERIFIED|JS 事件接实际 HTTP，保存两版，CLI 同输入复排 E0036、E0115。浏览器视觉待验|
+|KiCad 研究板|VERIFIED|12 次原生回读，DRC 和未连均 0，硬件 NOT_RELEASED|
+|PLECS|PARTIAL|原 9:4:4 模型热启动 40 周期可用，4:1 教学候选需独立工况|
+|Maxwell B/C|BLOCKED|已生成规格，B 阶段门槛 8.69 GiB，外部 AEDT 存在。按实际预检放行|
+|热与材料|UNVERIFIED|示教热阻下迭代数值收敛，3C95 外推，待校准|
+|主动学习与实测|PARTIAL|局部 DC 留出复核仅限研究，本机实测 0 条|
+
+[第二轮简报与复跑证据](../v1/round2.md)
+
+---
+
+## 历史记录 · 上一轮
+
+## V0.2.0 实验自动化
+
+本机研究版，硬件 NOT_RELEASED。验收以具体模型、频点和指标为单位。工况数与状态按当前[机器可读结果](../../artifacts/experiments/PM020-20261229-01a2c024/report/summary.json)回查，[独立复算与边界](../../artifacts/experiments/PM020-20261229-01a2c024/validation/验收与交付.md)记录发布时的结果。
+
+| 对象 | 当前能力与证据 | 适用范围 |
+|---|---|---|
+| 实验执行 | [CLI](../../scripts/experiment020.py)、[配置契约](../../src/planarmag/experiments/campaign_spec.py)、[调度](../../src/planarmag/experiments/campaign.py) | PLANNED、RUNNING、SOLVED、VERIFIED、FAILED、BLOCKED。哈希回读、断点、定向重试、单写入者与超时恢复 |
+| 端接 | [每次求解](../../artifacts/experiments/PM020-20261229-01a2c024/report/terminals.csv)、[成对差异](../../artifacts/experiments/PM020-20261229-01a2c024/report/comparisons.csv) | DC Conduction 与 AC Magnetic 分开，电流、端口有功、体损耗、网格和重复性按同功能回路核验。旧边界复跑 FAILED |
+| 局部场和优化 | [四目标 Pareto](../../artifacts/experiments/PM020-20261229-01a2c024/report/pareto.csv) | PARTIAL。按频率和端接结构分别排序。采样峰值未收敛时保留退选原因。v003 限原 DC 域，v004 候选，3D 端接走真实求解 |
+| 400 kHz 两孔转角加密 | [原生工程](../../artifacts/experiments/PM020-BAND-400-01a2c024/report/native_index.csv)、[网格与步距](../../artifacts/experiments/PM020-BAND-400-01a2c024/report/研究简报.md)、[交叉复算](../../artifacts/experiments/PM020-BAND-400-01a2c024/validation/验收与交付.md) | PARTIAL。16 与 10 µm 两档局部网格。纵排和横排的电阻、功率与均流对照通过，J 采样峰值均 FAILED。转角模型为理想直角。两候选退出本组排名，峰值仅在诊断记录中保留 |
+| 截面交叉校验 | [四频点](../../artifacts/experiments/PM020-20261229-01a2c024/foil/matrix.csv) | 孤立矩形铜箔的同条件比值与偏差。二维端部缺失，三维原铜块相对一维的历史偏差单列 |
+| LLC | [16 周期原始窗口及分析](../../artifacts/experiments/PM020-20261229-01a2c024/analysis/1798527798-a9087ff1/result.json) | VERIFIED，100 W 热启动。冷启动全过程与逐器件损耗待验 |
+| SPPS | [矩阵、磁通、截面](../../artifacts/experiments/PM020-20261229-01a2c024/report/winding.json) | VERIFIED，四层单磁柱一组低电流激励。线性无损磁芯假设，饱和和温升待验 |
+| 6 kW | [差异表](../../artifacts/experiments/PM020-20261229-01a2c024/matrix6k/difference.csv)、[八层工程](../../artifacts/experiments/PM020-20261229-01a2c024/matrix6k/candidate/PCB_links.aedt) | PARTIAL，615 kHz 既有四端口解和独立双单元波形基波复算。端接细节、层电流和论文电感口径待核 |
+| 16.5 kW | [候选接口](../../artifacts/experiments/PM020-20261229-01a2c024/matrix6k/group16k5_interface.json) | BLOCKED，待确认层连接、各组孔功能和独立工况 |
+| 数据与试片 | [分级数据库](../../artifacts/experiments/PM020-20261229-01a2c024/report/factory.sqlite)、[低能量测量规程](../../projects/EXPERIMENT-020/低能量试片与测量.md) | KiCad 双板原生 DRC 各 0 违规、0 未连接，实物 L4 为 0 条。制造、校准和测试待审 |
+
+## V0.1.8 及更早版本
 
 状态口径：
 - **VERIFIED**：本轮在交付版本上实际运行并通过对应测试/检查。

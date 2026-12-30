@@ -1,0 +1,162 @@
+{
+  "runs": [
+    {
+      "case_id": "foil_1000",
+      "frequency_hz": 1000.0,
+      "mesh_copper_mm": 0.015000000000000001,
+      "mesh_air_mm": 0.5,
+      "depth_mm": 20.0,
+      "femm_problem_info": [
+        0,
+        1000,
+        0.02,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 18541,
+        "elements": 36842
+      },
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.0001380773732859467,
+          "im": 5.790905709060255e-05
+        },
+        "flux_linkage": {
+          "re": 9.216512685879818e-09,
+          "im": 5.819249624519466e-20
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.0001380773732859467,
+        "im_ohm": 5.790905709060255e-05,
+        "magnitude_ohm": 0.0001497291551658171,
+        "phase_deg": 22.752967517112552,
+        "equivalent_inductance_from_X_h": 9.216512685760168e-09,
+        "equivalent_inductance_from_flux_h": 9.216512685879818e-09
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 6.90386866428739e-05,
+        "resistive_loss_block_imag": 5.653319691431124e-25,
+        "total_loss_block_integral_w": 6.90386866428739e-05,
+        "magnetic_energy_block_integral_j": 8.011617802712437e-11,
+        "total_current_block_integral": {
+          "re": 0.9999999999984674,
+          "im": -6.086157203228092e-12
+        },
+        "copper_area_m2": 2.500000000000001e-06,
+        "aj_block_integral": {
+          "re": 9.216512685879818e-09,
+          "im": 5.819249324121234e-20
+        },
+        "expected_power_from_circuit_w": 6.903868664297335e-05,
+        "power_basis": "time-average 0.5*Re(V*I*) for peak current excitation"
+      },
+      "checks": {
+        "current_residual_rel": 0.0,
+        "power_identity_rel": 1.440474161762673e-12
+      },
+      "raw_files": {
+        "fem": "foil_1000.fem",
+        "ans": "foil_1000.ans"
+      },
+      "timings_s": {
+        "setup": 0.23555349999969621,
+        "solve": 1.7545224000004964,
+        "total": 2.7243945000000167
+      }
+    },
+    {
+      "case_id": "foil_10000",
+      "frequency_hz": 10000.0,
+      "mesh_copper_mm": 0.015000000000000001,
+      "mesh_air_mm": 0.5,
+      "depth_mm": 20.0,
+      "femm_problem_info": [
+        0,
+        10000,
+        0.02,
+        0.001
+      ],
+      "mesh": {
+        "nodes": 18541,
+        "elements": 36842
+      },
+      "circuit_excitation": {
+        "circuit_name": "foil",
+        "connection": "series",
+        "turns": 1,
+        "prescribed_current_peak_a": 1.0
+      },
+      "circuit": {
+        "current": {
+          "re": 1.0,
+          "im": 0.0
+        },
+        "voltage": {
+          "re": 0.0001488512310981158,
+          "im": 0.0005731592316192786
+        },
+        "flux_linkage": {
+          "re": 9.122112489580428e-09,
+          "im": -4.647239748665258e-19
+        }
+      },
+      "impedance": {
+        "re_ohm": 0.0001488512310981158,
+        "im_ohm": 0.0005731592316192786,
+        "magnitude_ohm": 0.000592172435857856,
+        "phase_deg": 75.44171876012594,
+        "equivalent_inductance_from_X_h": 9.122112489096075e-09,
+        "equivalent_inductance_from_flux_h": 9.122112489580428e-09
+      },
+      "losses": {
+        "resistive_loss_block_integral_w": 7.442561555265527e-05,
+        "resistive_loss_block_imag": 1.274215945313054e-24,
+        "total_loss_block_integral_w": 7.442561555265527e-05,
+        "magnetic_energy_block_integral_j": 7.734195655209257e-11,
+        "total_current_block_integral": {
+          "re": 1.000000000065192,
+          "im": 4.65678084862162e-11
+        },
+        "copper_area_m2": 2.500000000000001e-06,
+        "aj_block_integral": {
+          "re": 9.122112489580426e-09,
+          "im": -4.647238498478495e-19
+        },
+        "expected_power_from_circuit_w": 7.44256155490579e-05,
+        "power_basis": "time-average 0.5*Re(V*I*) for peak current excitation"
+      },
+      "checks": {
+        "current_residual_rel": 0.0,
+        "power_identity_rel": 4.8335095776379965e-11
+      },
+      "raw_files": {
+        "fem": "foil_10000.fem",
+        "ans": "foil_10000.ans"
+      },
+      "timings_s": {
+        "setup": 0.07519589999992604,
+        "solve": 1.3421622999994725,
+        "total": 2.238266699999258
+      }
+    }
+  ],
+  "elapsed_s": 5.49418230000083,
+  "raw": "femm-0e312712af",
+  "sha256": {
+    "foil_1000.ans": "2e13a441009263c404ed069869b4567539fceb42d8f6ef7944d9accadfbd42e9",
+    "foil_1000.fem": "b8827a07a3fca3249b796445e46dc818ff4ab948d0a3ca450ad649a44153d2d0",
+    "foil_10000.ans": "d8981541698034efc7cfacb0a97d40c29829af7072a5fc581409523a68ab3be1",
+    "foil_10000.fem": "51180f174c11d5b0da400eb6acd1159eea2f8ace544816ce07ec4a337beb22f5"
+  }
+}

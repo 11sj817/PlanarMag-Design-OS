@@ -1,0 +1,76 @@
+﻿section,name,symbol,value,unit,status,formula,note
+theory,输出功率,P_out,100.0,W,VALID,P_out = project.output_power_w（设计目标值）,
+theory,输入功率（目标效率下）,P_in,104.16666666666667,W,VALID,P_in = P_out / eta_target,eta_target=0.96 来源 project.efficiency_target
+theory,目标损耗预算,"P_loss,target",4.166666666666671,W,VALID,"P_loss,target = P_in - P_out = P_out * (1/eta_target - 1)",
+theory,输出电流（直流）,I_out,8.333333333333334,A,VALID,I_out = P_out / V_out,
+theory,输入电流（直流平均）,I_in,2.170138888888889,A,VALID,I_in = P_in / V_in = P_out / (eta_target * V_in),
+theory,匝比（初级/次级）,n,4.0,1,VALID,n = N_p / N_s,
+theory,每匝电压（初级）,V/N,12.0,V/turn,VALID,V_per_turn = V_in / N_p,
+theory,每匝伏秒（半周期）,V*s/N,3e-05,V*s/turn,VALID,V*s_per_turn = V_in / (2 * f * N_p) = DeltaB * A_e,
+theory,磁芯有效截面积,A_e,0.0001053,m^2,VALID,A_e = core.ae_m2（项目给定，不编造厂商尺寸）,
+theory,磁芯窗口面积,A_w,8.1e-05,m^2,VALID,A_w = core.window_area_m2（项目给定，不编造厂商尺寸）,
+theory,面积积,A_p,8.5293e-09,m^4,VALID,A_p = A_e * A_w,
+theory,磁芯有效体积,V_e,6.998400000000001e-06,m^3,VALID,V_e = core.ve_m3（项目给定）,
+theory,峰值磁通密度,B_pk,0.14245014245014245,T,VALID,"B_pk = V_pri,pk / (4 * f * N_p * A_e)",
+theory,磁通摆幅（峰峰值）,DeltaB,0.2849002849002849,T,VALID,DeltaB = 2 * B_pk（对称双极性 ±B_pk）,
+theory,励磁电感,L_m,9.247092439321375e-06,H,VALID,L_m = N_p^2 / (l_e/(mu0*mu_r*A_e) + l_g/(mu0*A_e)),
+theory,励磁电流峰值估计,"I_m,pk",6.488526030610685,A,VALID,"I_m,pk = V_pri,pk / (4 * f * L_m)（对称方波三角励磁电流）",
+theory,目标励磁电感对应气隙长度,"l_g,req",,m,UNVERIFIED,"l_g = mu0 * A_e * N_p^2 / L_m,target - l_e / mu_r",未提供目标励磁电感 target_lm_h（core 或顶层），无法由目标 Lm/Ae/mu 反算气隙
+theory,项目给定气隙长度,"l_g,in",0.0002,m,VALID,"l_g,in = core.gap_m（项目给定）",
+theory,峰值磁通检查,B_pk/B_max,0.47483380816714155,1,VALID,ratio = B_pk / B_max；检查 ratio <= 1,
+theory,铜导体电阻率（工作温度）,rho_Cu,1.724137931034483e-08,ohm*m,VALID,rho(T) = rho20 * (1 + alpha20 * (T - 20))，或 sigma_s_m 给定时 rho = 1/sigma_s_m,
+theory,趋肤深度（20 degC 铜）,delta_20,0.00014776574391557671,m,VALID,delta = sqrt(rho / (pi * f * mu0 * mu_r))，mu_r=1,
+theory,趋肤深度（100 degC 铜）,delta_100,0.0001694094138307545,m,VALID,delta = sqrt(rho / (pi * f * mu0 * mu_r))，mu_r=1,
+theory,趋肤深度（工作温度）,delta_op,0.00014777165489999477,m,VALID,delta = sqrt(rho_Cu / (pi * f * mu0 * mu_r))，mu_r=1,
+theory,初级铜箔电流密度,J_p,6309015.950650315,A/m^2,VALID,max(I_layer / (w_layer t_layer)),design_state.winding_loss
+theory,次级铜箔电流密度,J_s,5763555.798853567,A/m^2,VALID,max(I_layer / (w_layer t_layer)),design_state.winding_loss
+theory,单箔单位长度直流电阻,r_dc',0.02052545155993432,ohm/m,VALID,r_dc' = rho_Cu / (w_f * t_f),单箔或等效通孔参考值，实际逐层及孔组结果见 summary。
+theory,初级铜箔直流电阻,"R_dc,p",0.013549939842866463,ohm,VALID,sum(I_layer² R_layer) / I_port²,design_state.winding_loss
+theory,次级铜箔直流电阻,"R_dc,s",0.0007682093943939163,ohm,VALID,sum(I_layer² R_layer) / I_port²,design_state.winding_loss
+theory,绕组直流铜损（DC）,"P_cu,dc",0.11714891859215026,W,VALID,sum(I_layer² ρ l_layer / (w_layer t_layer)),design_state.winding_loss
+theory,Dowell 交流电阻系数（经典闭式）,F_R,1.0746224528737105,1,VALID,sum(P_ac) / sum(P_dc),design_state.winding_loss
+theory,绕组交流铜损（Dowell 经典近似）,"P_cu,ac",0.12589085824899915,W,VALID,sum(P_sheet_layer × l_layer),design_state.winding_loss
+theory,过孔孔壁铜截面积,A_via,2.5525440310417068e-08,m^2,VALID,A_via = pi * t_plating * (d_finished + t_plating),
+theory,单个过孔直流电阻,"R_via,1",0.000783532027529331,ohm,VALID,"R_via,1 = rho_via * l_via / A_via，A_via = pi*t*(d+t)",
+theory,并联过孔组等效直流电阻,"R_via,eq",3.264716781372213e-05,ohm,VALID,"R_via,eq = R_via,1 / N_via（理想均流并联）",
+theory,过孔组直流损耗,P_via,0.0022671644315084816,W,WARN,"P_via = I_via,total^2 * R_via,1 / N_via（sharing_factor=1）",默认过孔电流取输出电流 I_out（次级侧假设），可用 vias.current_a 覆盖
+theory,过孔孔壁平均电流密度,J_via,13602986.589050887,A/m^2,WARN,"J_via = (I_via,total / N_via) / A_via，A_via = pi*t*(d+t)",默认过孔电流取输出电流 I_out（次级侧假设），可用 vias.current_a 覆盖
+theory,磁芯损耗密度（材料库查询）,P_v,,W/m^3,UNVERIFIED,P_v = k_SI * f^alpha * B_pk^beta（core_materials 数据集查询）,"材料库查询未通过（material='3C95', f=200000.0 Hz, B_pk=0.14245014245014245 T, T=100.0 degC）：no record for material '3C95' covers the requested conditions (frequency_hz=200000 Hz, b_pk_t=0.14245014245 T, temperature_c=100 C) within its declared/reference domain; missing bounds are not treated as coverage (allow_extrapolation=False). - ferroxcube_3c95_row17: frequency_hz: frequency_hz=200000 is outside declared frequency range [20000, 150000) Hz; b_pk_t: b_max_t is not declared (and no reference_b_t); a mi..."
+theory,磁芯损耗（材料库查询）,P_core,,W,UNVERIFIED,P_core = P_v * V_e,损耗密度查询未通过，磁芯总损耗 UNVERIFIED
+theory,漏感,L_lk,,H,UNVERIFIED,需要完整绕组几何/场模型（层间绝缘厚度、排布、端部与气隙边缘场）；本模块不提供无几何依据的漏感闭式近似,缺少完整绕组几何（层间绝缘厚度、绕组排布/交错、端部与气隙边缘场）与耦合模型；漏感保持 UNVERIFIED，不伪造经验值
+theory,寄生电容,C_par,,F,UNVERIFIED,需要层间/匝间/绕组对磁芯几何、介电常数与静电场耦合模型；本模块不计算寄生电容,缺少层间/匝间/对磁芯几何、介电常数与耦合模型；寄生电容保持 UNVERIFIED，不伪造数值
+theory,效率估算（损耗法）,eta_est,,1,UNVERIFIED,"eta_est = P_out / (P_out + P_cu,ac + P_core + P_via)",缺少效率估算所需损耗：P_core
+theory,稳态温升（单节点 Rth*P）,DeltaT,,K,UNVERIFIED,DeltaT = R_th * P_loss,"缺少热计算输入：热阻 thermal.rth_k_per_w（或 theta_ja_k_per_w / 顶层 rth_k_per_w）、损耗 thermal.power_w 或可计算的 P_cu,ac + P_core（可选耦合迭代不在本模块）"
+theory,预估热点温度（Ta + ΔT）,T_hot,,degC,UNVERIFIED,T_hot = T_ambient + DeltaT,缺少热点温度输入：DeltaT
+via_candidate,via-through-N6-d400um-t25um-distributed-p1200um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 6, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 12.149999999999997}"
+via_candidate,via-through-N8-d400um-t25um-distributed-p1000um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 8, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 15.209999999999999}"
+via_candidate,via-through-N12-d400um-t25um-distributed-p1000um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 12, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 21.060000000000002}"
+via_candidate,via-through-N6-d400um-t25um-distributed-p1000um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 6, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 9.359999999999998}"
+via_candidate,via-through-N8-d400um-t25um-distributed-p1200um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 8, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 20.249999999999996}"
+via_candidate,via-through-N12-d300um-t25um-distributed-p1000um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 12, ""finished_diameter_mm"": 0.3, ""effective_area_mm2"": 20.140000000000008}"
+via_candidate,via-through-N8-d300um-t25um-distributed-p1000um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 8, ""finished_diameter_mm"": 0.3, ""effective_area_mm2"": 14.440000000000005}"
+via_candidate,via-through-N12-d400um-t25um-distributed-p1200um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 12, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 28.349999999999998}"
+via_candidate,via-through-N8-d300um-t25um-distributed-p1200um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 8, ""finished_diameter_mm"": 0.3, ""effective_area_mm2"": 19.36}"
+via_candidate,via-through-N12-d300um-t25um-distributed-p1200um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 12, ""finished_diameter_mm"": 0.3, ""effective_area_mm2"": 27.280000000000005}"
+via_candidate,via-through-N6-d300um-t25um-distributed-p1200um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 6, ""finished_diameter_mm"": 0.3, ""effective_area_mm2"": 11.440000000000001}"
+via_candidate,via-through-N6-d300um-t25um-distributed-p1000um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 6, ""finished_diameter_mm"": 0.3, ""effective_area_mm2"": 8.74}"
+via_candidate,via-through-N16-d300um-t25um-distributed-p1000um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 16, ""finished_diameter_mm"": 0.3, ""effective_area_mm2"": 28.09000000000001}"
+via_candidate,via-through-N16-d400um-t25um-distributed-p1000um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 16, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 29.160000000000004}"
+via_candidate,via-through-N6-d400um-t25um-distributed-p1200um-inner_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 6, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 12.149999999999997}"
+via_candidate,via-through-N4-d400um-t25um-distributed-p1200um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 4, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 7.289999999999999}"
+via_candidate,via-through-N8-d400um-t25um-distributed-p1000um-inner_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 8, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 15.209999999999999}"
+via_candidate,via-through-N12-d400um-t25um-distributed-p1000um-inner_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 12, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 21.060000000000002}"
+via_candidate,via-through-N6-d400um-t25um-distributed-p1000um-inner_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 6, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 9.359999999999998}"
+via_candidate,via-through-N8-d400um-t25um-distributed-p1200um-inner_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 8, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 20.249999999999996}"
+via_candidate,via-through-N12-d200um-t25um-distributed-p1000um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 12, ""finished_diameter_mm"": 0.2, ""effective_area_mm2"": 19.24}"
+via_candidate,via-through-N12-d300um-t25um-distributed-p1000um-inner_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 12, ""finished_diameter_mm"": 0.3, ""effective_area_mm2"": 20.140000000000008}"
+via_candidate,via-through-N4-d400um-t25um-distributed-p1000um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 4, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 5.759999999999999}"
+via_candidate,via-blind-N4-d400um-t25um-distributed-p1200um-outer_edge-L1-2,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""blind"", ""count"": 4, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 7.289999999999999}"
+via_candidate,via-through-N8-d400um-t25um-staggered-p1200um-outer_edge-L1-4,R_eq/T/J,,ohm,PARTIAL,array series/parallel + wall J,"{""type"": ""through"", ""count"": 8, ""finished_diameter_mm"": 0.4, ""effective_area_mm2"": 10.709999999999999}"
+termination,C1,R_dc/P/J,,ohm,PARTIAL,parametric termination geometry + 1-D R,单侧集中直出
+termination,C2,R_dc/P/J,,ohm,PARTIAL,parametric termination geometry + 1-D R,双侧分散（对侧双出线）
+termination,C3,R_dc/P/J,,ohm,PARTIAL,parametric termination geometry + 1-D R,渐扩出线 + 圆角
+termination,C3B,R_dc/P/J,,ohm,PARTIAL,parametric termination geometry + 1-D R,突缩/台阶出线（对照）
+termination,C4,R_dc/P/J,,ohm,PARTIAL,parametric termination geometry + 1-D R,原边 P1→P2 内层换层（通孔+避让 / 埋孔）
+loss,f_r,f_r,1.0746224528737105,,WARN,Dowell / Steinmetz,
+loss,p_cu_w,p_cu_w,0.12589085824899915,,WARN,Dowell / Steinmetz,

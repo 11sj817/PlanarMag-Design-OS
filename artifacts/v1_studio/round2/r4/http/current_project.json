@@ -1,0 +1,140 @@
+{
+  "ambient_c": 40.0,
+  "constraints": {
+    "bmax_t": 0.3,
+    "j_max_a_mm2": 20.0,
+    "max_footprint_m": 0.03,
+    "max_height_m": 0.012
+  },
+  "core": {
+    "ae_m2": 8.32e-05,
+    "aw_m2": 6.400000000000001e-05,
+    "bmax_t": 0.3,
+    "core_id": "EXAMPLE-E-CORE-01",
+    "data_status": "TEACHING_EXAMPLE_ASSUMPTION",
+    "gap_m": 0.0002,
+    "le_m": 0.0592,
+    "material": "3C95",
+    "mu_r": 2300.0,
+    "shape": "E",
+    "source": "parametric teaching example; not a vendor datasheet",
+    "temp_c": 100.0,
+    "temperature_c": 100.0,
+    "ve_m3": 4.915200000000001e-06
+  },
+  "description": "V1 Studio 可运行示例。磁芯几何为 TEACHING_EXAMPLE_ASSUMPTION，非厂商数据；材料损耗参数来自本仓库 Ferroxcube 3C95 Steinmetz 记录（显式 200 kHz/100°C）；所有结果研究用途，硬件 NOT_RELEASED。 全窗高 3 mm、上下轭各 2 mm 为固定示教假设。",
+  "design_schema": "PM-V1-R2",
+  "efficiency_target": 0.96,
+  "frequency_hz": 200000.0,
+  "geometry": {
+    "edge_clearance_m": 0.00055,
+    "post_clearance_m": 0.00055
+  },
+  "hardware": "NOT_RELEASED",
+  "id": "V1-STUDIO-DEMO-LLC-100W",
+  "input_voltage_v": 48.0,
+  "max_temp_c": 100.0,
+  "name": "100 W 48V/12V LLC 四层 SPPS 教学示例",
+  "optimization": {
+    "generations": 12,
+    "population": 24,
+    "seed": 20261230
+  },
+  "output_power_w": 100.0,
+  "output_voltage_v": 12.0,
+  "routing": "winding_board",
+  "schema_version": "1.0.0",
+  "study_status": "TEACHING_EXAMPLE",
+  "switching_frequency_hz": 200000.0,
+  "terminations": {
+    "output_cap": false,
+    "primary": "interior_series",
+    "secondary": "C2",
+    "sr_pads": true
+  },
+  "thermal": {
+    "cooling": "natural",
+    "explicit_thermal_inputs": false,
+    "rth_core_ambient_k_per_w": null,
+    "rth_winding_ambient_k_per_w": null
+  },
+  "topology": "LLC",
+  "vias": {
+    "allow_direct_copper": true,
+    "arrangement": "rectangular",
+    "bank_orientation": "double_row",
+    "count": 24,
+    "feed_position": "center",
+    "feed_width_m": 0.0015,
+    "finished_diameter_m": 0.0003,
+    "layers": "1-4",
+    "length_m": 0.00116,
+    "location_preference": "near_core_leg",
+    "pitch_m": 0.001,
+    "plating_m": 2.5e-05,
+    "primary_count": 6,
+    "sigma_s_m": 58000000.0,
+    "type": "plated_through_hole"
+  },
+  "winding": {
+    "center_tap": false,
+    "copper_temperature_c": 20,
+    "current_direction": {
+      "P1": 1,
+      "P2": 1,
+      "S1": -1,
+      "S2": -1
+    },
+    "dielectric_thickness_m": 0.0002,
+    "dot_polarity": {
+      "P1": 1,
+      "P2": 1,
+      "S1": 1,
+      "S2": 1
+    },
+    "foil_thickness_m": 0.00014,
+    "foil_width_m": 0.006,
+    "layer_count": 4,
+    "layer_currents_a": {
+      "P1": 2.17,
+      "P2": 2.17,
+      "S1": 4.1665,
+      "S2": 4.1665
+    },
+    "layer_sequence": "PSPS",
+    "layers": 4,
+    "mean_turn_length_m": 0.044000000000000004,
+    "parallel_primary": 1,
+    "parallel_secondary": 2,
+    "primary_current_rms_a": 2.17,
+    "primary_series_parallel": "series",
+    "primary_turns": 4,
+    "primary_turns_total": 4,
+    "rectifier": "full_bridge",
+    "resolved_inputs": {
+      "sequence": "PSPS",
+      "primary_turns": 4,
+      "secondary_turns": 1
+    },
+    "secondary_current_rms_a": 8.333,
+    "secondary_series_parallel": "parallel",
+    "secondary_turns": 1,
+    "secondary_turns_total": 1,
+    "sequence": "PSPS",
+    "sigma_s_m": 58000000.0,
+    "windings": {
+      "P": {
+        "connection": "series",
+        "expected_turns": 4,
+        "turns_per_layer": 2
+      },
+      "S": {
+        "connection": "parallel",
+        "expected_turns": 1,
+        "turns_per_layer": 1
+      }
+    },
+    "window_height_m": 0.003,
+    "yoke_m": 0.002
+  }
+}

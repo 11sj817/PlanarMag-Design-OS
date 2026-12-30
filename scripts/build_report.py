@@ -2292,20 +2292,6 @@ DELIVERY_EXCLUDE_PREFIXES = (
     "artifacts/DELIVERY_MANIFEST.json",
     "artifacts/validation/delivery_manifest_verification.json",
     "artifacts/validation/independent_audit.json",
-    # concurrent external PM020 experiment workspace/source files, not part of this delivery/commit
-    "artifacts/experiments/PM020-20261229-01a2c024/",
-    "projects/EXPERIMENT-020/",
-    "adapters/kicad/terminal020.py",
-    "scripts/experiment020.py",
-    "src/planarmag/cli.py",
-    "src/planarmag/experiments/campaign.py",
-    "src/planarmag/experiments/campaign_spec.py",
-    "src/planarmag/experiments/foil_matrix.py",
-    "src/planarmag/experiments/llc_window.py",
-    "src/planarmag/experiments/reference6k.py",
-    "src/planarmag/experiments/terminal_checks.py",
-    "src/planarmag/solvers/maxwell/terminal.py",
-    "src/planarmag/solvers/plecs/hot_window.py",
 )
 DELIVERY_EXCLUDE_NAMES = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".DS_Store", "Thumbs.db"}
 DELIVERY_EXCLUDE_SUFFIXES = (".pyc", ".pyo", ".pyd", ".tmp", ".swp")
@@ -2336,6 +2322,8 @@ def discover_delivery_files(root: str | Path = ROOT) -> list[str]:
             if p.name.endswith(DELIVERY_EXCLUDE_SUFFIXES):
                 continue
             rel = _rel(p, root)
+            if rel.startswith("artifacts/experiments/") and p.name == ".writer":
+                continue
             if any(rel.startswith(pref) for pref in DELIVERY_EXCLUDE_PREFIXES):
                 continue
             out.append(rel)

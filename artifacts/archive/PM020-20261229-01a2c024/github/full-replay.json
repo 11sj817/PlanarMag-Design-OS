@@ -1,0 +1,80 @@
+{
+ "archive_sha256": "8d12c2b94bf36f305197061ea06acdba785b690844adb5c7e233453ac8e9b57c",
+ "audits": {
+  "band400": {
+   "argv": [
+    "D:\\DevTools\\Python313\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "scripts/audit_experiment020.py",
+    "--config",
+    "projects/EXPERIMENT-020/band400.json"
+   ],
+   "exit_code": 0,
+   "seconds": 17.117,
+   "stderr": "",
+   "stdout": "{\n  \"status\": \"VERIFIED\",\n  \"scope\": \"PM020 archived cases and independent arithmetic only\",\n  \"peak_states\": {\n    \"landed.axial.400000.coarse\": \"FAILED\",\n    \"landed.transverse.400000.coarse\": \"FAILED\",\n    \"landed.axial.400000.fine\": \"FAILED\",\n    \"landed.transverse.400000.fine\": \"FAILED\"\n  },\n  \"id\": \"PM020-BAND-400-01a2c024\",\n  \"hardware\": \"NOT_RELEASED\",\n  \"cases\": 4,\n  \"attempts\": 6,\n  \"raw_bytes\": 3485636224,\n  \"linked_files\": 24,\n  \"history_entries\": 6,\n  \"factory_counts\": {\n    \"L3_MAXWELL_3D\": 36\n  },\n  \"checks\": {\n    \"terminal\": {\n      \"runs\": 6,\n      \"pairs\": 1,\n      \"four_objective_ranked\": 0,\n      \"mesh_fraction\": 0.000485987448440639,\n      \"repeat_fraction\": 0.0,\n      \"dc_anchor_fraction\": null,\n      \"max_fraction\": {\n        \"KCL\": 0.0003535732725712332,\n        \"via_sum\": 0.0002900146006002103,\n        \"Jz_vs_via\": 0.017752849244688677,\n        \"P\": 0.0008420786102663058,\n        \"R_from_voltage_vs_loss\": 3.799667247506022e-10\n      }\n    },\n    \"rim\": {\n      \"axial.400000\": {\n        \"peak_state\": \"FAILED\",\n        \"mesh_fraction\": {\n          \"full\": 0.20873858599224548,\n          \"mid\": 0.40078570984899264,\n          \"upper\": 0.21567713319336912,\n          \"lower\": 0.1257658191638511\n        },\n        \"repeat_fraction\": 1.993072373807081e-12,\n        \"sampling_fraction\": 0.22784210785662096\n      },\n      \"transverse.400000\": {\n        \"peak_state\": \"FAILED\",\n        \"mesh_fraction\": {\n          \"full\": 0.055326501131724326,\n          \"mid\": 0.1633381562648415,\n          \"upper\": 0.18069630380797874,\n          \"lower\": 0.04716716538903931\n        },\n        \"repeat_fraction\": 3.526068326209497e-13,\n        \"sampling_fraction\": 0.1118470545882545\n      }\n    }\n  },\n  \"configuration_sha256\": \"192115cd67ae434a983fdf0d7c17613fe175166d692805554840e8110b5c936d\",\n  \"summary_sha256\": \"350d743047a28f1ca4f911e81d6ef9e330299a76c2fb5974957aba1fc64a9b1f\",\n  \"brief_sha256\": \"fe9065b89697797edf83ad1684394eeb67bd6761d19ef9b185077ef148d50c7f\",\n  \"utc\": \"2026-12-29T15:47:51.157201+00:00\",\n  \"auditor_sha256\": \"c3b3d8c6c87046560df1acc8bcd861b1d7200450828a8943ab4ce8320a1253df\"\n}\n"
+  },
+  "campaign": {
+   "argv": [
+    "D:\\DevTools\\Python313\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "scripts/audit_experiment020.py",
+    "--config",
+    "projects/EXPERIMENT-020/campaign.json"
+   ],
+   "exit_code": 0,
+   "seconds": 23.083,
+   "stderr": "",
+   "stdout": "{\n  \"status\": \"VERIFIED\",\n  \"scope\": \"PM020 archived cases and independent arithmetic only\",\n  \"id\": \"PM020-20261229-01a2c024\",\n  \"hardware\": \"NOT_RELEASED\",\n  \"cases\": 35,\n  \"attempts\": 51,\n  \"raw_bytes\": 14950662847,\n  \"linked_files\": 51,\n  \"history_entries\": 16,\n  \"factory_counts\": {\n    \"CIRCUIT_PLECS\": 2,\n    \"CIRCUIT_PLECS_STORED\": 2,\n    \"L1_DOWELL\": 4,\n    \"L2_FEMM_2D_AC\": 4,\n    \"L3_MAXWELL_3D\": 312,\n    \"L3_MAXWELL_SPPS\": 8,\n    \"L3_MAXWELL_STORED\": 4,\n    \"L3_RECALC\": 4,\n    \"LITERATURE_MEASURED\": 2,\n    \"LITERATURE_SIMULATED\": 2\n  },\n  \"checks\": {\n    \"terminal\": {\n      \"runs\": 48,\n      \"pairs\": 8,\n      \"four_objective_ranked\": 2,\n      \"mesh_fraction\": 0.0015032264037391219,\n      \"repeat_fraction\": 0.0,\n      \"dc_anchor_fraction\": 0.009093940889390861,\n      \"max_fraction\": {\n        \"KCL\": 0.0004627834728552554,\n        \"via_sum\": 0.006324869418017576,\n        \"Jz_vs_via\": 0.017724346954140987,\n        \"P\": 0.0006126602411862248,\n        \"R_from_voltage_vs_loss\": 3.984832463999055e-10\n      }\n    },\n    \"foil\": {\n      \"matched_frequencies\": 4,\n      \"max_femm_vs_maxwell_pct\": 4.105213530136087\n    },\n    \"reference\": {\n      \"matrix_w\": 46.750995044434106,\n      \"sr_w\": 46.93694911261083,\n      \"waveform_samples\": 3519,\n      \"paper_sha256\": \"3179766b8f61a9c7e91623fa3408af83ef4a482098b91eec7f8b96c6c4ae33cf\"\n    },\n    \"plecs\": [\n      {\n        \"cycles\": 16,\n        \"hz\": 123915.73729863699,\n        \"duration_s\": 0.00012911999999999993,\n        \"pin_w\": 103.9573745419768,\n        \"pout_w\": 99.99490959254192,\n        \"ip_rms_a\": 4.489035761198338,\n        \"ip_h1_rms_a\": 4.427790935507715,\n        \"unallocated_w\": 1.2158344072792222\n      }\n    ],\n    \"spps\": [\n      {\n        \"mesh\": \"coarse\",\n        \"lm_h\": 9.576843527317623e-07,\n        \"lsc_h\": 1.9783315255114264e-08,\n        \"copper_w\": 0.018461702599625,\n        \"post_t\": 0.0033167421966763385,\n        \"max_current_fraction\": 0.00010101572644280877\n      },\n      {\n        \"mesh\": \"fine\",\n        \"lm_h\": 9.56057864652806e-07,\n        \"lsc_h\": 1.965769097954482e-08,\n        \"copper_w\": 0.018430245846375003,\n        \"post_t\": 0.0033046736707602374,\n        \"max_current_fraction\": 0.0002455041908880109\n      }\n    ]\n  },\n  \"configuration_sha256\": \"bce95f4ba615fb29e50f9cbfeca293d208625f881c636a0939a9c2e577ed7d9c\",\n  \"summary_sha256\": \"37132fbc095096a5db56f947decd451962f1334dcaa9f4210fbb3709364b315b\",\n  \"brief_sha256\": \"9f08a27b0a10afdcb1e2d381944bc1b1fa3c02c00c0d9c14637702fc01fd92ec\",\n  \"utc\": \"2026-12-29T15:47:34.040468+00:00\",\n  \"auditor_sha256\": \"c3b3d8c6c87046560df1acc8bcd861b1d7200450828a8943ab4ce8320a1253df\"\n}\n"
+  }
+ },
+ "index_sha256": "69df97758d3812186f4e4333f42443294144be0c0393af760e43b0e49c168afb",
+ "plan_sha256": "793b13ca5e51f3c3c3bf2d1fdf3ee2c5161cf071951f45a5b9139d15a329c9ea",
+ "restored": {
+  "argv": [
+   "D:\\DevTools\\Python313\\python.exe",
+   "-I",
+   "-B",
+   "-X",
+   "utf8",
+   "D:\\Temp\\CodexWork\\01a2c024-f854-7df3-bba2-29017d4f7719\\pm020-retention\\packages\\restore_pm020.py",
+   "--all",
+   "--from-dir",
+   "D:\\Temp\\CodexWork\\01a2c024-f854-7df3-bba2-29017d4f7719\\pm020-retention\\packages",
+   "--to",
+   "D:\\Temp\\CodexWork\\01a2c024-f854-7df3-bba2-29017d4f7719\\pm020-retention\\r12-reopen"
+  ],
+  "exit_code": 0,
+  "seconds": 247.121,
+  "stderr": "",
+  "stdout": "{\"selected\": 6768, \"existing\": 0, \"missing\": 6768, \"required_bytes\": 19205707161, \"packages\": 72}\n恢复 PM020-evidence-band-01.zip 19\n恢复 PM020-evidence-band-02.zip 91\n恢复 PM020-evidence-band-03.zip 7\n恢复 PM020-evidence-band-04.zip 87\n恢复 PM020-evidence-band-05.zip 1\n恢复 PM020-evidence-band-06.zip 65\n恢复 PM020-evidence-band-07.zip 29\n恢复 PM020-evidence-band-08.zip 93\n恢复 PM020-evidence-band-09.zip 7\n恢复 PM020-evidence-band-10.zip 87\n恢复 PM020-evidence-band-11.zip 1\n恢复 PM020-evidence-band-12.zip 65\n恢复 PM020-evidence-band-13.zip 12\n恢复 PM020-evidence-bare-01.zip 637\n恢复 PM020-evidence-bare-02.zip 290\n恢复 PM020-evidence-landed-01.zip 631\n恢复 PM020-evidence-landed-02.zip 287\n恢复 PM020-evidence-pilot-01.zip 92\n恢复 PM020-evidence-project-01.zip 28\n恢复 PM020-evidence-spps-01.zip 123\n恢复 PM020-evidence-spps-02.zip 16\n恢复 PM020-history-bare-01.zip 107\n恢复 PM020-history-bare-02.zip 57\n恢复 PM020-history-bare-03.zip 3\n恢复 PM020-history-bare-04.zip 31\n恢复 PM020-history-bare-05.zip 35\n恢复 PM020-history-bare-06.zip 31\n恢复 PM020-history-bare-07.zip 32\n恢复 PM020-history-bare-08.zip 33\n恢复 PM020-history-bare-09.zip 33\n恢复 PM020-history-bare-10.zip 3\n恢复 PM020-history-bare-11.zip 93\n恢复 PM020-history-bare-12.zip 33\n恢复 PM020-history-bare-13.zip 33\n恢复 PM020-history-bare-14.zip 3\n恢复 PM020-history-bare-15.zip 31\n恢复 PM020-history-bare-16.zip 35\n恢复 PM020-history-bare-17.zip 31\n恢复 PM020-history-bare-18.zip 32\n恢复 PM020-history-bare-19.zip 33\n恢复 PM020-history-bare-20.zip 33\n恢复 PM020-history-bare-21.zip 3\n恢复 PM020-history-bare-22.zip 16\n恢复 PM020-history-landed-01.zip 87\n恢复 PM020-history-landed-02.zip 35\n恢复 PM020-history-landed-03.zip 26\n恢复 PM020-history-landed-04.zip 1\n恢复 PM020-history-landed-05.zip 33\n恢复 PM020-history-landed-06.zip 34\n恢复 PM020-history-landed-07.zip 34\n恢复 PM020-history-landed-08.zip 1\n恢复 PM020-history-landed-09.zip 33\n恢复 PM020-history-landed-10.zip 34\n恢复 PM020-history-landed-11.zip 34\n恢复 PM020-history-landed-12.zip 1\n恢复 PM020-history-landed-13.zip 45\n恢复 PM020-history-landed-14.zip 62\n恢复 PM020-history-landed-15.zip 34\n恢复 PM020-history-landed-16.zip 26\n恢复 PM020-history-landed-17.zip 1\n恢复 PM020-history-landed-18.zip 33\n恢复 PM020-history-landed-19.zip 34\n恢复 PM020-history-landed-20.zip 34\n恢复 PM020-history-landed-21.zip 1\n恢复 PM020-history-landed-22.zip 33\n恢复 PM020-history-landed-23.zip 34\n恢复 PM020-history-landed-24.zip 34\n恢复 PM020-history-landed-25.zip 1\n恢复 PM020-history-landed-26.zip 19\n恢复 PM020-history-pilot-01.zip 63\n恢复 PM020-history-pilot-02.zip 19\n恢复 PM020-project-01.zip 2533\n{\"verified\": 6768, \"restored\": 6768, \"restored_bytes\": 19205707161}\n"
+ },
+ "scope": "Restored snapshot and raw data replay",
+ "script_sha256": "8db309a146da215992b08944a366ad675eb00a63687d1f04c3e92bd49cda5988",
+ "status": "VERIFIED",
+ "verification": {
+  "argv": [
+   "D:\\DevTools\\Python313\\python.exe",
+   "-I",
+   "-B",
+   "-X",
+   "utf8",
+   "D:\\Temp\\CodexWork\\01a2c024-f854-7df3-bba2-29017d4f7719\\pm020-retention\\packages\\restore_pm020.py",
+   "--all",
+   "--check",
+   "--to",
+   "D:\\Temp\\CodexWork\\01a2c024-f854-7df3-bba2-29017d4f7719\\r12"
+  ],
+  "exit_code": 0,
+  "seconds": 28.344,
+  "stderr": "",
+  "stdout": "{\"selected\": 6768, \"existing\": 6768, \"missing\": 0, \"required_bytes\": 0, \"packages\": 0}\n"
+ },
+ "when": "2026-12-29T15:47:51.189032+00:00"
+}

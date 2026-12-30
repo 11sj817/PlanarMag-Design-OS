@@ -1,0 +1,322 @@
+{
+  "sample_id": "ac-winding-ff49042ca403ce03e93c5e975322c42bb3d167cc286061a92fbbdd29e5a5d4d3",
+  "tier": "L2_FEMM_2D_AC_RESEARCH_PROBE",
+  "model_scope": "2D_AC_EDDY_CURRENT",
+  "geometry_hash": "7f0f2d40773dcbe1132979cfc3b4135c1b455c3f9bf00a5cb372e9e6bb0021ef",
+  "input_hash": "ff49042ca403ce03e93c5e975322c42bb3d167cc286061a92fbbdd29e5a5d4d3",
+  "frequency_hz": 200000.0,
+  "target_name": "winding_copper_loss_2d",
+  "target_unit": "W",
+  "target_value": 0.11822968608585943,
+  "dc_loss_w": 0.10908502595360685,
+  "validation": {
+    "current_rel": 4.13118508580114e-10,
+    "power_rel": 2.7575536580687604e-10,
+    "area_rel": 2.7755575615628914e-15,
+    "dc_shortfall_rel": 0.0,
+    "mesh_loss_rel": 0.0007976807185192669,
+    "max_layer_mesh_rel": 0.001395628431865692,
+    "limits": {
+      "power_rel": 1e-05,
+      "current_rel": 1e-05,
+      "area_rel": 1e-05,
+      "dc_shortfall_rel": 1e-06,
+      "max_layer_mesh_rel": 0.03,
+      "mesh_loss_rel": 0.02
+    },
+    "passed": true,
+    "failed": []
+  },
+  "solver": "FEMM 4.2 planar AC magnetics",
+  "run_id": "20261230T100411Z_winding-7f0f2d40773d-200000H_4e8b65",
+  "case_spec": {
+    "case_id": "winding-7f0f2d40773d-200000Hz",
+    "case_type": "ac_eddy_current",
+    "frequency_hz": 200000.0,
+    "ac": {
+      "model": "winding_section",
+      "geometry_hash": "7f0f2d40773dcbe1132979cfc3b4135c1b455c3f9bf00a5cb372e9e6bb0021ef",
+      "layers": [
+        {
+          "name": "S1",
+          "side": "S",
+          "turns": 1,
+          "width_m": 0.005175716324421892,
+          "thickness_m": 0.00014,
+          "z_m": 0.00051,
+          "length_m": 0.05997294763334467,
+          "current_rms_a": 4.1665,
+          "current_sign": -1,
+          "current_peak_a": -5.892320807627501,
+          "turns_data": [
+            {
+              "radius_m": 0.007217073773085173,
+              "length_m": 0.05997294763334467
+            }
+          ]
+        },
+        {
+          "name": "P1",
+          "side": "P",
+          "turns": 2,
+          "width_m": 0.0024628581622109457,
+          "thickness_m": 0.00014,
+          "z_m": 0.00017,
+          "length_m": 0.12643096689913152,
+          "current_rms_a": 2.17,
+          "current_sign": 1,
+          "current_peak_a": 3.068843430349616,
+          "turns_data": [
+            {
+              "radius_m": 0.005860644691979701,
+              "length_m": 0.052536586616943076
+            },
+            {
+              "radius_m": 0.008573502854190646,
+              "length_m": 0.07389438028218845
+            }
+          ]
+        },
+        {
+          "name": "P2",
+          "side": "P",
+          "turns": 2,
+          "width_m": 0.0024628581622109457,
+          "thickness_m": 0.00014,
+          "z_m": -0.00016999999999999999,
+          "length_m": 0.12643096689913152,
+          "current_rms_a": 2.17,
+          "current_sign": 1,
+          "current_peak_a": 3.068843430349616,
+          "turns_data": [
+            {
+              "radius_m": 0.005860644691979701,
+              "length_m": 0.052536586616943076
+            },
+            {
+              "radius_m": 0.008573502854190646,
+              "length_m": 0.07389438028218845
+            }
+          ]
+        },
+        {
+          "name": "S2",
+          "side": "S",
+          "turns": 1,
+          "width_m": 0.005175716324421892,
+          "thickness_m": 0.00014,
+          "z_m": -0.00051,
+          "length_m": 0.05997294763334467,
+          "current_rms_a": 4.1665,
+          "current_sign": -1,
+          "current_peak_a": -5.892320807627501,
+          "turns_data": [
+            {
+              "radius_m": 0.007217073773085173,
+              "length_m": 0.05997294763334467
+            }
+          ]
+        }
+      ],
+      "sigma_20_s_m": 58000000.0,
+      "temperature_c": 20,
+      "rho_ohm_m": 1.724137931034483e-08,
+      "depth_m": 1.0,
+      "mesh": {
+        "fine_m": 3.5e-05,
+        "coarse_m": 7e-05,
+        "air_m": 0.001225616491912015,
+        "box_half_x_m": 0.029414795805888357,
+        "box_half_y_m": 0.01960986387059224,
+        "skin_depth_m": 0.00014777165489999477
+      },
+      "limits": {
+        "power_rel": 1e-05,
+        "current_rel": 1e-05,
+        "area_rel": 1e-05,
+        "dc_shortfall_rel": 1e-06,
+        "max_layer_mesh_rel": 0.03,
+        "mesh_loss_rel": 0.02
+      },
+      "layout_hash": "6e68fa6a77ec498ea509df6d9441b12fdeb181f4e525c083c37ba2b784d43741"
+    },
+    "project_ref": {
+      "project_id": "V1-STUDIO-DEMO-LLC-100W",
+      "name": "100 W 48V/12V LLC 四层 SPPS 教学示例",
+      "schema_version": "1.0.0"
+    },
+    "core": {
+      "present": false
+    },
+    "solver": "FEMM 4.2 planar AC magnetics",
+    "solver_api": "planarmag.studio.winding_ac",
+    "geometry": {
+      "geometry_hash": "7f0f2d40773dcbe1132979cfc3b4135c1b455c3f9bf00a5cb372e9e6bb0021ef",
+      "stack_order": "top_to_bottom",
+      "depth_m": 1.0
+    },
+    "materials": {
+      "conductor": {
+        "sigma_s_per_m": 57999999.99999999,
+        "temperature_c": 20
+      }
+    },
+    "current": {
+      "current_basis": "signed real peak = sqrt(2) * direction * layer RMS"
+    },
+    "mesh": {
+      "fine_m": 3.5e-05,
+      "coarse_m": 7e-05,
+      "air_m": 0.001225616491912015,
+      "box_half_x_m": 0.029414795805888357,
+      "box_half_y_m": 0.01960986387059224,
+      "skin_depth_m": 0.00014777165489999477
+    },
+    "layer_stack": [
+      {
+        "name": "S1",
+        "side": "S",
+        "turns": 1,
+        "width_m": 0.005175716324421892,
+        "thickness_m": 0.00014,
+        "z_m": 0.00051,
+        "length_m": 0.05997294763334467,
+        "current_rms_a": 4.1665,
+        "current_sign": -1,
+        "current_peak_a": -5.892320807627501,
+        "turns_data": [
+          {
+            "radius_m": 0.007217073773085173,
+            "length_m": 0.05997294763334467
+          }
+        ]
+      },
+      {
+        "name": "P1",
+        "side": "P",
+        "turns": 2,
+        "width_m": 0.0024628581622109457,
+        "thickness_m": 0.00014,
+        "z_m": 0.00017,
+        "length_m": 0.12643096689913152,
+        "current_rms_a": 2.17,
+        "current_sign": 1,
+        "current_peak_a": 3.068843430349616,
+        "turns_data": [
+          {
+            "radius_m": 0.005860644691979701,
+            "length_m": 0.052536586616943076
+          },
+          {
+            "radius_m": 0.008573502854190646,
+            "length_m": 0.07389438028218845
+          }
+        ]
+      },
+      {
+        "name": "P2",
+        "side": "P",
+        "turns": 2,
+        "width_m": 0.0024628581622109457,
+        "thickness_m": 0.00014,
+        "z_m": -0.00016999999999999999,
+        "length_m": 0.12643096689913152,
+        "current_rms_a": 2.17,
+        "current_sign": 1,
+        "current_peak_a": 3.068843430349616,
+        "turns_data": [
+          {
+            "radius_m": 0.005860644691979701,
+            "length_m": 0.052536586616943076
+          },
+          {
+            "radius_m": 0.008573502854190646,
+            "length_m": 0.07389438028218845
+          }
+        ]
+      },
+      {
+        "name": "S2",
+        "side": "S",
+        "turns": 1,
+        "width_m": 0.005175716324421892,
+        "thickness_m": 0.00014,
+        "z_m": -0.00051,
+        "length_m": 0.05997294763334467,
+        "current_rms_a": 4.1665,
+        "current_sign": -1,
+        "current_peak_a": -5.892320807627501,
+        "turns_data": [
+          {
+            "radius_m": 0.007217073773085173,
+            "length_m": 0.05997294763334467
+          }
+        ]
+      }
+    ],
+    "live_supported": true,
+    "may_enter_l2_dc_training": false,
+    "assumptions": [
+      "Sinusoidal layer currents at 0/180 degrees. Paired solid copper cuts in air, A=0 boundary.",
+      "Average both cuts in W/m per turn and scale by its share of layer centreline length."
+    ],
+    "limitations": [
+      "2D length extrapolation only. Ends, vias, pads, core, gap and 3D interactions excluded.",
+      "Two-mesh sensitivity at fixed air boundary. Hardware NOT_RELEASED."
+    ],
+    "model_scope": "2D_AC_EDDY_CURRENT",
+    "tier": "L2_FEMM_2D_AC_RESEARCH_PROBE",
+    "model_scope_label": "2D AC 磁学/涡流探针（f>0 时谐平面，空气盒铜箔；AC 研究探针，不得混入 L2 DC 训练/目标）",
+    "hardware": "NOT_RELEASED",
+    "is_l2_dc_target": false,
+    "is_ac_research_probe": true,
+    "mixing_policy": {
+      "is_l2_dc_target": false,
+      "is_ac_research_probe": true,
+      "may_enter_l2_dc_training": false,
+      "may_mix_with_other_scopes": false,
+      "statement": "2D AC eddy-current research probe only; never mix rows with L2 fixed-0 V DC training/target data or coupled DC data."
+    },
+    "schema_version": "studio_femm_case_v1",
+    "input_hash": "ff49042ca403ce03e93c5e975322c42bb3d167cc286061a92fbbdd29e5a5d4d3"
+  },
+  "raw_dir": "C:\\Users\\19863\\Desktop\\AHB\\平面变压器自动化设计仿真平台\\PlanarMag-Design-OS\\artifacts\\v1_studio\\round2\\r4\\user01\\runs\\b65348fcfbf140fba6c00496b5831fe2\\study\\E0036\\attempt-01\\native",
+  "raw_files": [
+    {
+      "path": "case.json",
+      "bytes": 5168,
+      "sha256": "6453d1ec7f4c59e1ac9d7723668fd76d2e76d537dd4d823db18baa37c744180c"
+    },
+    {
+      "path": "coarse.ans",
+      "bytes": 1301668,
+      "sha256": "8a3fa357dd4064cc3c4721f3b75c098dcf9072c9f0631c5c74389b8d4aab55a7"
+    },
+    {
+      "path": "coarse.fem",
+      "bytes": 6352,
+      "sha256": "0c779e3f91316cf109c5fb721fc0e5d3792be13a12491b4f4f0bb31878bfb76f"
+    },
+    {
+      "path": "coarse.json",
+      "bytes": 2829,
+      "sha256": "10e00a1be0a6a59adda0a81d79528b7b1c3f34ecef9c9b52f04ec36061a4edf4"
+    },
+    {
+      "path": "fine.ans",
+      "bytes": 2264838,
+      "sha256": "0fa99a1828ca31de470a2fa8e059133ef7289ae5e26c4cb9aa7928453d348e33"
+    },
+    {
+      "path": "fine.fem",
+      "bytes": 6352,
+      "sha256": "f911fb0bbc08594d0d90d95138b8e30d91d61c5f4ec17f1e95a781d073602420"
+    },
+    {
+      "path": "fine.json",
+      "bytes": 2834,
+      "sha256": "078c7e36f49990c950b63afd4465891d018c45d24c732ca03f15d74ae2f77a17"
+    }
+  ],
+  "may_enter_l2_dc_training": false
+}

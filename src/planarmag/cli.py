@@ -92,9 +92,12 @@ def _cmd_models(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="planarmag", description="PlanarMag Design OS (PM-DOS) V0.1 CLI")
+    p = argparse.ArgumentParser(prog="planarmag", description="PlanarMag Design OS (PM-DOS) CLI")
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
+    from planarmag.experiments.campaign import add_options
+
+    add_options(sub.add_parser("experiment", help="run or replay a traceable PM-DOS experiment"))
     s = sub.add_parser("info", help="show version and protocol object list")
     s.set_defaults(func=_cmd_info)
 

@@ -187,6 +187,7 @@ OFFLINE_TESTS: list[tuple[str, str]] = [
     ("test_plecs_runtime_strategy_v018", "V0.1.8 PLECS runtime strategy offline analysis (offline)"),
     ("test_plecs_waveform_hardening_v018", "V0.1.8 waveform CSV path/finite/duplicate-key hardening (offline)"),
     ("test_thermal_hardening_v018", "V0.1.8 thermal/thermal_dynamic boundary hardening (offline)"),
+    ("test_experiment020", "V0.2 experiment inputs, hashes, resume, physical checks and L4 pairing (offline)"),
 ]
 
 # Listed only for transparency in the summary; these are NEVER executed here.
